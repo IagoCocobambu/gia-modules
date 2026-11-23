@@ -862,3 +862,24 @@ conferida **olhando a tela** nas larguras abaixo antes de dar por pronta.
 
 Referência: `couvert/src/components/FiltrosBar.tsx` (props `compacto` e `estreito`) e
 `useMenorQue` em `couvert/src/views/CouvertView.tsx` (0.1.0).
+
+## Padrões de permissão
+
+### 20. Exportar Excel pode usar a permissão `.ler`
+
+O botão **Exportar** (Excel) pode ser liberado pela própria permissão de leitura do
+módulo (`<id>.ler`): quem vê os dados na tela pode baixá-los. Não é preciso criar uma
+`<id>.exportar` só para o botão.
+
+- **Com `.ler`**: o botão aparece para quem abre a tela, sem outro `useCanAccess`. O
+  Excel leva só o que o usuário já pode ver (mesmo escopo de lojas); handler que sirva à
+  exportação pede a `.ler` (`ctx.requirePermission`).
+- **`.exportar` continua valendo** quando o módulo precisa separar quem exporta de quem
+  só consulta. Na dúvida, pergunte. Módulo que já tem `.exportar` não muda sozinho:
+  trocar ou tirar a chave é decisão do usuário.
+- **`gia validate`**: até a alpha.72 ele reprova módulo com menos de 2 permissões ou sem
+  uma chave de ação (`.editar`, `.exportar`…). Módulo só de leitura que exporta com a
+  `.ler` ainda declara a segunda chave, **reservada**, com a descrição dizendo que ela
+  não libera nada, até a equipe do SDK responder
+  (`couvert/docs/questionamentos-sdk/Q-03-permissao-modulo-so-leitura.md`).
+- A FAQ, o `PRD.md` e o `INTEGRATION.md` dizem qual permissão libera o Exportar.
