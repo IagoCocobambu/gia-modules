@@ -23,6 +23,8 @@ Copie o `.env.example` para `.env` e preencha a conexão de leitura do DW.
 | Arquivo                                                                                  | O quê                                                    |
 | ---------------------------------------------------------------------------------------- | -------------------------------------------------------- |
 | `src/server/consolidado.ts`                                                              | o consolidado da rede no período, um item por linha      |
+| `src/server/gasto-faturamento.ts`                                                        | por loja e mês: gasto a mais, gasto total e faturamento  |
+| `src/components/AbaGastoFaturamento.tsx`                                                 | a aba Gasto vs. Faturamento                              |
 | `src/server/individual.ts`                                                               | a rede mês a mês e o gasto a mais sobre faturamento      |
 | `src/components/AbaIndividual.tsx`                                                       | a aba Plano Individual (indicadores + tabela por medida) |
 | `src/components/BarraIndicadores.tsx`, `Recolhivel.tsx`, `src/hooks/use-medidas-tela.ts` | cópias do workspace (padrões 3 e 10), sem alteração      |

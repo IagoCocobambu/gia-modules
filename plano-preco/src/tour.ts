@@ -24,7 +24,7 @@ export const tour = defineTour({
       screen: '/plano-preco',
       target: '[data-tour="plano-preco-abas"]',
       title: 'As abas',
-      body: 'As abas ficam logo abaixo dos filtros. Por enquanto, o **Plano Consolidado** e o **Plano Individual** têm conteúdo; as outras entram nas próximas versões.',
+      body: 'As abas ficam logo abaixo dos filtros. Por enquanto, o **Plano Consolidado**, o **Plano Individual** e o **Gasto vs. Faturamento** têm conteúdo; as outras entram nas próximas versões.',
       placement: 'bottom',
     },
     {
@@ -57,6 +57,14 @@ export const tour = defineTour({
       target: '[data-tour="plano-preco-individual-medida"]',
       title: 'Uma medida por vez',
       body: 'Escolha o que a tabela mostra em cada mês: **Total gasto**, **Preço** ou **Quantidade**. A coluna **Período** resume o item. O Excel leva as três medidas e o gasto a mais.',
+      placement: 'bottom',
+    },
+    {
+      id: 'gasto-faturamento',
+      screen: '/plano-preco',
+      target: '[data-tour="plano-preco-gasto-medida"]',
+      title: 'Gasto vs. Faturamento',
+      body: 'Abra a aba **Gasto vs. Faturamento** — o tour continua nela. Cada loja, mês a mês, sobre o próprio faturamento: escolha **Gasto a mais** (pago acima do menor preço da rede) ou **Gasto total** (tudo o que gastou com os itens do plano).',
       placement: 'bottom',
     },
   ],

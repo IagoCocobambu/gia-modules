@@ -113,3 +113,33 @@ export interface IndividualResposta {
 
 /** A medida que a tabela do Plano Individual mostra. */
 export type Medida = 'total' | 'preco' | 'quantidade'
+
+/** Os valores de uma loja num mês (aba Gasto vs. Faturamento). */
+export interface ValoresDaLoja {
+  /** Pago acima do menor preço da rede. */
+  aMais: number
+  /** Gasto total com os itens do plano. */
+  gasto: number
+  /** Faturamento da loja; `null` = sem faturamento no DW. */
+  faturamento: number | null
+}
+
+export interface LojaGasto {
+  loja: string
+  /** Região da rede (NCO, NE, SPC, SPISE, SUL); vazia quando o DW não diz. */
+  regiao: string
+  /** Por mês (`AAAA-MM`). */
+  meses: Record<string, ValoresDaLoja>
+  /** Os meses com faturamento somados (G3, G6). */
+  periodo: ValoresDaLoja
+}
+
+export interface GastoFaturamentoResposta {
+  de: string
+  ate: string
+  meses: string[]
+  lojas: LojaGasto[]
+}
+
+/** O que a tabela do Gasto vs. Faturamento mostra. */
+export type MedidaGasto = 'aMais' | 'gasto'

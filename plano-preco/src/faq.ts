@@ -34,8 +34,8 @@ Gráfico Comparativo (Lojas), Gráfico Comparativo (Meses) e Tabela Comparativa.
 abas não cabem, as **setas** ‹ › nas pontas do trilho mostram as outras; ao abrir uma aba,
 o trilho rola até ela. No celular, arraste o trilho com o dedo.
 
-Por enquanto, o **Plano Consolidado** e o **Plano Individual** têm conteúdo; as outras abas
-aparecem como **em breve** e entram nas próximas versões.
+Por enquanto, o **Plano Consolidado**, o **Plano Individual** e o **Gasto vs. Faturamento**
+têm conteúdo; as outras abas aparecem como **em breve** e entram nas próximas versões.
       `,
     },
     {
@@ -135,6 +135,37 @@ celular, começam fechados.
 O Excel desta aba tem duas planilhas: **Mês a mês** (uma linha por item e mês, com o preço,
 a quantidade e o total gasto, para filtrar ou montar tabela dinâmica) e **Gasto a mais** (cada
 mês e o período).
+      `,
+    },
+    {
+      id: 'gasto-faturamento',
+      title: 'A aba Gasto vs. Faturamento',
+      content: `
+## Cada loja sobre o próprio faturamento
+
+Uma linha por loja, um mês por coluna e o **Período** no fim. O seletor na barra da tabela
+escolhe o que as porcentagens mostram:
+
+- **Gasto a mais**: o que a loja pagou acima do **menor preço da rede** (para cada item e mês,
+  o preço que ela pagou menos o menor preço pago pelo mesmo produto, vezes a quantidade),
+  dividido pelo **faturamento da loja** no mês.
+- **Gasto total**: tudo o que a loja gastou com os itens do plano de preço (preço ×
+  quantidade), dividido pelo faturamento da loja.
+
+O **Período** soma os meses com faturamento: o total do período dividido pelo faturamento do
+período. Mês sem faturamento no DW fica com **—**.
+
+## Números muito altos
+
+Algumas lojas aparecem com porcentagens bem acima das outras — por exemplo, uma loja que
+**compra para outras** (o gasto é dela, o faturamento das outras lojas não) ou um mês com o
+**faturamento incompleto** no DW. A tela mostra o número como sai da conta; confira com a loja
+antes de concluir.
+
+## Exportar
+
+O Excel traz, para cada loja e mês (e o período), o **pago a mais**, o **gasto total**, o
+**faturamento** e as duas porcentagens.
       `,
     },
     {

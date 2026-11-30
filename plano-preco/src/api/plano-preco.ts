@@ -1,6 +1,11 @@
 import { useQuery } from '@tanstack/react-query'
 import { createServerClient } from '@gia-cb/sdk/server-client'
-import type { Consulta, ConsolidadoResposta, IndividualResposta } from '../types'
+import type {
+  Consulta,
+  ConsolidadoResposta,
+  GastoFaturamentoResposta,
+  IndividualResposta,
+} from '../types'
 
 // `call(...)` chaveia o transporte sozinho: em dev bate no runner do `gia dev`
 // (src/server/*.ts no Node); em prod, na Edge Function gerada pelo `gia pack`.
@@ -33,6 +38,24 @@ export function useIndividual(consulta: Consulta | null) {
     queryKey: ['plano-preco', 'individual', consulta?.de, consulta?.ate],
     queryFn: () =>
       server.call<IndividualResposta>('individual', { de: consulta!.de, ate: consulta!.ate }),
+    enabled: consulta !== null,
+    staleTime: Infinity,
+    gcTime: 30 * 60_000,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    retry: false,
+  })
+}
+
+/** A aba Gasto vs. Faturamento: por loja e mês. Só busca com a aba aberta. */
+export function useGastoFaturamento(consulta: Consulta | null) {
+  return useQuery({
+    queryKey: ['plano-preco', 'gasto-faturamento', consulta?.de, consulta?.ate],
+    queryFn: () =>
+      server.call<GastoFaturamentoResposta>('gasto-faturamento', {
+        de: consulta!.de,
+        ate: consulta!.ate,
+      }),
     enabled: consulta !== null,
     staleTime: Infinity,
     gcTime: 30 * 60_000,

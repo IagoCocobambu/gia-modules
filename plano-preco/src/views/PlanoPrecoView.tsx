@@ -4,7 +4,8 @@ import { EmptyState, TourReplayButton, WidthFrame, type PeriodoDeMeses } from '@
 import { cn } from '@gia-cb/ui/cn'
 import { useTourReplayTrigger } from '@gia-cb/sdk/modules'
 import { useCanAccess } from '@gia-cb/sdk/permissions'
-import { useConsolidado, useIndividual } from '../api/plano-preco'
+import { useConsolidado, useGastoFaturamento, useIndividual } from '../api/plano-preco'
+import { AbaGastoFaturamento } from '../components/AbaGastoFaturamento'
 import { AbaIndividual } from '../components/AbaIndividual'
 import { AbasDoPlano } from '../components/AbasDoPlano'
 import { FiltrosBar } from '../components/FiltrosBar'
@@ -15,7 +16,8 @@ import { useLarguraArea } from '../hooks/use-largura-area'
 import type { Aba, Consulta } from '../types'
 
 // Plano de Preço — o painel do Superset no portal (docs/conceito.md). Na 0.1.0, as abas
-// Plano Consolidado e Plano Individual; as outras aparecem no trilho e entram uma a uma.
+// Plano Consolidado, Plano Individual e Gasto vs. Faturamento; as outras aparecem no trilho
+// e entram uma a uma.
 // Cada aba busca os seus dados só quando está aberta (o resultado fica em cache ao trocar).
 //
 // Tela: barra de filtros (período) → abas → tabela (`flex-1 min-h-0`). Nada é consultado
@@ -36,9 +38,16 @@ export function PlanoPrecoView() {
 
   const consolidadoQuery = useConsolidado(canView && aba === 'consolidado' ? consulta : null)
   const individualQuery = useIndividual(canView && aba === 'individual' ? consulta : null)
+  const gastoQuery = useGastoFaturamento(canView && aba === 'gasto-faturamento' ? consulta : null)
   // A consulta da aba aberta (as abas “em breve” não têm).
   const ativa =
-    aba === 'consolidado' ? consolidadoQuery : aba === 'individual' ? individualQuery : null
+    aba === 'consolidado'
+      ? consolidadoQuery
+      : aba === 'individual'
+        ? individualQuery
+        : aba === 'gasto-faturamento'
+          ? gastoQuery
+          : null
   const carregando = ativa?.isFetching ?? false
   const erro = ativa?.error ?? null
   const temResultado = ativa !== null && ativa.data !== undefined && !erro
@@ -68,14 +77,14 @@ export function PlanoPrecoView() {
   // Antes da 1ª pesquisa e no erro, um aviso no lugar da tabela — no alto da área,
   // centrado, com o mesmo py-12 do EmptyState (padrão 11).
   let conteudo
-  if (aba !== 'consolidado' && aba !== 'individual') {
+  if (aba !== 'consolidado' && aba !== 'individual' && aba !== 'gasto-faturamento') {
     const nome = ABAS.find((a) => a.id === aba)?.label ?? ''
     conteudo = (
       <div className="flex min-h-0 flex-1 items-start justify-center rounded-lg border border-border bg-surface">
         <EmptyState
           icon={Construction}
           title={`${nome}: em breve`}
-          description="Esta aba ainda está sendo trazida para o portal. Por enquanto, use o Plano Consolidado e o Plano Individual."
+          description="Esta aba ainda está sendo trazida para o portal. Por enquanto, use o Plano Consolidado, o Plano Individual e o Gasto vs. Faturamento."
         />
       </div>
     )
@@ -98,6 +107,18 @@ export function PlanoPrecoView() {
           description="Escolha o mês inicial e o mês final e clique em Pesquisar. Os planos juntam todas as lojas da rede."
         />
       </div>
+    )
+  } else if (aba === 'gasto-faturamento') {
+    conteudo = (
+      <AbaGastoFaturamento
+        key={`${consulta.de}|${consulta.ate}`}
+        consulta={consulta}
+        dados={gastoQuery.data}
+        carregando={carregando}
+        onAtualizar={() => void gastoQuery.refetch()}
+        compacto={compacto}
+        comTour={temResultado}
+      />
     )
   } else if (aba === 'individual') {
     conteudo = (

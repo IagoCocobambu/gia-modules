@@ -7,7 +7,14 @@ import {
   NOME_MODULO,
   quantosItens,
 } from './helpers'
-import type { Consulta, IndividualResposta, ItemConsolidado, ItemMensal } from './types'
+import type {
+  Consulta,
+  GastoFaturamentoResposta,
+  IndividualResposta,
+  ItemConsolidado,
+  ItemMensal,
+  LojaGasto,
+} from './types'
 
 const BRANCO = { argb: 'FFFFFFFF' }
 const AZUL = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF3783FF' } } as const
@@ -259,6 +266,91 @@ export async function exportarIndividual(
   a.download = nomeArquivoExport({
     modulo: NOME_MODULO,
     detalhe: 'Plano Individual',
+    periodo: consulta.de === consulta.ate ? consulta.de : `${consulta.de} a ${consulta.ate}`,
+    extensao: 'xlsx',
+  })
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+/**
+ * Excel da aba Gasto vs. Faturamento: uma linha por loja e mês (e uma linha “Período” por
+ * loja), com o pago a mais, o gasto total, o faturamento e as duas porcentagens — as duas
+ * medidas da tela de uma vez. Vão as lojas à vista na tabela.
+ */
+export async function exportarGastoFaturamento(
+  lojas: LojaGasto[],
+  dados: GastoFaturamentoResposta,
+  consulta: Consulta,
+  totalPesquisa: number
+): Promise<void> {
+  const { Workbook } = await import('exceljs')
+  const wb = new Workbook()
+  wb.creator = NOME_MODULO
+  const periodo = formatPeriodo(consulta.de, consulta.ate)
+  const ws = wb.addWorksheet('Gasto vs. Faturamento')
+  ws.getCell(1, 1).value = `${NOME_MODULO} · Gasto vs. Faturamento · ${periodo}`
+  ws.getCell(1, 1).font = { bold: true, size: 14 }
+  ws.getCell(2, 1).value = [
+    lojas.length < totalPesquisa
+      ? `${lojas.length.toLocaleString('pt-BR')} de ${totalPesquisa.toLocaleString('pt-BR')} lojas (filtro da tabela)`
+      : `${lojas.length.toLocaleString('pt-BR')} lojas`,
+    'pago a mais = acima do menor preço da rede no mês',
+    `gerado em ${agoraSp()}`,
+  ].join(' · ')
+  ws.getCell(2, 1).font = { color: { argb: 'FF6B7280' } }
+  cabecalho(ws, LINHA_CABECALHO, [
+    { titulo: 'Loja', largura: 32 },
+    { titulo: 'Região', largura: 9 },
+    { titulo: 'Mês', largura: 10 },
+    { titulo: 'Pago a mais', largura: 16, direita: true },
+    { titulo: 'Gasto total', largura: 16, direita: true },
+    { titulo: 'Faturamento', largura: 18, direita: true },
+    { titulo: 'Gasto a mais sobre faturamento', largura: 16, direita: true },
+    { titulo: 'Gasto total sobre faturamento', largura: 16, direita: true },
+  ])
+  let n = LINHA_CABECALHO + 1
+  const escrever = (loja: LojaGasto, mes: string, v: LojaGasto['periodo'], negrito: boolean) => {
+    const linha = ws.getRow(n++)
+    linha.values = [
+      loja.loja,
+      loja.regiao || null,
+      mes,
+      v.aMais,
+      v.gasto,
+      v.faturamento,
+      v.faturamento ? v.aMais / v.faturamento : null,
+      v.faturamento ? v.gasto / v.faturamento : null,
+    ]
+    for (const c of [4, 5, 6]) linha.getCell(c).numFmt = FORMATO_MOEDA_EXCEL
+    for (const c of [7, 8]) linha.getCell(c).numFmt = '0.00%'
+    if (negrito) linha.font = { bold: true }
+  }
+  for (const loja of lojas) {
+    for (const mes of dados.meses) {
+      const v = loja.meses[mes]
+      if (v) escrever(loja, formatMes(mes), v, false)
+    }
+    escrever(loja, 'Período', loja.periodo, true)
+  }
+  ws.views = [{ state: 'frozen', ySplit: LINHA_CABECALHO, xSplit: 1 }]
+  ws.autoFilter = {
+    from: { row: LINHA_CABECALHO, column: 1 },
+    to: { row: Math.max(n - 1, LINHA_CABECALHO + 1), column: 8 },
+  }
+
+  const buffer = await wb.xlsx.writeBuffer()
+  const blob = new Blob([buffer], {
+    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = nomeArquivoExport({
+    modulo: NOME_MODULO,
+    detalhe: 'Gasto vs Faturamento',
     periodo: consulta.de === consulta.ate ? consulta.de : `${consulta.de} a ${consulta.ate}`,
     extensao: 'xlsx',
   })

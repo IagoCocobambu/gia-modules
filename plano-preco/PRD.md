@@ -97,6 +97,12 @@ sobre faturamento** (corrigido — `docs/gasto-a-mais-correcao.md`) e a % de cad
 árvore por categoria com uma medida por vez (Total gasto, Preço, Quantidade), um mês por
 coluna e o Período. Excel com duas planilhas (Mês a mês e Gasto a mais).
 
+### RF-7: Aba Gasto vs. Faturamento
+
+Por loja e mês, a porcentagem sobre o faturamento da loja: gasto a mais (conta corrigida) ou
+gasto total com os itens do plano, num seletor; uma linha por loja, um mês por coluna e o
+Período (docs/conceito.md §12). Excel com os valores e as duas porcentagens.
+
 ## 4. Telas e fluxos (obrigatório)
 
 ### 4.1 Mapa de telas
@@ -124,8 +130,8 @@ Nenhum no portal (só leitura do DW).
 
 ### 5.3 Integrações externas
 
-DW (Postgres) por `GIA_SERVER_DATABASE_URL`, handlers `src/server/consolidado.ts` e
-`src/server/individual.ts`.
+DW (Postgres) por `GIA_SERVER_DATABASE_URL`, handlers `src/server/consolidado.ts`,
+`src/server/individual.ts` e `src/server/gasto-faturamento.ts`.
 
 ### 5.4 BFF / processamento em segundo plano
 
@@ -168,10 +174,12 @@ As regras completas, com exemplos, estão no `docs/conceito.md` §5. Em resumo:
 - [x] Gasto a mais corrigido: 01/2026 = 5,37%; período 01–10/2026 = 6,23% (R$ 97,0 mi ÷
       R$ 1,56 bi).
 - [x] O Excel do Plano Individual sai com as planilhas Mês a mês e Gasto a mais.
+- [x] Gasto vs. Faturamento: 01.CB GOIANIA, 01/2026 = 4,85% a mais e 21,10% de gasto total;
+      período 6,47% e 20,37%.
 
 ## 8. Fora de escopo
 
-As abas 3 a 9; gravar ou editar o plano; corrigir dados do DW.
+As abas 4 a 9; gravar ou editar o plano; corrigir dados do DW.
 
 ## 9. Métricas / Telemetria
 
