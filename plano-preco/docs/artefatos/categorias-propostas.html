@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Categorias do Consolidado</title>
+    <style>
+      /* Página: uma coluna; cada proposta mostra a tabela numa área de 960 px (janela de 1024 px), no claro e no escuro. */
+      :root {
+        --page: oklch(0.945 0.006 250);
+        --card: oklch(1 0 0);
+        --ink: oklch(0.18 0.02 250);
+        --ink2: oklch(0.45 0.02 250);
+        --rule: oklch(0.89 0.008 250);
+        --pri: oklch(0.5 0.21 261);
+        --ok: oklch(0.48 0.13 150);
+        --no: oklch(0.52 0.2 25);
+        --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        color-scheme: light;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme='light']) {
+          --page: oklch(0.1 0.015 250);
+          --card: oklch(0.16 0.02 250);
+          --ink: oklch(0.97 0.005 250);
+          --ink2: oklch(0.74 0.02 250);
+          --rule: oklch(0.28 0.02 250);
+          --pri: oklch(0.74 0.15 260);
+          --ok: oklch(0.76 0.14 150);
+          --no: oklch(0.75 0.16 25);
+          color-scheme: dark;
+        }
+      }
+      :root[data-theme='dark'] {
+        --page: oklch(0.1 0.015 250);
+        --card: oklch(0.16 0.02 250);
+        --ink: oklch(0.97 0.005 250);
+        --ink2: oklch(0.74 0.02 250);
+        --rule: oklch(0.28 0.02 250);
+        --pri: oklch(0.74 0.15 260);
+        --ok: oklch(0.76 0.14 150);
+        --no: oklch(0.75 0.16 25);
+        color-scheme: dark;
+      }
+      /* Tokens do @gia-cb/ui alpha.72, fixos por amostra */
+      .tl {
+        --bg: oklch(0.965 0.005 250);
+        --sf: oklch(1 0 0);
+        --fg: oklch(0.18 0.02 250);
+        --mu: oklch(0.965 0.005 250);
+        --mf: oklch(0.535 0.02 250);
+        --bd: oklch(0.925 0.008 250);
+        --p: oklch(0.55 0.21 261);
+        --wa: oklch(0.6 0.16 70);
+        --grp: oklch(0.94 0.012 255);
+        color-scheme: light;
+      }
+      .td {
+        --bg: oklch(0.13 0.018 250);
+        --sf: oklch(0.18 0.02 250);
+        --fg: oklch(0.97 0.005 250);
+        --mu: oklch(0.245 0.02 250);
+        --mf: oklch(0.665 0.02 250);
+        --bd: oklch(0.29 0.02 250);
+        --p: oklch(0.63 0.2 260);
+        --wa: oklch(0.78 0.16 70);
+        --grp: oklch(0.23 0.03 255);
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--page);
+        color: var(--ink);
+        font: 15px/1.5 var(--font);
+      }
+      .w {
+        max-width: 1040px;
+        margin: 0 auto;
+        padding: 32px 16px 64px;
+      }
+      h1 {
+        font-size: 26px;
+        line-height: 1.2;
+        margin: 0 0 6px;
+      }
+      .lead {
+        color: var(--ink2);
+        margin: 0 0 24px;
+        max-width: 72ch;
+      }
+      .prop {
+        background: var(--card);
+        border: 1px solid var(--rule);
+        border-radius: 14px;
+        padding: 20px;
+        margin: 0 0 24px;
+      }
+      .prop h2 {
+        margin: 0;
+        font-size: 18px;
+      }
+      .prop .what {
+        color: var(--ink2);
+        margin: 4px 0 14px;
+        max-width: 80ch;
+      }
+      .tag {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 1px 8px;
+        border-radius: 999px;
+        background: color-mix(in oklab, var(--pri) 14%, transparent);
+        color: var(--pri);
+        margin-left: 8px;
+        vertical-align: 2px;
+      }
+      .meta {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 8px 20px;
+        margin-top: 14px;
+        font-size: 14px;
+      }
+      .meta b {
+        display: block;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--ink2);
+      }
+      .pro {
+        color: var(--ok);
+      }
+      .con {
+        color: var(--no);
+      }
+      .temas {
+        display: grid;
+        gap: 10px;
+      }
+      .amostra {
+        border-radius: 10px;
+        padding: 12px;
+        background: var(--bg);
+        color: var(--fg);
+        overflow: hidden;
+      }
+      .amostra .rot {
+        font-size: 11px;
+        color: var(--mf);
+        margin: 0 0 6px;
+      }
+      .area {
+        width: 100%;
+        max-width: 960px;
+        overflow-x: auto;
+        border: 1px solid var(--bd);
+        border-radius: 10px;
+        background: var(--sf);
+      }
+      .bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 10px;
+        border-bottom: 1px solid var(--bd);
+        font-size: 12px;
+        color: var(--mf);
+      }
+      .bar .busca {
+        flex: 0 1 220px;
+        border: 1px solid var(--bd);
+        border-radius: 6px;
+        padding: 4px 8px;
+      }
+      .bar .btn {
+        border: 1px solid var(--bd);
+        border-radius: 6px;
+        padding: 3px 8px;
+        color: var(--fg);
+      }
+      .bar .dir {
+        margin-left: auto;
+      }
+      .bar .filtro {
+        border-color: var(--p);
+        color: var(--p);
+      }
+      table {
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: 12.5px;
+        white-space: nowrap;
+        width: 100%;
+      }
+      th,
+      td {
+        padding: 6px 10px;
+        border-bottom: 1px solid var(--bd);
+      }
+      th {
+        text-align: right;
+        font-weight: 600;
+        background: var(--mu);
+        color: var(--fg);
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+        position: sticky;
+        left: 0;
+        background: var(--sf);
+        z-index: 1;
+        border-right: 1px solid var(--bd);
+      }
+      th:first-child {
+        background: var(--mu);
+      }
+      td {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      td.txt,
+      th.txt {
+        text-align: left;
+      }
+      td.vazio {
+        color: var(--mf);
+      }
+      td.alerta {
+        color: var(--wa);
+        font-weight: 600;
+      }
+      .ind {
+        padding-left: 30px !important;
+      }
+      .un {
+        color: var(--mf);
+        font-size: 11px;
+        margin-left: 3px;
+      }
+      .mes {
+        color: var(--mf);
+      }
+      /* A — árvore */
+      tr.grp td {
+        background: var(--grp);
+        font-weight: 600;
+      }
+      tr.grp td:first-child {
+        background: var(--grp);
+      }
+      .chev {
+        display: inline-block;
+        width: 14px;
+        color: var(--mf);
+      }
+      .cnt {
+        font-weight: 400;
+        color: var(--mf);
+        margin-left: 6px;
+      }
+      .fixa {
+        font-size: 10px;
+        font-weight: 600;
+        color: var(--p);
+        border: 1px dashed var(--p);
+        border-radius: 999px;
+        padding: 0 6px;
+        margin-left: 8px;
+      }
+      /* B — faixa */
+      tr.faixa td {
+        background: var(--mu);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--mf);
+        padding: 4px 10px;
+        text-align: left;
+      }
+      /* C — segmentos */
+      .seg {
+        display: flex;
+        gap: 2px;
+        padding: 3px;
+        margin: 8px 10px 0;
+        border-radius: 8px;
+        background: var(--mu);
+        font-size: 12px;
+        overflow-x: auto;
+        white-space: nowrap;
+      }
+      .seg span {
+        padding: 4px 10px;
+        border-radius: 6px;
+        color: var(--mf);
+      }
+      .seg span.on {
+        background: var(--sf);
+        color: var(--fg);
+        font-weight: 600;
+        box-shadow: 0 1px 2px oklch(0 0 0 / 0.12);
+      }
+      /* D — selo */
+      .selo {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 600;
+        padding: 0 7px;
+        border-radius: 999px;
+        background: color-mix(in oklab, var(--p) 13%, transparent);
+        color: var(--p);
+      }
+      .ord {
+        color: var(--p);
+      }
+      /* E — barra de indicadores */
+      .ibar {
+        margin: 0 0 8px;
+        border: 1px solid var(--bd);
+        border-radius: 12px;
+        background: var(--sf);
+        padding: 6px;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 2px;
+      }
+      .ibar .i {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        padding: 6px 8px;
+        border-radius: 8px;
+      }
+      .ibar .i.on {
+        background: color-mix(in oklab, var(--p) 10%, transparent);
+        box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--p) 40%, transparent);
+      }
+      .ibar .q {
+        width: 28px;
+        height: 28px;
+        border-radius: 7px;
+        flex: none;
+        display: grid;
+        place-items: center;
+        font-size: 12px;
+        font-weight: 700;
+        background: color-mix(in oklab, var(--p) 14%, transparent);
+        color: var(--p);
+      }
+      .ibar .v {
+        font-size: 14px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.2;
+      }
+      .ibar .l {
+        font-size: 11px;
+        color: var(--mf);
+        line-height: 1.2;
+      }
+      .nota {
+        font-size: 12px;
+        color: var(--mf);
+        padding: 6px 10px;
+      }
+      /* celular */
+      .cel {
+        width: 340px;
+        max-width: 100%;
+        border: 1px solid var(--bd);
+        border-radius: 18px;
+        background: var(--bg);
+        padding: 10px;
+      }
+      .cgrp {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: var(--grp);
+        border-radius: 8px;
+        padding: 6px 10px;
+        margin: 0 0 8px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .cgrp small {
+        font-weight: 400;
+        color: var(--mf);
+      }
+      .card {
+        background: var(--sf);
+        border: 1px solid var(--bd);
+        border-radius: 10px;
+        padding: 10px;
+        margin-bottom: 8px;
+        font-size: 13px;
+      }
+      .card .t {
+        font-weight: 600;
+      }
+      .card .l {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        color: var(--mf);
+      }
+      .card .l span:last-child {
+        color: var(--fg);
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+      }
+      .card .mais {
+        color: var(--p);
+        font-size: 12px;
+        margin-top: 4px;
+      }
+      .rec {
+        border: 2px solid var(--pri);
+      }
+      .quadro table {
+        white-space: normal;
+        font-size: 14px;
+      }
+      .quadro th,
+      .quadro td {
+        text-align: left;
+        border-bottom: 1px solid var(--rule);
+        background: none;
+        position: static;
+        color: var(--ink);
+      }
+      .quadro th:first-child,
+      .quadro td:first-child {
+        position: static;
+        border-right: 0;
+        background: none;
+      }
+      code {
+        font-size: 0.92em;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="w">
+      <h1>Plano de Preço — categorias no Plano Consolidado</h1>
+      <p class="lead">
+        Hoje, no Superset, cada categoria (“1 CAMARÃO”, “2 PEIXES E FRUTOS DO MAR”…) aparece como
+        uma linha a mais da tabela, com quantidade 0 e R$ 0,00. As cinco propostas abaixo trocam
+        esse esquema. Todas usam o <b>DataReport</b> do <code>@gia-cb/ui</code> alpha.72 como é
+        entregue (busca, filtros por coluna, Exportar, calculadora, cartão no celular); muda só a
+        composição. Dados reais do DW, <b>toda a rede, 01/2026 a 10/2026</b>, com as regras já
+        decididas: um item por linha (as Vasto separadas: “2.1 BIJUPIRA” ao lado de “2.1 BACALHAU
+        LOMBO”), loja e mês no melhor e no pior preço, preço médio simples e total gasto como no
+        Superset. São 120 itens em 7 categorias; aqui, os de Camarão e os 6 primeiros de Peixes.
+        Cada amostra é a área de 960 px de uma janela de 1024 px, no claro e no escuro.
+      </p>
+      <div id="props"></div>
+
+      <section class="prop">
+        <h2>No celular (proposta A)</h2>
+        <p class="what">
+          O <b>DataReport</b> vira cartões abaixo de 768 px. A categoria vira um cabeçalho que
+          abre e fecha os cartões dela, com o total gasto; no cartão, o item, o melhor e o pior
+          preço com a loja e o mês, e o resto em “ver mais”. Nas propostas B a E o cartão é o
+          mesmo: B mantém o cabeçalho sem total e sem fechar; C e E põem o seletor acima dos
+          cartões; D põe o selo da categoria dentro do cartão.
+        </p>
+        <div class="temas">
+          <div class="amostra tl">
+            <p class="rot">Claro · 390 px</p>
+            <div class="cel" id="cel-l"></div>
+          </div>
+          <div class="amostra td">
+            <p class="rot">Escuro · 390 px</p>
+            <div class="cel" id="cel-d"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="prop quadro">
+        <h2>Recomendação</h2>
+        <table>
+          <tr>
+            <th>Proposta</th>
+            <th>Altura a mais na tela</th>
+            <th>Veredito</th>
+          </tr>
+          <tr>
+            <td><b>A — Árvore que recolhe</b></td>
+            <td>1 linha por categoria aberta; fechadas, 7 linhas no total</td>
+            <td>
+              <b>Recomendada.</b> Mantém a leitura por categoria do Superset, mas a linha da
+              categoria passa a dizer alguma coisa (itens e total gasto), fica presa no topo ao
+              rolar e fecha o que não interessa. Tudo com props do <code>DataReport</code>
+              (<code>linhaFixa</code>, <code>secaoDaLinha</code>, <code>sorting</code> controlado).
+            </td>
+          </tr>
+          <tr>
+            <td>B — Faixa de seção</td>
+            <td>1 faixa fina por categoria (~24 px)</td>
+            <td>A mais simples e limpa; perde o total da categoria e não fecha.</td>
+          </tr>
+          <tr>
+            <td>C — Seletor de categoria</td>
+            <td>~44 px (uma linha de botões)</td>
+            <td>Bom para quem trabalha uma categoria por vez; perde a visão da rede inteira.</td>
+          </tr>
+          <tr>
+            <td>D — Selo na linha</td>
+            <td>nenhuma</td>
+            <td>
+              A melhor para ordenar a rede toda (ex.: maior gasto); a categoria vira só um filtro
+              de coluna.
+            </td>
+          </tr>
+          <tr>
+            <td>E — Totais por categoria</td>
+            <td>~110 px (barra com 2 linhas)</td>
+            <td>
+              Mostra o gasto de cada categoria de cara (padrão 3); ocupa altura e repete o que a
+              árvore A já mostra na linha da categoria.
+            </td>
+          </tr>
+        </table>
+      </section>
+    </div>
+
+    <script>
+      const DADOS = {"itens": [{"cat": "1", "idx": "1.1", "descr": "CAMARAO 08/10 INTEIRO", "un": "KG", "mel": 62.43, "lm": "18.VASTO BSB · 04/2026", "pio": 150.0, "lp": "18.VASTO BSB · 03/2026", "med": 85.52, "qtd": 552.0, "gasto": 5245.14}, {"cat": "1", "idx": "1.1", "descr": "MIX 26-50", "un": "KG", "mel": 40.53, "lm": "73.PLUS CE · 03/2026", "pio": 1340.0, "lp": "26.CB UBERLANDIA · 01/2026", "med": 62.66, "qtd": 613960.0, "gasto": 19123353.24}, {"cat": "1", "idx": "1.2", "descr": "CAMARAO 16/20 DCOL", "un": "KG", "mel": 66.64, "lm": "60.CB VASTO FORTALEZA · 02/2026", "pio": 219.97, "lp": "60.CB VASTO FORTALEZA · 01/2026", "med": 127.26, "qtd": 988.0, "gasto": 17955.55}, {"cat": "1", "idx": "1.2", "descr": "MIX 16-25", "un": "KG", "mel": 48.2, "lm": "27.CB SP MARKET · 08/2026", "pio": 380.0, "lp": "26.CB UBERLANDIA · 01/2026", "med": 82.89, "qtd": 182513.0, "gasto": 6635011.33}, {"cat": "1", "idx": "1.3", "descr": "MIX 20-40", "un": "KG", "mel": 32.0, "lm": "26.CB UBERLANDIA · 01/2026", "pio": 82.49, "lp": "62.CB ANAPOLIS · 07/2026", "med": 48.44, "qtd": 33581.0, "gasto": 540328.53}, {"cat": "1", "idx": "1.4", "descr": "MIX 61-130UP", "un": "KG", "mel": 38.34, "lm": "23.CB MANAUS · 01/2026", "pio": 79.9, "lp": "73.PLUS CE · 07/2026", "med": 42.78, "qtd": 11115.0, "gasto": 36149.36}, {"cat": "1", "idx": "1.5", "descr": "51/60", "un": "KG", "mel": 23.7, "lm": "27.CB SP MARKET · 08/2026", "pio": 600.0, "lp": "26.CB UBERLANDIA · 01/2026", "med": 52.79, "qtd": 228472.0, "gasto": 4852902.25}, {"cat": "1", "idx": "1.6", "descr": "80/100", "un": "KG", "mel": 22.52, "lm": "23.CB MANAUS · 01/2026", "pio": 47.9, "lp": "46.CB SÃO JOSE DO RIO PRETO · 03/2026", "med": 23.79, "qtd": 32681.0, "gasto": 273686.0}, {"cat": "2", "idx": "2.1", "descr": "BACALHAU LOMBO", "un": "KG", "mel": 70.5, "lm": "49.CB DEL REY · 06/2026", "pio": 239.75, "lp": "40.CB IGUATEMI FORTALEZA · 01/2026", "med": 157.7, "qtd": 27512.0, "gasto": 999636.2}, {"cat": "2", "idx": "2.1", "descr": "BIJUPIRA", "un": "KG", "mel": 36.9, "lm": "17.VST RECIFE · 07/2026", "pio": 106.94, "lp": "17.VST RECIFE · 02/2026", "med": 51.27, "qtd": 4995.0, "gasto": 24390.6}, {"cat": "2", "idx": "2.2", "descr": "FILÉ DE CORVINA", "un": "KG", "mel": 34.9, "lm": "94.CB JUIZ DE FORA · 01/2026", "pio": 75.0, "lp": "26.CB UBERLANDIA · 10/2026", "med": 40.04, "qtd": 21410.0, "gasto": 146373.9}, {"cat": "2", "idx": "2.2", "descr": "LAGOSTA (CAUDA) TIPO EXPORTACAO 08", "un": "KG", "mel": 49.5, "lm": "17.VST RECIFE · 06/2026", "pio": 236.0, "lp": "18.VASTO BSB · 10/2026", "med": 111.58, "qtd": 684.0, "gasto": 7264.61}, {"cat": "2", "idx": "2.3", "descr": "FILÉ DE DOURADO", "un": "KG", "mel": null, "lm": null, "pio": null, "lp": null, "med": null, "qtd": 0.0, "gasto": 0.0}, {"cat": "2", "idx": "2.3", "descr": "SALMAO INTEIRO", "un": "KG", "mel": 40.71, "lm": "69.VST SÃO JOSE DOS CAMPOS · 02/2026", "pio": 329.43, "lp": "17.VST RECIFE · 02/2026", "med": 56.94, "qtd": 23092.0, "gasto": 1043609.32}], "cats": [{"num": "1", "nome": "CAMARÃO", "itens": 8, "gasto": 31484631.4}, {"num": "2", "nome": "PEIXES E FRUTOS DO MAR", "itens": 17, "gasto": 11785151.01}, {"num": "3", "nome": "CARNES", "itens": 14, "gasto": 26738291.09}, {"num": "4", "nome": "HORTIFRUTI", "itens": 24, "gasto": 54476802.39000001}, {"num": "5", "nome": "LEITES E DERIVADOS", "itens": 17, "gasto": 68976221.76}, {"num": "6", "nome": "SECOS E CONGELADOS", "itens": 27, "gasto": 43425832.76}, {"num": "7", "nome": "BEBIDAS", "itens": 13, "gasto": 18410226.29}]}
+      const moeda = (v) =>
+        v == null ? '' : 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+      const mi = (v) => 'R$ ' + (v / 1e6).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' mi'
+      const num = (v) => v.toLocaleString('pt-BR', { maximumFractionDigits: 0 })
+      const unid = (u) => ({ KG: 'kg', UND: 'un', Unidade: 'un', L: 'L' })[u] || u.toLowerCase()
+      const loja = (s) => {
+        if (!s) return ''
+        const [l, m] = s.split(' · ')
+        return l + ' <span class="mes">· ' + m + '</span>'
+      }
+      const nomeCat = (c) => c.nome.charAt(0) + c.nome.slice(1).toLowerCase()
+      const cat = (n) => DADOS.cats.find((c) => c.num === n)
+      const itensDe = (n) => DADOS.itens.filter((i) => i.cat === n)
+      const alerta = () => '' // preço fora da curva: mostrar como vem ou sinalizar ainda está em aberto
+
+      const cab = (extra = '') =>
+        `<tr>${extra}<th class="txt">Item</th><th>Melhor preço</th><th class="txt">Loja do melhor</th><th>Pior preço</th><th class="txt">Loja do pior</th><th>Preço médio</th><th>Quantidade</th><th>Total gasto</th></tr>`
+      const cels = (i) =>
+        i.mel == null
+          ? `<td class="vazio">—</td><td class="txt vazio">sem compra no período</td><td class="vazio">—</td><td class="txt vazio"></td><td class="vazio">—</td><td>0<span class="un">${unid(i.un)}</span></td><td>${moeda(0)}</td>`
+          : `<td>${moeda(i.mel)}</td><td class="txt">${loja(i.lm)}</td><td class="${alerta(i, i.pio)}">${moeda(i.pio)}</td><td class="txt">${loja(i.lp)}</td><td>${moeda(i.med)}</td><td>${num(i.qtd)}<span class="un">${unid(i.un)}</span></td><td>${moeda(i.gasto)}</td>`
+      const linha = (i, cls = '', antes = '') => `<tr>${antes}<td class="${cls}">${i.idx} ${i.descr}</td>${cels(i)}</tr>`
+      const barra = (extra = '') =>
+        `<div class="bar"><span class="busca">Buscar…</span>${extra}<span class="btn dir">Filtros</span><span class="btn">Colunas</span><span class="btn">Exportar</span></div>`
+
+      const P = []
+
+      // A — árvore
+      P.push({
+        id: 'A',
+        titulo: 'A — Árvore que recolhe',
+        rec: true,
+        what: 'A categoria vira a linha-pai de uma árvore no DataReport: chevron para abrir e fechar, nome, quantos itens e o total gasto da categoria. Ao rolar, a linha da categoria aberta fica presa no topo (linhaFixa + secaoDaLinha). A ordenação vale dentro de cada categoria (sorting controlado), sem misturar os grupos. Botões “Abrir todas / Fechar todas” na barra.',
+        altura: '+1 linha (~33 px) por categoria; tudo fechado, a tabela tem 7 linhas',
+        pro: 'Lê por categoria como no Superset, mas a linha diz algo (itens e gasto); fecha o que não interessa; contexto fixo ao rolar.',
+        con: 'Ordenar pelo total gasto ordena dentro de cada categoria, não a rede toda. Quantidade da categoria não aparece (mistura kg, un e L).',
+        html: () => {
+          let h = barra('<span class="btn">Abrir todas</span><span class="btn">Fechar todas</span>') + '<table>' + cab()
+          for (const c of DADOS.cats) {
+            const aberta = c.num === '1' || c.num === '2'
+            h += `<tr class="grp"><td><span class="chev">${aberta ? '▾' : '▸'}</span>${c.num} ${c.nome}<span class="cnt">${c.itens} itens</span>${c.num === '2' ? '<span class="fixa">fica no topo ao rolar</span>' : ''}</td><td colspan="6"></td><td>${moeda(c.gasto)}</td></tr>`
+            if (aberta) for (const i of itensDe(c.num)) h += linha(i, 'ind')
+            if (c.num === '2') h += `<tr><td class="ind vazio">… mais 11 itens</td><td colspan="7"></td></tr>`
+          }
+          return h + '</table>'
+        },
+      })
+
+      // B — faixa
+      P.push({
+        id: 'B',
+        titulo: 'B — Faixa de seção, sem números',
+        what: 'A categoria vira uma faixa fina, em maiúsculas e cinza, que separa os itens (sem os zeros do Superset). Fica presa no topo ao rolar. Não abre nem fecha: todos os itens ficam à vista.',
+        altura: '+1 faixa (~24 px) por categoria',
+        pro: 'A mais limpa e parecida com o que o usuário já conhece, sem a linha de zeros.',
+        con: 'Sem o total gasto da categoria; não dá para esconder categorias; 120 itens sempre na rolagem.',
+        html: () => {
+          let h = barra() + '<table>' + cab()
+          for (const n of ['1', '2']) {
+            const c = cat(n)
+            h += `<tr class="faixa"><td colspan="8">${c.num} · ${c.nome} · ${c.itens} itens</td></tr>`
+            for (const i of itensDe(n)) h += linha(i)
+          }
+          return h + `<tr><td class="vazio">… 4 mais de Peixes e as outras 5 categorias</td><td colspan="7"></td></tr></table>`
+        },
+      })
+
+      // C — seletor
+      P.push({
+        id: 'C',
+        titulo: 'C — Seletor de categoria acima da tabela',
+        what: 'Um seletor (SegmentedControl do SDK) com “Todas” e as 7 categorias fica entre a barra do DataReport e a tabela. A tabela é plana, só com os itens da categoria escolhida; em “Todas”, ganha a coluna Categoria. O Exportar leva a categoria escolhida.',
+        altura: '+~44 px (uma linha de botões)',
+        pro: 'Foco numa categoria por vez; ordenação livre dentro dela; tabela curta.',
+        con: 'Perde a visão da rede inteira de uma vez; 8 botões rolam para o lado em tela estreita e no celular.',
+        html: () => {
+          const segs = ['Todas', 'Camarão', 'Peixes e frutos do mar', 'Carnes', 'Hortifrúti', 'Leites e derivados', 'Secos e congelados', 'Bebidas']
+          let h = barra() + `<div class="seg">${segs.map((s) => `<span class="${s === 'Camarão' ? 'on' : ''}">${s}</span>`).join('')}</div><div style="height:8px"></div><table>` + cab()
+          for (const i of itensDe('1')) h += linha(i)
+          return h + '</table><div class="nota">Camarão: 8 itens · total gasto ' + moeda(cat('1').gasto) + '</div>'
+        },
+      })
+
+      // D — selo
+      P.push({
+        id: 'D',
+        titulo: 'D — Tabela plana com selo da categoria',
+        what: 'Sem linhas de grupo: cada item leva a categoria num selo, numa coluna própria, que filtra e ordena como as outras (filtros por coluna do DataReport). Aqui, ordenada pelo Total gasto, do maior para o menor, misturando as categorias.',
+        altura: 'nenhuma a mais',
+        pro: 'Ordena a rede toda por qualquer coluna (ex.: os itens que mais gastam); a mais compacta.',
+        con: 'Some a leitura por categoria; não mostra o total da categoria; precisa do filtro de coluna para ver uma categoria só.',
+        html: () => {
+          const its = [...DADOS.itens].sort((a, b) => b.gasto - a.gasto).slice(0, 12)
+          let h = barra() + '<table>' + cab('<th class="txt">Categoria</th>').replace('<th>Total gasto</th>', '<th class="ord">Total gasto ▼</th>')
+          for (const i of its) h += `<tr><td><span class="selo">${nomeCat(cat(i.cat))}</span></td><td class="txt">${i.idx} ${i.descr}</td>${cels(i)}</tr>`
+          return h + '</table>'
+        },
+      })
+
+      // E — indicadores
+      P.push({
+        id: 'E',
+        titulo: 'E — Totais por categoria que filtram a tabela',
+        what: 'Acima da tabela, a barra de indicadores do padrão 3: um card por categoria com o total gasto e quantos itens. O clique no card mostra na tabela só os itens dela; clicar de novo, ou no X do filtro, volta a todos. A tabela é plana, com a coluna Categoria.',
+        altura: '+~110 px (barra de 2 linhas a 1024 px; recolhe pelo padrão 10)',
+        pro: 'O gasto de cada categoria aparece de cara, sem rolar; o filtro é um clique.',
+        con: 'Ocupa altura acima da tabela; mais uma peça (cópia da BarraIndicadores do padrão 3).',
+        html: () => {
+          let h = '<div class="ibar">'
+          for (const c of DADOS.cats)
+            h += `<div class="i${c.num === '1' ? ' on' : ''}"><span class="q">${c.num}</span><div><div class="v">${mi(c.gasto)}</div><div class="l">${nomeCat(c).toLowerCase()} · ${c.itens} itens</div></div></div>`
+          h += `<div class="i"><span class="q">Σ</span><div><div class="v">${mi(DADOS.cats.reduce((s, c) => s + c.gasto, 0))}</div><div class="l">total gasto · 120 itens</div></div></div></div>`
+          h += '<div class="area">' + barra('<span class="btn filtro">Camarão ✕</span>') + '<table>' + cab()
+          for (const i of itensDe('1')) h += linha(i)
+          return h + '</table></div>'
+        },
+        semArea: true,
+      })
+
+      const alvo = document.getElementById('props')
+      for (const p of P) {
+        const amostra = (tema, rot) =>
+          `<div class="amostra ${tema}"><p class="rot">${rot} · janela de 1024 px</p>${p.semArea ? p.html() : `<div class="area">${p.html()}</div>`}</div>`
+        alvo.insertAdjacentHTML(
+          'beforeend',
+          `<section class="prop${p.rec ? ' rec' : ''}"><h2>${p.titulo}${p.rec ? '<span class="tag">Recomendada</span>' : ''}</h2><p class="what">${p.what}</p><div class="temas">${amostra('tl', 'Claro')}${amostra('td', 'Escuro')}</div><div class="meta"><div><b>Altura</b>${p.altura}</div><div><b>Prós</b><span class="pro">${p.pro}</span></div><div><b>Contras</b><span class="con">${p.con}</span></div></div></section>`
+        )
+      }
+
+      const celular = () => {
+        const c1 = cat('1')
+        let h = `<div class="cgrp"><span>▾ ${c1.num} ${c1.nome} <small>· ${c1.itens} itens</small></span><span>${mi(c1.gasto)}</span></div>`
+        for (const i of itensDe('1').slice(0, 3))
+          h += `<div class="card"><div class="t">${i.idx} ${i.descr}</div><div class="l"><span>Melhor preço</span><span>${moeda(i.mel)}<br><small>${i.lm}</small></span></div><div class="l"><span>Pior preço</span><span>${moeda(i.pio)}<br><small>${i.lp}</small></span></div><div class="mais">ver mais 3 campos</div></div>`
+        for (const n of ['2', '3']) {
+          const c = cat(n)
+          h += `<div class="cgrp"><span>▸ ${c.num} ${c.nome} <small>· ${c.itens} itens</small></span><span>${mi(c.gasto)}</span></div>`
+        }
+        return h
+      }
+      document.getElementById('cel-l').innerHTML = celular()
+      document.getElementById('cel-d').innerHTML = celular()
+    </script>
+  </body>
+</html>

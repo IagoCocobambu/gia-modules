@@ -1,0 +1,144 @@
+# Plano de Preço — conceito
+
+> Módulo `plano-preco` · SDK `0.1.0-alpha.72` · template `rich-api` (leitura do DW por handler)
+> Situação: **rascunho** (30/11/2026), com a 1ª aba, **Plano Consolidado**, em detalhe.
+> Marque com **(suposição)** tudo que não veio do usuário.
+
+## 1. Para que serve
+
+Leva para o portal o painel **Plano de Preços** do Superset: os preços de compra dos
+itens do plano (camarão, peixes, carnes, hortifrúti, laticínios, secos e bebidas) em
+todas as lojas da rede. A 1ª aba, **Plano Consolidado**, mostra para cada item o
+**melhor** e o **pior** preço da rede no período, com a loja e o mês em que cada um
+aconteceu, o preço médio, a quantidade comprada e o total gasto.
+
+## 2. Quem usa
+
+| Perfil                                         | Para quê                                                       | Onde                 |
+| ---------------------------------------------- | -------------------------------------------------------------- | -------------------- |
+| Compras / suprimentos **(suposição)**          | achar a loja que compra mais caro e negociar pelo melhor preço | computador           |
+| Diretoria e gerentes regionais **(suposição)** | acompanhar o gasto da rede com os itens do plano               | computador e celular |
+
+## 3. Fluxo de uso
+
+1. Abre o módulo em **Dashboards › Planos › Plano de Preço** (ao lado do Plano de Adega).
+2. As **abas** ficam **em cima, abaixo da barra de filtros** (decisão do usuário,
+   30/11/2026: igual ao Plano de Adega; exceção ao padrão 7). Abre na **Plano
+   Consolidado**.
+3. Escolhe o **período**: mês inicial e mês final (`SeletorDeCompetencia`), e clica
+   em **Pesquisar**. O período abre no ano corrente até o último mês com dado
+   **(suposição)**.
+4. A tabela traz um item por linha, numa **árvore por categoria** (proposta A, seção 8):
+   a linha da categoria mostra quantos itens e o total gasto, abre e fecha, e fica presa no
+   topo ao rolar. Ordena (dentro de cada categoria), busca, filtra pelas colunas e
+   **Exporta** o Excel (os itens, inclusive os das categorias fechadas).
+
+No celular: a barra de filtros recolhe ao pesquisar (padrão 1) e a tabela vira
+cartões do `DataReport`, com o nome de cada valor; a categoria é um cabeçalho que abre e
+fecha os cartões dela, com o total gasto.
+
+Abas da tela, na ordem do Superset (só a 1ª entra agora; as outras, uma a uma, cada
+uma com o seu conceito):
+
+1. **Plano Consolidado** (esta versão)
+2. Plano Individual
+3. Gasto vs. Faturamento
+4. Plano Comparativo
+5. Análise de Consumo
+6. Análise Marcas
+7. Gráfico Comparativo (Lojas)
+8. Gráfico Comparativo (Meses)
+9. Tabela Comparativa
+
+## 4. Dados
+
+| Dado           | Fonte                                                                                  | Chave e período                                                              | Lê ou grava |
+| -------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ----------- |
+| Plano de preço | DW (Postgres), `planos_superset.fato_plano_precos_mat`, pelo `GIA_SERVER_DATABASE_URL` | loja (nome) + `ano` + `mes` + item (`indice_formatado` + `descricao_indice`) | só lê       |
+
+- **Não grava nada.** Sem trava de teste (padrão 12 não se aplica) e sem migrations.
+- **Toda a rede** (decisão do usuário, 30/11/2026): o consolidado junta todas as
+  lojas para qualquer usuário com a permissão de leitura, como no Superset. O
+  handler não filtra pelo escopo de loja do usuário.
+- **A tabela** (lida em 30/11/2026): tabela comum, 89 MB, ~163 mil linhas; uma linha
+  por loja × mês × item. Dados de **01/2025 a 10/2026**, atualizada até 24/11/2026.
+  Colunas usadas: `ano`, `mes`, `loja`, `nivel_1` (categoria), `nivel_2` (conta),
+  `indice_formatado`, `descricao_indice`, `medida`, `preco`, `quantidade`.
+- **Linhas de categoria**: em cada loja e mês há uma linha por categoria (`nivel_2 =
+nivel_1`, ex.: “1 CAMARÃO”) com preço e quantidade **zero** e o `total` da categoria.
+  No Superset ela aparece com 0 e R$ 0,00.
+- **Linhas de total** `9999 TOTAL` e `99999 TOTAL`: ficam fora, como no Superset.
+- **Loja de teste** `999.VST TECH HOMOLOG`: fica fora, como no Superset.
+- **Origem**: o DW também tem o schema `plano_preco` (`indices`, `planos`, `resumo`,
+  `status`), que o usuário do módulo lê. A fato está em dia, então o módulo lê a fato,
+  como o Superset **(suposição)**.
+- **Query do Superset no Postgres**: o `ELEMENT_AT(ARRAY_AGG(...), 1)` é do
+  Trino/Presto; no Postgres vira `(ARRAY_AGG(...) FILTER (...))[1]`. A versão
+  corrigida está em `docs/dados/consolidado-superset-postgres.sql` e reproduz o print
+  (ex.: 1.1 MIX 26-50 em 2026: R$ 40,53 · 73.PLUS CE · R$ 1.340,00 · 26.CB UBERLANDIA ·
+  R$ 63,03 · 614.512).
+
+## 5. Regras de negócio
+
+| #   | Regra                                                                                                                                                                                                                                                                                                                                                   | Exemplo (01 a 10/2026)                                                                                                                                                                            | Origem                                        |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| R1  | **Uma linha por item real** = número + descrição (`indice_formatado` + `descricao_indice`), não pela conta (`nivel_2`). As 7 lojas Vasto (17.VST RECIFE, 18.VASTO BSB, 25.VST BELO HORIZONTE, 48.CB VASTO SUL, 60.CB VASTO FORTALEZA, 69.VST SÃO JOSE DOS CAMPOS, 86.VST BARRA) têm outro cadastro com os mesmos números, e o Superset juntava os dois. | “2.1 BACALHAU LOMBO”: melhor preço R$ 70,50 (49.CB DEL REY · 06/2026), e não R$ 36,90 da 17.VST RECIFE, que era **BIJUPIRÁ** — agora linha própria “2.1 BIJUPIRÁ”. 127 itens em vez de 99 contas. | usuário, 30/11/2026                           |
+| R2  | **Melhor preço** = menor preço diferente de zero no período, em todas as lojas e meses. **Pior preço** = o maior.                                                                                                                                                                                                                                       | MIX 26-50: R$ 40,53 e R$ 1.340,00                                                                                                                                                                 | query do Superset                             |
+| R3  | **Loja do melhor / pior preço** = a loja e o **mês** desse preço (“73.PLUS CE · 03/2026”). Empate: a loja em ordem alfabética, depois o mês mais antigo **(suposição para o mês)**.                                                                                                                                                                     | MIX 26-50: 73.PLUS CE · 03/2026                                                                                                                                                                   | usuário, 30/11/2026 (mês); desempate da query |
+| R4  | **Preço médio** = média **simples** dos preços diferentes de zero (cada loja × mês pesa igual), como no Superset.                                                                                                                                                                                                                                       | MIX 26-50: R$ 62,66                                                                                                                                                                               | usuário, 30/11/2026                           |
+| R5  | **Quantidade** = soma das quantidades do período, na unidade do item (`medida`: KG, UND, L…).                                                                                                                                                                                                                                                           | MIX 26-50: 613.960 kg                                                                                                                                                                             | query do Superset                             |
+| R6  | **Total gasto** = média do preço **contando os zeros** × soma da quantidade, **igual ao Superset**. Não é a soma do que foi comprado (que daria cerca do dobro).                                                                                                                                                                                        | MIX 26-50: R$ 19.123.353,24 (soma das compras seria ~R$ 36,7 mi em 2026)                                                                                                                          | usuário, 30/11/2026                           |
+| R7  | **Período** = intervalo de meses (mês inicial e final).                                                                                                                                                                                                                                                                                                 | 01/2026 a 10/2026                                                                                                                                                                                 | usuário, 30/11/2026                           |
+| R8  | Item sem nenhum preço no período aparece com os preços em branco, quantidade 0 e total R$ 0,00 **(suposição)**.                                                                                                                                                                                                                                         | 2.3 FILÉ DE DOURADO                                                                                                                                                                               | —                                             |
+| R9  | Preço fora da curva é mostrado **como vem do DW**, sem destaque.                                                                                                                                                                                                                                                                                        | MIX 26-50 a R$ 1.340,00/kg na 26.CB UBERLANDIA · 01/2026; FILÉ DE SALMÃO a R$ 1.425,45 na 33.CB ELDORADO · 10/2026                                                                                | usuário, 30/11/2026                           |
+| R10 | Ordem: pela numeração do item (1.1, 1.2 … 1.10), como no print **(suposição)** — a query ordena por melhor preço, mas o print mostra pela conta.                                                                                                                                                                                                        | —                                                                                                                                                                                                 | print do Superset                             |
+| R11 | **Categoria** = linha-pai da árvore: número e nome, quantos itens e o **total gasto da categoria** (soma do total gasto dos itens, R6). Sem quantidade (mistura kg, un e L) nem preços. Abre e fecha; começa toda aberta **(suposição)**.                                                                                                               | 1 CAMARÃO · 8 itens · R$ 31.484.631,40                                                                                                                                                            | usuário, 30/11/2026 (proposta A)              |
+
+## 6. Permissões
+
+| Chave              | O que libera                                                                                               |
+| ------------------ | ---------------------------------------------------------------------------------------------------------- |
+| `plano-preco.ler`  | abrir a tela, consultar o plano da rede inteira e **Exportar** o Excel (padrão 20)                         |
+| 2ª chave reservada | exigida pelo `gia validate` até a alpha.72 (padrão 20, Q-03 do `couvert`); não libera nada **(suposição)** |
+
+## 7. Fora do escopo
+
+- As abas 2 a 9 (cada uma terá o seu conceito, na ordem da tela).
+- Gravar ou editar o plano de preço.
+- Corrigir os dados do DW (preços fora da curva, catálogo das Vasto na `nivel_2`).
+
+## 8. Componentes
+
+| Peça                                          | Onde existe                                                                                                                                          | Decisão                                                                                                                                                                                                                                                         | Artefato                              |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| Barra de filtros (título, período, Pesquisar) | SDK — `ListHeader`; workspace — padrões 1, 8 e 19                                                                                                    | usar do SDK, com recolher no celular e barra enxuta depois da pesquisa                                                                                                                                                                                          | —                                     |
+| Período (mês inicial e final)                 | SDK — `SeletorDeCompetencia` (`@gia-cb/ui`, competencia)                                                                                             | usar do SDK, como entregue                                                                                                                                                                                                                                      | —                                     |
+| Abas da tela                                  | SDK — `Tabs`                                                                                                                                         | `Tabs` do SDK **em cima**, abaixo dos filtros (usuário, 30/11/2026; exceção ao padrão 7, como no Plano de Adega)                                                                                                                                                | —                                     |
+| Tabela do consolidado                         | SDK — `DataReport` (busca, filtros por coluna, Exportar, calculadora, cartão no celular; árvore com `linhaFixa`/`secaoDaLinha`/`sorting` controlado) | usar do SDK; categorias = **proposta A, árvore que recolhe** (usuário, 30/11/2026): linha-pai com itens e total gasto, `linhaFixa` + `secaoDaLinha` para ficar no topo ao rolar, `sorting` controlado (ordena dentro da categoria), Abrir/Fechar todas na barra | `artefatos/categorias-propostas.html` |
+| Mensagem de erro                              | workspace — padrão 11 (`MensagemErro`, ref. `fechamento-ifood-mensal`)                                                                               | cópia da referência (padrão 16)                                                                                                                                                                                                                                 | —                                     |
+| Estado vazio                                  | SDK — `EmptyState`                                                                                                                                   | usar do SDK                                                                                                                                                                                                                                                     | —                                     |
+| Exportar Excel                                | SDK — `exportFileName`/`onExport` do `DataReport` + `nomeArquivoExport`                                                                              | usar do SDK, com a `.ler` (padrão 20)                                                                                                                                                                                                                           | —                                     |
+| Dica (tooltip)                                | workspace — padrão 2 (`Dica`, ref. `fechamento-maestro`)                                                                                             | cópia da referência, se a tela tiver tooltip                                                                                                                                                                                                                    | —                                     |
+| Tour e FAQ                                    | SDK — `TourGuide`, `TourReplayButton`, `faq.ts`                                                                                                      | usar do SDK                                                                                                                                                                                                                                                     | —                                     |
+
+Categorias — escolhida a **proposta A** em 30/11/2026 (era a recomendada): mantém a
+leitura por categoria do Superset, mas a linha da categoria passa a dizer algo (itens e
+total gasto) e fecha o que não interessa.
+
+Nenhuma peça desta aba falta no SDK: as 5 propostas de categoria são composições do
+`DataReport` (e de `SegmentedControl`/`Badge` onde aparece). Por isso não há
+questionamento novo ao SDK.
+
+## 9. Questionamentos ao SDK
+
+| Nº  | Tema                                                      | Situação                                                                                 | Solução provisória             |
+| --- | --------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------ |
+| —   | `gia validate` exige 2ª permissão em módulo só de leitura | aberto, citado de `couvert/docs/questionamentos-sdk/Q-03-permissao-modulo-so-leitura.md` | 2ª chave reservada (padrão 20) |
+
+## 10. Perguntas em aberto
+
+- [x] Como mostrar as categorias: proposta A (30/11/2026).
+- [ ] Quem usa (público da permissão) — seção 2 é suposição.
+- [ ] Ler da fato (como o Superset) ou da origem `plano_preco` — suposição: a fato.
+- [x] Preços fora da curva: como vêm do DW (30/11/2026).
+- [ ] Período inicial ao abrir a tela (suposição: ano corrente até o último mês com dado).
