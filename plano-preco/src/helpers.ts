@@ -95,7 +95,15 @@ export function agruparPorCategoria(itens: ItemConsolidado[]): Categoria[] {
 
 /** Coluna pela qual a tabela ordena os itens dentro de cada categoria. */
 export type ColunaOrdenavel =
-  'item' | 'melhor' | 'lojaMelhor' | 'pior' | 'lojaPior' | 'medio' | 'quantidade' | 'gasto'
+  | 'item'
+  | 'marca'
+  | 'melhor'
+  | 'lojaMelhor'
+  | 'pior'
+  | 'lojaPior'
+  | 'medio'
+  | 'quantidade'
+  | 'gasto'
 
 /** O valor do item na coluna, para ordenar. */
 function valorParaOrdenar(i: ItemConsolidado, coluna: ColunaOrdenavel): number | string | null {

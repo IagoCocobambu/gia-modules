@@ -39,6 +39,7 @@ interface Coluna {
 const COLUNAS: Coluna[] = [
   { titulo: 'Categoria', largura: 26, valor: (i) => `${i.categoria} ${i.categoriaNome}`.trim() },
   { titulo: 'Item', largura: 44, valor: (i) => `${i.indice} ${i.descricao}`.trim() },
+  { titulo: 'Marca', largura: 12, valor: (i) => i.marca },
   { titulo: 'Unidade', largura: 9, valor: (i) => formatUnidade(i.medida) || null },
   { titulo: 'Melhor preço', largura: 14, moeda: true, valor: (i) => i.melhor },
   { titulo: 'Loja do melhor preço', largura: 30, valor: (i) => i.lojaMelhor },

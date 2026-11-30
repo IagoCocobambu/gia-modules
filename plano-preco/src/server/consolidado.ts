@@ -16,6 +16,9 @@ import { defineHandler, HttpError, sql } from '@gia-cb/sdk/server'
 // - R4: preço médio = média SIMPLES dos preços diferentes de zero;
 // - R6: total gasto = média do preço CONTANDO os zeros × soma da quantidade, igual ao
 //   Superset (não é a soma do que foi comprado);
+// - R12: a marca do item — CB, Vasto ou CB e Vasto (o mesmo produto nas duas listas) —
+//   pelas lojas que têm o item no período; loja Vasto = nome com VST ou VASTO (as 7 lojas
+//   da Vasto em 30/11/2026);
 // - toda a rede: o consolidado junta todas as lojas para quem tem a `.ler` (sem escopo);
 // - ficam fora a loja de teste `999.VST TECH HOMOLOG`, as linhas `9999 TOTAL` /
 //   `99999 TOTAL` e as linhas de categoria (`nivel_2 = nivel_1`, preço e quantidade zero).
@@ -29,6 +32,9 @@ interface Body {
   ate: string
 }
 
+/** De que lista de compras é o item (R12). */
+type Marca = 'CB' | 'Vasto' | 'CB e Vasto'
+
 interface ItemConsolidado {
   /** Número da categoria (`1`), do `nivel_1` (`1 CAMARÃO`). */
   categoria: string
@@ -36,6 +42,7 @@ interface ItemConsolidado {
   /** `1.1` */
   indice: string
   descricao: string
+  marca: Marca
   /** Unidade do item (`KG`, `UND`, `L`…); vazia quando o DW não diz. */
   medida: string
   melhor: number | null
@@ -61,6 +68,9 @@ interface Resposta {
 }
 
 const MES = /^(\d{4})-(0[1-9]|1[0-2])$/
+
+/** Loja da Vasto, pelo nome (`17.VST RECIFE`, `48.CB VASTO SUL`…) — R12. */
+const LOJA_VASTO = '(VST|VASTO)'
 
 /** Loja de teste da tecnologia, fora do consolidado (como no Superset). */
 const LOJA_TESTE = '999.VST TECH HOMOLOG'
@@ -151,6 +161,8 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
         quantidade: string | null
         gasto: string | null
         lojas: number | string
+        em_cb: boolean
+        em_vasto: boolean
         ultimo: number | string | null
       }>
     >`
@@ -171,6 +183,8 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
         coalesce(sum(quantidade), 0) as quantidade,
         coalesce(avg(preco) * sum(quantidade), 0) as gasto,
         count(distinct loja) filter (where preco <> 0) as lojas,
+        bool_or(loja !~* ${LOJA_VASTO}) as em_cb,
+        bool_or(loja ~* ${LOJA_VASTO}) as em_vasto,
         max(ano * 100 + mes) as ultimo
       from planos_superset.fato_plano_precos_mat
       where ano * 100 + mes between ${inicio} and ${fim}
@@ -192,6 +206,7 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
       categoriaNome,
       indice: (l.indice ?? '').trim(),
       descricao: (l.descricao ?? '').replace(/\s+/g, ' ').trim(),
+      marca: l.em_cb && l.em_vasto ? 'CB e Vasto' : l.em_vasto ? 'Vasto' : 'CB',
       medida: (l.medida ?? '').trim(),
       melhor: numero(l.melhor),
       lojaMelhor,

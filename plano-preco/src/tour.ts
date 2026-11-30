@@ -32,7 +32,7 @@ export const tour = defineTour({
       screen: '/plano-preco',
       target: '[data-tour="plano-preco-tabela"]',
       title: 'Item a item, por categoria',
-      body: 'Cada **categoria** mostra o número de itens e o **total gasto**; clique nela para abrir ou fechar, e ela fica presa no topo ao rolar. Em cada item: o **melhor** e o **pior preço** da rede, com a loja e o mês, o **preço médio**, a **quantidade** e o **total gasto**.',
+      body: 'Cada **categoria** mostra o número de itens e o **total gasto**; clique nela para abrir ou fechar, e ela fica presa no topo ao rolar. Em cada item: a **marca** (CB, Vasto ou as duas), o **melhor** e o **pior preço** da rede, com a loja e o mês, o **preço médio**, a **quantidade** e o **total gasto**.',
       placement: 'top',
     },
     {

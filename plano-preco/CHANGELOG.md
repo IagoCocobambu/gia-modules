@@ -11,6 +11,8 @@ Primeira versão, a partir do painel **Plano de Preços** do Superset sobre
 - **Barras de rolagem finas (30/11/2026)**: a `ROLAGEM_FINA` do Plano de Adega em toda a tela
   (~4 px, sem as setinhas do Windows), no lugar da barra do navegador; questionamento Q-02 ao
   SDK.
+- **Coluna Marca (30/11/2026)**: cada item diz se é da lista do **CB**, da **Vasto** ou das
+  duas (o mesmo produto), pelas lojas que o têm; também no cartão do celular e no Excel.
 - As 9 abas do painel no trilho de `Tabs` do SDK, abaixo dos filtros, dentro da `ScrollTrack`
   do SDK: setas no lugar da barra de rolagem do navegador (proposta C de
   `docs/artefatos/abas-propostas.html`, 30/11/2026); só o **Plano

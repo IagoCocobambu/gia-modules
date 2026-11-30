@@ -1,6 +1,9 @@
 // Tipos do domínio. O shape de `ItemConsolidado` e `ConsolidadoResposta` é o que o handler
 // `src/server/consolidado.ts` devolve (docs/conceito.md §5).
 
+/** De que lista de compras é o item (R12): Coco Bambu, Vasto ou as duas (mesmo produto). */
+export type Marca = 'CB' | 'Vasto' | 'CB e Vasto'
+
 /** Um item do plano de preço no consolidado da rede (R1: número + descrição). */
 export interface ItemConsolidado {
   /** Número da categoria (`1`). */
@@ -10,6 +13,7 @@ export interface ItemConsolidado {
   /** `1.1` */
   indice: string
   descricao: string
+  marca: Marca
   /** Unidade do item (`KG`, `UND`, `L`…); vazia quando o DW não diz. */
   medida: string
   melhor: number | null

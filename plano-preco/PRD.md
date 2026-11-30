@@ -74,7 +74,8 @@ Plano Consolidado tem conteúdo; as outras mostram “em breve”.
 ### RF-3: Plano Consolidado
 
 Árvore no `DataReport`: categoria (itens e total gasto; abre e fecha; presa no topo ao
-rolar) e, abaixo, um item por linha com melhor preço, loja e mês do melhor, pior preço,
+rolar) e, abaixo, um item por linha com a marca (CB, Vasto ou CB e Vasto), melhor preço,
+loja e mês do melhor, pior preço,
 loja e mês do pior, preço médio, quantidade (com a unidade) e total gasto. Ordenação dentro
 de cada categoria; busca; Abrir/Fechar todas.
 
@@ -137,6 +138,8 @@ As regras completas, com exemplos, estão no `docs/conceito.md` §5. Em resumo:
 - R5: quantidade = soma das quantidades do período.
 - R6: total gasto = média do preço contando os zeros × quantidade (igual ao Superset).
 - R11: categoria = total gasto da categoria (soma dos itens) e número de itens.
+- R12: marca do item = CB, Vasto ou CB e Vasto, pelas lojas que têm o item no período (loja
+  Vasto = nome com VST ou VASTO).
 - Fora: loja `999.VST TECH HOMOLOG`, linhas `9999 TOTAL`/`99999 TOTAL`, linhas de
   categoria do DW.
 

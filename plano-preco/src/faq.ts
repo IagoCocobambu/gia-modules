@@ -61,6 +61,8 @@ abaixo dela, os itens.
 ## As colunas
 
 - **Item**: o número e a descrição do item no plano (ex.: **1.1 MIX 26-50**).
+- **Marca**: de que lista de compras é o item — **CB** (Coco Bambu), **Vasto**, ou **CB e
+  Vasto** quando o mesmo produto está nas duas listas (veja “Itens das lojas Vasto”).
 - **Melhor preço**: o **menor** preço pago pelo item no período, entre todas as lojas e
   meses. Preço zero (a loja não comprou) não conta.
 - **Loja do melhor preço**: a loja e o **mês** desse preço (ex.: **73.PLUS CE · 03/2026**).
@@ -92,6 +94,11 @@ própria, que usa os **mesmos números** da lista do Coco Bambu para outros prod
 Por isso, a tabela separa os itens pelo **número e pela descrição**: **2.1 BACALHAU LOMBO**
 e **2.1 BIJUPIRA** são linhas diferentes, cada uma com o seu melhor e pior preço. Assim, o
 preço de um produto nunca é comparado com o de outro.
+
+A coluna **Marca** diz de que lista é cada linha: **CB**, **Vasto**, ou **CB e Vasto** quando
+é o mesmo produto nas duas (aí as lojas das duas marcas são comparadas juntas, numa linha
+só). Use o filtro da coluna Marca para ver só os itens de uma delas. Uma loja é da Vasto
+quando o nome dela tem **VST** ou **VASTO** (ex.: 17.VST RECIFE, 48.CB VASTO SUL).
       `,
     },
     {

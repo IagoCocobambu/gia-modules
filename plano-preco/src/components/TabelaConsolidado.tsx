@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState, type ReactNode } from 'react'
 import { ChevronRight, ChevronsDownUp, ChevronsUpDown, Tags } from 'lucide-react'
 import {
+  Badge,
   Button,
   DataReport,
   EmptyState,
@@ -25,7 +26,7 @@ import {
   quantosItens,
   type ColunaOrdenavel,
 } from '../helpers'
-import type { Consulta, ItemConsolidado, LinhaConsolidado } from '../types'
+import type { Consulta, ItemConsolidado, LinhaConsolidado, Marca } from '../types'
 import { Dica } from './Dica'
 
 // A tabela do Plano Consolidado: o `DataReport` do SDK numa ÁRVORE por categoria (proposta
@@ -51,6 +52,22 @@ const CAMPOS_CARTAO: { id: ColunaOrdenavel; rotulo: string }[] = [
   { id: 'quantidade', rotulo: 'Quantidade' },
   { id: 'gasto', rotulo: 'Total gasto' },
 ]
+
+/** Tom do selo da marca (R12) — os mesmos do selo da adega no Plano de Adega. */
+const TOM_MARCA: Record<Marca, 'info' | 'exception' | 'secondary'> = {
+  CB: 'info',
+  Vasto: 'exception',
+  'CB e Vasto': 'secondary',
+}
+
+/** De que lista de compras é o item: CB, Vasto ou as duas (o mesmo produto). */
+function SeloMarca({ marca }: { marca: Marca }) {
+  return (
+    <Badge variant={TOM_MARCA[marca]} className="shrink-0 whitespace-nowrap">
+      {marca}
+    </Badge>
+  )
+}
 
 function Moeda({ v }: { v: number | null }) {
   if (v === null) return vazio
@@ -134,6 +151,16 @@ function colunas(alternar: (num: string) => void): ColumnDef<LinhaConsolidado, u
         }
         return <span className="block truncate pl-7">{nomeDoItem(l.item)}</span>
       },
+    },
+    {
+      // R12: a lista de compras do item, para não confundir o produto do CB com o da Vasto
+      // que tem o mesmo número (pedido do usuário em 30/11/2026).
+      id: 'marca',
+      header: 'Marca',
+      accessorFn: (l) => doItem(l, (i) => i.marca),
+      meta: { mobile: 'detail', calculadora: false },
+      cell: ({ row }) =>
+        row.original.tipo === 'item' ? <SeloMarca marca={row.original.item.marca} /> : null,
     },
     {
       id: 'melhor',
@@ -442,7 +469,10 @@ export function TabelaConsolidado({
           </div>
         ) : (
           <div className="flex flex-col gap-2">
-            <span className="font-medium text-foreground">{nomeDoItem(l.item)}</span>
+            <div className="flex items-start justify-between gap-2">
+              <span className="font-medium text-foreground">{nomeDoItem(l.item)}</span>
+              {card.columnVisible('marca') && <SeloMarca marca={l.item.marca} />}
+            </div>
             <dl className="grid grid-cols-1 gap-y-1 text-sm">
               {CAMPOS_CARTAO.filter((c) => card.columnVisible(c.id)).map((c) => (
                 <div key={c.id} className="flex min-w-0 items-baseline justify-between gap-3">
