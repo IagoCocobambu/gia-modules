@@ -1,7 +1,6 @@
 import { useCallback, useMemo, useState, type ReactNode } from 'react'
 import { ChevronRight, ChevronsDownUp, ChevronsUpDown, Tags } from 'lucide-react'
 import {
-  Badge,
   Button,
   DataReport,
   EmptyState,
@@ -26,8 +25,9 @@ import {
   quantosItens,
   type ColunaOrdenavel,
 } from '../helpers'
-import type { Consulta, ItemConsolidado, LinhaConsolidado, Marca } from '../types'
+import type { Consulta, ItemConsolidado, LinhaConsolidado } from '../types'
 import { Dica } from './Dica'
+import { SeloMarca } from './SeloMarca'
 
 // A tabela do Plano Consolidado: o `DataReport` do SDK numa ÁRVORE por categoria (proposta
 // A de docs/artefatos/categorias-propostas.html, escolhida em 30/11/2026 — R11):
@@ -52,27 +52,6 @@ const CAMPOS_CARTAO: { id: ColunaOrdenavel; rotulo: string }[] = [
   { id: 'quantidade', rotulo: 'Quantidade' },
   { id: 'gasto', rotulo: 'Total gasto' },
 ]
-
-/** Tom do selo da marca (R12) — os mesmos do selo da adega no Plano de Adega. */
-const TOM_MARCA: Record<Marca, 'info' | 'exception' | 'secondary'> = {
-  CB: 'info',
-  Vasto: 'exception',
-  'CB e Vasto': 'secondary',
-}
-
-/** De que lista de compras é o item: CB, Vasto ou as duas (o mesmo produto). */
-function SeloMarca({ marca }: { marca: Marca }) {
-  // Todos da mesma largura (a do maior, “CB e Vasto”), com o texto no meio (pedido do
-  // usuário em 30/11/2026).
-  return (
-    <Badge
-      variant={TOM_MARCA[marca]}
-      className="w-[5.5rem] shrink-0 justify-center whitespace-nowrap"
-    >
-      {marca}
-    </Badge>
-  )
-}
 
 function Moeda({ v }: { v: number | null }) {
   if (v === null) return vazio

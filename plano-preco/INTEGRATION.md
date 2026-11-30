@@ -11,9 +11,10 @@
 
 Módulo **só leitura** — não cria tabela nem migration no portal e não grava nada.
 
-| Handler (`src/server/`) | Fonte                                                                                                                | Acesso                    |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------- |
-| `consolidado.ts`        | `planos_superset.fato_plano_precos_mat` (DW), agrupada por item (`indice_formatado` + `descricao_indice`) no período | `GIA_SERVER_DATABASE_URL` |
+| Handler (`src/server/`) | Fonte                                                                                                                                                                                                          | Acesso                    |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| `individual.ts`         | a mesma tabela, por item e mês (preço médio sem zeros, quantidade, total) e o gasto a mais sobre faturamento (menor preço pago por produto e mês; faturamento da coluna `faturamento`, uma vez por loja e mês) | `GIA_SERVER_DATABASE_URL` |
+| `consolidado.ts`        | `planos_superset.fato_plano_precos_mat` (DW), agrupada por item (`indice_formatado` + `descricao_indice`) no período                                                                                           | `GIA_SERVER_DATABASE_URL` |
 
 - A tabela é a mesma do painel **Plano de Preços** do Superset: uma linha por loja × mês ×
   item, de 01/2025 a 10/2026 em 30/11/2026 (~163 mil linhas, 89 MB). Uma consulta varre o
@@ -60,8 +61,11 @@ banco do DW), 504 (DW passou de 30 s). O detalhe técnico fica no log com o pref
 
 ## 5. Observações
 
-- Substitui o painel **Plano de Preços** do Superset. Na 0.1.0, só a aba **Plano
-  Consolidado**; as outras 8 abas aparecem no trilho como “em breve”.
+- Substitui o painel **Plano de Preços** do Superset. Na 0.1.0, as abas **Plano
+  Consolidado** e **Plano Individual**; as outras 7 aparecem no trilho como “em breve”.
+- **Gasto a mais sobre faturamento corrigido** (decisão do usuário, 30/11/2026): a conta do
+  Superset dava ~−0,18% todo mês (menor preço zero das lojas que não compraram, sinal trocado,
+  faturamento somado uma vez por item). Explicação em `docs/gasto-a-mais-correcao.md`.
 - Diferenças em relação à query do Superset (decisões do usuário, 30/11/2026): um item por
   número + descrição (as lojas Vasto não se misturam com as CB), o mês ao lado da loja do
   melhor e do pior preço, e o período por intervalo de meses. O preço médio (média simples)

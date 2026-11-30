@@ -20,13 +20,16 @@ Copie o `.env.example` para `.env` e preencha a conexão de leitura do DW.
 
 ## Estrutura
 
-| Arquivo                                       | O quê                                                   |
-| --------------------------------------------- | ------------------------------------------------------- |
-| `src/server/consolidado.ts`                   | o consolidado da rede no período, um item por linha     |
-| `src/views/PlanoPrecoView.tsx`                | a tela                                                  |
-| `src/components/FiltrosBar.tsx`               | período e Pesquisar (padrões 1, 8 e 19)                 |
-| `src/components/AbasDoPlano.tsx`              | as 9 abas (`Tabs` na `ScrollTrack` do SDK)              |
-| `src/components/TabelaConsolidado.tsx`        | a árvore por categoria no `DataReport`                  |
-| `src/hooks/use-largura-area.ts`               | largura da área (padrão 19)                             |
-| `src/components/Dica.tsx`, `MensagemErro.tsx` | cópias do workspace (padrões 2, 11 e 16), sem alteração |
-| `src/exportar.ts`                             | o Excel                                                 |
+| Arquivo                                                                                  | O quê                                                    |
+| ---------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| `src/server/consolidado.ts`                                                              | o consolidado da rede no período, um item por linha      |
+| `src/server/individual.ts`                                                               | a rede mês a mês e o gasto a mais sobre faturamento      |
+| `src/components/AbaIndividual.tsx`                                                       | a aba Plano Individual (indicadores + tabela por medida) |
+| `src/components/BarraIndicadores.tsx`, `Recolhivel.tsx`, `src/hooks/use-medidas-tela.ts` | cópias do workspace (padrões 3 e 10), sem alteração      |
+| `src/views/PlanoPrecoView.tsx`                                                           | a tela                                                   |
+| `src/components/FiltrosBar.tsx`                                                          | período e Pesquisar (padrões 1, 8 e 19)                  |
+| `src/components/AbasDoPlano.tsx`                                                         | as 9 abas (`Tabs` na `ScrollTrack` do SDK)               |
+| `src/components/TabelaConsolidado.tsx`                                                   | a árvore por categoria no `DataReport`                   |
+| `src/hooks/use-largura-area.ts`                                                          | largura da área (padrão 19)                              |
+| `src/components/Dica.tsx`, `MensagemErro.tsx`                                            | cópias do workspace (padrões 2, 11 e 16), sem alteração  |
+| `src/exportar.ts`                                                                        | o Excel                                                  |

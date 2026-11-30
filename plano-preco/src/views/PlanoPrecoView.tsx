@@ -4,7 +4,8 @@ import { EmptyState, TourReplayButton, WidthFrame, type PeriodoDeMeses } from '@
 import { cn } from '@gia-cb/ui/cn'
 import { useTourReplayTrigger } from '@gia-cb/sdk/modules'
 import { useCanAccess } from '@gia-cb/sdk/permissions'
-import { useConsolidado } from '../api/plano-preco'
+import { useConsolidado, useIndividual } from '../api/plano-preco'
+import { AbaIndividual } from '../components/AbaIndividual'
 import { AbasDoPlano } from '../components/AbasDoPlano'
 import { FiltrosBar } from '../components/FiltrosBar'
 import { MensagemErro } from '../components/MensagemErro'
@@ -13,8 +14,9 @@ import { ABAS, NOME_MODULO, periodoInicial, ROLAGEM_FINA } from '../helpers'
 import { useLarguraArea } from '../hooks/use-largura-area'
 import type { Aba, Consulta } from '../types'
 
-// Plano de Preço — o painel do Superset no portal (docs/conceito.md). Na 0.1.0, a aba
-// Plano Consolidado; as outras abas aparecem no trilho e entram uma a uma.
+// Plano de Preço — o painel do Superset no portal (docs/conceito.md). Na 0.1.0, as abas
+// Plano Consolidado e Plano Individual; as outras aparecem no trilho e entram uma a uma.
+// Cada aba busca os seus dados só quando está aberta (o resultado fica em cache ao trocar).
 //
 // Tela: barra de filtros (período) → abas → tabela (`flex-1 min-h-0`). Nada é consultado
 // antes do Pesquisar.
@@ -32,10 +34,14 @@ export function PlanoPrecoView() {
   const [area, setArea] = useState<HTMLDivElement | null>(null)
   const { compacto, semSubtitulo, empilhar, cabeEnxuta } = useLarguraArea(area)
 
-  const consolidadoQuery = useConsolidado(canView ? consulta : null)
-  const carregando = consolidadoQuery.isFetching
-  const erro = consolidadoQuery.error
-  const temResultado = consolidadoQuery.data !== undefined && !erro
+  const consolidadoQuery = useConsolidado(canView && aba === 'consolidado' ? consulta : null)
+  const individualQuery = useIndividual(canView && aba === 'individual' ? consulta : null)
+  // A consulta da aba aberta (as abas “em breve” não têm).
+  const ativa =
+    aba === 'consolidado' ? consolidadoQuery : aba === 'individual' ? individualQuery : null
+  const carregando = ativa?.isFetching ?? false
+  const erro = ativa?.error ?? null
+  const temResultado = ativa !== null && ativa.data !== undefined && !erro
 
   const semAlteracao =
     consulta !== null && consulta.de === periodo.de && consulta.ate === periodo.ate
@@ -43,8 +49,8 @@ export function PlanoPrecoView() {
   /** Dispara a pesquisa. Devolve `false` quando ela foi recusada. */
   const pesquisar = (): boolean => {
     if (semAlteracao) {
-      if (!consolidadoQuery.isError) return false
-      void consolidadoQuery.refetch()
+      if (!ativa?.isError) return false
+      void ativa.refetch()
       return true
     }
     setConsulta({ de: periodo.de, ate: periodo.ate })
@@ -62,14 +68,14 @@ export function PlanoPrecoView() {
   // Antes da 1ª pesquisa e no erro, um aviso no lugar da tabela — no alto da área,
   // centrado, com o mesmo py-12 do EmptyState (padrão 11).
   let conteudo
-  if (aba !== 'consolidado') {
+  if (aba !== 'consolidado' && aba !== 'individual') {
     const nome = ABAS.find((a) => a.id === aba)?.label ?? ''
     conteudo = (
       <div className="flex min-h-0 flex-1 items-start justify-center rounded-lg border border-border bg-surface">
         <EmptyState
           icon={Construction}
           title={`${nome}: em breve`}
-          description="Esta aba ainda está sendo trazida para o portal. Por enquanto, use o Plano Consolidado."
+          description="Esta aba ainda está sendo trazida para o portal. Por enquanto, use o Plano Consolidado e o Plano Individual."
         />
       </div>
     )
@@ -79,7 +85,7 @@ export function PlanoPrecoView() {
         <MensagemErro
           erro={erro}
           origem="Plano de preço (DW)"
-          onTentarDeNovo={() => void consolidadoQuery.refetch()}
+          onTentarDeNovo={() => void ativa?.refetch()}
         />
       </div>
     )
@@ -89,9 +95,22 @@ export function PlanoPrecoView() {
         <EmptyState
           icon={Tags}
           title="Escolha o período"
-          description="Escolha o mês inicial e o mês final e clique em Pesquisar. O consolidado junta todas as lojas da rede."
+          description="Escolha o mês inicial e o mês final e clique em Pesquisar. Os planos juntam todas as lojas da rede."
         />
       </div>
+    )
+  } else if (aba === 'individual') {
+    conteudo = (
+      <AbaIndividual
+        // Outro período: a aba recomeça (categorias abertas, sem ordenação).
+        key={`${consulta.de}|${consulta.ate}`}
+        consulta={consulta}
+        dados={individualQuery.data}
+        carregando={carregando}
+        onAtualizar={() => void individualQuery.refetch()}
+        compacto={compacto}
+        comTour={temResultado}
+      />
     )
   } else {
     conteudo = (
@@ -133,8 +152,10 @@ export function PlanoPrecoView() {
           onPeriodoChange={setPeriodo}
           pesquisando={carregando}
           onPesquisar={pesquisar}
-          semAlteracao={semAlteracao && !consolidadoQuery.isError}
-          enxuto={temResultado && cabeEnxuta}
+          semAlteracao={semAlteracao && !ativa?.isError}
+          // Com resultado na tela (ou numa aba “em breve”, depois de pesquisar), a barra
+          // enxuta (padrão 8).
+          enxuto={(temResultado || (ativa === null && consulta !== null)) && cabeEnxuta}
           compacto={compacto}
           semSubtitulo={semSubtitulo}
           empilhar={empilhar}

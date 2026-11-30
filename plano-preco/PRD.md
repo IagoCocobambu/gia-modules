@@ -90,6 +90,13 @@ Filtros recolhem ao pesquisar (padrão 1); cartões no lugar da tabela, com a ca
 cabeçalho que abre e fecha; barra enxuta depois da pesquisa a partir de 900 px de área
 (padrão 8).
 
+### RF-6: Aba Plano Individual
+
+A rede inteira mês a mês (docs/conceito.md §11): barra de indicadores com o **gasto a mais
+sobre faturamento** (corrigido — `docs/gasto-a-mais-correcao.md`) e a % de cada mês; tabela em
+árvore por categoria com uma medida por vez (Total gasto, Preço, Quantidade), um mês por
+coluna e o Período. Excel com duas planilhas (Mês a mês e Gasto a mais).
+
 ## 4. Telas e fluxos (obrigatório)
 
 ### 4.1 Mapa de telas
@@ -117,7 +124,8 @@ Nenhum no portal (só leitura do DW).
 
 ### 5.3 Integrações externas
 
-DW (Postgres) por `GIA_SERVER_DATABASE_URL`, handler `src/server/consolidado.ts`.
+DW (Postgres) por `GIA_SERVER_DATABASE_URL`, handlers `src/server/consolidado.ts` e
+`src/server/individual.ts`.
 
 ### 5.4 BFF / processamento em segundo plano
 
@@ -155,10 +163,15 @@ As regras completas, com exemplos, estão no `docs/conceito.md` §5. Em resumo:
 - [x] Exportar baixa o Excel com o nome `GIA - Plano de Preço - Plano Consolidado - <período>.xlsx`.
 - [x] No celular, os filtros recolhem ao pesquisar e a seta os reabre; FAQ explica.
 - [x] Sem rolagem lateral da página de 390 a 1440 px, antes e depois da pesquisa.
+- [x] Plano Individual reproduz a query do Superset (MIX 26-50, 01/2026: R$ 82,92 · 66.071 kg
+      · R$ 5.478.854,30).
+- [x] Gasto a mais corrigido: 01/2026 = 5,37%; período 01–10/2026 = 6,23% (R$ 97,0 mi ÷
+      R$ 1,56 bi).
+- [x] O Excel do Plano Individual sai com as planilhas Mês a mês e Gasto a mais.
 
 ## 8. Fora de escopo
 
-As abas 2 a 9; gravar ou editar o plano; corrigir dados do DW.
+As abas 3 a 9; gravar ou editar o plano; corrigir dados do DW.
 
 ## 9. Métricas / Telemetria
 
@@ -205,4 +218,7 @@ Filtros (período) → Pesquisar → abas → tabela → ações (busca, Fechar 
 
 ### 2026-11-30 — v1.0 inicial
 
-Plano Consolidado (aba 1 de 9), a partir da query do Superset.
+Plano Consolidado (aba 1 de 9) e Plano Individual (aba 2), a partir das queries do Superset.
+O gasto a mais sobre faturamento foi corrigido: a conta do Superset dava ~−0,18% todo mês
+(menor preço zero, sinal trocado, faturamento somado 101 vezes); ver
+`docs/gasto-a-mais-correcao.md`.

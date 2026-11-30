@@ -70,3 +70,46 @@ export type Aba =
   | 'grafico-lojas'
   | 'grafico-meses'
   | 'tabela-comparativa'
+
+/** Os valores de um item num mês (aba Plano Individual, I3). */
+export interface ValoresDoMes {
+  /** Média simples dos preços diferentes de zero; `null` = nenhuma loja comprou. */
+  preco: number | null
+  quantidade: number
+  /** Preço × quantidade (`0` sem compra). */
+  total: number
+}
+
+/** Um item da aba Plano Individual: a rede inteira, mês a mês. */
+export interface ItemMensal {
+  categoria: string
+  categoriaNome: string
+  indice: string
+  descricao: string
+  marca: Marca
+  medida: string
+  /** Por mês (`AAAA-MM`). */
+  meses: Record<string, ValoresDoMes>
+  /** O período (I7). */
+  periodo: ValoresDoMes
+}
+
+export interface GastoDoMes {
+  mes: string
+  aMais: number
+  faturamento: number
+  /** Fração (0,0537 = 5,37%); `null` sem faturamento. */
+  percentual: number | null
+}
+
+export interface IndividualResposta {
+  de: string
+  ate: string
+  /** Os meses do período com dado no DW (`AAAA-MM`). */
+  meses: string[]
+  itens: ItemMensal[]
+  gasto: { meses: GastoDoMes[]; periodo: Omit<GastoDoMes, 'mes'> }
+}
+
+/** A medida que a tabela do Plano Individual mostra. */
+export type Medida = 'total' | 'preco' | 'quantidade'

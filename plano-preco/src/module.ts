@@ -7,7 +7,7 @@ export const planoPrecoModule = defineModule({
   label: 'Plano de Preço',
   version: '0.1.0',
   description:
-    'Os preços de compra dos itens do plano em toda a rede: melhor e pior preço de cada item, com a loja e o mês, preço médio, quantidade e total gasto, por categoria.',
+    'Os preços de compra dos itens do plano em toda a rede: melhor e pior preço de cada item com a loja e o mês, o mês a mês da rede e o gasto a mais sobre o faturamento.',
   icon: 'tags',
   defaultNavPath: '/plano-preco',
   // Menu: Dashboards › Planos › Plano de Preço, ao lado do Plano de Adega. O grupo

@@ -3,8 +3,8 @@ import { ABAS } from '../helpers'
 import type { Aba } from '../types'
 
 // As abas da tela, na ordem do painel do Superset, logo abaixo da barra de filtros (decisão
-// do usuário em 30/11/2026; exceção ao padrão 7). Na 0.1.0 só o Plano Consolidado tem
-// conteúdo; as outras abas entram uma a uma (docs/conceito.md §3).
+// do usuário em 30/11/2026; exceção ao padrão 7). Na 0.1.0 o Plano Consolidado e o Plano
+// Individual têm conteúdo; as outras abas entram uma a uma (docs/conceito.md §3).
 //
 // Proposta C de docs/artefatos/abas-propostas.html (usuário, 30/11/2026): o trilho de
 // `Tabs` do SDK, como entregue, dentro da `ScrollTrack` do SDK. As 9 abas não cabem na

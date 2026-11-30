@@ -34,8 +34,8 @@ Gráfico Comparativo (Lojas), Gráfico Comparativo (Meses) e Tabela Comparativa.
 abas não cabem, as **setas** ‹ › nas pontas do trilho mostram as outras; ao abrir uma aba,
 o trilho rola até ela. No celular, arraste o trilho com o dedo.
 
-Por enquanto, só o **Plano Consolidado** tem conteúdo; as outras abas aparecem como
-**em breve** e entram nas próximas versões.
+Por enquanto, o **Plano Consolidado** e o **Plano Individual** têm conteúdo; as outras abas
+aparecem como **em breve** e entram nas próximas versões.
       `,
     },
     {
@@ -79,6 +79,58 @@ abaixo dela, os itens.
 
 Item sem nenhuma compra no período aparece com os preços em branco, quantidade 0 e total
 R$ 0,00.
+      `,
+    },
+    {
+      id: 'plano-individual',
+      title: 'A aba Plano Individual',
+      content: `
+## A rede inteira, mês a mês
+
+A aba **Plano Individual** mostra a **rede inteira** (todas as lojas somadas) mês a mês, no
+período da barra de filtros. Os itens são os mesmos do Plano Consolidado: um produto por
+linha, com a **Marca**, agrupados por categoria (as categorias abrem e fecham e ficam presas
+no topo ao rolar).
+
+## Uma medida por vez
+
+Na barra da tabela, escolha o que ela mostra:
+
+- **Total gasto**: preço do mês × quantidade do mês. Na linha da categoria, a soma dos itens.
+- **Preço**: a média dos preços pagos pelas lojas que compraram o item no mês (cada loja
+  pesa igual; as lojas que não compraram não entram).
+- **Quantidade**: a soma do que as lojas compraram no mês, na unidade do item.
+
+Cada mês é uma coluna; a última, **Período**, resume o item no período: a soma do total
+gasto e da quantidade dos meses, e a média dos preços pagos.
+
+O total gasto desta aba usa a média só das lojas que compraram. O do Plano Consolidado usa a
+média contando também as lojas que não compraram (preço zero) — por isso os dois não batem.
+
+## Gasto a mais sobre faturamento
+
+A barra de indicadores, acima da tabela, mostra **quanto a rede pagou a mais** por não
+comprar pelo menor preço da rede:
+
+- **Gasto a mais sobre faturamento**: o que foi pago a mais no período ÷ o faturamento das
+  lojas no período.
+- **Pago acima do menor preço**: para cada item e mês, quanto cada loja pagou acima da loja
+  que comprou mais barato o mesmo produto, vezes a quantidade, somando tudo.
+- **Faturamento das lojas**: o faturamento das lojas no período.
+- **Mês com mais gasto a mais**: o mês de maior porcentagem.
+
+Logo abaixo, a porcentagem de cada mês. Exemplo: se uma loja pagou R$ 60,00 o kg do camarão e
+a loja que comprou mais barato pagou R$ 40,00, cada kg custou R$ 20,00 a mais.
+
+O botão **Totais** mostra ou esconde os indicadores. Eles ficam abertos enquanto a tabela
+ainda mostra umas 5 linhas; com a janela baixa, fecham sozinhos (o botão abre de novo). No
+celular, começam fechados.
+
+## Exportar
+
+O Excel desta aba tem duas planilhas: **Mês a mês** (uma linha por item e mês, com o preço,
+a quantidade e o total gasto, para filtrar ou montar tabela dinâmica) e **Gasto a mais** (cada
+mês e o período).
       `,
     },
     {
@@ -179,6 +231,10 @@ o lado.
         {
           q: 'Como vejo só o gasto de cada categoria?',
           a: 'Clique em **Fechar todas** na barra da tabela: ficam só as categorias, cada uma com o número de itens e o total gasto.',
+        },
+        {
+          q: 'Por que o total gasto do Plano Individual não bate com o do Plano Consolidado?',
+          a: 'Porque as contas são diferentes. No Plano Individual, o total do mês é o preço médio **das lojas que compraram** × a quantidade. No Plano Consolidado, a média conta também as lojas que não compraram (com preço zero), o que deixa o total menor.',
         },
         {
           q: 'Quando chegam as outras abas?',

@@ -41,9 +41,10 @@ export function formatMoeda(v: number): string {
 
 const CURTO = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 })
 
-/** Valor curto para rótulo: `R$ 31,5 mi`, `R$ 450,3 mil`, `R$ 820,00`. */
+/** Valor curto para rótulo: `R$ 1,56 bi`, `R$ 31,5 mi`, `R$ 450,3 mil`, `R$ 820,00`. */
 export function formatMoedaCurta(v: number): string {
   const a = Math.abs(v)
+  if (a >= 1e9) return `R$ ${(v / 1e9).toLocaleString('pt-BR', { maximumFractionDigits: 2 })} bi`
   if (a >= 1e6) return `R$ ${CURTO.format(v / 1e6)} mi`
   if (a >= 1e3) return `R$ ${CURTO.format(v / 1e3)} mil`
   return formatMoeda(v)
@@ -225,3 +226,14 @@ export const ROLAGEM_FINA = [
   '[@supports_not_selector(::-webkit-scrollbar)]:[&_*]:[scrollbar-width:thin]',
   '[@supports_not_selector(::-webkit-scrollbar)]:[&_*]:[scrollbar-color:color-mix(in_oklab,var(--color-muted-foreground)_45%,transparent)_transparent]',
 ].join(' ')
+
+/** `0,0537` → `5,37%`. */
+export function formatPercentual(fracao: number | null): string {
+  if (fracao === null) return '—'
+  return `${(fracao * 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`
+}
+
+/** `R$ 5.478.854` — moeda sem centavos, para as colunas de mês. */
+export function formatMoedaInteira(v: number): string {
+  return `R$ ${v.toLocaleString('pt-BR', { maximumFractionDigits: 0 })}`
+}

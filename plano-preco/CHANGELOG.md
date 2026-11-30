@@ -11,6 +11,11 @@ Primeira versão, a partir do painel **Plano de Preços** do Superset sobre
 - **Barras de rolagem finas (30/11/2026)**: a `ROLAGEM_FINA` do Plano de Adega em toda a tela
   (~4 px, sem as setinhas do Windows), no lugar da barra do navegador; questionamento Q-02 ao
   SDK.
+- **Aba Plano Individual (30/11/2026)**: a rede inteira mês a mês — barra de indicadores
+  com o **gasto a mais sobre faturamento** e a % de cada mês, e tabela por categoria com uma
+  medida por vez (Total gasto, Preço, Quantidade), um mês por coluna e o Período; Excel com as
+  planilhas Mês a mês e Gasto a mais. O gasto a mais foi **corrigido**: a conta do Superset dava
+  ~−0,18% todo mês; agora 01/2026 = 5,37% e 01–10/2026 = 6,23% (`docs/gasto-a-mais-correcao.md`).
 - **Coluna Marca (30/11/2026)**: cada item diz se é da lista do **CB**, da **Vasto** ou das
   duas (o mesmo produto), pelas lojas que o têm; também no cartão do celular e no Excel.
 - **Sem o número do plano na tela (30/11/2026)**: itens e categorias só pelo nome (“MIX 26-50”,
