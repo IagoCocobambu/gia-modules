@@ -5,6 +5,10 @@
 Primeira versão, a partir do painel **Plano de Preços** do Superset sobre
 `planos_superset.fato_plano_precos_mat`.
 
+- **Comparativo por ano sem seletor de medida (30/11/2026)**: a tabela mostra Total gasto,
+  Preço médio e Quantidade lado a lado, em grupos de colunas (ano anterior, atual e
+  variação); o painel de melhor e pior fica numa faixa acima da tabela. A sub-aba Loja
+  continua com o seletor (uma coluna por operação).
 - **Melhor e pior loja e mês (30/11/2026)**: no Plano Comparativo, o painel mostra o menor e
   o maior preço pago no período entre todos os itens das operações escolhidas, com a loja,
   o mês e, abaixo, o item e a unidade — sem escolher item (saiu a lista de itens e o clique

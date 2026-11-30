@@ -1,13 +1,6 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo } from 'react'
 import { ArrowDown, ArrowUp, Tags, TriangleAlert, Trophy } from 'lucide-react'
-import {
-  DataReport,
-  EmptyState,
-  SegmentedControl,
-  StatCard,
-  toast,
-  type ColumnDef,
-} from '@gia-cb/ui'
+import { DataReport, EmptyState, StatCard, toast, type ColumnDef } from '@gia-cb/ui'
 import { cn } from '@gia-cb/ui/cn'
 import { exportarComparativoAno } from '../exportar'
 import {
@@ -31,22 +24,38 @@ import { SeloMarca } from './SeloMarca'
 
 // Plano Comparativo, sub-aba Ano — proposta B de docs/artefatos/comparativo-propostas.html
 // (usuário, 30/11/2026), docs/conceito.md §13:
-// - a tabela (DataReport em árvore, como nas outras abas) mostra UMA medida por vez (Total
-//   gasto, Preço médio, Quantidade — SegmentedControl): o mesmo período do ano anterior, o
-//   período atual e a variação (C1, C7);
+// - a tabela (DataReport em árvore, como nas outras abas) mostra as TRÊS medidas lado a lado,
+//   em grupos de colunas (Total gasto, Preço médio, Quantidade), cada uma com o ano anterior,
+//   o atual e a variação (C1, C7) — sem seletor de medida (usuário, 30/11/2026: “é um
+//   comparativo, melhor direto na tabela”);
 // - o painel ao lado mostra a MELHOR e a PIOR loja e mês: o menor e o maior preço pago no
 //   período, entre TODOS os itens das operações escolhidas, com o item e a unidade — sem
-//   escolher item (usuário, 30/11/2026, como o quadro do painel; C5 revista). No celular, o
-//   painel vai para cima da tabela.
+//   escolher item (usuário, 30/11/2026, como o quadro do painel; C5 revista). O painel fica
+//   numa faixa acima da tabela, para a tabela ter a largura toda.
 
 type Linha = LinhaDe<ItemComparativo>
 
-// Rótulos curtos: com o painel ao lado, a barra da tabela não cabia numa linha.
-const MEDIDAS: { value: MedidaComparativo; label: string }[] = [
-  { value: 'total', label: 'Total' },
-  { value: 'preco', label: 'Preço' },
-  { value: 'quantidade', label: 'Qtd.' },
+const MEDIDAS: { id: MedidaComparativo; titulo: string }[] = [
+  { id: 'total', titulo: 'Total gasto' },
+  { id: 'preco', titulo: 'Preço médio' },
+  { id: 'quantidade', titulo: 'Quantidade' },
 ]
+
+type Coluna = 'anterior' | 'atual' | 'variacao'
+
+/** O período no cabeçalho, curto: o ano (`2026`) ou, se cruza o ano, `11/25–02/26`. */
+function periodoCurto(p: { de: string; ate: string } | null | undefined, padrao: string) {
+  if (!p) return padrao
+  if (p.de.slice(0, 4) === p.ate.slice(0, 4)) return p.de.slice(0, 4)
+  const mmaa = (m: string) => `${m.slice(5, 7)}/${m.slice(2, 4)}`
+  return `${mmaa(p.de)}–${mmaa(p.ate)}`
+}
+
+/** O valor de uma medida numa coluna (ano anterior, atual ou variação). */
+function valorNaColuna(i: ItemComparativo, medida: MedidaComparativo, coluna: Coluna) {
+  if (coluna === 'variacao') return variacao(valorDe(i.anterior, medida), valorDe(i.atual, medida))
+  return valorDe(i[coluna], medida)
+}
 
 const vazio = <span className="text-muted-foreground">—</span>
 
@@ -105,8 +114,6 @@ interface Props {
   carregando: boolean
   onAtualizar: () => void
   compacto: boolean
-  /** Área estreita: o painel sai do lado e vai para uma faixa acima da tabela. */
-  estreito: boolean
   comTour: boolean
 }
 
@@ -116,25 +123,15 @@ export function ComparativoAno({
   carregando,
   onAtualizar,
   compacto,
-  estreito,
   comTour,
 }: Props) {
   const itens = useMemo(() => dados?.itens ?? [], [dados])
-  const [medida, setMedida] = useState<MedidaComparativo>('total')
-  // O painel ao lado só com a área larga; senão, numa faixa acima da tabela (e, no celular,
-  // um embaixo do outro).
-  const lateral = !compacto && !estreito
-  const valor = useCallback(
-    (i: ItemComparativo, coluna: string): number | string | null => {
-      if (coluna === 'marca') return i.marca
-      if (coluna === 'anterior') return valorDe(i.anterior, medida)
-      if (coluna === 'atual') return valorDe(i.atual, medida)
-      if (coluna === 'variacao')
-        return variacao(valorDe(i.anterior, medida), valorDe(i.atual, medida))
-      return null
-    },
-    [medida]
-  )
+  // Ordenar: as colunas são `<medida>-<coluna>` (ex.: `preco-variacao`).
+  const valor = useCallback((i: ItemComparativo, id: string): number | string | null => {
+    if (id === 'marca') return i.marca
+    const [medida, coluna] = id.split('-') as [MedidaComparativo, Coluna]
+    return coluna ? valorNaColuna(i, medida, coluna) : null
+  }, [])
   const arvore = useArvore(itens, valor)
 
   // A melhor e a pior loja e mês: o menor e o maior preço pago entre todos os itens (só os
@@ -164,30 +161,44 @@ export function ComparativoAno({
   const atual = dados?.atual
   const anterior = dados?.anterior
   const tituloAtual = atual ? formatPeriodo(atual.de, atual.ate) : 'Período'
-  const tituloAnterior = anterior ? formatPeriodo(anterior.de, anterior.ate) : 'Ano anterior'
 
+  const curtoAnterior = periodoCurto(anterior, 'Anterior')
+  const curtoAtual = periodoCurto(atual, 'Atual')
   const colunas = useMemo<ColumnDef<Linha, unknown>[]>(() => {
-    const dePeriodo = (id: 'anterior' | 'atual', titulo: string): ColumnDef<Linha, unknown> => ({
-      id,
-      header: titulo,
+    const daMedida = (medida: MedidaComparativo, coluna: Coluna): ColumnDef<Linha, unknown> => ({
+      id: `${medida}-${coluna}`,
+      header: coluna === 'variacao' ? 'Var.' : coluna === 'atual' ? curtoAtual : curtoAnterior,
       accessorFn: (l) =>
         l.tipo === 'item'
-          ? valorDe(l.item[id], medida)
-          : medida === 'total'
-            ? somaTotal(l.categoria, id)
-            : null,
-      meta: { mobile: 'detail', calculadora: medida === 'quantidade' ? 'numero' : 'moeda' },
+          ? valorNaColuna(l.item, medida, coluna)
+          : medida !== 'total'
+            ? null
+            : coluna === 'variacao'
+              ? variacao(somaTotal(l.categoria, 'anterior'), somaTotal(l.categoria, 'atual'))
+              : somaTotal(l.categoria, coluna),
+      meta: {
+        mobile: 'detail',
+        calculadora:
+          coluna === 'variacao' ? 'percentual' : medida === 'quantidade' ? 'numero' : 'moeda',
+      },
       cell: ({ row, getValue }) => {
         const l = row.original
         const v = getValue() as number | null
+        if (l.tipo === 'categoria' && medida !== 'total') return null
+        if (coluna === 'variacao')
+          return (
+            <span className="block text-right">
+              <Variacao v={v} medida={medida} />
+            </span>
+          )
         if (l.tipo === 'categoria')
-          return medida === 'total' ? (
+          return (
             <span className="block whitespace-nowrap text-right font-semibold tabular-nums">
               {formatMoedaInteira(v ?? 0)}
             </span>
-          ) : null
+          )
         return (
-          <span className={cn('block text-right', id === 'atual' && 'font-semibold')}>
+          <span className={cn('block text-right', coluna === 'atual' && 'font-semibold')}>
             <Valor v={v} medida={medida} un={formatUnidade(l.item.medida)} />
           </span>
         )
@@ -198,7 +209,7 @@ export function ComparativoAno({
         id: 'item',
         header: 'Item',
         accessorFn: (l) => (l.tipo === 'item' ? l.item.descricao : l.categoria.nome),
-        size: 340,
+        size: 300,
         meta: { mobile: 'primary', calculadora: false },
         cell: ({ row }) => <CelulaItem linha={row.original} onAlternar={arvore.alternar} />,
       },
@@ -214,27 +225,14 @@ export function ComparativoAno({
             </span>
           ) : null,
       },
-      dePeriodo('anterior', tituloAnterior),
-      dePeriodo('atual', tituloAtual),
-      {
-        id: 'variacao',
-        header: 'Variação',
-        accessorFn: (l) =>
-          l.tipo === 'item'
-            ? variacao(valorDe(l.item.anterior, medida), valorDe(l.item.atual, medida))
-            : medida === 'total'
-              ? variacao(somaTotal(l.categoria, 'anterior'), somaTotal(l.categoria, 'atual'))
-              : null,
-        meta: { mobile: 'detail', calculadora: 'percentual' },
-        cell: ({ row, getValue }) =>
-          row.original.tipo === 'item' || medida === 'total' ? (
-            <span className="block text-right">
-              <Variacao v={getValue() as number | null} medida={medida} />
-            </span>
-          ) : null,
-      },
+      // Uma coluna de grupo por medida: ano anterior, atual e variação.
+      ...MEDIDAS.map<ColumnDef<Linha, unknown>>((m) => ({
+        id: m.id,
+        header: m.titulo,
+        columns: [daMedida(m.id, 'anterior'), daMedida(m.id, 'atual'), daMedida(m.id, 'variacao')],
+      })),
     ]
-  }, [medida, arvore.alternar, tituloAnterior, tituloAtual])
+  }, [arvore.alternar, curtoAnterior, curtoAtual])
 
   const exportar = async (visiveis: Linha[]) => {
     const lista = itensDasLinhas(visiveis)
@@ -265,11 +263,9 @@ export function ComparativoAno({
     <aside
       className={cn(
         'shrink-0 gap-3 rounded-lg border border-border bg-surface p-3',
-        lateral
-          ? 'flex w-80 flex-col self-start'
-          : compacto
-            ? 'flex flex-col'
-            : 'grid grid-cols-[minmax(0,14rem)_minmax(0,1fr)_minmax(0,1fr)] items-start'
+        compacto
+          ? 'flex flex-col'
+          : 'grid grid-cols-[minmax(0,14rem)_minmax(0,1fr)_minmax(0,1fr)] items-start'
       )}
       data-tour={comTour ? 'plano-preco-comparativo-painel' : undefined}
     >
@@ -334,14 +330,6 @@ export function ComparativoAno({
         countNoun="linhas"
         globalSearch={compacto}
         searchPlaceholder="Buscar item ou categoria…"
-        filters={
-          <SegmentedControl<MedidaComparativo>
-            value={medida}
-            onChange={setMedida}
-            ariaLabel="Medida da tabela"
-            options={MEDIDAS}
-          />
-        }
         columnVisibilityToggle
         fullscreenToggle={!compacto}
         pageSize={500}
@@ -359,7 +347,7 @@ export function ComparativoAno({
         onExport={exportar}
         calculadora={{
           rotulo: 'Comparativo por ano',
-          contexto: `${consulta.de}|${consulta.ate}|${medida}`,
+          contexto: `${consulta.de}|${consulta.ate}`,
           linhaNoIntervalo: (l) => l.tipo === 'item' || !l.aberta,
         }}
         renderCard={(l, card) =>
@@ -376,32 +364,29 @@ export function ComparativoAno({
                 {card.columnVisible('marca') && <SeloMarca marca={l.item.marca} />}
               </div>
               <dl className="grid grid-cols-1 gap-y-1 text-sm">
-                {(
-                  [
-                    ['anterior', tituloAnterior],
-                    ['atual', tituloAtual],
-                  ] as const
-                ).map(([id, rotulo]) => (
-                  <div key={id} className="flex items-baseline justify-between gap-3">
-                    <dt className="text-muted-foreground">{rotulo}</dt>
-                    <dd className="text-right">
-                      <Valor
-                        v={valorDe(l.item[id], medida)}
-                        medida={medida}
-                        un={formatUnidade(l.item.medida)}
-                      />
+                {MEDIDAS.filter((m) => card.columnVisible(`${m.id}-atual`)).map((m) => (
+                  <div key={m.id} className="flex items-baseline justify-between gap-3">
+                    <dt className="text-muted-foreground">{m.titulo}</dt>
+                    <dd className="flex flex-wrap items-baseline justify-end gap-x-1.5 text-right">
+                      <span className="text-muted-foreground">
+                        <Valor
+                          v={valorDe(l.item.anterior, m.id)}
+                          medida={m.id}
+                          un={formatUnidade(l.item.medida)}
+                        />
+                      </span>
+                      <span className="text-muted-foreground">→</span>
+                      <span className="font-semibold">
+                        <Valor
+                          v={valorDe(l.item.atual, m.id)}
+                          medida={m.id}
+                          un={formatUnidade(l.item.medida)}
+                        />
+                      </span>
+                      <Variacao v={valorNaColuna(l.item, m.id, 'variacao')} medida={m.id} />
                     </dd>
                   </div>
                 ))}
-                <div className="flex items-baseline justify-between gap-3">
-                  <dt className="text-muted-foreground">Variação</dt>
-                  <dd className="text-right">
-                    <Variacao
-                      v={variacao(valorDe(l.item.anterior, medida), valorDe(l.item.atual, medida))}
-                      medida={medida}
-                    />
-                  </dd>
-                </div>
               </dl>
             </div>
           )
@@ -417,15 +402,10 @@ export function ComparativoAno({
     </div>
   )
 
-  return !lateral ? (
+  return (
     <div className={cn('flex flex-col gap-3', !compacto && 'min-h-0 flex-1')}>
       {painel}
       {tabela}
-    </div>
-  ) : (
-    <div className="flex min-h-0 flex-1 gap-3">
-      {tabela}
-      {painel}
     </div>
   )
 }

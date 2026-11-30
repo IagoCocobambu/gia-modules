@@ -27,7 +27,6 @@ interface Props {
   lojas: { dados: ComparativoLojasResposta | undefined; onAtualizar: () => void }
   carregando: boolean
   compacto: boolean
-  estreito: boolean
   comTour: boolean
 }
 
@@ -39,7 +38,6 @@ export function AbaComparativo({
   lojas,
   carregando,
   compacto,
-  estreito,
   comTour,
 }: Props) {
   return (
@@ -58,7 +56,6 @@ export function AbaComparativo({
           carregando={carregando}
           onAtualizar={ano.onAtualizar}
           compacto={compacto}
-          estreito={estreito}
           comTour={comTour}
         />
       ) : (

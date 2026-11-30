@@ -197,23 +197,28 @@ a **variação**. Os dois períodos usam só os meses que já têm dado: com o p
 novembro e dado até outubro, compara-se janeiro a outubro com janeiro a outubro do ano
 anterior.
 
-Escolha a medida na barra da tabela:
+A tabela mostra as três medidas lado a lado, cada uma com o **ano anterior**, o **atual** e a
+**variação** (**Var.**):
 
-- **Total**: o total gasto (a mesma conta do Plano Consolidado).
-- **Preço**: o preço médio **pago** — a média dos preços das lojas que compraram.
-- **Qtd.**: a quantidade comprada.
+- **Total gasto**: a mesma conta do Plano Consolidado. Na linha da categoria, a soma dos itens.
+- **Preço médio**: o preço médio **pago** — a média dos preços das lojas que compraram.
+- **Quantidade**: a quantidade comprada, na unidade do item.
+
+O cabeçalho mostra o ano de cada período (ex.: **2025** e **2026**); os meses comparados estão
+no painel acima da tabela. Em telas menores, role a tabela para o lado para ver as outras
+medidas (a coluna Item fica fixa). No celular, cada item mostra as três medidas como
+**anterior → atual** e a variação.
 
 Na variação do preço, a seta para cima fica em alerta (ficou mais caro) e a seta para baixo,
 em verde.
 
 ## Melhor e pior loja e mês
 
-O painel ao lado mostra o **menor** e o **maior** preço pago no período entre **todos os
+O painel acima da tabela mostra o **menor** e o **maior** preço pago no período entre **todos os
 itens** das operações escolhidas, com a **loja** e o **mês** em que aconteceram. Embaixo de
 cada cartão, o item e a unidade do preço (ex.: **VINHO BRANCO (COZINHA) · preço por L**) —
 os itens têm unidades diferentes, então confira de que item é o preço. Para ver o melhor e o
-pior preço de um item só, use o **Plano Consolidado**. Em telas menores, o painel fica acima
-da tabela.
+pior preço de um item só, use o **Plano Consolidado**.
 
 ## Sub-aba Loja: operações lado a lado
 

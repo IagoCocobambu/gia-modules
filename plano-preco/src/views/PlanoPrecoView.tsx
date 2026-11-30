@@ -203,7 +203,6 @@ export function PlanoPrecoView() {
         }}
         carregando={carregando}
         compacto={compacto}
-        estreito={empilhar}
         comTour={temResultado}
       />
     )
