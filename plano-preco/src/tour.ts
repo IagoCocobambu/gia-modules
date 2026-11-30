@@ -8,7 +8,7 @@ export const tour = defineTour({
       screen: '/plano-preco',
       target: '[data-tour="plano-preco-filtros"]',
       title: 'Período',
-      body: 'Use um atalho — **Este ano**, **Últimos 3 meses** ou **Último mês** — ou escolha o mês em **De** e em **Até**. A tela abre em **Este ano** (de janeiro até o mês passado). No celular, a barra se recolhe ao pesquisar e a seta a reabre.',
+      body: 'Escolha o **mês inicial** e o **mês final**; o botão de calendário troca entre um mês só e um período. A tela abre de janeiro até o mês corrente. No celular, a barra se recolhe ao pesquisar e a seta a reabre.',
       placement: 'bottom',
     },
     {

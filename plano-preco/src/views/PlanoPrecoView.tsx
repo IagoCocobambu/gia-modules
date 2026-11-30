@@ -24,8 +24,8 @@ export function PlanoPrecoView() {
   const canView = useCanAccess('plano-preco.ler')
   const replayTour = useTourReplayTrigger('plano-preco')
 
-  // Abre no atalho Este ano: de janeiro até o mês anterior (o DW carrega o mês fechado; se
-  // ainda não carregou, o subtítulo da tabela diz até quando há dado).
+  // Abre de janeiro do ano corrente até o mês corrente; o DW pode ter dado só até um mês
+  // antes (o subtítulo da tabela diz até quando).
   const [periodo, setPeriodo] = useState<PeriodoDeMeses>(periodoInicial)
   const [consulta, setConsulta] = useState<Consulta | null>(null)
   const [aba, setAba] = useState<Aba>('consolidado')

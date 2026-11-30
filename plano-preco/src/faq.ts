@@ -10,18 +10,11 @@ export const faq: ModuleFaq = {
       content: `
 ## Consultando o Plano Consolidado
 
-1. Escolha o **Período**. Os atalhos preenchem os meses num clique:
-   - **Este ano**: de janeiro até o mês passado;
-   - **Últimos 3 meses**: os três meses que terminam no mês passado;
-   - **Último mês**: só o mês passado.
-
-   Para outro período, escolha o mês em **De** e em **Até** (clique no mês e escolha na
-   grade). O **Até** não vai antes do **De**. Escolher o mês à mão tira a marca do atalho.
-   Para um mês só, ponha o mesmo mês nos dois.
+1. Escolha o **Período**: o mês inicial, a palavra **até** e o mês final. O botão de
+   calendário à esquerda troca entre **um mês só** e **um período** (de um mês até outro).
 2. Clique em **Pesquisar**.
 
-Os atalhos terminam no **mês passado** porque o plano de preço é carregado depois que o
-mês fecha. A tela abre em **Este ano**. Nada é consultado antes do
+A tela abre de **janeiro do ano corrente até o mês corrente**. Nada é consultado antes do
 **Pesquisar**. Depois da pesquisa, a barra de filtros fica numa linha só, para sobrar
 espaço para a tabela; para pesquisar outro período, troque os meses e clique em
 **Pesquisar** de novo.

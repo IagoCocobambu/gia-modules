@@ -11,12 +11,12 @@ const LARGURA_COMPACTA = 768
 /** Abaixo desta largura (px) a barra completa (antes da pesquisa) esconde o subtítulo. */
 const LARGURA_SEM_SUBTITULO = 900
 
-/** Abaixo desta largura (px) o título e o período (atalhos + dois meses, ~560 px) não
- *  cabem numa linha: o período desce para baixo do título. */
+/** Abaixo desta largura (px) o título e o período (com as setas, ~610 px) não cabem numa
+ *  linha: o período desce para baixo do título. */
 const LARGURA_LADO_A_LADO = 1120
 
 /** A partir desta largura (px) cabe a barra enxuta, numa linha só (padrão 8). */
-const LARGURA_ENXUTA = 1000
+const LARGURA_ENXUTA = 900
 
 export interface LayoutArea {
   compacto: boolean
