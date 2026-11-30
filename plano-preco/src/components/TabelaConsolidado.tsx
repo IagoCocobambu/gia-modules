@@ -62,8 +62,13 @@ const TOM_MARCA: Record<Marca, 'info' | 'exception' | 'secondary'> = {
 
 /** De que lista de compras é o item: CB, Vasto ou as duas (o mesmo produto). */
 function SeloMarca({ marca }: { marca: Marca }) {
+  // Todos da mesma largura (a do maior, “CB e Vasto”), com o texto no meio (pedido do
+  // usuário em 30/11/2026).
   return (
-    <Badge variant={TOM_MARCA[marca]} className="shrink-0 whitespace-nowrap">
+    <Badge
+      variant={TOM_MARCA[marca]}
+      className="w-[5.5rem] shrink-0 justify-center whitespace-nowrap"
+    >
       {marca}
     </Badge>
   )
@@ -160,7 +165,11 @@ function colunas(alternar: (num: string) => void): ColumnDef<LinhaConsolidado, u
       accessorFn: (l) => doItem(l, (i) => i.marca),
       meta: { mobile: 'detail', calculadora: false },
       cell: ({ row }) =>
-        row.original.tipo === 'item' ? <SeloMarca marca={row.original.item.marca} /> : null,
+        row.original.tipo === 'item' ? (
+          <span className="flex justify-center">
+            <SeloMarca marca={row.original.item.marca} />
+          </span>
+        ) : null,
     },
     {
       id: 'melhor',
