@@ -80,7 +80,7 @@ export const tour = defineTour({
       screen: '/plano-preco',
       target: '[data-tour="plano-preco-comparativo-subabas"]',
       title: 'Plano Comparativo',
-      body: 'Abra a aba **Plano Comparativo** — o tour continua nela. Na sub-aba **Ano**, o período contra o mesmo período do ano anterior, e o melhor e o pior preço do item escolhido (clique numa linha). Na sub-aba **Loja**, as operações escolhidas na barra lado a lado, uma por coluna.',
+      body: 'Abra a aba **Plano Comparativo** — o tour continua nela. Na sub-aba **Ano**, o período contra o mesmo período do ano anterior, e a **melhor** e a **pior loja e mês** (o menor e o maior preço pago entre todos os itens). Na sub-aba **Loja**, as operações escolhidas na barra lado a lado, uma por coluna.',
       placement: 'bottom',
     },
   ],

@@ -108,8 +108,8 @@ Período (docs/conceito.md §12). Excel com os valores e as duas porcentagens.
 ### RF-8: Aba Plano Comparativo
 
 Sub-aba Ano: por item, o período × o mesmo período do ano anterior (os meses com dado) e a
-variação, uma medida por vez; painel com o melhor e o pior preço do item escolhido (loja, mês,
-unidade). Sub-aba Loja: as operações escolhidas na barra lado a lado, uma por coluna (preço médio pago, quantidade, total
+variação, uma medida por vez; painel com a melhor e a pior loja e mês (o menor e o maior preço pago
+entre todos os itens das operações escolhidas, com o item e a unidade). Sub-aba Loja: as operações escolhidas na barra lado a lado, uma por coluna (preço médio pago, quantidade, total
 pago). Excel nas duas (docs/conceito.md §13).
 
 ## 4. Telas e fluxos (obrigatório)
@@ -187,7 +187,9 @@ As regras completas, com exemplos, estão no `docs/conceito.md` §5. Em resumo:
 - [x] Gasto vs. Faturamento: 01.CB GOIANIA, 01/2026 = 4,85% a mais e 21,10% de gasto total;
       período 6,47% e 20,37%.
 - [x] Comparativo por ano: MIX 26-50, jan–out/2025 × jan–out/2026 = R$ 21.362.796 ×
-      R$ 19.123.353 (preço R$ 60,01 × R$ 62,66); melhor R$ 40,53/kg · 73.PLUS CE · 03/2026.
+      R$ 19.123.353 (preço R$ 60,01 × R$ 62,66); painel, todas as operações, 01–10/2026:
+      melhor R$ 0,32 · 77.CB CARIOCA SHOPPING · 03/2026 (vinho branco, L); pior R$ 5.400,00 ·
+      26.CB UBERLANDIA · 01/2026 (ovo, bdj).
 - [x] Comparativo por loja: MIX 26-50, 2026 = R$ 1.287.683 (Goiânia), R$ 1.514.870 (Analia
       Franco), R$ 2.156.979 (JK).
 - [x] Campo Operações ao lado do período, abrindo com todas as do escopo marcadas; com todas,

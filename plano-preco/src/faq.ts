@@ -206,11 +206,14 @@ Escolha a medida na barra da tabela:
 Na variação do preço, a seta para cima fica em alerta (ficou mais caro) e a seta para baixo,
 em verde.
 
-## Melhor e pior preço do item
+## Melhor e pior loja e mês
 
-O painel ao lado mostra, para o item escolhido, o **menor** e o **maior** preço pago no
-período, com a loja, o mês e a unidade, e quantas lojas compraram. Escolha o item na lista do
-painel ou **clique na linha** da tabela. Em telas menores, o painel fica acima da tabela.
+O painel ao lado mostra o **menor** e o **maior** preço pago no período entre **todos os
+itens** das operações escolhidas, com a **loja** e o **mês** em que aconteceram. Embaixo de
+cada cartão, o item e a unidade do preço (ex.: **VINHO BRANCO (COZINHA) · preço por L**) —
+os itens têm unidades diferentes, então confira de que item é o preço. Para ver o melhor e o
+pior preço de um item só, use o **Plano Consolidado**. Em telas menores, o painel fica acima
+da tabela.
 
 ## Sub-aba Loja: operações lado a lado
 

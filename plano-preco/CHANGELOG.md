@@ -5,6 +5,10 @@
 Primeira versão, a partir do painel **Plano de Preços** do Superset sobre
 `planos_superset.fato_plano_precos_mat`.
 
+- **Melhor e pior loja e mês (30/11/2026)**: no Plano Comparativo, o painel mostra o menor e
+  o maior preço pago no período entre todos os itens das operações escolhidas, com a loja,
+  o mês e, abaixo, o item e a unidade — sem escolher item (saiu a lista de itens e o clique
+  na linha).
 - **Operações em todas as abas (30/11/2026)**: campo **Operações** antes do período (na
   barra completa e na enxuta), com as operações do escopo do usuário (`ctx.operacoes()`,
   handler novo `operacoes`), todas marcadas ao abrir. Seletor derivado do Dashboard de Contas

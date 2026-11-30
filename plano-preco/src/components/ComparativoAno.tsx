@@ -3,7 +3,6 @@ import { ArrowDown, ArrowUp, Tags, TriangleAlert, Trophy } from 'lucide-react'
 import {
   DataReport,
   EmptyState,
-  SearchableSelect,
   SegmentedControl,
   StatCard,
   toast,
@@ -35,9 +34,10 @@ import { SeloMarca } from './SeloMarca'
 // - a tabela (DataReport em árvore, como nas outras abas) mostra UMA medida por vez (Total
 //   gasto, Preço médio, Quantidade — SegmentedControl): o mesmo período do ano anterior, o
 //   período atual e a variação (C1, C7);
-// - o painel ao lado mostra o melhor e o pior preço do item escolhido no período, com a loja,
-//   o mês e a unidade (C5) — o clique na linha escolhe o item; a lista (SearchableSelect)
-//   procura pelo nome. No celular, o painel vai para cima da tabela.
+// - o painel ao lado mostra a MELHOR e a PIOR loja e mês: o menor e o maior preço pago no
+//   período, entre TODOS os itens das operações escolhidas, com o item e a unidade — sem
+//   escolher item (usuário, 30/11/2026, como o quadro do painel; C5 revista). No celular, o
+//   painel vai para cima da tabela.
 
 type Linha = LinhaDe<ItemComparativo>
 
@@ -137,13 +137,29 @@ export function ComparativoAno({
   )
   const arvore = useArvore(itens, valor)
 
-  // O item do painel: o escolhido, ou o primeiro com compra no período.
-  const [escolhido, setEscolhido] = useState<string | null>(null)
-  const chave = (i: ItemComparativo) => `${i.indice}|${i.descricao}`
-  const item = useMemo(
-    () => itens.find((i) => chave(i) === escolhido) ?? itens.find((i) => i.melhor !== null) ?? null,
-    [itens, escolhido]
-  )
+  // A melhor e a pior loja e mês: o menor e o maior preço pago entre todos os itens (só os
+  // preços > 0; empate → a loja em ordem alfabética). Os itens já vêm só das operações
+  // escolhidas (o handler filtra).
+  const extremos = useMemo(() => {
+    let melhor: ItemComparativo | null = null
+    let pior: ItemComparativo | null = null
+    for (const i of itens) {
+      if (i.melhor === null || i.pior === null) continue
+      if (
+        !melhor ||
+        i.melhor < melhor.melhor! ||
+        (i.melhor === melhor.melhor && (i.lojaMelhor ?? '') < (melhor.lojaMelhor ?? ''))
+      )
+        melhor = i
+      if (
+        !pior ||
+        i.pior > pior.pior! ||
+        (i.pior === pior.pior && (i.lojaPior ?? '') < (pior.lojaPior ?? ''))
+      )
+        pior = i
+    }
+    return { melhor, pior }
+  }, [itens])
 
   const atual = dados?.atual
   const anterior = dados?.anterior
@@ -234,7 +250,17 @@ export function ComparativoAno({
     }
   }
 
-  const un = item ? formatUnidade(item.medida) : ''
+  /** O item e a unidade do preço, abaixo do cartão. */
+  const doItem = (i: ItemComparativo) => {
+    const un = formatUnidade(i.medida)
+    return (
+      <p className="-mt-1 truncate px-1 text-xs text-muted-foreground">
+        {i.descricao}
+        {un ? ` · preço por ${un}` : ''}
+      </p>
+    )
+  }
+  const { melhor, pior } = extremos
   const painel = (
     <aside
       className={cn(
@@ -243,56 +269,40 @@ export function ComparativoAno({
           ? 'flex w-80 flex-col self-start'
           : compacto
             ? 'flex flex-col'
-            : 'grid grid-cols-[minmax(0,16rem)_minmax(0,1fr)_minmax(0,1fr)] items-start'
+            : 'grid grid-cols-[minmax(0,14rem)_minmax(0,1fr)_minmax(0,1fr)] items-start'
       )}
       data-tour={comTour ? 'plano-preco-comparativo-painel' : undefined}
     >
-      <div className="flex min-w-0 flex-col gap-2">
-        <div>
-          <h2 className="text-sm font-semibold text-foreground">Melhor e pior preço</h2>
-          <p className="text-xs text-muted-foreground">
-            Escolha o item (ou clique numa linha da tabela).
-          </p>
-        </div>
-        <SearchableSelect<string>
-          options={itens.map((i) => ({
-            value: chave(i),
-            label: i.descricao,
-            description: `${i.categoriaNome} · ${i.marca}`,
-          }))}
-          value={item ? chave(item) : null}
-          onChange={setEscolhido}
-          placeholder="Escolha o item"
-          searchPlaceholder="Buscar item…"
-          disabled={itens.length === 0}
-        />
-        {item && item.melhor !== null && (
-          <p className="text-xs text-muted-foreground">
-            {tituloAtual} · {item.lojas.toLocaleString('pt-BR')}{' '}
-            {item.lojas === 1 ? 'loja comprou' : 'lojas compraram'}
-          </p>
-        )}
+      <div className="min-w-0">
+        <h2 className="text-sm font-semibold text-foreground">Melhor e pior loja e mês</h2>
+        <p className="text-xs text-muted-foreground">
+          O menor e o maior preço pago em {tituloAtual}, entre todos os itens das operações
+          escolhidas.
+        </p>
       </div>
-      {item && item.melhor !== null ? (
+      {melhor && pior ? (
         <>
-          {/* A unidade vai na legenda: com ela no valor, o número não cabia no painel. */}
-          <StatCard
-            icon={Trophy}
-            iconColor="green"
-            value={formatMoeda(item.melhor)}
-            label={`Melhor preço${un ? ` / ${un}` : ''} · ${item.lojaMelhor ?? ''}${item.mesMelhor ? ` · ${formatMes(item.mesMelhor)}` : ''}`}
-          />
-          <StatCard
-            icon={TriangleAlert}
-            iconColor="amber"
-            value={formatMoeda(item.pior ?? 0)}
-            label={`Pior preço${un ? ` / ${un}` : ''} · ${item.lojaPior ?? ''}${item.mesPior ? ` · ${formatMes(item.mesPior)}` : ''}`}
-          />
+          <div className="flex min-w-0 flex-col gap-2">
+            <StatCard
+              icon={Trophy}
+              iconColor="green"
+              value={formatMoeda(melhor.melhor!)}
+              label={`Melhor loja e mês · ${melhor.lojaMelhor ?? ''}${melhor.mesMelhor ? ` · ${formatMes(melhor.mesMelhor)}` : ''}`}
+            />
+            {doItem(melhor)}
+          </div>
+          <div className="flex min-w-0 flex-col gap-2">
+            <StatCard
+              icon={TriangleAlert}
+              iconColor="amber"
+              value={formatMoeda(pior.pior!)}
+              label={`Pior loja e mês · ${pior.lojaPior ?? ''}${pior.mesPior ? ` · ${formatMes(pior.mesPior)}` : ''}`}
+            />
+            {doItem(pior)}
+          </div>
         </>
       ) : (
-        <p className="text-sm text-muted-foreground">
-          {item ? 'Nenhuma loja comprou este item no período.' : 'Sem itens no período.'}
-        </p>
+        <p className="text-sm text-muted-foreground">Nenhuma compra no período.</p>
       )}
     </aside>
   )
@@ -316,15 +326,10 @@ export function ComparativoAno({
         secaoDaLinha={(l) => (l.tipo === 'item' ? l.item.categoria : l.categoria.num)}
         zebra={false}
         rowClassName={(l) =>
-          l.tipo === 'categoria'
-            ? '[&>td]:!bg-muted [&>td:first-child]:!z-[16]'
-            : item && l.item === item
-              ? '[&>td]:!bg-primary/10'
-              : undefined
+          l.tipo === 'categoria' ? '[&>td]:!bg-muted [&>td:first-child]:!z-[16]' : undefined
         }
         onRowClick={(l) => {
           if (l.tipo === 'categoria') arvore.alternar(l.categoria.num)
-          else setEscolhido(chave(l.item))
         }}
         countNoun="linhas"
         globalSearch={compacto}
