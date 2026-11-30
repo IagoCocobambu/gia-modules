@@ -110,16 +110,6 @@ export function AbaGastoFaturamento({
     }
   }
 
-  const ultimoMes = meses.at(-1)
-  const subtitulo = [
-    'Sobre o faturamento de cada loja',
-    formatPeriodo(consulta.de, consulta.ate),
-    ultimoMes && ultimoMes < consulta.ate ? `dados até ${formatMes(ultimoMes)}` : null,
-    lojas.length > 0 ? `${lojas.length.toLocaleString('pt-BR')} lojas` : null,
-  ]
-    .filter(Boolean)
-    .join(' · ')
-
   return (
     <div
       className={cn(compacto ? 'shrink-0' : 'min-h-0 flex-1')}
@@ -128,7 +118,7 @@ export function AbaGastoFaturamento({
       <DataReport<LojaGasto>
         fillHeight={!compacto}
         title="Gasto vs. Faturamento"
-        subtitle={subtitulo}
+        // Sem subtítulo (pedido do usuário em 30/11/2026): só o título.
         loading={carregando}
         data={linhas}
         columns={colunas}

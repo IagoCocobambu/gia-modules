@@ -156,7 +156,7 @@ Ajustes da implementação (30/11/2026), vistos na tela com dado real:
 - [ ] Quem usa (público da permissão) — seção 2 é suposição.
 - [ ] Ler da fato (como o Superset) ou da origem `plano_preco` — suposição: a fato.
 - [x] Preços fora da curva: como vêm do DW (30/11/2026).
-- [x] Período inicial: janeiro do ano corrente até o mês corrente; os meses sem dado não entram na conta — 30/11/2026. A tabela do Consolidado ficou **sem subtítulo** (usuário, 30/11/2026: o período já está na barra de filtros).
+- [x] Período inicial: janeiro do ano corrente até o mês corrente; os meses sem dado não entram na conta — 30/11/2026. As tabelas das três abas ficaram **sem subtítulo**, só com o título (usuário, 30/11/2026: o período já está na barra de filtros).
 
 ---
 

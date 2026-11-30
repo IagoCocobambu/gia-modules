@@ -53,7 +53,7 @@ Traz o painel para o portal (permissões, tour, FAQ, Excel), corrige a mistura d
 
 ### 2.3 Edge cases / Cenários secundários
 
-- Período além do último mês carregado no DW: os meses sem dado não entram (nas abas mês a mês, não viram coluna; no Plano Individual e no Gasto vs. Faturamento, o subtítulo da tabela diz “dados até MM/AAAA”).
+- Período além do último mês carregado no DW: os meses sem dado não entram (nas abas mês a mês, não viram coluna).
 - Período sem nenhum dado: estado vazio “Sem plano de preço no período”.
 - Item sem compra no período: preços em branco, quantidade 0, total R$ 0,00.
 - Preço fora da curva (ex.: R$ 1.340,00/kg): mostrado como vem do DW.

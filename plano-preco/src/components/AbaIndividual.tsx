@@ -358,16 +358,6 @@ export function AbaIndividual({
     }
   }
 
-  const ultimoMes = meses.at(-1)
-  const subtitulo = [
-    'Toda a rede',
-    formatPeriodo(consulta.de, consulta.ate),
-    ultimoMes && ultimoMes < consulta.ate ? `dados até ${formatMes(ultimoMes)}` : null,
-    itens.length > 0 ? quantosItens(itens.length) : null,
-  ]
-    .filter(Boolean)
-    .join(' · ')
-
   const acoes = (
     <>
       <Dica content={totaisAbertos ? 'Ocultar os indicadores' : 'Mostrar os indicadores'}>
@@ -455,7 +445,7 @@ export function AbaIndividual({
         <DataReport<Linha>
           fillHeight={!compacto}
           title="Plano Individual Mensal"
-          subtitle={subtitulo}
+          // Sem subtítulo (pedido do usuário em 30/11/2026): só o título.
           loading={carregando}
           data={linhas}
           columns={colunas}
