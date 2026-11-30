@@ -5,7 +5,7 @@
 Primeira versão, a partir do painel **Plano de Preços** do Superset sobre
 `planos_superset.fato_plano_precos_mat`.
 
-- **Operações em todas as abas (30/11/2026)**: campo **Operações** ao lado do período (na
+- **Operações em todas as abas (30/11/2026)**: campo **Operações** antes do período (na
   barra completa e na enxuta), com as operações do escopo do usuário (`ctx.operacoes()`,
   handler novo `operacoes`), todas marcadas ao abrir. Seletor derivado do Dashboard de Contas
   (`EscolhaDeOperacoes`: busca, por estado, por região), sem o interruptor de consolidar.

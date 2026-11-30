@@ -10,10 +10,10 @@ export const faq: ModuleFaq = {
       content: `
 ## Consultando o Plano Consolidado
 
-1. Escolha o **Período**: o mês inicial, a palavra **até** e o mês final. O botão de
-   calendário à esquerda troca entre **um mês só** e **um período** (de um mês até outro).
-2. Confira as **Operações**: o campo abre com **todas as operações do seu acesso**
+1. Confira as **Operações**: o campo abre com **todas as operações do seu acesso**
    marcadas (veja abaixo como escolher outras).
+2. Escolha o **Período**: o mês inicial, a palavra **até** e o mês final. O botão de
+   calendário à esquerda troca entre **um mês só** e **um período** (de um mês até outro).
 3. Clique em **Pesquisar**.
 
 A tela abre de **janeiro do ano corrente até o mês corrente**. Nada é consultado antes do
@@ -23,7 +23,7 @@ espaço para a tabela; para pesquisar outro período ou outras operações, troq
 
 ## Escolhendo as operações
 
-O campo **Operações**, ao lado do período, vale para **todas as abas**. Ele lista as
+O campo **Operações**, o primeiro da barra (antes do período), vale para **todas as abas**. Ele lista as
 operações do **seu acesso** e abre com todas marcadas.
 
 - Clique no campo para abrir a lista. **Selecionar todas** marca ou desmarca todas de uma vez

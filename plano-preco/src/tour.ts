@@ -4,19 +4,19 @@ export const tour = defineTour({
   module_id: 'plano-preco',
   steps: [
     {
-      id: 'filtros',
-      screen: '/plano-preco',
-      target: '[data-tour="plano-preco-filtros"]',
-      title: 'Período e operações',
-      body: 'Escolha o **mês inicial** e o **mês final**; o botão de calendário troca entre um mês só e um período. A tela abre de janeiro até o mês corrente. No celular, a barra se recolhe ao pesquisar e a seta a reabre.',
-      placement: 'bottom',
-    },
-    {
       id: 'operacoes',
       screen: '/plano-preco',
       target: '[data-tour="plano-preco-operacoes"]',
       title: 'Operações',
       body: 'Escolha as **operações** que entram em **todas as abas**. Abre com todas as do seu acesso marcadas; dá para buscar e marcar por **estado** ou por **região**. A escolha vale no próximo **Pesquisar**.',
+      placement: 'bottom',
+    },
+    {
+      id: 'filtros',
+      screen: '/plano-preco',
+      target: '[data-tour="plano-preco-filtros"]',
+      title: 'Período',
+      body: 'Escolha o **mês inicial** e o **mês final**; o botão de calendário troca entre um mês só e um período. A tela abre de janeiro até o mês corrente. No celular, a barra se recolhe ao pesquisar e a seta a reabre.',
       placement: 'bottom',
     },
     {

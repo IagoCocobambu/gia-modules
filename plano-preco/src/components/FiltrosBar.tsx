@@ -6,8 +6,9 @@ import { NOME_MODULO } from '../helpers'
 import { Dica } from './Dica'
 import { EscolhaDeOperacoes, type OperacaoDaEscolha } from './EscolhaDeOperacoes'
 
-// Barra de filtros: o período (mês inicial e final, `SeletorDeCompetencia` do SDK), as
-// operações (`EscolhaDeOperacoes`, o escopo do usuário) e o Pesquisar.
+// Barra de filtros, nesta ordem: as operações (`EscolhaDeOperacoes`, o escopo do usuário),
+// o período (mês inicial e final, `SeletorDeCompetencia` do SDK) e o Pesquisar (usuário,
+// 30/11/2026: “Operações é antes do período”).
 // - Antes da pesquisa, o `ListHeader` do SDK com subtítulo e rótulo (padrão 8).
 // - Depois da pesquisa, fora do celular, uma linha só: título, período e Pesquisar
 //   (padrão 8), sem subtítulo nem rótulo — o período leva `aria-label`.
@@ -81,16 +82,19 @@ export function FiltrosBar({
 
   // Com rótulo (barra completa), o mesmo `text-xs` do rótulo do período, para alinhar.
   // Largura: fixa (w-60, cabe “Todas as operações”) com o título ao lado; na barra enxuta
-  // cede até 8rem (o rótulo fica curto: “Todas”); com o período embaixo do título ou no celular, ocupa a sobra.
+  // cede até 8rem (o rótulo fica curto: “Todas”); com os campos embaixo do título, ocupa a
+  // sobra; no celular, a linha toda.
   const escolha = (comRotulo: boolean) => (
     <div
       className={cn(
         'flex min-w-0 flex-col gap-1',
         enxuto && !compacto
           ? 'w-60 min-w-[8rem] shrink'
-          : compacto || empilhar
-            ? 'sm:w-0 sm:flex-1'
-            : 'w-60 shrink-0'
+          : compacto
+            ? 'w-full'
+            : empilhar
+              ? 'sm:w-0 sm:flex-1'
+              : 'w-60 shrink-0'
       )}
       data-tour="plano-preco-operacoes"
     >
@@ -146,8 +150,8 @@ export function FiltrosBar({
           {tituloExtra}
         </div>
         <div className="ml-auto flex min-w-0 items-center gap-2">
-          {seletor(false)}
           {escolha(false)}
+          {seletor(false)}
           <div className="shrink-0">{pesquisar}</div>
         </div>
       </div>
@@ -171,8 +175,8 @@ export function FiltrosBar({
         {/* Abaixo de 640 px, um embaixo do outro na largura toda. Fora do celular, numa
             linha, alinhados pela base (padrão 19): o período não encolhe (espremido, o SDK
             esconde o mês inicial) e, com o título ao lado, a linha não encolhe
-            (`min-w-max`) — quem cede é o subtítulo, que quebra. No celular, o período numa
-            linha e as operações com o Pesquisar na de baixo. */}
+            (`min-w-max`) — quem cede é o subtítulo, que quebra. No celular, as operações
+            numa linha e o período com o Pesquisar na de baixo. */}
         <div
           className={cn(
             'flex w-full flex-col gap-3',
@@ -180,14 +184,14 @@ export function FiltrosBar({
             !compacto && !empilhar && 'sm:w-auto sm:min-w-max'
           )}
         >
-          {seletor(true)}
+          {escolha(true)}
           <div
             className={cn(
               'flex flex-col gap-3',
               compacto ? 'sm:flex-row sm:items-end' : 'contents'
             )}
           >
-            {escolha(true)}
+            {seletor(true)}
             <div className="sm:shrink-0">{pesquisar}</div>
           </div>
         </div>

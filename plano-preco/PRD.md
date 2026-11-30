@@ -64,7 +64,7 @@ Traz o painel para o portal (permissões, tour, FAQ, Excel), corrige a mistura d
 ### RF-1: Período
 
 Mês inicial e final (`SeletorDeCompetencia` do SDK); abre de janeiro do ano corrente até o
-mês corrente. Ao lado, o campo **Operações** (docs/conceito.md §14): as operações do escopo
+mês corrente. Antes dele, o primeiro campo da barra, **Operações** (docs/conceito.md §14): as operações do escopo
 do usuário, todas marcadas ao abrir; vale para todas as abas. Nada é consultado antes do
 Pesquisar.
 
