@@ -31,7 +31,8 @@ O consolidado junta **todas as lojas da rede**, para qualquer pessoa com acesso 
 O trilho de abas fica logo abaixo da barra de filtros: **Plano Consolidado**, Plano
 Individual, Gasto vs. Faturamento, Plano Comparativo, Análise de Consumo, Análise Marcas,
 Gráfico Comparativo (Lojas), Gráfico Comparativo (Meses) e Tabela Comparativa. Quando as
-abas não cabem, o trilho rola para o lado.
+abas não cabem, as **setas** ‹ › nas pontas do trilho mostram as outras; ao abrir uma aba,
+o trilho rola até ela. No celular, arraste o trilho com o dedo.
 
 Por enquanto, só o **Plano Consolidado** tem conteúdo; as outras abas aparecem como
 **em breve** e entram nas próximas versões.

@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Navegação entre os Planos</title>
+    <style>
+      /* Página: uma coluna; cada proposta mostra a navegação no computador (área de 1280 px) e no
+         celular (390 px), no claro e no escuro. */
+      :root {
+        --page: oklch(0.945 0.006 250);
+        --card: oklch(1 0 0);
+        --ink: oklch(0.18 0.02 250);
+        --ink2: oklch(0.45 0.02 250);
+        --rule: oklch(0.89 0.008 250);
+        --pri: oklch(0.5 0.21 261);
+        --ok: oklch(0.48 0.13 150);
+        --no: oklch(0.52 0.2 25);
+        --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        color-scheme: light;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme='light']) {
+          --page: oklch(0.1 0.015 250);
+          --card: oklch(0.16 0.02 250);
+          --ink: oklch(0.97 0.005 250);
+          --ink2: oklch(0.74 0.02 250);
+          --rule: oklch(0.28 0.02 250);
+          --pri: oklch(0.74 0.15 260);
+          --ok: oklch(0.76 0.14 150);
+          --no: oklch(0.75 0.16 25);
+          color-scheme: dark;
+        }
+      }
+      :root[data-theme='dark'] {
+        --page: oklch(0.1 0.015 250);
+        --card: oklch(0.16 0.02 250);
+        --ink: oklch(0.97 0.005 250);
+        --ink2: oklch(0.74 0.02 250);
+        --rule: oklch(0.28 0.02 250);
+        --pri: oklch(0.74 0.15 260);
+        --ok: oklch(0.76 0.14 150);
+        --no: oklch(0.75 0.16 25);
+        color-scheme: dark;
+      }
+      /* Tokens do @gia-cb/ui alpha.72, fixos por amostra */
+      .tl {
+        --bg: oklch(0.965 0.005 250);
+        --sf: oklch(1 0 0);
+        --fg: oklch(0.18 0.02 250);
+        --mu: oklch(0.955 0.006 250);
+        --mf: oklch(0.535 0.02 250);
+        --bd: oklch(0.925 0.008 250);
+        --p: oklch(0.55 0.21 261);
+        --pf: oklch(1 0 0);
+        --wa: oklch(0.6 0.16 70);
+        color-scheme: light;
+      }
+      .td {
+        --bg: oklch(0.13 0.018 250);
+        --sf: oklch(0.18 0.02 250);
+        --fg: oklch(0.97 0.005 250);
+        --mu: oklch(0.245 0.02 250);
+        --mf: oklch(0.665 0.02 250);
+        --bd: oklch(0.29 0.02 250);
+        --p: oklch(0.68 0.18 260);
+        --pf: oklch(1 0 0);
+        --wa: oklch(0.78 0.16 70);
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--page);
+        color: var(--ink);
+        font: 15px/1.5 var(--font);
+      }
+      .w {
+        max-width: 1360px;
+        margin: 0 auto;
+        padding: 32px 16px 64px;
+      }
+      h1 {
+        font-size: 26px;
+        line-height: 1.2;
+        margin: 0 0 6px;
+      }
+      .lead {
+        color: var(--ink2);
+        margin: 0 0 24px;
+        max-width: 84ch;
+      }
+      .prop {
+        background: var(--card);
+        border: 1px solid var(--rule);
+        border-radius: 14px;
+        padding: 20px;
+        margin: 0 0 24px;
+      }
+      .prop.rec {
+        border: 2px solid var(--pri);
+      }
+      .prop h2 {
+        margin: 0;
+        font-size: 18px;
+      }
+      .prop .what {
+        color: var(--ink2);
+        margin: 4px 0 14px;
+        max-width: 92ch;
+      }
+      .tag {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 1px 8px;
+        border-radius: 999px;
+        background: color-mix(in oklab, var(--pri) 14%, transparent);
+        color: var(--pri);
+        margin-left: 8px;
+        vertical-align: 2px;
+      }
+      .meta {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 8px 20px;
+        margin-top: 14px;
+        font-size: 14px;
+      }
+      .meta b {
+        display: block;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--ink2);
+      }
+      .pro {
+        color: var(--ok);
+      }
+      .con {
+        color: var(--no);
+      }
+      .temas {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+      }
+      .linha-temas {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(0, 390px));
+        gap: 10px;
+        align-items: start;
+      }
+      .amostra {
+        border-radius: 10px;
+        padding: 12px;
+        background: var(--bg);
+        color: var(--fg);
+        overflow: hidden;
+        min-width: 0;
+      }
+      .amostra .rot {
+        font-size: 11px;
+        color: var(--mf);
+        margin: 0 0 6px;
+      }
+      .area {
+        overflow: hidden;
+      }
+      .tela {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .pc .tela {
+        width: 1256px;
+        max-width: 100%;
+      }
+      /* Barra de filtros e tabela, só de contexto */
+      .filtros {
+        height: 46px;
+        border: 1px solid var(--bd);
+        background: var(--sf);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        padding: 0 14px;
+        font-weight: 700;
+        font-size: 14px;
+        gap: 8px;
+      }
+      .filtros .ph {
+        margin-left: auto;
+        display: flex;
+        gap: 6px;
+      }
+      .filtros .ph span {
+        height: 28px;
+        width: 92px;
+        border: 1px solid var(--bd);
+        border-radius: 7px;
+      }
+      .filtros .ph span.b {
+        background: var(--p);
+        border-color: var(--p);
+        width: 100px;
+      }
+      .tabela {
+        border: 1px solid var(--bd);
+        background: var(--sf);
+        border-radius: 10px;
+        overflow: hidden;
+        font-size: 12px;
+      }
+      .tabela .cab {
+        padding: 8px 14px;
+        font-weight: 700;
+        font-size: 14px;
+        border-bottom: 1px solid var(--bd);
+      }
+      .tabela .l {
+        display: flex;
+        gap: 10px;
+        padding: 6px 14px;
+        border-bottom: 1px solid var(--bd);
+        color: var(--mf);
+      }
+      .tabela .l.g {
+        background: var(--mu);
+        color: var(--fg);
+        font-weight: 700;
+      }
+      .tabela .l span:first-child {
+        width: 220px;
+      }
+      /* A — Tabs (Radix) do SDK */
+      .tabs {
+        display: flex;
+        gap: 2px;
+        padding: 4px;
+        border-radius: 8px;
+        background: var(--mu);
+        overflow: hidden;
+        white-space: nowrap;
+        font-size: 13px;
+      }
+      .tabs span {
+        padding: 5px 12px;
+        border-radius: 6px;
+        color: var(--mf);
+      }
+      .tabs span.on {
+        background: var(--sf);
+        color: var(--fg);
+        font-weight: 600;
+        box-shadow: 0 1px 2px oklch(0 0 0 / 0.15);
+      }
+      .barra-nativa {
+        height: 12px;
+        margin: 2px 4px 0;
+        border-radius: 6px;
+        background: color-mix(in oklab, var(--mf) 18%, transparent);
+        position: relative;
+      }
+      .barra-nativa::after {
+        content: '';
+        position: absolute;
+        left: 2px;
+        top: 3px;
+        height: 6px;
+        width: 72%;
+        border-radius: 3px;
+        background: color-mix(in oklab, var(--mf) 60%, transparent);
+      }
+      /* Trilha com setas (ScrollTrack) */
+      .trilha {
+        display: flex;
+        align-items: stretch;
+        border: 1px solid var(--bd);
+        border-radius: 8px;
+        background: var(--sf);
+        overflow: hidden;
+      }
+      .trilha .seta {
+        display: flex;
+        align-items: center;
+        padding: 0 9px;
+        color: var(--mf);
+        font-size: 15px;
+        flex: none;
+      }
+      .trilha .seta.e {
+        border-right: 1px solid var(--bd);
+      }
+      .trilha .seta.d {
+        border-left: 1px solid var(--bd);
+      }
+      .trilha .seta.off {
+        opacity: 0.3;
+      }
+      .trilha .meio {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        position: relative;
+        display: flex;
+      }
+      .trilha .meio::after {
+        content: '';
+        position: absolute;
+        right: 0;
+        top: 0;
+        bottom: 0;
+        width: 22px;
+        background: linear-gradient(to left, var(--sf), transparent);
+      }
+      .trilha .tabs {
+        background: transparent;
+        overflow: visible;
+      }
+      /* B — SubTabsBar */
+      .sub {
+        display: flex;
+        gap: 4px;
+        padding: 6px 6px 0;
+        white-space: nowrap;
+        border-bottom: 1px solid var(--bd);
+      }
+      .sub span {
+        padding: 6px 18px;
+        border: 1px solid transparent;
+        border-bottom: 0;
+        border-radius: 8px 8px 0 0;
+        background: color-mix(in oklab, var(--mu) 70%, transparent);
+        color: var(--mf);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+      .sub span.on {
+        background: var(--sf);
+        border-color: var(--bd);
+        color: var(--p);
+        margin-bottom: -1px;
+      }
+      /* D — GridTabsBar */
+      .grid-bar {
+        display: flex;
+        align-items: stretch;
+        border: 1px solid var(--bd);
+        border-radius: 0 0 10px 10px;
+        background: var(--sf);
+        overflow: hidden;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        box-shadow: 0 -2px 15px oklch(0 0 0 / 0.06);
+      }
+      .grid-bar .lista {
+        display: flex;
+        align-items: center;
+        padding: 0 12px;
+        border-right: 1px solid var(--bd);
+        color: var(--mf);
+        font-size: 15px;
+      }
+      .grid-bar .abas {
+        display: flex;
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+      }
+      .grid-bar .abas span {
+        min-width: 140px;
+        padding: 12px 20px;
+        border-right: 1px solid var(--bd);
+        color: var(--mf);
+        background: color-mix(in oklab, var(--mu) 70%, transparent);
+        white-space: nowrap;
+        text-align: center;
+      }
+      .grid-bar .abas span.on {
+        background: var(--sf);
+        color: var(--p);
+        box-shadow: inset 0 -3px 0 var(--p);
+      }
+      .grid-bar .cont {
+        display: flex;
+        gap: 18px;
+        align-items: center;
+        padding: 0 18px;
+        border-left: 1px solid var(--bd);
+        background: color-mix(in oklab, var(--mu) 50%, transparent);
+        color: var(--mf);
+        font-size: 9px;
+        white-space: nowrap;
+      }
+      .grid-bar .cont b {
+        font-size: 11px;
+        color: var(--fg);
+        margin-left: 4px;
+      }
+      /* E — Mais ▾ */
+      .mais {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 5px 12px;
+        border-radius: 6px;
+        color: var(--fg);
+        font-size: 13px;
+        font-weight: 600;
+        border: 1px solid var(--bd);
+        background: var(--sf);
+      }
+      .menu {
+        margin: 6px 0 0 auto;
+        width: 290px;
+        border: 1px solid var(--bd);
+        border-radius: 10px;
+        background: var(--sf);
+        box-shadow: 0 8px 24px oklch(0 0 0 / 0.18);
+        padding: 4px;
+        font-size: 13px;
+      }
+      .menu div {
+        padding: 7px 10px;
+        border-radius: 6px;
+      }
+      .menu div small {
+        display: block;
+        color: var(--mf);
+        font-size: 11px;
+      }
+      .regua {
+        font-size: 11px;
+        color: var(--mf);
+      }
+      .quadro table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 14px;
+      }
+      .quadro th,
+      .quadro td {
+        text-align: left;
+        border-bottom: 1px solid var(--rule);
+        padding: 8px 10px;
+        vertical-align: top;
+      }
+      code {
+        font-size: 0.92em;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="w">
+      <h1>Plano de Preço — navegação entre os planos</h1>
+      <p class="lead">
+        São 9 abas (os planos do painel) e só cabem 7 a 8 numa tela de 1280 px. Hoje o trilho de
+        <b>Tabs</b> do SDK rola para o lado com a <b>barra de rolagem do navegador</b> (no
+        Windows, com as setinhas ▲▼), que é o que aparece no print. As propostas usam só peças que
+        o <code>@gia-cb/ui</code> alpha.72 já tem: <b>Tabs</b>, <b>SubTabsBar</b> (sub-abas acima
+        do conteúdo, com setas no lugar da barra), <b>ScrollTrack</b> (a trilha com setas, sozinha),
+        <b>GridTabsBar</b> (a barra de abas embaixo, padrão 7 do workspace) e <b>MenuAcoes</b>. Na
+        0.1.0 só o Plano Consolidado tem conteúdo; as outras abas mostram “em breve”.
+      </p>
+      <div id="props"></div>
+
+      <section class="prop quadro">
+        <h2>Comparação e recomendação</h2>
+        <div style="overflow-x: auto">
+          <table>
+            <tr>
+              <th>Proposta</th>
+              <th>Peça do SDK</th>
+              <th>Onde fica</th>
+              <th>As 9 abas à vista?</th>
+            </tr>
+            <tr>
+              <td>A — Tabs (hoje)</td>
+              <td>Tabs</td>
+              <td>abaixo dos filtros</td>
+              <td>7 a 8; o resto pela barra de rolagem</td>
+            </tr>
+            <tr>
+              <td><b>B — SubTabsBar</b></td>
+              <td>SubTabsBar (com ScrollTrack dentro)</td>
+              <td>abaixo dos filtros, colada na tabela</td>
+              <td>6 a 7; o resto pelas setas ‹ ›</td>
+            </tr>
+            <tr>
+              <td>C — Tabs com setas</td>
+              <td>Tabs dentro da ScrollTrack</td>
+              <td>abaixo dos filtros</td>
+              <td>7; o resto pelas setas ‹ ›</td>
+            </tr>
+            <tr>
+              <td>D — GridTabsBar</td>
+              <td>GridTabsBar</td>
+              <td>embaixo da tabela</td>
+              <td>5 a 6; o resto pelas setas e pela lista ☰</td>
+            </tr>
+            <tr>
+              <td>E — Tabs + “Mais”</td>
+              <td>Tabs + MenuAcoes</td>
+              <td>abaixo dos filtros</td>
+              <td>5 + o menu com as outras 4</td>
+            </tr>
+          </table>
+        </div>
+        <p>
+          <b>Recomendação: B.</b> É a peça que o SDK fez para este caso — abas de um nível
+          abaixo da tela, <b>acima</b> do conteúdo, com a barra de rolagem trocada por setas, o
+          degradê indicando que há mais abas e a rolagem automática até a aba aberta. Usada como
+          o SDK entrega, sem classes por fora. A <b>C</b> é a saída se você quiser manter o
+          desenho atual das abas (pílulas), só trocando a barra de rolagem pelas setas.
+        </p>
+      </section>
+    </div>
+
+    <script>
+      const ABAS = [
+        'Plano Consolidado',
+        'Plano Individual',
+        'Gasto vs. Faturamento',
+        'Plano Comparativo',
+        'Análise de Consumo',
+        'Análise Marcas',
+        'Gráfico Comparativo (Lojas)',
+        'Gráfico Comparativo (Meses)',
+        'Tabela Comparativa',
+      ]
+      const filtros = (cel) =>
+        `<div class="filtros">Plano de Preço${cel ? '<span class="ph" style="margin-left:auto"><span style="width:28px;border:0">▾</span></span>' : '<span class="ph"><span></span><span></span><span class="b"></span></span>'}</div>`
+      const tabela = () =>
+        `<div class="tabela"><div class="cab">Plano Consolidado</div><div class="l g"><span>▾ 1 CAMARÃO</span><span>8 itens · R$ 31,5 mi</span></div><div class="l"><span>1.1 MIX 26-50</span><span>R$ 40,53 · 73.PLUS CE · 03/2026</span></div><div class="l"><span>1.2 MIX 16-25</span><span>R$ 48,20 · 27.CB SP MARKET · 08/2026</span></div></div>`
+      const pilulas = (lista) => `<div class="tabs">${lista.map((a, i) => `<span class="${i === 0 ? 'on' : ''}">${a}</span>`).join('')}</div>`
+      const trilha = (conteudo, setaEsqOff = true) =>
+        `<div class="trilha"><span class="seta e ${setaEsqOff ? 'off' : ''}">‹</span><div class="meio">${conteudo}</div><span class="seta d">›</span></div>`
+      const sub = () => `<div class="sub">${ABAS.map((a, i) => `<span class="${i === 0 ? 'on' : ''}">${a}</span>`).join('')}</div>`
+
+      const P = [
+        {
+          titulo: 'A — Tabs do SDK, como está hoje',
+          what: 'O trilho de Tabs (Radix) do SDK, em pílulas, abaixo dos filtros. Quando as 9 abas não cabem, o trilho rola para o lado com a barra de rolagem do navegador — no Windows, grossa e com setinhas. O SDK não traz rolagem com setas no Tabs.',
+          altura: '~44 px + ~14 px da barra de rolagem',
+          pro: 'É o que o Plano de Adega e o Reports Maestro usam; leve, as abas em letra normal.',
+          con: 'A barra de rolagem do navegador destoa do portal e muda de um sistema para outro; a última aba aparece cortada; nada diz que há mais abas além da barra.',
+          html: (cel) =>
+            `<div class="tela">${filtros(cel)}<div>${pilulas(ABAS)}<div class="barra-nativa"></div></div>${tabela()}</div>`,
+        },
+        {
+          rec: true,
+          titulo: 'B — SubTabsBar do SDK',
+          what: 'A SubTabsBar, feita para “um nível abaixo das abas principais e acima do conteúdo”: abas com o canto de cima arredondado, em maiúsculas, a aberta em azul e colada na tabela. Quando não cabem, setas ‹ › nas pontas (ScrollTrack, por dentro dela) e um degradê no lado que tem mais abas — sem barra de rolagem. Ao abrir uma aba fora da janela, a trilha rola até ela sozinha. Props: itens, ativo, onChange (e bloqueado/motivoBloqueio, acao, que não usamos).',
+          altura: '~36 px',
+          pro: 'Peça do SDK para exatamente este caso, como entregue; sem barra de rolagem; a aba aberta “encaixa” na tabela, que é o conteúdo dela; no celular, o dedo rola a trilha.',
+          con: 'Maiúsculas ocupam mais largura (cabem 6 a 7 das 9 em 1280 px); desenho diferente das Tabs do Plano de Adega; no celular as setas ficam (a SubTabsBar não deixa escondê-las).',
+          html: (cel) => `<div class="tela">${filtros(cel)}<div>${trilha(sub())}${tabela().replace('class="tabela"', 'class="tabela" style="border-top-left-radius:0;border-top-right-radius:0;border-top:0"')}</div></div>`,
+        },
+        {
+          titulo: 'C — Tabs do SDK dentro da ScrollTrack',
+          what: 'O mesmo trilho de Tabs de hoje, em pílulas, dentro da ScrollTrack do SDK: setas ‹ › nas pontas e degradê no lugar da barra de rolagem, e a trilha rola até a aba aberta (seletorAtivo). No celular, as setas saem (classNameSetas="hidden md:flex") e o dedo rola.',
+          altura: '~44 px',
+          pro: 'Mantém o desenho atual (igual ao Plano de Adega); tira a barra de rolagem; esconde as setas no celular.',
+          con: 'Duas peças do SDK combinadas no módulo (a SubTabsBar já faz isso pronta); as pílulas não se ligam visualmente à tabela.',
+          html: (cel) =>
+            `<div class="tela">${filtros(cel)}${cel ? `<div class="trilha"><div class="meio">${pilulas(ABAS)}</div></div>` : trilha(pilulas(ABAS))}${tabela()}</div>`,
+        },
+        {
+          titulo: 'D — GridTabsBar embaixo da tabela (padrão 7)',
+          what: 'A barra de abas do portal, na base da tela: abas largas em maiúsculas, setas de rolagem, o botão ☰ que mostra a lista de todas as abas, e os contadores à direita (Total de linhas da aba e Alterados = 0, por ser só leitura). É o padrão 7 do workspace; em 30/11/2026 você escolheu as abas em cima, então esta proposta revê aquela decisão.',
+          altura: '~44 px, embaixo',
+          pro: 'É a barra que o portal usa nas telas com abas (Fechamento iFood/99Food Mensal); a tabela ganha a altura de cima; a lista ☰ mostra as 9 de uma vez.',
+          con: 'As abas longe dos filtros; cabem menos abas (cada uma tem no mínimo 140 px); o contador “Alterados” não diz nada num módulo só de leitura.',
+          html: (cel) =>
+            `<div class="tela">${filtros(cel)}${tabela()}<div class="grid-bar"><span class="lista">☰</span><div class="abas">${ABAS.map((a, i) => `<span class="${i === 0 ? 'on' : ''}">${a}</span>`).join('')}</div>${cel ? '' : '<div class="cont"><span>TOTAL<b>127</b></span><span>ALTERADOS<b>0</b></span></div>'}</div></div>`,
+        },
+        {
+          titulo: 'E — Tabs do SDK + “Mais”',
+          what: 'As 5 primeiras abas no trilho de Tabs e um botão “Mais ▾” (MenuAcoes do SDK) com as outras 4 — como o “…” do painel atual. Abrir uma aba do menu troca o rótulo do botão pelo nome dela (ex.: “Tabela Comparativa ▾”), marcado como aberto.',
+          altura: '~44 px',
+          pro: 'Nada rola: tudo à vista ou a um clique; lembra o painel que o time já conhece.',
+          con: 'As 4 do menu ficam escondidas; a ordem de quem fica fora é fixa; no celular, mesmo 5 abas não cabem (o trilho mostra 2 e o “Mais”).',
+          html: (cel) =>
+            `<div class="tela">${filtros(cel)}<div><div style="display:flex;gap:8px;align-items:center">${pilulas(cel ? ABAS.slice(0, 2) : ABAS.slice(0, 5))}<span class="mais">Mais ▾</span></div>${cel ? '' : `<div class="menu" style="margin-left:780px">${ABAS.slice(5).map((a) => `<div>${a}</div>`).join('')}</div>`}</div>${tabela()}</div>`,
+        },
+      ]
+
+      const alvo = document.getElementById('props')
+      for (const p of P) {
+        const amostra = (tema, rot, cel) =>
+          `<div class="amostra ${tema} ${cel ? 'cel' : 'pc'}"><p class="rot">${rot}</p><div class="area">${p.html(cel)}</div></div>`
+        alvo.insertAdjacentHTML(
+          'beforeend',
+          `<section class="prop${p.rec ? ' rec' : ''}"><h2>${p.titulo}${p.rec ? '<span class="tag">Recomendada</span>' : ''}</h2><p class="what">${p.what}</p>
+          <div class="temas">
+            ${amostra('tl', 'Claro · computador (área de 1280 px)', false)}
+            ${amostra('td', 'Escuro · computador', false)}
+            <div class="linha-temas">${amostra('tl', 'Claro · celular (390 px)', true)}${amostra('td', 'Escuro · celular', true)}</div>
+          </div>
+          <div class="meta"><div><b>Altura</b>${p.altura}</div><div><b>Prós</b><span class="pro">${p.pro}</span></div><div><b>Contras</b><span class="con">${p.con}</span></div></div></section>`
+        )
+      }
+    </script>
+  </body>
+</html>

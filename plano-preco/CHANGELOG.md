@@ -8,7 +8,9 @@ Primeira versão, a partir do painel **Plano de Preços** do Superset sobre
 - **Período no padrão do SDK (30/11/2026)**: o `SeletorDeCompetencia` do SDK, como entregue
   (proposta A de `docs/artefatos/periodo-propostas.html`). Os atalhos com De/Até (proposta C)
   foram testados e desfeitos: o usuário preferiu o padrão do SDK.
-- As 9 abas do painel no trilho de `Tabs` do SDK, abaixo dos filtros; só o **Plano
+- As 9 abas do painel no trilho de `Tabs` do SDK, abaixo dos filtros, dentro da `ScrollTrack`
+  do SDK: setas no lugar da barra de rolagem do navegador (proposta C de
+  `docs/artefatos/abas-propostas.html`, 30/11/2026); só o **Plano
   Consolidado** com conteúdo (as outras, “em breve”).
 - **Plano Consolidado**: período por intervalo de meses; árvore por categoria no
   `DataReport` (proposta A de `docs/artefatos/categorias-propostas.html`) com o total gasto
