@@ -1,82 +1,201 @@
 # PRD — Plano de Preço (`plano-preco`)
 
-> Exemplo preenchido (template **rich-api**). Substitua pelo seu domínio antes
-> de `gia pack`. Este PRD descreve o módulo de exemplo que consome uma API pública.
+## Metadata (obrigatório)
 
-## 1. Resumo executivo
+| Campo                  | Valor                                                      |
+| ---------------------- | ---------------------------------------------------------- |
+| **module_id**          | `plano-preco`                                              |
+| **Label visível**      | Plano de Preço (menu Dashboards › Planos › Plano de Preço) |
+| **Categoria**          | outros                                                     |
+| **Autor**              | Iago Pereira                                               |
+| **Versão do PRD**      | 1.0                                                        |
+| **Status**             | em-review                                                  |
+| **Última atualização** | 2026-11-30                                                 |
+| **SDK version mínima** | `@gia-cb/*` `0.1.0-alpha.72` (fixada)                      |
 
-Plano de Preço é um módulo **read-only** que lista países vindos de uma **API pública
-externa** (Banco Mundial) numa tabela com busca e exportação em CSV. Serve como
-referência do padrão de **consumo de dados externos** do SDK.
+> As decisões com data ficam em `docs/conceito.md`, no repositório do módulo (não vai no pacote).
 
-## 2. Problema / oportunidade
+## 1. Problema / Contexto (obrigatório)
 
-Módulos frequentemente precisam de dados que **não** vivem no Postgres do portal
-(APIs de terceiro, ERPs, DWs). Este módulo demonstra como fazer isso de forma
-segura (segredo no servidor, sem CORS) e testável em dev.
+### 1.1 Qual o problema?
 
-## 3. Solução proposta
+Os preços de compra dos itens do plano de preço (camarão, peixes, carnes, hortifrúti,
+laticínios, secos e bebidas) de toda a rede são acompanhados num painel do Superset com 9
+abas. O painel fica fora do portal, e a aba **Plano Consolidado** junta numa mesma linha
+itens diferentes das lojas Vasto, que usam os mesmos números de conta para outros produtos
+(ex.: o melhor preço de “2.1 BACALHAU LOMBO” era o de BIJUPIRA).
 
-Um **handler server-side** (`src/server/paises.ts`) consome a API e devolve a
-lista já pronta; a tela consome via `createServerClient().call()`. Em dev o
-handler roda no Node; no deploy vira Edge Function.
+### 1.2 Como é feito hoje?
 
-## 4. Personas
+No Superset, uma query sobre `planos_superset.fato_plano_precos_mat` (DW) agrupada pela
+conta (`nivel_2`), com o ano como filtro. A query usa `ELEMENT_AT` (Trino) e não roda no
+Postgres; a versão corrigida está em `docs/dados/consolidado-superset-postgres.sql`.
 
-- **Leitor** (`plano-preco.ler`) — consulta a lista.
-- **Exportador** (`plano-preco.ler` + `plano-preco.exportar`) — baixa o CSV.
+### 1.3 Por que vale a pena resolver?
 
-## 5. Telas / fluxos
+Traz o painel para o portal (permissões, tour, FAQ, Excel), corrige a mistura de itens CB
+× Vasto e acrescenta o mês do melhor e do pior preço, para a conferência com a loja.
 
-### 5.1 Mapa de telas
+## 2. Personas e cenários (obrigatório)
 
-- `/plano-preco` — tabela de países (busca, ordenação, export, estados loading/erro/vazio).
+### 2.1 Personas
 
-### 5.2 Fluxos críticos
+- **Compras / suprimentos** (suposição): acha a loja que paga mais caro e negocia pelo
+  melhor preço da rede.
+- **Diretoria e regionais** (suposição): acompanha o gasto da rede por categoria.
 
-1. **Listar**: abre a tela → handler busca a API → tabela popula.
-2. **Buscar**: digita na busca → filtra país/região/capital em tempo real.
-3. **Exportar**: clica em exportar → baixa CSV das linhas visíveis (se tem permissão).
-4. **Erro**: API fora → estado de erro + "tentar de novo".
+### 2.2 Cenários primários
 
-## 6. Permissões
+1. Escolhe o período (mês inicial e final), pesquisa e vê, por categoria, o melhor e o
+   pior preço de cada item, com a loja e o mês.
+2. Fecha todas as categorias para ver só o total gasto de cada uma.
+3. Exporta o Excel dos itens para tratar fora do portal.
 
-| Chave | Descrição |
-|---|---|
-| `plano-preco.ler` | Ver a lista de países |
-| `plano-preco.exportar` | Baixar o CSV |
+### 2.3 Edge cases / Cenários secundários
 
-## 7. Dados
+- Período além do último mês carregado no DW: o subtítulo da tabela diz “dados até MM/AAAA”.
+- Período sem nenhum dado: estado vazio “Sem plano de preço no período”.
+- Item sem compra no período: preços em branco, quantidade 0, total R$ 0,00.
+- Preço fora da curva (ex.: R$ 1.340,00/kg): mostrado como vem do DW.
+- DW fora do ar ou lento: `MensagemErro` com Tentar de novo (503/504).
 
-Fonte: **API do Banco Mundial** (`GET https://api.worldbank.org/v2/country?format=json&per_page=300`).
-Campos usados: nome, capital, região, nível de renda; a bandeira (emoji) é derivada
-do ISO-2. Sem persistência no portal — o dado é lido a cada visita (cache de 5 min).
+## 3. Requisitos funcionais (obrigatório)
 
-## 8. Integrações
+### RF-1: Período
 
-- Handler `src/server/paises.ts` → Edge Function `plano-preco-paises` (gerada no pack).
-- **Sem segredo** (API pública). Se trocar por uma fonte com chave, ver `dados-externos.md`.
+Mês inicial e final (`SeletorDeCompetencia` do SDK); abre de janeiro do ano corrente até o
+mês corrente. Nada é consultado antes do Pesquisar.
 
-## 9. Riscos / dependências
+### RF-2: Abas
 
-- Disponibilidade da API externa (comunitária) — mitigado pelo estado de erro na UI.
+As 9 abas do painel ficam no trilho de `Tabs` do SDK, abaixo dos filtros. Na 0.1.0 só o
+Plano Consolidado tem conteúdo; as outras mostram “em breve”.
 
-## 10. Métricas de sucesso
+### RF-3: Plano Consolidado
 
-- N/A (módulo de exemplo). Num módulo real: acessos/dia, taxa de erro da fonte.
+Árvore no `DataReport`: categoria (itens e total gasto; abre e fecha; presa no topo ao
+rolar) e, abaixo, um item por linha com melhor preço, loja e mês do melhor, pior preço,
+loja e mês do pior, preço médio, quantidade (com a unidade) e total gasto. Ordenação dentro
+de cada categoria; busca; Abrir/Fechar todas.
 
-## 11. Out-of-scope
+### RF-4: Exportar
 
-- Cadastro/edição (é read-only). Combinar com dados do portal (é fonte 100% externa).
+Excel (.xlsx) com um item por linha, das linhas à vista (categoria fechada vai inteira),
+com a permissão `.ler` (padrão 20).
 
-## 12. Insumos pra FAQ
+### RF-5: Celular e telas estreitas
 
-Padrão de dados externos; busca; export; permissões; comportamento em erro. (Ver `src/faq.ts`.)
+Filtros recolhem ao pesquisar (padrão 1); cartões no lugar da tabela, com a categoria como
+cabeçalho que abre e fecha; barra enxuta depois da pesquisa a partir de 900 px de área
+(padrão 8).
 
-## 13. Insumos pra tour
+## 4. Telas e fluxos (obrigatório)
 
-Lista (frame), busca (toolbar), export (toolbar). (Ver `src/tour.ts`.)
+### 4.1 Mapa de telas
 
-## 14. Roadmap futuro
+Uma tela (`/plano-preco`): barra de filtros → abas → tabela.
 
-- Paginação server-side se a fonte crescer; múltiplas fontes; filtros por região.
+### 4.2 Fluxos principais
+
+Período → Pesquisar → tabela por categoria → abrir/fechar, ordenar, buscar → Exportar.
+
+### 4.3 Wireframes / Mockups
+
+`docs/artefatos/categorias-propostas.html` (proposta A escolhida em 30/11/2026).
+
+## 5. Requisitos técnicos
+
+### 5.1 Schema de banco
+
+Nenhum no portal (só leitura do DW).
+
+### 5.2 Permissões (obrigatório)
+
+- `plano-preco.ler` — abrir, consultar a rede inteira e exportar.
+- `plano-preco.exportar` — reservada (o `gia validate` exige uma chave de ação).
+
+### 5.3 Integrações externas
+
+DW (Postgres) por `GIA_SERVER_DATABASE_URL`, handler `src/server/consolidado.ts`.
+
+### 5.4 BFF / processamento em segundo plano
+
+Nenhum.
+
+### 5.5 Realtime
+
+Nenhum.
+
+## 6. Regras de negócio (obrigatório)
+
+As regras completas, com exemplos, estão no `docs/conceito.md` §5. Em resumo:
+
+- R1: um item = número + descrição (não a conta `nivel_2`), separando CB e Vasto.
+- R2/R3: melhor e pior = menor e maior preço diferente de zero, com a loja e o mês;
+  empate: loja em ordem alfabética, depois o mês mais antigo.
+- R4: preço médio = média simples dos preços diferentes de zero.
+- R5: quantidade = soma das quantidades do período.
+- R6: total gasto = média do preço contando os zeros × quantidade (igual ao Superset).
+- R11: categoria = total gasto da categoria (soma dos itens) e número de itens.
+- Fora: loja `999.VST TECH HOMOLOG`, linhas `9999 TOTAL`/`99999 TOTAL`, linhas de
+  categoria do DW.
+
+## 7. Critérios de aceite (obrigatório)
+
+- [x] O consolidado de 01–10/2026 reproduz a query do Superset nos itens CB (ex.: MIX
+      26-50: R$ 40,53 · 73.PLUS CE; R$ 1.340,00 · 26.CB UBERLANDIA).
+- [x] “2.1 BACALHAU LOMBO” e “2.1 BIJUPIRA” em linhas separadas.
+- [x] A categoria fica presa no topo ao rolar e não some com a tabela rolada para o lado.
+- [x] Fechar todas mostra só as 7 categorias com o total gasto.
+- [x] Exportar baixa o Excel com o nome `GIA - Plano de Preço - Plano Consolidado - <período>.xlsx`.
+- [x] No celular, os filtros recolhem ao pesquisar e a seta os reabre; FAQ explica.
+- [x] Sem rolagem lateral da página de 390 a 1440 px, antes e depois da pesquisa.
+
+## 8. Fora de escopo
+
+As abas 2 a 9; gravar ou editar o plano; corrigir dados do DW.
+
+## 9. Métricas / Telemetria
+
+Sem telemetria própria (o portal registra o acesso à tela).
+
+## 10. Riscos e mitigações
+
+- **Total gasto igual ao Superset** (≈ metade da soma do que foi pago): decisão do
+  usuário em 30/11/2026; a FAQ explica a conta.
+- **Carga da fato**: se a `fato_plano_precos_mat` parar de ser atualizada, o subtítulo
+  mostra o último mês com dado; a origem (`plano_preco`) existe no DW como alternativa.
+- **Q-01 aberto** (SDK): célula fixada da `linhaFixa` por baixo das outras ao rolar para o
+  lado — contornado no módulo.
+- **Permissão de rede inteira**: quem tem a `.ler` vê os preços de todas as lojas.
+
+## 11. Dependências
+
+### Outros módulos do GIA
+
+Nenhum (componentes `Dica` e `MensagemErro` copiados das referências do workspace).
+
+### Serviços externos
+
+DW (Postgres), leitura de `planos_superset.fato_plano_precos_mat`.
+
+### Decisões pendentes
+
+- Público das permissões (quem usa).
+- Ler a fato (como o Superset) ou a origem `plano_preco`.
+
+## 12. Insumo pra FAQ (obrigatório)
+
+Período e Pesquisar; abas; a árvore (abrir/fechar, presa no topo, ordenar dentro da
+categoria, busca); as colunas e as contas (preço médio simples, total gasto com zeros);
+itens das lojas Vasto; Exportar; celular.
+
+## 13. Insumo pra Tour (obrigatório)
+
+Filtros (período) → Pesquisar → abas → tabela → ações (busca, Fechar todas, Exportar).
+
+## 14. Histórico
+
+### 2026-11-30 — v1.0 inicial
+
+Plano Consolidado (aba 1 de 9), a partir da query do Superset.

@@ -7,7 +7,7 @@ export const planoPrecoModule = defineModule({
   label: 'Plano de Preço',
   version: '0.1.0',
   description:
-    'Plano de Preço — consulta do plano de preço no DW (só leitura). Descrição final a definir no conceito.',
+    'Os preços de compra dos itens do plano em toda a rede: melhor e pior preço de cada item, com a loja e o mês, preço médio, quantidade e total gasto, por categoria.',
   icon: 'tags',
   defaultNavPath: '/plano-preco',
   // Menu: Dashboards › Planos › Plano de Preço, ao lado do Plano de Adega. O grupo
@@ -15,7 +15,7 @@ export const planoPrecoModule = defineModule({
   navGroup: 'dashboards',
   permissions: planoPrecoPermissions,
   dependsOn: [],
-  // Read-only sobre fonte externa — não depende de Empresa/Operação.
+  // Só leitura do DW, da rede inteira: não depende de Empresa/Operação do contexto.
   requiresContext: { empresa: false, operacao: false },
 })
 

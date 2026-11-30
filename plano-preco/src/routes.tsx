@@ -4,7 +4,7 @@ import type { RouteObject } from 'react-router-dom'
 import { Spinner } from '@gia-cb/ui'
 
 const PlanoPrecoView = lazy(() =>
-  import('./views/PlanoPrecoView').then((m) => ({ default: m.PlanoPrecoView })),
+  import('./views/PlanoPrecoView').then((m) => ({ default: m.PlanoPrecoView }))
 )
 
 function LazyPlanoPrecoView() {

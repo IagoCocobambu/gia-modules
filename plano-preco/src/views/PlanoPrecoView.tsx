@@ -1,110 +1,149 @@
-import { useMemo } from 'react'
-import { Globe, RefreshCw } from 'lucide-react'
-import {
-  Button,
-  DataReport,
-  EmptyState,
-  TourReplayButton,
-  WidthFrame,
-  type ColumnDef,
-} from '@gia-cb/ui'
+import { useState } from 'react'
+import { Construction, Tags } from 'lucide-react'
+import { EmptyState, TourReplayButton, WidthFrame, type PeriodoDeMeses } from '@gia-cb/ui'
+import { cn } from '@gia-cb/ui/cn'
 import { useTourReplayTrigger } from '@gia-cb/sdk/modules'
 import { useCanAccess } from '@gia-cb/sdk/permissions'
-import { useListPlanoPrecoPaises } from '../api/paises'
-import type { PlanoPrecoPais } from '../types'
+import { useConsolidado } from '../api/plano-preco'
+import { AbasDoPlano } from '../components/AbasDoPlano'
+import { FiltrosBar } from '../components/FiltrosBar'
+import { MensagemErro } from '../components/MensagemErro'
+import { TabelaConsolidado } from '../components/TabelaConsolidado'
+import { ABAS, NOME_MODULO, periodoInicial } from '../helpers'
+import { useLarguraArea } from '../hooks/use-largura-area'
+import type { Aba, Consulta } from '../types'
+
+// Plano de Preço — o painel do Superset no portal (docs/conceito.md). Na 0.1.0, a aba
+// Plano Consolidado; as outras abas aparecem no trilho e entram uma a uma.
+//
+// Tela: barra de filtros (período) → abas → tabela (`flex-1 min-h-0`). Nada é consultado
+// antes do Pesquisar.
 
 export function PlanoPrecoView() {
+  // O Exportar usa a mesma permissão da leitura (padrão 20).
   const canView = useCanAccess('plano-preco.ler')
-  const canExport = useCanAccess('plano-preco.exportar')
   const replayTour = useTourReplayTrigger('plano-preco')
 
-  const query = useListPlanoPrecoPaises()
-  const paises = query.data ?? []
+  // Abre de janeiro do ano corrente até o mês corrente; o DW pode ter dado só até um mês
+  // antes (o subtítulo da tabela diz até quando).
+  const [periodo, setPeriodo] = useState<PeriodoDeMeses>(periodoInicial)
+  const [consulta, setConsulta] = useState<Consulta | null>(null)
+  const [aba, setAba] = useState<Aba>('consolidado')
+  const [area, setArea] = useState<HTMLDivElement | null>(null)
+  const { compacto, semSubtitulo, empilhar, cabeEnxuta } = useLarguraArea(area)
 
-  const columns = useMemo<ColumnDef<PlanoPrecoPais, unknown>[]>(
-    () => [
-      {
-        accessorKey: 'bandeira',
-        header: '',
-        cell: ({ row }) => <span className="text-xl">{row.original.bandeira}</span>,
-        enableSorting: false,
-      },
-      {
-        accessorKey: 'nome',
-        header: 'País',
-        cell: ({ row }) => (
-          <span className="font-medium text-foreground">{row.original.nome}</span>
-        ),
-      },
-      { accessorKey: 'regiao', header: 'Região', cell: ({ row }) => row.original.regiao },
-      { accessorKey: 'capital', header: 'Capital', cell: ({ row }) => row.original.capital },
-      { accessorKey: 'renda', header: 'Renda', cell: ({ row }) => row.original.renda },
-    ],
-    []
-  )
+  const consolidadoQuery = useConsolidado(canView ? consulta : null)
+  const carregando = consolidadoQuery.isFetching
+  const erro = consolidadoQuery.error
+  const temResultado = consolidadoQuery.data !== undefined && !erro
+
+  const semAlteracao =
+    consulta !== null && consulta.de === periodo.de && consulta.ate === periodo.ate
+
+  /** Dispara a pesquisa. Devolve `false` quando ela foi recusada. */
+  const pesquisar = (): boolean => {
+    if (semAlteracao) {
+      if (!consolidadoQuery.isError) return false
+      void consolidadoQuery.refetch()
+      return true
+    }
+    setConsulta({ de: periodo.de, ate: periodo.ate })
+    return true
+  }
 
   if (!canView) {
     return (
       <div className="m-6 rounded-lg border border-warning/30 bg-warning/10 p-6 text-sm text-foreground">
-        Você não tem permissão pra visualizar Plano de Preço (<code>plano-preco.ler</code>).
+        Você não tem permissão para acessar o {NOME_MODULO} (<code>plano-preco.ler</code>).
       </div>
     )
   }
 
-  const subtitle = query.isError
-    ? 'Não foi possível carregar a lista agora — tente de novo.'
-    : `${paises.length} país(es) — dados da API pública do Banco Mundial`
+  // Antes da 1ª pesquisa e no erro, um aviso no lugar da tabela — no alto da área,
+  // centrado, com o mesmo py-12 do EmptyState (padrão 11).
+  let conteudo
+  if (aba !== 'consolidado') {
+    const nome = ABAS.find((a) => a.id === aba)?.label ?? ''
+    conteudo = (
+      <div className="flex min-h-0 flex-1 items-start justify-center rounded-lg border border-border bg-surface">
+        <EmptyState
+          icon={Construction}
+          title={`${nome}: em breve`}
+          description="Esta aba ainda está sendo trazida para o portal. Por enquanto, use o Plano Consolidado."
+        />
+      </div>
+    )
+  } else if (erro && !carregando) {
+    conteudo = (
+      <div className="flex min-h-0 flex-1 justify-center overflow-y-auto px-4 py-12">
+        <MensagemErro
+          erro={erro}
+          origem="Plano de preço (DW)"
+          onTentarDeNovo={() => void consolidadoQuery.refetch()}
+        />
+      </div>
+    )
+  } else if (!consulta) {
+    conteudo = (
+      <div className="flex min-h-0 flex-1 items-start justify-center rounded-lg border border-border bg-surface">
+        <EmptyState
+          icon={Tags}
+          title="Escolha o período"
+          description="Escolha o mês inicial e o mês final e clique em Pesquisar. O consolidado junta todas as lojas da rede."
+        />
+      </div>
+    )
+  } else {
+    conteudo = (
+      <div
+        className={cn(compacto ? 'shrink-0' : 'min-h-0 flex-1')}
+        data-tour={temResultado ? 'plano-preco-tabela' : undefined}
+      >
+        <TabelaConsolidado
+          // Outro período: a tabela recomeça (categorias abertas, sem ordenação).
+          key={`${consulta.de}|${consulta.ate}`}
+          consulta={consulta}
+          itens={consolidadoQuery.data?.itens ?? []}
+          ultimoMes={consolidadoQuery.data?.ultimoMes ?? null}
+          carregando={carregando}
+          onAtualizar={() => void consolidadoQuery.refetch()}
+          compacto={compacto}
+          comTour={temResultado}
+        />
+      </div>
+    )
+  }
 
   return (
-    // WidthFrame + DataReport fillHeight = mesmo layout dos módulos de lista do
-    // portal (altura fixa, rodapé sempre visível, botões de expandir largura).
-    //
-    // ⚠️ O WidthFrame é a RAIZ que a view retorna — sem wrapper com padding. O
-    // host já aplica a margem de página; um `p-4` aqui SOMA à altura do frame e
-    // a página inteira passa a rolar. Ver conventions.md §"Altura e largura".
     <WidthFrame
       className="h-[calc(100vh-6.5rem)] md:h-[calc(100vh-7.5rem)]"
       data-tour="plano-preco-frame"
     >
-      <DataReport
-        title="Plano de Preço"
-        titleExtra={<TourReplayButton onClick={replayTour} />}
-        subtitle={subtitle}
-        data={query.isError ? [] : paises}
-        columns={columns}
-        loading={query.isFetching && paises.length === 0}
-        fillHeight
-        globalSearch
-        searchPlaceholder="Buscar país, região ou capital…"
-        countNoun="países"
-        emptyState={
-          <EmptyState
-            icon={Globe}
-            title={query.isError ? 'Erro ao carregar' : 'Nenhum país'}
-            description={
-              query.isError
-                ? 'A API externa (Banco Mundial) não respondeu. Tente de novo em instantes.'
-                : 'A lista veio vazia da API.'
-            }
-            action={
-              query.isError ? (
-                <Button onClick={() => void query.refetch()} variant="default">
-                  <RefreshCw className="h-4 w-4" /> Tentar de novo
-                </Button>
-              ) : undefined
-            }
-          />
-        }
-        // Export CSV built-in do DataReport — só quando o usuário tem a permissão.
-        exportFileName={canExport ? 'plano-preco-paises' : undefined}
-        exportRow={(p) => ({
-          Pais: p.nome,
-          Regiao: p.regiao,
-          Capital: p.capital,
-          Renda: p.renda,
-        })}
-        toolbarTourId="plano-preco-toolbar"
-      />
+      {/* No celular a página tem UMA rolagem só (esta div) e a lista cresce com o
+          conteúdo. No computador só o corpo da tabela rola por dentro (fillHeight). */}
+      <div
+        ref={setArea}
+        className={cn(
+          'flex h-full flex-col gap-3',
+          compacto ? 'overflow-y-auto' : 'overflow-hidden'
+        )}
+      >
+        <FiltrosBar
+          periodo={periodo}
+          onPeriodoChange={setPeriodo}
+          pesquisando={carregando}
+          onPesquisar={pesquisar}
+          semAlteracao={semAlteracao && !consolidadoQuery.isError}
+          enxuto={temResultado && cabeEnxuta}
+          compacto={compacto}
+          semSubtitulo={semSubtitulo}
+          empilhar={empilhar}
+          tituloExtra={<TourReplayButton onClick={replayTour} />}
+        />
+        {/* Abas logo abaixo dos filtros (decisão do usuário, 30/11/2026). */}
+        <AbasDoPlano ativa={aba} onChange={setAba} />
+        {conteudo}
+      </div>
     </WidthFrame>
   )
 }

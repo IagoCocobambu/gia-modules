@@ -1,0 +1,25 @@
+import { useQuery } from '@tanstack/react-query'
+import { createServerClient } from '@gia-cb/sdk/server-client'
+import type { Consulta, ConsolidadoResposta } from '../types'
+
+// `call(...)` chaveia o transporte sozinho: em dev bate no runner do `gia dev`
+// (src/server/*.ts no Node); em prod, na Edge Function gerada pelo `gia pack`.
+const server = createServerClient('plano-preco')
+
+/**
+ * O Plano Consolidado da rede no período. É uma FOTO do clique em Pesquisar: não rebusca
+ * sozinha ao voltar o foco nem ao reconectar.
+ */
+export function useConsolidado(consulta: Consulta | null) {
+  return useQuery({
+    queryKey: ['plano-preco', 'consolidado', consulta?.de, consulta?.ate],
+    queryFn: () =>
+      server.call<ConsolidadoResposta>('consolidado', { de: consulta!.de, ate: consulta!.ate }),
+    enabled: consulta !== null,
+    staleTime: Infinity,
+    gcTime: 30 * 60_000,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    retry: false,
+  })
+}

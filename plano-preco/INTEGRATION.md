@@ -1,53 +1,79 @@
 # INTEGRATION.md — handoff de `Plano de Preço` (`plano-preco`)
 
-> **Preenchido pelo parceiro, consumido pelo time GIA.** É o checklist do que
-> falta pra "plugar" o módulo no portal real depois do `gia install`. Preencha
-> antes de rodar `gia pack` — ele viaja dentro do `.tgz`.
-
 ## 1. Identificação
 
 - **Módulo**: `plano-preco` — Plano de Preço
-- **Versão do pacote**: <!-- ex: 0.1.0 -->
-- **Autor / contato**: Iago Pereira <iago.pereira@cocobambu.com>
-- **Versão do SDK usada**: `@gia-cb/*` <!-- ex: 0.1.0-alpha.18 -->
+- **Versão do pacote**: 0.1.0
+- **Autor / contato**: Iago Pereira
+- **Versão do SDK usada**: `@gia-cb/*` 0.1.0-alpha.72 (fixada)
 
-## 2. Fonte de dados externa
+## 2. Fontes de dados
 
-Este módulo é **read-only sobre uma fonte externa** — não cria tabela nem
-migration no portal.
+Módulo **só leitura** — não cria tabela nem migration no portal e não grava nada.
 
-- **Fonte**: <!-- ex: API do Banco Mundial (https://api.worldbank.org) / API interna / DW -->
-- **Handler(s)** em `src/server/`: <!-- ex: paises.ts -->
-- **Edge Function(s) gerada(s)** pelo `gia pack`: `edge-functions/plano-preco-<nome>/`
-  (o `_meta.json` lista os `secrets_required`).
+| Handler (`src/server/`) | Fonte                                                                                                                | Acesso                    |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| `consolidado.ts`        | `planos_superset.fato_plano_precos_mat` (DW), agrupada por item (`indice_formatado` + `descricao_indice`) no período | `GIA_SERVER_DATABASE_URL` |
 
-### 2.1 Secrets a configurar (o time GIA seta na Edge Function)
+- A tabela é a mesma do painel **Plano de Preços** do Superset: uma linha por loja × mês ×
+  item, de 01/2025 a 10/2026 em 30/11/2026 (~163 mil linhas, 89 MB). Uma consulta varre o
+  período (1,5 a 2,5 s medidos no `gia dev`).
+- **Toda a rede** (decisão do usuário): o handler não filtra pelo escopo de loja do usuário.
+- Ficam fora a loja `999.VST TECH HOMOLOG`, as linhas `9999 TOTAL` / `99999 TOTAL` e as
+  linhas de categoria (`nivel_2 = nivel_1`).
+- O DW tem também o schema `plano_preco` (`indices`, `planos`, `resumo`, `status`), a
+  provável origem da fato; o módulo lê a fato, como o Superset.
 
-Liste os nomes que o handler lê via `env(...)`. Neste template (Banco Mundial)
-**não há segredo**. Se sua fonte exigir:
+### 2.1 Secrets / credenciais
 
-- [ ] `MINHA_API_KEY` — <!-- pra que serve, como obter -->
-- [ ] `GIA_SERVER_DATABASE_URL` — <!-- se for DB externo -->
+- [ ] **`GIA_SERVER_DATABASE_URL`** — conexão com o **DW** (Postgres), com um usuário que tenha
+      **só** `SELECT` na tabela do plano de preço (o usuário de homologação já lê, conferido em
+      30/11/2026):
+
+  ```sql
+  GRANT USAGE ON SCHEMA planos_superset TO <usuario_do_modulo>;
+  GRANT SELECT ON planos_superset.fato_plano_precos_mat TO <usuario_do_modulo>;
+  ```
+
+**Trava de teste**: não se aplica — o módulo não cria, altera nem exclui dado.
 
 ## 3. Posição no menu
 
-- **Grupo sugerido**: <!-- ex: 'relatorios' | 'integracoes' | grupo novo -->
+- **Grupo**: `dashboards` → sub-grupo **Planos** → **Plano de Preço** (ao lado do Plano de
+  Adega). O grupo e o sub-grupo são montados na `NAV_TREE` do host.
 
-**Telas** (o host wira cada uma na NAV_TREE). Este template tem 1 tela; um módulo
-com **várias telas agrupadas** lista 1 linha por tela (ver conventions §18):
+| Tela      | path           | label          | ícone (lucide) | permissão         | faqId         |
+| --------- | -------------- | -------------- | -------------- | ----------------- | ------------- |
+| Principal | `/plano-preco` | Plano de Preço | `tags`         | `plano-preco.ler` | `plano-preco` |
 
-| Tela | path | label | ícone (lucide) | permissão | faqId |
-|---|---|---|---|---|---|
-| Principal | `/plano-preco` | Plano de Preço | `tags` | `plano-preco.ler` | `plano-preco` |
+## 4. Permissões e erros
 
-## 4. Permissões
+- `plano-preco.ler` — abrir a tela, consultar a **rede inteira** e **exportar** em Excel.
+- `plano-preco.exportar` — **reservada**: não libera nada (não precisa atribuir). Só existe
+  porque o `gia validate` exige uma chave de ação.
 
-- `plano-preco.ler` — ver a lista.
-- `plano-preco.exportar` — baixar CSV.
+Grupo na árvore de Grupos e Papéis: Planos › Plano de Preço.
 
-O host seeda as chaves do manifest em `public.permissoes` no install.
+**Erros do handler**: 422 (período ausente ou inválido), 403 (sem permissão), 503 (falha no
+banco do DW), 504 (DW passou de 30 s). O detalhe técnico fica no log com o prefixo
+`[plano-preco]`.
 
 ## 5. Observações
 
-<!-- Rate limit da API? Latência esperada? Volume? Qualquer coisa que o time GIA
-precise saber pra operar a Edge Function em produção. -->
+- Substitui o painel **Plano de Preços** do Superset. Na 0.1.0, só a aba **Plano
+  Consolidado**; as outras 8 abas aparecem no trilho como “em breve”.
+- Diferenças em relação à query do Superset (decisões do usuário, 30/11/2026): um item por
+  número + descrição (as lojas Vasto não se misturam com as CB), o mês ao lado da loja do
+  melhor e do pior preço, e o período por intervalo de meses. O preço médio (média simples)
+  e o total gasto (média com zeros × quantidade) seguem a query.
+- Excel gerado no navegador com `exceljs` (import dinâmico).
+- `Dica` (ref. `fechamento-maestro`) e `MensagemErro` (ref. `fechamento-ifood-mensal`) são
+  cópias sem alteração (padrão 16).
+
+## 6. Questionamentos ao SDK
+
+- **Q-01** (no repositório do módulo): no `DataReport`, a célula da coluna fixada na
+  `linhaFixa` fica por baixo das outras ao rolar para o lado. Aberto, não bloqueia:
+  `rowClassName` com `[&>td:first-child]:!z-[16]` — apagar quando o SDK corrigir.
+
+Vale também o Q-03 do `couvert` (chave de ação em módulo só de leitura).

@@ -1,46 +1,32 @@
 # Plano de Preço
 
-Módulo GIA — categoria: outros. Gerado a partir do template **rich-api**:
-um exemplo **funcional** de consumo de **API externa** — lista países da API
-pública [Banco Mundial](https://api.worldbank.org) numa tabela com busca e
-export CSV.
+Módulo do portal GIA (`plano-preco`, menu **Dashboards › Planos › Plano de Preço**): os preços de
+compra dos itens do plano em toda a rede. Na 0.1.0, a aba **Plano Consolidado** — melhor e pior
+preço de cada item com a loja e o mês, preço médio, quantidade e total gasto, por categoria. Só
+leitura. Dados do DW (`planos_superset.fato_plano_precos_mat`).
 
-> 🤖 Este projeto tem um **`AGENTS.md`** na raiz com o contexto pra IA da sua
-> IDE — e a doc completa do SDK fica em `node_modules/@gia-cb/dev-shell/docs/`
-> após o `npm install`. Comece por `dados-externos.md`.
+- Conceito e decisões: `docs/conceito.md` (no repositório; não vai no pacote)
+- Requisitos: [`PRD.md`](PRD.md) · Handoff: [`INTEGRATION.md`](INTEGRATION.md)
 
 ## Desenvolver
 
 ```bash
 npm install
-npm run dev          # gia dev — sobe dev-shell em http://localhost:6010
-npm run validate     # gia validate — roda checklist
-npm run pack         # gia pack — gera .tgz (+ Edge Function do handler)
+npm run dev        # gia dev — http://localhost:6010
+npm run validate   # gia validate — 0 erros antes de entregar
 ```
 
-Ao rodar `gia dev`, a tabela carrega países **de verdade** — o handler
-`src/server/paises.ts` roda no Node e bate na API real. **Sem Supabase, sem
-Docker, sem `.env`** (a API é pública).
+Copie o `.env.example` para `.env` e preencha a conexão de leitura do DW.
 
-## O que está pronto (o padrão de dados externos, ponta a ponta)
+## Estrutura
 
-- **Handler server-side** (`src/server/paises.ts`) — `fetch` no Banco Mundial,
-  mapeia o JSON e devolve a lista. Roda no Node em dev; vira Edge Function no
-  `gia pack`.
-- **Cliente** (`src/api/paises.ts`) — `createServerClient('plano-preco').call('paises')`
-  dentro de `useQuery`. Switch dev↔prod automático.
-- **View** (`src/views/PlanoPrecoView.tsx`) — `DataReport` com busca global,
-  export CSV (gated por permissão) e estados loading/erro/vazio (com "tentar de
-  novo").
-- **2 permissões** — `plano-preco.ler` + `plano-preco.exportar`.
-- **FAQ + Tour** preenchidos.
-
-## O que trocar pra virar SEU módulo
-
-- `src/server/paises.ts` — troque a URL/parse pela SUA fonte (API ou DB). Se ela
-  exigir segredo, use `env('MINHA_CHAVE')` e declare em `config.secrets` +
-  `.env.example`.
-- `src/types.ts` / colunas da view — pelo shape do seu dado.
-- `PRD.md`, `faq.ts`, `tour.ts`, `permissions.ts` — pelo seu domínio.
-
-Guia completo: `dados-externos.md` (no `/_docs` do dev-shell).
+| Arquivo                                       | O quê                                                   |
+| --------------------------------------------- | ------------------------------------------------------- |
+| `src/server/consolidado.ts`                   | o consolidado da rede no período, um item por linha     |
+| `src/views/PlanoPrecoView.tsx`                | a tela                                                  |
+| `src/components/FiltrosBar.tsx`               | período e Pesquisar (padrões 1, 8 e 19)                 |
+| `src/components/AbasDoPlano.tsx`              | as 9 abas (`Tabs` do SDK)                               |
+| `src/components/TabelaConsolidado.tsx`        | a árvore por categoria no `DataReport`                  |
+| `src/hooks/use-largura-area.ts`               | largura da área (padrão 19)                             |
+| `src/components/Dica.tsx`, `MensagemErro.tsx` | cópias do workspace (padrões 2, 11 e 16), sem alteração |
+| `src/exportar.ts`                             | o Excel                                                 |

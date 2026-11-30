@@ -1,7 +1,7 @@
 # Plano de Preço — conceito
 
 > Módulo `plano-preco` · SDK `0.1.0-alpha.72` · template `rich-api` (leitura do DW por handler)
-> Situação: **rascunho** (30/11/2026), com a 1ª aba, **Plano Consolidado**, em detalhe.
+> Situação: **confirmado em 30/11/2026** (ok para implementar); Plano Consolidado implementado na 0.1.0.
 > Marque com **(suposição)** tudo que não veio do usuário.
 
 ## 1. Para que serve
@@ -126,14 +126,25 @@ leitura por categoria do Superset, mas a linha da categoria passa a dizer algo (
 total gasto) e fecha o que não interessa.
 
 Nenhuma peça desta aba falta no SDK: as 5 propostas de categoria são composições do
-`DataReport` (e de `SegmentedControl`/`Badge` onde aparece). Por isso não há
-questionamento novo ao SDK.
+`DataReport` (e de `SegmentedControl`/`Badge` onde aparece). Na implementação apareceu um
+defeito do `DataReport` com `linhaFixa` + coluna fixada (Q-01), contornado no módulo.
+
+Ajustes da implementação (30/11/2026), vistos na tela com dado real:
+
+- a linha da categoria mostra também o total gasto **curto** ao lado do nome
+  (“8 itens · R$ 31,5 mi”): a coluna Total gasto fica fora da tela em monitor de até
+  1440 px; o valor inteiro continua na coluna;
+- sem zebrado na tabela (a faixa alternada deixava a categoria igual a um item);
+- **Abrir todas** e **Fechar todas** num botão só, que alterna;
+- barra completa: título e período lado a lado só a partir de 1120 px de área; abaixo,
+  o período desce para baixo do título; barra enxuta a partir de 900 px.
 
 ## 9. Questionamentos ao SDK
 
-| Nº  | Tema                                                      | Situação                                                                                 | Solução provisória             |
-| --- | --------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------ |
-| —   | `gia validate` exige 2ª permissão em módulo só de leitura | aberto, citado de `couvert/docs/questionamentos-sdk/Q-03-permissao-modulo-so-leitura.md` | 2ª chave reservada (padrão 20) |
+| Nº   | Tema                                                                                                                     | Situação                                                                                 | Solução provisória                                           |
+| ---- | ------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Q-01 | `DataReport`: célula fixada da `linhaFixa` por baixo das outras ao rolar para o lado (`docs/questionamentos-sdk/Q-01-…`) | aberto                                                                                   | `rowClassName` com `[&>td:first-child]:!z-[16]` na categoria |
+| —    | `gia validate` exige 2ª permissão em módulo só de leitura                                                                | aberto, citado de `couvert/docs/questionamentos-sdk/Q-03-permissao-modulo-so-leitura.md` | 2ª chave reservada (padrão 20)                               |
 
 ## 10. Perguntas em aberto
 
@@ -141,4 +152,4 @@ questionamento novo ao SDK.
 - [ ] Quem usa (público da permissão) — seção 2 é suposição.
 - [ ] Ler da fato (como o Superset) ou da origem `plano_preco` — suposição: a fato.
 - [x] Preços fora da curva: como vêm do DW (30/11/2026).
-- [ ] Período inicial ao abrir a tela (suposição: ano corrente até o último mês com dado).
+- [x] Período inicial: janeiro do ano corrente até o mês corrente; o subtítulo da tabela diz até que mês há dado (“dados até 10/2026”) — 30/11/2026.

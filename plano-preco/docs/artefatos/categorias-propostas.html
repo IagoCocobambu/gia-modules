@@ -466,11 +466,11 @@
       <section class="prop">
         <h2>No celular (proposta A)</h2>
         <p class="what">
-          O <b>DataReport</b> vira cartões abaixo de 768 px. A categoria vira um cabeçalho que
-          abre e fecha os cartões dela, com o total gasto; no cartão, o item, o melhor e o pior
-          preço com a loja e o mês, e o resto em “ver mais”. Nas propostas B a E o cartão é o
-          mesmo: B mantém o cabeçalho sem total e sem fechar; C e E põem o seletor acima dos
-          cartões; D põe o selo da categoria dentro do cartão.
+          O <b>DataReport</b> vira cartões abaixo de 768 px. A categoria vira um cabeçalho que abre
+          e fecha os cartões dela, com o total gasto; no cartão, o item, o melhor e o pior preço com
+          a loja e o mês, e o resto em “ver mais”. Nas propostas B a E o cartão é o mesmo: B mantém
+          o cabeçalho sem total e sem fechar; C e E põem o seletor acima dos cartões; D põe o selo
+          da categoria dentro do cartão.
         </p>
         <div class="temas">
           <div class="amostra tl">
@@ -498,8 +498,9 @@
             <td>
               <b>Recomendada.</b> Mantém a leitura por categoria do Superset, mas a linha da
               categoria passa a dizer alguma coisa (itens e total gasto), fica presa no topo ao
-              rolar e fecha o que não interessa. Tudo com props do <code>DataReport</code>
-              (<code>linhaFixa</code>, <code>secaoDaLinha</code>, <code>sorting</code> controlado).
+              rolar e fecha o que não interessa. Tudo com props do
+              <code>DataReport</code> (<code>linhaFixa</code>, <code>secaoDaLinha</code>,
+              <code>sorting</code> controlado).
             </td>
           </tr>
           <tr>
@@ -516,8 +517,8 @@
             <td>D — Selo na linha</td>
             <td>nenhuma</td>
             <td>
-              A melhor para ordenar a rede toda (ex.: maior gasto); a categoria vira só um filtro
-              de coluna.
+              A melhor para ordenar a rede toda (ex.: maior gasto); a categoria vira só um filtro de
+              coluna.
             </td>
           </tr>
           <tr>
@@ -533,10 +534,210 @@
     </div>
 
     <script>
-      const DADOS = {"itens": [{"cat": "1", "idx": "1.1", "descr": "CAMARAO 08/10 INTEIRO", "un": "KG", "mel": 62.43, "lm": "18.VASTO BSB · 04/2026", "pio": 150.0, "lp": "18.VASTO BSB · 03/2026", "med": 85.52, "qtd": 552.0, "gasto": 5245.14}, {"cat": "1", "idx": "1.1", "descr": "MIX 26-50", "un": "KG", "mel": 40.53, "lm": "73.PLUS CE · 03/2026", "pio": 1340.0, "lp": "26.CB UBERLANDIA · 01/2026", "med": 62.66, "qtd": 613960.0, "gasto": 19123353.24}, {"cat": "1", "idx": "1.2", "descr": "CAMARAO 16/20 DCOL", "un": "KG", "mel": 66.64, "lm": "60.CB VASTO FORTALEZA · 02/2026", "pio": 219.97, "lp": "60.CB VASTO FORTALEZA · 01/2026", "med": 127.26, "qtd": 988.0, "gasto": 17955.55}, {"cat": "1", "idx": "1.2", "descr": "MIX 16-25", "un": "KG", "mel": 48.2, "lm": "27.CB SP MARKET · 08/2026", "pio": 380.0, "lp": "26.CB UBERLANDIA · 01/2026", "med": 82.89, "qtd": 182513.0, "gasto": 6635011.33}, {"cat": "1", "idx": "1.3", "descr": "MIX 20-40", "un": "KG", "mel": 32.0, "lm": "26.CB UBERLANDIA · 01/2026", "pio": 82.49, "lp": "62.CB ANAPOLIS · 07/2026", "med": 48.44, "qtd": 33581.0, "gasto": 540328.53}, {"cat": "1", "idx": "1.4", "descr": "MIX 61-130UP", "un": "KG", "mel": 38.34, "lm": "23.CB MANAUS · 01/2026", "pio": 79.9, "lp": "73.PLUS CE · 07/2026", "med": 42.78, "qtd": 11115.0, "gasto": 36149.36}, {"cat": "1", "idx": "1.5", "descr": "51/60", "un": "KG", "mel": 23.7, "lm": "27.CB SP MARKET · 08/2026", "pio": 600.0, "lp": "26.CB UBERLANDIA · 01/2026", "med": 52.79, "qtd": 228472.0, "gasto": 4852902.25}, {"cat": "1", "idx": "1.6", "descr": "80/100", "un": "KG", "mel": 22.52, "lm": "23.CB MANAUS · 01/2026", "pio": 47.9, "lp": "46.CB SÃO JOSE DO RIO PRETO · 03/2026", "med": 23.79, "qtd": 32681.0, "gasto": 273686.0}, {"cat": "2", "idx": "2.1", "descr": "BACALHAU LOMBO", "un": "KG", "mel": 70.5, "lm": "49.CB DEL REY · 06/2026", "pio": 239.75, "lp": "40.CB IGUATEMI FORTALEZA · 01/2026", "med": 157.7, "qtd": 27512.0, "gasto": 999636.2}, {"cat": "2", "idx": "2.1", "descr": "BIJUPIRA", "un": "KG", "mel": 36.9, "lm": "17.VST RECIFE · 07/2026", "pio": 106.94, "lp": "17.VST RECIFE · 02/2026", "med": 51.27, "qtd": 4995.0, "gasto": 24390.6}, {"cat": "2", "idx": "2.2", "descr": "FILÉ DE CORVINA", "un": "KG", "mel": 34.9, "lm": "94.CB JUIZ DE FORA · 01/2026", "pio": 75.0, "lp": "26.CB UBERLANDIA · 10/2026", "med": 40.04, "qtd": 21410.0, "gasto": 146373.9}, {"cat": "2", "idx": "2.2", "descr": "LAGOSTA (CAUDA) TIPO EXPORTACAO 08", "un": "KG", "mel": 49.5, "lm": "17.VST RECIFE · 06/2026", "pio": 236.0, "lp": "18.VASTO BSB · 10/2026", "med": 111.58, "qtd": 684.0, "gasto": 7264.61}, {"cat": "2", "idx": "2.3", "descr": "FILÉ DE DOURADO", "un": "KG", "mel": null, "lm": null, "pio": null, "lp": null, "med": null, "qtd": 0.0, "gasto": 0.0}, {"cat": "2", "idx": "2.3", "descr": "SALMAO INTEIRO", "un": "KG", "mel": 40.71, "lm": "69.VST SÃO JOSE DOS CAMPOS · 02/2026", "pio": 329.43, "lp": "17.VST RECIFE · 02/2026", "med": 56.94, "qtd": 23092.0, "gasto": 1043609.32}], "cats": [{"num": "1", "nome": "CAMARÃO", "itens": 8, "gasto": 31484631.4}, {"num": "2", "nome": "PEIXES E FRUTOS DO MAR", "itens": 17, "gasto": 11785151.01}, {"num": "3", "nome": "CARNES", "itens": 14, "gasto": 26738291.09}, {"num": "4", "nome": "HORTIFRUTI", "itens": 24, "gasto": 54476802.39000001}, {"num": "5", "nome": "LEITES E DERIVADOS", "itens": 17, "gasto": 68976221.76}, {"num": "6", "nome": "SECOS E CONGELADOS", "itens": 27, "gasto": 43425832.76}, {"num": "7", "nome": "BEBIDAS", "itens": 13, "gasto": 18410226.29}]}
+      const DADOS = {
+        itens: [
+          {
+            cat: '1',
+            idx: '1.1',
+            descr: 'CAMARAO 08/10 INTEIRO',
+            un: 'KG',
+            mel: 62.43,
+            lm: '18.VASTO BSB · 04/2026',
+            pio: 150.0,
+            lp: '18.VASTO BSB · 03/2026',
+            med: 85.52,
+            qtd: 552.0,
+            gasto: 5245.14,
+          },
+          {
+            cat: '1',
+            idx: '1.1',
+            descr: 'MIX 26-50',
+            un: 'KG',
+            mel: 40.53,
+            lm: '73.PLUS CE · 03/2026',
+            pio: 1340.0,
+            lp: '26.CB UBERLANDIA · 01/2026',
+            med: 62.66,
+            qtd: 613960.0,
+            gasto: 19123353.24,
+          },
+          {
+            cat: '1',
+            idx: '1.2',
+            descr: 'CAMARAO 16/20 DCOL',
+            un: 'KG',
+            mel: 66.64,
+            lm: '60.CB VASTO FORTALEZA · 02/2026',
+            pio: 219.97,
+            lp: '60.CB VASTO FORTALEZA · 01/2026',
+            med: 127.26,
+            qtd: 988.0,
+            gasto: 17955.55,
+          },
+          {
+            cat: '1',
+            idx: '1.2',
+            descr: 'MIX 16-25',
+            un: 'KG',
+            mel: 48.2,
+            lm: '27.CB SP MARKET · 08/2026',
+            pio: 380.0,
+            lp: '26.CB UBERLANDIA · 01/2026',
+            med: 82.89,
+            qtd: 182513.0,
+            gasto: 6635011.33,
+          },
+          {
+            cat: '1',
+            idx: '1.3',
+            descr: 'MIX 20-40',
+            un: 'KG',
+            mel: 32.0,
+            lm: '26.CB UBERLANDIA · 01/2026',
+            pio: 82.49,
+            lp: '62.CB ANAPOLIS · 07/2026',
+            med: 48.44,
+            qtd: 33581.0,
+            gasto: 540328.53,
+          },
+          {
+            cat: '1',
+            idx: '1.4',
+            descr: 'MIX 61-130UP',
+            un: 'KG',
+            mel: 38.34,
+            lm: '23.CB MANAUS · 01/2026',
+            pio: 79.9,
+            lp: '73.PLUS CE · 07/2026',
+            med: 42.78,
+            qtd: 11115.0,
+            gasto: 36149.36,
+          },
+          {
+            cat: '1',
+            idx: '1.5',
+            descr: '51/60',
+            un: 'KG',
+            mel: 23.7,
+            lm: '27.CB SP MARKET · 08/2026',
+            pio: 600.0,
+            lp: '26.CB UBERLANDIA · 01/2026',
+            med: 52.79,
+            qtd: 228472.0,
+            gasto: 4852902.25,
+          },
+          {
+            cat: '1',
+            idx: '1.6',
+            descr: '80/100',
+            un: 'KG',
+            mel: 22.52,
+            lm: '23.CB MANAUS · 01/2026',
+            pio: 47.9,
+            lp: '46.CB SÃO JOSE DO RIO PRETO · 03/2026',
+            med: 23.79,
+            qtd: 32681.0,
+            gasto: 273686.0,
+          },
+          {
+            cat: '2',
+            idx: '2.1',
+            descr: 'BACALHAU LOMBO',
+            un: 'KG',
+            mel: 70.5,
+            lm: '49.CB DEL REY · 06/2026',
+            pio: 239.75,
+            lp: '40.CB IGUATEMI FORTALEZA · 01/2026',
+            med: 157.7,
+            qtd: 27512.0,
+            gasto: 999636.2,
+          },
+          {
+            cat: '2',
+            idx: '2.1',
+            descr: 'BIJUPIRA',
+            un: 'KG',
+            mel: 36.9,
+            lm: '17.VST RECIFE · 07/2026',
+            pio: 106.94,
+            lp: '17.VST RECIFE · 02/2026',
+            med: 51.27,
+            qtd: 4995.0,
+            gasto: 24390.6,
+          },
+          {
+            cat: '2',
+            idx: '2.2',
+            descr: 'FILÉ DE CORVINA',
+            un: 'KG',
+            mel: 34.9,
+            lm: '94.CB JUIZ DE FORA · 01/2026',
+            pio: 75.0,
+            lp: '26.CB UBERLANDIA · 10/2026',
+            med: 40.04,
+            qtd: 21410.0,
+            gasto: 146373.9,
+          },
+          {
+            cat: '2',
+            idx: '2.2',
+            descr: 'LAGOSTA (CAUDA) TIPO EXPORTACAO 08',
+            un: 'KG',
+            mel: 49.5,
+            lm: '17.VST RECIFE · 06/2026',
+            pio: 236.0,
+            lp: '18.VASTO BSB · 10/2026',
+            med: 111.58,
+            qtd: 684.0,
+            gasto: 7264.61,
+          },
+          {
+            cat: '2',
+            idx: '2.3',
+            descr: 'FILÉ DE DOURADO',
+            un: 'KG',
+            mel: null,
+            lm: null,
+            pio: null,
+            lp: null,
+            med: null,
+            qtd: 0.0,
+            gasto: 0.0,
+          },
+          {
+            cat: '2',
+            idx: '2.3',
+            descr: 'SALMAO INTEIRO',
+            un: 'KG',
+            mel: 40.71,
+            lm: '69.VST SÃO JOSE DOS CAMPOS · 02/2026',
+            pio: 329.43,
+            lp: '17.VST RECIFE · 02/2026',
+            med: 56.94,
+            qtd: 23092.0,
+            gasto: 1043609.32,
+          },
+        ],
+        cats: [
+          { num: '1', nome: 'CAMARÃO', itens: 8, gasto: 31484631.4 },
+          { num: '2', nome: 'PEIXES E FRUTOS DO MAR', itens: 17, gasto: 11785151.01 },
+          { num: '3', nome: 'CARNES', itens: 14, gasto: 26738291.09 },
+          { num: '4', nome: 'HORTIFRUTI', itens: 24, gasto: 54476802.39000001 },
+          { num: '5', nome: 'LEITES E DERIVADOS', itens: 17, gasto: 68976221.76 },
+          { num: '6', nome: 'SECOS E CONGELADOS', itens: 27, gasto: 43425832.76 },
+          { num: '7', nome: 'BEBIDAS', itens: 13, gasto: 18410226.29 },
+        ],
+      }
       const moeda = (v) =>
-        v == null ? '' : 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-      const mi = (v) => 'R$ ' + (v / 1e6).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' mi'
+        v == null
+          ? ''
+          : 'R$ ' +
+            v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+      const mi = (v) =>
+        'R$ ' +
+        (v / 1e6).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) +
+        ' mi'
       const num = (v) => v.toLocaleString('pt-BR', { maximumFractionDigits: 0 })
       const unid = (u) => ({ KG: 'kg', UND: 'un', Unidade: 'un', L: 'L' })[u] || u.toLowerCase()
       const loja = (s) => {
@@ -555,7 +756,8 @@
         i.mel == null
           ? `<td class="vazio">—</td><td class="txt vazio">sem compra no período</td><td class="vazio">—</td><td class="txt vazio"></td><td class="vazio">—</td><td>0<span class="un">${unid(i.un)}</span></td><td>${moeda(0)}</td>`
           : `<td>${moeda(i.mel)}</td><td class="txt">${loja(i.lm)}</td><td class="${alerta(i, i.pio)}">${moeda(i.pio)}</td><td class="txt">${loja(i.lp)}</td><td>${moeda(i.med)}</td><td>${num(i.qtd)}<span class="un">${unid(i.un)}</span></td><td>${moeda(i.gasto)}</td>`
-      const linha = (i, cls = '', antes = '') => `<tr>${antes}<td class="${cls}">${i.idx} ${i.descr}</td>${cels(i)}</tr>`
+      const linha = (i, cls = '', antes = '') =>
+        `<tr>${antes}<td class="${cls}">${i.idx} ${i.descr}</td>${cels(i)}</tr>`
       const barra = (extra = '') =>
         `<div class="bar"><span class="busca">Buscar…</span>${extra}<span class="btn dir">Filtros</span><span class="btn">Colunas</span><span class="btn">Exportar</span></div>`
 
@@ -571,12 +773,16 @@
         pro: 'Lê por categoria como no Superset, mas a linha diz algo (itens e gasto); fecha o que não interessa; contexto fixo ao rolar.',
         con: 'Ordenar pelo total gasto ordena dentro de cada categoria, não a rede toda. Quantidade da categoria não aparece (mistura kg, un e L).',
         html: () => {
-          let h = barra('<span class="btn">Abrir todas</span><span class="btn">Fechar todas</span>') + '<table>' + cab()
+          let h =
+            barra('<span class="btn">Abrir todas</span><span class="btn">Fechar todas</span>') +
+            '<table>' +
+            cab()
           for (const c of DADOS.cats) {
             const aberta = c.num === '1' || c.num === '2'
             h += `<tr class="grp"><td><span class="chev">${aberta ? '▾' : '▸'}</span>${c.num} ${c.nome}<span class="cnt">${c.itens} itens</span>${c.num === '2' ? '<span class="fixa">fica no topo ao rolar</span>' : ''}</td><td colspan="6"></td><td>${moeda(c.gasto)}</td></tr>`
             if (aberta) for (const i of itensDe(c.num)) h += linha(i, 'ind')
-            if (c.num === '2') h += `<tr><td class="ind vazio">… mais 11 itens</td><td colspan="7"></td></tr>`
+            if (c.num === '2')
+              h += `<tr><td class="ind vazio">… mais 11 itens</td><td colspan="7"></td></tr>`
           }
           return h + '</table>'
         },
@@ -597,7 +803,10 @@
             h += `<tr class="faixa"><td colspan="8">${c.num} · ${c.nome} · ${c.itens} itens</td></tr>`
             for (const i of itensDe(n)) h += linha(i)
           }
-          return h + `<tr><td class="vazio">… 4 mais de Peixes e as outras 5 categorias</td><td colspan="7"></td></tr></table>`
+          return (
+            h +
+            `<tr><td class="vazio">… 4 mais de Peixes e as outras 5 categorias</td><td colspan="7"></td></tr></table>`
+          )
         },
       })
 
@@ -610,10 +819,27 @@
         pro: 'Foco numa categoria por vez; ordenação livre dentro dela; tabela curta.',
         con: 'Perde a visão da rede inteira de uma vez; 8 botões rolam para o lado em tela estreita e no celular.',
         html: () => {
-          const segs = ['Todas', 'Camarão', 'Peixes e frutos do mar', 'Carnes', 'Hortifrúti', 'Leites e derivados', 'Secos e congelados', 'Bebidas']
-          let h = barra() + `<div class="seg">${segs.map((s) => `<span class="${s === 'Camarão' ? 'on' : ''}">${s}</span>`).join('')}</div><div style="height:8px"></div><table>` + cab()
+          const segs = [
+            'Todas',
+            'Camarão',
+            'Peixes e frutos do mar',
+            'Carnes',
+            'Hortifrúti',
+            'Leites e derivados',
+            'Secos e congelados',
+            'Bebidas',
+          ]
+          let h =
+            barra() +
+            `<div class="seg">${segs.map((s) => `<span class="${s === 'Camarão' ? 'on' : ''}">${s}</span>`).join('')}</div><div style="height:8px"></div><table>` +
+            cab()
           for (const i of itensDe('1')) h += linha(i)
-          return h + '</table><div class="nota">Camarão: 8 itens · total gasto ' + moeda(cat('1').gasto) + '</div>'
+          return (
+            h +
+            '</table><div class="nota">Camarão: 8 itens · total gasto ' +
+            moeda(cat('1').gasto) +
+            '</div>'
+          )
         },
       })
 
@@ -627,8 +853,15 @@
         con: 'Some a leitura por categoria; não mostra o total da categoria; precisa do filtro de coluna para ver uma categoria só.',
         html: () => {
           const its = [...DADOS.itens].sort((a, b) => b.gasto - a.gasto).slice(0, 12)
-          let h = barra() + '<table>' + cab('<th class="txt">Categoria</th>').replace('<th>Total gasto</th>', '<th class="ord">Total gasto ▼</th>')
-          for (const i of its) h += `<tr><td><span class="selo">${nomeCat(cat(i.cat))}</span></td><td class="txt">${i.idx} ${i.descr}</td>${cels(i)}</tr>`
+          let h =
+            barra() +
+            '<table>' +
+            cab('<th class="txt">Categoria</th>').replace(
+              '<th>Total gasto</th>',
+              '<th class="ord">Total gasto ▼</th>'
+            )
+          for (const i of its)
+            h += `<tr><td><span class="selo">${nomeCat(cat(i.cat))}</span></td><td class="txt">${i.idx} ${i.descr}</td>${cels(i)}</tr>`
           return h + '</table>'
         },
       })
@@ -646,7 +879,11 @@
           for (const c of DADOS.cats)
             h += `<div class="i${c.num === '1' ? ' on' : ''}"><span class="q">${c.num}</span><div><div class="v">${mi(c.gasto)}</div><div class="l">${nomeCat(c).toLowerCase()} · ${c.itens} itens</div></div></div>`
           h += `<div class="i"><span class="q">Σ</span><div><div class="v">${mi(DADOS.cats.reduce((s, c) => s + c.gasto, 0))}</div><div class="l">total gasto · 120 itens</div></div></div></div>`
-          h += '<div class="area">' + barra('<span class="btn filtro">Camarão ✕</span>') + '<table>' + cab()
+          h +=
+            '<div class="area">' +
+            barra('<span class="btn filtro">Camarão ✕</span>') +
+            '<table>' +
+            cab()
           for (const i of itensDe('1')) h += linha(i)
           return h + '</table></div>'
         },

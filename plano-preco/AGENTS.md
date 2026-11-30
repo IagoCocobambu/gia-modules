@@ -71,9 +71,9 @@ usuário**. Nunca invente regra de negócio.
   dev roda no Node; no deploy o `gia pack` gera a Edge Function. Ver
   `dados-externos.md` / `conventions.md §17`.
 - **Autorização no handler — duas perguntas, duas checagens.** Todo handler
-  chama `await ctx.requirePermission('<id>.<acao>')` (*o QUE*). E se ele recebe
+  chama `await ctx.requirePermission('<id>.<acao>')` (_o QUE_). E se ele recebe
   uma **loja** no body, chama também `await ctx.requireOperacao(body.locRef)`
-  (*o ONDE*) — sem isso, quem tem a permissão do módulo grava na loja de
+  (_o ONDE_) — sem isso, quem tem a permissão do módulo grava na loja de
   qualquer outro, só trocando um campo do request. O `gia validate` reprova os
   dois casos.
 - **Segundo plano**: operação pesada ou multi-loja (muitos itens, export

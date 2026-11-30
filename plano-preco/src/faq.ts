@@ -2,107 +2,176 @@ import type { ModuleFaq } from '@gia-cb/sdk/modules'
 
 export const faq: ModuleFaq = {
   summary:
-    '**Plano de Preço** é um exemplo de **consumo de API externa**: lista países vindos da API pública **Banco Mundial** numa tabela com busca e exportação. Não há cadastro nem banco no portal — o dado vem de fora, através de um **handler server-side** (`src/server/paises.ts`) que roda no Node em dev e vira Edge Function no deploy. As permissões são separadas: leitura (`plano-preco.ler`) e exportação (`plano-preco.exportar`).',
+    'O **Plano de Preço** mostra os preços de compra dos itens do plano (camarão, peixes, carnes, hortifrúti, laticínios, secos e bebidas) em **todas as lojas da rede**. A aba **Plano Consolidado** traz, para cada item e no período escolhido, o **melhor** e o **pior preço** com a loja e o mês, o **preço médio**, a **quantidade** e o **total gasto**, agrupados por categoria. É só consulta: nada é gravado.',
   sections: [
     {
-      id: 'o-que-e',
-      title: 'O que este módulo demonstra',
+      id: 'primeiros-passos',
+      title: 'Primeiros passos',
       content: `
-## Consumir dado externo do jeito certo
+## Consultando o Plano Consolidado
 
-Este módulo existe pra mostrar o padrão de **dados externos** do SDK: em vez de
-um \`fetch\` direto no browser (que vaza segredo e esbarra em CORS), o módulo tem
-um **handler** em \`src/server/paises.ts\` que roda no servidor. A tela chama esse
-handler com \`createServerClient(...).call('paises')\`.
+1. Escolha o **Período**: o mês inicial, a palavra **até** e o mês final. O botão de
+   calendário à esquerda troca entre **um mês só** e **um período** (de um mês até outro).
+2. Clique em **Pesquisar**.
 
-Em **dev** (\`gia dev\`) o handler roda na sua máquina e bate na API real — você vê
-os países de verdade na hora, sem Supabase nem Docker. No **deploy**, o \`gia pack\`
-transforma o handler numa Edge Function automaticamente.
+A tela abre de **janeiro do ano corrente até o mês corrente**. Nada é consultado antes do
+**Pesquisar**. Depois da pesquisa, a barra de filtros fica numa linha só, para sobrar
+espaço para a tabela; para pesquisar outro período, troque os meses e clique em
+**Pesquisar** de novo.
+
+O consolidado junta **todas as lojas da rede**, para qualquer pessoa com acesso ao módulo.
       `,
     },
     {
-      id: 'usando',
-      title: 'Navegando pela lista',
+      id: 'abas',
+      title: 'As abas',
       content: `
-## Busca
+## Abas abaixo dos filtros
 
-Use a busca no topo da tabela pra filtrar por **país, região ou capital** — o
-filtro é em tempo real e case-insensitive. Os filtros por coluna (ícone de funil)
-aceitam operadores (igual, contém, vazio, etc).
+O trilho de abas fica logo abaixo da barra de filtros: **Plano Consolidado**, Plano
+Individual, Gasto vs. Faturamento, Plano Comparativo, Análise de Consumo, Análise Marcas,
+Gráfico Comparativo (Lojas), Gráfico Comparativo (Meses) e Tabela Comparativa. Quando as
+abas não cabem, o trilho rola para o lado.
 
-## Ordenação e largura
+Por enquanto, só o **Plano Consolidado** tem conteúdo; as outras abas aparecem como
+**em breve** e entram nas próximas versões.
+      `,
+    },
+    {
+      id: 'tabela',
+      title: 'A tabela do Plano Consolidado',
+      content: `
+## Uma linha por item, agrupada por categoria
 
-Clique no cabeçalho de uma coluna pra ordenar. Em telas largas, os botões
-\`<\` \`>\` nas laterais **expandem** a largura da tabela.
+A tabela é uma **árvore**: cada **categoria** (ex.: **1 CAMARÃO**) é uma linha com o
+número de itens e o **total gasto** da categoria (a soma do total gasto dos itens). Logo
+abaixo dela, os itens.
+
+- **Abrir e fechar**: clique na linha da categoria (ou na seta ao lado do nome). Os botões
+  **Abrir todas** e **Fechar todas**, na barra da tabela, abrem ou fecham todas de uma vez.
+  Com todas fechadas, a tabela vira um resumo do gasto por categoria.
+- **Ao rolar**, a linha da categoria fica **presa no topo**, para você saber de que
+  categoria são os itens na tela.
+- **Ordenar**: clique no cabeçalho de uma coluna. A ordem vale **dentro de cada categoria**
+  (as categorias ficam na ordem delas).
+- **Buscar**: o campo de busca acha o item ou a categoria pelo nome; a categoria continua à
+  vista quando um item dela aparece na busca.
+
+## As colunas
+
+- **Item**: o número e a descrição do item no plano (ex.: **1.1 MIX 26-50**).
+- **Melhor preço**: o **menor** preço pago pelo item no período, entre todas as lojas e
+  meses. Preço zero (a loja não comprou) não conta.
+- **Loja do melhor preço**: a loja e o **mês** desse preço (ex.: **73.PLUS CE · 03/2026**).
+  Se duas lojas empatam, vale a primeira em ordem alfabética; na mesma loja, o mês mais
+  antigo.
+- **Pior preço** e **Loja do pior preço**: o **maior** preço, do mesmo jeito.
+- **Preço médio**: a **média simples** dos preços do item em cada loja e mês (sem os
+  zeros). Cada loja e mês pesa igual, comprando 10 kg ou 5.000 kg.
+- **Quantidade**: a soma das quantidades compradas no período, na unidade do item (kg, un,
+  L…).
+- **Total gasto**: o **preço médio contando os zeros** (as lojas e meses sem compra) vezes
+  a **quantidade**. Não é a soma do que cada loja pagou.
+
+Item sem nenhuma compra no período aparece com os preços em branco, quantidade 0 e total
+R$ 0,00.
+      `,
+    },
+    {
+      id: 'itens-vasto',
+      title: 'Itens das lojas Vasto',
+      content: `
+## Mesmo número, item diferente
+
+As lojas **Vasto** (17.VST RECIFE, 18.VASTO BSB, 25.VST BELO HORIZONTE, 48.CB VASTO SUL,
+60.CB VASTO FORTALEZA, 69.VST SÃO JOSE DOS CAMPOS e 86.VST BARRA) têm uma lista de itens
+própria, que usa os **mesmos números** da lista do Coco Bambu para outros produtos (o
+**2.1** é BACALHAU LOMBO no Coco Bambu e BIJUPIRA na Vasto).
+
+Por isso, a tabela separa os itens pelo **número e pela descrição**: **2.1 BACALHAU LOMBO**
+e **2.1 BIJUPIRA** são linhas diferentes, cada uma com o seu melhor e pior preço. Assim, o
+preço de um produto nunca é comparado com o de outro.
       `,
     },
     {
       id: 'exportar',
-      title: 'Exportando em CSV',
+      title: 'Exportar para o Excel',
       content: `
-## Exportar
+## O que vai no arquivo
 
-O botão de **exportar** (barra de ferramentas) baixa um CSV com a lista atual —
-respeitando a **busca/filtro** aplicado (só as linhas visíveis entram). O botão
-só aparece se você tem a permissão \`plano-preco.exportar\`.
+O botão **Exportar**, na barra da tabela, baixa um Excel com **uma linha por item**: a
+categoria, o item, a unidade, o melhor e o pior preço (com a loja e o mês em colunas
+separadas), o preço médio, a quantidade e o total gasto.
+
+Vai o que a tabela mostra: com uma **busca** ou um **filtro de coluna**, só os itens
+filtrados. De uma categoria **fechada**, vão **todos os itens** dela. O título do arquivo
+diz o período, e a 2ª linha diz quantos itens foram.
+
+Quem tem acesso ao módulo pode exportar; não precisa de outra permissão.
       `,
     },
     {
-      id: 'permissoes',
-      title: 'Permissões',
+      id: 'celular',
+      title: 'No celular',
       content: `
-## Leitura e exportação
+## Filtros recolhem ao pesquisar
 
-- \`plano-preco.ler\` — ver a lista de países.
-- \`plano-preco.exportar\` — baixar o CSV.
+No celular, ao clicar em **Pesquisar**, a barra de filtros **se recolhe** para sobrar tela
+para o resultado. A **seta** no cabeçalho reabre a barra para uma nova pesquisa.
 
-Sem \`plano-preco.ler\` a tela mostra um aviso de acesso negado. Sem \`plano-preco.exportar\`
-o botão de export não aparece. Troque de persona no painel do dev-shell pra testar.
-      `,
-    },
-    {
-      id: 'erros',
-      title: 'E se a API estiver fora?',
-      content: `
-## Estado de erro
+## Cartões no lugar da tabela
 
-A API do Banco Mundial é pública e muito estável — mas qualquer fonte externa
-pode, eventualmente, ficar indisponível (rede, manutenção). Quando isso acontece,
-a tela mostra um **estado de erro** com um botão
-**Tentar de novo** (que refaz a chamada). É o comportamento esperado de qualquer
-módulo que depende de uma fonte externa: falhar de forma clara, não em silêncio.
+Cada **categoria** vira um cabeçalho com o número de itens, o total gasto e o botão
+**Abrir** / **Fechar**. Cada **item** vira um cartão com o melhor e o pior preço (com a
+loja e o mês logo abaixo), o preço médio, a quantidade e o total gasto. As abas rolam para
+o lado.
       `,
     },
   ],
-
-  // Q&A — OBRIGATÓRIO. É a 3ª parte da FAQ do portal: um acordeão no final,
-  // agrupado por categoria, para as perguntas rápidas que o manual (sections)
-  // não responde. Mínimo de 3 perguntas; o `gia validate` reprova sem isto.
-  // Escreva perguntas REAIS que o usuário faria — não invente enchimento.
   qa: [
     {
-      category: 'Permissões',
+      category: 'Dados',
       items: [
         {
-          q: 'Por que não vejo o botão de exportar?',
-          a: 'O botão de **Exportar CSV** exige a permissão `plano-preco.exportar`. Quem tem só `plano-preco.ler` enxerga a lista, mas não exporta. No dev-shell, troque a persona no painel para testar cada recorte.',
+          q: 'De onde vêm os preços?',
+          a: 'Do **plano de preço** gravado no **DW** (a base de dados da rede). Os dados são lidos no momento em que você clica em **Pesquisar** ou em **atualizar**.',
         },
         {
-          q: 'Quem consegue abrir esta tela?',
-          a: 'Qualquer usuário com `plano-preco.ler`. Essa permissão vem de um **Grupo** ou **Papel** atribuído ao usuário — peça ao administrador do portal se você não a tem.',
+          q: 'Até que mês há dados?',
+          a: 'Até o último mês carregado no DW. Quando o período escolhido vai além dele, o subtítulo da tabela avisa: **dados até 10/2026**, por exemplo.',
+        },
+        {
+          q: 'Por que o Total gasto não bate com a soma do que as lojas pagaram?',
+          a: 'Porque a conta é **preço médio contando os zeros × quantidade**. As lojas e meses sem compra entram na média com preço zero, então o total fica abaixo da soma do que foi pago.',
+        },
+        {
+          q: 'Apareceu um preço muito fora do normal. Está errado?',
+          a: 'A tela mostra o preço **como está no DW**, sem corrigir. Um preço muito acima dos outros (ex.: R$ 1.340,00 o kg num item que costuma custar R$ 60,00) costuma ser erro de lançamento na loja: confira com a loja do pior preço, que aparece ao lado com o mês.',
+        },
+        {
+          q: 'Vejo todas as lojas mesmo tendo acesso só a algumas?',
+          a: 'Sim. O Plano Consolidado compara a **rede inteira**, para qualquer pessoa com acesso ao módulo.',
+        },
+        {
+          q: 'A loja de teste entra no consolidado?',
+          a: 'Não. A loja de teste da tecnologia (**999.VST TECH HOMOLOG**) fica fora, assim como as linhas de total do plano.',
         },
       ],
     },
     {
-      category: 'Dados e erros',
+      category: 'Uso',
       items: [
         {
-          q: 'De onde vêm os dados desta tela?',
-          a: 'De uma **API externa** (Banco Mundial), consultada por um handler server-side do módulo. Os dados não ficam no banco do portal — cada abertura da tela busca a informação atualizada na fonte.',
+          q: 'Por que o botão Pesquisar está apagado?',
+          a: 'Porque o período não mudou desde a última pesquisa. Para buscar os dados de novo, use o botão de **atualizar** da tabela.',
         },
         {
-          q: 'A lista apareceu vazia ou com erro. O que faço?',
-          a: 'Use o botão **Tentar de novo** no estado de erro. Se persistir, a fonte externa provavelmente está indisponível no momento — não é preciso abrir chamado antes de tentar novamente em alguns minutos.',
+          q: 'Como vejo só o gasto de cada categoria?',
+          a: 'Clique em **Fechar todas** na barra da tabela: ficam só as categorias, cada uma com o número de itens e o total gasto.',
+        },
+        {
+          q: 'Quando chegam as outras abas?',
+          a: 'Uma a uma, nas próximas versões do módulo. Enquanto isso, elas aparecem no trilho como **em breve**.',
         },
       ],
     },
