@@ -31,7 +31,8 @@ import { SeloMarca } from './SeloMarca'
 // - o painel ao lado mostra a MELHOR e a PIOR loja e mês: o menor e o maior preço pago no
 //   período, entre TODOS os itens das operações escolhidas, com o item e a unidade — sem
 //   escolher item (usuário, 30/11/2026, como o quadro do painel; C5 revista). O painel fica
-//   numa faixa acima da tabela, para a tabela ter a largura toda.
+//   ao lado da tabela com a área larga (usuário, 30/11/2026); com a área estreita, numa faixa
+//   acima dela.
 
 type Linha = LinhaDe<ItemComparativo>
 
@@ -114,6 +115,8 @@ interface Props {
   carregando: boolean
   onAtualizar: () => void
   compacto: boolean
+  /** Área estreita: o painel sai do lado e vai para uma faixa acima da tabela. */
+  estreito: boolean
   comTour: boolean
 }
 
@@ -123,8 +126,12 @@ export function ComparativoAno({
   carregando,
   onAtualizar,
   compacto,
+  estreito,
   comTour,
 }: Props) {
+  // O painel ao lado só com a área larga; senão, numa faixa acima da tabela (e, no celular,
+  // um embaixo do outro).
+  const lateral = !compacto && !estreito
   const itens = useMemo(() => dados?.itens ?? [], [dados])
   // Ordenar: as colunas são `<medida>-<coluna>` (ex.: `preco-variacao`).
   const valor = useCallback((i: ItemComparativo, id: string): number | string | null => {
@@ -263,9 +270,11 @@ export function ComparativoAno({
     <aside
       className={cn(
         'shrink-0 gap-3 rounded-lg border border-border bg-surface p-3',
-        compacto
-          ? 'flex flex-col'
-          : 'grid grid-cols-[minmax(0,14rem)_minmax(0,1fr)_minmax(0,1fr)] items-start'
+        lateral
+          ? 'flex w-80 flex-col self-start'
+          : compacto
+            ? 'flex flex-col'
+            : 'grid grid-cols-[minmax(0,14rem)_minmax(0,1fr)_minmax(0,1fr)] items-start'
       )}
       data-tour={comTour ? 'plano-preco-comparativo-painel' : undefined}
     >
@@ -279,20 +288,26 @@ export function ComparativoAno({
       {melhor && pior ? (
         <>
           <div className="flex min-w-0 flex-col gap-2">
+            {/* O título fica fora do cartão: dentro, a legenda tem 2 linhas e cortava o mês. */}
+            <span className="px-1 text-xs font-medium text-muted-foreground">
+              Melhor loja e mês
+            </span>
             <StatCard
               icon={Trophy}
               iconColor="green"
               value={formatMoeda(melhor.melhor!)}
-              label={`Melhor loja e mês · ${melhor.lojaMelhor ?? ''}${melhor.mesMelhor ? ` · ${formatMes(melhor.mesMelhor)}` : ''}`}
+              label={`${melhor.lojaMelhor ?? ''}${melhor.mesMelhor ? ` · ${formatMes(melhor.mesMelhor)}` : ''}`}
             />
             {doItem(melhor)}
           </div>
           <div className="flex min-w-0 flex-col gap-2">
+            {/* O título fica fora do cartão: dentro, a legenda tem 2 linhas e cortava o mês. */}
+            <span className="px-1 text-xs font-medium text-muted-foreground">Pior loja e mês</span>
             <StatCard
               icon={TriangleAlert}
               iconColor="amber"
               value={formatMoeda(pior.pior!)}
-              label={`Pior loja e mês · ${pior.lojaPior ?? ''}${pior.mesPior ? ` · ${formatMes(pior.mesPior)}` : ''}`}
+              label={`${pior.lojaPior ?? ''}${pior.mesPior ? ` · ${formatMes(pior.mesPior)}` : ''}`}
             />
             {doItem(pior)}
           </div>
@@ -402,7 +417,12 @@ export function ComparativoAno({
     </div>
   )
 
-  return (
+  return lateral ? (
+    <div className="flex min-h-0 flex-1 gap-3">
+      {tabela}
+      {painel}
+    </div>
+  ) : (
     <div className={cn('flex flex-col gap-3', !compacto && 'min-h-0 flex-1')}>
       {painel}
       {tabela}

@@ -108,7 +108,7 @@ Período (docs/conceito.md §12). Excel com os valores e as duas porcentagens.
 ### RF-8: Aba Plano Comparativo
 
 Sub-aba Ano: por item, o período × o mesmo período do ano anterior (os meses com dado) e a
-variação das três medidas lado a lado (Total gasto, Preço médio, Quantidade, em grupos de colunas); painel acima da tabela com a melhor e a pior loja e mês (o menor e o maior preço pago
+variação das três medidas lado a lado (Total gasto, Preço médio, Quantidade, em grupos de colunas); painel ao lado da tabela com a melhor e a pior loja e mês (o menor e o maior preço pago
 entre todos os itens das operações escolhidas, com o item e a unidade). Sub-aba Loja: as operações escolhidas na barra lado a lado, uma por coluna (preço médio pago, quantidade, total
 pago). Excel nas duas (docs/conceito.md §13).
 

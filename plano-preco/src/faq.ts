@@ -205,7 +205,7 @@ A tabela mostra as três medidas lado a lado, cada uma com o **ano anterior**, o
 - **Quantidade**: a quantidade comprada, na unidade do item.
 
 O cabeçalho mostra o ano de cada período (ex.: **2025** e **2026**); os meses comparados estão
-no painel acima da tabela. Em telas menores, role a tabela para o lado para ver as outras
+no painel de melhor e pior. Em telas menores, role a tabela para o lado para ver as outras
 medidas (a coluna Item fica fixa). No celular, cada item mostra as três medidas como
 **anterior → atual** e a variação.
 
@@ -214,11 +214,11 @@ em verde.
 
 ## Melhor e pior loja e mês
 
-O painel acima da tabela mostra o **menor** e o **maior** preço pago no período entre **todos os
+O painel ao lado da tabela mostra o **menor** e o **maior** preço pago no período entre **todos os
 itens** das operações escolhidas, com a **loja** e o **mês** em que aconteceram. Embaixo de
 cada cartão, o item e a unidade do preço (ex.: **VINHO BRANCO (COZINHA) · preço por L**) —
 os itens têm unidades diferentes, então confira de que item é o preço. Para ver o melhor e o
-pior preço de um item só, use o **Plano Consolidado**.
+pior preço de um item só, use o **Plano Consolidado**. Em telas menores, o painel fica acima da tabela.
 
 ## Sub-aba Loja: operações lado a lado
 
