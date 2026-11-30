@@ -235,3 +235,35 @@ Superset é um quadro só, “Gasto a mais sobre Faturamento”, com uma linha p
 | -------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
 | Tabela lojas × meses | SDK — `DataReport` (+ `SegmentedControl` para a medida) | **A** (usuário, 30/11/2026): uma linha por loja (ordem do número), um mês por coluna + Período; busca só no celular | `artefatos/gasto-faturamento-propostas.html` |
 | Resumo da rede       | workspace — padrão 3 (`BarraIndicadores`)               | **sem** resumo nesta aba (proposta A); o gasto a mais da rede está no Plano Individual                              | idem                                         |
+
+---
+
+## 13. Aba 4 — Plano Comparativo
+
+> Situação: **rascunho** (30/11/2026), à espera da escolha da tela
+> (`artefatos/comparativo-propostas.html`). A sub-aba **Loja** espera a query e o print.
+
+### 13.1 Para que serve
+
+Duas partes no Superset: o **Comparativo por Ano** (por conta: preço médio, quantidade e total
+gasto) e a **Análise do melhor/pior preço** (para um item escolhido, a loja e o mês do melhor e
+do pior preço). Há também a sub-aba **Loja** (a definir).
+
+### 13.2 Regras
+
+| #   | Regra                                                                                                                                                                                                                                                                                                                                 | Exemplo                                                                                                                                   | Origem                 |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| C1  | **Comparar o período da barra com o mesmo período do ano anterior**, com a variação. No Superset o filtro deixa só 2026 (não compara nada).                                                                                                                                                                                           | jan–out/2026 × jan–out/2025                                                                                                               | usuário, 30/11/2026    |
+| C2  | **Preço médio** = média dos preços **pagos** (sem as lojas que não compraram), igual ao Consolidado (R4). O Superset usa a média com zeros.                                                                                                                                                                                           | MIX 26-50, jan–out/2026: **R$ 62,66** (Superset, ano todo: R$ 29,66)                                                                      | usuário, 30/11/2026    |
+| C3  | **Quantidade** = soma; **Total gasto** = igual ao Consolidado (R6: média com zeros × quantidade). Atenção: por isso preço médio × quantidade não dá o total gasto.                                                                                                                                                                    | MIX 26-50: 613.960 kg · R$ 19.123.353 (2026) × 613.934 kg · R$ 21.362.796 (2025)                                                          | query do Superset / R6 |
+| C4  | Itens como nas outras abas: **um produto por linha**, **Marca**, **sem o número**, **árvore por categoria**.                                                                                                                                                                                                                          | —                                                                                                                                         | R1, R12, R13           |
+| C5  | **Melhor / pior loja e mês** (corrigido): escolhe-se **um item**; os cartões mostram o menor e o maior preço pago no período, com a loja, o mês e a **unidade do item**. O Superset compara todos os itens quando nenhum é escolhido, mostra a medida errada (“Unidade”) e deixa o mês vazio (busca o menor preço da tabela inteira). | MIX 26-50, jan–out/2026: melhor R$ 40,53/kg · 73.PLUS CE · 03/2026; pior R$ 1.340,00/kg · 26.CB UBERLANDIA · 01/2026 (61 lojas compraram) | usuário, 30/11/2026    |
+| C6  | **Preço negativo** (2 lançamentos em 2025, ex.: R$ −10,62/kg de brócolis) é erro de lançamento e conta como **sem compra** — não vira “melhor preço” **(suposição; vale também para o Consolidado)**.                                                                                                                                 | —                                                                                                                                         | —                      |
+
+### 13.3 Componentes (a decidir na tela)
+
+| Peça                      | Onde existe                                                          | Decisão   | Artefato                               |
+| ------------------------- | -------------------------------------------------------------------- | --------- | -------------------------------------- |
+| Tabela ano × ano anterior | SDK — `DataReport` (cabeçalho agrupado, árvore) + `SegmentedControl` | a decidir | `artefatos/comparativo-propostas.html` |
+| Seletor do item           | SDK — `SearchableSelect`                                             | a decidir | idem                                   |
+| Cartões melhor / pior     | SDK — `StatCard`; workspace — padrão 3                               | a decidir | idem                                   |
