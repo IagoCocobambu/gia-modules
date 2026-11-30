@@ -55,8 +55,9 @@ abaixo dela, os itens.
   categoria são os itens na tela.
 - **Ordenar**: clique no cabeçalho de uma coluna. A ordem vale **dentro de cada categoria**
   (as categorias ficam na ordem delas).
-- **Buscar**: o campo de busca acha o item ou a categoria pelo nome; a categoria continua à
-  vista quando um item dela aparece na busca.
+- **Achar um item**: no computador, use o **filtro das colunas** (o funil, na barra da tabela)
+  na coluna Item. No celular, a barra da tabela tem o campo de **busca**, que acha o item ou a
+  categoria pelo nome; a categoria continua à vista quando um item dela aparece.
 
 ## As colunas
 

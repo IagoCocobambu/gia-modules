@@ -414,7 +414,9 @@ export function TabelaConsolidado({
         if (l.tipo === 'categoria') alternar(l.categoria.num)
       }}
       countNoun="linhas"
-      globalSearch
+      // Busca só no celular (pedido do usuário em 30/11/2026, igual ao Plano Individual): lá
+      // não há filtro por coluna; no computador, o filtro da coluna Item faz o mesmo.
+      globalSearch={compacto}
       searchPlaceholder="Buscar item ou categoria…"
       columnVisibilityToggle
       fullscreenToggle={!compacto}

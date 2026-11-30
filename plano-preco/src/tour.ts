@@ -39,8 +39,8 @@ export const tour = defineTour({
       id: 'acoes',
       screen: '/plano-preco',
       target: '[data-tour="plano-preco-acoes"]',
-      title: 'Busca, categorias e Exportar',
-      body: 'Busque o item ou a categoria; **Abrir todas** e **Fechar todas** mostram tudo ou só o gasto por categoria; **Exportar** baixa o Excel dos itens que a tabela mostra.',
+      title: 'Filtros, categorias e Exportar',
+      body: 'O **funil** filtra as colunas (ex.: o nome do item); **Abrir todas** e **Fechar todas** mostram tudo ou só o gasto por categoria; **Exportar** baixa o Excel dos itens que a tabela mostra. No celular, a barra tem também o campo de **busca**.',
       placement: 'bottom',
     },
     {
