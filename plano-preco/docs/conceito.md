@@ -157,3 +157,48 @@ Ajustes da implementação (30/11/2026), vistos na tela com dado real:
 - [ ] Ler da fato (como o Superset) ou da origem `plano_preco` — suposição: a fato.
 - [x] Preços fora da curva: como vêm do DW (30/11/2026).
 - [x] Período inicial: janeiro do ano corrente até o mês corrente; o subtítulo da tabela diz até que mês há dado (“dados até 10/2026”) — 30/11/2026.
+
+---
+
+## 11. Aba 2 — Plano Individual
+
+> Situação: **rascunho** (30/11/2026), à espera da escolha da tela
+> (`artefatos/plano-individual-propostas.html`).
+
+### 11.1 Para que serve
+
+Mostra a **rede inteira mês a mês**: o preço, a quantidade e o gasto de cada item em cada
+mês do período, e quanto a rede **pagou a mais** que o menor preço da rede, sobre o
+faturamento. No Superset são dois quadros: **Gasto a mais sobre faturamento** e **Plano
+Individual Mensal**.
+
+### 11.2 Dados
+
+A mesma `planos_superset.fato_plano_precos_mat`, com o mesmo período da barra de filtros
+(mês inicial e final). O faturamento vem da coluna `faturamento` (um valor por loja e mês,
+repetido em cada linha de item — conferido: sempre 1 valor por loja e mês).
+
+### 11.3 Regras
+
+| #   | Regra                                                                                                                                                                                                                                                                                                                                                                              | Exemplo (2026)                                                              | Origem                                                                                 |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| I1  | **Toda a rede**, igual ao Superset: sem seletor de loja (o nome “Individual” é do painel).                                                                                                                                                                                                                                                                                         | MIX 26-50, 01/2026: 66.071 kg somando 91 lojas                              | usuário, 30/11/2026                                                                    |
+| I2  | Itens como no Consolidado: **um produto por linha** (R1), coluna **Marca** (R12), **sem o número** do plano (R13), **árvore por categoria** (R11).                                                                                                                                                                                                                                 | MIX 26-50 (CB) e CAMARAO 08/10 INTEIRO (Vasto) em linhas separadas          | usuário, 30/11/2026                                                                    |
+| I3  | **Preço do mês** = média simples dos preços diferentes de zero das lojas naquele mês; **Quantidade** = soma; **Total gasto** = preço do mês × quantidade — tudo igual à query do Superset desta aba. Atenção: aqui o total usa a média **sem** os zeros; no Consolidado (R6), **com** os zeros — as duas queries do Superset são assim **(suposição: manter cada uma como está)**. | MIX 26-50, 01/2026: R$ 82,92 · 66.071 kg · R$ 5.478.854,30 (igual ao print) | query do Superset                                                                      |
+| I4  | **Gasto a mais sobre faturamento** (corrigido): por item e mês, menor preço **pago** na rede (sem zeros, por produto); por loja, (preço − menor) × quantidade; soma do mês ÷ faturamento das lojas, **uma vez por loja**. Sintoma e correção explicados em `docs/gasto-a-mais-correcao.md`.                                                                                        | 01/2026: R$ 8,5 mi ÷ R$ 158,5 mi = **5,37%** (Superset: −0,18%)             | usuário, 30/11/2026 (“corrija, mas documente o sintoma e a correção de forma simples”) |
+| I5  | **Período** do gasto a mais = total pago a mais ÷ faturamento total (não a média dos meses) **(suposição)**. O Superset mostra “Subtotal” com a média.                                                                                                                                                                                                                             | 01–10/2026: R$ 97,0 mi ÷ R$ 1,56 bi = 6,23%                                 | —                                                                                      |
+| I6  | Fora, como no Consolidado: loja `999.VST TECH HOMOLOG` (sem linhas em 2026), linhas de total e de categoria.                                                                                                                                                                                                                                                                       | —                                                                           | —                                                                                      |
+
+### 11.4 Componentes (a decidir na tela)
+
+| Peça                           | Onde existe                                                                 | Decisão   | Artefato                                    |
+| ------------------------------ | --------------------------------------------------------------------------- | --------- | ------------------------------------------- |
+| Matriz mês a mês por item      | SDK — `DataReport` (cabeçalho agrupado por mês, árvore como no Consolidado) | a decidir | `artefatos/plano-individual-propostas.html` |
+| Gasto a mais sobre faturamento | SDK — `DataReport`/`StatCard`; workspace — padrão 3 (`BarraIndicadores`)    | a decidir | idem                                        |
+| Os dois quadros na aba         | SDK — `SubTabsBar`, `Tabs`; ou um embaixo do outro                          | a decidir | idem                                        |
+
+### 11.5 Perguntas em aberto
+
+- [ ] Tela da aba (propostas).
+- [ ] I3: manter o total gasto desta aba com a média sem zeros (diferente do Consolidado)?
+- [ ] I5: o período do gasto a mais pelo total (6,23%) ou pela média dos meses?

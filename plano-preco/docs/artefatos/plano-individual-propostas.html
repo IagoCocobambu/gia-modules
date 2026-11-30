@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tela do Plano Individual</title>
+    <style>
+      :root {
+        --page: oklch(0.945 0.006 250);
+        --card: oklch(1 0 0);
+        --ink: oklch(0.18 0.02 250);
+        --ink2: oklch(0.45 0.02 250);
+        --rule: oklch(0.89 0.008 250);
+        --pri: oklch(0.5 0.21 261);
+        --ok: oklch(0.48 0.13 150);
+        --no: oklch(0.52 0.2 25);
+        --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        color-scheme: light;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme='light']) {
+          --page: oklch(0.1 0.015 250);
+          --card: oklch(0.16 0.02 250);
+          --ink: oklch(0.97 0.005 250);
+          --ink2: oklch(0.74 0.02 250);
+          --rule: oklch(0.28 0.02 250);
+          --pri: oklch(0.74 0.15 260);
+          --ok: oklch(0.76 0.14 150);
+          --no: oklch(0.75 0.16 25);
+          color-scheme: dark;
+        }
+      }
+      :root[data-theme='dark'] {
+        --page: oklch(0.1 0.015 250);
+        --card: oklch(0.16 0.02 250);
+        --ink: oklch(0.97 0.005 250);
+        --ink2: oklch(0.74 0.02 250);
+        --rule: oklch(0.28 0.02 250);
+        --pri: oklch(0.74 0.15 260);
+        --ok: oklch(0.76 0.14 150);
+        --no: oklch(0.75 0.16 25);
+        color-scheme: dark;
+      }
+      .tl {
+        --bg: oklch(0.965 0.005 250);
+        --sf: oklch(1 0 0);
+        --fg: oklch(0.18 0.02 250);
+        --mu: oklch(0.955 0.006 250);
+        --mf: oklch(0.535 0.02 250);
+        --bd: oklch(0.925 0.008 250);
+        --p: oklch(0.55 0.21 261);
+        --pf: oklch(1 0 0);
+        --wa: oklch(0.6 0.16 70);
+        --info: oklch(0.55 0.15 245);
+        --exc: oklch(0.55 0.2 15);
+        color-scheme: light;
+      }
+      .td {
+        --bg: oklch(0.13 0.018 250);
+        --sf: oklch(0.18 0.02 250);
+        --fg: oklch(0.97 0.005 250);
+        --mu: oklch(0.245 0.02 250);
+        --mf: oklch(0.665 0.02 250);
+        --bd: oklch(0.29 0.02 250);
+        --p: oklch(0.68 0.18 260);
+        --pf: oklch(1 0 0);
+        --wa: oklch(0.78 0.16 70);
+        --info: oklch(0.72 0.13 245);
+        --exc: oklch(0.72 0.17 15);
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--page);
+        color: var(--ink);
+        font: 15px/1.5 var(--font);
+      }
+      .w {
+        max-width: 1360px;
+        margin: 0 auto;
+        padding: 32px 16px 64px;
+      }
+      h1 {
+        font-size: 26px;
+        line-height: 1.2;
+        margin: 0 0 6px;
+      }
+      .lead {
+        color: var(--ink2);
+        margin: 0 0 24px;
+        max-width: 86ch;
+      }
+      .prop {
+        background: var(--card);
+        border: 1px solid var(--rule);
+        border-radius: 14px;
+        padding: 20px;
+        margin: 0 0 24px;
+      }
+      .prop.rec {
+        border: 2px solid var(--pri);
+      }
+      .prop h2 {
+        margin: 0;
+        font-size: 18px;
+      }
+      .prop .what {
+        color: var(--ink2);
+        margin: 4px 0 14px;
+        max-width: 94ch;
+      }
+      .tag {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 1px 8px;
+        border-radius: 999px;
+        background: color-mix(in oklab, var(--pri) 14%, transparent);
+        color: var(--pri);
+        margin-left: 8px;
+        vertical-align: 2px;
+      }
+      .meta {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 8px 20px;
+        margin-top: 14px;
+        font-size: 14px;
+      }
+      .meta b {
+        display: block;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--ink2);
+      }
+      .pro {
+        color: var(--ok);
+      }
+      .con {
+        color: var(--no);
+      }
+      .temas {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+      }
+      .linha-temas {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(0, 390px));
+        gap: 10px;
+        align-items: start;
+      }
+      .amostra {
+        border-radius: 10px;
+        padding: 12px;
+        background: var(--bg);
+        color: var(--fg);
+        overflow: hidden;
+        min-width: 0;
+      }
+      .amostra .rot {
+        font-size: 11px;
+        color: var(--mf);
+        margin: 0 0 6px;
+      }
+      .tela {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        min-width: 0;
+      }
+      .card {
+        border: 1px solid var(--bd);
+        background: var(--sf);
+        border-radius: 10px;
+        overflow: hidden;
+        min-width: 0;
+      }
+      .card .cab {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--bd);
+      }
+      .card .cab b {
+        font-size: 14px;
+      }
+      .card .cab small {
+        display: block;
+        color: var(--mf);
+        font-size: 11px;
+      }
+      .card .cab .acoes {
+        margin-left: auto;
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .ic {
+        width: 26px;
+        height: 26px;
+        border: 1px solid var(--bd);
+        border-radius: 6px;
+      }
+      .rolar {
+        overflow-x: auto;
+      }
+      table {
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: 12px;
+        white-space: nowrap;
+      }
+      th,
+      td {
+        padding: 6px 10px;
+        border-bottom: 1px solid var(--bd);
+        border-right: 1px solid color-mix(in oklab, var(--bd) 60%, transparent);
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      th {
+        background: var(--mu);
+        font-size: 10.5px;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--mf);
+        font-weight: 700;
+      }
+      th.grupo {
+        text-align: center;
+        color: var(--fg);
+      }
+      td:first-child,
+      th:first-child {
+        text-align: left;
+        position: sticky;
+        left: 0;
+        background: var(--sf);
+        z-index: 1;
+      }
+      th:first-child {
+        background: var(--mu);
+      }
+      tr.cat td {
+        background: var(--mu);
+        font-weight: 700;
+      }
+      tr.cat td:first-child {
+        background: var(--mu);
+      }
+      .ind {
+        padding-left: 26px !important;
+      }
+      .mf {
+        color: var(--mf);
+        font-weight: 400;
+      }
+      .selo {
+        display: inline-block;
+        width: 74px;
+        text-align: center;
+        font-size: 10.5px;
+        font-weight: 600;
+        border-radius: 999px;
+        padding: 0 6px;
+        border: 1px solid;
+      }
+      .selo.cb {
+        color: var(--info);
+        background: color-mix(in oklab, var(--info) 12%, transparent);
+        border-color: color-mix(in oklab, var(--info) 35%, transparent);
+      }
+      .selo.vst {
+        color: var(--exc);
+        background: color-mix(in oklab, var(--exc) 12%, transparent);
+        border-color: color-mix(in oklab, var(--exc) 35%, transparent);
+      }
+      .vazio {
+        color: var(--mf);
+      }
+      .seg {
+        display: inline-flex;
+        gap: 2px;
+        padding: 2px;
+        border: 1px solid var(--bd);
+        border-radius: 7px;
+        font-size: 12px;
+        background: var(--sf);
+      }
+      .seg span {
+        padding: 3px 10px;
+        border-radius: 5px;
+        color: var(--mf);
+      }
+      .seg span.on {
+        background: var(--fg);
+        color: var(--sf);
+        font-weight: 600;
+      }
+      .barra {
+        border: 1px solid var(--bd);
+        background: var(--sf);
+        border-radius: 12px;
+        padding: 6px;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 2px;
+      }
+      .cel .barra {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .ind-i {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        padding: 6px 8px;
+        min-width: 0;
+      }
+      .ind-i .q {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        flex: none;
+        display: grid;
+        place-items: center;
+        font-weight: 700;
+        font-size: 13px;
+      }
+      .ind-i .v {
+        font-size: 15px;
+        font-weight: 600;
+        line-height: 1.2;
+        font-variant-numeric: tabular-nums;
+      }
+      .ind-i .l {
+        font-size: 11px;
+        color: var(--mf);
+        line-height: 1.2;
+      }
+      .t-wa .q {
+        background: color-mix(in oklab, var(--wa) 18%, transparent);
+        color: var(--wa);
+      }
+      .t-wa .v {
+        color: var(--wa);
+      }
+      .t-p .q {
+        background: color-mix(in oklab, var(--p) 14%, transparent);
+        color: var(--p);
+      }
+      .t-n .q {
+        background: var(--mu);
+        color: var(--mf);
+      }
+      .meses {
+        display: flex;
+        gap: 4px;
+        flex-wrap: wrap;
+        padding: 6px 8px 2px;
+        font-size: 11px;
+        color: var(--mf);
+      }
+      .meses span {
+        border: 1px solid var(--bd);
+        border-radius: 999px;
+        padding: 0 7px;
+      }
+      .meses span b {
+        color: var(--fg);
+        font-variant-numeric: tabular-nums;
+      }
+      .sub {
+        display: flex;
+        gap: 4px;
+        padding: 6px 6px 0;
+        border-bottom: 1px solid var(--bd);
+      }
+      .sub span {
+        padding: 6px 16px;
+        border: 1px solid transparent;
+        border-bottom: 0;
+        border-radius: 8px 8px 0 0;
+        background: color-mix(in oklab, var(--mu) 70%, transparent);
+        color: var(--mf);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+      .sub span.on {
+        background: var(--sf);
+        border-color: var(--bd);
+        color: var(--p);
+        margin-bottom: -1px;
+      }
+      .duplo b {
+        display: block;
+        font-weight: 600;
+      }
+      .duplo small {
+        color: var(--mf);
+        font-size: 10.5px;
+      }
+      .mcard {
+        border-top: 1px solid var(--bd);
+        padding: 10px 14px;
+        font-size: 12.5px;
+      }
+      .mcard .t {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        font-weight: 600;
+        margin-bottom: 6px;
+      }
+      .mcard .lin {
+        display: flex;
+        justify-content: space-between;
+        color: var(--mf);
+      }
+      .mcard .lin span:last-child {
+        color: var(--fg);
+        font-variant-numeric: tabular-nums;
+      }
+      .quadro table {
+        white-space: normal;
+        font-size: 14px;
+        width: 100%;
+      }
+      .quadro th,
+      .quadro td {
+        text-align: left;
+        border-bottom: 1px solid var(--rule);
+        border-right: 0;
+        padding: 8px 10px;
+        vertical-align: top;
+        position: static;
+        background: none;
+        color: var(--ink);
+        font-size: 14px;
+        text-transform: none;
+        letter-spacing: 0;
+        font-weight: 400;
+      }
+      .quadro th {
+        font-weight: 700;
+      }
+      code {
+        font-size: 0.92em;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="w">
+      <h1>Plano de Preço — tela da aba Plano Individual</h1>
+      <p class="lead">
+        A aba tem duas partes: o <b>gasto a mais sobre faturamento</b> (corrigido — 6,23% no período,
+        R$ 97,0 mi pagos acima do menor preço da rede) e o <b>mês a mês</b> de cada item na rede
+        inteira (preço, quantidade e total gasto). Os itens seguem o Consolidado: um produto por
+        linha, coluna Marca, sem o número, categorias que abrem e fecham. Dados reais do DW,
+        <b>01/2026 a 10/2026</b>. As propostas usam só peças do <code>@gia-cb/ui</code> alpha.72 —
+        <b>DataReport</b> (com cabeçalho agrupado e a árvore), <b>SegmentedControl</b>,
+        <b>SubTabsBar</b> — e a barra de indicadores do padrão 3 do workspace.
+      </p>
+      <div id="props"></div>
+
+      <section class="prop quadro">
+        <h2>Comparação e recomendação</h2>
+        <div style="overflow-x: auto">
+          <table>
+            <tr>
+              <th>Proposta</th>
+              <th>Gasto a mais</th>
+              <th>Mês a mês</th>
+              <th>Colunas na tabela</th>
+            </tr>
+            <tr>
+              <td>A — Igual ao Superset</td>
+              <td>tabela de uma linha (meses)</td>
+              <td>3 colunas por mês</td>
+              <td>~35 (rola bastante para o lado)</td>
+            </tr>
+            <tr>
+              <td><b>B — Indicadores + uma medida por vez</b></td>
+              <td>barra de indicadores + os meses em pílulas</td>
+              <td>seletor Preço · Quantidade · Total gasto</td>
+              <td>~13 (cabe quase toda em 1440 px)</td>
+            </tr>
+            <tr>
+              <td>C — Duas sub-abas</td>
+              <td>sub-aba própria, mês a mês em linhas</td>
+              <td>sub-aba própria, 3 colunas por mês</td>
+              <td>~35</td>
+            </tr>
+            <tr>
+              <td>D — Medidas juntas na célula</td>
+              <td>tabela de uma linha (meses)</td>
+              <td>total em cima, preço × quantidade embaixo</td>
+              <td>~13, linhas mais altas</td>
+            </tr>
+            <tr>
+              <td>E — Meses nas linhas</td>
+              <td>uma coluna da própria tabela</td>
+              <td>escolhe o item; meses nas linhas</td>
+              <td>~7</td>
+            </tr>
+          </table>
+        </div>
+        <p>
+          <b>Recomendação: B.</b> O gasto a mais é um número de resumo — vai na barra de indicadores,
+          como os totais das outras telas (padrão 3), com os meses logo abaixo. A tabela mostra uma
+          medida por vez (Total gasto, Preço ou Quantidade) e os 10 meses cabem quase todos na tela,
+          em vez de 30 colunas. A coluna <b>Período</b> resume o item no intervalo.
+        </p>
+      </section>
+    </div>
+
+    <script>
+      const MESES = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10']
+      const ITENS = [
+        { cat: true, nome: 'CAMARÃO', extra: '8 itens' },
+        { nome: 'CAMARAO 08/10 INTEIRO', marca: 'Vasto', un: 'kg', p: [null, null, 108.0, 65.54, null, 120.0, 66.0, null, null, null], q: [0, 0, 31, 357, 0, 64, 100, 0, 0, 0] },
+        { nome: 'MIX 26-50', marca: 'CB', un: 'kg', p: [82.92, 57.13, 56.84, 58.55, 60.7, 60.77, 60.77, 62.38, 61.12, 60.36], q: [66071, 60906, 49612, 51292, 78244, 72490, 66304, 90454, 51186, 27400] },
+        { cat: true, nome: 'PEIXES E FRUTOS DO MAR', extra: '17 itens' },
+        { nome: 'BACALHAU LOMBO', marca: 'CB', un: 'kg', p: [181.31, 122.56, 144.41, 156.67, 148.67, 145.88, 166.82, 138.42, 145.93, 163.59], q: [9617, 572, 580, 104, 1446, 1295, 5890, 1114, 2249, 4645] },
+        { nome: 'BIJUPIRA', marca: 'Vasto', un: 'kg', p: [47.08, 106.94, 42.9, null, null, null, 36.9, 36.9, 36.9, null], q: [71, 4682, 79, 0, 0, 0, 40, 61, 61, 0] },
+      ]
+      const GASTO = [5.37, 8.42, 6.8, 6.33, 4.94, 6.08, 5.53, 6.37, 7.31, 5.55]
+      const brl = (v, d = 2) => (v == null ? '—' : 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d }))
+      const mi = (v) => 'R$ ' + (v / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' mi'
+      const num = (v) => v.toLocaleString('pt-BR', { maximumFractionDigits: 0 })
+      const pct = (v) => v.toLocaleString('pt-BR', { minimumFractionDigits: 2 }) + '%'
+      const tot = (it, k) => (it.p[k] == null ? 0 : it.p[k] * it.q[k])
+      const selo = (m) => `<span class="selo ${m === 'CB' ? 'cb' : 'vst'}">${m}</span>`
+      const cabCard = (titulo, sub, extra = '') =>
+        `<div class="cab"><div><b>${titulo}</b><small>${sub}</small></div><div class="acoes">${extra}<span class="ic"></span><span class="ic"></span><span class="ic"></span></div></div>`
+      const periodo = (it) => {
+        const ps = it.p.filter((x) => x != null)
+        const q = it.q.reduce((a, b) => a + b, 0)
+        const t = it.p.reduce((a, p, k) => a + (p == null ? 0 : p * it.q[k]), 0)
+        return { p: ps.length ? ps.reduce((a, b) => a + b, 0) / ps.length : null, q, t }
+      }
+      const linhaGasto = () =>
+        `<div class="card">${cabCard('Gasto a mais sobre faturamento', 'Toda a rede · 01/2026 a 10/2026')}<div class="rolar"><table><tr><th>&nbsp;</th>${MESES.map((m) => `<th>${m}/2026</th>`).join('')}<th>Período</th></tr><tr><td><b>Gasto a mais</b></td>${GASTO.map((g) => `<td>${pct(g)}</td>`).join('')}<td><b>6,23%</b></td></tr></table></div></div>`
+
+      const matriz3 = () => {
+        let h = `<div class="rolar"><table><tr><th rowspan="2">Item</th><th rowspan="2">Marca</th>${MESES.map((m) => `<th class="grupo" colspan="3">${m}/2026</th>`).join('')}</tr><tr>${MESES.map(() => '<th>Preço</th><th>Qtd.</th><th>Total gasto</th>').join('')}</tr>`
+        for (const it of ITENS) {
+          if (it.cat) h += `<tr class="cat"><td>▾ ${it.nome} <span class="mf">${it.extra}</span></td><td></td>${MESES.map(() => '<td></td><td></td><td></td>').join('')}</tr>`
+          else h += `<tr><td class="ind">${it.nome}</td><td style="text-align:center">${selo(it.marca)}</td>${MESES.map((_, k) => `<td>${brl(it.p[k])}</td><td>${num(it.q[k])}</td><td>${brl(tot(it, k) || null)}</td>`).join('')}</tr>`
+        }
+        return h + '</table></div>'
+      }
+      const matriz1 = (medida) => {
+        const val = (it, k) => (medida === 'preco' ? brl(it.p[k]) : medida === 'qtd' ? num(it.q[k]) + ' <span class="mf">' + it.un + '</span>' : brl(tot(it, k) || null, 0))
+        const valP = (it) => {
+          const r = periodo(it)
+          return medida === 'preco' ? brl(r.p) : medida === 'qtd' ? num(r.q) + ' <span class="mf">' + it.un + '</span>' : brl(r.t, 0)
+        }
+        let h = `<div class="rolar"><table><tr><th>Item</th><th>Marca</th>${MESES.map((m) => `<th>${m}/2026</th>`).join('')}<th>Período</th></tr>`
+        for (const it of ITENS) {
+          if (it.cat) h += `<tr class="cat"><td>▾ ${it.nome} <span class="mf">${it.extra}</span></td><td></td>${MESES.map(() => '<td></td>').join('')}<td></td></tr>`
+          else h += `<tr><td class="ind">${it.nome}</td><td style="text-align:center">${selo(it.marca)}</td>${MESES.map((_, k) => `<td>${val(it, k)}</td>`).join('')}<td><b>${valP(it)}</b></td></tr>`
+        }
+        return h + '</table></div>'
+      }
+      const segMedida = (on = 'total') =>
+        `<span class="seg"><span class="${on === 'total' ? 'on' : ''}">Total gasto</span><span class="${on === 'preco' ? 'on' : ''}">Preço</span><span class="${on === 'qtd' ? 'on' : ''}">Quantidade</span></span>`
+      const barra = (cel) =>
+        `<div class="barra"><div class="ind-i t-wa"><span class="q">%</span><div><div class="v">6,23%</div><div class="l">gasto a mais sobre faturamento</div></div></div><div class="ind-i t-wa"><span class="q">+</span><div><div class="v">R$ 97,0 mi</div><div class="l">pago acima do menor preço</div></div></div><div class="ind-i t-n"><span class="q">R$</span><div><div class="v">R$ 1,56 bi</div><div class="l">faturamento das lojas</div></div></div><div class="ind-i t-p"><span class="q">▲</span><div><div class="v">02/2026 · 8,42%</div><div class="l">mês com mais gasto a mais</div></div></div>${cel ? '' : `<div class="meses" style="grid-column:1/-1">Por mês: ${MESES.map((m, k) => `<span>${m}/26 <b>${pct(GASTO[k])}</b></span>`).join('')}</div>`}</div>`
+      const celCard = (it, med) => {
+        const r = periodo(it)
+        return `<div class="mcard"><div class="t"><span>${it.nome}</span>${selo(it.marca)}</div><div class="lin"><span>Período</span><span>${brl(r.t, 0)}</span></div>${MESES.slice(7).map((m, i) => `<div class="lin"><span>${m}/2026</span><span>${brl(tot(it, i + 7) || null, 0)}</span></div>`).join('')}<div class="lin" style="color:var(--p)"><span>ver os 10 meses</span><span></span></div></div>`
+      }
+
+      const P = [
+        {
+          titulo: 'A — Igual ao Superset: dois quadros, três colunas por mês',
+          what: 'Em cima, um DataReport de uma linha com o gasto a mais de cada mês e o do período. Embaixo, o DataReport em árvore com um grupo de colunas por mês (Preço, Quantidade, Total gasto) — o cabeçalho agrupado que o DataReport já faz.',
+          altura: '~120 px do quadro de cima + a tabela',
+          pro: 'Fiel ao painel; as três medidas lado a lado em cada mês.',
+          con: '~35 colunas: em 1440 px cabem 2 a 3 meses, o resto é rolagem lateral; total dentro de tabela no quadro de cima (o padrão 3 pede barra de indicadores).',
+          html: (cel) => (cel ? `<div class="tela">${linhaGasto()}<div class="card">${cabCard('Plano Individual Mensal', 'Toda a rede')}${matriz3()}</div></div>` : `<div class="tela">${linhaGasto()}<div class="card">${cabCard('Plano Individual Mensal', 'Toda a rede · 01/2026 a 10/2026 · 120 itens')}${matriz3()}</div></div>`),
+        },
+        {
+          rec: true,
+          titulo: 'B — Barra de indicadores + uma medida por vez',
+          what: 'O gasto a mais vira a barra de indicadores do padrão 3: % do período, quanto foi pago a mais, o faturamento e o mês com mais gasto a mais; logo abaixo, a % de cada mês. A tabela (DataReport em árvore) mostra uma medida por vez — Total gasto, Preço ou Quantidade, num SegmentedControl na barra da tabela —, com um mês por coluna e a coluna Período no fim. O Excel leva as três medidas.',
+          altura: '~110 px da barra (recolhe pelo botão Totais e pela regra das 5 linhas) + a tabela',
+          pro: '10 meses + Período cabem quase todos em 1440 px; o gasto a mais à vista como resumo; mesmo desenho das outras telas.',
+          con: 'Comparar preço e quantidade do mesmo mês pede trocar a medida; o gasto a mais por mês fica em pílulas pequenas.',
+          html: (cel) =>
+            cel
+              ? `<div class="tela">${barra(true)}<div class="card">${cabCard('Plano Individual Mensal', 'Toda a rede', segMedida())}${celCard(ITENS[2])}</div></div>`
+              : `<div class="tela">${barra(false)}<div class="card">${cabCard('Plano Individual Mensal', 'Toda a rede · 01/2026 a 10/2026 · 120 itens', segMedida())}${matriz1('total')}</div></div>`,
+        },
+        {
+          titulo: 'C — Duas sub-abas',
+          what: 'A SubTabsBar do SDK dentro da aba: “Mês a mês” (a matriz da proposta A, três colunas por mês) e “Gasto a mais” (um DataReport com os meses nas linhas: pago a mais, faturamento e %). Cada parte usa a altura toda.',
+          altura: '~36 px das sub-abas + a parte aberta',
+          pro: 'Cada parte com a tela toda; o gasto a mais mostra também os valores em R$ de cada mês.',
+          con: 'Duas fileiras de abas (as do módulo e as da aba); não se vê o gasto a mais junto com os itens; a matriz continua com ~35 colunas.',
+          html: (cel) =>
+            `<div class="tela"><div class="card"><div class="sub"><span class="on">Mês a mês</span><span>Gasto a mais</span></div>${cabCard('Plano Individual Mensal', 'Toda a rede · 01/2026 a 10/2026')}${matriz3()}</div></div>`,
+        },
+        {
+          titulo: 'D — As três medidas juntas na célula',
+          what: 'Uma coluna por mês; em cada célula, o total gasto em cima e “preço × quantidade” embaixo, menor e apagado. O gasto a mais fica num quadro de uma linha em cima, como na A.',
+          altura: '~120 px do quadro de cima + a tabela (linhas mais altas)',
+          pro: 'Tudo de um mês numa célula, 10 meses na tela; sem trocar de medida.',
+          con: 'Linhas com o dobro da altura (cabem metade dos itens); filtro, ordenação e calculadora só pelo total; texto pequeno.',
+          html: (cel) => {
+            let h = `<div class="rolar"><table><tr><th>Item</th><th>Marca</th>${MESES.map((m) => `<th>${m}/2026</th>`).join('')}</tr>`
+            for (const it of ITENS) {
+              if (it.cat) h += `<tr class="cat"><td>▾ ${it.nome} <span class="mf">${it.extra}</span></td><td></td>${MESES.map(() => '<td></td>').join('')}</tr>`
+              else h += `<tr><td class="ind">${it.nome}</td><td style="text-align:center">${selo(it.marca)}</td>${MESES.map((_, k) => (it.p[k] == null ? '<td class="vazio">—</td>' : `<td class="duplo"><b>${brl(tot(it, k), 0)}</b><small>${brl(it.p[k])} × ${num(it.q[k])} ${it.un}</small></td>`)).join('')}</tr>`
+            }
+            return `<div class="tela">${linhaGasto()}<div class="card">${cabCard('Plano Individual Mensal', 'Toda a rede · 01/2026 a 10/2026')}${h}</table></div></div></div>`
+          },
+        },
+        {
+          titulo: 'E — Um item por vez, meses nas linhas',
+          what: 'Escolhe-se o item (lista à esquerda, por categoria, com a marca); a tabela mostra os meses nas linhas — Preço, Quantidade, Total gasto e o gasto a mais do item no mês. O gasto a mais da rede vai na barra de indicadores (como na B).',
+          altura: 'barra + lista de itens + tabela de 10 linhas',
+          pro: 'Lê-se um item de cima a baixo, sem rolar para o lado; bom para acompanhar um produto.',
+          con: 'Não compara itens entre si; precisa de uma lista de itens ao lado (peça montada no módulo); muda bastante em relação ao painel.',
+          html: (cel) => {
+            const it = ITENS[2]
+            let t = `<table><tr><th>Mês</th><th>Preço</th><th>Quantidade</th><th>Total gasto</th></tr>`
+            MESES.forEach((m, k) => (t += `<tr><td>${m}/2026</td><td>${brl(it.p[k])}</td><td>${num(it.q[k])} <span class="mf">kg</span></td><td>${brl(tot(it, k), 0)}</td></tr>`))
+            t += '</table>'
+            const lista = `<div class="card" style="width:${cel ? '100%' : '260px'};flex:none"><div class="cab"><b>Itens</b></div>${ITENS.map((i) => (i.cat ? `<div class="mcard" style="font-weight:700">${i.nome}</div>` : `<div class="mcard" style="${i === it ? 'background:color-mix(in oklab,var(--p) 10%,transparent)' : ''}"><div class="t" style="margin:0"><span>${i.nome}</span>${selo(i.marca)}</div></div>`)).join('')}</div>`
+            return `<div class="tela">${barra(cel)}<div style="display:flex;gap:10px;${cel ? 'flex-direction:column' : ''}">${lista}<div class="card" style="flex:1">${cabCard('MIX 26-50', 'CB · toda a rede')}<div class="rolar">${t}</div></div></div></div>`
+          },
+        },
+      ]
+
+      const alvo = document.getElementById('props')
+      for (const p of P) {
+        const amostra = (tema, rot, cel) => `<div class="amostra ${tema} ${cel ? 'cel' : 'pc'}"><p class="rot">${rot}</p>${p.html(cel)}</div>`
+        alvo.insertAdjacentHTML(
+          'beforeend',
+          `<section class="prop${p.rec ? ' rec' : ''}"><h2>${p.titulo}${p.rec ? '<span class="tag">Recomendada</span>' : ''}</h2><p class="what">${p.what}</p>
+          <div class="temas">
+            ${amostra('tl', 'Claro · computador (área de 1280 px)', false)}
+            ${amostra('td', 'Escuro · computador', false)}
+            <div class="linha-temas">${amostra('tl', 'Claro · celular (390 px)', true)}${amostra('td', 'Escuro · celular', true)}</div>
+          </div>
+          <div class="meta"><div><b>Altura</b>${p.altura}</div><div><b>Prós</b><span class="pro">${p.pro}</span></div><div><b>Contras</b><span class="con">${p.con}</span></div></div></section>`
+        )
+      }
+    </script>
+  </body>
+</html>
