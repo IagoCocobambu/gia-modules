@@ -245,8 +245,8 @@ export function EscolhaDeOperacoes({
       <Dica content={rotulo}>
         <Button
           ref={gatilho}
-          // Sem nada marcado, o botão é o de destaque: é o próximo passo da tela.
-          variant={marcadasAgora.length === 0 && operacoes.length > 0 ? 'default' : 'outline'}
+          // Azul (`default`), como o seletor de loja do Plano de Adega (usuário, 30/11/2026).
+          variant="default"
           // O `Button` embrulha os filhos num `<span>` com `min-width: auto`: o
           // `[&>span]:min-w-0` é o que deixa o `truncate` do rótulo agir.
           // `@container`: o rótulo troca pela largura do próprio botão.
