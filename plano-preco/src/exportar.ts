@@ -37,8 +37,10 @@ interface Coluna {
 }
 
 const COLUNAS: Coluna[] = [
-  { titulo: 'Categoria', largura: 26, valor: (i) => `${i.categoria} ${i.categoriaNome}`.trim() },
-  { titulo: 'Item', largura: 44, valor: (i) => `${i.indice} ${i.descricao}`.trim() },
+  { titulo: 'Categoria', largura: 26, valor: (i) => i.categoriaNome },
+  // O número do plano só no Excel, para cruzar com o plano de cada marca (na tela, sem ele).
+  { titulo: 'Nº no plano', largura: 11, valor: (i) => i.indice || null },
+  { titulo: 'Item', largura: 44, valor: (i) => i.descricao },
   { titulo: 'Marca', largura: 12, valor: (i) => i.marca },
   { titulo: 'Unidade', largura: 9, valor: (i) => formatUnidade(i.medida) || null },
   { titulo: 'Melhor preço', largura: 14, moeda: true, valor: (i) => i.melhor },
@@ -108,7 +110,7 @@ export async function exportarConsolidado(
     })
   })
 
-  ws.views = [{ state: 'frozen', ySplit: LINHA_CABECALHO, xSplit: 2 }]
+  ws.views = [{ state: 'frozen', ySplit: LINHA_CABECALHO, xSplit: 3 }]
   ws.autoFilter = {
     from: { row: LINHA_CABECALHO, column: 1 },
     to: { row: LINHA_CABECALHO + Math.max(itens.length, 1), column: COLUNAS.length },

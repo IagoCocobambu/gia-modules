@@ -13,6 +13,8 @@ Primeira versão, a partir do painel **Plano de Preços** do Superset sobre
   SDK.
 - **Coluna Marca (30/11/2026)**: cada item diz se é da lista do **CB**, da **Vasto** ou das
   duas (o mesmo produto), pelas lojas que o têm; também no cartão do celular e no Excel.
+- **Sem o número do plano na tela (30/11/2026)**: itens e categorias só pelo nome (“MIX 26-50”,
+  “CAMARÃO”), na ordem do plano; o número fica no Excel, na coluna **Nº no plano**.
 - As 9 abas do painel no trilho de `Tabs` do SDK, abaixo dos filtros, dentro da `ScrollTrack`
   do SDK: setas no lugar da barra de rolagem do navegador (proposta C de
   `docs/artefatos/abas-propostas.html`, 30/11/2026); só o **Plano

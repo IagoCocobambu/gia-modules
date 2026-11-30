@@ -68,14 +68,19 @@ export function formatUnidade(medida: string): string {
 /** Formato do Excel para valor em dinheiro, com o `R$`. */
 export const FORMATO_MOEDA_EXCEL = '"R$" #,##0.00;-"R$" #,##0.00'
 
-/** `1 CAMARÃO` com o nome em maiúsculas, como no DW. */
-export function nomeDaCategoria(c: Pick<Categoria, 'num' | 'nome'>): string {
-  return [c.num, c.nome].filter(Boolean).join(' ')
+// Os nomes na tela vão SEM o número do plano (pedido do usuário em 30/11/2026): o mesmo
+// número é um produto no CB e outro na Vasto, e a coluna Marca já diz de que lista é o item.
+// A ordem continua a do plano (o handler ordena pelo número), e o Excel leva o número numa
+// coluna própria (“Nº no plano”).
+
+/** `CAMARÃO` — o nome da categoria, em maiúsculas como no DW, sem o número. */
+export function nomeDaCategoria(c: Pick<Categoria, 'nome'>): string {
+  return c.nome
 }
 
-/** O nome do item como aparece na tabela: `1.1 MIX 26-50`. */
-export function nomeDoItem(i: Pick<ItemConsolidado, 'indice' | 'descricao'>): string {
-  return [i.indice, i.descricao].filter(Boolean).join(' ')
+/** `MIX 26-50` — o nome do item como aparece na tabela, sem o número. */
+export function nomeDoItem(i: Pick<ItemConsolidado, 'descricao'>): string {
+  return i.descricao
 }
 
 /** Os itens agrupados pela categoria, na ordem em que chegam (a do handler). */
@@ -158,7 +163,7 @@ export function montarLinhas(
     linhas.push({ tipo: 'categoria', id: `c:${c.num}`, categoria: c, aberta })
     if (aberta)
       for (const item of ordenarItens(c.itens, coluna, desc))
-        linhas.push({ tipo: 'item', id: `i:${c.num}|${nomeDoItem(item)}`, item })
+        linhas.push({ tipo: 'item', id: `i:${c.num}|${item.indice}|${item.descricao}`, item })
   }
   return linhas
 }

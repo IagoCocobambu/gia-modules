@@ -44,7 +44,7 @@ Por enquanto, só o **Plano Consolidado** tem conteúdo; as outras abas aparecem
       content: `
 ## Uma linha por item, agrupada por categoria
 
-A tabela é uma **árvore**: cada **categoria** (ex.: **1 CAMARÃO**) é uma linha com o
+A tabela é uma **árvore**: cada **categoria** (ex.: **CAMARÃO**) é uma linha com o
 número de itens e o **total gasto** da categoria (a soma do total gasto dos itens). Logo
 abaixo dela, os itens.
 
@@ -60,7 +60,8 @@ abaixo dela, os itens.
 
 ## As colunas
 
-- **Item**: o número e a descrição do item no plano (ex.: **1.1 MIX 26-50**).
+- **Item**: o nome do item no plano (ex.: **MIX 26-50**). Os itens seguem a ordem do plano;
+  o número do item no plano não aparece na tela, só no Excel (coluna **Nº no plano**).
 - **Marca**: de que lista de compras é o item — **CB** (Coco Bambu), **Vasto**, ou **CB e
   Vasto** quando o mesmo produto está nas duas listas (veja “Itens das lojas Vasto”).
 - **Melhor preço**: o **menor** preço pago pelo item no período, entre todas as lojas e
@@ -91,9 +92,10 @@ As lojas **Vasto** (17.VST RECIFE, 18.VASTO BSB, 25.VST BELO HORIZONTE, 48.CB VA
 própria, que usa os **mesmos números** da lista do Coco Bambu para outros produtos (o
 **2.1** é BACALHAU LOMBO no Coco Bambu e BIJUPIRA na Vasto).
 
-Por isso, a tabela separa os itens pelo **número e pela descrição**: **2.1 BACALHAU LOMBO**
-e **2.1 BIJUPIRA** são linhas diferentes, cada uma com o seu melhor e pior preço. Assim, o
-preço de um produto nunca é comparado com o de outro.
+Por isso, a tabela separa os itens pelo **produto**: **BACALHAU LOMBO** e **BIJUPIRA** são
+linhas diferentes, cada uma com o seu melhor e pior preço. Assim, o preço de um produto
+nunca é comparado com o de outro. Como o mesmo número vale produtos diferentes nas duas
+listas, a tela mostra só o nome do item, sem o número.
 
 A coluna **Marca** diz de que lista é cada linha: **CB**, **Vasto**, ou **CB e Vasto** quando
 é o mesmo produto nas duas (aí as lojas das duas marcas são comparadas juntas, numa linha
@@ -108,8 +110,9 @@ quando o nome dela tem **VST** ou **VASTO** (ex.: 17.VST RECIFE, 48.CB VASTO SUL
 ## O que vai no arquivo
 
 O botão **Exportar**, na barra da tabela, baixa um Excel com **uma linha por item**: a
-categoria, o item, a unidade, o melhor e o pior preço (com a loja e o mês em colunas
-separadas), o preço médio, a quantidade e o total gasto.
+categoria, o **número do item no plano** (coluna **Nº no plano**, para cruzar com o plano de
+cada marca), o item, a marca, a unidade, o melhor e o pior preço (com a loja e o mês em
+colunas separadas), o preço médio, a quantidade e o total gasto.
 
 Vai o que a tabela mostra: com uma **busca** ou um **filtro de coluna**, só os itens
 filtrados. De uma categoria **fechada**, vão **todos os itens** dela. O título do arquivo

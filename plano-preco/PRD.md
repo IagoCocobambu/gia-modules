@@ -138,6 +138,8 @@ As regras completas, com exemplos, estão no `docs/conceito.md` §5. Em resumo:
 - R5: quantidade = soma das quantidades do período.
 - R6: total gasto = média do preço contando os zeros × quantidade (igual ao Superset).
 - R11: categoria = total gasto da categoria (soma dos itens) e número de itens.
+- R13: na tela, item e categoria sem o número do plano (na ordem dele); o número vai no
+  Excel (Nº no plano).
 - R12: marca do item = CB, Vasto ou CB e Vasto, pelas lojas que têm o item no período (loja
   Vasto = nome com VST ou VASTO).
 - Fora: loja `999.VST TECH HOMOLOG`, linhas `9999 TOTAL`/`99999 TOTAL`, linhas de
