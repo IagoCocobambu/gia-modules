@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react'
+import { type ReactNode, useCallback, useMemo } from 'react'
 import { ArrowDown, ArrowUp, Tags, TriangleAlert, Trophy } from 'lucide-react'
 import { DataReport, EmptyState, StatCard, toast, type ColumnDef } from '@gia-cb/ui'
 import { cn } from '@gia-cb/ui/cn'
@@ -117,6 +117,8 @@ interface Props {
   compacto: boolean
   /** Área estreita: o painel sai do lado e vai para uma faixa acima da tabela. */
   estreito: boolean
+  /** As sub-abas Ano/Loja, coladas no alto da tabela. */
+  abas?: ReactNode
   comTour: boolean
 }
 
@@ -127,6 +129,7 @@ export function ComparativoAno({
   onAtualizar,
   compacto,
   estreito,
+  abas,
   comTour,
 }: Props) {
   // O painel ao lado só com a área larga; senão, numa faixa acima da tabela (e, no celular,
@@ -271,7 +274,7 @@ export function ComparativoAno({
       className={cn(
         'shrink-0 gap-3 rounded-lg border border-border bg-surface p-3',
         lateral
-          ? 'flex w-80 flex-col self-start'
+          ? 'mt-6 flex w-80 flex-col self-start' // mt-6: alinha com a tabela, abaixo das sub-abas
           : compacto
             ? 'flex flex-col'
             : 'grid grid-cols-[minmax(0,14rem)_minmax(0,1fr)_minmax(0,1fr)] items-start'
@@ -319,101 +322,105 @@ export function ComparativoAno({
   )
 
   const tabela = (
-    <div
-      className={cn('min-w-0', compacto ? 'shrink-0' : 'min-h-0 flex-1')}
-      data-tour={comTour ? 'plano-preco-comparativo-tabela' : undefined}
-    >
-      <DataReport<Linha>
-        fillHeight={!compacto}
-        title="Comparativo por ano"
-        loading={carregando}
-        data={arvore.linhas}
-        columns={colunas}
-        getRowId={(l) => l.id}
-        columnPinning={{ left: ['item'] }}
-        sorting={arvore.sorting}
-        onSortingChange={arvore.setSorting}
-        linhaFixa={(l) => l.tipo === 'categoria' && l.aberta}
-        secaoDaLinha={(l) => (l.tipo === 'item' ? l.item.categoria : l.categoria.num)}
-        zebra={false}
-        rowClassName={(l) =>
-          l.tipo === 'categoria' ? '[&>td]:!bg-muted [&>td:first-child]:!z-[16]' : undefined
-        }
-        onRowClick={(l) => {
-          if (l.tipo === 'categoria') arvore.alternar(l.categoria.num)
-        }}
-        countNoun="linhas"
-        globalSearch={compacto}
-        searchPlaceholder="Buscar item ou categoria…"
-        columnVisibilityToggle
-        fullscreenToggle={!compacto}
-        pageSize={500}
-        actions={
-          <BotaoCategorias
-            todasFechadas={arvore.todasFechadas}
-            onAlternar={arvore.alternarTodas}
-            desligado={carregando || arvore.categorias.length === 0}
-            compacto={compacto}
-            soIcone
-          />
-        }
-        onRefresh={onAtualizar}
-        refreshing={carregando}
-        onExport={exportar}
-        calculadora={{
-          rotulo: 'Comparativo por ano',
-          contexto: `${consulta.de}|${consulta.ate}`,
-          linhaNoIntervalo: (l) => l.tipo === 'item' || !l.aberta,
-        }}
-        renderCard={(l, card) =>
-          l.tipo === 'categoria' ? (
-            <CartaoCategoria
-              categoria={l.categoria}
-              aberta={l.aberta}
-              onAlternar={arvore.alternar}
+    <div className={cn('flex min-w-0 flex-col', compacto ? 'shrink-0' : 'min-h-0 flex-1')}>
+      {/* As sub-abas coladas no alto da tabela. */}
+      {abas}
+      <div
+        className={cn('min-w-0', compacto ? 'shrink-0' : 'min-h-0 flex-1')}
+        data-tour={comTour ? 'plano-preco-comparativo-tabela' : undefined}
+      >
+        <DataReport<Linha>
+          fillHeight={!compacto}
+          title="Comparativo por ano"
+          loading={carregando}
+          data={arvore.linhas}
+          columns={colunas}
+          getRowId={(l) => l.id}
+          columnPinning={{ left: ['item'] }}
+          sorting={arvore.sorting}
+          onSortingChange={arvore.setSorting}
+          linhaFixa={(l) => l.tipo === 'categoria' && l.aberta}
+          secaoDaLinha={(l) => (l.tipo === 'item' ? l.item.categoria : l.categoria.num)}
+          zebra={false}
+          rowClassName={(l) =>
+            l.tipo === 'categoria' ? '[&>td]:!bg-muted [&>td:first-child]:!z-[16]' : undefined
+          }
+          onRowClick={(l) => {
+            if (l.tipo === 'categoria') arvore.alternar(l.categoria.num)
+          }}
+          countNoun="linhas"
+          globalSearch={compacto}
+          searchPlaceholder="Buscar item ou categoria…"
+          columnVisibilityToggle
+          fullscreenToggle={!compacto}
+          pageSize={500}
+          actions={
+            <BotaoCategorias
+              todasFechadas={arvore.todasFechadas}
+              onAlternar={arvore.alternarTodas}
+              desligado={carregando || arvore.categorias.length === 0}
+              compacto={compacto}
+              soIcone
             />
-          ) : (
-            <div className="flex flex-col gap-2">
-              <div className="flex items-start justify-between gap-2">
-                <span className="font-medium text-foreground">{l.item.descricao}</span>
-                {card.columnVisible('marca') && <SeloMarca marca={l.item.marca} />}
+          }
+          onRefresh={onAtualizar}
+          refreshing={carregando}
+          onExport={exportar}
+          calculadora={{
+            rotulo: 'Comparativo por ano',
+            contexto: `${consulta.de}|${consulta.ate}`,
+            linhaNoIntervalo: (l) => l.tipo === 'item' || !l.aberta,
+          }}
+          renderCard={(l, card) =>
+            l.tipo === 'categoria' ? (
+              <CartaoCategoria
+                categoria={l.categoria}
+                aberta={l.aberta}
+                onAlternar={arvore.alternar}
+              />
+            ) : (
+              <div className="flex flex-col gap-2">
+                <div className="flex items-start justify-between gap-2">
+                  <span className="font-medium text-foreground">{l.item.descricao}</span>
+                  {card.columnVisible('marca') && <SeloMarca marca={l.item.marca} />}
+                </div>
+                <dl className="grid grid-cols-1 gap-y-1 text-sm">
+                  {MEDIDAS.filter((m) => card.columnVisible(`${m.id}-atual`)).map((m) => (
+                    <div key={m.id} className="flex items-baseline justify-between gap-3">
+                      <dt className="text-muted-foreground">{m.titulo}</dt>
+                      <dd className="flex flex-wrap items-baseline justify-end gap-x-1.5 text-right">
+                        <span className="text-muted-foreground">
+                          <Valor
+                            v={valorDe(l.item.anterior, m.id)}
+                            medida={m.id}
+                            un={formatUnidade(l.item.medida)}
+                          />
+                        </span>
+                        <span className="text-muted-foreground">→</span>
+                        <span className="font-semibold">
+                          <Valor
+                            v={valorDe(l.item.atual, m.id)}
+                            medida={m.id}
+                            un={formatUnidade(l.item.medida)}
+                          />
+                        </span>
+                        <Variacao v={valorNaColuna(l.item, m.id, 'variacao')} medida={m.id} />
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
               </div>
-              <dl className="grid grid-cols-1 gap-y-1 text-sm">
-                {MEDIDAS.filter((m) => card.columnVisible(`${m.id}-atual`)).map((m) => (
-                  <div key={m.id} className="flex items-baseline justify-between gap-3">
-                    <dt className="text-muted-foreground">{m.titulo}</dt>
-                    <dd className="flex flex-wrap items-baseline justify-end gap-x-1.5 text-right">
-                      <span className="text-muted-foreground">
-                        <Valor
-                          v={valorDe(l.item.anterior, m.id)}
-                          medida={m.id}
-                          un={formatUnidade(l.item.medida)}
-                        />
-                      </span>
-                      <span className="text-muted-foreground">→</span>
-                      <span className="font-semibold">
-                        <Valor
-                          v={valorDe(l.item.atual, m.id)}
-                          medida={m.id}
-                          un={formatUnidade(l.item.medida)}
-                        />
-                      </span>
-                      <Variacao v={valorNaColuna(l.item, m.id, 'variacao')} medida={m.id} />
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-          )
-        }
-        emptyState={
-          <EmptyState
-            icon={Tags}
-            title="Sem plano de preço no período"
-            description={`Não há preços no DW de ${formatPeriodo(consulta.de, consulta.ate)}. Escolha outro período e pesquise de novo.`}
-          />
-        }
-      />
+            )
+          }
+          emptyState={
+            <EmptyState
+              icon={Tags}
+              title="Sem plano de preço no período"
+              description={`Não há preços no DW de ${formatPeriodo(consulta.de, consulta.ate)}. Escolha outro período e pesquise de novo.`}
+            />
+          }
+        />
+      </div>
     </div>
   )
 

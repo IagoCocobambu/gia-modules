@@ -5,6 +5,8 @@
 Primeira versão, a partir do painel **Plano de Preços** do Superset sobre
 `planos_superset.fato_plano_precos_mat`.
 
+- **Sub-abas Ano/Loja discretas (30/11/2026)**: menores, sem o fundo nas inativas e coladas no
+  alto da tabela (antes, uma linha própria acima do conteúdo).
 - **Comparativo por ano sem seletor de medida (30/11/2026)**: a tabela mostra Total gasto,
   Preço médio e Quantidade lado a lado, em grupos de colunas (ano anterior, atual e
   variação); o painel de melhor e pior continua ao lado da tabela (numa faixa acima, com a

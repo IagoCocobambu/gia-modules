@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { type ReactNode, useCallback, useMemo, useState } from 'react'
 import { Store } from 'lucide-react'
 import { DataReport, EmptyState, SegmentedControl, toast, type ColumnDef } from '@gia-cb/ui'
 import { cn } from '@gia-cb/ui/cn'
@@ -65,6 +65,8 @@ interface Props {
   carregando: boolean
   onAtualizar: () => void
   compacto: boolean
+  /** As sub-abas Ano/Loja, coladas no alto da tabela. */
+  abas?: ReactNode
   comTour: boolean
 }
 
@@ -74,6 +76,7 @@ export function ComparativoLojas({
   carregando,
   onAtualizar,
   compacto,
+  abas,
   comTour,
 }: Props) {
   const itens = useMemo(() => dados?.itens ?? [], [dados])
@@ -162,100 +165,104 @@ export function ComparativoLojas({
   }
 
   return (
-    <div
-      className={cn('min-w-0', compacto ? 'shrink-0' : 'min-h-0 flex-1')}
-      data-tour={comTour ? 'plano-preco-comparativo-lojas' : undefined}
-    >
-      <DataReport<Linha>
-        fillHeight={!compacto}
-        title="Comparativo por loja"
-        loading={carregando}
-        data={lojas.length > 0 ? arvore.linhas : []}
-        columns={colunas}
-        getRowId={(l) => l.id}
-        columnPinning={{ left: ['item'] }}
-        sorting={arvore.sorting}
-        onSortingChange={arvore.setSorting}
-        linhaFixa={(l) => l.tipo === 'categoria' && l.aberta}
-        secaoDaLinha={(l) => (l.tipo === 'item' ? l.item.categoria : l.categoria.num)}
-        zebra={false}
-        rowClassName={(l) =>
-          l.tipo === 'categoria' ? '[&>td]:!bg-muted [&>td:first-child]:!z-[16]' : undefined
-        }
-        onRowClick={(l) => {
-          if (l.tipo === 'categoria') arvore.alternar(l.categoria.num)
-        }}
-        countNoun="linhas"
-        globalSearch={compacto}
-        searchPlaceholder="Buscar item ou categoria…"
-        filters={
-          <SegmentedControl<MedidaComparativo>
-            value={medida}
-            onChange={setMedida}
-            ariaLabel="Medida da tabela"
-            options={MEDIDAS}
-          />
-        }
-        columnVisibilityToggle
-        fullscreenToggle={!compacto}
-        pageSize={500}
-        actions={
-          <BotaoCategorias
-            todasFechadas={arvore.todasFechadas}
-            onAlternar={arvore.alternarTodas}
-            desligado={carregando || arvore.categorias.length === 0}
-            compacto={compacto}
-            soIcone
-          />
-        }
-        onRefresh={onAtualizar}
-        refreshing={carregando}
-        onExport={exportar}
-        calculadora={{
-          rotulo: 'Comparativo por loja',
-          contexto: `${consulta.de}|${consulta.ate}|${medida}`,
-          linhaNoIntervalo: (l) => l.tipo === 'item' || !l.aberta,
-        }}
-        renderCard={(l, card) =>
-          l.tipo === 'categoria' ? (
-            <CartaoCategoria
-              categoria={l.categoria}
-              aberta={l.aberta}
-              onAlternar={arvore.alternar}
+    <div className={cn('flex min-w-0 flex-col', compacto ? 'shrink-0' : 'min-h-0 flex-1')}>
+      {/* As sub-abas coladas no alto da tabela. */}
+      {abas}
+      <div
+        className={cn('min-w-0', compacto ? 'shrink-0' : 'min-h-0 flex-1')}
+        data-tour={comTour ? 'plano-preco-comparativo-lojas' : undefined}
+      >
+        <DataReport<Linha>
+          fillHeight={!compacto}
+          title="Comparativo por loja"
+          loading={carregando}
+          data={lojas.length > 0 ? arvore.linhas : []}
+          columns={colunas}
+          getRowId={(l) => l.id}
+          columnPinning={{ left: ['item'] }}
+          sorting={arvore.sorting}
+          onSortingChange={arvore.setSorting}
+          linhaFixa={(l) => l.tipo === 'categoria' && l.aberta}
+          secaoDaLinha={(l) => (l.tipo === 'item' ? l.item.categoria : l.categoria.num)}
+          zebra={false}
+          rowClassName={(l) =>
+            l.tipo === 'categoria' ? '[&>td]:!bg-muted [&>td:first-child]:!z-[16]' : undefined
+          }
+          onRowClick={(l) => {
+            if (l.tipo === 'categoria') arvore.alternar(l.categoria.num)
+          }}
+          countNoun="linhas"
+          globalSearch={compacto}
+          searchPlaceholder="Buscar item ou categoria…"
+          filters={
+            <SegmentedControl<MedidaComparativo>
+              value={medida}
+              onChange={setMedida}
+              ariaLabel="Medida da tabela"
+              options={MEDIDAS}
             />
-          ) : (
-            <div className="flex flex-col gap-2">
-              <div className="flex items-start justify-between gap-2">
-                <span className="font-medium text-foreground">{l.item.descricao}</span>
-                {card.columnVisible('marca') && <SeloMarca marca={l.item.marca} />}
+          }
+          columnVisibilityToggle
+          fullscreenToggle={!compacto}
+          pageSize={500}
+          actions={
+            <BotaoCategorias
+              todasFechadas={arvore.todasFechadas}
+              onAlternar={arvore.alternarTodas}
+              desligado={carregando || arvore.categorias.length === 0}
+              compacto={compacto}
+              soIcone
+            />
+          }
+          onRefresh={onAtualizar}
+          refreshing={carregando}
+          onExport={exportar}
+          calculadora={{
+            rotulo: 'Comparativo por loja',
+            contexto: `${consulta.de}|${consulta.ate}|${medida}`,
+            linhaNoIntervalo: (l) => l.tipo === 'item' || !l.aberta,
+          }}
+          renderCard={(l, card) =>
+            l.tipo === 'categoria' ? (
+              <CartaoCategoria
+                categoria={l.categoria}
+                aberta={l.aberta}
+                onAlternar={arvore.alternar}
+              />
+            ) : (
+              <div className="flex flex-col gap-2">
+                <div className="flex items-start justify-between gap-2">
+                  <span className="font-medium text-foreground">{l.item.descricao}</span>
+                  {card.columnVisible('marca') && <SeloMarca marca={l.item.marca} />}
+                </div>
+                <dl className="grid grid-cols-1 gap-y-1 text-sm">
+                  {lojas
+                    .filter((loja) => card.columnVisible(loja))
+                    .map((loja) => (
+                      <div key={loja} className="flex items-baseline justify-between gap-3">
+                        <dt className="min-w-0 truncate text-muted-foreground">{loja}</dt>
+                        <dd className="text-right">
+                          <Valor
+                            v={valorDe(l.item.valores[posicao.get(loja)!], medida)}
+                            medida={medida}
+                            un={formatUnidade(l.item.medida)}
+                          />
+                        </dd>
+                      </div>
+                    ))}
+                </dl>
               </div>
-              <dl className="grid grid-cols-1 gap-y-1 text-sm">
-                {lojas
-                  .filter((loja) => card.columnVisible(loja))
-                  .map((loja) => (
-                    <div key={loja} className="flex items-baseline justify-between gap-3">
-                      <dt className="min-w-0 truncate text-muted-foreground">{loja}</dt>
-                      <dd className="text-right">
-                        <Valor
-                          v={valorDe(l.item.valores[posicao.get(loja)!], medida)}
-                          medida={medida}
-                          un={formatUnidade(l.item.medida)}
-                        />
-                      </dd>
-                    </div>
-                  ))}
-              </dl>
-            </div>
-          )
-        }
-        emptyState={
-          <EmptyState
-            icon={Store}
-            title="Sem plano de preço no período"
-            description={`Não há preços das operações escolhidas em ${formatPeriodo(consulta.de, consulta.ate)}. Escolha outro período ou outras operações e pesquise de novo.`}
-          />
-        }
-      />
+            )
+          }
+          emptyState={
+            <EmptyState
+              icon={Store}
+              title="Sem plano de preço no período"
+              description={`Não há preços das operações escolhidas em ${formatPeriodo(consulta.de, consulta.ate)}. Escolha outro período ou outras operações e pesquise de novo.`}
+            />
+          }
+        />
+      </div>
     </div>
   )
 }
