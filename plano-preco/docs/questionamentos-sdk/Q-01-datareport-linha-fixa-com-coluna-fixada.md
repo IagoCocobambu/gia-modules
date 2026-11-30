@@ -1,13 +1,13 @@
 # Q-01 — DataReport: a célula fixada da `linhaFixa` fica por baixo das outras ao rolar para o lado
 
-|                    |                                                                 |
-| ------------------ | --------------------------------------------------------------- |
-| Módulo             | `plano-preco` — Plano de Preço                                  |
-| SDK usado          | `@gia-cb/*` `0.1.0-alpha.72`                                    |
-| Data               | 30/11/2026                                                      |
-| Para               | Equipe de desenvolvimento do SDK / Portal GIA                   |
-| Situação           | aberto                                                          |
-| Bloqueia o módulo? | não — há solução provisória (seção 6)                           |
+|                    |                                               |
+| ------------------ | --------------------------------------------- |
+| Módulo             | `plano-preco` — Plano de Preço                |
+| SDK usado          | `@gia-cb/*` `0.1.0-alpha.72`                  |
+| Data               | 30/11/2026                                    |
+| Para               | Equipe de desenvolvimento do SDK / Portal GIA |
+| Situação           | aberto                                        |
+| Bloqueia o módulo? | não — há solução provisória (seção 6)         |
 
 ## 1. Contexto
 
@@ -24,11 +24,11 @@ o lado, como acontece nas linhas comuns.
 
 ## 3. Onde procuramos
 
-| Onde | O que encontramos | Por que não serve |
-| ---- | ----------------- | ----------------- |
-| `@gia-cb/ui` `0.1.0-alpha.72` — `dist/data-report/index.d.ts` (`linhaFixa`, `secaoDaLinha`, `columnPinning`) | A doc da `linhaFixa` diz que ela fixa “célula por célula, como o cabeçalho”, mas não fala da combinação com coluna fixada. | — |
-| A tela, no `gia dev` (Chromium) | Na linha fixa, **todas** as células recebem `position: sticky; top: 41px` e a classe `z-[15]`; a célula fixada recebe também `left: 0`, com o **mesmo** `z-[15]`. Com a mesma camada, as células seguintes (que vêm depois no DOM) passam por cima dela ao rolar para o lado, e o nome da categoria some. Nas linhas comuns, a célula fixada tem `z-10` e as outras não têm camada, por isso funciona. | É comportamento do componente; o módulo não tem prop para a camada da célula. |
-| Outros módulos do workspace | Ninguém usa `linhaFixa` com `columnPinning` (o `dashboard-contas` monta a árvore sem `linhaFixa`). | — |
+| Onde                                                                                                         | O que encontramos                                                                                                                                                                                                                                                                                                                                                                                      | Por que não serve                                                             |
+| ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
+| `@gia-cb/ui` `0.1.0-alpha.72` — `dist/data-report/index.d.ts` (`linhaFixa`, `secaoDaLinha`, `columnPinning`) | A doc da `linhaFixa` diz que ela fixa “célula por célula, como o cabeçalho”, mas não fala da combinação com coluna fixada.                                                                                                                                                                                                                                                                             | —                                                                             |
+| A tela, no `gia dev` (Chromium)                                                                              | Na linha fixa, **todas** as células recebem `position: sticky; top: 41px` e a classe `z-[15]`; a célula fixada recebe também `left: 0`, com o **mesmo** `z-[15]`. Com a mesma camada, as células seguintes (que vêm depois no DOM) passam por cima dela ao rolar para o lado, e o nome da categoria some. Nas linhas comuns, a célula fixada tem `z-10` e as outras não têm camada, por isso funciona. | É comportamento do componente; o módulo não tem prop para a camada da célula. |
+| Outros módulos do workspace                                                                                  | Ninguém usa `linhaFixa` com `columnPinning` (o `dashboard-contas` monta a árvore sem `linhaFixa`).                                                                                                                                                                                                                                                                                                     | —                                                                             |
 
 ## 4. Impacto
 

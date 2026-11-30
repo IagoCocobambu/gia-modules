@@ -462,10 +462,10 @@
       <h1>Plano de Preço — navegação entre os planos</h1>
       <p class="lead">
         São 9 abas (os planos do painel) e só cabem 7 a 8 numa tela de 1280 px. Hoje o trilho de
-        <b>Tabs</b> do SDK rola para o lado com a <b>barra de rolagem do navegador</b> (no
-        Windows, com as setinhas ▲▼), que é o que aparece no print. As propostas usam só peças que
-        o <code>@gia-cb/ui</code> alpha.72 já tem: <b>Tabs</b>, <b>SubTabsBar</b> (sub-abas acima
-        do conteúdo, com setas no lugar da barra), <b>ScrollTrack</b> (a trilha com setas, sozinha),
+        <b>Tabs</b> do SDK rola para o lado com a <b>barra de rolagem do navegador</b> (no Windows,
+        com as setinhas ▲▼), que é o que aparece no print. As propostas usam só peças que o
+        <code>@gia-cb/ui</code> alpha.72 já tem: <b>Tabs</b>, <b>SubTabsBar</b> (sub-abas acima do
+        conteúdo, com setas no lugar da barra), <b>ScrollTrack</b> (a trilha com setas, sozinha),
         <b>GridTabsBar</b> (a barra de abas embaixo, padrão 7 do workspace) e <b>MenuAcoes</b>. Na
         0.1.0 só o Plano Consolidado tem conteúdo; as outras abas mostram “em breve”.
       </p>
@@ -514,11 +514,11 @@
           </table>
         </div>
         <p>
-          <b>Recomendação: B.</b> É a peça que o SDK fez para este caso — abas de um nível
-          abaixo da tela, <b>acima</b> do conteúdo, com a barra de rolagem trocada por setas, o
-          degradê indicando que há mais abas e a rolagem automática até a aba aberta. Usada como
-          o SDK entrega, sem classes por fora. A <b>C</b> é a saída se você quiser manter o
-          desenho atual das abas (pílulas), só trocando a barra de rolagem pelas setas.
+          <b>Recomendação: B.</b> É a peça que o SDK fez para este caso — abas de um nível abaixo da
+          tela, <b>acima</b> do conteúdo, com a barra de rolagem trocada por setas, o degradê
+          indicando que há mais abas e a rolagem automática até a aba aberta. Usada como o SDK
+          entrega, sem classes por fora. A <b>C</b> é a saída se você quiser manter o desenho atual
+          das abas (pílulas), só trocando a barra de rolagem pelas setas.
         </p>
       </section>
     </div>
@@ -539,10 +539,12 @@
         `<div class="filtros">Plano de Preço${cel ? '<span class="ph" style="margin-left:auto"><span style="width:28px;border:0">▾</span></span>' : '<span class="ph"><span></span><span></span><span class="b"></span></span>'}</div>`
       const tabela = () =>
         `<div class="tabela"><div class="cab">Plano Consolidado</div><div class="l g"><span>▾ 1 CAMARÃO</span><span>8 itens · R$ 31,5 mi</span></div><div class="l"><span>1.1 MIX 26-50</span><span>R$ 40,53 · 73.PLUS CE · 03/2026</span></div><div class="l"><span>1.2 MIX 16-25</span><span>R$ 48,20 · 27.CB SP MARKET · 08/2026</span></div></div>`
-      const pilulas = (lista) => `<div class="tabs">${lista.map((a, i) => `<span class="${i === 0 ? 'on' : ''}">${a}</span>`).join('')}</div>`
+      const pilulas = (lista) =>
+        `<div class="tabs">${lista.map((a, i) => `<span class="${i === 0 ? 'on' : ''}">${a}</span>`).join('')}</div>`
       const trilha = (conteudo, setaEsqOff = true) =>
         `<div class="trilha"><span class="seta e ${setaEsqOff ? 'off' : ''}">‹</span><div class="meio">${conteudo}</div><span class="seta d">›</span></div>`
-      const sub = () => `<div class="sub">${ABAS.map((a, i) => `<span class="${i === 0 ? 'on' : ''}">${a}</span>`).join('')}</div>`
+      const sub = () =>
+        `<div class="sub">${ABAS.map((a, i) => `<span class="${i === 0 ? 'on' : ''}">${a}</span>`).join('')}</div>`
 
       const P = [
         {
@@ -561,7 +563,8 @@
           altura: '~36 px',
           pro: 'Peça do SDK para exatamente este caso, como entregue; sem barra de rolagem; a aba aberta “encaixa” na tabela, que é o conteúdo dela; no celular, o dedo rola a trilha.',
           con: 'Maiúsculas ocupam mais largura (cabem 6 a 7 das 9 em 1280 px); desenho diferente das Tabs do Plano de Adega; no celular as setas ficam (a SubTabsBar não deixa escondê-las).',
-          html: (cel) => `<div class="tela">${filtros(cel)}<div>${trilha(sub())}${tabela().replace('class="tabela"', 'class="tabela" style="border-top-left-radius:0;border-top-right-radius:0;border-top:0"')}</div></div>`,
+          html: (cel) =>
+            `<div class="tela">${filtros(cel)}<div>${trilha(sub())}${tabela().replace('class="tabela"', 'class="tabela" style="border-top-left-radius:0;border-top-right-radius:0;border-top:0"')}</div></div>`,
         },
         {
           titulo: 'C — Tabs do SDK dentro da ScrollTrack',
@@ -588,7 +591,13 @@
           pro: 'Nada rola: tudo à vista ou a um clique; lembra o painel que o time já conhece.',
           con: 'As 4 do menu ficam escondidas; a ordem de quem fica fora é fixa; no celular, mesmo 5 abas não cabem (o trilho mostra 2 e o “Mais”).',
           html: (cel) =>
-            `<div class="tela">${filtros(cel)}<div><div style="display:flex;gap:8px;align-items:center">${pilulas(cel ? ABAS.slice(0, 2) : ABAS.slice(0, 5))}<span class="mais">Mais ▾</span></div>${cel ? '' : `<div class="menu" style="margin-left:780px">${ABAS.slice(5).map((a) => `<div>${a}</div>`).join('')}</div>`}</div>${tabela()}</div>`,
+            `<div class="tela">${filtros(cel)}<div><div style="display:flex;gap:8px;align-items:center">${pilulas(cel ? ABAS.slice(0, 2) : ABAS.slice(0, 5))}<span class="mais">Mais ▾</span></div>${
+              cel
+                ? ''
+                : `<div class="menu" style="margin-left:780px">${ABAS.slice(5)
+                    .map((a) => `<div>${a}</div>`)
+                    .join('')}</div>`
+            }</div>${tabela()}</div>`,
         },
       ]
 

@@ -167,6 +167,8 @@ Sem telemetria própria (o portal registra o acesso à tela).
   mostra o último mês com dado; a origem (`plano_preco`) existe no DW como alternativa.
 - **Q-01 aberto** (SDK): célula fixada da `linhaFixa` por baixo das outras ao rolar para o
   lado — contornado no módulo.
+- **Q-02 aberto** (SDK): barras de rolagem do `DataReport` sem o estilo do SDK — contornado com
+  a `ROLAGEM_FINA`.
 - **Permissão de rede inteira**: quem tem a `.ler` vê os preços de todas as lojas.
 
 ## 11. Dependências

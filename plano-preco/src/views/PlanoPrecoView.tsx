@@ -9,7 +9,7 @@ import { AbasDoPlano } from '../components/AbasDoPlano'
 import { FiltrosBar } from '../components/FiltrosBar'
 import { MensagemErro } from '../components/MensagemErro'
 import { TabelaConsolidado } from '../components/TabelaConsolidado'
-import { ABAS, NOME_MODULO, periodoInicial } from '../helpers'
+import { ABAS, NOME_MODULO, periodoInicial, ROLAGEM_FINA } from '../helpers'
 import { useLarguraArea } from '../hooks/use-largura-area'
 import type { Aba, Consulta } from '../types'
 
@@ -116,7 +116,7 @@ export function PlanoPrecoView() {
 
   return (
     <WidthFrame
-      className="h-[calc(100vh-6.5rem)] md:h-[calc(100vh-7.5rem)]"
+      className={cn('h-[calc(100vh-6.5rem)] md:h-[calc(100vh-7.5rem)]', ROLAGEM_FINA)}
       data-tour="plano-preco-frame"
     >
       {/* No celular a página tem UMA rolagem só (esta div) e a lista cresce com o

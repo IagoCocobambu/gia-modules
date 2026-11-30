@@ -8,6 +8,9 @@ Primeira versão, a partir do painel **Plano de Preços** do Superset sobre
 - **Período no padrão do SDK (30/11/2026)**: o `SeletorDeCompetencia` do SDK, como entregue
   (proposta A de `docs/artefatos/periodo-propostas.html`). Os atalhos com De/Até (proposta C)
   foram testados e desfeitos: o usuário preferiu o padrão do SDK.
+- **Barras de rolagem finas (30/11/2026)**: a `ROLAGEM_FINA` do Plano de Adega em toda a tela
+  (~4 px, sem as setinhas do Windows), no lugar da barra do navegador; questionamento Q-02 ao
+  SDK.
 - As 9 abas do painel no trilho de `Tabs` do SDK, abaixo dos filtros, dentro da `ScrollTrack`
   do SDK: setas no lugar da barra de rolagem do navegador (proposta C de
   `docs/artefatos/abas-propostas.html`, 30/11/2026); só o **Plano

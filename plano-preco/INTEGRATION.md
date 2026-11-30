@@ -76,4 +76,7 @@ banco do DW), 504 (DW passou de 30 s). O detalhe técnico fica no log com o pref
   `linhaFixa` fica por baixo das outras ao rolar para o lado. Aberto, não bloqueia:
   `rowClassName` com `[&>td:first-child]:!z-[16]` — apagar quando o SDK corrigir.
 
+- **Q-02**: as barras de rolagem do corpo do `DataReport` não têm o estilo do SDK. Aberto, não
+  bloqueia: `ROLAGEM_FINA` (cópia do Plano de Adega) no `WidthFrame`.
+
 Vale também o Q-03 do `couvert` (chave de ação em módulo só de leitura).
