@@ -11,6 +11,9 @@ Primeira versão, a partir do painel **Plano de Preços** do Superset sobre
 - **Barras de rolagem finas (30/11/2026)**: a `ROLAGEM_FINA` do Plano de Adega em toda a tela
   (~4 px, sem as setinhas do Windows), no lugar da barra do navegador; questionamento Q-02 ao
   SDK.
+- **Barra da tabela do Plano Individual numa linha (30/11/2026)**: a busca fica só no celular
+  (no computador, o filtro das colunas) e, abaixo de ~1120 px de área, o seletor de medida usa
+  rótulos curtos (Total, Preço, Qtd.). Cabe numa linha de 1024 a 1920 px.
 - **Aba Plano Individual (30/11/2026)**: a rede inteira mês a mês — barra de indicadores
   com o **gasto a mais sobre faturamento** e a % de cada mês, e tabela por categoria com uma
   medida por vez (Total gasto, Preço, Quantidade), um mês por coluna e o Período; Excel com as

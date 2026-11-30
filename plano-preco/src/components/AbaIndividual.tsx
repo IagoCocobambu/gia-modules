@@ -60,10 +60,10 @@ import { SeloMarca } from './SeloMarca'
 const BOTAO_TOOLBAR = 'px-2.5 @max-lg:px-4 @5xl:px-4 [@media(hover:none)]:px-4'
 const ROTULO_TOOLBAR = '@lg:hidden @5xl:inline [@media(hover:none)]:inline'
 
-const MEDIDAS: { value: Medida; label: string }[] = [
-  { value: 'total', label: 'Total gasto' },
-  { value: 'preco', label: 'Preço' },
-  { value: 'quantidade', label: 'Quantidade' },
+const MEDIDAS: { value: Medida; label: string; curto: string }[] = [
+  { value: 'total', label: 'Total gasto', curto: 'Total' },
+  { value: 'preco', label: 'Preço', curto: 'Preço' },
+  { value: 'quantidade', label: 'Quantidade', curto: 'Qtd.' },
 ]
 
 const vazio = <span className="text-muted-foreground">—</span>
@@ -153,6 +153,9 @@ interface Props {
   carregando: boolean
   onAtualizar: () => void
   compacto: boolean
+  /** Área estreita (menos de ~1120 px): o seletor de medida usa rótulos curtos, para a
+   *  barra da tabela caber numa linha. */
+  estreito: boolean
   comTour: boolean
 }
 
@@ -162,6 +165,7 @@ export function AbaIndividual({
   carregando,
   onAtualizar,
   compacto,
+  estreito,
   comTour,
 }: Props) {
   const itens = useMemo(() => dados?.itens ?? [], [dados])
@@ -469,7 +473,9 @@ export function AbaIndividual({
             if (l.tipo === 'categoria') alternar(l.categoria.num)
           }}
           countNoun="linhas"
-          globalSearch
+          // Busca só no celular (pedido do usuário em 30/11/2026): lá não há filtro por coluna;
+          // no computador, a barra não cabia numa linha com o seletor de medida.
+          globalSearch={compacto}
           searchPlaceholder="Buscar item ou categoria…"
           filters={
             <div data-tour={comTour ? 'plano-preco-individual-medida' : undefined}>
@@ -477,7 +483,10 @@ export function AbaIndividual({
                 value={medida}
                 onChange={setMedida}
                 ariaLabel="Medida da tabela"
-                options={MEDIDAS}
+                options={MEDIDAS.map((m) => ({
+                  value: m.value,
+                  label: estreito && !compacto ? m.curto : m.label,
+                }))}
               />
             </div>
           }

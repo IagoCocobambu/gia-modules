@@ -104,6 +104,9 @@ Na barra da tabela, escolha o que ela mostra:
 Cada mês é uma coluna; a última, **Período**, resume o item no período: a soma do total
 gasto e da quantidade dos meses, e a média dos preços pagos.
 
+Para achar um item no computador, use o **filtro das colunas** (o funil, na barra da tabela)
+na coluna Item. No celular, a barra da tabela tem o campo de **busca**.
+
 O total gasto desta aba usa a média só das lojas que compraram. O do Plano Consolidado usa a
 média contando também as lojas que não compraram (preço zero) — por isso os dois não batem.
 

@@ -109,6 +109,7 @@ export function PlanoPrecoView() {
         carregando={carregando}
         onAtualizar={() => void individualQuery.refetch()}
         compacto={compacto}
+        estreito={empilhar}
         comTour={temResultado}
       />
     )
