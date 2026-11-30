@@ -204,3 +204,34 @@ repetido em cada linha de item — conferido: sempre 1 valor por loja e mês).
 - [x] I3: cada aba como no Superset (30/11/2026).
 - [x] I5: total ÷ faturamento total (30/11/2026).
 - [ ] I7: a coluna Período (suposição).
+
+---
+
+## 12. Aba 3 — Gasto vs. Faturamento
+
+> Situação: **rascunho** (30/11/2026), à espera da escolha da tela
+> (`artefatos/gasto-faturamento-propostas.html`).
+
+### 12.1 Para que serve
+
+O gasto de **cada loja**, mês a mês, **sobre o faturamento dela**: quanto a loja pagou **a
+mais** que o menor preço da rede, e quanto **gastou no total** com os itens do plano. No
+Superset é um quadro só, “Gasto a mais sobre Faturamento”, com uma linha por loja.
+
+### 12.2 Regras
+
+| #   | Regra                                                                                                                                                                                                                                                                                                                                    | Exemplo (2026)                                                                                               | Origem                                       |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | -------------------------------------------- |
+| G1  | **Gasto a mais sobre faturamento** por loja e mês, com a conta **corrigida** da aba Plano Individual (I4): menor preço pago por produto e mês na rede; (preço − menor) × quantidade; ÷ faturamento da loja (uma vez). Sintoma e correção: `docs/gasto-a-mais-correcao.md` (o Superset dá ~−0,2% em todas as lojas pelos mesmos motivos). | 01.CB GOIANIA, 01/2026: R$ 164 mil ÷ R$ 3,39 mi = **4,85%** (Superset −0,22%)                                | usuário, 30/11/2026                          |
+| G2  | **Gasto total sobre faturamento**: soma de preço × quantidade da loja nos itens do plano ÷ faturamento da loja. Um seletor na tabela troca entre G1 (padrão) e G2.                                                                                                                                                                       | 01.CB GOIANIA, 01/2026: **21,10%**                                                                           | usuário, 30/11/2026 (“os dois, com seletor”) |
+| G3  | **Período** da loja = soma do mês ÷ soma do faturamento (como I5).                                                                                                                                                                                                                                                                       | 01.CB GOIANIA, 01–10/2026: 6,47% a mais; 20,37% total                                                        | —                                            |
+| G4  | **Toda a rede**: uma linha por loja (94 em 2026), como no Superset.                                                                                                                                                                                                                                                                      | —                                                                                                            | Superset                                     |
+| G5  | Números fora da curva **como vêm**, sem destaque; a FAQ explica as causas prováveis (loja que compra para outras, faturamento incompleto no DW).                                                                                                                                                                                         | 03.CB JK: 51,30% a mais e 83,34% total no período; 17.VST RECIFE: 178% (fev/2026 com faturamento quase zero) | usuário, 30/11/2026                          |
+| G6  | Mês sem faturamento na loja: célula vazia (não há divisão).                                                                                                                                                                                                                                                                              | 4 lojas têm algum mês sem faturamento em 2026                                                                | —                                            |
+
+### 12.3 Componentes (a decidir na tela)
+
+| Peça                 | Onde existe                                             | Decisão   | Artefato                                     |
+| -------------------- | ------------------------------------------------------- | --------- | -------------------------------------------- |
+| Tabela lojas × meses | SDK — `DataReport` (+ `SegmentedControl` para a medida) | a decidir | `artefatos/gasto-faturamento-propostas.html` |
+| Resumo da rede       | workspace — padrão 3 (`BarraIndicadores`, já no módulo) | a decidir | idem                                         |
