@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 import { createServerClient } from '@gia-cb/sdk/server-client'
 import type {
+  ComparativoLojasResposta,
+  ComparativoResposta,
   Consulta,
   ConsolidadoResposta,
   GastoFaturamentoResposta,
@@ -53,6 +55,39 @@ export function useGastoFaturamento(consulta: Consulta | null) {
     queryKey: ['plano-preco', 'gasto-faturamento', consulta?.de, consulta?.ate],
     queryFn: () =>
       server.call<GastoFaturamentoResposta>('gasto-faturamento', {
+        de: consulta!.de,
+        ate: consulta!.ate,
+      }),
+    enabled: consulta !== null,
+    staleTime: Infinity,
+    gcTime: 30 * 60_000,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    retry: false,
+  })
+}
+
+/** A sub-aba Ano do Plano Comparativo. Só busca com a sub-aba aberta. */
+export function useComparativo(consulta: Consulta | null) {
+  return useQuery({
+    queryKey: ['plano-preco', 'comparativo', consulta?.de, consulta?.ate],
+    queryFn: () =>
+      server.call<ComparativoResposta>('comparativo', { de: consulta!.de, ate: consulta!.ate }),
+    enabled: consulta !== null,
+    staleTime: Infinity,
+    gcTime: 30 * 60_000,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    retry: false,
+  })
+}
+
+/** A sub-aba Loja do Plano Comparativo (todas as lojas do período). Só busca com a sub-aba aberta. */
+export function useComparativoLojas(consulta: Consulta | null) {
+  return useQuery({
+    queryKey: ['plano-preco', 'comparativo-lojas', consulta?.de, consulta?.ate],
+    queryFn: () =>
+      server.call<ComparativoLojasResposta>('comparativo-lojas', {
         de: consulta!.de,
         ate: consulta!.ate,
       }),

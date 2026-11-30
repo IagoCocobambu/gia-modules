@@ -4,7 +4,14 @@ import { EmptyState, TourReplayButton, WidthFrame, type PeriodoDeMeses } from '@
 import { cn } from '@gia-cb/ui/cn'
 import { useTourReplayTrigger } from '@gia-cb/sdk/modules'
 import { useCanAccess } from '@gia-cb/sdk/permissions'
-import { useConsolidado, useGastoFaturamento, useIndividual } from '../api/plano-preco'
+import {
+  useComparativo,
+  useComparativoLojas,
+  useConsolidado,
+  useGastoFaturamento,
+  useIndividual,
+} from '../api/plano-preco'
+import { AbaComparativo } from '../components/AbaComparativo'
 import { AbaGastoFaturamento } from '../components/AbaGastoFaturamento'
 import { AbaIndividual } from '../components/AbaIndividual'
 import { AbasDoPlano } from '../components/AbasDoPlano'
@@ -13,11 +20,11 @@ import { MensagemErro } from '../components/MensagemErro'
 import { TabelaConsolidado } from '../components/TabelaConsolidado'
 import { ABAS, NOME_MODULO, periodoInicial, ROLAGEM_FINA } from '../helpers'
 import { useLarguraArea } from '../hooks/use-largura-area'
-import type { Aba, Consulta } from '../types'
+import type { Aba, Consulta, SubAbaComparativo } from '../types'
 
 // Plano de Preço — o painel do Superset no portal (docs/conceito.md). Na 0.1.0, as abas
-// Plano Consolidado, Plano Individual e Gasto vs. Faturamento; as outras aparecem no trilho
-// e entram uma a uma.
+// Plano Consolidado, Plano Individual, Gasto vs. Faturamento e Plano Comparativo; as outras
+// aparecem no trilho e entram uma a uma.
 // Cada aba busca os seus dados só quando está aberta (o resultado fica em cache ao trocar).
 //
 // Tela: barra de filtros (período) → abas → tabela (`flex-1 min-h-0`). Nada é consultado
@@ -33,11 +40,18 @@ export function PlanoPrecoView() {
   const [periodo, setPeriodo] = useState<PeriodoDeMeses>(periodoInicial)
   const [consulta, setConsulta] = useState<Consulta | null>(null)
   const [aba, setAba] = useState<Aba>('consolidado')
+  const [subComparativo, setSubComparativo] = useState<SubAbaComparativo>('ano')
   const [area, setArea] = useState<HTMLDivElement | null>(null)
   const { compacto, semSubtitulo, empilhar, cabeEnxuta } = useLarguraArea(area)
 
   const consolidadoQuery = useConsolidado(canView && aba === 'consolidado' ? consulta : null)
   const individualQuery = useIndividual(canView && aba === 'individual' ? consulta : null)
+  const comparativoQuery = useComparativo(
+    canView && aba === 'comparativo' && subComparativo === 'ano' ? consulta : null
+  )
+  const comparativoLojasQuery = useComparativoLojas(
+    canView && aba === 'comparativo' && subComparativo === 'loja' ? consulta : null
+  )
   const gastoQuery = useGastoFaturamento(canView && aba === 'gasto-faturamento' ? consulta : null)
   // A consulta da aba aberta (as abas “em breve” não têm).
   const ativa =
@@ -47,7 +61,11 @@ export function PlanoPrecoView() {
         ? individualQuery
         : aba === 'gasto-faturamento'
           ? gastoQuery
-          : null
+          : aba === 'comparativo'
+            ? subComparativo === 'ano'
+              ? comparativoQuery
+              : comparativoLojasQuery
+            : null
   const carregando = ativa?.isFetching ?? false
   const erro = ativa?.error ?? null
   const temResultado = ativa !== null && ativa.data !== undefined && !erro
@@ -77,14 +95,19 @@ export function PlanoPrecoView() {
   // Antes da 1ª pesquisa e no erro, um aviso no lugar da tabela — no alto da área,
   // centrado, com o mesmo py-12 do EmptyState (padrão 11).
   let conteudo
-  if (aba !== 'consolidado' && aba !== 'individual' && aba !== 'gasto-faturamento') {
+  if (
+    aba !== 'consolidado' &&
+    aba !== 'individual' &&
+    aba !== 'gasto-faturamento' &&
+    aba !== 'comparativo'
+  ) {
     const nome = ABAS.find((a) => a.id === aba)?.label ?? ''
     conteudo = (
       <div className="flex min-h-0 flex-1 items-start justify-center rounded-lg border border-border bg-surface">
         <EmptyState
           icon={Construction}
           title={`${nome}: em breve`}
-          description="Esta aba ainda está sendo trazida para o portal. Por enquanto, use o Plano Consolidado, o Plano Individual e o Gasto vs. Faturamento."
+          description="Esta aba ainda está sendo trazida para o portal. Por enquanto, use o Plano Consolidado, o Plano Individual, o Gasto vs. Faturamento e o Plano Comparativo."
         />
       </div>
     )
@@ -107,6 +130,27 @@ export function PlanoPrecoView() {
           description="Escolha o mês inicial e o mês final e clique em Pesquisar. Os planos juntam todas as lojas da rede."
         />
       </div>
+    )
+  } else if (aba === 'comparativo') {
+    conteudo = (
+      <AbaComparativo
+        key={`${consulta.de}|${consulta.ate}`}
+        consulta={consulta}
+        subAba={subComparativo}
+        onSubAba={setSubComparativo}
+        ano={{
+          dados: comparativoQuery.data,
+          onAtualizar: () => void comparativoQuery.refetch(),
+        }}
+        lojas={{
+          dados: comparativoLojasQuery.data,
+          onAtualizar: () => void comparativoLojasQuery.refetch(),
+        }}
+        carregando={carregando}
+        compacto={compacto}
+        estreito={empilhar}
+        comTour={temResultado}
+      />
     )
   } else if (aba === 'gasto-faturamento') {
     conteudo = (

@@ -143,3 +143,64 @@ export interface GastoFaturamentoResposta {
 
 /** O que a tabela do Gasto vs. Faturamento mostra. */
 export type MedidaGasto = 'aMais' | 'gasto'
+
+/** Um período da sub-aba Ano: preço médio pago, quantidade e total gasto (C2, C3). */
+export interface ValoresDoPeriodo {
+  preco: number | null
+  quantidade: number
+  total: number
+}
+
+/** Um item da sub-aba Ano do Plano Comparativo. */
+export interface ItemComparativo {
+  categoria: string
+  categoriaNome: string
+  indice: string
+  descricao: string
+  marca: Marca
+  medida: string
+  atual: ValoresDoPeriodo
+  anterior: ValoresDoPeriodo
+  melhor: number | null
+  lojaMelhor: string | null
+  mesMelhor: string | null
+  pior: number | null
+  lojaPior: string | null
+  mesPior: string | null
+  lojas: number
+}
+
+export interface ComparativoResposta {
+  /** Os períodos comparados de fato (C7); `null` = sem dado no período. */
+  atual: { de: string; ate: string } | null
+  anterior: { de: string; ate: string } | null
+  itens: ItemComparativo[]
+}
+
+/** `[preço médio pago | null, quantidade, total pago]` de uma loja; `null` = sem linha. */
+export type ValoresNaLoja = [number | null, number, number] | null
+
+/** Um item da sub-aba Loja do Plano Comparativo. */
+export interface ItemPorLoja {
+  categoria: string
+  categoriaNome: string
+  indice: string
+  descricao: string
+  marca: Marca
+  medida: string
+  /** Na ordem de `lojas` da resposta. */
+  valores: ValoresNaLoja[]
+}
+
+export interface ComparativoLojasResposta {
+  de: string
+  ate: string
+  lojas: string[]
+  itens: ItemPorLoja[]
+}
+
+/** A medida das sub-abas do Plano Comparativo. */
+export type MedidaComparativo = 'total' | 'preco' | 'quantidade'
+
+/** As sub-abas do Plano Comparativo. */
+export type SubAbaComparativo = 'ano' | 'loja'

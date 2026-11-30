@@ -34,8 +34,8 @@ Gráfico Comparativo (Lojas), Gráfico Comparativo (Meses) e Tabela Comparativa.
 abas não cabem, as **setas** ‹ › nas pontas do trilho mostram as outras; ao abrir uma aba,
 o trilho rola até ela. No celular, arraste o trilho com o dedo.
 
-Por enquanto, o **Plano Consolidado**, o **Plano Individual** e o **Gasto vs. Faturamento**
-têm conteúdo; as outras abas aparecem como **em breve** e entram nas próximas versões.
+Por enquanto, o **Plano Consolidado**, o **Plano Individual**, o **Gasto vs. Faturamento** e
+o **Plano Comparativo** têm conteúdo; as outras abas aparecem como **em breve** e entram nas próximas versões.
       `,
     },
     {
@@ -166,6 +166,47 @@ antes de concluir.
 
 O Excel traz, para cada loja e mês (e o período), o **pago a mais**, o **gasto total**, o
 **faturamento** e as duas porcentagens.
+      `,
+    },
+    {
+      id: 'plano-comparativo',
+      title: 'A aba Plano Comparativo',
+      content: `
+## Sub-aba Ano: o período contra o mesmo período do ano anterior
+
+Para cada item, o período da barra de filtros ao lado do **mesmo período do ano anterior**, e
+a **variação**. Os dois períodos usam só os meses que já têm dado: com o período de janeiro a
+novembro e dado até outubro, compara-se janeiro a outubro com janeiro a outubro do ano
+anterior.
+
+Escolha a medida na barra da tabela:
+
+- **Total**: o total gasto (a mesma conta do Plano Consolidado).
+- **Preço**: o preço médio **pago** — a média dos preços das lojas que compraram.
+- **Qtd.**: a quantidade comprada.
+
+Na variação do preço, a seta para cima fica em alerta (ficou mais caro) e a seta para baixo,
+em verde.
+
+## Melhor e pior preço do item
+
+O painel ao lado mostra, para o item escolhido, o **menor** e o **maior** preço pago no
+período, com a loja, o mês e a unidade, e quantas lojas compraram. Escolha o item na lista do
+painel ou **clique na linha** da tabela. Em telas menores, o painel fica acima da tabela.
+
+## Sub-aba Loja: lojas lado a lado
+
+Escolha as lojas no campo **Lojas**, ao lado das sub-abas (abre com as três primeiras); cada
+loja vira uma coluna. A medida é a mesma da sub-aba Ano: **Total** (o que a loja pagou: preço ×
+quantidade de cada mês), **Preço** (a média do que ela pagou, só nos meses em que comprou) ou
+**Qtd.**. Na linha da categoria, o total de cada loja.
+
+## Exportar
+
+Na sub-aba Ano, o Excel traz os dois períodos com as três medidas, as variações e o melhor e
+o pior preço de cada item. Na sub-aba Loja, uma linha por item e loja escolhida.
+
+Preço negativo no DW é erro de lançamento: a tela o trata como “sem compra”.
       `,
     },
     {

@@ -4,7 +4,7 @@ import type { Aba } from '../types'
 
 // As abas da tela, na ordem do painel do Superset, logo abaixo da barra de filtros (decisão
 // do usuário em 30/11/2026; exceção ao padrão 7). Na 0.1.0 o Plano Consolidado, o Plano
-// Individual e o Gasto vs. Faturamento têm conteúdo; as outras abas entram uma a uma (docs/conceito.md §3).
+// Individual, o Gasto vs. Faturamento e o Plano Comparativo têm conteúdo; as outras abas entram uma a uma (docs/conceito.md §3).
 //
 // Proposta C de docs/artefatos/abas-propostas.html (usuário, 30/11/2026): o trilho de
 // `Tabs` do SDK, como entregue, dentro da `ScrollTrack` do SDK. As 9 abas não cabem na

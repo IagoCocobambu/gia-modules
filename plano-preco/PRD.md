@@ -103,6 +103,13 @@ Por loja e mês, a porcentagem sobre o faturamento da loja: gasto a mais (conta 
 gasto total com os itens do plano, num seletor; uma linha por loja, um mês por coluna e o
 Período (docs/conceito.md §12). Excel com os valores e as duas porcentagens.
 
+### RF-8: Aba Plano Comparativo
+
+Sub-aba Ano: por item, o período × o mesmo período do ano anterior (os meses com dado) e a
+variação, uma medida por vez; painel com o melhor e o pior preço do item escolhido (loja, mês,
+unidade). Sub-aba Loja: as lojas escolhidas lado a lado (preço médio pago, quantidade, total
+pago). Excel nas duas (docs/conceito.md §13).
+
 ## 4. Telas e fluxos (obrigatório)
 
 ### 4.1 Mapa de telas
@@ -131,7 +138,8 @@ Nenhum no portal (só leitura do DW).
 ### 5.3 Integrações externas
 
 DW (Postgres) por `GIA_SERVER_DATABASE_URL`, handlers `src/server/consolidado.ts`,
-`src/server/individual.ts` e `src/server/gasto-faturamento.ts`.
+`src/server/individual.ts`, `src/server/gasto-faturamento.ts`, `src/server/comparativo.ts`
+e `src/server/comparativo-lojas.ts`.
 
 ### 5.4 BFF / processamento em segundo plano
 
@@ -176,10 +184,14 @@ As regras completas, com exemplos, estão no `docs/conceito.md` §5. Em resumo:
 - [x] O Excel do Plano Individual sai com as planilhas Mês a mês e Gasto a mais.
 - [x] Gasto vs. Faturamento: 01.CB GOIANIA, 01/2026 = 4,85% a mais e 21,10% de gasto total;
       período 6,47% e 20,37%.
+- [x] Comparativo por ano: MIX 26-50, jan–out/2025 × jan–out/2026 = R$ 21.362.796 ×
+      R$ 19.123.353 (preço R$ 60,01 × R$ 62,66); melhor R$ 40,53/kg · 73.PLUS CE · 03/2026.
+- [x] Comparativo por loja: MIX 26-50, 2026 = R$ 1.287.683 (Goiânia), R$ 1.514.870 (Analia
+      Franco), R$ 2.156.979 (JK).
 
 ## 8. Fora de escopo
 
-As abas 4 a 9; gravar ou editar o plano; corrigir dados do DW.
+As abas 5 a 9; gravar ou editar o plano; corrigir dados do DW.
 
 ## 9. Métricas / Telemetria
 

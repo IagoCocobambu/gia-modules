@@ -8,8 +8,12 @@ import {
   quantosItens,
 } from './helpers'
 import type {
+  ComparativoLojasResposta,
+  ComparativoResposta,
   Consulta,
   GastoFaturamentoResposta,
+  ItemComparativo,
+  ItemPorLoja,
   IndividualResposta,
   ItemConsolidado,
   ItemMensal,
@@ -358,4 +362,176 @@ export async function exportarGastoFaturamento(
   a.click()
   a.remove()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+/** Baixa a planilha com o nome do portal (`nomeArquivoExport`). */
+async function baixar(wb: import('exceljs').Workbook, detalhe: string, consulta: Consulta) {
+  const buffer = await wb.xlsx.writeBuffer()
+  const blob = new Blob([buffer], {
+    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = nomeArquivoExport({
+    modulo: NOME_MODULO,
+    detalhe,
+    periodo: consulta.de === consulta.ate ? consulta.de : `${consulta.de} a ${consulta.ate}`,
+    extensao: 'xlsx',
+  })
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+/** Título e linha de contexto no alto da planilha. */
+function topo(ws: import('exceljs').Worksheet, titulo: string, contexto: string) {
+  ws.getCell(1, 1).value = titulo
+  ws.getCell(1, 1).font = { bold: true, size: 14 }
+  ws.getCell(2, 1).value = `${contexto} · gerado em ${agoraSp()}`
+  ws.getCell(2, 1).font = { color: { argb: 'FF6B7280' } }
+}
+
+/**
+ * Excel da sub-aba Ano do Plano Comparativo: uma linha por item, com as três medidas dos dois
+ * períodos, as variações e o melhor e o pior preço do período atual (loja e mês).
+ */
+export async function exportarComparativoAno(
+  itens: ItemComparativo[],
+  dados: ComparativoResposta,
+  consulta: Consulta,
+  totalPesquisa: number
+): Promise<void> {
+  const { Workbook } = await import('exceljs')
+  const wb = new Workbook()
+  wb.creator = NOME_MODULO
+  const ws = wb.addWorksheet('Comparativo por ano')
+  const atual = dados.atual ? formatPeriodo(dados.atual.de, dados.atual.ate) : 'período'
+  const anterior = dados.anterior
+    ? formatPeriodo(dados.anterior.de, dados.anterior.ate)
+    : 'ano anterior'
+  topo(
+    ws,
+    `${NOME_MODULO} · Comparativo por ano · ${atual} × ${anterior}`,
+    itens.length < totalPesquisa
+      ? `${itens.length.toLocaleString('pt-BR')} de ${quantosItens(totalPesquisa)} (filtro da tabela)`
+      : quantosItens(itens.length)
+  )
+  const colunas = [
+    { titulo: 'Categoria', largura: 24 },
+    { titulo: 'Nº no plano', largura: 11 },
+    { titulo: 'Item', largura: 40 },
+    { titulo: 'Marca', largura: 11 },
+    { titulo: 'Unidade', largura: 9 },
+    { titulo: `Preço médio ${anterior}`, largura: 16, direita: true },
+    { titulo: `Preço médio ${atual}`, largura: 16, direita: true },
+    { titulo: 'Variação do preço', largura: 12, direita: true },
+    { titulo: `Quantidade ${anterior}`, largura: 15, direita: true },
+    { titulo: `Quantidade ${atual}`, largura: 15, direita: true },
+    { titulo: `Total gasto ${anterior}`, largura: 18, direita: true },
+    { titulo: `Total gasto ${atual}`, largura: 18, direita: true },
+    { titulo: 'Variação do total', largura: 12, direita: true },
+    { titulo: 'Melhor preço', largura: 14, direita: true },
+    { titulo: 'Loja do melhor preço', largura: 28 },
+    { titulo: 'Mês do melhor preço', largura: 11 },
+    { titulo: 'Pior preço', largura: 14, direita: true },
+    { titulo: 'Loja do pior preço', largura: 28 },
+    { titulo: 'Mês do pior preço', largura: 11 },
+  ]
+  cabecalho(ws, LINHA_CABECALHO, colunas)
+  const varia = (a: number | null, b: number | null) => (a && b !== null ? b / a - 1 : null)
+  itens.forEach((i, k) => {
+    const linha = ws.getRow(LINHA_CABECALHO + 1 + k)
+    linha.values = [
+      i.categoriaNome,
+      i.indice || null,
+      i.descricao,
+      i.marca,
+      formatUnidade(i.medida) || null,
+      i.anterior.preco,
+      i.atual.preco,
+      varia(i.anterior.preco, i.atual.preco),
+      i.anterior.quantidade,
+      i.atual.quantidade,
+      i.anterior.total,
+      i.atual.total,
+      varia(i.anterior.total, i.atual.total),
+      i.melhor,
+      i.lojaMelhor,
+      i.mesMelhor ? formatMes(i.mesMelhor) : null,
+      i.pior,
+      i.lojaPior,
+      i.mesPior ? formatMes(i.mesPior) : null,
+    ]
+    for (const c of [6, 7, 11, 12, 14, 17]) linha.getCell(c).numFmt = FORMATO_MOEDA_EXCEL
+    for (const c of [9, 10]) linha.getCell(c).numFmt = '#,##0.####'
+    for (const c of [8, 13]) linha.getCell(c).numFmt = '0.0%'
+  })
+  ws.views = [{ state: 'frozen', ySplit: LINHA_CABECALHO, xSplit: 3 }]
+  ws.autoFilter = {
+    from: { row: LINHA_CABECALHO, column: 1 },
+    to: { row: LINHA_CABECALHO + Math.max(itens.length, 1), column: colunas.length },
+  }
+  await baixar(wb, 'Comparativo por ano', consulta)
+}
+
+/**
+ * Excel da sub-aba Loja do Plano Comparativo: uma linha por item e loja escolhida, com o
+ * preço médio pago, a quantidade e o total que a loja pagou.
+ */
+export async function exportarComparativoLojas(
+  itens: ItemPorLoja[],
+  lojas: string[],
+  dados: ComparativoLojasResposta,
+  consulta: Consulta
+): Promise<void> {
+  const { Workbook } = await import('exceljs')
+  const wb = new Workbook()
+  wb.creator = NOME_MODULO
+  const ws = wb.addWorksheet('Comparativo por loja')
+  topo(
+    ws,
+    `${NOME_MODULO} · Comparativo por loja · ${formatPeriodo(consulta.de, consulta.ate)}`,
+    `${lojas.length.toLocaleString('pt-BR')} ${lojas.length === 1 ? 'loja' : 'lojas'}: ${lojas.join(', ')}`
+  )
+  cabecalho(ws, LINHA_CABECALHO, [
+    { titulo: 'Categoria', largura: 24 },
+    { titulo: 'Nº no plano', largura: 11 },
+    { titulo: 'Item', largura: 40 },
+    { titulo: 'Marca', largura: 11 },
+    { titulo: 'Unidade', largura: 9 },
+    { titulo: 'Loja', largura: 30 },
+    { titulo: 'Preço médio pago', largura: 16, direita: true },
+    { titulo: 'Quantidade', largura: 13, direita: true },
+    { titulo: 'Total pago', largura: 18, direita: true },
+  ])
+  const posicao = new Map(dados.lojas.map((l, i) => [l, i]))
+  let n = LINHA_CABECALHO + 1
+  for (const i of itens)
+    for (const loja of lojas) {
+      const v = i.valores[posicao.get(loja) ?? -1]
+      if (!v) continue
+      const linha = ws.getRow(n++)
+      linha.values = [
+        i.categoriaNome,
+        i.indice || null,
+        i.descricao,
+        i.marca,
+        formatUnidade(i.medida) || null,
+        loja,
+        v[0],
+        v[1],
+        v[0] === null ? null : v[2],
+      ]
+      linha.getCell(7).numFmt = FORMATO_MOEDA_EXCEL
+      linha.getCell(8).numFmt = '#,##0.####'
+      linha.getCell(9).numFmt = FORMATO_MOEDA_EXCEL
+    }
+  ws.views = [{ state: 'frozen', ySplit: LINHA_CABECALHO, xSplit: 3 }]
+  ws.autoFilter = {
+    from: { row: LINHA_CABECALHO, column: 1 },
+    to: { row: Math.max(n - 1, LINHA_CABECALHO + 1), column: 9 },
+  }
+  await baixar(wb, 'Comparativo por loja', consulta)
 }

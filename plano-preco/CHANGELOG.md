@@ -11,6 +11,12 @@ Primeira versão, a partir do painel **Plano de Preços** do Superset sobre
 - **Barras de rolagem finas (30/11/2026)**: a `ROLAGEM_FINA` do Plano de Adega em toda a tela
   (~4 px, sem as setinhas do Windows), no lugar da barra do navegador; questionamento Q-02 ao
   SDK.
+- **Aba Plano Comparativo (30/11/2026)**: sub-aba **Ano** — o período contra o mesmo período
+  do ano anterior (só os meses com dado), com a variação, uma medida por vez, e o painel de
+  **melhor e pior preço** do item escolhido (corrigido: no Superset comparava todos os itens,
+  com a unidade errada e o mês vazio); sub-aba **Loja** — as lojas escolhidas lado a lado, com
+  o preço médio pago e o total que a loja pagou (no Superset, os meses sem compra entravam como
+  preço zero). Preço negativo do DW conta como sem compra.
 - **Tabelas sem subtítulo (30/11/2026)**: nas três abas, a tabela mostra só o título; saem
   “Toda a rede”, o período, “dados até” e as contagens (o período já está na barra de
   filtros).

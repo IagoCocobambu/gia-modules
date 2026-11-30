@@ -24,7 +24,7 @@ export const tour = defineTour({
       screen: '/plano-preco',
       target: '[data-tour="plano-preco-abas"]',
       title: 'As abas',
-      body: 'As abas ficam logo abaixo dos filtros. Por enquanto, o **Plano Consolidado**, o **Plano Individual** e o **Gasto vs. Faturamento** têm conteúdo; as outras entram nas próximas versões.',
+      body: 'As abas ficam logo abaixo dos filtros. Por enquanto, o **Plano Consolidado**, o **Plano Individual**, o **Gasto vs. Faturamento** e o **Plano Comparativo** têm conteúdo; as outras entram nas próximas versões.',
       placement: 'bottom',
     },
     {
@@ -65,6 +65,14 @@ export const tour = defineTour({
       target: '[data-tour="plano-preco-gasto-medida"]',
       title: 'Gasto vs. Faturamento',
       body: 'Abra a aba **Gasto vs. Faturamento** — o tour continua nela. Cada loja, mês a mês, sobre o próprio faturamento: escolha **Gasto a mais** (pago acima do menor preço da rede) ou **Gasto total** (tudo o que gastou com os itens do plano).',
+      placement: 'bottom',
+    },
+    {
+      id: 'comparativo',
+      screen: '/plano-preco',
+      target: '[data-tour="plano-preco-comparativo-subabas"]',
+      title: 'Plano Comparativo',
+      body: 'Abra a aba **Plano Comparativo** — o tour continua nela. Na sub-aba **Ano**, o período contra o mesmo período do ano anterior, e o melhor e o pior preço do item escolhido (clique numa linha). Na sub-aba **Loja**, escolha as lojas para comparar lado a lado.',
       placement: 'bottom',
     },
   ],
