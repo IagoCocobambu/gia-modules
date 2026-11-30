@@ -63,8 +63,10 @@ Traz o painel para o portal (permissões, tour, FAQ, Excel), corrige a mistura d
 
 ### RF-1: Período
 
-Mês inicial e final (`SeletorDeCompetencia` do SDK); abre de janeiro do ano corrente até o
-mês corrente. Nada é consultado antes do Pesquisar.
+Atalhos Este ano, Últimos 3 meses e Último mês (`SegmentedControl` do SDK), terminando no
+mês anterior ao corrente, e os meses De e Até (`DatePicker` de mês do SDK, sem setas) —
+proposta C de `docs/artefatos/periodo-propostas.html`. Abre em Este ano. Nada é consultado
+antes do Pesquisar.
 
 ### RF-2: Abas
 

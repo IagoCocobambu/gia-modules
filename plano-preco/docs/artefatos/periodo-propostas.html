@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Seletor de Período</title>
+    <style>
+      /* Página: uma coluna; cada proposta mostra a barra de filtros numa área de 1280 px (janela de 1440)
+         e no celular (390 px), no claro e no escuro. */
+      :root {
+        --page: oklch(0.945 0.006 250);
+        --card: oklch(1 0 0);
+        --ink: oklch(0.18 0.02 250);
+        --ink2: oklch(0.45 0.02 250);
+        --rule: oklch(0.89 0.008 250);
+        --pri: oklch(0.5 0.21 261);
+        --ok: oklch(0.48 0.13 150);
+        --no: oklch(0.52 0.2 25);
+        --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        color-scheme: light;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme='light']) {
+          --page: oklch(0.1 0.015 250);
+          --card: oklch(0.16 0.02 250);
+          --ink: oklch(0.97 0.005 250);
+          --ink2: oklch(0.74 0.02 250);
+          --rule: oklch(0.28 0.02 250);
+          --pri: oklch(0.74 0.15 260);
+          --ok: oklch(0.76 0.14 150);
+          --no: oklch(0.75 0.16 25);
+          color-scheme: dark;
+        }
+      }
+      :root[data-theme='dark'] {
+        --page: oklch(0.1 0.015 250);
+        --card: oklch(0.16 0.02 250);
+        --ink: oklch(0.97 0.005 250);
+        --ink2: oklch(0.74 0.02 250);
+        --rule: oklch(0.28 0.02 250);
+        --pri: oklch(0.74 0.15 260);
+        --ok: oklch(0.76 0.14 150);
+        --no: oklch(0.75 0.16 25);
+        color-scheme: dark;
+      }
+      /* Tokens do @gia-cb/ui alpha.72, fixos por amostra */
+      .tl {
+        --bg: oklch(0.965 0.005 250);
+        --sf: oklch(1 0 0);
+        --fg: oklch(0.18 0.02 250);
+        --mu: oklch(0.965 0.005 250);
+        --mf: oklch(0.535 0.02 250);
+        --bd: oklch(0.925 0.008 250);
+        --p: oklch(0.55 0.21 261);
+        --pf: oklch(1 0 0);
+        --sec: oklch(0.94 0.01 255);
+        color-scheme: light;
+      }
+      .td {
+        --bg: oklch(0.13 0.018 250);
+        --sf: oklch(0.18 0.02 250);
+        --fg: oklch(0.97 0.005 250);
+        --mu: oklch(0.245 0.02 250);
+        --mf: oklch(0.665 0.02 250);
+        --bd: oklch(0.29 0.02 250);
+        --p: oklch(0.63 0.2 260);
+        --pf: oklch(1 0 0);
+        --sec: oklch(0.26 0.025 255);
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--page);
+        color: var(--ink);
+        font: 15px/1.5 var(--font);
+      }
+      .w {
+        max-width: 1360px;
+        margin: 0 auto;
+        padding: 32px 16px 64px;
+      }
+      h1 {
+        font-size: 26px;
+        line-height: 1.2;
+        margin: 0 0 6px;
+      }
+      .lead {
+        color: var(--ink2);
+        margin: 0 0 24px;
+        max-width: 80ch;
+      }
+      .prop {
+        background: var(--card);
+        border: 1px solid var(--rule);
+        border-radius: 14px;
+        padding: 20px;
+        margin: 0 0 24px;
+      }
+      .prop.rec {
+        border: 2px solid var(--pri);
+      }
+      .prop h2 {
+        margin: 0;
+        font-size: 18px;
+      }
+      .prop .what {
+        color: var(--ink2);
+        margin: 4px 0 14px;
+        max-width: 90ch;
+      }
+      .tag {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 1px 8px;
+        border-radius: 999px;
+        background: color-mix(in oklab, var(--pri) 14%, transparent);
+        color: var(--pri);
+        margin-left: 8px;
+        vertical-align: 2px;
+      }
+      .meta {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 8px 20px;
+        margin-top: 14px;
+        font-size: 14px;
+      }
+      .meta b {
+        display: block;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--ink2);
+      }
+      .pro {
+        color: var(--ok);
+      }
+      .con {
+        color: var(--no);
+      }
+      .temas {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+      }
+      .linha-temas {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(0, 380px));
+        gap: 10px;
+        align-items: start;
+      }
+      .amostra {
+        border-radius: 10px;
+        padding: 12px;
+        background: var(--bg);
+        color: var(--fg);
+        overflow: hidden;
+        min-width: 0;
+      }
+      .amostra .rot {
+        font-size: 11px;
+        color: var(--mf);
+        margin: 0 0 6px;
+      }
+      .area {
+        overflow-x: auto;
+      }
+      /* Barra de filtros (ListHeader) */
+      .barra {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+        border: 1px solid var(--bd);
+        background: var(--sf);
+        border-radius: 10px;
+        padding: 12px 16px;
+        min-width: 0;
+      }
+      /* A amostra de computador mantém a largura da barra; em tela estreita ela rola dentro da área. */
+      .barra:not(.cel) {
+        min-width: 1000px;
+      }
+      .barra.cel {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+      .tit {
+        min-width: 0;
+        align-self: center;
+      }
+      .tit b {
+        font-size: 17px;
+      }
+      .tit small {
+        display: block;
+        color: var(--mf);
+        font-size: 12px;
+      }
+      .ctrl {
+        display: flex;
+        align-items: flex-end;
+        gap: 8px;
+        flex-wrap: nowrap;
+        min-width: 0;
+      }
+      .barra.cel .ctrl {
+        flex-wrap: wrap;
+      }
+      .campo {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+      }
+      .campo > span {
+        font-size: 12px;
+        color: var(--mf);
+      }
+      .bx {
+        height: 40px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border: 1px solid var(--bd);
+        border-radius: 8px;
+        padding: 0 10px;
+        background: var(--sf);
+        font-size: 14px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .bx .seta {
+        color: var(--mf);
+        font-weight: 400;
+        padding: 0 2px;
+      }
+      .bx .seta.off {
+        opacity: 0.35;
+      }
+      .bx .car {
+        color: var(--mf);
+        font-weight: 400;
+        margin-left: auto;
+      }
+      .ico {
+        width: 40px;
+        justify-content: center;
+        background: var(--sec);
+        border-color: transparent;
+        padding: 0;
+      }
+      .ate {
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--mf);
+        align-self: center;
+        padding-top: 18px;
+      }
+      .sem-rot .ate {
+        padding-top: 0;
+      }
+      .btn {
+        height: 40px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 0 16px;
+        border-radius: 8px;
+        background: var(--p);
+        color: var(--pf);
+        font-weight: 600;
+        font-size: 14px;
+        white-space: nowrap;
+      }
+      .cel .btn {
+        height: 44px;
+        width: 100%;
+        justify-content: center;
+      }
+      .cel .bx {
+        height: 44px;
+      }
+      .seg {
+        height: 40px;
+        display: inline-flex;
+        gap: 2px;
+        padding: 3px;
+        border-radius: 8px;
+        background: var(--mu);
+        border: 1px solid var(--bd);
+        font-size: 13px;
+        white-space: nowrap;
+      }
+      .seg span {
+        display: inline-flex;
+        align-items: center;
+        padding: 0 10px;
+        border-radius: 6px;
+        color: var(--mf);
+      }
+      .seg span.on {
+        background: var(--sf);
+        color: var(--fg);
+        font-weight: 600;
+        box-shadow: 0 1px 2px oklch(0 0 0 / 0.15);
+      }
+      .cel .seg {
+        width: 100%;
+        overflow-x: auto;
+      }
+      /* Popover / painel */
+      .pop {
+        margin-top: 6px;
+        width: 248px;
+        border: 1px solid var(--bd);
+        border-radius: 10px;
+        background: var(--sf);
+        box-shadow: 0 8px 24px oklch(0 0 0 / 0.18);
+        padding: 10px;
+        font-size: 13px;
+      }
+      .pop .cab {
+        display: flex;
+        justify-content: space-between;
+        font-weight: 600;
+        margin-bottom: 8px;
+      }
+      .pop .cab span:not(:nth-child(2)) {
+        color: var(--mf);
+        font-weight: 400;
+      }
+      .grade {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 4px;
+      }
+      .grade span {
+        text-align: center;
+        padding: 6px 0;
+        border-radius: 6px;
+      }
+      .grade span.on {
+        background: var(--p);
+        color: var(--pf);
+        font-weight: 600;
+      }
+      .grade span.faixa {
+        background: color-mix(in oklab, var(--p) 14%, transparent);
+      }
+      .grade span.off {
+        color: var(--mf);
+        opacity: 0.45;
+      }
+      .painel {
+        margin-top: 6px;
+        width: 560px;
+        max-width: 100%;
+        border: 1px solid var(--bd);
+        border-radius: 12px;
+        background: var(--sf);
+        box-shadow: 0 8px 24px oklch(0 0 0 / 0.18);
+        padding: 14px;
+        font-size: 13px;
+      }
+      .painel h4 {
+        margin: 0 0 10px;
+        font-size: 15px;
+      }
+      .painel .duas {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+      .painel .pop {
+        width: auto;
+        margin: 0;
+        box-shadow: none;
+      }
+      .painel .pe {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 12px;
+      }
+      .ghost {
+        height: 36px;
+        display: inline-flex;
+        align-items: center;
+        padding: 0 14px;
+        border-radius: 8px;
+        border: 1px solid var(--bd);
+        font-weight: 600;
+      }
+      .lista {
+        margin-top: 6px;
+        width: 290px;
+        border: 1px solid var(--bd);
+        border-radius: 10px;
+        background: var(--sf);
+        box-shadow: 0 8px 24px oklch(0 0 0 / 0.18);
+        padding: 4px;
+        font-size: 13px;
+      }
+      .lista div {
+        padding: 7px 10px;
+        border-radius: 6px;
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .lista div small {
+        color: var(--mf);
+      }
+      .lista div.on {
+        background: color-mix(in oklab, var(--p) 12%, transparent);
+        font-weight: 600;
+      }
+      .lista hr {
+        border: 0;
+        border-top: 1px solid var(--bd);
+        margin: 4px 0;
+      }
+      .regua {
+        font-size: 11px;
+        color: var(--mf);
+        margin-top: 6px;
+      }
+      .quadro table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 14px;
+      }
+      .quadro th,
+      .quadro td {
+        text-align: left;
+        border-bottom: 1px solid var(--rule);
+        padding: 8px 10px;
+        vertical-align: top;
+      }
+      code {
+        font-size: 0.92em;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="w">
+      <h1>Plano de Preço — seletor de período</h1>
+      <p class="lead">
+        Hoje a barra usa o <b>SeletorDeCompetencia</b> do <code>@gia-cb/ui</code> alpha.72 (proposta
+        A): ~610 px, oito setas, e “Nov/26 até Nov/26” quando o período é um mês só. As propostas B
+        a E usam só peças que o SDK já tem — <b>DatePicker</b> de mês
+        (<code>controls={false}</code>, <code>size="md"</code>, <code>min</code>/<code>max</code>),
+        <b>SegmentedControl</b>, <b>Select</b> e <b>Modal</b> — sem componente novo de calendário.
+        Período de exemplo: <b>01/2026 a 10/2026</b> (o DW tem dado até 10/2026). Cada proposta
+        mostra a barra de filtros antes da pesquisa, no computador (área de 1280 px) e no celular
+        (390 px), no claro e no escuro.
+      </p>
+      <div id="props"></div>
+
+      <section class="prop quadro">
+        <h2>Comparação e recomendação</h2>
+        <div style="overflow-x: auto">
+          <table>
+            <tr>
+              <th>Proposta</th>
+              <th>Largura na barra</th>
+              <th>Cliques para “jan a out”</th>
+              <th>Peças do SDK</th>
+            </tr>
+            <tr>
+              <td>A — SeletorDeCompetencia (hoje)</td>
+              <td>~610 px</td>
+              <td>2 (um em cada mês) ou setas</td>
+              <td>SeletorDeCompetencia</td>
+            </tr>
+            <tr>
+              <td><b>B — Dois meses sem setas</b></td>
+              <td>~260 px</td>
+              <td>4 (abre e escolhe cada mês)</td>
+              <td>2 × DatePicker</td>
+            </tr>
+            <tr>
+              <td>C — Atalhos + dois meses</td>
+              <td>~560 px</td>
+              <td>1 (“Este ano”)</td>
+              <td>SegmentedControl + 2 × DatePicker</td>
+            </tr>
+            <tr>
+              <td>D — Um campo que abre um painel</td>
+              <td>~190 px</td>
+              <td>4 + Aplicar</td>
+              <td>Button + Modal + 2 × DatePicker</td>
+            </tr>
+            <tr>
+              <td>E — Lista de períodos prontos</td>
+              <td>~260 px (Personalizado: ~520)</td>
+              <td>2 (abre e escolhe)</td>
+              <td>Select + 2 × DatePicker</td>
+            </tr>
+          </table>
+        </div>
+        <p>
+          <b>Recomendação: B.</b> É a mais estreita que continua mostrando os dois meses à vista,
+          usa só o <code>DatePicker</code> do SDK como ele é entregue (sem as setas, que é a prop
+          dele), o mês final nunca fica antes do inicial (<code>min</code>/<code>max</code>) e cabe
+          numa linha até no celular. Se o período “o ano até agora” for o uso de quase todo dia, a
+          <b>C</b> põe esse atalho a um clique — pela largura, ela pede a barra empilhada abaixo de
+          ~1120 px, como hoje.
+        </p>
+      </section>
+    </div>
+
+    <script>
+      const M = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez']
+      const cal =
+        '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>'
+      const lupa =
+        '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>'
+      const titulo = (cel) =>
+        `<div class="tit"><b>Plano de Preço</b>${cel ? '' : '<small>Melhor e pior preço de cada item na rede, com a loja e o mês, no período escolhido.</small>'}</div>`
+      const pesquisar = `<span class="btn">${lupa} Pesquisar</span>`
+      const mes = (m, setas = false, cel = false) =>
+        setas && !cel
+          ? `<span class="bx"><span class="seta">«</span><span class="seta">‹</span>&nbsp;${m}/26&nbsp;<span class="seta">›</span><span class="seta off">»</span></span>`
+          : `<span class="bx" style="min-width:${cel ? 0 : 112}px;${cel ? 'flex:1' : ''}">${m}/26<span class="car">▾</span></span>`
+      const grade = (sel, ini, fim, ano = '2026', maxIdx = 10) =>
+        `<div class="cab"><span>‹</span><span>${ano}</span><span>›</span></div><div class="grade">${M.map(
+          (m, i) => {
+            const c =
+              i === sel
+                ? 'on'
+                : i > maxIdx
+                  ? 'off'
+                  : ini != null && i > ini && i < fim
+                    ? 'faixa'
+                    : ''
+            return `<span class="${c}">${m}</span>`
+          }
+        ).join('')}</div>`
+      const barra = (cel, ctrl, extra = '') =>
+        `<div class="barra ${cel ? 'cel' : ''}">${titulo(cel)}<div class="ctrl ${ctrl.semRot ? 'sem-rot' : ''}">${ctrl.html}</div></div>${extra}`
+
+      const P = [
+        {
+          id: 'A',
+          titulo: 'A — SeletorDeCompetencia, como o SDK entrega (hoje)',
+          what: 'O botão de calendário liga e desliga o intervalo; dois DatePicker de mês com as setas « ‹ › », e “até” entre eles. Props: valor, onChange, rotulo, className — não deixa tirar as setas nem mudar o tamanho.',
+          largura:
+            '~610 px; abaixo de ~1120 px de área a barra empilha (o período desce para baixo do título)',
+          pro: 'É o padrão do SDK (o Dashboard de Contas usa); setas andam mês a mês sem abrir a grade; um botão volta para um mês só.',
+          con: 'Largo e com oito setas; “Nov/26 até Nov/26” quando é um mês só; o botão de calendário não diz o que faz sem a dica.',
+          html: (cel) =>
+            barra(cel, {
+              html: cel
+                ? `<div class="campo" style="width:100%"><span>Período</span><div style="display:flex;gap:6px;align-items:center"><span class="bx ico">${cal}</span>${mes('Jan', false, true)}<span class="ate" style="padding:0">até</span>${mes('Out', false, true)}</div></div>${pesquisar}`
+                : `<div class="campo"><span>Período</span><div style="display:flex;gap:8px;align-items:center"><span class="bx ico">${cal}</span>${mes('Jan', true)}<span class="ate" style="padding:0">até</span>${mes('Out', true)}</div></div>${pesquisar}`,
+            }),
+        },
+        {
+          id: 'B',
+          rec: true,
+          titulo: 'B — Dois meses, sem setas',
+          what: 'Dois DatePicker mode="month" com controls={false} e size="md" (a altura da barra), com os rótulos “De” e “Até”. Clicar no mês abre a grade de meses do próprio DatePicker. O “Até” não deixa escolher antes do “De” (min) e o “De” não passa do “Até” (max). Um mês só = o mesmo mês nos dois.',
+          largura: '~260 px; cabe ao lado do título a partir de ~900 px de área',
+          pro: 'Metade da largura; só peças do SDK como entregues; os dois meses sempre à vista; no celular, os dois lado a lado.',
+          con: 'Sem as setas para andar mês a mês (a grade resolve em dois cliques); escolher “jan a out” são dois campos.',
+          html: (cel) =>
+            barra(
+              cel,
+              {
+                html: cel
+                  ? `<div style="display:flex;gap:8px;width:100%"><div class="campo" style="flex:1"><span>De</span>${mes('Jan', false, true)}</div><div class="campo" style="flex:1"><span>Até</span>${mes('Out', false, true)}</div></div>${pesquisar}`
+                  : `<div class="campo"><span>De</span>${mes('Jan')}</div><div class="campo"><span>Até</span>${mes('Out')}</div>${pesquisar}`,
+              },
+              cel
+                ? ''
+                : `<div style="display:flex;justify-content:flex-end;padding-right:150px"><div class="pop">${grade(9, 0, 9)}</div></div><div class="regua" style="text-align:right">a grade do “Até”, aberta: meses depois de out/2026 apagados (sem dado ainda); a faixa vai do “De” ao “Até”</div>`
+            ),
+        },
+        {
+          id: 'C',
+          titulo: 'C — Atalhos + dois meses',
+          what: 'Um SegmentedControl com três atalhos — Este ano, Últimos 3 meses, Último mês — ao lado dos dois DatePicker da proposta B. O atalho preenche os meses; mexer num mês desmarca o atalho (vira personalizado). “Último mês” é o mês anterior ao corrente (o DW carrega o mês fechado).',
+          largura: '~560 px; abaixo de ~1120 px de área a barra empilha',
+          pro: 'O período mais comum a um clique; os meses continuam à vista e editáveis.',
+          con: 'Mais larga que B; mais uma peça para entender; os atalhos dependem do mês corrente (nos primeiros dias do ano, “Este ano” tem um mês só).',
+          html: (cel) =>
+            barra(cel, {
+              html: cel
+                ? `<div class="campo" style="width:100%"><span>Período</span><div class="seg"><span class="on">Este ano</span><span>Últimos 3 meses</span><span>Último mês</span></div></div><div style="display:flex;gap:8px;width:100%"><div class="campo" style="flex:1"><span>De</span>${mes('Jan', false, true)}</div><div class="campo" style="flex:1"><span>Até</span>${mes('Out', false, true)}</div></div>${pesquisar}`
+                : `<div class="campo"><span>Período</span><div class="seg"><span class="on">Este ano</span><span>Últimos 3 meses</span><span>Último mês</span></div></div><div class="campo"><span>De</span>${mes('Jan')}</div><div class="campo"><span>Até</span>${mes('Out')}</div>${pesquisar}`,
+            }),
+        },
+        {
+          id: 'D',
+          titulo: 'D — Um campo que abre um painel',
+          what: 'Um botão-campo mostra o período (“Jan/26 – Out/26”; um mês só: “Out/26”) e abre um Modal do SDK com os dois meses (a grade do DatePicker aberta, defaultOpen) e Aplicar. É o desenho do SeletorDePeriodo do SDK, que é só de dias — aqui, de meses, montado no módulo com Button + Modal + DatePicker.',
+          largura: '~190 px',
+          pro: 'A mais estreita; lê-se o período numa palavra; nada muda na tela até o Aplicar.',
+          con: 'Um clique a mais (abrir) e um Aplicar; o Modal cobre a tela (o SDK não tem balão genérico); é uma peça montada no módulo — pela regra do workspace, pediria o seu ok e um questionamento ao SDK.',
+          html: (cel) =>
+            barra(
+              cel,
+              {
+                html: cel
+                  ? `<div class="campo" style="width:100%"><span>Período</span><span class="bx" style="width:100%">${cal}&nbsp;Jan/26 – Out/26<span class="car">▾</span></span></div>${pesquisar}`
+                  : `<div class="campo"><span>Período</span><span class="bx" style="min-width:190px">${cal}&nbsp;Jan/26 – Out/26<span class="car">▾</span></span></div>${pesquisar}`,
+              },
+              cel
+                ? ''
+                : `<div style="display:flex;justify-content:flex-end;padding-right:40px"><div class="painel"><h4>Período</h4><div class="duas"><div><div class="regua" style="margin:0 0 4px">De</div><div class="pop">${grade(0, null, null)}</div></div><div><div class="regua" style="margin:0 0 4px">Até</div><div class="pop">${grade(9, -1, 9)}</div></div></div><div class="pe"><span class="ghost">Cancelar</span><span class="btn" style="height:36px">Aplicar</span></div></div></div>`
+            ),
+        },
+        {
+          id: 'E',
+          titulo: 'E — Lista de períodos prontos',
+          what: 'Um Select do SDK com os períodos mais usados, já com os meses no nome. “Personalizado…” mostra ao lado os dois DatePicker da proposta B. A lista é montada pelo mês corrente.',
+          largura: '~260 px; com “Personalizado”, ~520 px',
+          pro: 'Uma escolha diz o período inteiro (“2025 inteiro”); estreita na maior parte do tempo.',
+          con: 'O período escolhido fica escondido dentro da lista; o Personalizado muda a largura da barra; quem quer outro intervalo passa por dois passos.',
+          html: (cel) =>
+            barra(
+              cel,
+              {
+                html: cel
+                  ? `<div class="campo" style="width:100%"><span>Período</span><span class="bx" style="width:100%">2026 até agora · jan a out<span class="car">▾</span></span></div>${pesquisar}`
+                  : `<div class="campo"><span>Período</span><span class="bx" style="min-width:250px">2026 até agora · jan a out<span class="car">▾</span></span></div>${pesquisar}`,
+              },
+              cel
+                ? ''
+                : `<div style="display:flex;justify-content:flex-end;padding-right:150px"><div class="lista"><div class="on">2026 até agora <small>jan a out</small></div><div>Último mês <small>out/2026</small></div><div>Últimos 3 meses <small>ago a out/2026</small></div><div>Últimos 12 meses <small>nov/2025 a out/2026</small></div><div>2025 inteiro <small>jan a dez</small></div><hr><div>Personalizado…</div></div></div>`
+            ),
+        },
+      ]
+
+      const alvo = document.getElementById('props')
+      for (const p of P) {
+        const amostra = (tema, rot, cel) =>
+          `<div class="amostra ${tema}"><p class="rot">${rot}</p><div class="area">${p.html(cel)}</div></div>`
+        alvo.insertAdjacentHTML(
+          'beforeend',
+          `<section class="prop${p.rec ? ' rec' : ''}"><h2>${p.titulo}${p.rec ? '<span class="tag">Recomendada</span>' : ''}</h2><p class="what">${p.what}</p>
+          <div class="temas">
+            ${amostra('tl', 'Claro · computador (área de 1280 px)', false)}
+            ${amostra('td', 'Escuro · computador', false)}
+            <div class="linha-temas">${amostra('tl', 'Claro · celular (390 px)', true)}${amostra('td', 'Escuro · celular', true)}</div>
+          </div>
+          <div class="meta"><div><b>Largura</b>${p.largura}</div><div><b>Prós</b><span class="pro">${p.pro}</span></div><div><b>Contras</b><span class="con">${p.con}</span></div></div></section>`
+        )
+      }
+    </script>
+  </body>
+</html>

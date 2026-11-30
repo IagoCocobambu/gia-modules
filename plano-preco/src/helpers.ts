@@ -14,10 +14,52 @@ export function mesAtualSp(): string {
   }).format(new Date())
 }
 
-/** O período com que a tela abre: de janeiro do ano corrente até o mês corrente. */
+/** `AAAA-MM` somado de `n` meses (negativo volta). */
+export function somarMeses(mes: string, n: number): string {
+  const [a, m] = mes.split('-').map(Number)
+  const t = a * 12 + (m - 1) + n
+  return `${Math.floor(t / 12)}-${String((t % 12) + 1).padStart(2, '0')}`
+}
+
+/** Os atalhos do período (proposta C de docs/artefatos/periodo-propostas.html). */
+export type Atalho = 'ano' | 'tres' | 'ultimo'
+
+export const ATALHOS: ReadonlyArray<{ value: Atalho; label: string }> = [
+  { value: 'ano', label: 'Este ano' },
+  { value: 'tres', label: 'Últimos 3 meses' },
+  { value: 'ultimo', label: 'Último mês' },
+]
+
+/**
+ * O período de cada atalho, contado do mês corrente (São Paulo). O DW carrega o mês
+ * fechado, então os atalhos terminam no mês ANTERIOR ao corrente:
+ * - Este ano: de janeiro até o mês anterior (em janeiro, só janeiro);
+ * - Últimos 3 meses: os 3 meses que terminam no mês anterior;
+ * - Último mês: o mês anterior.
+ */
+export function periodoDoAtalho(
+  atalho: Atalho,
+  hoje: string = mesAtualSp()
+): { de: string; ate: string } {
+  const anterior = somarMeses(hoje, -1)
+  if (atalho === 'ultimo') return { de: anterior, ate: anterior }
+  if (atalho === 'tres') return { de: somarMeses(anterior, -2), ate: anterior }
+  const de = `${hoje.slice(0, 4)}-01`
+  return { de, ate: anterior >= de ? anterior : de }
+}
+
+/** O atalho que dá exatamente este período, ou `null` (personalizado). */
+export function atalhoDoPeriodo(periodo: { de: string; ate: string }): Atalho | null {
+  const achado = ATALHOS.find((a) => {
+    const p = periodoDoAtalho(a.value)
+    return p.de === periodo.de && p.ate === periodo.ate
+  })
+  return achado?.value ?? null
+}
+
+/** O período com que a tela abre: o atalho Este ano. */
 export function periodoInicial(): { de: string; ate: string } {
-  const ate = mesAtualSp()
-  return { de: `${ate.slice(0, 4)}-01`, ate }
+  return periodoDoAtalho('ano')
 }
 
 /** `2026-03` → `03/2026`. */

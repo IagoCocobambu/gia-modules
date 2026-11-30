@@ -5,6 +5,11 @@
 Primeira versão, a partir do painel **Plano de Preços** do Superset sobre
 `planos_superset.fato_plano_precos_mat`.
 
+- **Seletor de período com atalhos (30/11/2026)**: proposta C de
+  `docs/artefatos/periodo-propostas.html` — Este ano, Últimos 3 meses e Último mês
+  (`SegmentedControl` do SDK), que terminam no mês anterior ao corrente, e os meses De e Até
+  (`DatePicker` de mês do SDK, sem setas). Substitui o `SeletorDeCompetencia` (~610 px, oito
+  setas). A tela abre em Este ano.
 - As 9 abas do painel no trilho de `Tabs` do SDK, abaixo dos filtros; só o **Plano
   Consolidado** com conteúdo (as outras, “em breve”).
 - **Plano Consolidado**: período por intervalo de meses; árvore por categoria no

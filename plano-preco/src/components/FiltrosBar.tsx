@@ -1,12 +1,13 @@
 import { useRef, type ReactNode } from 'react'
 import { Search } from 'lucide-react'
-import { Button, ListHeader, SeletorDeCompetencia, type PeriodoDeMeses } from '@gia-cb/ui'
+import { Button, ListHeader, type PeriodoDeMeses } from '@gia-cb/ui'
 import { cn } from '@gia-cb/ui/cn'
 import { NOME_MODULO } from '../helpers'
 import { Dica } from './Dica'
+import { PeriodoComAtalhos } from './PeriodoComAtalhos'
 
-// Barra de filtros: o período (mês inicial e final, `SeletorDeCompetencia` do SDK) e o
-// Pesquisar.
+// Barra de filtros: o período (atalhos + mês inicial e final — `PeriodoComAtalhos`,
+// proposta C de docs/artefatos/periodo-propostas.html) e o Pesquisar.
 // - Antes da pesquisa, o `ListHeader` do SDK com subtítulo e rótulo (padrão 8).
 // - Depois da pesquisa, fora do celular, uma linha só: título, período e Pesquisar
 //   (padrão 8), sem subtítulo nem rótulo — o período leva `aria-label`.
@@ -58,19 +59,18 @@ export function FiltrosBar({
     if (recolher && recolher.offsetParent !== null) recolher.click()
   }
 
-  const seletor = (comRotulo: boolean) => (
-    <div role="group" aria-label="Período" className="sm:shrink-0" data-tour="plano-preco-periodo">
-      <SeletorDeCompetencia
-        valor={periodo}
-        onChange={onPeriodoChange}
-        rotulo={comRotulo ? 'Período' : undefined}
-      />
-    </div>
+  const seletor = (comRotulos: boolean) => (
+    <PeriodoComAtalhos
+      periodo={periodo}
+      onChange={onPeriodoChange}
+      comRotulos={comRotulos}
+      compacto={compacto}
+    />
   )
 
   const botao = (
     <Button
-      className={cn(compacto ? 'h-11 w-full sm:w-auto' : 'h-10')}
+      className={cn(compacto ? 'h-11 w-full' : 'h-10')}
       onClick={pesquisarERecolher}
       loading={pesquisando}
       disabled={semAlteracao && !pesquisando}
@@ -87,7 +87,7 @@ export function FiltrosBar({
           tabIndex={0}
           className={cn(
             'inline-flex rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-            compacto && 'w-full sm:w-auto'
+            compacto && 'w-full'
           )}
         >
           {botao}
@@ -130,12 +130,12 @@ export function FiltrosBar({
           empilhar && 'sm:flex-col sm:items-stretch'
         )}
       >
-        {/* Abaixo de 640 px, um embaixo do outro na largura toda; daí para cima, numa
-            linha, alinhados pela base (padrão 19). O período não encolhe (espremido, o
-            SDK esconde o mês inicial); quem cede é o subtítulo. */}
-        <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-end">
+        {/* No celular, um embaixo do outro na largura toda; fora dele, numa linha,
+            alinhados pela base (padrão 19). O período não encolhe; quem cede é o
+            subtítulo. */}
+        <div className={cn(compacto ? 'flex w-full flex-col gap-3' : 'flex items-end gap-3')}>
           {seletor(true)}
-          <div className="sm:shrink-0">{pesquisar}</div>
+          <div className={cn(!compacto && 'shrink-0')}>{pesquisar}</div>
         </div>
       </ListHeader>
     </div>
