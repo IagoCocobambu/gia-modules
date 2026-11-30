@@ -53,7 +53,7 @@ Traz o painel para o portal (permissões, tour, FAQ, Excel), corrige a mistura d
 
 ### 2.3 Edge cases / Cenários secundários
 
-- Período além do último mês carregado no DW: o subtítulo da tabela diz “dados até MM/AAAA”.
+- Período além do último mês carregado no DW: os meses sem dado não entram (nas abas mês a mês, não viram coluna; no Plano Individual e no Gasto vs. Faturamento, o subtítulo da tabela diz “dados até MM/AAAA”).
 - Período sem nenhum dado: estado vazio “Sem plano de preço no período”.
 - Item sem compra no período: preços em branco, quantidade 0, total R$ 0,00.
 - Preço fora da curva (ex.: R$ 1.340,00/kg): mostrado como vem do DW.
@@ -189,8 +189,8 @@ Sem telemetria própria (o portal registra o acesso à tela).
 
 - **Total gasto igual ao Superset** (≈ metade da soma do que foi pago): decisão do
   usuário em 30/11/2026; a FAQ explica a conta.
-- **Carga da fato**: se a `fato_plano_precos_mat` parar de ser atualizada, o subtítulo
-  mostra o último mês com dado; a origem (`plano_preco`) existe no DW como alternativa.
+- **Carga da fato**: se a `fato_plano_precos_mat` parar de ser atualizada, as abas mês a mês
+  mostram até o último mês com dado; a origem (`plano_preco`) existe no DW como alternativa.
 - **Q-01 aberto** (SDK): célula fixada da `linhaFixa` por baixo das outras ao rolar para o
   lado — contornado no módulo.
 - **Q-02 aberto** (SDK): barras de rolagem do `DataReport` sem o estilo do SDK — contornado com

@@ -236,7 +236,7 @@ o lado.
         },
         {
           q: 'Até que mês há dados?',
-          a: 'Até o último mês carregado no DW. Quando o período escolhido vai além dele, o subtítulo da tabela avisa: **dados até 10/2026**, por exemplo.',
+          a: 'Até o último mês carregado no DW, que costuma ser o mês passado. Nas abas mês a mês, só os meses com dado viram coluna; no Plano Consolidado, os meses sem dado simplesmente não entram na conta.',
         },
         {
           q: 'Por que o Total gasto não bate com a soma do que as lojas pagaram?',

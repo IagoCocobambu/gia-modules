@@ -145,7 +145,6 @@ export function PlanoPrecoView() {
           key={`${consulta.de}|${consulta.ate}`}
           consulta={consulta}
           itens={consolidadoQuery.data?.itens ?? []}
-          ultimoMes={consolidadoQuery.data?.ultimoMes ?? null}
           carregando={carregando}
           onAtualizar={() => void consolidadoQuery.refetch()}
           compacto={compacto}

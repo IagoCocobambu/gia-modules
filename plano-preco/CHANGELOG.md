@@ -11,6 +11,8 @@ Primeira versão, a partir do painel **Plano de Preços** do Superset sobre
 - **Barras de rolagem finas (30/11/2026)**: a `ROLAGEM_FINA` do Plano de Adega em toda a tela
   (~4 px, sem as setinhas do Windows), no lugar da barra do navegador; questionamento Q-02 ao
   SDK.
+- **Tabela do Plano Consolidado sem subtítulo (30/11/2026)**: saem “Toda a rede”, o período,
+  “dados até” e a contagem de itens; o período já está na barra de filtros.
 - **Aba Gasto vs. Faturamento (30/11/2026)**: cada loja, mês a mês, sobre o próprio
   faturamento — **gasto a mais** (pago acima do menor preço da rede, a conta corrigida) ou
   **gasto total** com os itens do plano, num seletor; tabela simples (proposta A de

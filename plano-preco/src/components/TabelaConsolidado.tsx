@@ -282,8 +282,6 @@ function valorDoCartao(item: ItemConsolidado, id: ColunaOrdenavel): ReactNode {
 interface Props {
   consulta: Consulta
   itens: ItemConsolidado[]
-  /** O último mês do período com dado no DW. */
-  ultimoMes: string | null
   carregando: boolean
   onAtualizar: () => void
   compacto: boolean
@@ -294,7 +292,6 @@ interface Props {
 export function TabelaConsolidado({
   consulta,
   itens,
-  ultimoMes,
   carregando,
   onAtualizar,
   compacto,
@@ -375,22 +372,12 @@ export function TabelaConsolidado({
   )
 
   const periodo = formatPeriodo(consulta.de, consulta.ate)
-  const subtitulo = [
-    'Toda a rede',
-    periodo,
-    ultimoMes && ultimoMes < consulta.ate ? `dados até ${formatMes(ultimoMes)}` : null,
-    itens.length > 0
-      ? `${quantosItens(itens.length)} em ${categorias.length} ${categorias.length === 1 ? 'categoria' : 'categorias'}`
-      : null,
-  ]
-    .filter(Boolean)
-    .join(' · ')
 
   return (
     <DataReport<LinhaConsolidado>
       fillHeight={!compacto}
+      // Sem subtítulo (pedido do usuário em 30/11/2026): o período já está na barra de filtros.
       title="Plano Consolidado"
-      subtitle={subtitulo}
       loading={carregando}
       data={linhas}
       columns={cols}
