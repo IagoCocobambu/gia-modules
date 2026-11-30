@@ -4,24 +4,31 @@ import { Button, ListHeader, SeletorDeCompetencia, type PeriodoDeMeses } from '@
 import { cn } from '@gia-cb/ui/cn'
 import { NOME_MODULO } from '../helpers'
 import { Dica } from './Dica'
+import { EscolhaDeOperacoes, type OperacaoDaEscolha } from './EscolhaDeOperacoes'
 
-// Barra de filtros: o período (mês inicial e final, `SeletorDeCompetencia` do SDK) e o
-// Pesquisar.
+// Barra de filtros: o período (mês inicial e final, `SeletorDeCompetencia` do SDK), as
+// operações (`EscolhaDeOperacoes`, o escopo do usuário) e o Pesquisar.
 // - Antes da pesquisa, o `ListHeader` do SDK com subtítulo e rótulo (padrão 8).
 // - Depois da pesquisa, fora do celular, uma linha só: título, período e Pesquisar
 //   (padrão 8), sem subtítulo nem rótulo — o período leva `aria-label`.
 // - No celular, sempre o `ListHeader`, que recolhe ao pesquisar (padrão 1).
 
 const SUBTITULO =
-  'Melhor e pior preço de cada item na rede, com a loja e o mês, no período escolhido.'
+  'Melhor e pior preço de cada item, com a loja e o mês, nas operações e no período escolhidos.'
 
 interface FiltrosBarProps {
   periodo: PeriodoDeMeses
   onPeriodoChange: (periodo: PeriodoDeMeses) => void
+  /** As operações do escopo do usuário (vazio enquanto carrega). */
+  operacoes: OperacaoDaEscolha[]
+  carregandoOperacoes: boolean
+  /** O rascunho das operações marcadas (vale no próximo Pesquisar). */
+  marcadas: ReadonlySet<string>
+  onMarcadasChange: (marcadas: Set<string>) => void
   pesquisando: boolean
   /** Dispara a pesquisa; `false` = recusada, os filtros ficam abertos. */
   onPesquisar: () => boolean
-  /** O período é o mesmo da pesquisa na tela: Pesquisar fica desativado. */
+  /** O período e as operações são os da pesquisa na tela: Pesquisar fica desativado. */
   semAlteracao: boolean
   /** Há resultado na tela e a linha cabe: a barra vira uma linha só (padrão 8). */
   enxuto: boolean
@@ -38,6 +45,10 @@ interface FiltrosBarProps {
 export function FiltrosBar({
   periodo,
   onPeriodoChange,
+  operacoes,
+  carregandoOperacoes,
+  marcadas,
+  onMarcadasChange,
   pesquisando,
   onPesquisar,
   semAlteracao,
@@ -68,6 +79,32 @@ export function FiltrosBar({
     </div>
   )
 
+  // Com rótulo (barra completa), o mesmo `text-xs` do rótulo do período, para alinhar.
+  // Largura: fixa (w-60, cabe “Todas as operações”) com o título ao lado; na barra enxuta
+  // cede até 8rem (o rótulo fica curto: “Todas”); com o período embaixo do título ou no celular, ocupa a sobra.
+  const escolha = (comRotulo: boolean) => (
+    <div
+      className={cn(
+        'flex min-w-0 flex-col gap-1',
+        enxuto && !compacto
+          ? 'w-60 min-w-[8rem] shrink'
+          : compacto || empilhar
+            ? 'sm:w-0 sm:flex-1'
+            : 'w-60 shrink-0'
+      )}
+      data-tour="plano-preco-operacoes"
+    >
+      {comRotulo && <span className="text-xs text-muted-foreground">Operações</span>}
+      <EscolhaDeOperacoes
+        operacoes={operacoes}
+        marcadas={marcadas}
+        onChange={onMarcadasChange}
+        compacto={compacto}
+        carregando={carregandoOperacoes}
+      />
+    </div>
+  )
+
   const botao = (
     <Button
       className={cn(compacto ? 'h-11 w-full sm:w-auto' : 'h-10')}
@@ -82,7 +119,7 @@ export function FiltrosBar({
   // Botão desativado não recebe o mouse: a dica fica num invólucro focável.
   const pesquisar =
     semAlteracao && !pesquisando ? (
-      <Dica content="O período não mudou desde a última pesquisa. Para buscar de novo, use o botão de atualizar da tabela.">
+      <Dica content="O período e as operações não mudaram desde a última pesquisa. Para buscar de novo, use o botão de atualizar da tabela.">
         <span
           tabIndex={0}
           className={cn(
@@ -104,12 +141,13 @@ export function FiltrosBar({
         className="flex shrink-0 items-center gap-x-3 rounded-lg border border-border bg-surface px-3 py-2"
         data-tour="plano-preco-filtros"
       >
-        <div className="flex min-w-0 items-center gap-1">
+        <div className="flex shrink-0 items-center gap-1">
           <h1 className="truncate text-sm font-semibold text-foreground">{NOME_MODULO}</h1>
           {tituloExtra}
         </div>
         <div className="ml-auto flex min-w-0 items-center gap-2">
           {seletor(false)}
+          {escolha(false)}
           <div className="shrink-0">{pesquisar}</div>
         </div>
       </div>
@@ -130,12 +168,28 @@ export function FiltrosBar({
           empilhar && 'sm:flex-col sm:items-stretch'
         )}
       >
-        {/* Abaixo de 640 px, um embaixo do outro na largura toda; daí para cima, numa
-            linha, alinhados pela base (padrão 19). O período não encolhe (espremido, o
-            SDK esconde o mês inicial); quem cede é o subtítulo. */}
-        <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-end">
+        {/* Abaixo de 640 px, um embaixo do outro na largura toda. Fora do celular, numa
+            linha, alinhados pela base (padrão 19): o período não encolhe (espremido, o SDK
+            esconde o mês inicial) e, com o título ao lado, a linha não encolhe
+            (`min-w-max`) — quem cede é o subtítulo, que quebra. No celular, o período numa
+            linha e as operações com o Pesquisar na de baixo. */}
+        <div
+          className={cn(
+            'flex w-full flex-col gap-3',
+            !compacto && 'sm:flex-row sm:items-end',
+            !compacto && !empilhar && 'sm:w-auto sm:min-w-max'
+          )}
+        >
           {seletor(true)}
-          <div className="sm:shrink-0">{pesquisar}</div>
+          <div
+            className={cn(
+              'flex flex-col gap-3',
+              compacto ? 'sm:flex-row sm:items-end' : 'contents'
+            )}
+          >
+            {escolha(true)}
+            <div className="sm:shrink-0">{pesquisar}</div>
+          </div>
         </div>
       </ListHeader>
     </div>

@@ -47,7 +47,7 @@ import { Recolhivel } from './Recolhivel'
 import { SeloMarca } from './SeloMarca'
 
 // Aba Plano Individual — proposta B de docs/artefatos/plano-individual-propostas.html
-// (usuário, 30/11/2026), a rede inteira mês a mês (docs/conceito.md §11):
+// (usuário, 30/11/2026), as operações escolhidas somadas, mês a mês (docs/conceito.md §11):
 // - em cima, a barra de indicadores (padrão 3, cópia) com o gasto a mais sobre faturamento
 //   CORRIGIDO (docs/gasto-a-mais-correcao.md) e, logo abaixo, a % de cada mês. Os indicadores
 //   só informam (não filtram). Abre e fecha pelo botão Totais e pela regra das 5 linhas
@@ -221,7 +221,7 @@ export function AbaIndividual({
     {
       id: 'percentual',
       rotulo: 'gasto a mais sobre faturamento',
-      dica: 'O que a rede pagou acima do menor preço da rede, item a item e mês a mês, dividido pelo faturamento das lojas no período',
+      dica: 'O que as operações escolhidas pagaram acima do menor preço da rede, item a item e mês a mês, dividido pelo faturamento delas no período',
       icone: Percent,
       tom: 'warning',
       valor: formatPercentual(gasto?.periodo.percentual ?? null),
@@ -229,7 +229,7 @@ export function AbaIndividual({
     {
       id: 'aMais',
       rotulo: 'pago acima do menor preço',
-      dica: 'Soma de (preço pago − menor preço pago na rede pelo mesmo produto no mês) × quantidade, de todas as lojas e itens',
+      dica: 'Soma de (preço pago − menor preço pago na rede pelo mesmo produto no mês) × quantidade, de todas as operações escolhidas e itens',
       icone: TrendingUp,
       tom: 'warning',
       valor: formatMoedaCurta(gasto?.periodo.aMais ?? 0),

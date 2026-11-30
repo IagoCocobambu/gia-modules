@@ -2,7 +2,7 @@ import type { ModuleFaq } from '@gia-cb/sdk/modules'
 
 export const faq: ModuleFaq = {
   summary:
-    'O **Plano de Preço** mostra os preços de compra dos itens do plano (camarão, peixes, carnes, hortifrúti, laticínios, secos e bebidas) em **todas as lojas da rede**. A aba **Plano Consolidado** traz, para cada item e no período escolhido, o **melhor** e o **pior preço** com a loja e o mês, o **preço médio**, a **quantidade** e o **total gasto**, agrupados por categoria. É só consulta: nada é gravado.',
+    'O **Plano de Preço** mostra os preços de compra dos itens do plano (camarão, peixes, carnes, hortifrúti, laticínios, secos e bebidas) nas **operações do seu acesso**: todas as abas valem para as operações escolhidas na barra de filtros. A aba **Plano Consolidado** traz, para cada item e no período escolhido, o **melhor** e o **pior preço** com a loja e o mês, o **preço médio**, a **quantidade** e o **total gasto**, agrupados por categoria. É só consulta: nada é gravado.',
   sections: [
     {
       id: 'primeiros-passos',
@@ -12,14 +12,30 @@ export const faq: ModuleFaq = {
 
 1. Escolha o **Período**: o mês inicial, a palavra **até** e o mês final. O botão de
    calendário à esquerda troca entre **um mês só** e **um período** (de um mês até outro).
-2. Clique em **Pesquisar**.
+2. Confira as **Operações**: o campo abre com **todas as operações do seu acesso**
+   marcadas (veja abaixo como escolher outras).
+3. Clique em **Pesquisar**.
 
 A tela abre de **janeiro do ano corrente até o mês corrente**. Nada é consultado antes do
 **Pesquisar**. Depois da pesquisa, a barra de filtros fica numa linha só, para sobrar
-espaço para a tabela; para pesquisar outro período, troque os meses e clique em
+espaço para a tabela; para pesquisar outro período ou outras operações, troque e clique em
 **Pesquisar** de novo.
 
-O consolidado junta **todas as lojas da rede**, para qualquer pessoa com acesso ao módulo.
+## Escolhendo as operações
+
+O campo **Operações**, ao lado do período, vale para **todas as abas**. Ele lista as
+operações do **seu acesso** e abre com todas marcadas.
+
+- Clique no campo para abrir a lista. **Selecionar todas** marca ou desmarca todas de uma vez
+  (a loja de teste da tecnologia não entra no “todas”).
+- **Buscar**: pelo nome, pelo código, pelo estado ou pela região.
+- **Por estado** e **Por região** agrupam as operações: a caixa do grupo marca todas as
+  operações dele, e o “3 de 12” mostra quando o grupo está só em parte.
+- A escolha vale no próximo **Pesquisar**. Sem nenhuma operação marcada, a pesquisa não é
+  feita.
+
+O botão do campo resume a escolha: **Todas as operações**, o nome da operação, a região ou o
+estado inteiro (ex.: **SPC · 20 operações**) ou a quantidade.
       `,
     },
     {
@@ -65,11 +81,11 @@ abaixo dela, os itens.
   o número do item no plano não aparece na tela, só no Excel (coluna **Nº no plano**).
 - **Marca**: de que lista de compras é o item — **CB** (Coco Bambu), **Vasto**, ou **CB e
   Vasto** quando o mesmo produto está nas duas listas (veja “Itens das lojas Vasto”).
-- **Melhor preço**: o **menor** preço pago pelo item no período, entre todas as lojas e
+- **Melhor preço**: o **menor** preço pago pelo item no período, entre as operações escolhidas e
   meses. Preço zero (a loja não comprou) não conta.
 - **Loja do melhor preço**: a loja e o **mês** desse preço (ex.: **73.PLUS CE · 03/2026**).
-  Se duas lojas empatam, vale a primeira em ordem alfabética; na mesma loja, o mês mais
-  antigo.
+  Se duas lojas empatam, vale a primeira em ordem alfabética; na mesma loja, o primeiro
+  mês.
 - **Pior preço** e **Loja do pior preço**: o **maior** preço, do mesmo jeito.
 - **Preço médio**: a **média simples** dos preços do item em cada loja e mês (sem os
   zeros). Cada loja e mês pesa igual, comprando 10 kg ou 5.000 kg.
@@ -86,10 +102,10 @@ R$ 0,00.
       id: 'plano-individual',
       title: 'A aba Plano Individual',
       content: `
-## A rede inteira, mês a mês
+## As operações escolhidas, mês a mês
 
-A aba **Plano Individual** mostra a **rede inteira** (todas as lojas somadas) mês a mês, no
-período da barra de filtros. Os itens são os mesmos do Plano Consolidado: um produto por
+A aba **Plano Individual** mostra as **operações escolhidas** somadas, mês a mês, no período
+da barra de filtros. Os itens são os mesmos do Plano Consolidado: um produto por
 linha, com a **Marca**, agrupados por categoria (as categorias abrem e fecham e ficam presas
 no topo ao rolar).
 
@@ -113,14 +129,16 @@ média contando também as lojas que não compraram (preço zero) — por isso o
 
 ## Gasto a mais sobre faturamento
 
-A barra de indicadores, acima da tabela, mostra **quanto a rede pagou a mais** por não
-comprar pelo menor preço da rede:
+A barra de indicadores, acima da tabela, mostra **quanto as operações escolhidas pagaram a
+mais** por não comprar pelo menor preço da rede. O **menor preço** é sempre o da **rede
+inteira**, mesmo com só algumas operações escolhidas — assim a referência não muda com a
+escolha:
 
 - **Gasto a mais sobre faturamento**: o que foi pago a mais no período ÷ o faturamento das
-  lojas no período.
+  operações escolhidas no período.
 - **Pago acima do menor preço**: para cada item e mês, quanto cada loja pagou acima da loja
   que comprou mais barato o mesmo produto, vezes a quantidade, somando tudo.
-- **Faturamento das lojas**: o faturamento das lojas no período.
+- **Faturamento das lojas**: o faturamento das operações escolhidas no período.
 - **Mês com mais gasto a mais**: o mês de maior porcentagem.
 
 Logo abaixo, a porcentagem de cada mês. Exemplo: se uma loja pagou R$ 60,00 o kg do camarão e
@@ -194,10 +212,11 @@ O painel ao lado mostra, para o item escolhido, o **menor** e o **maior** preço
 período, com a loja, o mês e a unidade, e quantas lojas compraram. Escolha o item na lista do
 painel ou **clique na linha** da tabela. Em telas menores, o painel fica acima da tabela.
 
-## Sub-aba Loja: lojas lado a lado
+## Sub-aba Loja: operações lado a lado
 
-Escolha as lojas no campo **Lojas**, ao lado das sub-abas (abre com as três primeiras); cada
-loja vira uma coluna. A medida é a mesma da sub-aba Ano: **Total** (o que a loja pagou: preço ×
+Cada **operação escolhida** no campo **Operações**, na barra de filtros, vira uma coluna (as
+que não compraram nada no período não aparecem). Para comparar só algumas, escolha-as no
+campo e clique em **Pesquisar**. A medida é a mesma da sub-aba Ano: **Total** (o que a loja pagou: preço ×
 quantidade de cada mês), **Preço** (a média do que ela pagou, só nos meses em que comprou) ou
 **Qtd.**. Na linha da categoria, o total de cada loja.
 
@@ -288,8 +307,12 @@ o lado.
           a: 'A tela mostra o preço **como está no DW**, sem corrigir. Um preço muito acima dos outros (ex.: R$ 1.340,00 o kg num item que costuma custar R$ 60,00) costuma ser erro de lançamento na loja: confira com a loja do pior preço, que aparece ao lado com o mês.',
         },
         {
-          q: 'Vejo todas as lojas mesmo tendo acesso só a algumas?',
-          a: 'Sim. O Plano Consolidado compara a **rede inteira**, para qualquer pessoa com acesso ao módulo.',
+          q: 'Quais lojas aparecem?',
+          a: 'As **operações do seu acesso**, escolhidas no campo **Operações** (abre com todas marcadas). A única conta que olha a **rede inteira** é o **menor preço** usado no gasto a mais: ele é sempre o da rede, para a referência não mudar com a escolha.',
+        },
+        {
+          q: 'Por que o Pesquisar ficou desativado?',
+          a: 'Porque o período e as operações são os mesmos da pesquisa na tela. Troque um deles para pesquisar de novo, ou use o botão de **atualizar** da tabela para buscar os mesmos dados outra vez.',
         },
         {
           q: 'A loja de teste entra no consolidado?',

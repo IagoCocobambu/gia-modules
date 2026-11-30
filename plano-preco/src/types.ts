@@ -40,10 +40,22 @@ export interface ConsolidadoResposta {
   itens: ItemConsolidado[]
 }
 
-/** O período consultado (a foto do clique em Pesquisar). */
+/** O período e as operações consultados (a foto do clique em Pesquisar). */
 export interface Consulta {
   de: string
   ate: string
+  /** As refs das operações escolhidas, em ordem (para a chave do cache). */
+  operacoes: string[]
+  /** As operações por extenso, para o Excel (“todas as operações (104)”, “01.CB GOIANIA”…). */
+  rotuloOperacoes: string
+}
+
+/** Uma operação do escopo do usuário (handler `operacoes`). */
+export interface OperacaoDoEscopo {
+  ref: string
+  nome: string
+  estado: string
+  regiao: string
 }
 
 /** Uma categoria do consolidado, com os seus itens e o total gasto (R11). */

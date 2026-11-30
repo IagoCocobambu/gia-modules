@@ -94,7 +94,7 @@ export async function exportarConsolidado(
   titulo.font = { bold: true, size: 14 }
   const contexto = ws.getCell(2, 1)
   contexto.value = [
-    'toda a rede',
+    consulta.rotuloOperacoes,
     itens.length < totalPesquisa
       ? `${itens.length.toLocaleString('pt-BR')} de ${quantosItens(totalPesquisa)} (busca ou filtro da tabela)`
       : quantosItens(itens.length),
@@ -185,7 +185,7 @@ export async function exportarIndividual(
   ws.getCell(1, 1).value = `${NOME_MODULO} · Plano Individual · ${periodo}`
   ws.getCell(1, 1).font = { bold: true, size: 14 }
   ws.getCell(2, 1).value = [
-    'toda a rede',
+    consulta.rotuloOperacoes,
     itens.length < totalPesquisa
       ? `${itens.length.toLocaleString('pt-BR')} de ${quantosItens(totalPesquisa)} (busca ou filtro da tabela)`
       : quantosItens(itens.length),
@@ -234,7 +234,7 @@ export async function exportarIndividual(
   wg.getCell(1, 1).value = `${NOME_MODULO} · Gasto a mais sobre faturamento · ${periodo}`
   wg.getCell(1, 1).font = { bold: true, size: 14 }
   wg.getCell(2, 1).value =
-    `toda a rede · pago acima do menor preço da rede ÷ faturamento das lojas · ${gerado}`
+    `${consulta.rotuloOperacoes} · pago acima do menor preço da rede ÷ faturamento das lojas · ${gerado}`
   wg.getCell(2, 1).font = { color: { argb: 'FF6B7280' } }
   cabecalho(wg, LINHA_CABECALHO, [
     { titulo: 'Mês', largura: 12 },
@@ -298,6 +298,7 @@ export async function exportarGastoFaturamento(
   ws.getCell(1, 1).value = `${NOME_MODULO} · Gasto vs. Faturamento · ${periodo}`
   ws.getCell(1, 1).font = { bold: true, size: 14 }
   ws.getCell(2, 1).value = [
+    consulta.rotuloOperacoes,
     lojas.length < totalPesquisa
       ? `${lojas.length.toLocaleString('pt-BR')} de ${totalPesquisa.toLocaleString('pt-BR')} lojas (filtro da tabela)`
       : `${lojas.length.toLocaleString('pt-BR')} lojas`,
@@ -414,9 +415,12 @@ export async function exportarComparativoAno(
   topo(
     ws,
     `${NOME_MODULO} · Comparativo por ano · ${atual} × ${anterior}`,
-    itens.length < totalPesquisa
-      ? `${itens.length.toLocaleString('pt-BR')} de ${quantosItens(totalPesquisa)} (filtro da tabela)`
-      : quantosItens(itens.length)
+    [
+      consulta.rotuloOperacoes,
+      itens.length < totalPesquisa
+        ? `${itens.length.toLocaleString('pt-BR')} de ${quantosItens(totalPesquisa)} (filtro da tabela)`
+        : quantosItens(itens.length),
+    ].join(' · ')
   )
   const colunas = [
     { titulo: 'Categoria', largura: 24 },

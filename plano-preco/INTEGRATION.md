@@ -14,15 +14,22 @@ Módulo **só leitura** — não cria tabela nem migration no portal e não grav
 | Handler (`src/server/`) | Fonte                                                                                                                                                                                                          | Acesso                    |
 | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
 | `comparativo.ts`        | a mesma tabela, por item: o período e o mesmo período do ano anterior (preço médio pago, quantidade, total) e o melhor e o pior preço do período                                                               | `GIA_SERVER_DATABASE_URL` |
-| `comparativo-lojas.ts`  | a mesma tabela, por item e loja: preço médio pago, quantidade e total pago (todas as lojas do período, de uma vez)                                                                                             | `GIA_SERVER_DATABASE_URL` |
+| `comparativo-lojas.ts`  | a mesma tabela, por item e loja: preço médio pago, quantidade e total pago (as operações escolhidas com dado no período)                                                                                       | `GIA_SERVER_DATABASE_URL` |
 | `gasto-faturamento.ts`  | a mesma tabela, por loja e mês: pago acima do menor preço da rede, gasto total com os itens e o faturamento da loja (uma vez por mês)                                                                          | `GIA_SERVER_DATABASE_URL` |
 | `individual.ts`         | a mesma tabela, por item e mês (preço médio sem zeros, quantidade, total) e o gasto a mais sobre faturamento (menor preço pago por produto e mês; faturamento da coluna `faturamento`, uma vez por loja e mês) | `GIA_SERVER_DATABASE_URL` |
+| `operacoes.ts`          | `ctx.operacoes()` + `ctx.empresas()` (UF e `regiaoCb`): as operações do escopo do usuário, para o campo Operações — sem consulta ao DW                                                                         | —                         |
 | `consolidado.ts`        | `planos_superset.fato_plano_precos_mat` (DW), agrupada por item (`indice_formatado` + `descricao_indice`) no período                                                                                           | `GIA_SERVER_DATABASE_URL` |
 
 - A tabela é a mesma do painel **Plano de Preços** do Superset: uma linha por loja × mês ×
   item, de 01/2025 a 10/2026 em 30/11/2026 (~163 mil linhas, 89 MB). Uma consulta varre o
   período (1,5 a 2,5 s medidos no `gia dev`).
-- **Toda a rede** (decisão do usuário): o handler não filtra pelo escopo de loja do usuário.
+- **Por operação** (decisão do usuário, 30/11/2026): os handlers do DW recebem `operacoes`
+  (as refs escolhidas no campo Operações), conferem contra o `ctx.operacoes()` (fora do
+  escopo → 403; nenhuma → 422) e filtram a fato casando a operação com a loja do DW pelo
+  **número** e por ser ou não **Vasto** (`docs/conceito.md` §14). O **menor preço** do gasto
+  a mais continua o da rede inteira.
+- O cadastro precisa ter a operação de cada loja do DW (`operacao_ref` no padrão
+  `NN cb` / `NN vst` / `NN conc`…); loja do DW sem operação não aparece para ninguém.
 - Ficam fora a loja `999.VST TECH HOMOLOG`, as linhas `9999 TOTAL` / `99999 TOTAL` e as
   linhas de categoria (`nivel_2 = nivel_1`).
 - O DW tem também o schema `plano_preco` (`indices`, `planos`, `resumo`, `status`), a
@@ -52,13 +59,14 @@ Módulo **só leitura** — não cria tabela nem migration no portal e não grav
 
 ## 4. Permissões e erros
 
-- `plano-preco.ler` — abrir a tela, consultar a **rede inteira** e **exportar** em Excel.
+- `plano-preco.ler` — abrir a tela, consultar as **operações do escopo** do usuário e **exportar** em Excel.
 - `plano-preco.exportar` — **reservada**: não libera nada (não precisa atribuir). Só existe
   porque o `gia validate` exige uma chave de ação.
 
 Grupo na árvore de Grupos e Papéis: Planos › Plano de Preço.
 
-**Erros do handler**: 422 (período ausente ou inválido), 403 (sem permissão), 503 (falha no
+**Erros do handler**: 422 (período ausente ou inválido; nenhuma operação), 403 (sem permissão;
+operação fora do escopo), 503 (falha no
 banco do DW), 504 (DW passou de 30 s). O detalhe técnico fica no log com o prefixo
 `[plano-preco]`.
 

@@ -64,7 +64,9 @@ Traz o painel para o portal (permissões, tour, FAQ, Excel), corrige a mistura d
 ### RF-1: Período
 
 Mês inicial e final (`SeletorDeCompetencia` do SDK); abre de janeiro do ano corrente até o
-mês corrente. Nada é consultado antes do Pesquisar.
+mês corrente. Ao lado, o campo **Operações** (docs/conceito.md §14): as operações do escopo
+do usuário, todas marcadas ao abrir; vale para todas as abas. Nada é consultado antes do
+Pesquisar.
 
 ### RF-2: Abas
 
@@ -92,7 +94,7 @@ cabeçalho que abre e fecha; barra enxuta depois da pesquisa a partir de 900 px 
 
 ### RF-6: Aba Plano Individual
 
-A rede inteira mês a mês (docs/conceito.md §11): barra de indicadores com o **gasto a mais
+As operações escolhidas, somadas, mês a mês (docs/conceito.md §11): barra de indicadores com o **gasto a mais
 sobre faturamento** (corrigido — `docs/gasto-a-mais-correcao.md`) e a % de cada mês; tabela em
 árvore por categoria com uma medida por vez (Total gasto, Preço, Quantidade), um mês por
 coluna e o Período. Excel com duas planilhas (Mês a mês e Gasto a mais).
@@ -107,7 +109,7 @@ Período (docs/conceito.md §12). Excel com os valores e as duas porcentagens.
 
 Sub-aba Ano: por item, o período × o mesmo período do ano anterior (os meses com dado) e a
 variação, uma medida por vez; painel com o melhor e o pior preço do item escolhido (loja, mês,
-unidade). Sub-aba Loja: as lojas escolhidas lado a lado (preço médio pago, quantidade, total
+unidade). Sub-aba Loja: as operações escolhidas na barra lado a lado, uma por coluna (preço médio pago, quantidade, total
 pago). Excel nas duas (docs/conceito.md §13).
 
 ## 4. Telas e fluxos (obrigatório)
@@ -132,7 +134,7 @@ Nenhum no portal (só leitura do DW).
 
 ### 5.2 Permissões (obrigatório)
 
-- `plano-preco.ler` — abrir, consultar a rede inteira e exportar.
+- `plano-preco.ler` — abrir, consultar as operações do seu escopo e exportar.
 - `plano-preco.exportar` — reservada (o `gia validate` exige uma chave de ação).
 
 ### 5.3 Integrações externas
@@ -188,6 +190,12 @@ As regras completas, com exemplos, estão no `docs/conceito.md` §5. Em resumo:
       R$ 19.123.353 (preço R$ 60,01 × R$ 62,66); melhor R$ 40,53/kg · 73.PLUS CE · 03/2026.
 - [x] Comparativo por loja: MIX 26-50, 2026 = R$ 1.287.683 (Goiânia), R$ 1.514.870 (Analia
       Franco), R$ 2.156.979 (JK).
+- [x] Campo Operações ao lado do período, abrindo com todas as do escopo marcadas; com todas,
+      os números são os da rede (MIX 26-50: R$ 40,53 · 73.PLUS CE).
+- [x] Só 01.CB GOIANIA e 03.CB JK: todas as abas recortam; Goiânia 01/2026 = 4,85% (menor
+      preço da rede inteira); sub-aba Loja com as duas colunas.
+- [ ] Operação fora do escopo no corpo do pedido → 403; nenhuma → 422 (conferido no código,
+      não na homologação).
 
 ## 8. Fora de escopo
 
@@ -207,7 +215,10 @@ Sem telemetria própria (o portal registra o acesso à tela).
   lado — contornado no módulo.
 - **Q-02 aberto** (SDK): barras de rolagem do `DataReport` sem o estilo do SDK — contornado com
   a `ROLAGEM_FINA`.
-- **Permissão de rede inteira**: quem tem a `.ler` vê os preços de todas as lojas.
+- **Escopo por operação**: cada pessoa vê só as operações do seu acesso; o **menor preço** do
+  gasto a mais continua o da rede inteira (o valor aparece só dentro da conta, não por loja).
+- **Operação × loja do DW** pelo número e pela marca (docs/conceito.md §14, O5): uma loja nova
+  no DW com nome fora do padrão (`NN.CB …`, `NN.VST …`) não casaria com a operação.
 
 ## 11. Dependências
 

@@ -7,7 +7,7 @@ export const planoPrecoPermissions = definePermissions({
   permissions: [
     {
       key: 'plano-preco.ler',
-      description: 'Consultar e exportar o plano de preço da rede inteira (todas as lojas)',
+      description: 'Consultar e exportar o plano de preço das operações do seu acesso',
       groupPath: ['Planos', 'Plano de Preço'],
     },
     {

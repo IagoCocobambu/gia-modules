@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Construction, Tags } from 'lucide-react'
-import { EmptyState, TourReplayButton, WidthFrame, type PeriodoDeMeses } from '@gia-cb/ui'
+import { EmptyState, toast, TourReplayButton, WidthFrame, type PeriodoDeMeses } from '@gia-cb/ui'
 import { cn } from '@gia-cb/ui/cn'
 import { useTourReplayTrigger } from '@gia-cb/sdk/modules'
 import { useCanAccess } from '@gia-cb/sdk/permissions'
@@ -10,6 +10,7 @@ import {
   useConsolidado,
   useGastoFaturamento,
   useIndividual,
+  useOperacoes,
 } from '../api/plano-preco'
 import { AbaComparativo } from '../components/AbaComparativo'
 import { AbaGastoFaturamento } from '../components/AbaGastoFaturamento'
@@ -18,7 +19,14 @@ import { AbasDoPlano } from '../components/AbasDoPlano'
 import { FiltrosBar } from '../components/FiltrosBar'
 import { MensagemErro } from '../components/MensagemErro'
 import { TabelaConsolidado } from '../components/TabelaConsolidado'
-import { ABAS, NOME_MODULO, periodoInicial, ROLAGEM_FINA } from '../helpers'
+import {
+  ABAS,
+  descreverOperacoes,
+  ehDeTeste,
+  NOME_MODULO,
+  periodoInicial,
+  ROLAGEM_FINA,
+} from '../helpers'
 import { useLarguraArea } from '../hooks/use-largura-area'
 import type { Aba, Consulta, SubAbaComparativo } from '../types'
 
@@ -27,7 +35,10 @@ import type { Aba, Consulta, SubAbaComparativo } from '../types'
 // aparecem no trilho e entram uma a uma.
 // Cada aba busca os seus dados só quando está aberta (o resultado fica em cache ao trocar).
 //
-// Tela: barra de filtros (período) → abas → tabela (`flex-1 min-h-0`). Nada é consultado
+// Todas as abas valem para as operações escolhidas na barra (o escopo do usuário; abrem
+// todas marcadas, menos a de teste).
+//
+// Tela: barra de filtros (período e operações) → abas → tabela (`flex-1 min-h-0`). Nada é consultado
 // antes do Pesquisar.
 
 export function PlanoPrecoView() {
@@ -39,6 +50,22 @@ export function PlanoPrecoView() {
   // antes (o subtítulo da tabela diz até quando).
   const [periodo, setPeriodo] = useState<PeriodoDeMeses>(periodoInicial)
   const [consulta, setConsulta] = useState<Consulta | null>(null)
+  const operacoesQuery = useOperacoes()
+  const operacoes = useMemo(() => operacoesQuery.data ?? [], [operacoesQuery.data])
+  // O rascunho das operações; `null` = ainda não mexeu: todas as de verdade marcadas.
+  const [escolhidas, setEscolhidas] = useState<ReadonlySet<string> | null>(null)
+  const marcadas = useMemo(
+    () => escolhidas ?? new Set(operacoes.filter((o) => !ehDeTeste(o)).map((o) => o.ref)),
+    [escolhidas, operacoes]
+  )
+  const refsMarcadas = useMemo(
+    () =>
+      operacoes
+        .filter((o) => marcadas.has(o.ref))
+        .map((o) => o.ref)
+        .sort(),
+    [operacoes, marcadas]
+  )
   const [aba, setAba] = useState<Aba>('consolidado')
   const [subComparativo, setSubComparativo] = useState<SubAbaComparativo>('ano')
   const [area, setArea] = useState<HTMLDivElement | null>(null)
@@ -71,7 +98,10 @@ export function PlanoPrecoView() {
   const temResultado = ativa !== null && ativa.data !== undefined && !erro
 
   const semAlteracao =
-    consulta !== null && consulta.de === periodo.de && consulta.ate === periodo.ate
+    consulta !== null &&
+    consulta.de === periodo.de &&
+    consulta.ate === periodo.ate &&
+    consulta.operacoes.join(',') === refsMarcadas.join(',')
 
   /** Dispara a pesquisa. Devolve `false` quando ela foi recusada. */
   const pesquisar = (): boolean => {
@@ -80,7 +110,22 @@ export function PlanoPrecoView() {
       void ativa.refetch()
       return true
     }
-    setConsulta({ de: periodo.de, ate: periodo.ate })
+    if (refsMarcadas.length === 0) {
+      toast.error(
+        operacoes.length === 0
+          ? 'As operações ainda não carregaram. Aguarde um instante e pesquise de novo.'
+          : 'Escolha ao menos uma operação.'
+      )
+      return false
+    }
+    const escolhidasAgora = operacoes.filter((o) => marcadas.has(o.ref))
+    const todasDeVerdade = operacoes.every((o) => ehDeTeste(o) || marcadas.has(o.ref))
+    setConsulta({
+      de: periodo.de,
+      ate: periodo.ate,
+      operacoes: refsMarcadas,
+      rotuloOperacoes: descreverOperacoes(escolhidasAgora, todasDeVerdade),
+    })
     return true
   }
 
@@ -121,20 +166,30 @@ export function PlanoPrecoView() {
         />
       </div>
     )
+  } else if (!consulta && operacoesQuery.error) {
+    conteudo = (
+      <div className="flex min-h-0 flex-1 justify-center overflow-y-auto px-4 py-12">
+        <MensagemErro
+          erro={operacoesQuery.error}
+          origem="Operações do seu acesso"
+          onTentarDeNovo={() => void operacoesQuery.refetch()}
+        />
+      </div>
+    )
   } else if (!consulta) {
     conteudo = (
       <div className="flex min-h-0 flex-1 items-start justify-center rounded-lg border border-border bg-surface">
         <EmptyState
           icon={Tags}
-          title="Escolha o período"
-          description="Escolha o mês inicial e o mês final e clique em Pesquisar. Os planos juntam todas as lojas da rede."
+          title="Escolha o período e as operações"
+          description="Escolha o mês inicial e o mês final, confira as operações e clique em Pesquisar. Os planos juntam as operações escolhidas."
         />
       </div>
     )
   } else if (aba === 'comparativo') {
     conteudo = (
       <AbaComparativo
-        key={`${consulta.de}|${consulta.ate}`}
+        key={`${consulta.de}|${consulta.ate}|${consulta.operacoes.join(',')}`}
         consulta={consulta}
         subAba={subComparativo}
         onSubAba={setSubComparativo}
@@ -155,7 +210,7 @@ export function PlanoPrecoView() {
   } else if (aba === 'gasto-faturamento') {
     conteudo = (
       <AbaGastoFaturamento
-        key={`${consulta.de}|${consulta.ate}`}
+        key={`${consulta.de}|${consulta.ate}|${consulta.operacoes.join(',')}`}
         consulta={consulta}
         dados={gastoQuery.data}
         carregando={carregando}
@@ -168,7 +223,7 @@ export function PlanoPrecoView() {
     conteudo = (
       <AbaIndividual
         // Outro período: a aba recomeça (categorias abertas, sem ordenação).
-        key={`${consulta.de}|${consulta.ate}`}
+        key={`${consulta.de}|${consulta.ate}|${consulta.operacoes.join(',')}`}
         consulta={consulta}
         dados={individualQuery.data}
         carregando={carregando}
@@ -186,7 +241,7 @@ export function PlanoPrecoView() {
       >
         <TabelaConsolidado
           // Outro período: a tabela recomeça (categorias abertas, sem ordenação).
-          key={`${consulta.de}|${consulta.ate}`}
+          key={`${consulta.de}|${consulta.ate}|${consulta.operacoes.join(',')}`}
           consulta={consulta}
           itens={consolidadoQuery.data?.itens ?? []}
           carregando={carregando}
@@ -215,6 +270,10 @@ export function PlanoPrecoView() {
         <FiltrosBar
           periodo={periodo}
           onPeriodoChange={setPeriodo}
+          operacoes={operacoes}
+          carregandoOperacoes={operacoesQuery.isLoading}
+          marcadas={marcadas}
+          onMarcadasChange={setEscolhidas}
           pesquisando={carregando}
           onPesquisar={pesquisar}
           semAlteracao={semAlteracao && !ativa?.isError}

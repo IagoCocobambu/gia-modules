@@ -21,15 +21,14 @@ import type {
 import { BotaoCategorias, CartaoCategoria, CelulaItem } from './PecasDaArvore'
 import { SeloMarca } from './SeloMarca'
 
-// Plano Comparativo, sub-aba Loja (docs/conceito.md §13): as lojas ESCOLHIDAS lado a lado
-// (L1 — o campo Lojas fica na barra das sub-abas, AbaComparativo), uma coluna por loja e UMA
-// medida por vez (L4): o preço médio pago (L2), a quantidade ou o total que a loja pagou
-// (L3). A árvore por categoria é a mesma das outras abas. O handler traz todas as lojas do
-// período: trocar as lojas é imediato.
+// Plano Comparativo, sub-aba Loja (docs/conceito.md §13): as operações escolhidas na barra
+// de filtros lado a lado (L1), uma coluna por operação com compra no período, e UMA medida
+// por vez (L4): o preço médio pago (L2), a quantidade ou o total que a loja pagou (L3). A
+// árvore por categoria é a mesma das outras abas.
 
 type Linha = LinhaDe<ItemPorLoja>
 
-// Rótulos curtos: com o campo Lojas, a barra da tabela não cabia numa linha.
+// Rótulos curtos, para a barra da tabela caber numa linha.
 const MEDIDAS: { value: MedidaComparativo; label: string }[] = [
   { value: 'total', label: 'Total' },
   { value: 'preco', label: 'Preço' },
@@ -65,8 +64,6 @@ interface Props {
   dados: ComparativoLojasResposta | undefined
   carregando: boolean
   onAtualizar: () => void
-  /** As lojas escolhidas (o campo Lojas fica na barra das sub-abas — AbaComparativo). */
-  lojas: string[]
   compacto: boolean
   comTour: boolean
 }
@@ -76,13 +73,13 @@ export function ComparativoLojas({
   dados,
   carregando,
   onAtualizar,
-  lojas,
   compacto,
   comTour,
 }: Props) {
   const itens = useMemo(() => dados?.itens ?? [], [dados])
-  const todas = useMemo(() => dados?.lojas ?? [], [dados])
-  const posicao = useMemo(() => new Map(todas.map((l, i) => [l, i])), [todas])
+  // Uma coluna por loja que o handler trouxe: as operações escolhidas com dado no período.
+  const lojas = useMemo(() => dados?.lojas ?? [], [dados])
+  const posicao = useMemo(() => new Map(lojas.map((l, i) => [l, i])), [lojas])
   const [medida, setMedida] = useState<MedidaComparativo>('total')
 
   const valor = useCallback(
@@ -153,7 +150,7 @@ export function ComparativoLojas({
   const exportar = async (visiveis: Linha[]) => {
     const lista = itensDasLinhas(visiveis)
     if (lista.length === 0 || lojas.length === 0 || !dados) {
-      toast.error('Nada para exportar: escolha ao menos uma loja.')
+      toast.error('Nada para exportar.')
       return
     }
     try {
@@ -173,7 +170,6 @@ export function ComparativoLojas({
         fillHeight={!compacto}
         title="Comparativo por loja"
         loading={carregando}
-        // Sem loja escolhida, a tabela fica vazia e o estado vazio pede para escolher.
         data={lojas.length > 0 ? arvore.linhas : []}
         columns={colunas}
         getRowId={(l) => l.id}
@@ -255,12 +251,8 @@ export function ComparativoLojas({
         emptyState={
           <EmptyState
             icon={Store}
-            title={todas.length === 0 ? 'Sem plano de preço no período' : 'Escolha as lojas'}
-            description={
-              todas.length === 0
-                ? `Não há preços no DW de ${formatPeriodo(consulta.de, consulta.ate)}. Escolha outro período e pesquise de novo.`
-                : 'Use o campo Lojas, ao lado das sub-abas, para escolher as lojas que quer comparar.'
-            }
+            title="Sem plano de preço no período"
+            description={`Não há preços das operações escolhidas em ${formatPeriodo(consulta.de, consulta.ate)}. Escolha outro período ou outras operações e pesquise de novo.`}
           />
         }
       />

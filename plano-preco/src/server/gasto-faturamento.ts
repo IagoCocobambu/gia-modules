@@ -18,6 +18,8 @@ interface Body {
   de: string
   /** `AAAA-MM`, o último mês do período (incluído). */
   ate: string
+  /** As refs das operações escolhidas (`ctx.operacoes()`). */
+  operacoes: string[]
 }
 
 interface ValoresDaLoja {
@@ -48,10 +50,39 @@ interface Resposta {
 
 const MES = /^(\d{4})-(0[1-9]|1[0-2])$/
 const LOJA_TESTE = '999.VST TECH HOMOLOG'
+const LOJA_VASTO = '(VST|VASTO)'
 const LINHAS_TOTAL = ['9999 TOTAL', '99999 TOTAL']
 
 /** Tempo limite da consulta ao DW (abaixo do tempo da Edge Function). */
 const TIMEOUT_MS = 30_000
+
+/**
+ * A chave que casa a operação do portal com a “loja” do DW (docs/conceito.md §14): o número
+ * da loja, sem zeros à esquerda, e se é Vasto. `01 cb` → `1|cb`; `17 vst` → `17|vst`;
+ * `33 conc` → `33|cb`. No DW a mesma chave sai do nome (`17.VST RECIFE` → `17|vst`).
+ */
+function chaveDaOperacao(ref: string): string {
+  const [num = '', sufixo = ''] = ref.trim().toLowerCase().split(/\s+/)
+  return `${num.replace(/^0+(?=\d)/, '')}|${sufixo === 'vst' ? 'vst' : 'cb'}`
+}
+
+/**
+ * As operações pedidas, conferidas contra o escopo do usuário (`ctx.operacoes()`), em
+ * chaves do DW. Nenhuma → 422; alguma fora do escopo → 403.
+ */
+function chavesDasOperacoes(pedidas: unknown, escopo: Array<{ ref: string }>): string[] {
+  if (!Array.isArray(pedidas) || pedidas.length === 0)
+    throw new HttpError(422, 'Escolha ao menos uma operação.')
+  const permitidas = new Set(escopo.map((o) => o.ref))
+  const chaves = new Set<string>()
+  for (const p of pedidas) {
+    const ref = String(p)
+    if (!permitidas.has(ref))
+      throw new HttpError(403, 'Uma das operações escolhidas não está no seu acesso.')
+    chaves.add(chaveDaOperacao(ref))
+  }
+  return [...chaves]
+}
 
 /** Consulta ao DW com tempo limite; erro técnico só no log (padrão 14). */
 async function consultar<T>(oQue: string, consulta: () => PromiseLike<T>): Promise<T> {
@@ -97,6 +128,7 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
   if (de > ate) throw new HttpError(422, 'O mês inicial vem depois do mês final.')
   const inicio = Number(mDe[1]) * 100 + Number(mDe[2])
   const fim = Number(mAte[1]) * 100 + Number(mAte[2])
+  const chaves = chavesDasOperacoes(ctx.body?.operacoes, await ctx.operacoes())
 
   const linhas = await consultar(
     'gasto vs. faturamento',
@@ -113,7 +145,8 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
     >`
       with base as (
         select ano, mes, loja, regiao_cb, indice_formatado as idx, descricao_indice as d, preco,
-               quantidade, faturamento
+               quantidade, faturamento,
+        (ltrim(trim(split_part(loja, '.', 1)), '0') || '|' || case when loja ~* ${LOJA_VASTO} then 'vst' else 'cb' end) = any(${chaves}) as escolhida
         from planos_superset.fato_plano_precos_mat
         where ano * 100 + mes between ${inicio} and ${fim}
           and loja <> ${LOJA_TESTE}
@@ -129,12 +162,12 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
                sum((b.preco - m.menor) * b.quantidade) as a_mais,
                sum(b.preco * b.quantidade) as gasto
         from base b join menor m using (ano, mes, idx, d)
-        where b.preco > 0
+        where b.preco > 0 and b.escolhida
         group by b.ano, b.mes, b.loja
       ),
       lojas as (
         select ano, mes, loja, max(regiao_cb) as regiao, max(faturamento) as faturamento
-        from base group by ano, mes, loja
+        from base where escolhida group by ano, mes, loja
       )
       select l.ano, l.mes, l.loja, l.regiao,
              coalesce(c.a_mais, 0) as a_mais, coalesce(c.gasto, 0) as gasto, l.faturamento

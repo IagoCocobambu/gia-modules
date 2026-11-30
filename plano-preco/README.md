@@ -1,9 +1,9 @@
 # Plano de Preço
 
 Módulo do portal GIA (`plano-preco`, menu **Dashboards › Planos › Plano de Preço**): os preços de
-compra dos itens do plano em toda a rede. Na 0.1.0, a aba **Plano Consolidado** — melhor e pior
-preço de cada item com a loja e o mês, preço médio, quantidade e total gasto, por categoria. Só
-leitura. Dados do DW (`planos_superset.fato_plano_precos_mat`).
+compra dos itens do plano nas operações do acesso de cada pessoa (campo **Operações**, ao lado do
+período, vale para todas as abas). Na 0.1.0, as abas Plano Consolidado, Plano Individual, Gasto
+vs. Faturamento e Plano Comparativo. Só leitura. Dados do DW (`planos_superset.fato_plano_precos_mat`).
 
 - Conceito e decisões: `docs/conceito.md` (no repositório; não vai no pacote)
 - Requisitos: [`PRD.md`](PRD.md) · Handoff: [`INTEGRATION.md`](INTEGRATION.md)

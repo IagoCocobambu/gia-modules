@@ -5,6 +5,16 @@
 Primeira versão, a partir do painel **Plano de Preços** do Superset sobre
 `planos_superset.fato_plano_precos_mat`.
 
+- **Operações em todas as abas (30/11/2026)**: campo **Operações** ao lado do período (na
+  barra completa e na enxuta), com as operações do escopo do usuário (`ctx.operacoes()`,
+  handler novo `operacoes`), todas marcadas ao abrir. Seletor derivado do Dashboard de Contas
+  (`EscolhaDeOperacoes`: busca, por estado, por região), sem o interruptor de consolidar.
+  Os cinco handlers do DW recebem as operações, conferem o escopo (403/422) e filtram a fato
+  pelo número da loja e pela marca; o menor preço do gasto a mais continua o da rede
+  inteira. Na sub-aba Loja do Comparativo, uma coluna por operação escolhida (saiu o campo
+  Lojas). O Excel diz as operações escolhidas. `gia.config.ts` com as 105 operações do
+  cadastro e a UF e a região das Empresas.
+
 - **Período no padrão do SDK (30/11/2026)**: o `SeletorDeCompetencia` do SDK, como entregue
   (proposta A de `docs/artefatos/periodo-propostas.html`). Os atalhos com De/Até (proposta C)
   foram testados e desfeitos: o usuário preferiu o padrão do SDK.

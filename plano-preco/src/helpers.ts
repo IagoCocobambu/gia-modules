@@ -237,3 +237,20 @@ export function formatPercentual(fracao: number | null): string {
 export function formatMoedaInteira(v: number): string {
   return `R$ ${v.toLocaleString('pt-BR', { maximumFractionDigits: 0 })}`
 }
+
+/** As operações escolhidas por extenso, para o Excel: todas, até 3 nomes ou a contagem. */
+export function descreverOperacoes(
+  escolhidas: Array<{ nome: string }>,
+  todasDeVerdade: boolean
+): string {
+  const n = escolhidas.length
+  if (todasDeVerdade) return `todas as operações (${n.toLocaleString('pt-BR')})`
+  if (n <= 3) return escolhidas.map((o) => o.nome).join(', ')
+  return `${n.toLocaleString('pt-BR')} operações`
+}
+
+/** A loja de teste da tecnologia (999): não entra no "Selecionar todas" das operações. */
+export function ehDeTeste(o: { nome: string }): boolean {
+  const ponto = o.nome.indexOf('.')
+  return (ponto < 0 ? o.nome : o.nome.slice(0, ponto)).trim() === '999'
+}

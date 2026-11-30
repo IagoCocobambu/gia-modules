@@ -455,10 +455,26 @@
       code {
         font-size: 0.92em;
       }
-          .heat { border-radius: 4px; padding: 1px 5px; }
-      .bar { display: inline-block; height: 6px; border-radius: 3px; background: var(--wa); vertical-align: middle; margin-right: 6px; opacity: .8; }
-      tr.reg td { background: var(--mu); font-weight: 700; }
-      tr.reg td:first-child { background: var(--mu); }
+      .heat {
+        border-radius: 4px;
+        padding: 1px 5px;
+      }
+      .bar {
+        display: inline-block;
+        height: 6px;
+        border-radius: 3px;
+        background: var(--wa);
+        vertical-align: middle;
+        margin-right: 6px;
+        opacity: 0.8;
+      }
+      tr.reg td {
+        background: var(--mu);
+        font-weight: 700;
+      }
+      tr.reg td:first-child {
+        background: var(--mu);
+      }
     </style>
   </head>
   <body>
@@ -466,9 +482,9 @@
       <h1>Plano de Preço — tela da aba Gasto vs. Faturamento</h1>
       <p class="lead">
         Uma linha por loja, um mês por coluna, com a <b>porcentagem sobre o faturamento da loja</b>:
-        o <b>gasto a mais</b> (pago acima do menor preço da rede, conta corrigida) ou o <b>gasto
-        total</b> com os itens do plano — um seletor troca entre os dois. Dados reais do DW,
-        <b>01/2026 a 10/2026</b>, 11 das 94 lojas. Só peças do <code>@gia-cb/ui</code> alpha.72
+        o <b>gasto a mais</b> (pago acima do menor preço da rede, conta corrigida) ou o
+        <b>gasto total</b> com os itens do plano — um seletor troca entre os dois. Dados reais do
+        DW, <b>01/2026 a 10/2026</b>, 11 das 94 lojas. Só peças do <code>@gia-cb/ui</code> alpha.72
         (<b>DataReport</b>, <b>SegmentedControl</b>) e a barra de indicadores do padrão 3, que o
         módulo já usa no Plano Individual.
       </p>
@@ -477,12 +493,44 @@
         <h2>Comparação e recomendação</h2>
         <div style="overflow-x: auto">
           <table>
-            <tr><th>Proposta</th><th>Como lê as lojas</th><th>Resumo da rede</th><th>Destaque</th></tr>
-            <tr><td>A — Tabela simples</td><td>uma linha por loja, por número</td><td>não</td><td>não</td></tr>
-            <tr><td>B — Indicadores + tabela</td><td>uma linha por loja</td><td>barra de indicadores</td><td>não</td></tr>
-            <tr><td><b>C — Por região</b></td><td>lojas agrupadas na região da rede (NCO, NE, SPC, SPISE, SUL), que abre e fecha</td><td>barra de indicadores + linha da região</td><td>não</td></tr>
-            <tr><td>D — Mapa de calor</td><td>uma linha por loja</td><td>barra de indicadores</td><td>fundo da célula pela porcentagem</td></tr>
-            <tr><td>E — Ranking</td><td>da maior para a menor no período, com barra</td><td>barra de indicadores</td><td>barra no Período</td></tr>
+            <tr>
+              <th>Proposta</th>
+              <th>Como lê as lojas</th>
+              <th>Resumo da rede</th>
+              <th>Destaque</th>
+            </tr>
+            <tr>
+              <td>A — Tabela simples</td>
+              <td>uma linha por loja, por número</td>
+              <td>não</td>
+              <td>não</td>
+            </tr>
+            <tr>
+              <td>B — Indicadores + tabela</td>
+              <td>uma linha por loja</td>
+              <td>barra de indicadores</td>
+              <td>não</td>
+            </tr>
+            <tr>
+              <td><b>C — Por região</b></td>
+              <td>
+                lojas agrupadas na região da rede (NCO, NE, SPC, SPISE, SUL), que abre e fecha
+              </td>
+              <td>barra de indicadores + linha da região</td>
+              <td>não</td>
+            </tr>
+            <tr>
+              <td>D — Mapa de calor</td>
+              <td>uma linha por loja</td>
+              <td>barra de indicadores</td>
+              <td>fundo da célula pela porcentagem</td>
+            </tr>
+            <tr>
+              <td>E — Ranking</td>
+              <td>da maior para a menor no período, com barra</td>
+              <td>barra de indicadores</td>
+              <td>barra no Período</td>
+            </tr>
           </table>
         </div>
         <p>
@@ -494,46 +542,220 @@
       </section>
     </div>
     <script>
-      const MESES = ['01','02','03','04','05','06','07','08','09','10']
+      const MESES = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10']
       const L = [
-        ['01.CB GOIANIA','NCO',[4.85,5.77,6.97,7.07,6.04,7.20,6.88,6.52,7.43,5.98],[21.10,21.65,13.68,19.67,26.39,15.25,32.21,17.29,15.51,21.12],6.47,20.37],
-        ['02.CB ANALIA FRANCO','SPC',[5.02,5.68,6.52,7.10,4.63,6.57,6.02,8.56,9.69,5.86],[25.00,37.49,19.07,26.58,19.75,24.66,25.47,25.02,29.06,31.74],6.60,26.35],
-        ['03.CB JK','SPC',[33.63,38.90,69.00,48.33,44.85,57.36,86.94,37.83,48.36,50.00],[60.84,72.64,109.98,73.84,80.23,97.79,129.28,84.78,61.68,64.18],51.30,83.34],
-        ['04.CB SAO LUIS','NE',[4.31,5.33,7.50,6.76,5.65,7.95,6.10,7.99,8.60,7.34],[10.27,26.52,13.74,15.80,16.59,27.04,14.51,22.33,15.53,22.64],6.70,18.29],
-        ['05.CB LAGO SUL','NCO',[4.50,4.47,5.24,6.87,4.77,5.17,5.91,5.56,8.24,3.86],[17.14,15.13,11.46,20.53,22.43,14.47,22.75,11.65,24.20,13.22],5.46,17.28],
-        ['12.CB BEIRA MAR','NE',[5.18,4.82,6.99,5.19,5.51,5.56,4.14,6.11,6.27,5.65],[19.03,13.01,17.72,15.69,22.71,16.84,12.18,15.28,15.47,13.36],5.49,16.08],
-        ['13.CB MARKET PLACE','SPC',[5.09,3.96,7.90,4.70,3.78,6.48,5.70,6.01,7.52,6.09],[25.16,20.84,19.21,13.71,13.71,14.45,17.83,15.23,23.06,32.00],5.73,19.48],
-        ['17.VST RECIFE','NE',[1.49,1059.61,1.25,1.16,0.67,4.75,null,null,null,null],[7.72,1694.02,6.64,8.94,4.58,14.77,null,null,null,null],178.41,292.76],
-        ['23.CB MANAUS','NCO',[4.99,7.35,9.18,6.91,9.65,7.39,7.86,14.85,10.00,6.26],[36.98,17.83,17.06,14.33,43.31,16.04,17.45,26.32,41.48,16.84],8.51,25.05],
-        ['26.CB UBERLANDIA','SPISE',[14.43,2.88,3.77,4.25,2.58,3.37,2.40,4.46,5.03,3.63],[16.77,14.75,12.99,16.56,11.26,18.29,18.43,17.03,15.13,13.92],4.81,15.47],
-        ['73.PLUS CE','NE',[1.07,0.71,1.12,0.67,0.58,0.63,0.84,1.56,1.49,0.55],[2.98,1.90,2.33,2.23,1.71,1.79,2.64,3.13,2.86,2.32],0.92,2.39],
+        [
+          '01.CB GOIANIA',
+          'NCO',
+          [4.85, 5.77, 6.97, 7.07, 6.04, 7.2, 6.88, 6.52, 7.43, 5.98],
+          [21.1, 21.65, 13.68, 19.67, 26.39, 15.25, 32.21, 17.29, 15.51, 21.12],
+          6.47,
+          20.37,
+        ],
+        [
+          '02.CB ANALIA FRANCO',
+          'SPC',
+          [5.02, 5.68, 6.52, 7.1, 4.63, 6.57, 6.02, 8.56, 9.69, 5.86],
+          [25.0, 37.49, 19.07, 26.58, 19.75, 24.66, 25.47, 25.02, 29.06, 31.74],
+          6.6,
+          26.35,
+        ],
+        [
+          '03.CB JK',
+          'SPC',
+          [33.63, 38.9, 69.0, 48.33, 44.85, 57.36, 86.94, 37.83, 48.36, 50.0],
+          [60.84, 72.64, 109.98, 73.84, 80.23, 97.79, 129.28, 84.78, 61.68, 64.18],
+          51.3,
+          83.34,
+        ],
+        [
+          '04.CB SAO LUIS',
+          'NE',
+          [4.31, 5.33, 7.5, 6.76, 5.65, 7.95, 6.1, 7.99, 8.6, 7.34],
+          [10.27, 26.52, 13.74, 15.8, 16.59, 27.04, 14.51, 22.33, 15.53, 22.64],
+          6.7,
+          18.29,
+        ],
+        [
+          '05.CB LAGO SUL',
+          'NCO',
+          [4.5, 4.47, 5.24, 6.87, 4.77, 5.17, 5.91, 5.56, 8.24, 3.86],
+          [17.14, 15.13, 11.46, 20.53, 22.43, 14.47, 22.75, 11.65, 24.2, 13.22],
+          5.46,
+          17.28,
+        ],
+        [
+          '12.CB BEIRA MAR',
+          'NE',
+          [5.18, 4.82, 6.99, 5.19, 5.51, 5.56, 4.14, 6.11, 6.27, 5.65],
+          [19.03, 13.01, 17.72, 15.69, 22.71, 16.84, 12.18, 15.28, 15.47, 13.36],
+          5.49,
+          16.08,
+        ],
+        [
+          '13.CB MARKET PLACE',
+          'SPC',
+          [5.09, 3.96, 7.9, 4.7, 3.78, 6.48, 5.7, 6.01, 7.52, 6.09],
+          [25.16, 20.84, 19.21, 13.71, 13.71, 14.45, 17.83, 15.23, 23.06, 32.0],
+          5.73,
+          19.48,
+        ],
+        [
+          '17.VST RECIFE',
+          'NE',
+          [1.49, 1059.61, 1.25, 1.16, 0.67, 4.75, null, null, null, null],
+          [7.72, 1694.02, 6.64, 8.94, 4.58, 14.77, null, null, null, null],
+          178.41,
+          292.76,
+        ],
+        [
+          '23.CB MANAUS',
+          'NCO',
+          [4.99, 7.35, 9.18, 6.91, 9.65, 7.39, 7.86, 14.85, 10.0, 6.26],
+          [36.98, 17.83, 17.06, 14.33, 43.31, 16.04, 17.45, 26.32, 41.48, 16.84],
+          8.51,
+          25.05,
+        ],
+        [
+          '26.CB UBERLANDIA',
+          'SPISE',
+          [14.43, 2.88, 3.77, 4.25, 2.58, 3.37, 2.4, 4.46, 5.03, 3.63],
+          [16.77, 14.75, 12.99, 16.56, 11.26, 18.29, 18.43, 17.03, 15.13, 13.92],
+          4.81,
+          15.47,
+        ],
+        [
+          '73.PLUS CE',
+          'NE',
+          [1.07, 0.71, 1.12, 0.67, 0.58, 0.63, 0.84, 1.56, 1.49, 0.55],
+          [2.98, 1.9, 2.33, 2.23, 1.71, 1.79, 2.64, 3.13, 2.86, 2.32],
+          0.92,
+          2.39,
+        ],
       ]
-      const pct = (v) => (v == null ? '<span class="vazio">—</span>' : v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%')
+      const pct = (v) =>
+        v == null
+          ? '<span class="vazio">—</span>'
+          : v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%'
       const seg = `<span class="seg"><span class="on">Gasto a mais</span><span>Gasto total</span></span>`
-      const cab = (titulo, sub) => `<div class="cab"><div><b>${titulo}</b><small>${sub}</small></div><div class="acoes">${seg}<span class="ic"></span><span class="ic"></span><span class="ic"></span></div></div>`
-      const barra = (cel) => `<div class="barra"><div class="ind-i t-wa"><span class="q">%</span><div><div class="v">6,23%</div><div class="l">gasto a mais sobre faturamento (rede)</div></div></div><div class="ind-i t-n"><span class="q">R$</span><div><div class="v">17,74%</div><div class="l">gasto total sobre faturamento (rede)</div></div></div><div class="ind-i t-wa"><span class="q">▲</span><div><div class="v">17.VST RECIFE · 178,41%</div><div class="l">loja com mais gasto a mais</div></div></div><div class="ind-i t-p"><span class="q">½</span><div><div class="v">5,17%</div><div class="l">mediana das lojas</div></div></div></div>`
-      const cabT = (extra = '') => `<tr><th>Loja</th>${extra}${MESES.map((m) => `<th>${m}/2026</th>`).join('')}<th>Período</th></tr>`
-      const linha = (l, opts = {}) => `<tr><td class="${opts.ind ? 'ind' : ''}">${l[0]}</td>${opts.reg ? `<td>${l[1]}</td>` : ''}${l[2].map((v) => `<td>${opts.heat ? heat(v) : pct(v)}</td>`).join('')}<td><b>${opts.bar ? `<span class="bar" style="width:${Math.min(60, l[4])}px"></span>` : ''}${pct(l[4])}</b></td></tr>`
-      const heat = (v) => { if (v == null) return pct(v); const a = Math.min(1, v / 12); return `<span class="heat" style="background:color-mix(in oklab, var(--wa) ${Math.round(a * 45)}%, transparent)">${pct(v)}</span>` }
+      const cab = (titulo, sub) =>
+        `<div class="cab"><div><b>${titulo}</b><small>${sub}</small></div><div class="acoes">${seg}<span class="ic"></span><span class="ic"></span><span class="ic"></span></div></div>`
+      const barra = (cel) =>
+        `<div class="barra"><div class="ind-i t-wa"><span class="q">%</span><div><div class="v">6,23%</div><div class="l">gasto a mais sobre faturamento (rede)</div></div></div><div class="ind-i t-n"><span class="q">R$</span><div><div class="v">17,74%</div><div class="l">gasto total sobre faturamento (rede)</div></div></div><div class="ind-i t-wa"><span class="q">▲</span><div><div class="v">17.VST RECIFE · 178,41%</div><div class="l">loja com mais gasto a mais</div></div></div><div class="ind-i t-p"><span class="q">½</span><div><div class="v">5,17%</div><div class="l">mediana das lojas</div></div></div></div>`
+      const cabT = (extra = '') =>
+        `<tr><th>Loja</th>${extra}${MESES.map((m) => `<th>${m}/2026</th>`).join('')}<th>Período</th></tr>`
+      const linha = (l, opts = {}) =>
+        `<tr><td class="${opts.ind ? 'ind' : ''}">${l[0]}</td>${opts.reg ? `<td>${l[1]}</td>` : ''}${l[2].map((v) => `<td>${opts.heat ? heat(v) : pct(v)}</td>`).join('')}<td><b>${opts.bar ? `<span class="bar" style="width:${Math.min(60, l[4])}px"></span>` : ''}${pct(l[4])}</b></td></tr>`
+      const heat = (v) => {
+        if (v == null) return pct(v)
+        const a = Math.min(1, v / 12)
+        return `<span class="heat" style="background:color-mix(in oklab, var(--wa) ${Math.round(a * 45)}%, transparent)">${pct(v)}</span>`
+      }
       const tabela = (rows) => `<div class="rolar"><table>${rows}</table></div>`
-      const REG = { NCO: [5.44, 17], NE: [7.55, 16], SPC: [7.46, 20], SPISE: [5.24, 32], SUL: [5.47, 9] }
-      const cel = (l) => `<div class="mcard"><div class="t"><span>${l[0]}</span><span class="mf">${l[1]}</span></div><div class="lin"><span>Período</span><span><b>${pct(l[4])}</b></span></div>${MESES.slice(7).map((m, i) => `<div class="lin"><span>${m}/2026</span><span>${pct(l[2][i + 7])}</span></div>`).join('')}<div class="lin" style="color:var(--p)"><span>ver os 10 meses</span><span></span></div></div>`
+      const REG = {
+        NCO: [5.44, 17],
+        NE: [7.55, 16],
+        SPC: [7.46, 20],
+        SPISE: [5.24, 32],
+        SUL: [5.47, 9],
+      }
+      const cel = (l) =>
+        `<div class="mcard"><div class="t"><span>${l[0]}</span><span class="mf">${l[1]}</span></div><div class="lin"><span>Período</span><span><b>${pct(l[4])}</b></span></div>${MESES.slice(
+          7
+        )
+          .map(
+            (m, i) =>
+              `<div class="lin"><span>${m}/2026</span><span>${pct(l[2][i + 7])}</span></div>`
+          )
+          .join(
+            ''
+          )}<div class="lin" style="color:var(--p)"><span>ver os 10 meses</span><span></span></div></div>`
       const P = [
-        { titulo: 'A — Tabela simples', what: 'DataReport com uma linha por loja (na ordem do número), um mês por coluna e o Período; o seletor Gasto a mais / Gasto total na barra da tabela. Sem resumo da rede.', altura: 'só a tabela', pro: 'A mais direta; igual ao quadro de hoje, com a conta certa.', con: '94 linhas sem resumo: para saber como está a rede, é preciso olhar loja a loja.',
-          html: (c) => `<div class="tela"><div class="card">${cab('Gasto sobre faturamento', 'Toda a rede · 01/2026 a 10/2026 · 94 lojas')}${c ? L.slice(0, 2).map(cel).join('') : tabela(cabT() + L.map((l) => linha(l)).join(''))}</div></div>` },
-        { titulo: 'B — Indicadores + tabela', what: 'A tabela da A com a barra de indicadores do padrão 3 em cima, como no Plano Individual: gasto a mais e gasto total da rede no período, a loja com mais gasto a mais e a mediana das lojas.', altura: '~70 px da barra (recolhe pelo botão Totais) + a tabela', pro: 'O resumo da rede à vista; mesmo desenho do Plano Individual.', con: 'A barra repete o 6,23% que já está no Plano Individual; ainda são 94 linhas soltas.',
-          html: (c) => `<div class="tela">${barra(c)}<div class="card">${cab('Gasto sobre faturamento', 'Toda a rede · 01/2026 a 10/2026 · 94 lojas')}${c ? L.slice(0, 2).map(cel).join('') : tabela(cabT() + L.map((l) => linha(l)).join(''))}</div></div>` },
-        { rec: true, titulo: 'C — Por região da rede', what: 'As lojas agrupadas pela região da rede (NCO, NE, SPC, SPISE, SUL), numa árvore como as categorias das outras abas: a linha da região mostra a porcentagem da região (soma do gasto ÷ soma do faturamento das lojas dela), abre e fecha e fica presa no topo ao rolar. Barra de indicadores em cima, como na B.', altura: '~70 px da barra + a tabela', pro: 'Compara as regiões de cara; com tudo fechado, vira um resumo de 5 linhas; mesmo jeito de ler das outras abas.', con: 'Loja sem região no DW fica num grupo “Sem região”; a ordem dentro da região é pelo número (ordenar pela coluna reorganiza só dentro de cada região).',
-          html: (c) => { let r = cabT(); for (const [g, [v, n]] of Object.entries(REG)) { r += `<tr class="reg"><td>▾ ${g} <span class="mf">${n} lojas</span></td>${MESES.map(() => '<td></td>').join('')}<td>${pct(v)}</td></tr>`; r += L.filter((l) => l[1] === g).map((l) => linha(l, { ind: true })).join('') } return `<div class="tela">${barra(c)}<div class="card">${cab('Gasto sobre faturamento', 'Toda a rede · 01/2026 a 10/2026 · 94 lojas em 5 regiões')}${c ? `<div class="mcard" style="font-weight:700">NCO <span class="mf">17 lojas · 5,44%</span></div>` + L.filter((l) => l[1] === 'NCO').slice(0, 2).map(cel).join('') : tabela(r)}</div></div>` } },
-        { titulo: 'D — Mapa de calor', what: 'A tabela da B com o fundo de cada célula mais forte quanto maior a porcentagem (tom de alerta do tema), para achar de olho as lojas e meses que fogem do normal.', altura: '~70 px da barra + a tabela', pro: 'Os pontos fora do normal saltam aos olhos.', con: 'Você pediu números fora da curva sem destaque; a escala precisa de um teto (aqui, 12%), e acima dele tudo tem a mesma cor.',
-          html: (c) => `<div class="tela">${barra(c)}<div class="card">${cab('Gasto sobre faturamento', 'Toda a rede · 01/2026 a 10/2026 · 94 lojas')}${c ? L.slice(0, 2).map(cel).join('') : tabela(cabT() + L.map((l) => linha(l, { heat: true })).join(''))}</div></div>` },
-        { titulo: 'E — Ranking das lojas', what: 'As lojas da maior para a menor porcentagem no período, com uma barra no Período; os meses seguem ao lado. Barra de indicadores em cima.', altura: '~70 px da barra + a tabela', pro: 'Responde “quais lojas pagam mais caro” sem ordenar à mão.', con: 'Muda a ordem a cada pesquisa; as lojas com faturamento incompleto (17.VST RECIFE) vão para o topo.',
-          html: (c) => `<div class="tela">${barra(c)}<div class="card">${cab('Gasto sobre faturamento', 'Toda a rede · 01/2026 a 10/2026 · 94 lojas, da maior para a menor')}${c ? [...L].sort((a, b) => b[4] - a[4]).slice(0, 2).map(cel).join('') : tabela(cabT() + [...L].sort((a, b) => b[4] - a[4]).map((l) => linha(l, { bar: true })).join(''))}</div></div>` },
+        {
+          titulo: 'A — Tabela simples',
+          what: 'DataReport com uma linha por loja (na ordem do número), um mês por coluna e o Período; o seletor Gasto a mais / Gasto total na barra da tabela. Sem resumo da rede.',
+          altura: 'só a tabela',
+          pro: 'A mais direta; igual ao quadro de hoje, com a conta certa.',
+          con: '94 linhas sem resumo: para saber como está a rede, é preciso olhar loja a loja.',
+          html: (c) =>
+            `<div class="tela"><div class="card">${cab('Gasto sobre faturamento', 'Toda a rede · 01/2026 a 10/2026 · 94 lojas')}${c ? L.slice(0, 2).map(cel).join('') : tabela(cabT() + L.map((l) => linha(l)).join(''))}</div></div>`,
+        },
+        {
+          titulo: 'B — Indicadores + tabela',
+          what: 'A tabela da A com a barra de indicadores do padrão 3 em cima, como no Plano Individual: gasto a mais e gasto total da rede no período, a loja com mais gasto a mais e a mediana das lojas.',
+          altura: '~70 px da barra (recolhe pelo botão Totais) + a tabela',
+          pro: 'O resumo da rede à vista; mesmo desenho do Plano Individual.',
+          con: 'A barra repete o 6,23% que já está no Plano Individual; ainda são 94 linhas soltas.',
+          html: (c) =>
+            `<div class="tela">${barra(c)}<div class="card">${cab('Gasto sobre faturamento', 'Toda a rede · 01/2026 a 10/2026 · 94 lojas')}${c ? L.slice(0, 2).map(cel).join('') : tabela(cabT() + L.map((l) => linha(l)).join(''))}</div></div>`,
+        },
+        {
+          rec: true,
+          titulo: 'C — Por região da rede',
+          what: 'As lojas agrupadas pela região da rede (NCO, NE, SPC, SPISE, SUL), numa árvore como as categorias das outras abas: a linha da região mostra a porcentagem da região (soma do gasto ÷ soma do faturamento das lojas dela), abre e fecha e fica presa no topo ao rolar. Barra de indicadores em cima, como na B.',
+          altura: '~70 px da barra + a tabela',
+          pro: 'Compara as regiões de cara; com tudo fechado, vira um resumo de 5 linhas; mesmo jeito de ler das outras abas.',
+          con: 'Loja sem região no DW fica num grupo “Sem região”; a ordem dentro da região é pelo número (ordenar pela coluna reorganiza só dentro de cada região).',
+          html: (c) => {
+            let r = cabT()
+            for (const [g, [v, n]] of Object.entries(REG)) {
+              r += `<tr class="reg"><td>▾ ${g} <span class="mf">${n} lojas</span></td>${MESES.map(() => '<td></td>').join('')}<td>${pct(v)}</td></tr>`
+              r += L.filter((l) => l[1] === g)
+                .map((l) => linha(l, { ind: true }))
+                .join('')
+            }
+            return `<div class="tela">${barra(c)}<div class="card">${cab('Gasto sobre faturamento', 'Toda a rede · 01/2026 a 10/2026 · 94 lojas em 5 regiões')}${
+              c
+                ? `<div class="mcard" style="font-weight:700">NCO <span class="mf">17 lojas · 5,44%</span></div>` +
+                  L.filter((l) => l[1] === 'NCO')
+                    .slice(0, 2)
+                    .map(cel)
+                    .join('')
+                : tabela(r)
+            }</div></div>`
+          },
+        },
+        {
+          titulo: 'D — Mapa de calor',
+          what: 'A tabela da B com o fundo de cada célula mais forte quanto maior a porcentagem (tom de alerta do tema), para achar de olho as lojas e meses que fogem do normal.',
+          altura: '~70 px da barra + a tabela',
+          pro: 'Os pontos fora do normal saltam aos olhos.',
+          con: 'Você pediu números fora da curva sem destaque; a escala precisa de um teto (aqui, 12%), e acima dele tudo tem a mesma cor.',
+          html: (c) =>
+            `<div class="tela">${barra(c)}<div class="card">${cab('Gasto sobre faturamento', 'Toda a rede · 01/2026 a 10/2026 · 94 lojas')}${c ? L.slice(0, 2).map(cel).join('') : tabela(cabT() + L.map((l) => linha(l, { heat: true })).join(''))}</div></div>`,
+        },
+        {
+          titulo: 'E — Ranking das lojas',
+          what: 'As lojas da maior para a menor porcentagem no período, com uma barra no Período; os meses seguem ao lado. Barra de indicadores em cima.',
+          altura: '~70 px da barra + a tabela',
+          pro: 'Responde “quais lojas pagam mais caro” sem ordenar à mão.',
+          con: 'Muda a ordem a cada pesquisa; as lojas com faturamento incompleto (17.VST RECIFE) vão para o topo.',
+          html: (c) =>
+            `<div class="tela">${barra(c)}<div class="card">${cab('Gasto sobre faturamento', 'Toda a rede · 01/2026 a 10/2026 · 94 lojas, da maior para a menor')}${
+              c
+                ? [...L]
+                    .sort((a, b) => b[4] - a[4])
+                    .slice(0, 2)
+                    .map(cel)
+                    .join('')
+                : tabela(
+                    cabT() +
+                      [...L]
+                        .sort((a, b) => b[4] - a[4])
+                        .map((l) => linha(l, { bar: true }))
+                        .join('')
+                  )
+            }</div></div>`,
+        },
       ]
       const alvo = document.getElementById('props')
       for (const p of P) {
-        const amostra = (tema, rot, c) => `<div class="amostra ${tema} ${c ? 'cel' : 'pc'}"><p class="rot">${rot}</p>${p.html(c)}</div>`
-        alvo.insertAdjacentHTML('beforeend', `<section class="prop${p.rec ? ' rec' : ''}"><h2>${p.titulo}${p.rec ? '<span class="tag">Recomendada</span>' : ''}</h2><p class="what">${p.what}</p><div class="temas">${amostra('tl', 'Claro · computador (área de 1280 px)', false)}${amostra('td', 'Escuro · computador', false)}<div class="linha-temas">${amostra('tl', 'Claro · celular (390 px)', true)}${amostra('td', 'Escuro · celular', true)}</div></div><div class="meta"><div><b>Altura</b>${p.altura}</div><div><b>Prós</b><span class="pro">${p.pro}</span></div><div><b>Contras</b><span class="con">${p.con}</span></div></div></section>`)
+        const amostra = (tema, rot, c) =>
+          `<div class="amostra ${tema} ${c ? 'cel' : 'pc'}"><p class="rot">${rot}</p>${p.html(c)}</div>`
+        alvo.insertAdjacentHTML(
+          'beforeend',
+          `<section class="prop${p.rec ? ' rec' : ''}"><h2>${p.titulo}${p.rec ? '<span class="tag">Recomendada</span>' : ''}</h2><p class="what">${p.what}</p><div class="temas">${amostra('tl', 'Claro · computador (área de 1280 px)', false)}${amostra('td', 'Escuro · computador', false)}<div class="linha-temas">${amostra('tl', 'Claro · celular (390 px)', true)}${amostra('td', 'Escuro · celular', true)}</div></div><div class="meta"><div><b>Altura</b>${p.altura}</div><div><b>Prós</b><span class="pro">${p.pro}</span></div><div><b>Contras</b><span class="con">${p.con}</span></div></div></section>`
+        )
       }
     </script>
   </body>

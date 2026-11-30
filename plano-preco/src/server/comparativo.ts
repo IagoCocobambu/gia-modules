@@ -17,6 +17,8 @@ import { defineHandler, HttpError, sql } from '@gia-cb/sdk/server'
 interface Body {
   de: string
   ate: string
+  /** As refs das operações escolhidas (`ctx.operacoes()`). */
+  operacoes: string[]
 }
 
 type Marca = 'CB' | 'Vasto' | 'CB e Vasto'
@@ -59,6 +61,34 @@ const LOJA_TESTE = '999.VST TECH HOMOLOG'
 const LINHAS_TOTAL = ['9999 TOTAL', '99999 TOTAL']
 const LOJA_VASTO = '(VST|VASTO)'
 const TIMEOUT_MS = 30_000
+
+/**
+ * A chave que casa a operação do portal com a “loja” do DW (docs/conceito.md §14): o número
+ * da loja, sem zeros à esquerda, e se é Vasto. `01 cb` → `1|cb`; `17 vst` → `17|vst`;
+ * `33 conc` → `33|cb`. No DW a mesma chave sai do nome (`17.VST RECIFE` → `17|vst`).
+ */
+function chaveDaOperacao(ref: string): string {
+  const [num = '', sufixo = ''] = ref.trim().toLowerCase().split(/\s+/)
+  return `${num.replace(/^0+(?=\d)/, '')}|${sufixo === 'vst' ? 'vst' : 'cb'}`
+}
+
+/**
+ * As operações pedidas, conferidas contra o escopo do usuário (`ctx.operacoes()`), em
+ * chaves do DW. Nenhuma → 422; alguma fora do escopo → 403.
+ */
+function chavesDasOperacoes(pedidas: unknown, escopo: Array<{ ref: string }>): string[] {
+  if (!Array.isArray(pedidas) || pedidas.length === 0)
+    throw new HttpError(422, 'Escolha ao menos uma operação.')
+  const permitidas = new Set(escopo.map((o) => o.ref))
+  const chaves = new Set<string>()
+  for (const p of pedidas) {
+    const ref = String(p)
+    if (!permitidas.has(ref))
+      throw new HttpError(403, 'Uma das operações escolhidas não está no seu acesso.')
+    chaves.add(chaveDaOperacao(ref))
+  }
+  return [...chaves]
+}
 
 /** Consulta ao DW com tempo limite; erro técnico só no log (padrão 14). */
 async function consultar<T>(oQue: string, consulta: () => PromiseLike<T>): Promise<T> {
@@ -125,6 +155,7 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
   if (de > ate) throw new HttpError(422, 'O mês inicial vem depois do mês final.')
   const inicio = Number(mDe[1]) * 100 + Number(mDe[2])
   const fim = Number(mAte[1]) * 100 + Number(mAte[2])
+  const chaves = chavesDasOperacoes(ctx.body?.operacoes, await ctx.operacoes())
 
   // C7: o último mês com dado no período atual limita os dois períodos.
   const [{ ultimo }] = await consultar(
@@ -133,6 +164,7 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
       select max(ano * 100 + mes) as ultimo
       from planos_superset.fato_plano_precos_mat
       where ano * 100 + mes between ${inicio} and ${fim} and loja <> ${LOJA_TESTE}
+        and (ltrim(trim(split_part(loja, '.', 1)), '0') || '|' || case when loja ~* ${LOJA_VASTO} then 'vst' else 'cb' end) = any(${chaves})
     `
   )
   const ultimoMes = Number(ultimo) || 0
@@ -173,6 +205,7 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
         where (ano * 100 + mes between ${inicio} and ${fimAtual}
                or ano * 100 + mes between ${inicioAnt} and ${fimAnt})
           and loja <> ${LOJA_TESTE}
+          and (ltrim(trim(split_part(loja, '.', 1)), '0') || '|' || case when loja ~* ${LOJA_VASTO} then 'vst' else 'cb' end) = any(${chaves})
           and nivel_2 <> all(${LINHAS_TOTAL})
           and nivel_2 <> nivel_1
       )
