@@ -412,7 +412,7 @@ botão **Totais**. O Exportar baixa a tabela à vista, com o preço de cada mês
       content: `
 ## Mesmo número, item diferente
 
-As lojas **Vasto** (17.VST RECIFE, 18.VASTO BSB, 25.VST BELO HORIZONTE, 48.CB VASTO SUL,
+As lojas **Vasto** (17.VST RECIFE, 18.VASTO BSB, 25.VST BH, 48.CB VASTO SUL,
 60.CB VASTO FORTALEZA, 69.VST SÃO JOSE DOS CAMPOS e 86.VST BARRA) têm uma lista de itens
 própria, que usa os **mesmos números** da lista do Coco Bambu para outros produtos (o
 **2.1** é BACALHAU LOMBO no Coco Bambu e BIJUPIRA na Vasto).

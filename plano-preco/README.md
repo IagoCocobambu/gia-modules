@@ -4,7 +4,8 @@ Módulo do portal GIA (`plano-preco`, menu **Dashboards › Planos › Plano de 
 compra dos itens do plano nas operações do acesso de cada pessoa (campo **Operações**, ao lado do
 período, vale para todas as abas). Na 0.1.0, as abas Plano Consolidado, Plano Individual, Gasto
 vs. Faturamento, Plano Comparativo, Análise de Consumo, Análise Marcas, os Gráficos
-Comparativos (Lojas e Meses) e a Tabela Comparativa — as 9 abas. Só leitura. Dados do DW (`planos_superset.fato_plano_precos_mat`).
+Comparativos (Lojas e Meses) e a Tabela Comparativa — as 9 abas. Só leitura. Dados do DW (schema oficial
+`plano_preco` e o faturamento do `plano_conta`).
 
 - Conceito e decisões: `docs/conceito.md` (no repositório; não vai no pacote)
 - Requisitos: [`PRD.md`](PRD.md) · Handoff: [`INTEGRATION.md`](INTEGRATION.md)

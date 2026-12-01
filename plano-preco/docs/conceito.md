@@ -52,9 +52,9 @@ Abas da tela, na ordem do Superset (entraram uma a uma, cada uma com o seu conce
 
 ## 4. Dados
 
-| Dado           | Fonte                                                                                  | Chave e período                                                              | Lê ou grava |
-| -------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ----------- |
-| Plano de preço | DW (Postgres), `planos_superset.fato_plano_precos_mat`, pelo `GIA_SERVER_DATABASE_URL` | loja (nome) + `ano` + `mes` + item (`indice_formatado` + `descricao_indice`) | só lê       |
+| Dado           | Fonte                                                                                                                                                                                                                  | Chave e período                                                                | Lê ou grava |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | ----------- |
+| Plano de preço | DW (Postgres), schema oficial `plano_preco` (`planos`, `resumo`, `indices`) e o faturamento do `plano_conta`, pelo `GIA_SERVER_DATABASE_URL` (§20; até 01/12/2026, a auxiliar `planos_superset.fato_plano_precos_mat`) | operação (`loc_ref`) + `ano` + `mes` + item (`indice_formatado` + `descricao`) | só lê       |
 
 - **Não grava nada.** Sem trava de teste (padrão 12 não se aplica) e sem migrations.
 - **Operações escolhidas** (decisão do usuário, 30/11/2026, revendo a de “toda a
@@ -155,7 +155,7 @@ Ajustes da implementação (30/11/2026), vistos na tela com dado real:
 
 - [x] Como mostrar as categorias: proposta A (30/11/2026).
 - [ ] Quem usa (público da permissão) — seção 2 é suposição.
-- [ ] Ler da fato (como o Superset) ou da origem `plano_preco` — suposição: a fato.
+- [x] Ler da origem oficial `plano_preco`, não da auxiliar do Superset — usuário, 01/12/2026 (§20).
 - [x] Preços fora da curva: como vêm do DW (30/11/2026).
 - [x] Período inicial: janeiro do ano corrente até o mês corrente; os meses sem dado não entram na conta — 30/11/2026. As tabelas das três abas ficaram **sem subtítulo**, só com o título (usuário, 30/11/2026: o período já está na barra de filtros).
 
@@ -176,9 +176,9 @@ Individual Mensal**.
 
 ### 11.2 Dados
 
-A mesma `planos_superset.fato_plano_precos_mat`, com o mesmo período da barra de filtros
-(mês inicial e final). O faturamento vem da coluna `faturamento` (um valor por loja e mês,
-repetido em cada linha de item — conferido: sempre 1 valor por loja e mês).
+O plano de preço (desde 01/12/2026, o schema oficial `plano_preco` — §20), com o mesmo período
+da barra de filtros (mês inicial e final). O faturamento é o do Plano de Contas (índice 1000,
+um valor por operação e mês).
 
 ### 11.3 Regras
 
@@ -292,15 +292,15 @@ abas devem aplicar a seleção de operações; o seletor não é por loja, é po
 
 ### 14.1 Regras
 
-| Nº  | Regra                                                                                                                                                                                                                                                                                                                                                                | Fonte                |
-| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
-| O1  | Campo **Operações** na barra de filtros, **antes do período** (usuário, 30/11/2026), nas duas barras (completa e enxuta). Vale para **todas as abas** e só no próximo **Pesquisar**.                                                                                                                                                                                 | usuário, 30/11/2026  |
-| O2  | A lista é o **escopo do usuário** (`ctx.operacoes()`, handler `operacoes`), com o estado e a região da rede (`regiaoCb`) da Empresa. Abre com **todas marcadas**, menos a de teste (999).                                                                                                                                                                            | usuário, 30/11/2026  |
-| O3  | O seletor é o do **Dashboard de Contas** (`SeletorDeOperacoes`: busca, Por operação / estado / região, Selecionar todas), **sem** o interruptor “Consolidar matriz e filiais”. Por ser outro componente, chama-se `EscolhaDeOperacoes` (padrão 16).                                                                                                                  | usuário, 30/11/2026  |
-| O4  | Os handlers recebem as `operacoes` (refs), conferem contra o escopo (fora → **403**; nenhuma → **422**) e filtram o DW.                                                                                                                                                                                                                                              | conventions / escopo |
-| O5  | **Operação × loja do DW**: casam pelo **número da loja** (sem zeros à esquerda) e por ser ou não **Vasto**. Portal `01 cb` / `33 conc` → `1\|cb` / `33\|cb`; `17 vst` → `17\|vst`. DW `17.VST RECIFE`, `48.CB VASTO SUL` → Vasto pelo nome (`VST\|VASTO`). Conferido em 30/11/2026: as 96 lojas do DW (2025–2026) casam com uma operação do cadastro, sem repetição. | DW × cadastro        |
-| O6  | **Gasto a mais** (Plano Individual e Gasto vs. Faturamento): o **menor preço** de cada produto e mês é o da **rede inteira**, mesmo com poucas operações escolhidas — a referência não muda com a escolha. As somas e o faturamento são só das escolhidas.                                                                                                           | usuário, 30/11/2026  |
-| O7  | O Excel diz, na linha de contexto, quais operações estavam escolhidas (todas, até 3 nomes ou a contagem).                                                                                                                                                                                                                                                            | —                    |
+| Nº  | Regra                                                                                                                                                                                                                                                                                                                                                                                                                                                              | Fonte                |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------- |
+| O1  | Campo **Operações** na barra de filtros, **antes do período** (usuário, 30/11/2026), nas duas barras (completa e enxuta). Vale para **todas as abas** e só no próximo **Pesquisar**.                                                                                                                                                                                                                                                                               | usuário, 30/11/2026  |
+| O2  | A lista é o **escopo do usuário** (`ctx.operacoes()`, handler `operacoes`), com o estado e a região da rede (`regiaoCb`) da Empresa. Abre com **todas marcadas**, menos a de teste (999).                                                                                                                                                                                                                                                                          | usuário, 30/11/2026  |
+| O3  | O seletor é o do **Dashboard de Contas** (`SeletorDeOperacoes`: busca, Por operação / estado / região, Selecionar todas), **sem** o interruptor “Consolidar matriz e filiais”. Por ser outro componente, chama-se `EscolhaDeOperacoes` (padrão 16).                                                                                                                                                                                                                | usuário, 30/11/2026  |
+| O4  | Os handlers recebem as `operacoes` (refs), conferem contra o escopo (fora → **403**; nenhuma → **422**) e filtram o DW.                                                                                                                                                                                                                                                                                                                                            | conventions / escopo |
+| O5  | **(substituída pela §20 em 01/12/2026: a `loc_ref` do plano é a própria ref da operação.)** **Operação × loja do DW**: casavam pelo **número da loja** (sem zeros à esquerda) e por ser ou não **Vasto**. Portal `01 cb` / `33 conc` → `1\|cb` / `33\|cb`; `17 vst` → `17\|vst`. DW `17.VST RECIFE`, `48.CB VASTO SUL` → Vasto pelo nome (`VST\|VASTO`). Conferido em 30/11/2026: as 96 lojas do DW (2025–2026) casam com uma operação do cadastro, sem repetição. | DW × cadastro        |
+| O6  | **Gasto a mais** (Plano Individual e Gasto vs. Faturamento): o **menor preço** de cada produto e mês é o da **rede inteira**, mesmo com poucas operações escolhidas — a referência não muda com a escolha. As somas e o faturamento são só das escolhidas.                                                                                                                                                                                                         | usuário, 30/11/2026  |
+| O7  | O Excel diz, na linha de contexto, quais operações estavam escolhidas (todas, até 3 nomes ou a contagem).                                                                                                                                                                                                                                                                                                                                                          | —                    |
 
 Conferido na tela (30/11/2026), com 01.CB GOIANIA e 03.CB JK: Gasto vs. Faturamento de
 Goiânia em 01/2026 = **4,85%** (o mesmo de antes, com a rede inteira como referência);
@@ -476,3 +476,40 @@ Médio”), com o filtro de loja do painel.
 | Minigráfico na célula | SDK — não há gráfico (Q-01 do plano-adega); workspace — `Sparkline` do dashboard-contas | **cópia sem alteração** (padrão 16); a série são só os meses com compra (a cópia corta a linha nos vazios) | `artefatos/tabela-comparativa-propostas.html` |
 | Indicadores           | padrão 3 + padrão 10                                                                    | **proposta B**: recolhíveis pelo botão Totais; abrem sozinhos só em monitor grande                         | idem                                          |
 | Tabela                | SDK — `DataReport` (árvore em Geral)                                                    | o item na barra (filters), como nas abas de gráfico; Excel com um mês por coluna no lugar do minigráfico   | idem                                          |
+
+## 20. Fonte oficial — schema `plano_preco` (vale para todas as abas)
+
+Pedido do usuário (01/12/2026): a `planos_superset.fato_plano_precos_mat` é uma tabela
+**auxiliar** (a do painel); a oficial é o schema `plano_preco` do DW. O módulo só **lê**.
+
+### 20.1 O que tem lá (conferido no DW em 01/12/2026)
+
+- `plano_preco.planos`: um plano por operação e mês (`loc_ref` = a **ref da operação** do
+  portal — `01 cb`, `36 conc`, `73 plus`, `17 vst`), com versões (`parent_id`, `is_last`),
+  exclusão (`deletado_em`) e entrega (`entregue`, que a auxiliar não filtrava).
+- `plano_preco.resumo`: um item por plano (`preco`, `quantidade`, `total`, `marca`).
+- `plano_preco.indices`: o cadastro dos itens, com **chave própria** para Coco Bambu (`1001`…)
+  e Vasto (`99101`…), `tipo_operacao`, e as categorias (`is_group`).
+- O **faturamento** (a coluna `faturamento` da auxiliar) é o do Plano de Contas:
+  `plano_conta.resumo`, índice **1000 FATURAMENTO**, último plano válido — igual em todos os
+  903 pares operação × mês de 2026 que as duas têm.
+
+### 20.2 Regras
+
+| Nº  | Regra                                                                                                                                                                                                 | Exemplo / conferência                             | Fonte          |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- | -------------- |
+| F1  | **Plano que vale** = o último (`is_last`) e não excluído, de cada operação e mês, entregue ou não (como a auxiliar).                                                                                  | 2026: 925 planos                                  | painel         |
+| F2  | **Operação** = `loc_ref` igual à ref da operação do portal (substitui o casamento pelo número, O5). O nome da loja na tela é o do cadastro do portal; a região, a da Empresa.                         | todas as `loc_ref` dos planos existem no cadastro | DW, 01/12/2026 |
+| F3  | Ficam fora a loja de teste (**999**), as categorias e o total (`is_group`) e, nos planos das lojas **Coco Bambu**, os itens do cardápio **Vasto** (os 8 planos de 2025 que os trazem, todos zerados). | 2025: 256 linhas Vasto zeradas em lojas CB        | DW, 01/12/2026 |
+| F4  | Preço e quantidade **vazios contam como zero** (a auxiliar gravava zero; o total gasto R6 conta os zeros).                                                                                            | 2026: 2.312 preços vazios                         | auxiliar       |
+| F5  | Item = `indice_formatado` + descrição, como antes (R1); a marca do item (R12) segue pelas lojas Vasto (nome do cadastro com VST ou VASTO — as 7 operações `vst` com plano).                           | —                                                 | R1, R12        |
+
+### 20.3 Conferência (01/12/2026, mesmas pesquisas, auxiliar × oficial, todas as operações, 2026)
+
+- **Iguais** em 9 das 10 consultas: Consolidado, Plano Individual, Gasto vs. Faturamento,
+  Comparativo por loja, Consumo, Marcas, Gráfico (Lojas), Gráfico (Meses) e Tabela Comparativa.
+- **Comparativo por ano, só o ano anterior (2025)**: 46 itens mudam — a auxiliar **duplicava**,
+  em 8 planos de lojas CB de 2025, cada compra também como o item **Vasto** de mesmo número
+  (ex.: 42.CB PATIO PAULISTA, 4.1 ABACAXI R$ 5,73 × 226 aparecia também como 4.1 ACELGA, e
+  89.CB RECREIO, 2.1 BACALHAU LOMBO R$ 130,00 como 2.1 BIJUPIRA). A oficial não tem o erro:
+  BIJUPIRA jan–out/2025 = R$ 36,90 (só a 17.VST RECIFE), e não R$ 83,45.

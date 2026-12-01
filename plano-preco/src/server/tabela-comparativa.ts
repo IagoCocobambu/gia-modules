@@ -42,37 +42,30 @@ interface Resposta {
 }
 
 const MES = /^(\d{4})-(0[1-9]|1[0-2])$/
-const LOJA_TESTE = '999.VST TECH HOMOLOG'
-const LINHAS_TOTAL = ['9999 TOTAL', '99999 TOTAL']
-const LOJA_VASTO = '(VST|VASTO)'
 const TIMEOUT_MS = 30_000
 
 /**
- * A chave que casa a operação do portal com a “loja” do DW (docs/conceito.md §14): o número
- * da loja, sem zeros à esquerda, e se é Vasto. `01 cb` → `1|cb`; `17 vst` → `17|vst`;
- * `33 conc` → `33|cb`. No DW a mesma chave sai do nome (`17.VST RECIFE` → `17|vst`).
+ * As operações pedidas, conferidas contra o escopo do usuário (`ctx.operacoes()`): as refs (a
+ * `loc_ref` dos planos — docs/conceito.md §20) e o nome de cada uma no cadastro. Nenhuma → 422;
+ * alguma fora do escopo → 403.
  */
-function chaveDaOperacao(ref: string): string {
-  const [num = '', sufixo = ''] = ref.trim().toLowerCase().split(/\s+/)
-  return `${num.replace(/^0+(?=\d)/, '')}|${sufixo === 'vst' ? 'vst' : 'cb'}`
-}
-
-/**
- * As operações pedidas, conferidas contra o escopo do usuário (`ctx.operacoes()`), em
- * chaves do DW. Nenhuma → 422; alguma fora do escopo → 403.
- */
-function chavesDasOperacoes(pedidas: unknown, escopo: Array<{ ref: string }>): string[] {
+function operacoesEscolhidas(
+  pedidas: unknown,
+  escopo: Array<{ ref: string; nome: string }>
+): { refs: string[]; nomes: string[] } {
   if (!Array.isArray(pedidas) || pedidas.length === 0)
     throw new HttpError(422, 'Escolha ao menos uma operação.')
-  const permitidas = new Set(escopo.map((o) => o.ref))
-  const chaves = new Set<string>()
-  for (const p of pedidas) {
-    const ref = String(p)
-    if (!permitidas.has(ref))
+  const porRef = new Map(escopo.map((o) => [o.ref.trim().toLowerCase(), o.nome.trim()]))
+  const refs: string[] = []
+  const nomes: string[] = []
+  for (const ref of new Set(pedidas.map((p) => String(p).trim().toLowerCase()))) {
+    const nome = porRef.get(ref)
+    if (nome === undefined)
       throw new HttpError(403, 'Uma das operações escolhidas não está no seu acesso.')
-    chaves.add(chaveDaOperacao(ref))
+    refs.push(ref)
+    nomes.push(nome || ref)
   }
-  return [...chaves]
+  return { refs, nomes }
 }
 
 /** Consulta ao DW com tempo limite; erro técnico só no log (padrão 14). */
@@ -139,18 +132,37 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
   if (de > ate) throw new HttpError(422, 'O mês inicial vem depois do mês final.')
   const inicio = Number(mDe[1]) * 100 + Number(mDe[2])
   const fim = Number(mAte[1]) * 100 + Number(mAte[2])
-  const chaves = chavesDasOperacoes(ctx.body?.operacoes, await ctx.operacoes())
+  const escolha = operacoesEscolhidas(ctx.body?.operacoes, await ctx.operacoes())
 
   const [rede, escolhidas] = await Promise.all([
     consultar(
       'tabela comparativa (rede)',
       () => sql<Array<{ indice: string; descricao: string; media: string }>>`
         select indice_formatado as indice, descricao_indice as descricao, avg(preco) as media
-        from planos_superset.fato_plano_precos_mat
+        from (
+          -- O plano de preço (docs/conceito.md §20): o último plano válido de cada operação e
+          -- mês, um item por linha (sem as categorias), sem a loja de teste (999); preço e
+          -- quantidade vazios contam como zero.
+          select p.ano, p.mes, lower(trim(p.loc_ref)) as loc_ref,
+                 coalesce(o.nome, p.loc_ref) as loja,
+                 g.indice_formatado || ' ' || g.descricao as nivel_1,
+                 i.indice_formatado, i.descricao as descricao_indice, i.medida,
+                 coalesce(r.preco, 0) as preco, coalesce(r.quantidade, 0) as quantidade,
+                 r.marca
+          from plano_preco.planos p
+          join plano_preco.resumo r on r.plano_id = p.plano_id
+          join plano_preco.indices i on i.indice = r.indice and not i.is_group
+          left join plano_preco.indices g
+            on g.is_group and g.tipo_operacao = i.tipo_operacao
+           and g.indice_formatado = split_part(i.indice_formatado, '.', 1)
+          left join unnest(${escolha.refs}::text[], ${escolha.nomes}::text[]) as o(ref, nome)
+            on o.ref = lower(trim(p.loc_ref))
+          where p.is_last and p.deletado_em is null
+            and p.loc_ref ~ '^[0-9]+ ' and p.loc_ref !~ '^0*999 '
+            -- Os planos das lojas Coco Bambu de 2025 trazem também os itens da Vasto, zerados.
+            and not (i.tipo_operacao = 'Vasto' and p.loc_ref !~* ' vst$')
+        ) as fato
         where ano * 100 + mes between ${inicio} and ${fim}
-          and loja <> ${LOJA_TESTE}
-          and nivel_2 <> all(${LINHAS_TOTAL})
-          and nivel_2 <> nivel_1
           and preco > 0
         group by indice_formatado, descricao_indice
       `
@@ -171,13 +183,32 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
       >`
         select max(nivel_1) as nivel_1, indice_formatado as indice, descricao_indice as descricao,
                max(nullif(medida, '')) as medida, loja, ano, mes, min(preco) as preco
-        from planos_superset.fato_plano_precos_mat
+        from (
+          -- O plano de preço (docs/conceito.md §20): o último plano válido de cada operação e
+          -- mês, um item por linha (sem as categorias), sem a loja de teste (999); preço e
+          -- quantidade vazios contam como zero.
+          select p.ano, p.mes, lower(trim(p.loc_ref)) as loc_ref,
+                 coalesce(o.nome, p.loc_ref) as loja,
+                 g.indice_formatado || ' ' || g.descricao as nivel_1,
+                 i.indice_formatado, i.descricao as descricao_indice, i.medida,
+                 coalesce(r.preco, 0) as preco, coalesce(r.quantidade, 0) as quantidade,
+                 r.marca
+          from plano_preco.planos p
+          join plano_preco.resumo r on r.plano_id = p.plano_id
+          join plano_preco.indices i on i.indice = r.indice and not i.is_group
+          left join plano_preco.indices g
+            on g.is_group and g.tipo_operacao = i.tipo_operacao
+           and g.indice_formatado = split_part(i.indice_formatado, '.', 1)
+          left join unnest(${escolha.refs}::text[], ${escolha.nomes}::text[]) as o(ref, nome)
+            on o.ref = lower(trim(p.loc_ref))
+          where p.is_last and p.deletado_em is null
+            and p.loc_ref ~ '^[0-9]+ ' and p.loc_ref !~ '^0*999 '
+            -- Os planos das lojas Coco Bambu de 2025 trazem também os itens da Vasto, zerados.
+            and not (i.tipo_operacao = 'Vasto' and p.loc_ref !~* ' vst$')
+        ) as fato
         where ano * 100 + mes between ${inicio} and ${fim}
-          and loja <> ${LOJA_TESTE}
-          and nivel_2 <> all(${LINHAS_TOTAL})
-          and nivel_2 <> nivel_1
           and preco > 0
-          and (ltrim(trim(split_part(loja, '.', 1)), '0') || '|' || case when loja ~* ${LOJA_VASTO} then 'vst' else 'cb' end) = any(${chaves})
+          and loc_ref = any(${escolha.refs})
         group by indice_formatado, descricao_indice, loja, ano, mes
       `
     ),

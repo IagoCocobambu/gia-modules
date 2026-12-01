@@ -23,32 +23,36 @@ Módulo **só leitura** — não cria tabela nem migration no portal e não grav
 | `gasto-faturamento.ts`  | a mesma tabela, por loja e mês: pago acima do menor preço da rede, gasto total com os itens e o faturamento da loja (uma vez por mês)                                                                          | `GIA_SERVER_DATABASE_URL` |
 | `individual.ts`         | a mesma tabela, por item e mês (preço médio sem zeros, quantidade, total) e o gasto a mais sobre faturamento (menor preço pago por produto e mês; faturamento da coluna `faturamento`, uma vez por loja e mês) | `GIA_SERVER_DATABASE_URL` |
 | `operacoes.ts`          | `ctx.operacoes()` + `ctx.empresas()` (UF e `regiaoCb`): as operações do escopo do usuário, para o campo Operações — sem consulta ao DW                                                                         | —                         |
-| `consolidado.ts`        | `planos_superset.fato_plano_precos_mat` (DW), agrupada por item (`indice_formatado` + `descricao_indice`) no período                                                                                           | `GIA_SERVER_DATABASE_URL` |
+| `consolidado.ts`        | o plano de preço (DW, schema `plano_preco`), agrupado por item (`indice_formatado` + descrição) no período                                                                                                     | `GIA_SERVER_DATABASE_URL` |
 
-- A tabela é a mesma do painel **Plano de Preços** do Superset: uma linha por loja × mês ×
-  item, de 01/2025 a 10/2026 em 30/11/2026 (~163 mil linhas, 89 MB). Uma consulta varre o
-  período (1,5 a 2,5 s medidos no `gia dev`).
-- **Por operação** (decisão do usuário, 30/11/2026): os handlers do DW recebem `operacoes`
-  (as refs escolhidas no campo Operações), conferem contra o `ctx.operacoes()` (fora do
-  escopo → 403; nenhuma → 422) e filtram a fato casando a operação com a loja do DW pelo
-  **número** e por ser ou não **Vasto** (`docs/conceito.md` §14). O **menor preço** do gasto
-  a mais continua o da rede inteira.
-- O cadastro precisa ter a operação de cada loja do DW (`operacao_ref` no padrão
-  `NN cb` / `NN vst` / `NN conc`…); loja do DW sem operação não aparece para ninguém.
-- Ficam fora a loja `999.VST TECH HOMOLOG`, as linhas `9999 TOTAL` / `99999 TOTAL` e as
-  linhas de categoria (`nivel_2 = nivel_1`).
-- O DW tem também o schema `plano_preco` (`indices`, `planos`, `resumo`, `status`), a
-  provável origem da fato; o módulo lê a fato, como o Superset.
+- **Fonte oficial** (decisão do usuário, 01/12/2026; `docs/conceito.md` §20): o schema
+  `plano_preco` do DW — `planos` (o último plano válido de cada operação e mês: `is_last` e
+  sem `deletado_em`), `resumo` (preço, quantidade e marca de cada item) e `indices` (o cadastro
+  dos itens, com as categorias). O faturamento é o do Plano de Contas: `plano_conta.planos` +
+  `plano_conta.resumo`, índice **1000 FATURAMENTO**. Antes, o módulo lia a tabela auxiliar do
+  Superset (`planos_superset.fato_plano_precos_mat`), que é montada a partir dessas; os números
+  são os mesmos, menos um erro da auxiliar em 2025 (§20.3). Cada consulta leva de 2 a 3,5 s no
+  `gia dev`.
+- **Por operação**: os handlers recebem `operacoes` (as refs escolhidas no campo Operações),
+  conferem contra o `ctx.operacoes()` (fora do escopo → 403; nenhuma → 422) e filtram os
+  planos pela **`loc_ref`, que é a própria ref da operação** (`01 cb`, `36 conc`, `17 vst`).
+  O nome da loja na tela é o do cadastro do portal. O **menor preço** do gasto a mais e a
+  média da rede continuam os da rede inteira.
+- Ficam fora a loja de teste (`999 …`), as linhas de categoria e de total (`is_group`) e, nos
+  planos das lojas Coco Bambu, os itens do cardápio Vasto (zerados).
+- Só **leitura**: o módulo não grava em nenhum desses schemas.
 
 ### 2.1 Secrets / credenciais
 
 - [ ] **`GIA_SERVER_DATABASE_URL`** — conexão com o **DW** (Postgres), com um usuário que tenha
-      **só** `SELECT` na tabela do plano de preço (o usuário de homologação já lê, conferido em
-      30/11/2026):
+      **só** `SELECT` nas tabelas do plano de preço e do faturamento (o usuário de homologação já
+      lê, conferido em 01/12/2026). **Confira em produção antes de instalar**: até a 0.1.0 de
+      30/11 o módulo lia só a `planos_superset.fato_plano_precos_mat`.
 
   ```sql
-  GRANT USAGE ON SCHEMA planos_superset TO <usuario_do_modulo>;
-  GRANT SELECT ON planos_superset.fato_plano_precos_mat TO <usuario_do_modulo>;
+  GRANT USAGE ON SCHEMA plano_preco, plano_conta TO <usuario_do_modulo>;
+  GRANT SELECT ON plano_preco.planos, plano_preco.resumo, plano_preco.indices TO <usuario_do_modulo>;
+  GRANT SELECT ON plano_conta.planos, plano_conta.resumo TO <usuario_do_modulo>;
   ```
 
 **Trava de teste**: não se aplica — o módulo não cria, altera nem exclui dado.

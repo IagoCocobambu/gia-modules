@@ -208,8 +208,8 @@ As regras completas, com exemplos, estão no `docs/conceito.md` §5. Em resumo:
   Excel (Nº no plano).
 - R12: marca do item = CB, Vasto ou CB e Vasto, pelas lojas que têm o item no período (loja
   Vasto = nome com VST ou VASTO).
-- Fora: loja `999.VST TECH HOMOLOG`, linhas `9999 TOTAL`/`99999 TOTAL`, linhas de
-  categoria do DW.
+- Fora: a loja de teste (999), as linhas de categoria e de total e, nos planos das lojas
+  Coco Bambu, os itens do cardápio Vasto (zerados). Fonte: schema `plano_preco` (§20).
 
 ## 7. Critérios de aceite (obrigatório)
 
@@ -254,6 +254,9 @@ As regras completas, com exemplos, estão no `docs/conceito.md` §5. Em resumo:
       os números são os da rede (MIX 26-50: R$ 40,53 · 73.PLUS CE).
 - [x] Só 01.CB GOIANIA e 03.CB JK: todas as abas recortam; Goiânia 01/2026 = 4,85% (menor
       preço da rede inteira); sub-aba Loja com as duas colunas.
+- [x] Fonte oficial (`plano_preco` + faturamento do `plano_conta`), 01/12/2026: as mesmas
+      pesquisas dão os mesmos números da auxiliar em 9 das 10 consultas; no Comparativo por ano,
+      o ano anterior corrige a duplicação da auxiliar em 2025 (BIJUPIRA jan–out/2025 R$ 36,90).
 - [ ] Operação fora do escopo no corpo do pedido → 403; nenhuma → 422 (conferido no código,
       não na homologação).
 
@@ -269,16 +272,17 @@ Sem telemetria própria (o portal registra o acesso à tela).
 
 - **Total gasto igual ao Superset** (≈ metade da soma do que foi pago): decisão do
   usuário em 30/11/2026; a FAQ explica a conta.
-- **Carga da fato**: se a `fato_plano_precos_mat` parar de ser atualizada, as abas mês a mês
-  mostram até o último mês com dado; a origem (`plano_preco`) existe no DW como alternativa.
+- **Fonte oficial** (desde 01/12/2026): o módulo lê o schema `plano_preco` e o faturamento do
+  `plano_conta` (não mais a auxiliar do Superset). O usuário do banco em produção precisa de
+  `SELECT` nessas tabelas (INTEGRATION §2.1) — sem ele, toda aba responde com erro do banco.
 - **Q-01 aberto** (SDK): célula fixada da `linhaFixa` por baixo das outras ao rolar para o
   lado — contornado no módulo.
 - **Q-02 aberto** (SDK): barras de rolagem do `DataReport` sem o estilo do SDK — contornado com
   a `ROLAGEM_FINA`.
 - **Escopo por operação**: cada pessoa vê só as operações do seu acesso; o **menor preço** do
   gasto a mais continua o da rede inteira (o valor aparece só dentro da conta, não por loja).
-- **Operação × loja do DW** pelo número e pela marca (docs/conceito.md §14, O5): uma loja nova
-  no DW com nome fora do padrão (`NN.CB …`, `NN.VST …`) não casaria com a operação.
+- **Operação × plano**: pela `loc_ref` do plano, igual à ref da operação (docs/conceito.md §20).
+  Um plano com `loc_ref` que não exista no cadastro só entra nas referências da rede.
 
 ## 11. Dependências
 
@@ -288,12 +292,12 @@ Nenhum (componentes `Dica` e `MensagemErro` copiados das referências do workspa
 
 ### Serviços externos
 
-DW (Postgres), leitura de `planos_superset.fato_plano_precos_mat`.
+DW (Postgres), leitura dos schemas `plano_preco` (planos, resumo, indices) e `plano_conta`
+(planos, resumo — o faturamento).
 
 ### Decisões pendentes
 
 - Público das permissões (quem usa).
-- Ler a fato (como o Superset) ou a origem `plano_preco`.
 
 ## 12. Insumo pra FAQ (obrigatório)
 

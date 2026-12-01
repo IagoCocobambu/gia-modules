@@ -5,6 +5,11 @@
 Primeira versão, a partir do painel **Plano de Preços** do Superset sobre
 `planos_superset.fato_plano_precos_mat`.
 
+- **Fonte oficial (01/12/2026)**: todas as abas leem o schema `plano_preco` do DW (o último
+  plano válido de cada operação e mês) e o faturamento do Plano de Contas, no lugar da tabela
+  auxiliar do Superset. A operação casa pela `loc_ref` (a própria ref) e o nome da loja é o do
+  cadastro. Os números são os mesmos, menos o ano anterior (2025) do Comparativo por ano, em que
+  a auxiliar duplicava compras de 8 lojas CB como itens Vasto. Só leitura.
 - **Aba Tabela Comparativa (01/12/2026)**: o painel juntava todos os itens (o “preço mínimo”
   era a água 330 ml, a média misturava unidades) e o mês do melhor e do pior preço saía vazio.
   Agora (proposta B de `docs/artefatos/tabela-comparativa-propostas.html`): abre em Geral = loja →
