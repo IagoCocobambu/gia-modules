@@ -70,8 +70,8 @@ Pesquisar.
 
 ### RF-2: Abas
 
-As 9 abas do painel ficam no trilho de `Tabs` do SDK, abaixo dos filtros. Na 0.1.0 só o
-Plano Consolidado tem conteúdo; as outras mostram “em breve”.
+As 9 abas do painel ficam no trilho de `Tabs` do SDK, abaixo dos filtros, todas com conteúdo
+na 0.1.0.
 
 ### RF-3: Plano Consolidado
 
@@ -135,6 +135,16 @@ Com um item: preço médio pago pelas operações escolhidas × menor preço da 
 loja × mês com o preço médio; indicadores com a média da rede. Gráfico de linhas copiado do
 dashboard-contas (LinhasNoTempo). Excel (docs/conceito.md §18).
 
+### RF-13: Aba Tabela Comparativa
+
+Abre em **Geral**: árvore loja → itens com o preço atual (último mês com compra, com o mês), o
+minigráfico do preço nos meses com compra (Sparkline, cópia do dashboard-contas), o médio, o
+mínimo e a variação do primeiro ao último mês com compra; indicadores com o melhor e o pior preço
+entre todos os itens, os itens de loja que subiram e os que caíram (clique filtra), lojas e itens.
+Com um item: cada linha é uma loja, com o **Vs. média da rede**; indicadores com melhor e pior
+(loja e mês), média da rede, média das escolhidas e lojas que compraram. Indicadores recolhíveis
+(botão Totais). Excel com um mês por coluna (docs/conceito.md §19).
+
 ### RF-11: Aba Gráfico Comparativo (Lojas)
 
 Abre em **Geral (todos os itens)**: árvore loja → itens com preço médio, mínimo, máximo, meses e Vs. média (média das lojas no mesmo item), fora da faixa ±40% em destaque, e indicadores próprios (melhor/pior entre todos os itens, lojas, itens, fora da faixa). Escolhendo um item (SearchableSelect à direita na barra da tabela): barra de
@@ -170,9 +180,10 @@ Nenhum no portal (só leitura do DW).
 
 ### 5.3 Integrações externas
 
-DW (Postgres) por `GIA_SERVER_DATABASE_URL`, handlers `src/server/consolidado.ts`,
-`src/server/individual.ts`, `src/server/gasto-faturamento.ts`, `src/server/comparativo.ts`
-e `src/server/comparativo-lojas.ts`.
+DW (Postgres) por `GIA_SERVER_DATABASE_URL`, um handler por aba em `src/server/`
+(`consolidado`, `individual`, `gasto-faturamento`, `comparativo`, `comparativo-lojas`,
+`consumo`, `marcas`, `grafico-lojas`, `grafico-meses`, `tabela-comparativa`) e `operacoes`
+(as operações do escopo).
 
 ### 5.4 BFF / processamento em segundo plano
 
@@ -232,6 +243,10 @@ As regras completas, com exemplos, estão no `docs/conceito.md` §5. Em resumo:
 - [x] Gráfico por meses, 2026, todas as operações: Geral 54,2% acima do melhor preço (R$ 276,2 mi ×
       R$ 179,1 mi), set 73,1%, mai 42,5%; 01.CB GOIANIA jan 29,8%, período 46,6%; MIX 26-50: menor
       preço da rede R$ 40,53 em mar.
+- [x] Tabela comparativa, 2026, todas as operações: Geral com 94 lojas, 119 itens, 3.583 itens de
+      loja que subiram e 2.325 que caíram; 01.CB GOIANIA 78 itens (51 subiram), BACALHAU LOMBO
+      atual R$ 186,00 · 07/2026; MIX 26-50: média da rede R$ 62,66/kg, melhor R$ 40,53 (73.PLUS CE,
+      03 e 04/2026), pior R$ 1.340,00 (26.CB UBERLANDIA, 01/2026), 73.PLUS CE −11,5% da rede.
 - [x] Gráfico por lojas, 2026, todas as operações: ALHO DESCASCADO (87 lojas) média R$ 18,85/kg,
       faixa R$ 11,31 a R$ 26,39, 6 lojas fora; BACALHAU LOMBO média R$ 157,70, melhor R$ 70,50
       (49.CB DEL REY, 06/2026), pior R$ 239,75 (40.CB IGUATEMI FORTALEZA, 01/2026).

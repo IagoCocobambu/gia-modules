@@ -396,3 +396,60 @@ export interface LinhaLojaMes {
   valores: Array<number | null>
   periodo: number | null
 }
+
+/** Tabela Comparativa (docs/conceito.md §19): o preço de cada mês de uma loja num item. */
+export interface PrecosDaLoja {
+  loja: string
+  /** Na ordem de `meses` da resposta; `null` = sem compra no mês. */
+  precos: Array<number | null>
+}
+
+export interface ItemDaTabela {
+  categoria: string
+  categoriaNome: string
+  indice: string
+  descricao: string
+  marca: Marca
+  medida: string
+  /** A média dos preços > 0 do item na rede inteira, no período (TC3). */
+  mediaRede: number | null
+  lojas: PrecosDaLoja[]
+}
+
+export interface TabelaComparativaResposta {
+  de: string
+  ate: string
+  /** Os meses com compra das operações escolhidas (`AAAA-MM`), em ordem. */
+  meses: string[]
+  itens: ItemDaTabela[]
+}
+
+/**
+ * Uma linha da Tabela Comparativa: uma loja num item, com as contas da tela. No modo Geral o
+ * grupo da árvore (`categoria`) é a LOJA; com um item, cada linha é uma loja.
+ */
+export interface LinhaComparativa {
+  /** O grupo da árvore (Geral): a loja. */
+  categoria: string
+  categoriaNome: string
+  indice: string
+  descricao: string
+  /** A categoria do plano. */
+  conta: string
+  medida: string
+  loja: string
+  precos: Array<number | null>
+  /** O preço do último mês com compra (TC2) e o mês (`AAAA-MM`). */
+  atual: number
+  mesAtual: string
+  medio: number
+  minimo: number
+  maximo: number
+  /** Meses com compra. */
+  meses: number
+  /** Último ÷ primeiro preço com compra − 1; `null` com um mês só. */
+  variacao: number | null
+  mediaRede: number | null
+  /** Preço médio da loja ÷ média da rede no item − 1; `null` sem média. */
+  vsRede: number | null
+}

@@ -5,6 +5,13 @@
 Primeira versão, a partir do painel **Plano de Preços** do Superset sobre
 `planos_superset.fato_plano_precos_mat`.
 
+- **Aba Tabela Comparativa (01/12/2026)**: o painel juntava todos os itens (o “preço mínimo”
+  era a água 330 ml, a média misturava unidades) e o mês do melhor e do pior preço saía vazio.
+  Agora (proposta B de `docs/artefatos/tabela-comparativa-propostas.html`): abre em Geral = loja →
+  itens com o preço atual (último mês com compra), o minigráfico do mês a mês (Sparkline, cópia
+  do dashboard-contas), médio, mínimo e variação; com um item, cada loja com o vs. média da rede.
+  Indicadores recolhíveis (subiram/caíram filtram). Handler novo `tabela-comparativa`; Excel. As 9
+  abas do painel estão no módulo. A dica dos indicadores que filtram não repete mais o “Clique…”.
 - **Aba Gráfico Comparativo (Meses) (01/12/2026)**: o painel somava os preços de todos os itens do
   mês (seguia a quantidade de itens, não o preço) e comparava com o menor preço de qualquer item.
   Agora (proposta B de `docs/artefatos/grafico-meses-propostas.html`): abre em Geral = % pago

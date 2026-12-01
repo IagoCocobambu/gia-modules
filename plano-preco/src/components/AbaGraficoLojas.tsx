@@ -207,7 +207,7 @@ export function AbaGraficoLojas({
     {
       id: 'fora',
       rotulo: 'fora da faixa',
-      dica: 'Quantos itens, somando todas as lojas, têm o preço médio da loja fora da faixa ±40% da média das lojas no mesmo item. Clique para ver na tabela só eles.',
+      dica: 'Quantos itens, somando todas as lojas, têm o preço médio da loja fora da faixa ±40% da média das lojas no mesmo item',
       icone: CircleAlert,
       tom: foraGeral.length > 0 ? 'warning' : 'neutro',
       valor: foraGeral.length.toLocaleString('pt-BR'),
@@ -255,7 +255,7 @@ export function AbaGraficoLojas({
           {
             id: 'fora',
             rotulo: 'fora da faixa',
-            dica: 'Lojas com o preço médio fora da faixa ±40%. Clique para ver na tabela só elas.',
+            dica: 'Lojas com o preço médio fora da faixa ±40%',
             icone: CircleAlert,
             tom: fora.length > 0 ? 'warning' : 'neutro',
             valor: `${fora.length.toLocaleString('pt-BR')} ${fora.length === 1 ? 'loja' : 'lojas'}`,

@@ -9,6 +9,7 @@ import type {
   GastoFaturamentoResposta,
   GraficoLojasResposta,
   GraficoMesesResposta,
+  TabelaComparativaResposta,
   IndividualResposta,
   MarcasResposta,
   OperacaoDoEscopo,
@@ -88,3 +89,7 @@ export const useGraficoLojas = (consulta: Consulta | null) =>
 /** A aba Gráfico Comparativo (Meses): Geral (pago × melhor preço) e por item, mês a mês. */
 export const useGraficoMeses = (consulta: Consulta | null) =>
   useAba<GraficoMesesResposta>('grafico-meses', consulta)
+
+/** A aba Tabela Comparativa: por item e loja, o preço de cada mês e a média da rede. */
+export const useTabelaComparativa = (consulta: Consulta | null) =>
+  useAba<TabelaComparativaResposta>('tabela-comparativa', consulta)

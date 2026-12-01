@@ -32,7 +32,7 @@ export const tour = defineTour({
       screen: '/plano-preco',
       target: '[data-tour="plano-preco-abas"]',
       title: 'As abas',
-      body: 'As abas ficam logo abaixo dos filtros. Por enquanto, o **Plano Consolidado**, o **Plano Individual**, o **Gasto vs. Faturamento**, o **Plano Comparativo**, a **Análise de Consumo**, a **Análise Marcas** e os **Gráficos Comparativos (Lojas e Meses)** têm conteúdo; as outras entram nas próximas versões.',
+      body: 'As abas ficam logo abaixo dos filtros. São 9: do **Plano Consolidado** à **Tabela Comparativa**. Quando não cabem, use as setas nas pontas.',
       placement: 'bottom',
     },
     {
@@ -113,6 +113,14 @@ export const tour = defineTour({
       target: '[data-tour="plano-preco-abas"]',
       title: 'Gráfico Comparativo (Meses)',
       body: 'No **Gráfico Comparativo (Meses)**, o Geral mostra, mês a mês, quanto as operações escolhidas pagaram **acima do melhor preço da rede**; escolhendo um item, o preço pago contra o menor preço da rede em cada mês. A tabela traz cada loja em cada mês.',
+      placement: 'bottom',
+    },
+    {
+      id: 'tabela-comparativa',
+      screen: '/plano-preco',
+      target: '[data-tour="plano-preco-abas"]',
+      title: 'Tabela Comparativa',
+      body: 'Na **Tabela Comparativa**, cada loja abre com os seus itens: o **preço atual** (o da última compra), o **minigráfico** do preço mês a mês e quanto ele subiu ou caiu. Escolhendo um item, cada linha é uma loja, com quanto ela paga acima ou abaixo da **média da rede**.',
       placement: 'bottom',
     },
   ],

@@ -37,10 +37,10 @@ No celular: a barra de filtros recolhe ao pesquisar (padrão 1) e a tabela vira
 cartões do `DataReport`, com o nome de cada valor; a categoria é um cabeçalho que abre e
 fecha os cartões dela, com o total gasto.
 
-Abas da tela, na ordem do Superset (só a 1ª entra agora; as outras, uma a uma, cada
-uma com o seu conceito):
+Abas da tela, na ordem do Superset (entraram uma a uma, cada uma com o seu conceito — §11 a
+§19; as 9 estão na 0.1.0):
 
-1. **Plano Consolidado** (esta versão)
+1. **Plano Consolidado**
 2. Plano Individual
 3. Gasto vs. Faturamento
 4. Plano Comparativo
@@ -442,3 +442,37 @@ melhor preço entre meses por loja”), com o filtro de loja do painel.
 | Gráfico mês a mês | SDK — não há gráfico (Q-01 do plano-adega); workspace — `LinhasNoTempo` do dashboard-contas | **cópia sem alteração** (padrão 16), com as peças já copiadas para a aba Lojas; legenda por fora. As séries de contexto da cópia têm todas o mesmo traço: com um item, só duas linhas (escolhidas × menor da rede) | `artefatos/grafico-meses-propostas.html` |
 | Indicadores       | padrão 3 + padrão 10                                                                        | recolhíveis pelo botão Totais; abrem sozinhos só em monitor grande                                                                                                                                                 | idem                                     |
 | Tabela loja × mês | SDK — `DataReport`                                                                          | um mês por coluna e o Período; o item na barra (filters), como na aba Lojas                                                                                                                                        | idem                                     |
+
+## 19. Aba 9 — Tabela Comparativa
+
+Pedido do usuário (01/12/2026), com os prints e as quatro consultas do painel (“Tabela de Tempo
+Comparativa por Lojas”, “Preço Médio e Mínimo Geral por lojas”, “Melhor e Pior Preço” e “Preço
+Médio”), com o filtro de loja do painel.
+
+### 19.1 O que as consultas do painel fazem (reproduzidas no DW em 01/12/2026, Goiânia 2026)
+
+- **Tabela de tempo**: o menor preço de **todos os itens** em cada mês — quase sempre a **água
+  330 ml** (R$ 1,37 a R$ 1,80); o “Preço Mínimo Atual” (R$ 1,47) é o de out.
+- **Médio e mínimo por loja**: R$ 31,39 = média de todos os preços, misturando kg, litro e
+  unidade; o mínimo, de novo a água.
+- **Melhor e pior**: água (R$ 1,37) × bacalhau/kg (R$ 215,16); o **Mês sai vazio**, porque a
+  consulta compara com o menor e o maior preço da tabela inteira (R$ −10,62 e R$ 16.169,36).
+- **Preço médio** (R$ 37,89): a média da rede, nas linhas da loja, misturando itens e unidades.
+
+### 19.2 Regras
+
+| Nº  | Regra                                                                                                                                                                                                                                                                                                                                                              | Exemplo                                                                                        | Fonte               |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- | ------------------- |
+| TC1 | O campo do item abre em **Geral**: a árvore loja → itens; cada item com o preço atual, o **minigráfico** do preço nos meses com compra (o maior e o menor ao lado), o médio, o mínimo e a **Var.** (último ÷ primeiro mês com compra − 1). Com um item, cada linha é uma loja, com o **Vs. média da rede**.                                                        | 2026, todas: 94 lojas, 119 itens, 6.561 itens de loja; 3.583 subiram e 2.325 caíram            | usuário, 01/12/2026 |
+| TC2 | **Preço atual** = o do **último mês com compra**, com o mês ao lado (nunca vazio).                                                                                                                                                                                                                                                                                 | Goiânia, BACALHAU LOMBO: R$ 186,00 · 07/2026                                                   | usuário, 01/12/2026 |
+| TC3 | **Média da rede** = a média dos preços > 0 do item no período em todas as lojas (sem a de teste), qualquer que seja a escolha em Operações (O6); **Vs. média da rede** = preço médio da loja ÷ média da rede − 1. Ao lado, a média das escolhidas. Em Geral não há preço médio (misturaria unidades): entram os itens que subiram e os que caíram (clique filtra). | MIX 26-50: rede R$ 62,66/kg; 73.PLUS CE −11,5%; 01.CB GOIANIA −5,1%                            | usuário, 01/12/2026 |
+| TC4 | **Preço do mês** = o menor preço > 0 da loja no item no mês (há um por mês; negativo = sem compra, C6). Item = produto de verdade (R1).                                                                                                                                                                                                                            | —                                                                                              | painel corrigido    |
+| TC5 | **Melhor / pior**: com um item, o menor e o maior preço entre as operações escolhidas, com a loja (empate: ordem alfabética, R3) e os meses; em Geral, entre todos os itens, com o item e a unidade.                                                                                                                                                               | MIX 26-50: R$ 40,53 · 73.PLUS CE · 03 e 04/2026; pior R$ 1.340,00 · 26.CB UBERLANDIA · 01/2026 | usuário, 01/12/2026 |
+
+### 19.3 Componentes
+
+| Peça                  | Onde existe                                                                             | Decisão                                                                                                    | Artefato                                      |
+| --------------------- | --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| Minigráfico na célula | SDK — não há gráfico (Q-01 do plano-adega); workspace — `Sparkline` do dashboard-contas | **cópia sem alteração** (padrão 16); a série são só os meses com compra (a cópia corta a linha nos vazios) | `artefatos/tabela-comparativa-propostas.html` |
+| Indicadores           | padrão 3 + padrão 10                                                                    | **proposta B**: recolhíveis pelo botão Totais; abrem sozinhos só em monitor grande                         | idem                                          |
+| Tabela                | SDK — `DataReport` (árvore em Geral)                                                    | o item na barra (filters), como nas abas de gráfico; Excel com um mês por coluna no lugar do minigráfico   | idem                                          |

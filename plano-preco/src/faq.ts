@@ -50,9 +50,6 @@ Gráfico Comparativo (Lojas), Gráfico Comparativo (Meses) e Tabela Comparativa.
 abas não cabem, as **setas** ‹ › nas pontas do trilho mostram as outras; ao abrir uma aba,
 o trilho rola até ela. No celular, arraste o trilho com o dedo.
 
-Por enquanto, o **Plano Consolidado**, o **Plano Individual**, o **Gasto vs. Faturamento**, o
-**Plano Comparativo**, a **Análise de Consumo**, a **Análise Marcas** e os **Gráficos Comparativos
-(Lojas e Meses)** têm conteúdo; as outras abas aparecem como **em breve** e entram nas próximas versões.
       `,
     },
     {
@@ -378,6 +375,38 @@ no fim).
       `,
     },
     {
+      id: 'tabela-comparativa',
+      title: 'A aba Tabela Comparativa',
+      content: `
+## Geral: cada loja com os seus itens, mês a mês
+
+O campo do item, à direita na barra da tabela **Lojas**, abre em **Geral (todos os itens)**. Cada
+loja abre com os itens que comprou no período, e cada item mostra:
+
+- **Preço atual**: o preço do **último mês em que a loja comprou** o item, com o mês embaixo;
+- **Mês a mês**: o minigráfico do preço nos meses com compra (cada ponto é uma compra; o ponto
+  azul é a última), com o maior e o menor preço ao lado. Com uma compra só, aparece o mês dela;
+- **Médio** e **Mínimo**: dos meses com compra;
+- **Var.**: quanto o preço da última compra ficou acima (laranja) ou abaixo (verde) do da
+  primeira.
+
+Nos indicadores, o melhor e o pior preço entre todos os itens (cada um na sua unidade), quantos
+itens de loja **subiram** e quantos **caíram** de preço — clique para ver na tabela só eles — e
+quantas lojas e itens há na pesquisa.
+
+## Um item, loja por loja
+
+Escolhendo um item no mesmo campo, cada linha é uma **loja**, com as mesmas colunas e o
+**Vs. média da rede**: quanto o preço médio da loja fica acima ou abaixo da média de **todas as
+lojas da rede** no item (a média da rede não muda com as operações escolhidas). Os indicadores
+trazem o melhor e o pior preço (com a loja e o mês), a média da rede, a média das operações
+escolhidas e quantas lojas compraram.
+
+A barra de indicadores abre sozinha só em monitor grande; no notebook, tablet e celular, use o
+botão **Totais**. O Exportar baixa a tabela à vista, com o preço de cada mês numa coluna.
+      `,
+    },
+    {
       id: 'itens-vasto',
       title: 'Itens das lojas Vasto',
       content: `
@@ -483,10 +512,6 @@ o lado.
         {
           q: 'Por que o total gasto do Plano Individual não bate com o do Plano Consolidado?',
           a: 'Porque as contas são diferentes. No Plano Individual, o total do mês é o preço médio **das lojas que compraram** × a quantidade. No Plano Consolidado, a média conta também as lojas que não compraram (com preço zero), o que deixa o total menor.',
-        },
-        {
-          q: 'Quando chegam as outras abas?',
-          a: 'Uma a uma, nas próximas versões do módulo. Enquanto isso, elas aparecem no trilho como **em breve**.',
         },
       ],
     },

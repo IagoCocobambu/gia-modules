@@ -15,6 +15,7 @@ Módulo **só leitura** — não cria tabela nem migration no portal e não grav
 | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
 | `comparativo.ts`        | a mesma tabela, por item: o período e o mesmo período do ano anterior (preço médio pago, quantidade, total) e o melhor e o pior preço do período                                                               | `GIA_SERVER_DATABASE_URL` |
 | `comparativo-lojas.ts`  | a mesma tabela, por item e loja: preço médio pago, quantidade e total pago (as operações escolhidas com dado no período)                                                                                       | `GIA_SERVER_DATABASE_URL` |
+| `tabela-comparativa.ts` | a mesma tabela, por item, loja e mês: o menor preço > 0 das operações escolhidas; e a média dos preços > 0 da rede inteira por item no período                                                                 | `GIA_SERVER_DATABASE_URL` |
 | `grafico-meses.ts`      | a mesma tabela, por item, loja e mês: preço médio pago, pago (preço × qtd) e quantidade das operações escolhidas; e a média e o menor preço da rede inteira por item e mês                                     | `GIA_SERVER_DATABASE_URL` |
 | `grafico-lojas.ts`      | a mesma tabela, por item e loja: soma, quantidade, mínimo e máximo dos preços > 0 e os meses com compra; e as linhas do menor e do maior preço de cada item (loja, mês, marca)                                 | `GIA_SERVER_DATABASE_URL` |
 | `marcas.ts`             | a mesma tabela, por loja e item: o menor preço > 0 do período, as marcas e os meses desse preço                                                                                                                | `GIA_SERVER_DATABASE_URL` |
@@ -77,8 +78,9 @@ banco do DW), 504 (DW passou de 30 s). O detalhe técnico fica no log com o pref
 ## 5. Observações
 
 - Substitui o painel **Plano de Preços** do Superset. Na 0.1.0, as abas **Plano
-  Consolidado**, **Plano Individual**, **Gasto vs. Faturamento** e **Plano Comparativo**; as
-  outras 5 aparecem no trilho como “em breve”.
+  Consolidado**, **Plano Individual**, **Gasto vs. Faturamento**, **Plano Comparativo**,
+  **Análise de Consumo**, **Análise Marcas**, os **Gráficos Comparativos (Lojas e Meses)** e a
+  **Tabela Comparativa** — as 9 abas do painel.
 - **Gasto a mais sobre faturamento corrigido** (decisão do usuário, 30/11/2026): a conta do
   Superset dava ~−0,18% todo mês (menor preço zero das lojas que não compraram, sinal trocado,
   faturamento somado uma vez por item). Explicação em `docs/gasto-a-mais-correcao.md`.

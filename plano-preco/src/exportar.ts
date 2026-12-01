@@ -20,6 +20,7 @@ import type {
   ItemDaLoja,
   ItemDoGrafico,
   ItemNaLoja,
+  LinhaComparativa,
   LinhaLojaMes,
   PrecoNaLoja,
   MarcaDaLoja,
@@ -830,4 +831,79 @@ export async function exportarGraficoMeses(
     `Comparativo entre meses - ${oQue.titulo.replace(/[\\/:*?"<>|]/g, '-')}`,
     consulta
   )
+}
+
+/**
+ * Tabela Comparativa (§19): uma linha por loja e item (Geral) ou por loja (com um item), com o
+ * preço de cada mês no lugar do minigráfico. Leva só as linhas da tabela (filtro do indicador e
+ * busca) — o contexto diz quantas de quantas.
+ */
+export async function exportarTabelaComparativa(
+  linhas: LinhaComparativa[],
+  meses: string[],
+  opcoes: { titulo: string; total: number; filtro?: string },
+  consulta: Consulta
+): Promise<void> {
+  const { Workbook } = await import('exceljs')
+  const wb = new Workbook()
+  wb.creator = NOME_MODULO
+  const ws = wb.addWorksheet('Tabela comparativa')
+  topo(
+    ws,
+    `${NOME_MODULO} · Tabela comparativa · ${opcoes.titulo} · ${formatPeriodo(consulta.de, consulta.ate)}`,
+    [
+      consulta.rotuloOperacoes,
+      linhas.length < opcoes.total
+        ? `${linhas.length.toLocaleString('pt-BR')} de ${opcoes.total.toLocaleString('pt-BR')} linhas${opcoes.filtro ? ` (filtro: ${opcoes.filtro})` : ' (filtro da tabela)'}`
+        : `${linhas.length.toLocaleString('pt-BR')} linhas`,
+      'preço do mês = menor preço pago no mês; var. = último ÷ primeiro mês com compra − 1; média da rede = todas as lojas',
+    ].join(' · ')
+  )
+  const colunas = [
+    { titulo: 'Loja', largura: 30 },
+    { titulo: 'Categoria', largura: 24 },
+    { titulo: 'Nº no plano', largura: 11 },
+    { titulo: 'Item', largura: 40 },
+    { titulo: 'Unidade', largura: 9 },
+    { titulo: 'Preço atual', largura: 14, direita: true },
+    { titulo: 'Mês do preço atual', largura: 18 },
+    ...meses.map((m) => ({ titulo: formatMes(m), largura: 12, direita: true })),
+    { titulo: 'Preço médio', largura: 14, direita: true },
+    { titulo: 'Mínimo', largura: 14, direita: true },
+    { titulo: 'Máximo', largura: 14, direita: true },
+    { titulo: 'Var. no período', largura: 15, direita: true },
+    { titulo: 'Média da rede', largura: 15, direita: true },
+    { titulo: 'Vs. média da rede', largura: 17, direita: true },
+  ]
+  cabecalho(ws, LINHA_CABECALHO, colunas)
+  const nm = meses.length
+  let n = LINHA_CABECALHO + 1
+  for (const l of linhas) {
+    const linha = ws.getRow(n++)
+    linha.values = [
+      l.loja,
+      l.conta,
+      l.indice || null,
+      l.descricao,
+      formatUnidade(l.medida) || null,
+      l.atual,
+      formatMes(l.mesAtual),
+      ...l.precos,
+      l.medio,
+      l.minimo,
+      l.maximo,
+      l.variacao,
+      l.mediaRede,
+      l.vsRede,
+    ]
+    for (const c of [6, ...meses.map((_, i) => 8 + i), 8 + nm, 9 + nm, 10 + nm, 12 + nm])
+      linha.getCell(c).numFmt = FORMATO_MOEDA_EXCEL
+    for (const c of [11 + nm, 13 + nm]) linha.getCell(c).numFmt = '+0.0%;-0.0%;0.0%'
+  }
+  ws.views = [{ state: 'frozen', ySplit: LINHA_CABECALHO, xSplit: 1 }]
+  ws.autoFilter = {
+    from: { row: LINHA_CABECALHO, column: 1 },
+    to: { row: Math.max(n - 1, LINHA_CABECALHO + 1), column: colunas.length },
+  }
+  await baixar(wb, `Tabela comparativa - ${opcoes.titulo}`, consulta)
 }

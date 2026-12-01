@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Construction, Tags } from 'lucide-react'
+import { Tags } from 'lucide-react'
 import { EmptyState, toast, TourReplayButton, WidthFrame, type PeriodoDeMeses } from '@gia-cb/ui'
 import { cn } from '@gia-cb/ui/cn'
 import { useTourReplayTrigger } from '@gia-cb/sdk/modules'
@@ -12,6 +12,7 @@ import {
   useGastoFaturamento,
   useGraficoLojas,
   useGraficoMeses,
+  useTabelaComparativa,
   useIndividual,
   useMarcas,
   useOperacoes,
@@ -21,6 +22,7 @@ import { AbaConsumo } from '../components/AbaConsumo'
 import { AbaGastoFaturamento } from '../components/AbaGastoFaturamento'
 import { AbaGraficoLojas } from '../components/AbaGraficoLojas'
 import { AbaGraficoMeses } from '../components/AbaGraficoMeses'
+import { AbaTabelaComparativa } from '../components/AbaTabelaComparativa'
 import { AbaIndividual } from '../components/AbaIndividual'
 import { AbaMarcas } from '../components/AbaMarcas'
 import { AbasDoPlano } from '../components/AbasDoPlano'
@@ -28,7 +30,6 @@ import { FiltrosBar } from '../components/FiltrosBar'
 import { MensagemErro } from '../components/MensagemErro'
 import { TabelaConsolidado } from '../components/TabelaConsolidado'
 import {
-  ABAS,
   descreverOperacoes,
   ehDeTeste,
   EXPORTAR_SO_ICONE,
@@ -94,7 +95,10 @@ export function PlanoPrecoView() {
   const marcasQuery = useMarcas(canView && aba === 'marcas' ? consulta : null)
   const graficoLojasQuery = useGraficoLojas(canView && aba === 'grafico-lojas' ? consulta : null)
   const graficoMesesQuery = useGraficoMeses(canView && aba === 'grafico-meses' ? consulta : null)
-  // A consulta da aba aberta (as abas “em breve” não têm).
+  const tabelaQuery = useTabelaComparativa(
+    canView && aba === 'tabela-comparativa' ? consulta : null
+  )
+  // A consulta da aba aberta.
   const ativa =
     aba === 'consolidado'
       ? consolidadoQuery
@@ -110,11 +114,13 @@ export function PlanoPrecoView() {
                 ? graficoLojasQuery
                 : aba === 'grafico-meses'
                   ? graficoMesesQuery
-                  : aba === 'comparativo'
-                    ? subComparativo === 'ano'
-                      ? comparativoQuery
-                      : comparativoLojasQuery
-                    : null
+                  : aba === 'tabela-comparativa'
+                    ? tabelaQuery
+                    : aba === 'comparativo'
+                      ? subComparativo === 'ano'
+                        ? comparativoQuery
+                        : comparativoLojasQuery
+                      : null
   const carregando = ativa?.isFetching ?? false
   const erro = ativa?.error ?? null
   const temResultado = ativa !== null && ativa.data !== undefined && !erro
@@ -162,27 +168,7 @@ export function PlanoPrecoView() {
   // Antes da 1ª pesquisa e no erro, um aviso no lugar da tabela — no alto da área,
   // centrado, com o mesmo py-12 do EmptyState (padrão 11).
   let conteudo
-  if (
-    aba !== 'consolidado' &&
-    aba !== 'individual' &&
-    aba !== 'gasto-faturamento' &&
-    aba !== 'comparativo' &&
-    aba !== 'consumo' &&
-    aba !== 'marcas' &&
-    aba !== 'grafico-lojas' &&
-    aba !== 'grafico-meses'
-  ) {
-    const nome = ABAS.find((a) => a.id === aba)?.label ?? ''
-    conteudo = (
-      <div className="flex min-h-0 flex-1 items-start justify-center rounded-lg border border-border bg-surface">
-        <EmptyState
-          icon={Construction}
-          title={`${nome}: em breve`}
-          description="Esta aba ainda está sendo trazida para o portal. Por enquanto, use o Plano Consolidado, o Plano Individual, o Gasto vs. Faturamento, o Plano Comparativo, a Análise de Consumo, a Análise Marcas e os Gráficos Comparativos (Lojas e Meses)."
-        />
-      </div>
-    )
-  } else if (erro && !carregando) {
+  if (erro && !carregando) {
     conteudo = (
       <div className="flex min-h-0 flex-1 justify-center overflow-y-auto px-4 py-12">
         <MensagemErro
@@ -228,6 +214,19 @@ export function PlanoPrecoView() {
           onAtualizar: () => void comparativoLojasQuery.refetch(),
         }}
         carregando={carregando}
+        compacto={compacto}
+        estreito={empilhar}
+        comTour={temResultado}
+      />
+    )
+  } else if (aba === 'tabela-comparativa') {
+    conteudo = (
+      <AbaTabelaComparativa
+        key={`${consulta.de}|${consulta.ate}|${consulta.operacoes.join(',')}`}
+        consulta={consulta}
+        dados={tabelaQuery.data}
+        carregando={carregando}
+        onAtualizar={() => void tabelaQuery.refetch()}
         compacto={compacto}
         estreito={empilhar}
         comTour={temResultado}
@@ -353,8 +352,7 @@ export function PlanoPrecoView() {
           pesquisando={carregando}
           onPesquisar={pesquisar}
           semAlteracao={semAlteracao && !ativa?.isError}
-          // Com resultado na tela (ou numa aba “em breve”, depois de pesquisar), a barra
-          // enxuta (padrão 8).
+          // Com resultado na tela, a barra enxuta (padrão 8).
           enxuto={(temResultado || (ativa === null && consulta !== null)) && cabeEnxuta}
           compacto={compacto}
           semSubtitulo={semSubtitulo}
