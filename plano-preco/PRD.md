@@ -130,7 +130,7 @@ e item (docs/conceito.md §16).
 
 Por item (escolhido num SearchableSelect; abre no que mais lojas compraram): barra de
 indicadores com melhor e pior preço (loja, mês; marca na dica), média das lojas, faixa ±40% e
-quantas lojas ficam fora (clique filtra a tabela); ranking das lojas pelo preço médio pago, com a
+quantas lojas ficam fora (clique filtra a tabela) — recolhível pelo botão Totais: aberta sozinha só em monitor grande (≥ 1600 px), fechada no notebook, tablet e celular; ranking das lojas pelo preço médio pago, com a
 régua na média (BarrasRanking, cópia do dashboard-contas); tabela das lojas com médio, mínimo,
 máximo, meses e selo “acima/abaixo da faixa”. Excel do item (docs/conceito.md §17).
 

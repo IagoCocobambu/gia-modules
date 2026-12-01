@@ -305,7 +305,10 @@ A comparação é **por item**: escolha o item no campo ao lado do título da ta
 no item que mais lojas compraram); os indicadores e o gráfico mudam junto. Assim os preços estão todos na mesma unidade — comparar a média de todos os itens
 juntos misturaria água por unidade com bacalhau por kg.
 
-A barra de indicadores mostra:
+A barra de indicadores (os totais) abre sozinha em **monitor grande** (1600 px ou mais), enquanto
+a tabela ainda mostrar umas 5 linhas. No **notebook**, no tablet e no celular ela começa
+**fechada**: abra e feche pelo botão **Totais** (o ícone de gráfico na barra da tabela Lojas). Ela
+mostra:
 
 - **Melhor** e **pior**: o menor e o maior preço pago pelo item no período, com a loja e o mês
   (a marca aparece na dica, com o mouse);

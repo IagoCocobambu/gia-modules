@@ -1,16 +1,37 @@
 import { useMemo, useState } from 'react'
-import { ArrowLeftRight, CircleAlert, Equal, Store, TriangleAlert, Trophy } from 'lucide-react'
-import { Badge, DataReport, EmptyState, SearchableSelect, toast, type ColumnDef } from '@gia-cb/ui'
+import {
+  ArrowLeftRight,
+  ChartColumn,
+  CircleAlert,
+  Equal,
+  Store,
+  TriangleAlert,
+  Trophy,
+} from 'lucide-react'
+import {
+  Badge,
+  Button,
+  DataReport,
+  EmptyState,
+  SearchableSelect,
+  toast,
+  type ColumnDef,
+} from '@gia-cb/ui'
 import { cn } from '@gia-cb/ui/cn'
 import { exportarGraficoLojas } from '../exportar'
 import { formatMeses, formatMoeda, formatPeriodo, formatUnidade } from '../helpers'
 import type { Consulta, Extremo, GraficoLojasResposta, PrecoNaLoja } from '../types'
+import { useCabemTotais } from '../hooks/use-medidas-tela'
+import { useTelaGrande } from '../hooks/use-tela-grande'
 import { BarraIndicadores, type Indicador } from './BarraIndicadores'
+import { Dica } from './Dica'
+import { Recolhivel } from './Recolhivel'
 import { BarrasRanking, type ItemRanking } from './graficos/BarrasRanking'
 
 // Gráfico Comparativo (Lojas) — proposta B de docs/artefatos/grafico-lojas-propostas.html
 // (usuário, 01/12/2026), docs/conceito.md §17. POR ITEM (G1): escolhe-se o item na barra da tabela; no alto, a
-// barra de indicadores (padrão 3, cópia) com a melhor e a pior loja (mês; marca na dica), a
+// barra de indicadores (padrão 3, cópia; recolhível pelo botão Totais e pela regra das 5
+// linhas — padrão 10) com a melhor e a pior loja (mês; marca na dica), a
 // média das lojas, a faixa ±40% dela e quantas lojas ficam fora (clique = só elas na
 // tabela). Embaixo, lado a lado: o ranking das lojas pelo preço médio pago, com a régua na
 // média (BarrasRanking, cópia do dashboard-contas — o SDK não tem gráfico), e o DataReport
@@ -233,6 +254,16 @@ export function AbaGraficoLojas({
     }
   }
 
+  // Barra de indicadores: em monitor grande, abre e fecha sozinha pela regra das 5 linhas da
+  // tabela (padrão 10); no notebook, no tablet e no celular começa fechada e o usuário abre
+  // pelo botão Totais (pedido do usuário, 01/12/2026). Depois do botão, vale a escolha.
+  const [area, setArea] = useState<HTMLDivElement | null>(null)
+  const [painel, setPainel] = useState<HTMLDivElement | null>(null)
+  const cabemTotais = useCabemTotais(area, painel)
+  const [totaisEscolhidos, setTotaisEscolhidos] = useState<boolean | null>(null)
+  const grande = useTelaGrande()
+  const totaisAbertos = totaisEscolhidos ?? (grande && !compacto && !estreito && cabemTotais)
+
   if (!carregando && itens.length === 0)
     return (
       <div className="flex min-h-0 flex-1 items-start justify-center rounded-lg border border-border bg-surface">
@@ -296,6 +327,22 @@ export function AbaGraficoLojas({
         // ao lado, a barra (com o item) não cabia numa linha.
         fullscreenToggle={false}
         pageSize={200}
+        actions={
+          <Dica content={totaisAbertos ? 'Ocultar os indicadores' : 'Mostrar os indicadores'}>
+            <Button
+              variant={totaisAbertos ? 'default' : 'outline'}
+              className={cn('px-2.5 [@media(hover:none)]:px-4', compacto && 'h-11')}
+              aria-label="Totais"
+              aria-pressed={totaisAbertos}
+              disabled={!item}
+              onClick={() => setTotaisEscolhidos(!totaisAbertos)}
+            >
+              <ChartColumn className="h-4 w-4" />
+              {/* Só o ícone com mouse (a barra cabe numa linha); o rótulo no toque. */}
+              <span className="hidden [@media(hover:none)]:inline">Totais</span>
+            </Button>
+          </Dica>
+        }
         onRefresh={onAtualizar}
         refreshing={carregando}
         onExport={exportar}
@@ -338,21 +385,27 @@ export function AbaGraficoLojas({
   // inteira (dividir a altura deixava a tabela sem linha nenhuma a 1024 px).
   return (
     <div
+      ref={setArea}
       className={cn(
         'flex flex-col gap-3',
         !compacto && 'min-h-0 flex-1',
         !compacto && !lado && 'overflow-y-auto pr-1'
       )}
     >
-      <BarraIndicadores
-        itens={indicadores}
-        rotulo="Preço do item nas lojas"
-        filtro={filtro}
-        onFiltroChange={setFiltro}
-        carregando={carregando || !item}
-        // Melhor e pior trazem loja e mês no rótulo: mais largura para eles.
-        className="shrink-0 [&_[role=group]]:@5xl:grid-cols-[1.35fr_1.35fr_1fr_1.15fr_0.8fr]"
-      />
+      <Recolhivel className="shrink-0" visivel={totaisAbertos}>
+        {/* Medido pelo useCabemTotais: a altura natural da seção, mesmo fechada. */}
+        <div ref={setPainel} data-tour={comTour ? 'plano-preco-grafico-totais' : undefined}>
+          <BarraIndicadores
+            itens={indicadores}
+            rotulo="Preço do item nas lojas"
+            filtro={filtro}
+            onFiltroChange={setFiltro}
+            carregando={carregando || !item}
+            // Melhor e pior trazem loja e mês no rótulo: mais largura para eles.
+            className="[&_[role=group]]:@5xl:grid-cols-[1.35fr_1.35fr_1fr_1.15fr_0.8fr]"
+          />
+        </div>
+      </Recolhivel>
       {lado ? (
         // A tabela com pelo menos 49rem: abaixo de 48rem o DataReport vira cartões.
         <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(49rem,1.3fr)] gap-3">

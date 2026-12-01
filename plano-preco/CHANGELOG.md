@@ -9,7 +9,9 @@ Primeira versão, a partir do painel **Plano de Preços** do Superset sobre
   todos os itens e unidades), proposta B de `docs/artefatos/grafico-lojas-propostas.html`:
   indicadores (melhor, pior, média das lojas, faixa ±40%, lojas fora da faixa — filtra a
   tabela), ranking das lojas com a régua na média e a tabela das lojas, com o item escolhido ao
-  lado do título dela. Gráfico copiado do
+  lado do título dela e a barra da tabela numa linha só. Os totais abrem sozinhos só em monitor
+  grande (janela ≥ 1600 px, com 5 linhas cabendo — padrão 10); no notebook, tablet e celular
+  começam fechados (botão Totais). Gráfico copiado do
   dashboard-contas (`BarrasRanking` e as peças dele — padrão 16; o SDK não tem gráfico).
   Handler novo `grafico-lojas`; Excel.
 - **Aba Análise Marcas (01/12/2026)**: por loja, em árvore (proposta B de
