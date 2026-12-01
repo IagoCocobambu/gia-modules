@@ -104,7 +104,7 @@ export const tour = defineTour({
       screen: '/plano-preco',
       target: '[data-tour="plano-preco-abas"]',
       title: 'Gráfico Comparativo (Lojas)',
-      body: 'No **Gráfico Comparativo (Lojas)**, escolha um item no campo ao lado do título da tabela Lojas: o melhor e o pior preço, a média das lojas e a faixa **±40%**, o gráfico das lojas da mais cara para a mais barata e a tabela com quem está **fora da faixa**.',
+      body: 'No **Gráfico Comparativo (Lojas)**, o campo ao lado do título da tabela Lojas abre em **Geral** (cada loja com os seus itens e quanto paga acima ou abaixo da média das lojas). Escolha um item para ver o melhor e o pior preço, a média das lojas e a faixa **±40%**, o gráfico das lojas da mais cara para a mais barata e a tabela com quem está **fora da faixa**.',
       placement: 'bottom',
     },
   ],

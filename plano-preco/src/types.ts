@@ -337,3 +337,24 @@ export interface GraficoLojasResposta {
   ate: string
   itens: ItemDoGrafico[]
 }
+
+/** Uma linha-item da árvore “Geral” do Gráfico Comparativo (Lojas): o grupo é a LOJA. */
+export interface ItemNaLoja {
+  /** A loja (o grupo da árvore). */
+  categoria: string
+  categoriaNome: string
+  indice: string
+  descricao: string
+  /** A categoria do plano. */
+  conta: string
+  medida: string
+  medio: number
+  minimo: number
+  maximo: number
+  meses: number
+  /** A média das lojas no item (a régua da faixa ±40%). */
+  media: number
+  /** Preço médio da loja ÷ média das lojas − 1; `null` sem média. */
+  vsMedia: number | null
+  fora: 'acima' | 'abaixo' | null
+}

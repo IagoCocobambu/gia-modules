@@ -1,6 +1,6 @@
 import { defineHandler, HttpError, sql } from '@gia-cb/sdk/server'
 
-// Gráfico Comparativo (Lojas) (docs/conceito.md §17): POR ITEM (G1 — o painel tirava uma
+// Gráfico Comparativo (Lojas) (docs/conceito.md §17): POR ITEM (GL1 — o painel tirava uma
 // média só de todos os itens e unidades), para cada loja escolhida: o preço médio pago (média
 // dos preços > 0, só os meses com compra), o mínimo, o máximo e os meses com compra; a média
 // das lojas (todos os preços > 0 do item — como o preço médio pago do Comparativo, C2) e o

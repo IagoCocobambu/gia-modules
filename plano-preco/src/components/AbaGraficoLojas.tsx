@@ -4,6 +4,7 @@ import {
   ChartColumn,
   CircleAlert,
   Equal,
+  Package,
   Store,
   TriangleAlert,
   Trophy,
@@ -20,16 +21,24 @@ import {
 import { cn } from '@gia-cb/ui/cn'
 import { exportarGraficoLojas } from '../exportar'
 import { formatMeses, formatMoeda, formatPeriodo, formatUnidade } from '../helpers'
-import type { Consulta, Extremo, GraficoLojasResposta, PrecoNaLoja } from '../types'
+import type {
+  Consulta,
+  Extremo,
+  GraficoLojasResposta,
+  ItemDoGrafico,
+  ItemNaLoja,
+  PrecoNaLoja,
+} from '../types'
 import { useCabemTotais } from '../hooks/use-medidas-tela'
 import { useTelaGrande } from '../hooks/use-tela-grande'
 import { BarraIndicadores, type Indicador } from './BarraIndicadores'
 import { Dica } from './Dica'
 import { Recolhivel } from './Recolhivel'
 import { BarrasRanking, type ItemRanking } from './graficos/BarrasRanking'
+import { TabelaGeralLojas } from './TabelaGeralLojas'
 
 // Gráfico Comparativo (Lojas) — proposta B de docs/artefatos/grafico-lojas-propostas.html
-// (usuário, 01/12/2026), docs/conceito.md §17. POR ITEM (G1): escolhe-se o item na barra da tabela; no alto, a
+// (usuário, 01/12/2026), docs/conceito.md §17. POR ITEM (GL1): escolhe-se o item na barra da tabela; no alto, a
 // barra de indicadores (padrão 3, cópia; recolhível pelo botão Totais e pela regra das 5
 // linhas — padrão 10) com a melhor e a pior loja (mês; marca na dica), a
 // média das lojas, a faixa ±40% dela e quantas lojas ficam fora (clique = só elas na
@@ -37,6 +46,16 @@ import { BarrasRanking, type ItemRanking } from './graficos/BarrasRanking'
 // média (BarrasRanking, cópia do dashboard-contas — o SDK não tem gráfico), e o DataReport
 // das lojas com o selo “fora da faixa”. Com a área estreita, um embaixo do outro, e a aba
 // rola inteira.
+// O seletor abre em “Geral” (todos os itens — GL5, pedido do usuário, 01/12/2026): sem o
+// gráfico (misturaria unidades), a árvore loja → itens (TabelaGeralLojas) na largura toda,
+// com indicadores próprios (melhor e pior preço entre todos os itens, lojas, itens e quantos
+// itens de loja ficam fora da faixa do próprio item).
+
+/** O valor do seletor para “todos os itens”. */
+const GERAL = '__geral'
+
+const numeroDaLoja = (loja: string) =>
+  Number(/^\s*(\d+)/.exec(loja)?.[1] ?? Number.POSITIVE_INFINITY)
 
 /** A faixa: ±40% da média das lojas (os cartões do painel). */
 const FAIXA = 0.4
@@ -81,18 +100,47 @@ export function AbaGraficoLojas({
   comTour,
 }: Props) {
   const itens = useMemo(() => dados?.itens ?? [], [dados])
-  const [escolhido, setEscolhido] = useState<string | null>(null)
+  // Abre em Geral; escolhido um item que não está na pesquisa, também Geral.
+  const [escolhido, setEscolhido] = useState<string>(GERAL)
   const [filtro, setFiltro] = useState<string | null>(null)
-  // O item escolhido; sem escolha (ou fora da pesquisa), o que mais lojas compraram (no
-  // empate, o primeiro do plano) — o primeiro do plano podia ser um item de poucas lojas.
-  const item = useMemo(() => {
-    const achado = itens.find((i) => chaveDoItem(i) === escolhido)
-    if (achado) return achado
-    return itens.reduce<(typeof itens)[number] | null>(
-      (melhor, i) => (!melhor || i.lojas.length > melhor.lojas.length ? i : melhor),
-      null
+  const item = useMemo(
+    () => (escolhido === GERAL ? null : (itens.find((i) => chaveDoItem(i) === escolhido) ?? null)),
+    [itens, escolhido]
+  )
+  const geral = item === null
+
+  // Modo Geral: uma linha por loja e item, as lojas pelo número e os itens na ordem do plano.
+  const todasAsLinhas = useMemo<ItemNaLoja[]>(() => {
+    const out: ItemNaLoja[] = []
+    for (const i of itens)
+      for (const l of i.lojas) {
+        const f = foraDaFaixa(l, i.media)
+        out.push({
+          categoria: l.loja,
+          categoriaNome: l.loja,
+          indice: i.indice,
+          descricao: i.descricao,
+          conta: i.categoriaNome,
+          medida: i.medida,
+          medio: l.medio,
+          minimo: l.minimo,
+          maximo: l.maximo,
+          meses: l.meses,
+          media: i.media,
+          vsMedia: i.media > 0 ? l.medio / i.media - 1 : null,
+          fora: f,
+        })
+      }
+    const ordemDoItem = new Map(itens.map((i, k) => [chaveDoItem(i), k]))
+    return out.sort(
+      (a, b) =>
+        numeroDaLoja(a.categoria) - numeroDaLoja(b.categoria) ||
+        a.categoria.localeCompare(b.categoria, 'pt-BR') ||
+        (ordemDoItem.get(chaveDoItem(a)) ?? 0) - (ordemDoItem.get(chaveDoItem(b)) ?? 0)
     )
-  }, [itens, escolhido])
+  }, [itens])
+  const foraGeral = useMemo(() => todasAsLinhas.filter((l) => l.fora), [todasAsLinhas])
+  const linhasGerais = filtro === 'fora' ? foraGeral : todasAsLinhas
   const un = item ? formatUnidade(item.medida) : ''
   const porUn = un ? `/${un}` : ''
   const media = item?.media ?? 0
@@ -105,60 +153,125 @@ export function AbaGraficoLojas({
     [item, filtro, fora]
   )
 
-  const indicadores: Indicador[] = item
-    ? [
-        {
-          id: 'melhor',
-          rotulo: `melhor · ${textoDoExtremo(item.melhor)}`,
-          dica: `O menor preço pago pelo item no período, entre as operações escolhidas, com a loja e o mês. ${marcasDoExtremo(item.melhor)}`,
-          icone: Trophy,
-          tom: 'success',
-          valor: item.melhor ? `${formatMoeda(item.melhor.preco)}${porUn}` : '—',
-        },
-        {
-          id: 'pior',
-          rotulo: `pior · ${textoDoExtremo(item.pior)}`,
-          dica: `O maior preço pago pelo item no período, com a loja e o mês. ${marcasDoExtremo(item.pior)}`,
-          icone: TriangleAlert,
-          tom: 'warning',
-          valor: item.pior ? `${formatMoeda(item.pior.preco)}${porUn}` : '—',
-        },
-        {
-          id: 'media',
-          rotulo: 'média das lojas',
-          dica: 'A média de todos os preços pagos pelo item no período (sem os meses sem compra), nas operações escolhidas. É a régua tracejada do gráfico.',
-          icone: Equal,
-          tom: 'info',
-          valor: `${formatMoeda(media)}${porUn}`,
-        },
-        {
-          id: 'faixa',
-          rotulo: 'faixa ±40% da média',
-          dica: 'De 40% abaixo a 40% acima da média das lojas. A loja com preço médio fora dela merece conferência.',
-          icone: ArrowLeftRight,
-          tom: 'neutro',
-          valor: `${formatMoeda(media * (1 - FAIXA))} a ${formatMoeda(media * (1 + FAIXA))}`,
-        },
-        {
-          id: 'fora',
-          rotulo: 'fora da faixa',
-          dica: 'Lojas com o preço médio fora da faixa ±40%. Clique para ver na tabela só elas.',
-          icone: CircleAlert,
-          tom: fora.length > 0 ? 'warning' : 'neutro',
-          valor: `${fora.length.toLocaleString('pt-BR')} ${fora.length === 1 ? 'loja' : 'lojas'}`,
-          filtra: true,
-          zerado: fora.length === 0,
-        },
-      ]
-    : []
+  // Geral: o menor e o maior preço entre TODOS os itens (cada um na unidade do seu item).
+  const extremoGeral = (tipo: 'melhor' | 'pior') => {
+    let achado: { i: ItemDoGrafico; e: Extremo } | null = null
+    for (const i of itens) {
+      const e = i[tipo]
+      if (!e) continue
+      if (!achado || (tipo === 'melhor' ? e.preco < achado.e.preco : e.preco > achado.e.preco))
+        achado = { i, e }
+    }
+    return achado
+  }
+  const indicadorGeral = (tipo: 'melhor' | 'pior'): Indicador => {
+    const a = extremoGeral(tipo)
+    const unA = a ? formatUnidade(a.i.medida) : ''
+    return {
+      id: tipo,
+      rotulo: a ? `${tipo} · ${a.i.descricao} · ${a.e.loja}` : tipo,
+      dica: a
+        ? `O ${tipo === 'melhor' ? 'menor' : 'maior'} preço pago entre todos os itens no período: ${a.i.descricao}, em ${a.e.loja}, ${formatMeses(a.e.meses)}. ${marcasDoExtremo(a.e)}`
+        : 'Sem compras no período.',
+      icone: tipo === 'melhor' ? Trophy : TriangleAlert,
+      tom: tipo === 'melhor' ? 'success' : 'warning',
+      valor: a ? `${formatMoeda(a.e.preco)}${unA ? `/${unA}` : ''}` : '—',
+    }
+  }
+  const nLojas = useMemo(() => new Set(todasAsLinhas.map((l) => l.categoria)).size, [todasAsLinhas])
+  const indicadoresGerais: Indicador[] = [
+    indicadorGeral('melhor'),
+    indicadorGeral('pior'),
+    {
+      id: 'lojas',
+      rotulo: 'lojas compraram',
+      dica: 'Quantas das operações escolhidas compraram algum item no período.',
+      icone: Store,
+      tom: 'info',
+      valor: nLojas.toLocaleString('pt-BR'),
+    },
+    {
+      id: 'itens',
+      rotulo: 'itens comprados',
+      dica: 'Quantos itens do plano foram comprados no período, nas operações escolhidas.',
+      icone: Package,
+      tom: 'neutro',
+      valor: itens.length.toLocaleString('pt-BR'),
+    },
+    {
+      id: 'fora',
+      rotulo: 'fora da faixa',
+      dica: 'Quantos itens, somando todas as lojas, têm o preço médio da loja fora da faixa ±40% da média das lojas no mesmo item. Clique para ver na tabela só eles.',
+      icone: CircleAlert,
+      tom: foraGeral.length > 0 ? 'warning' : 'neutro',
+      valor: foraGeral.length.toLocaleString('pt-BR'),
+      filtra: true,
+      zerado: foraGeral.length === 0,
+    },
+  ]
+
+  const indicadores: Indicador[] = geral
+    ? indicadoresGerais
+    : item
+      ? [
+          {
+            id: 'melhor',
+            rotulo: `melhor · ${textoDoExtremo(item.melhor)}`,
+            dica: `O menor preço pago pelo item no período, entre as operações escolhidas, com a loja e o mês. ${marcasDoExtremo(item.melhor)}`,
+            icone: Trophy,
+            tom: 'success',
+            valor: item.melhor ? `${formatMoeda(item.melhor.preco)}${porUn}` : '—',
+          },
+          {
+            id: 'pior',
+            rotulo: `pior · ${textoDoExtremo(item.pior)}`,
+            dica: `O maior preço pago pelo item no período, com a loja e o mês. ${marcasDoExtremo(item.pior)}`,
+            icone: TriangleAlert,
+            tom: 'warning',
+            valor: item.pior ? `${formatMoeda(item.pior.preco)}${porUn}` : '—',
+          },
+          {
+            id: 'media',
+            rotulo: 'média das lojas',
+            dica: 'A média de todos os preços pagos pelo item no período (sem os meses sem compra), nas operações escolhidas. É a régua tracejada do gráfico.',
+            icone: Equal,
+            tom: 'info',
+            valor: `${formatMoeda(media)}${porUn}`,
+          },
+          {
+            id: 'faixa',
+            rotulo: 'faixa ±40% da média',
+            dica: 'De 40% abaixo a 40% acima da média das lojas. A loja com preço médio fora dela merece conferência.',
+            icone: ArrowLeftRight,
+            tom: 'neutro',
+            valor: `${formatMoeda(media * (1 - FAIXA))} a ${formatMoeda(media * (1 + FAIXA))}`,
+          },
+          {
+            id: 'fora',
+            rotulo: 'fora da faixa',
+            dica: 'Lojas com o preço médio fora da faixa ±40%. Clique para ver na tabela só elas.',
+            icone: CircleAlert,
+            tom: fora.length > 0 ? 'warning' : 'neutro',
+            valor: `${fora.length.toLocaleString('pt-BR')} ${fora.length === 1 ? 'loja' : 'lojas'}`,
+            filtra: true,
+            zerado: fora.length === 0,
+          },
+        ]
+      : []
 
   const opcoes = useMemo(
-    () =>
-      itens.map((i) => ({
+    () => [
+      {
+        value: GERAL,
+        label: 'Geral (todos os itens)',
+        description: `${itens.length.toLocaleString('pt-BR')} itens · cada loja com os seus itens`,
+      },
+      ...itens.map((i) => ({
         value: chaveDoItem(i),
         label: i.descricao,
         description: `${i.categoriaNome} · ${i.lojas.length} ${i.lojas.length === 1 ? 'loja' : 'lojas'}${formatUnidade(i.medida) ? ` · ${formatUnidade(i.medida)}` : ''}`,
       })),
+    ],
     [itens]
   )
 
@@ -276,6 +389,41 @@ export function AbaGraficoLojas({
     )
 
   const lado = !compacto && !estreito
+  const acoes = (
+    <Dica content={totaisAbertos ? 'Ocultar os indicadores' : 'Mostrar os indicadores'}>
+      <Button
+        variant={totaisAbertos ? 'default' : 'outline'}
+        className={cn('px-2.5 [@media(hover:none)]:px-4', compacto && 'h-11')}
+        aria-label="Totais"
+        aria-pressed={totaisAbertos}
+        disabled={itens.length === 0}
+        onClick={() => setTotaisEscolhidos(!totaisAbertos)}
+      >
+        <ChartColumn className="h-4 w-4" />
+        {/* Só o ícone com mouse (a barra cabe numa linha); o rótulo no toque. */}
+        <span className="hidden [@media(hover:none)]:inline">Totais</span>
+      </Button>
+    </Dica>
+  )
+  const seletor = (
+    <div
+      className={cn(compacto ? 'w-full' : 'w-56')}
+      data-tour={comTour ? 'plano-preco-grafico-item' : undefined}
+    >
+      <SearchableSelect<string>
+        options={opcoes}
+        value={item ? chaveDoItem(item) : GERAL}
+        onChange={(v) => {
+          setEscolhido(v)
+          setFiltro(null)
+        }}
+        placeholder="Escolha o item"
+        searchPlaceholder="Buscar item…"
+        disabled={itens.length === 0}
+        triggerProps={{ 'aria-label': 'Item' }}
+      />
+    </div>
+  )
   const ranking = (
     <section
       className={cn(
@@ -327,45 +475,12 @@ export function AbaGraficoLojas({
         // ao lado, a barra (com o item) não cabia numa linha.
         fullscreenToggle={false}
         pageSize={200}
-        actions={
-          <Dica content={totaisAbertos ? 'Ocultar os indicadores' : 'Mostrar os indicadores'}>
-            <Button
-              variant={totaisAbertos ? 'default' : 'outline'}
-              className={cn('px-2.5 [@media(hover:none)]:px-4', compacto && 'h-11')}
-              aria-label="Totais"
-              aria-pressed={totaisAbertos}
-              disabled={!item}
-              onClick={() => setTotaisEscolhidos(!totaisAbertos)}
-            >
-              <ChartColumn className="h-4 w-4" />
-              {/* Só o ícone com mouse (a barra cabe numa linha); o rótulo no toque. */}
-              <span className="hidden [@media(hover:none)]:inline">Totais</span>
-            </Button>
-          </Dica>
-        }
+        actions={acoes}
         onRefresh={onAtualizar}
         refreshing={carregando}
         onExport={exportar}
         // O item escolhido fica na barra da tabela (pedido do usuário, 01/12/2026).
-        titleExtra={
-          <div
-            className={cn(compacto ? 'w-full' : 'w-56')}
-            data-tour={comTour ? 'plano-preco-grafico-item' : undefined}
-          >
-            <SearchableSelect<string>
-              options={opcoes}
-              value={item ? chaveDoItem(item) : null}
-              onChange={(v) => {
-                setEscolhido(v)
-                setFiltro(null)
-              }}
-              placeholder="Escolha o item"
-              searchPlaceholder="Buscar item…"
-              disabled={itens.length === 0}
-              triggerProps={{ 'aria-label': 'Item' }}
-            />
-          </div>
-        }
+        titleExtra={seletor}
         calculadora={{
           rotulo: item ? `Lojas · ${item.descricao}` : 'Lojas',
           contexto: `${consulta.de}|${consulta.ate}|${item ? chaveDoItem(item) : ''}`,
@@ -400,13 +515,30 @@ export function AbaGraficoLojas({
             rotulo="Preço do item nas lojas"
             filtro={filtro}
             onFiltroChange={setFiltro}
-            carregando={carregando || !item}
+            carregando={carregando || itens.length === 0}
             // Melhor e pior trazem loja e mês no rótulo: mais largura para eles.
-            className="[&_[role=group]]:@5xl:grid-cols-[1.35fr_1.35fr_1fr_1.15fr_0.8fr]"
+            className={
+              geral
+                ? '[&_[role=group]]:@5xl:grid-cols-[1.7fr_1.7fr_0.75fr_0.75fr_0.9fr]'
+                : '[&_[role=group]]:@5xl:grid-cols-[1.35fr_1.35fr_1fr_1.15fr_0.8fr]'
+            }
           />
         </div>
       </Recolhivel>
-      {lado ? (
+      {geral ? (
+        <TabelaGeralLojas
+          consulta={consulta}
+          linhas={linhasGerais}
+          total={todasAsLinhas.length}
+          carregando={carregando}
+          onAtualizar={onAtualizar}
+          compacto={compacto}
+          preencher={lado}
+          seletor={seletor}
+          acoes={acoes}
+          comTour={comTour}
+        />
+      ) : lado ? (
         // A tabela com pelo menos 49rem: abaixo de 48rem o DataReport vira cartões.
         <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(49rem,1.3fr)] gap-3">
           {ranking}

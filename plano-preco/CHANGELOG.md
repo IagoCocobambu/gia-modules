@@ -5,6 +5,11 @@
 Primeira versão, a partir do painel **Plano de Preços** do Superset sobre
 `planos_superset.fato_plano_precos_mat`.
 
+- **Gráfico Comparativo (Lojas) com o modo Geral (01/12/2026)**: o campo do item abre em
+  “Geral (todos os itens)” — cada loja abre com os seus itens (preço médio, mínimo, máximo,
+  meses e quanto paga acima ou abaixo da média das lojas no mesmo item, com o destaque de fora
+  da faixa ±40%), com indicadores próprios; escolhendo um item, a visão por item de antes.
+  Excel do Geral.
 - **Aba Gráfico Comparativo (Lojas) (01/12/2026)**: por item (o painel tirava uma média só de
   todos os itens e unidades), proposta B de `docs/artefatos/grafico-lojas-propostas.html`:
   indicadores (melhor, pior, média das lojas, faixa ±40%, lojas fora da faixa — filtra a

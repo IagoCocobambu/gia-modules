@@ -299,11 +299,24 @@ diferentes (ex.: “AQUAFORT” e “AQUAFORT - CBAF”).
       id: 'grafico-lojas',
       title: 'A aba Gráfico Comparativo (Lojas)',
       content: `
+## Geral: cada loja com os seus itens
+
+O campo ao lado do título da tabela **Lojas** abre em **Geral (todos os itens)**. Nele, cada
+**loja** é uma linha que abre e fecha (como na Análise de Consumo), com o número de itens e quantos
+estão fora da faixa; dentro dela, cada item que a loja comprou, com o **preço médio** pago, o
+**mínimo**, o **máximo**, os **meses** com compra e o **Vs. média**: quanto a loja paga acima (+) ou
+abaixo (−) da **média das lojas no mesmo item**. Mais de 40% para cima ou para baixo fica em
+destaque (fora da faixa). Não há gráfico no Geral: ele misturaria itens de unidades diferentes.
+
+Os indicadores do Geral mostram o **melhor** e o **pior** preço entre todos os itens (cada um na
+unidade do seu item — o nome do item, a loja, o mês e a marca estão na dica), quantas **lojas**
+compraram, quantos **itens** foram comprados e quantos itens de loja estão **fora da faixa**
+(clique para ver na tabela só eles).
+
 ## Um item, todas as lojas
 
-A comparação é **por item**: escolha o item no campo ao lado do título da tabela **Lojas** (abre
-no item que mais lojas compraram); os indicadores e o gráfico mudam junto. Assim os preços estão todos na mesma unidade — comparar a média de todos os itens
-juntos misturaria água por unidade com bacalhau por kg.
+Escolha um item no mesmo campo para comparar as lojas nele: os preços ficam todos na mesma
+unidade. Para voltar, escolha **Geral (todos os itens)**.
 
 A barra de indicadores (os totais) abre sozinha em **monitor grande** (1600 px ou mais), enquanto
 a tabela ainda mostrar umas 5 linhas. No **notebook**, no tablet e no celular ela começa
