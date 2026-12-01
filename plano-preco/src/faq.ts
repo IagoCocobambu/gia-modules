@@ -301,8 +301,8 @@ diferentes (ex.: “AQUAFORT” e “AQUAFORT - CBAF”).
       content: `
 ## Um item, todas as lojas
 
-A comparação é **por item**: escolha o item no campo do alto (abre no item que mais lojas
-compraram). Assim os preços estão todos na mesma unidade — comparar a média de todos os itens
+A comparação é **por item**: escolha o item no campo ao lado do título da tabela **Lojas** (abre
+no item que mais lojas compraram); os indicadores e o gráfico mudam junto. Assim os preços estão todos na mesma unidade — comparar a média de todos os itens
 juntos misturaria água por unidade com bacalhau por kg.
 
 A barra de indicadores mostra:

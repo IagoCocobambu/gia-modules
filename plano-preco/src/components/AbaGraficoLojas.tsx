@@ -9,7 +9,7 @@ import { BarraIndicadores, type Indicador } from './BarraIndicadores'
 import { BarrasRanking, type ItemRanking } from './graficos/BarrasRanking'
 
 // Gráfico Comparativo (Lojas) — proposta B de docs/artefatos/grafico-lojas-propostas.html
-// (usuário, 01/12/2026), docs/conceito.md §17. POR ITEM (G1): escolhe-se o item; no alto, a
+// (usuário, 01/12/2026), docs/conceito.md §17. POR ITEM (G1): escolhe-se o item na barra da tabela; no alto, a
 // barra de indicadores (padrão 3, cópia) com a melhor e a pior loja (mês; marca na dica), a
 // média das lojas, a faixa ±40% dela e quantas lojas ficam fora (clique = só elas na
 // tabela). Embaixo, lado a lado: o ranking das lojas pelo preço médio pago, com a régua na
@@ -131,6 +131,16 @@ export function AbaGraficoLojas({
       ]
     : []
 
+  const opcoes = useMemo(
+    () =>
+      itens.map((i) => ({
+        value: chaveDoItem(i),
+        label: i.descricao,
+        description: `${i.categoriaNome} · ${i.lojas.length} ${i.lojas.length === 1 ? 'loja' : 'lojas'}${formatUnidade(i.medida) ? ` · ${formatUnidade(i.medida)}` : ''}`,
+      })),
+    [itens]
+  )
+
   const barras = useMemo<ItemRanking[]>(
     () =>
       (item?.lojas ?? []).map((l) => ({
@@ -247,6 +257,9 @@ export function AbaGraficoLojas({
       <div>
         <h2 className="text-sm font-semibold text-foreground">Preço médio por loja</h2>
         <p className="text-xs text-muted-foreground">
+          {item
+            ? `${item.descricao} · ${item.categoriaNome} · ${item.lojas.length.toLocaleString('pt-BR')} ${item.lojas.length === 1 ? 'loja comprou' : 'lojas compraram'}. `
+            : ''}
           Da loja que pagou mais caro para a mais barata{un ? `, em R$ por ${un}` : ''}. A linha
           tracejada é a média das lojas.
         </p>
@@ -279,12 +292,33 @@ export function AbaGraficoLojas({
         countNoun="lojas"
         globalSearch={compacto}
         searchPlaceholder="Buscar loja…"
-        columnVisibilityToggle
-        fullscreenToggle={!compacto}
+        // Sem os botões de colunas e de tela cheia: a tabela tem 5 colunas e, com o gráfico
+        // ao lado, a barra (com o item) não cabia numa linha.
+        fullscreenToggle={false}
         pageSize={200}
         onRefresh={onAtualizar}
         refreshing={carregando}
         onExport={exportar}
+        // O item escolhido fica na barra da tabela (pedido do usuário, 01/12/2026).
+        titleExtra={
+          <div
+            className={cn(compacto ? 'w-full' : 'w-56')}
+            data-tour={comTour ? 'plano-preco-grafico-item' : undefined}
+          >
+            <SearchableSelect<string>
+              options={opcoes}
+              value={item ? chaveDoItem(item) : null}
+              onChange={(v) => {
+                setEscolhido(v)
+                setFiltro(null)
+              }}
+              placeholder="Escolha o item"
+              searchPlaceholder="Buscar item…"
+              disabled={itens.length === 0}
+              triggerProps={{ 'aria-label': 'Item' }}
+            />
+          </div>
+        }
         calculadora={{
           rotulo: item ? `Lojas · ${item.descricao}` : 'Lojas',
           contexto: `${consulta.de}|${consulta.ate}|${item ? chaveDoItem(item) : ''}`,
@@ -310,36 +344,6 @@ export function AbaGraficoLojas({
         !compacto && !lado && 'overflow-y-auto pr-1'
       )}
     >
-      <div
-        className="flex shrink-0 flex-col gap-2 sm:flex-row sm:items-center"
-        data-tour={comTour ? 'plano-preco-grafico-item' : undefined}
-      >
-        <div className="w-full sm:w-80">
-          <SearchableSelect<string>
-            options={itens.map((i) => ({
-              value: chaveDoItem(i),
-              label: i.descricao,
-              description: `${i.categoriaNome} · ${i.lojas.length} ${i.lojas.length === 1 ? 'loja' : 'lojas'}${formatUnidade(i.medida) ? ` · ${formatUnidade(i.medida)}` : ''}`,
-            }))}
-            value={item ? chaveDoItem(item) : null}
-            onChange={(v) => {
-              setEscolhido(v)
-              setFiltro(null)
-            }}
-            placeholder="Escolha o item"
-            searchPlaceholder="Buscar item…"
-            disabled={itens.length === 0}
-            triggerProps={{ 'aria-label': 'Item' }}
-          />
-        </div>
-        {item && (
-          <p className="text-xs text-muted-foreground">
-            {item.categoriaNome} · {item.lojas.length.toLocaleString('pt-BR')}{' '}
-            {item.lojas.length === 1 ? 'loja comprou' : 'lojas compraram'}
-            {un ? ` · preços em R$ por ${un}` : ''}
-          </p>
-        )}
-      </div>
       <BarraIndicadores
         itens={indicadores}
         rotulo="Preço do item nas lojas"
