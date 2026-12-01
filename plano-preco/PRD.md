@@ -126,6 +126,15 @@ período (o menor > 0), a marca desse preço (todas, no empate; “não informad
 vazio) e o mês (ou meses) em que ele saiu. Marca como a loja digitou. Excel com uma linha por loja
 e item (docs/conceito.md §16).
 
+### RF-12: Aba Gráfico Comparativo (Meses)
+
+Abre em **Geral**: mês a mês, % pago acima do melhor preço da rede (Σ preço × qtd ÷ Σ menor preço
+da rede no mês × qtd − 1), numa linha só para as operações escolhidas; tabela loja × mês e
+Período; indicadores (%, pago, pelo melhor preço, mês mais acima e mais perto), recolhíveis.
+Com um item: preço médio pago pelas operações escolhidas × menor preço da rede por mês; tabela
+loja × mês com o preço médio; indicadores com a média da rede. Gráfico de linhas copiado do
+dashboard-contas (LinhasNoTempo). Excel (docs/conceito.md §18).
+
 ### RF-11: Aba Gráfico Comparativo (Lojas)
 
 Abre em **Geral (todos os itens)**: árvore loja → itens com preço médio, mínimo, máximo, meses e Vs. média (média das lojas no mesmo item), fora da faixa ±40% em destaque, e indicadores próprios (melhor/pior entre todos os itens, lojas, itens, fora da faixa). Escolhendo um item (SearchableSelect à direita na barra da tabela): barra de
@@ -220,6 +229,9 @@ As regras completas, com exemplos, estão no `docs/conceito.md` §5. Em resumo:
 - [x] Análise marcas, 2026, todas as operações: 6.561 pares loja × item; 753 com marca não
       informada; 01.CB GOIANIA, MIX 26-50: R$ 57,11 · AQUACLARA CB GYN, AQUAFORTE CB GYN ·
       01 e 02/2026.
+- [x] Gráfico por meses, 2026, todas as operações: Geral 54,2% acima do melhor preço (R$ 276,2 mi ×
+      R$ 179,1 mi), set 73,1%, mai 42,5%; 01.CB GOIANIA jan 29,8%, período 46,6%; MIX 26-50: menor
+      preço da rede R$ 40,53 em mar.
 - [x] Gráfico por lojas, 2026, todas as operações: ALHO DESCASCADO (87 lojas) média R$ 18,85/kg,
       faixa R$ 11,31 a R$ 26,39, 6 lojas fora; BACALHAU LOMBO média R$ 157,70, melhor R$ 70,50
       (49.CB DEL REY, 06/2026), pior R$ 239,75 (40.CB IGUATEMI FORTALEZA, 01/2026).

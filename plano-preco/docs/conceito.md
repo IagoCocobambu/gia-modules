@@ -409,3 +409,36 @@ com o filtro de loja do painel.
 | Indicadores       | workspace — padrão 3 (`BarraIndicadores`, já copiada), padrão 10 (`Recolhivel`, `useCabemTotais`)                                             | 5 indicadores; “fora da faixa” filtra a tabela. Recolhível pelo botão **Totais** (só ícone com mouse) na barra da tabela: abre sozinho só em **monitor grande** (janela ≥ 1600 px — `useTelaGrande`; a área do módulo é limitada pela moldura) e com as 5 linhas cabendo (padrão 10); no notebook, tablet e celular começa fechado (usuário, 01/12/2026) | idem                                     |
 | Ranking das lojas | SDK — não há gráfico (`plano-adega/docs/questionamentos-sdk/Q-01-componentes-de-grafico.md`); workspace — `BarrasRanking` do dashboard-contas | **cópia sem alteração** (padrão 16) do `BarrasRanking` e do que ele usa: `graficos.ts`, `hooks/use-tamanho.ts`, `hooks/use-entrada.ts`, `DicaGrafico`, `PaginacaoGrafico`, `contexto-grafico.ts`, `paginar.ts` (usuário, 01/12/2026: proposta B)                                                                                                         | idem                                     |
 | Tabela das lojas  | SDK — `DataReport`                                                                                                                            | usar do SDK; com o gráfico ao lado, pelo menos 50rem (abaixo de 48rem ele vira cartões); abaixo de 58rem o **Exportar fica só com o ícone** (`EXPORTAR_SO_ICONE`: o DataReport não tem prop para isso — regra de CSS no invólucro; usuário, 01/12/2026), para a barra caber numa linha; com a área estreita, a aba rola inteira                          | idem                                     |
+
+## 18. Aba 8 — Gráfico Comparativo (Meses)
+
+Pedido do usuário (01/12/2026), com o print e as cinco consultas do painel (linha “Comparativo
+entre meses por loja”, cartão de melhor e pior preço, “Preço Médio”, e as colunas “preço bruto ×
+melhor preço entre meses por loja”), com o filtro de loja do painel.
+
+### 18.1 O que as consultas do painel fazem (reproduzidas no DW em 01/12/2026, Goiânia 2026)
+
+- **Linha e colunas** = soma dos preços de **todos os itens** comprados no mês (jan R$ 2.294,17
+  com 72 itens; jun R$ 1.924,87 com 65): o valor segue a **quantidade de itens**, não o preço.
+- **Linha do melhor preço** = o menor preço de **qualquer item** no mês (água, ~R$ 0,33).
+- **Preço médio** (R$ 37,89) = média, nas linhas da loja, da média da rede do item no mês —
+  mistura itens e unidades.
+- O “melhor preço do grupo” particiona só por `indice_formatado`: junta CB e Vasto (bacalhau ×
+  bijupirá, R1).
+
+### 18.2 Regras
+
+| Nº  | Regra                                                                                                                                                                                                                           | Exemplo                                                                         | Fonte               |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ------------------- |
+| GM1 | **Geral** (o campo abre nele): por mês, Σ preço × quantidade das operações escolhidas ÷ Σ menor preço da rede (do mesmo produto, no mês) × quantidade − 1 = **% pago acima do melhor preço**; o Período, com todos os meses.    | jan–out/2026, todas: R$ 276,2 mi ÷ R$ 179,1 mi = +54,2%; set +73,1%; mai +42,5% | usuário, 01/12/2026 |
+| GM2 | **Por item**: o preço médio pago (média dos preços > 0) pelas operações escolhidas, por mês, × o **menor preço da rede** no mês (gráfico); a **média da rede** nos indicadores. Tabela: o preço médio de cada loja em cada mês. | MIX 26-50: menor da rede R$ 40,53 em mar/26                                     | usuário, 01/12/2026 |
+| GM3 | **Rede** = todas as lojas (sem a de teste), qualquer que seja a escolha em Operações (como o O6).                                                                                                                               | —                                                                               | O6                  |
+| GM4 | As operações escolhidas formam **uma linha só** no gráfico; cada loja aparece na tabela.                                                                                                                                        | —                                                                               | usuário, 01/12/2026 |
+
+### 18.3 Componentes
+
+| Peça              | Onde existe                                                                                 | Decisão                                                                                                                                                                                                            | Artefato                                 |
+| ----------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------- |
+| Gráfico mês a mês | SDK — não há gráfico (Q-01 do plano-adega); workspace — `LinhasNoTempo` do dashboard-contas | **cópia sem alteração** (padrão 16), com as peças já copiadas para a aba Lojas; legenda por fora. As séries de contexto da cópia têm todas o mesmo traço: com um item, só duas linhas (escolhidas × menor da rede) | `artefatos/grafico-meses-propostas.html` |
+| Indicadores       | padrão 3 + padrão 10                                                                        | recolhíveis pelo botão Totais; abrem sozinhos só em monitor grande                                                                                                                                                 | idem                                     |
+| Tabela loja × mês | SDK — `DataReport`                                                                          | um mês por coluna e o Período; o item na barra (filters), como na aba Lojas                                                                                                                                        | idem                                     |

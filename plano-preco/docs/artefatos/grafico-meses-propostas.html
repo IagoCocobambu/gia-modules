@@ -1,0 +1,1047 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tela do Gráfico por Meses</title>
+    <style>
+      :root {
+        --page: oklch(0.945 0.006 250);
+        --card: oklch(1 0 0);
+        --ink: oklch(0.18 0.02 250);
+        --ink2: oklch(0.45 0.02 250);
+        --rule: oklch(0.89 0.008 250);
+        --pri: oklch(0.5 0.21 261);
+        --ok: oklch(0.48 0.13 150);
+        --no: oklch(0.52 0.2 25);
+        --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        color-scheme: light;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme='light']) {
+          --page: oklch(0.1 0.015 250);
+          --card: oklch(0.16 0.02 250);
+          --ink: oklch(0.97 0.005 250);
+          --ink2: oklch(0.74 0.02 250);
+          --rule: oklch(0.28 0.02 250);
+          --pri: oklch(0.74 0.15 260);
+          --ok: oklch(0.76 0.14 150);
+          --no: oklch(0.75 0.16 25);
+          color-scheme: dark;
+        }
+      }
+      :root[data-theme='dark'] {
+        --page: oklch(0.1 0.015 250);
+        --card: oklch(0.16 0.02 250);
+        --ink: oklch(0.97 0.005 250);
+        --ink2: oklch(0.74 0.02 250);
+        --rule: oklch(0.28 0.02 250);
+        --pri: oklch(0.74 0.15 260);
+        --ok: oklch(0.76 0.14 150);
+        --no: oklch(0.75 0.16 25);
+        color-scheme: dark;
+      }
+      .tl {
+        --bg: oklch(0.965 0.005 250);
+        --sf: oklch(1 0 0);
+        --fg: oklch(0.18 0.02 250);
+        --mu: oklch(0.955 0.006 250);
+        --mf: oklch(0.535 0.02 250);
+        --bd: oklch(0.925 0.008 250);
+        --p: oklch(0.55 0.21 261);
+        --pf: oklch(1 0 0);
+        --wa: oklch(0.6 0.16 70);
+        --info: oklch(0.55 0.15 245);
+        --exc: oklch(0.55 0.2 15);
+        color-scheme: light;
+      }
+      .td {
+        --bg: oklch(0.13 0.018 250);
+        --sf: oklch(0.18 0.02 250);
+        --fg: oklch(0.97 0.005 250);
+        --mu: oklch(0.245 0.02 250);
+        --mf: oklch(0.665 0.02 250);
+        --bd: oklch(0.29 0.02 250);
+        --p: oklch(0.68 0.18 260);
+        --pf: oklch(1 0 0);
+        --wa: oklch(0.78 0.16 70);
+        --info: oklch(0.72 0.13 245);
+        --exc: oklch(0.72 0.17 15);
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--page);
+        color: var(--ink);
+        font: 15px/1.5 var(--font);
+      }
+      .w {
+        max-width: 1360px;
+        margin: 0 auto;
+        padding: 32px 16px 64px;
+      }
+      h1 {
+        font-size: 26px;
+        line-height: 1.2;
+        margin: 0 0 6px;
+      }
+      .lead {
+        color: var(--ink2);
+        margin: 0 0 24px;
+        max-width: 86ch;
+      }
+      .prop {
+        background: var(--card);
+        border: 1px solid var(--rule);
+        border-radius: 14px;
+        padding: 20px;
+        margin: 0 0 24px;
+      }
+      .prop.rec {
+        border: 2px solid var(--pri);
+      }
+      .prop h2 {
+        margin: 0;
+        font-size: 18px;
+      }
+      .prop .what {
+        color: var(--ink2);
+        margin: 4px 0 14px;
+        max-width: 94ch;
+      }
+      .tag {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 1px 8px;
+        border-radius: 999px;
+        background: color-mix(in oklab, var(--pri) 14%, transparent);
+        color: var(--pri);
+        margin-left: 8px;
+        vertical-align: 2px;
+      }
+      .meta {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 8px 20px;
+        margin-top: 14px;
+        font-size: 14px;
+      }
+      .meta b {
+        display: block;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--ink2);
+      }
+      .pro {
+        color: var(--ok);
+      }
+      .con {
+        color: var(--no);
+      }
+      .temas {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+      }
+      .linha-temas {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(0, 390px));
+        gap: 10px;
+        align-items: start;
+      }
+      .amostra {
+        border-radius: 10px;
+        padding: 12px;
+        background: var(--bg);
+        color: var(--fg);
+        overflow: hidden;
+        min-width: 0;
+      }
+      .amostra .rot {
+        font-size: 11px;
+        color: var(--mf);
+        margin: 0 0 6px;
+      }
+      .tela {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        min-width: 0;
+      }
+      .card {
+        border: 1px solid var(--bd);
+        background: var(--sf);
+        border-radius: 10px;
+        overflow: hidden;
+        min-width: 0;
+      }
+      .card .cab {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--bd);
+      }
+      .card .cab b {
+        font-size: 14px;
+      }
+      .card .cab small {
+        display: block;
+        color: var(--mf);
+        font-size: 11px;
+      }
+      .card .cab .acoes {
+        margin-left: auto;
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .ic {
+        width: 26px;
+        height: 26px;
+        border: 1px solid var(--bd);
+        border-radius: 6px;
+      }
+      .rolar {
+        overflow-x: auto;
+      }
+      table {
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: 12px;
+        white-space: nowrap;
+      }
+      th,
+      td {
+        padding: 6px 10px;
+        border-bottom: 1px solid var(--bd);
+        border-right: 1px solid color-mix(in oklab, var(--bd) 60%, transparent);
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      th {
+        background: var(--mu);
+        font-size: 10.5px;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--mf);
+        font-weight: 700;
+      }
+      th.grupo {
+        text-align: center;
+        color: var(--fg);
+      }
+      td:first-child,
+      th:first-child {
+        text-align: left;
+        position: sticky;
+        left: 0;
+        background: var(--sf);
+        z-index: 1;
+      }
+      th:first-child {
+        background: var(--mu);
+      }
+      tr.cat td {
+        background: var(--mu);
+        font-weight: 700;
+      }
+      tr.cat td:first-child {
+        background: var(--mu);
+      }
+      .ind {
+        padding-left: 26px !important;
+      }
+      .mf {
+        color: var(--mf);
+        font-weight: 400;
+      }
+      .selo {
+        display: inline-block;
+        width: 74px;
+        text-align: center;
+        font-size: 10.5px;
+        font-weight: 600;
+        border-radius: 999px;
+        padding: 0 6px;
+        border: 1px solid;
+      }
+      .selo.cb {
+        color: var(--info);
+        background: color-mix(in oklab, var(--info) 12%, transparent);
+        border-color: color-mix(in oklab, var(--info) 35%, transparent);
+      }
+      .selo.vst {
+        color: var(--exc);
+        background: color-mix(in oklab, var(--exc) 12%, transparent);
+        border-color: color-mix(in oklab, var(--exc) 35%, transparent);
+      }
+      .vazio {
+        color: var(--mf);
+      }
+      .seg {
+        display: inline-flex;
+        gap: 2px;
+        padding: 2px;
+        border: 1px solid var(--bd);
+        border-radius: 7px;
+        font-size: 12px;
+        background: var(--sf);
+      }
+      .seg span {
+        padding: 3px 10px;
+        border-radius: 5px;
+        color: var(--mf);
+      }
+      .seg span.on {
+        background: var(--fg);
+        color: var(--sf);
+        font-weight: 600;
+      }
+      .barra {
+        border: 1px solid var(--bd);
+        background: var(--sf);
+        border-radius: 12px;
+        padding: 6px;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 2px;
+      }
+      .cel .barra {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .ind-i {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        padding: 6px 8px;
+        min-width: 0;
+      }
+      .ind-i .q {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        flex: none;
+        display: grid;
+        place-items: center;
+        font-weight: 700;
+        font-size: 13px;
+      }
+      .ind-i .v {
+        font-size: 15px;
+        font-weight: 600;
+        line-height: 1.2;
+        font-variant-numeric: tabular-nums;
+      }
+      .ind-i .l {
+        font-size: 11px;
+        color: var(--mf);
+        line-height: 1.2;
+      }
+      .t-wa .q {
+        background: color-mix(in oklab, var(--wa) 18%, transparent);
+        color: var(--wa);
+      }
+      .t-wa .v {
+        color: var(--wa);
+      }
+      .t-p .q {
+        background: color-mix(in oklab, var(--p) 14%, transparent);
+        color: var(--p);
+      }
+      .t-n .q {
+        background: var(--mu);
+        color: var(--mf);
+      }
+      .meses {
+        display: flex;
+        gap: 4px;
+        flex-wrap: wrap;
+        padding: 6px 8px 2px;
+        font-size: 11px;
+        color: var(--mf);
+      }
+      .meses span {
+        border: 1px solid var(--bd);
+        border-radius: 999px;
+        padding: 0 7px;
+      }
+      .meses span b {
+        color: var(--fg);
+        font-variant-numeric: tabular-nums;
+      }
+      .sub {
+        display: flex;
+        gap: 4px;
+        padding: 6px 6px 0;
+        border-bottom: 1px solid var(--bd);
+      }
+      .sub span {
+        padding: 6px 16px;
+        border: 1px solid transparent;
+        border-bottom: 0;
+        border-radius: 8px 8px 0 0;
+        background: color-mix(in oklab, var(--mu) 70%, transparent);
+        color: var(--mf);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+      .sub span.on {
+        background: var(--sf);
+        border-color: var(--bd);
+        color: var(--p);
+        margin-bottom: -1px;
+      }
+      .duplo b {
+        display: block;
+        font-weight: 600;
+      }
+      .duplo small {
+        color: var(--mf);
+        font-size: 10.5px;
+      }
+      .mcard {
+        border-top: 1px solid var(--bd);
+        padding: 10px 14px;
+        font-size: 12.5px;
+      }
+      .mcard .t {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        font-weight: 600;
+        margin-bottom: 6px;
+      }
+      .mcard .lin {
+        display: flex;
+        justify-content: space-between;
+        color: var(--mf);
+      }
+      .mcard .lin span:last-child {
+        color: var(--fg);
+        font-variant-numeric: tabular-nums;
+      }
+      .quadro table {
+        white-space: normal;
+        font-size: 14px;
+        width: 100%;
+      }
+      .quadro th,
+      .quadro td {
+        text-align: left;
+        border-bottom: 1px solid var(--rule);
+        border-right: 0;
+        padding: 8px 10px;
+        vertical-align: top;
+        position: static;
+        background: none;
+        color: var(--ink);
+        font-size: 14px;
+        text-transform: none;
+        letter-spacing: 0;
+        font-weight: 400;
+      }
+      .quadro th {
+        font-weight: 700;
+      }
+      code {
+        font-size: 0.92em;
+      }
+      .lado {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 300px;
+        gap: 10px;
+        align-items: start;
+      }
+      .cel .lado {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .painel {
+        border: 1px solid var(--bd);
+        background: var(--sf);
+        border-radius: 10px;
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        font-size: 13px;
+      }
+      .painel h4 {
+        margin: 0;
+        font-size: 14px;
+      }
+      .sel {
+        height: 38px;
+        border: 1px solid var(--bd);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        padding: 0 10px;
+        justify-content: space-between;
+      }
+      .cartao {
+        border: 1px solid var(--bd);
+        border-radius: 10px;
+        padding: 10px 12px;
+      }
+      .cartao .tt {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        font-weight: 700;
+        margin-bottom: 6px;
+      }
+      .cartao .pr {
+        font-size: 20px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+      .cartao .ok {
+        color: var(--ok, #3aa85b);
+      }
+      .cartao .ru {
+        color: var(--wa);
+      }
+      .up {
+        color: var(--wa);
+      }
+      .down {
+        color: oklch(0.6 0.13 150);
+      }
+      tr.sel-l td {
+        background: color-mix(in oklab, var(--p) 10%, transparent) !important;
+      }
+      .faixa {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr 1fr;
+        gap: 8px;
+      }
+      .cel .faixa {
+        grid-template-columns: 1fr;
+      }
+      .btn-l {
+        border: 1px solid var(--bd);
+        border-radius: 6px;
+        padding: 1px 6px;
+        font-size: 11px;
+        color: var(--p);
+      }
+      .modal {
+        margin: 8px auto 0;
+        width: 420px;
+        max-width: 100%;
+        border: 1px solid var(--bd);
+        border-radius: 12px;
+        background: var(--sf);
+        box-shadow: 0 8px 24px oklch(0 0 0 / 0.2);
+        padding: 14px;
+        display: grid;
+        gap: 8px;
+      }
+
+      .barra {
+        display: grid;
+        grid-template-columns: 11rem 1fr 6.5rem;
+        gap: 8px;
+        align-items: center;
+        font-size: 12px;
+        padding: 3px 0;
+      }
+      .barra i {
+        display: block;
+        height: 10px;
+        border-radius: 4px;
+        background: var(--p);
+      }
+      .barra.cb i {
+        opacity: 0.85;
+      }
+      .grupoloja td {
+        background: var(--mu);
+        font-weight: 600;
+      }
+
+      .marcas {
+        text-align: left !important;
+        white-space: normal;
+        max-width: 22rem;
+      }
+      .ni {
+        color: var(--mf);
+        font-style: italic;
+      }
+      .duas {
+        display: grid;
+        gap: 2px;
+        text-align: right;
+      }
+      .duas small {
+        color: var(--mf);
+        font-size: 11px;
+        white-space: normal;
+      }
+
+      .ind5 {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 6px;
+        border: 1px solid var(--bd);
+        border-radius: 10px;
+        padding: 6px;
+        background: var(--sf);
+        margin-bottom: 8px;
+      }
+      .cel .ind5 {
+        grid-template-columns: 1fr 1fr;
+      }
+      .ki {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        padding: 6px;
+        border-radius: 8px;
+      }
+      .ki i {
+        width: 26px;
+        height: 26px;
+        border-radius: 7px;
+        background: var(--mu);
+        display: grid;
+        place-items: center;
+        font-style: normal;
+        font-size: 13px;
+      }
+      .ki b {
+        display: block;
+        font-size: 13px;
+        color: var(--fg);
+      }
+      .ki small {
+        color: var(--mf);
+        font-size: 11px;
+        line-height: 1.2;
+        display: block;
+      }
+      .duo {
+        display: grid;
+        grid-template-columns: 1.1fr 1fr;
+        gap: 8px;
+      }
+      .cel .duo {
+        grid-template-columns: 1fr;
+      }
+      .rk {
+        padding: 10px 12px;
+        position: relative;
+      }
+      .rk .l {
+        display: grid;
+        grid-template-columns: 9.5rem 1fr 4.8rem;
+        gap: 8px;
+        align-items: center;
+        font-size: 11.5px;
+        padding: 3px 0;
+        color: var(--fg);
+      }
+      .cel .rk .l {
+        grid-template-columns: 6.5rem 1fr 4rem;
+      }
+      .rk .t {
+        position: relative;
+        height: 12px;
+      }
+      .rk .t i {
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        border-radius: 3px;
+        background: var(--p);
+      }
+      .rk .t i.fora {
+        background: var(--wa);
+      }
+      .rk .ref {
+        position: absolute;
+        top: -4px;
+        bottom: -4px;
+        border-left: 2px dashed var(--fg);
+        opacity: 0.55;
+      }
+      .rk .fx {
+        position: absolute;
+        top: -4px;
+        bottom: -4px;
+        background: var(--p);
+        opacity: 0.08;
+      }
+      .rk .v {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      .fora-b {
+        display: inline-block;
+        font-size: 10.5px;
+        font-weight: 600;
+        padding: 0 6px;
+        border-radius: 999px;
+        background: color-mix(in oklch, var(--wa) 20%, transparent);
+        color: var(--wa);
+      }
+      .pts {
+        padding: 16px 12px 8px;
+      }
+      .eixo {
+        position: relative;
+        height: 70px;
+        border-bottom: 1px solid var(--bd);
+        margin: 0 8px;
+      }
+      .eixo .fx2 {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        background: var(--p);
+        opacity: 0.1;
+        border-left: 1px dashed var(--p);
+        border-right: 1px dashed var(--p);
+      }
+      .eixo .pt {
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--p);
+        transform: translate(-50%, -50%);
+      }
+      .eixo .pt.fora {
+        background: var(--wa);
+      }
+      .eixo .md {
+        position: absolute;
+        top: -6px;
+        bottom: 0;
+        border-left: 2px dashed var(--fg);
+        opacity: 0.5;
+      }
+      .marcasx {
+        display: flex;
+        justify-content: space-between;
+        font-size: 10.5px;
+        color: var(--mf);
+        margin: 4px 8px 0;
+      }
+      .colv {
+        display: flex;
+        align-items: flex-end;
+        gap: 6px;
+        height: 150px;
+        padding: 10px 12px 0;
+        position: relative;
+        border-bottom: 1px solid var(--bd);
+      }
+      .colv span {
+        flex: 1;
+        background: var(--p);
+        border-radius: 3px 3px 0 0;
+        position: relative;
+      }
+      .colv span.fora {
+        background: var(--wa);
+      }
+      .colv .md {
+        position: absolute;
+        left: 0;
+        right: 0;
+        border-top: 2px dashed var(--fg);
+        opacity: 0.5;
+      }
+      .rotv {
+        display: flex;
+        gap: 6px;
+        padding: 4px 12px 8px;
+        font-size: 9.5px;
+        color: var(--mf);
+      }
+      .rotv span {
+        flex: 1;
+        text-align: center;
+        writing-mode: vertical-rl;
+        transform: rotate(180deg);
+        height: 70px;
+      }
+      .novo {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 600;
+        padding: 1px 8px;
+        border-radius: 999px;
+        background: color-mix(in oklch, var(--no) 15%, transparent);
+        color: var(--no);
+        margin-left: 6px;
+      }
+
+      .lin {
+        padding: 10px 12px;
+      }
+      .lin svg {
+        width: 100%;
+        height: 170px;
+        display: block;
+      }
+      .lin .leg {
+        display: flex;
+        gap: 12px;
+        font-size: 11px;
+        color: var(--mf);
+        margin-bottom: 4px;
+        flex-wrap: wrap;
+      }
+      .lin .leg i {
+        display: inline-block;
+        width: 14px;
+        height: 0;
+        border-top: 2px solid var(--p);
+        vertical-align: middle;
+        margin-right: 4px;
+      }
+      .lin .leg i.c {
+        border-top: 2px dashed var(--mf);
+      }
+      .lin .leg i.c2 {
+        border-top: 2px dotted var(--wa);
+      }
+      .colg {
+        display: flex;
+        align-items: flex-end;
+        gap: 10px;
+        height: 150px;
+        padding: 10px 12px 0;
+        border-bottom: 1px solid var(--bd);
+      }
+      .colg div {
+        flex: 1;
+        display: flex;
+        gap: 2px;
+        align-items: flex-end;
+        height: 100%;
+      }
+      .colg span {
+        flex: 1;
+        background: var(--p);
+        border-radius: 2px 2px 0 0;
+      }
+      .colg span.b {
+        background: var(--mf);
+        opacity: 0.55;
+      }
+      .rotm {
+        display: flex;
+        gap: 10px;
+        padding: 4px 12px 8px;
+        font-size: 10px;
+        color: var(--mf);
+      }
+      .rotm span {
+        flex: 1;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="w">
+      <h1>Plano de Preço — tela da aba Gráfico Comparativo (Meses)</h1>
+      <p class="lead">
+        Decidido (01/12/2026): o painel somava os preços de todos os itens do mês (Goiânia jan: R$
+        2.294 com 72 itens; jun: R$ 1.925 com 65) — o valor seguia a <b>quantidade de itens</b>, não
+        o preço —, e a linha de “melhor preço” era o menor preço de qualquer item (água, ~R$ 0,33).
+        Agora: o campo do item abre em <b>Geral</b> = mês a mês, quanto as operações escolhidas
+        pagaram <b>acima do melhor preço da rede</b> (o que pagaram ÷ o que custaria pelo menor
+        preço de cada produto no mês − 1); escolhendo um item, o <b>preço médio pago</b> por mês
+        contra a <b>média</b> e o <b>menor preço da rede</b>. As operações escolhidas formam
+        <b>uma linha só</b>. Dados reais, <b>2026, todas as operações</b>. O SDK não tem gráfico: as
+        propostas usam cópias sem alteração do dashboard-contas (<b>LinhasNoTempo</b>,
+        <b>ColunasAgrupadas</b>), com as peças já copiadas para o gráfico por lojas.
+      </p>
+      <div id="props"></div>
+      <section class="prop quadro">
+        <h2>Comparação e recomendação</h2>
+        <div style="overflow-x: auto">
+          <table>
+            <tr>
+              <th>Proposta</th>
+              <th>Gráfico</th>
+              <th>Tabela</th>
+              <th>Números de resumo</th>
+            </tr>
+            <tr>
+              <td>A — Como no painel</td>
+              <td>linha + colunas (dois gráficos)</td>
+              <td>—</td>
+              <td>cartões soltos à direita</td>
+            </tr>
+            <tr>
+              <td><b>B — Indicadores + linhas + tabela</b></td>
+              <td>linhas no tempo (LinhasNoTempo)</td>
+              <td>loja × mês, com o item na barra</td>
+              <td>barra de indicadores recolhível</td>
+            </tr>
+            <tr>
+              <td>C — Colunas pago × melhor preço</td>
+              <td>colunas agrupadas por mês (R$)</td>
+              <td>loja × mês</td>
+              <td>barra de indicadores</td>
+            </tr>
+            <tr>
+              <td>D — Só tabela</td>
+              <td>—</td>
+              <td>loja × mês</td>
+              <td>barra de indicadores</td>
+            </tr>
+            <tr>
+              <td>E — Dois gráficos, sem tabela</td>
+              <td>linhas (%) e colunas (R$) lado a lado</td>
+              <td>só no Excel</td>
+              <td>barra de indicadores</td>
+            </tr>
+          </table>
+        </div>
+        <p>
+          <b>Recomendação: B.</b> O mesmo desenho do Gráfico Comparativo (Lojas): indicadores
+          recolhíveis (botão Totais), o gráfico de linhas ao lado da tabela e o campo do item na
+          barra da tabela, abrindo em Geral. A linha mostra a tendência mês a mês; a tabela, cada
+          loja em cada mês — o que a média de uma linha só esconde.
+        </p>
+      </section>
+    </div>
+    <script>
+      const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out']
+      const GERAL = [46.35, 56.69, 67.3, 57.18, 42.54, 47.91, 43.47, 59.11, 73.12, 54.9]
+      const PAGO = [26.89, 32.22, 26.72, 26.07, 28.37, 28.14, 27.85, 28.37, 26.54, 25.02]
+      const MENOR = [18.38, 20.56, 15.97, 16.59, 19.91, 19.02, 19.41, 17.83, 15.33, 16.15]
+      const ITEM = {
+        esc: [57.11, 57.11, null, 57.59, 60.77, null, 60.77, 60.77, 60.77, 60.77],
+        med: [82.92, 57.13, 56.84, 58.55, 60.7, 60.77, 60.77, 62.38, 61.12, 60.36],
+        men: [57.11, 57.11, 40.53, 40.53, 57.59, 60.77, 60.77, 60.67, 54.38, 51.15],
+      }
+      const pct = (v) => v.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%'
+      const brl = (v) =>
+        'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+      const cab = (t, extra = '') =>
+        `<div class="cab"><div><b>${t}</b></div><div class="acoes">${extra}<span class="ic"></span><span class="ic"></span></div></div>`
+      const sel = (t) =>
+        `<span class="sel" style="display:inline-block;padding:4px 10px;margin-right:6px;font-size:12px">${t} <span class="mf">▾</span></span>`
+      const linha = (series, max, fmt) => {
+        const W = 600,
+          H = 150,
+          x = (i) => 30 + i * ((W - 40) / 9),
+          y = (v) => H - 15 - (v / max) * (H - 30)
+        const path = (vs) =>
+          vs
+            .map((v, i) =>
+              v === null ? '' : `${i && vs[i - 1] !== null ? 'L' : 'M'}${x(i)},${y(v)}`
+            )
+            .join(' ')
+        const est = [
+          'stroke:var(--p);stroke-width:2.5',
+          'stroke:var(--mf);stroke-width:1.6;stroke-dasharray:5 4',
+          'stroke:var(--wa);stroke-width:1.6;stroke-dasharray:2 3',
+        ]
+        return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${[0.25, 0.5, 0.75, 1].map((f) => `<line x1="30" x2="${W - 10}" y1="${y(max * f)}" y2="${y(max * f)}" stroke="var(--bd)"/><text x="0" y="${y(max * f) + 3}" font-size="9" fill="var(--mf)">${fmt(max * f)}</text>`).join('')}${series.map((s, k) => `<path d="${path(s)}" fill="none" style="${est[k]}"/>`).join('')}${series[0].map((v, i) => (v === null ? '' : `<circle cx="${x(i)}" cy="${y(v)}" r="3" fill="var(--p)"/>`)).join('')}${MESES.map((m, i) => `<text x="${x(i) - 6}" y="${H - 2}" font-size="9" fill="var(--mf)">${m}</text>`).join('')}</svg>`
+      }
+      const linGeral = () =>
+        `<div class="lin"><div class="leg"><span><i></i>operações escolhidas: % pago acima do melhor preço da rede</span></div>${linha([GERAL], 80, (v) => Math.round(v) + '%')}</div>`
+      const linItem = () =>
+        `<div class="lin"><div class="leg"><span><i></i>01.CB GOIANIA (escolhida)</span><span><i class="c"></i>média da rede</span><span><i class="c2"></i>menor preço da rede</span></div>${linha([ITEM.esc, ITEM.med, ITEM.men], 90, (v) => 'R$ ' + Math.round(v))}</div>`
+      const colunas = () =>
+        `<div class="colg">${PAGO.map((p, i) => `<div><span style="height:${(p / 34) * 100}%"></span><span class="b" style="height:${(MENOR[i] / 34) * 100}%"></span></div>`).join('')}</div><div class="rotm">${MESES.map((m) => `<span>${m}</span>`).join('')}</div><p class="mf" style="font-size:11px;padding:0 12px 8px">■ pago · ■ pelo melhor preço da rede (R$ mi)</p>`
+      const ind = () => `<div class="ind5">
+        <div class="ki"><i>%</i><div><b style="color:var(--wa)">54,2%</b><small>pago acima do melhor preço · jan–out</small></div></div>
+        <div class="ki"><i>R$</i><div><b>R$ 276,2 mi</b><small>pago no período</small></div></div>
+        <div class="ki"><i>↓</i><div><b>R$ 179,1 mi</b><small>pelo melhor preço da rede</small></div></div>
+        <div class="ki"><i>⚠️</i><div><b style="color:var(--wa)">set · 73,1%</b><small>mês mais acima</small></div></div>
+        <div class="ki"><i>🏆</i><div><b style="color:var(--ok)">mai · 42,5%</b><small>mês mais perto</small></div></div></div>`
+      const tab = (c) => {
+        const L = [
+          ['01.CB GOIANIA', [29.8, 36.3, 103.9, 56.1, 29.6, 89.4, 27.2, 60.6, 91.9, 39.5]],
+          ['02.CB ANALIA FRANCO', [25.2, 17.9, 51.9, 36.5, 30.6, 36.4, 30.9, 52.0, 50.1, 22.7]],
+          ['03.CB JK', [123.6, 115.3, 168.4, 189.4, 126.8, 141.9, 205.4, 80.6, 363.2, 352.7]],
+        ]
+        let h = `<tr><th style="text-align:left">Loja</th>${MESES.slice(0, c ? 4 : 10)
+          .map((m) => `<th>${m}/26</th>`)
+          .join('')}</tr>`
+        for (const [l, vs] of L)
+          h += `<tr><td style="text-align:left">${l}</td>${vs
+            .slice(0, c ? 4 : 10)
+            .map((v) => `<td>${pct(v)}</td>`)
+            .join('')}</tr>`
+        return `<div class="rolar"><table>${h}</table></div><p class="mf" style="font-size:10.5px;padding:4px 10px">% pago acima do melhor preço da rede, por loja e mês (DW)</p>`
+      }
+      const P = [
+        {
+          titulo: 'A — Como no painel',
+          what: 'O arranjo do painel com as contas corrigidas: à esquerda, a linha mês a mês; à direita, os cartões de melhor e pior preço e o preço médio; embaixo, colunas de pago × pelo melhor preço por mês. O item no alto.',
+          altura: '~2 telas',
+          pro: 'Reconhecível.',
+          con: 'Cartões soltos; sem tabela por loja; precisa rolar.',
+          html: (c) =>
+            `<div class="tela">${sel('Geral (todos os itens)')}<div class="duo"><div class="card">${cab('Comparativo entre meses')}${linGeral()}</div><div style="display:grid;gap:8px"><div class="cartao"><div class="tt">🏆 Melhor preço</div><div class="pr ok">R$ 0,32/L</div><div class="mf">VINHO BRANCO · 77.CB CARIOCA SHOPPING</div></div><div class="cartao"><div class="tt">% acima do melhor</div><div class="pr">54,2%</div></div></div></div><div class="card" style="margin-top:8px">${cab('Pago × pelo melhor preço')}${colunas()}</div></div>`,
+        },
+        {
+          rec: true,
+          titulo: 'B — Indicadores, linhas e tabela (como o gráfico por lojas)',
+          what: 'Barra de indicadores recolhível (botão Totais): % pago acima do melhor preço no período, pago, quanto custaria pelo melhor preço, o mês mais acima e o mais perto. Embaixo, lado a lado: o gráfico de linhas mês a mês (Geral: % acima do melhor; com um item: as operações escolhidas × média × menor preço da rede) e a tabela loja × mês, com o campo do item na barra dela, abrindo em Geral.',
+          altura: 'uma tela',
+          pro: 'Mesmo desenho da aba anterior; tendência no gráfico e cada loja na tabela; tudo numa tela.',
+          con: 'Duas cópias a mais do dashboard-contas (LinhasNoTempo).',
+          html: (c) =>
+            `<div class="tela">${ind()}<div class="duo"><div class="card">${cab('Mês a mês')}${linGeral()}</div><div class="card">${cab('Lojas', sel('Geral (todos os itens)'))}${tab(c)}</div></div><p class="mf" style="font-size:11px;margin:8px 0 4px">Com um item escolhido (MIX 26-50, só Goiânia em Operações):</p><div class="card">${cab('Mês a mês', sel('MIX 26-50'))}${linItem()}</div></div>`,
+        },
+        {
+          titulo: 'C — Colunas pago × melhor preço',
+          what: 'Indicadores; colunas agrupadas por mês: o que as operações pagaram e quanto custaria pelo menor preço da rede (R$); a tabela loja × mês embaixo. Com um item, as colunas são o preço médio pago e o menor da rede.',
+          altura: 'indicadores + colunas (~200 px) + tabela',
+          pro: 'Mostra o dinheiro, não só o %.',
+          con: 'Com um item, colunas de preço comparam pior que linhas; a tabela fica embaixo (rolar).',
+          html: (c) =>
+            `<div class="tela">${ind()}<div class="card">${cab('Pago × pelo melhor preço')}${colunas()}</div><div class="card" style="margin-top:8px">${cab('Lojas', sel('Geral (todos os itens)'))}${tab(c)}</div></div>`,
+        },
+        {
+          titulo: 'D — Só a tabela',
+          what: 'Indicadores e a tabela loja × mês (Geral: % acima do melhor; com um item: preço médio pago), sem gráfico.',
+          altura: 'indicadores + tabela',
+          pro: 'A mais simples; nenhuma cópia a mais.',
+          con: 'A tendência mês a mês fica escondida nos números.',
+          html: (c) =>
+            `<div class="tela">${ind()}<div class="card">${cab('Lojas', sel('Geral (todos os itens)'))}${tab(c)}</div></div>`,
+        },
+        {
+          titulo: 'E — Dois gráficos lado a lado, sem tabela',
+          what: 'Indicadores; à esquerda, as linhas (%), à direita, as colunas (R$). O detalhe por loja só no Excel.',
+          altura: 'indicadores + gráficos',
+          pro: 'Visual, cabe numa tela.',
+          con: 'Sem tabela: não dá para ver cada loja na tela; a aba vira só gráfico.',
+          html: (c) =>
+            `<div class="tela">${ind()}<div class="duo"><div class="card">${cab('Mês a mês', sel('Geral'))}${linGeral()}</div><div class="card">${cab('Pago × pelo melhor preço')}${colunas()}</div></div></div>`,
+        },
+      ]
+      const alvo = document.getElementById('props')
+      for (const pp of P) {
+        const amostra = (tema, rot, c) =>
+          `<div class="amostra ${tema} ${c ? 'cel' : 'pc'}"><p class="rot">${rot}</p>${pp.html(c)}</div>`
+        alvo.insertAdjacentHTML(
+          'beforeend',
+          `<section class="prop${pp.rec ? ' rec' : ''}"><h2>${pp.titulo}${pp.rec ? '<span class="tag">Recomendada</span>' : ''}</h2><p class="what">${pp.what}</p><div class="temas">${amostra('tl', 'Claro · computador (área de 1280 px)', false)}${amostra('td', 'Escuro · computador', false)}<div class="linha-temas">${amostra('tl', 'Claro · celular (390 px)', true)}${amostra('td', 'Escuro · celular', true)}</div></div><div class="meta"><div><b>Altura</b>${pp.altura}</div><div><b>Prós</b><span class="pro">${pp.pro}</span></div><div><b>Contras</b><span class="con">${pp.con}</span></div></div></section>`
+        )
+      }
+    </script>
+  </body>
+</html>

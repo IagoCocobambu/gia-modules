@@ -358,3 +358,41 @@ export interface ItemNaLoja {
   vsMedia: number | null
   fora: 'acima' | 'abaixo' | null
 }
+
+/** Por mês (na ordem de `meses`): `[pago, pelo menor preço da rede]`; `null` = sem compra. */
+export type PagoNoMes = [number, number] | null
+
+/** Uma loja no modo Geral do Gráfico Comparativo (Meses), §18. */
+export interface LojaGeralMeses {
+  loja: string
+  meses: PagoNoMes[]
+}
+
+/** Um item no Gráfico Comparativo (Meses): a rede e as operações escolhidas, mês a mês. */
+export interface ItemDosMeses {
+  categoria: string
+  categoriaNome: string
+  indice: string
+  descricao: string
+  marca: Marca
+  medida: string
+  mediaRede: Array<number | null>
+  menorRede: Array<number | null>
+  escolhidas: Array<number | null>
+  lojas: Array<{ loja: string; precos: Array<number | null> }>
+}
+
+export interface GraficoMesesResposta {
+  de: string
+  ate: string
+  meses: string[]
+  geral: LojaGeralMeses[]
+  itens: ItemDosMeses[]
+}
+
+/** Uma linha da tabela loja × mês (% acima do melhor preço, ou preço médio pago). */
+export interface LinhaLojaMes {
+  loja: string
+  valores: Array<number | null>
+  periodo: number | null
+}

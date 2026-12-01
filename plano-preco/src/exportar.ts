@@ -20,6 +20,7 @@ import type {
   ItemDaLoja,
   ItemDoGrafico,
   ItemNaLoja,
+  LinhaLojaMes,
   PrecoNaLoja,
   MarcaDaLoja,
   ItemMensal,
@@ -786,4 +787,47 @@ export async function exportarGraficoLojasGeral(
     to: { row: Math.max(n - 1, LINHA_CABECALHO + 1), column: 12 },
   }
   await baixar(wb, 'Comparativo entre lojas - todos os itens', consulta)
+}
+
+/**
+ * Excel do Gráfico Comparativo (Meses): uma linha por loja à vista, um mês por coluna e o
+ * período. Geral = % pago acima do melhor preço da rede; item = preço médio pago.
+ */
+export async function exportarGraficoMeses(
+  linhas: LinhaLojaMes[],
+  meses: string[],
+  oQue: { titulo: string; contexto: string; percentual: boolean; rede?: LinhaLojaMes[] },
+  consulta: Consulta
+): Promise<void> {
+  const { Workbook } = await import('exceljs')
+  const wb = new Workbook()
+  wb.creator = NOME_MODULO
+  const ws = wb.addWorksheet('Comparativo entre meses')
+  topo(
+    ws,
+    `${NOME_MODULO} · ${oQue.titulo} · ${formatPeriodo(consulta.de, consulta.ate)}`,
+    [consulta.rotuloOperacoes, oQue.contexto].join(' · ')
+  )
+  cabecalho(ws, LINHA_CABECALHO, [
+    { titulo: 'Loja', largura: 30 },
+    ...meses.map((m) => ({ titulo: formatMes(m), largura: 12, direita: true })),
+    { titulo: 'Período', largura: 12, direita: true },
+  ])
+  const fmt = oQue.percentual ? '+0.0%;-0.0%;0.0%' : FORMATO_MOEDA_EXCEL
+  let n = LINHA_CABECALHO + 1
+  for (const l of [...linhas, ...(oQue.rede ?? [])]) {
+    const linha = ws.getRow(n++)
+    linha.values = [l.loja, ...l.valores, l.periodo]
+    for (let c = 2; c <= meses.length + 2; c++) linha.getCell(c).numFmt = fmt
+  }
+  ws.views = [{ state: 'frozen', ySplit: LINHA_CABECALHO, xSplit: 1 }]
+  ws.autoFilter = {
+    from: { row: LINHA_CABECALHO, column: 1 },
+    to: { row: Math.max(n - 1, LINHA_CABECALHO + 1), column: meses.length + 2 },
+  }
+  await baixar(
+    wb,
+    `Comparativo entre meses - ${oQue.titulo.replace(/[\\/:*?"<>|]/g, '-')}`,
+    consulta
+  )
 }

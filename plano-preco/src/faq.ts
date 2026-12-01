@@ -51,8 +51,8 @@ abas não cabem, as **setas** ‹ › nas pontas do trilho mostram as outras; ao
 o trilho rola até ela. No celular, arraste o trilho com o dedo.
 
 Por enquanto, o **Plano Consolidado**, o **Plano Individual**, o **Gasto vs. Faturamento**, o
-**Plano Comparativo**, a **Análise de Consumo**, a **Análise Marcas** e o **Gráfico Comparativo
-(Lojas)** têm conteúdo; as outras abas aparecem como **em breve** e entram nas próximas versões.
+**Plano Comparativo**, a **Análise de Consumo**, a **Análise Marcas** e os **Gráficos Comparativos
+(Lojas e Meses)** têm conteúdo; as outras abas aparecem como **em breve** e entram nas próximas versões.
       `,
     },
     {
@@ -341,6 +341,40 @@ Embaixo:
   escolhido.
 
 Em telas menores, o gráfico e a tabela ficam um embaixo do outro e a aba rola inteira.
+      `,
+    },
+    {
+      id: 'grafico-meses',
+      title: 'A aba Gráfico Comparativo (Meses)',
+      content: `
+## Geral: quanto se pagou acima do melhor preço, mês a mês
+
+O campo do item, à direita na barra da tabela **Lojas**, abre em **Geral (todos os itens)**. Para
+cada mês, a conta é: o que as operações escolhidas **pagaram** (preço × quantidade de cada compra)
+dividido pelo que as mesmas compras custariam pagando o **menor preço da rede** daquele produto
+naquele mês, menos 1. Ex.: jan a out/2026, todas as operações, R$ 276,2 mi pagos contra R$ 179,1 mi
+pelo melhor preço = **54,2% acima**. O menor preço é sempre o da **rede inteira**, mesmo com poucas
+operações escolhidas.
+
+- **Gráfico**: a linha mês a mês, com as operações escolhidas juntas;
+- **Tabela**: cada loja em cada mês, e o **Período** (a mesma conta com todos os meses);
+- **Indicadores**: o % do período, o que foi pago, quanto custaria pelo melhor preço, o mês mais
+  acima e o mês mais perto.
+
+## Um item, mês a mês
+
+Escolhendo um item no mesmo campo:
+
+- **Gráfico**: o preço médio pago pelas operações escolhidas (linha cheia) e o **menor preço da
+  rede** no mês (tracejada);
+- **Tabela**: o preço médio que cada loja pagou em cada mês (— = não comprou no mês) e a média
+  dos meses no **Período**;
+- **Indicadores**: o preço médio das operações escolhidas, a **média da rede**, quanto uma fica
+  acima ou abaixo da outra, o menor preço da rede (com o mês) e quantas lojas compraram.
+
+A barra de indicadores abre sozinha só em monitor grande; no notebook, tablet e celular, use o
+botão **Totais**. O Exportar baixa a tabela à vista (no item, com a média e o menor preço da rede
+no fim).
       `,
     },
     {

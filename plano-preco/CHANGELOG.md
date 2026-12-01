@@ -5,6 +5,12 @@
 Primeira versão, a partir do painel **Plano de Preços** do Superset sobre
 `planos_superset.fato_plano_precos_mat`.
 
+- **Aba Gráfico Comparativo (Meses) (01/12/2026)**: o painel somava os preços de todos os itens do
+  mês (seguia a quantidade de itens, não o preço) e comparava com o menor preço de qualquer item.
+  Agora (proposta B de `docs/artefatos/grafico-meses-propostas.html`): abre em Geral = % pago
+  acima do melhor preço da rede, mês a mês; com um item, o preço pago × o menor preço da rede.
+  Indicadores recolhíveis, gráfico de linhas (LinhasNoTempo, cópia do dashboard-contas) e tabela
+  loja × mês com o item na barra. Handler novo `grafico-meses`; Excel.
 - **Exportar só com o ícone em tabela estreita (01/12/2026)**: em todas as abas, quando a tabela
   fica com menos de ~58rem, o botão Exportar mostra só o ícone, para a barra caber numa linha
   (`EXPORTAR_SO_ICONE`; o DataReport não tem prop para isso).

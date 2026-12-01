@@ -11,6 +11,7 @@ import {
   useConsumo,
   useGastoFaturamento,
   useGraficoLojas,
+  useGraficoMeses,
   useIndividual,
   useMarcas,
   useOperacoes,
@@ -19,6 +20,7 @@ import { AbaComparativo } from '../components/AbaComparativo'
 import { AbaConsumo } from '../components/AbaConsumo'
 import { AbaGastoFaturamento } from '../components/AbaGastoFaturamento'
 import { AbaGraficoLojas } from '../components/AbaGraficoLojas'
+import { AbaGraficoMeses } from '../components/AbaGraficoMeses'
 import { AbaIndividual } from '../components/AbaIndividual'
 import { AbaMarcas } from '../components/AbaMarcas'
 import { AbasDoPlano } from '../components/AbasDoPlano'
@@ -39,7 +41,7 @@ import type { Aba, Consulta, SubAbaComparativo } from '../types'
 
 // Plano de Preço — o painel do Superset no portal (docs/conceito.md). Na 0.1.0, as abas
 // Plano Consolidado, Plano Individual, Gasto vs. Faturamento, Plano Comparativo, Análise de
-// Consumo, Análise Marcas e Gráfico Comparativo (Lojas); as outras
+// Consumo, Análise Marcas e os Gráficos Comparativos (Lojas e Meses); a outra
 // aparecem no trilho e entram uma a uma.
 // Cada aba busca os seus dados só quando está aberta (o resultado fica em cache ao trocar).
 //
@@ -91,6 +93,7 @@ export function PlanoPrecoView() {
   const consumoQuery = useConsumo(canView && aba === 'consumo' ? consulta : null)
   const marcasQuery = useMarcas(canView && aba === 'marcas' ? consulta : null)
   const graficoLojasQuery = useGraficoLojas(canView && aba === 'grafico-lojas' ? consulta : null)
+  const graficoMesesQuery = useGraficoMeses(canView && aba === 'grafico-meses' ? consulta : null)
   // A consulta da aba aberta (as abas “em breve” não têm).
   const ativa =
     aba === 'consolidado'
@@ -105,11 +108,13 @@ export function PlanoPrecoView() {
               ? marcasQuery
               : aba === 'grafico-lojas'
                 ? graficoLojasQuery
-                : aba === 'comparativo'
-                  ? subComparativo === 'ano'
-                    ? comparativoQuery
-                    : comparativoLojasQuery
-                  : null
+                : aba === 'grafico-meses'
+                  ? graficoMesesQuery
+                  : aba === 'comparativo'
+                    ? subComparativo === 'ano'
+                      ? comparativoQuery
+                      : comparativoLojasQuery
+                    : null
   const carregando = ativa?.isFetching ?? false
   const erro = ativa?.error ?? null
   const temResultado = ativa !== null && ativa.data !== undefined && !erro
@@ -164,7 +169,8 @@ export function PlanoPrecoView() {
     aba !== 'comparativo' &&
     aba !== 'consumo' &&
     aba !== 'marcas' &&
-    aba !== 'grafico-lojas'
+    aba !== 'grafico-lojas' &&
+    aba !== 'grafico-meses'
   ) {
     const nome = ABAS.find((a) => a.id === aba)?.label ?? ''
     conteudo = (
@@ -172,7 +178,7 @@ export function PlanoPrecoView() {
         <EmptyState
           icon={Construction}
           title={`${nome}: em breve`}
-          description="Esta aba ainda está sendo trazida para o portal. Por enquanto, use o Plano Consolidado, o Plano Individual, o Gasto vs. Faturamento, o Plano Comparativo, a Análise de Consumo, a Análise Marcas e o Gráfico Comparativo (Lojas)."
+          description="Esta aba ainda está sendo trazida para o portal. Por enquanto, use o Plano Consolidado, o Plano Individual, o Gasto vs. Faturamento, o Plano Comparativo, a Análise de Consumo, a Análise Marcas e os Gráficos Comparativos (Lojas e Meses)."
         />
       </div>
     )
@@ -222,6 +228,19 @@ export function PlanoPrecoView() {
           onAtualizar: () => void comparativoLojasQuery.refetch(),
         }}
         carregando={carregando}
+        compacto={compacto}
+        estreito={empilhar}
+        comTour={temResultado}
+      />
+    )
+  } else if (aba === 'grafico-meses') {
+    conteudo = (
+      <AbaGraficoMeses
+        key={`${consulta.de}|${consulta.ate}|${consulta.operacoes.join(',')}`}
+        consulta={consulta}
+        dados={graficoMesesQuery.data}
+        carregando={carregando}
+        onAtualizar={() => void graficoMesesQuery.refetch()}
         compacto={compacto}
         estreito={empilhar}
         comTour={temResultado}
