@@ -480,7 +480,7 @@ export function AbaGraficoLojas({
         refreshing={carregando}
         onExport={exportar}
         // O item escolhido fica na barra da tabela (pedido do usuário, 01/12/2026).
-        titleExtra={seletor}
+        filters={seletor}
         calculadora={{
           rotulo: item ? `Lojas · ${item.descricao}` : 'Lojas',
           contexto: `${consulta.de}|${consulta.ate}|${item ? chaveDoItem(item) : ''}`,
@@ -539,8 +539,9 @@ export function AbaGraficoLojas({
           comTour={comTour}
         />
       ) : lado ? (
-        // A tabela com pelo menos 49rem: abaixo de 48rem o DataReport vira cartões.
-        <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(49rem,1.3fr)] gap-3">
+        // A tabela com pelo menos 57rem: abaixo de 48rem o DataReport vira cartões, e abaixo de
+        // ~57rem a barra dela (título à esquerda; item, Totais e Exportar à direita) quebra.
+        <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(57rem,1.5fr)] gap-3">
           {ranking}
           {tabela}
         </div>

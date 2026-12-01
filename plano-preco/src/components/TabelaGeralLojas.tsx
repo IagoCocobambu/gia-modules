@@ -57,7 +57,7 @@ interface Props {
   compacto: boolean
   /** A tabela ocupa a altura da área (com a área larga). */
   preencher: boolean
-  /** O seletor do item, ao lado do título (o mesmo do modo por item). */
+  /** O seletor do item, à direita na barra (o mesmo do modo por item). */
   seletor: ReactNode
   /** O botão Totais. */
   acoes: ReactNode
@@ -173,7 +173,7 @@ export function TabelaGeralLojas({
       <DataReport<Linha>
         fillHeight={preencher}
         title="Lojas"
-        titleExtra={seletor}
+        filters={seletor}
         loading={carregando}
         data={arvore.linhas}
         columns={colunas}

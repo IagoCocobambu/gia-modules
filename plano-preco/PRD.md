@@ -128,7 +128,7 @@ e item (docs/conceito.md §16).
 
 ### RF-11: Aba Gráfico Comparativo (Lojas)
 
-Abre em **Geral (todos os itens)**: árvore loja → itens com preço médio, mínimo, máximo, meses e Vs. média (média das lojas no mesmo item), fora da faixa ±40% em destaque, e indicadores próprios (melhor/pior entre todos os itens, lojas, itens, fora da faixa). Escolhendo um item (SearchableSelect ao lado do título da tabela): barra de
+Abre em **Geral (todos os itens)**: árvore loja → itens com preço médio, mínimo, máximo, meses e Vs. média (média das lojas no mesmo item), fora da faixa ±40% em destaque, e indicadores próprios (melhor/pior entre todos os itens, lojas, itens, fora da faixa). Escolhendo um item (SearchableSelect à direita na barra da tabela): barra de
 indicadores com melhor e pior preço (loja, mês; marca na dica), média das lojas, faixa ±40% e
 quantas lojas ficam fora (clique filtra a tabela) — recolhível pelo botão Totais: aberta sozinha só em monitor grande (≥ 1600 px), fechada no notebook, tablet e celular; ranking das lojas pelo preço médio pago, com a
 régua na média (BarrasRanking, cópia do dashboard-contas); tabela das lojas com médio, mínimo,

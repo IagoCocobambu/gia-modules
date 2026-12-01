@@ -301,7 +301,7 @@ diferentes (ex.: “AQUAFORT” e “AQUAFORT - CBAF”).
       content: `
 ## Geral: cada loja com os seus itens
 
-O campo ao lado do título da tabela **Lojas** abre em **Geral (todos os itens)**. Nele, cada
+O campo do item, à direita na barra da tabela **Lojas**, abre em **Geral (todos os itens)**. Nele, cada
 **loja** é uma linha que abre e fecha (como na Análise de Consumo), com o número de itens e quantos
 estão fora da faixa; dentro dela, cada item que a loja comprou, com o **preço médio** pago, o
 **mínimo**, o **máximo**, os **meses** com compra e o **Vs. média**: quanto a loja paga acima (+) ou
