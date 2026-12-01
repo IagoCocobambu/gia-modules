@@ -223,7 +223,8 @@ pior preço de um item só, use o **Plano Consolidado**. Em telas menores, o pai
 ## Sub-aba Loja: operações lado a lado
 
 Cada **operação escolhida** no campo **Operações**, na barra de filtros, vira uma coluna (as
-que não compraram nada no período não aparecem). Para comparar só algumas, escolha-as no
+que não compraram nada no período não aparecem). As lojas **Vasto** vêm primeiro, logo depois
+da Marca, e depois as CB: os itens Vasto só têm valor nas lojas Vasto. Para comparar só algumas, escolha-as no
 campo e clique em **Pesquisar**. A medida é a mesma da sub-aba Ano: **Total** (o que a loja pagou: preço ×
 quantidade de cada mês), **Preço** (a média do que ela pagou, só nos meses em que comprou) ou
 **Qtd.**. Na linha da categoria, o total de cada loja.

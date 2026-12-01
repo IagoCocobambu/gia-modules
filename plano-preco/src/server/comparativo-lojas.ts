@@ -3,8 +3,9 @@ import { defineHandler, HttpError, sql } from '@gia-cb/sdk/server'
 // Plano Comparativo, sub-aba Loja (docs/conceito.md §13): por item e LOJA, no período da
 // barra, o preço médio pago (L2: média dos preços > 0, só os meses em que comprou), a
 // quantidade e o total que a loja pagou (L3: soma de preço × quantidade de cada mês).
-// Devolve TODAS as lojas do período de uma vez (~120 itens × ~94 lojas, compacto): a tela
-// escolhe quais mostrar sem voltar ao DW a cada troca (L1).
+// Devolve as operações escolhidas com dado no período (L1), as lojas VASTO primeiro e depois
+// as CB, cada grupo pelo número (L5: os itens Vasto só têm valor nas lojas Vasto, que ficavam
+// espalhadas entre as 94 colunas).
 // Itens como nas outras abas (R1, R12); preço negativo conta como sem compra (C6). Ficam fora
 // a loja de teste, as linhas de total e as de categoria.
 //
@@ -36,7 +37,7 @@ interface ItemPorLoja {
 interface Resposta {
   de: string
   ate: string
-  /** As lojas do período, pela ordem do número. */
+  /** As lojas do período: as Vasto primeiro, depois as CB, cada grupo pelo número. */
   lojas: string[]
   itens: ItemPorLoja[]
 }
@@ -164,8 +165,12 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
     `
   )
 
+  const ehVasto = (loja: string) => new RegExp(LOJA_VASTO, 'i').test(loja)
   const lojas = [...new Set(linhas.map((l) => (l.loja ?? '').trim()))].sort(
-    (a, b) => numeroDaLoja(a) - numeroDaLoja(b) || a.localeCompare(b, 'pt-BR')
+    (a, b) =>
+      Number(ehVasto(b)) - Number(ehVasto(a)) ||
+      numeroDaLoja(a) - numeroDaLoja(b) ||
+      a.localeCompare(b, 'pt-BR')
   )
   const posicao = new Map(lojas.map((l, i) => [l, i]))
   const vasto = new RegExp(LOJA_VASTO, 'i')

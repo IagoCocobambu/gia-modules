@@ -5,6 +5,8 @@
 Primeira versão, a partir do painel **Plano de Preços** do Superset sobre
 `planos_superset.fato_plano_precos_mat`.
 
+- **Lojas Vasto primeiro no comparativo por loja (01/12/2026)**: as 7 colunas Vasto logo
+  depois da Marca, depois as CB (os itens Vasto só têm valor nelas); o Excel segue a ordem.
 - **Sub-abas Ano/Loja discretas (30/11/2026)**: menores, sem o fundo nas inativas e coladas no
   alto da tabela (antes, uma linha própria acima do conteúdo).
 - **Comparativo por ano sem seletor de medida (30/11/2026)**: a tabela mostra Total gasto,
