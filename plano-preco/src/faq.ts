@@ -51,7 +51,7 @@ abas não cabem, as **setas** ‹ › nas pontas do trilho mostram as outras; ao
 o trilho rola até ela. No celular, arraste o trilho com o dedo.
 
 Por enquanto, o **Plano Consolidado**, o **Plano Individual**, o **Gasto vs. Faturamento**, o
-**Plano Comparativo** e a **Análise de Consumo** têm conteúdo; as outras abas aparecem como **em breve** e entram nas próximas versões.
+**Plano Comparativo**, a **Análise de Consumo** e a **Análise Marcas** têm conteúdo; as outras abas aparecem como **em breve** e entram nas próximas versões.
       `,
     },
     {
@@ -264,6 +264,34 @@ item é o produto que a loja comprou de verdade (ex.: SALMAO INTEIRO, BIJUPIRA).
   Excel.
 - **Exportar**: uma linha por loja e item à vista, com o faturamento da loja, a quantidade e o
   consumo por R$ 1 mi (a loja fechada vai inteira).
+      `,
+    },
+    {
+      id: 'analise-marcas',
+      title: 'A aba Análise Marcas',
+      content: `
+## O melhor preço de cada loja e a marca
+
+Uma linha por **loja** (as operações escolhidas na barra), que abre e fecha como na Análise de
+Consumo. Dentro dela, cada item que a loja comprou no período, com:
+
+- **Melhor preço**: o **menor** preço que a loja pagou pelo item no período (preço zero não
+  conta), com a unidade;
+- **Marca**: a marca (o fornecedor) desse preço, **como a loja digitou**. Se o melhor preço
+  saiu com marcas diferentes (em meses diferentes), aparecem **todas**, separadas por vírgula;
+- **Mês**: o mês (ou os meses) em que a loja pagou esse preço — ex.: **01, 02 e 04/2026**;
+  três ou mais meses seguidos aparecem como faixa (**01 a 04/2026**).
+
+**Marca não informada**: quando a loja deixou a marca em branco, com “#N/D” ou “0”, aparece
+*não informada*, em cinza. Se no mesmo melhor preço houver outra compra com a marca
+preenchida, vale a preenchida.
+
+Como cada loja digita a marca do seu jeito, a mesma marca pode aparecer escrita de formas
+diferentes (ex.: “AQUAFORT” e “AQUAFORT - CBAF”).
+
+- **Ordenar**: clique no cabeçalho; a ordem vale dentro de cada loja.
+- **Achar uma marca**: no computador, o filtro da coluna Marca (o funil); no celular, a busca.
+- **Exportar**: uma linha por loja e item à vista (a loja fechada vai inteira).
       `,
     },
     {

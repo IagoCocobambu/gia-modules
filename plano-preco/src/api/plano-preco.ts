@@ -8,6 +8,7 @@ import type {
   ConsolidadoResposta,
   GastoFaturamentoResposta,
   IndividualResposta,
+  MarcasResposta,
   OperacaoDoEscopo,
 } from '../types'
 
@@ -74,3 +75,6 @@ export const useComparativoLojas = (consulta: Consulta | null) =>
 /** A aba Análise de Consumo: por loja, os itens consumidos e o faturamento. */
 export const useConsumo = (consulta: Consulta | null) =>
   useAba<ConsumoResposta>('consumo', consulta)
+
+/** A aba Análise Marcas: por loja, o melhor preço de cada item e a marca dele. */
+export const useMarcas = (consulta: Consulta | null) => useAba<MarcasResposta>('marcas', consulta)

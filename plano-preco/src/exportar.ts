@@ -2,6 +2,7 @@ import { nomeArquivoExport } from '@gia-cb/ui'
 import {
   FORMATO_MOEDA_EXCEL,
   formatMes,
+  formatMeses,
   formatPeriodo,
   formatUnidade,
   NOME_MODULO,
@@ -17,6 +18,7 @@ import type {
   IndividualResposta,
   ItemConsolidado,
   ItemDaLoja,
+  MarcaDaLoja,
   ItemMensal,
   LojaGasto,
 } from './types'
@@ -600,4 +602,58 @@ export async function exportarConsumo(
     to: { row: Math.max(n - 1, LINHA_CABECALHO + 1), column: 9 },
   }
   await baixar(wb, 'Análise de consumo', consulta)
+}
+
+/** Excel da Análise Marcas: uma linha por loja e item à vista (a loja fechada vai inteira). */
+export async function exportarMarcas(
+  itens: MarcaDaLoja[],
+  consulta: Consulta,
+  totalPesquisa: number
+): Promise<void> {
+  const { Workbook } = await import('exceljs')
+  const wb = new Workbook()
+  wb.creator = NOME_MODULO
+  const ws = wb.addWorksheet('Análise marcas')
+  topo(
+    ws,
+    `${NOME_MODULO} · Análise marcas · ${formatPeriodo(consulta.de, consulta.ate)}`,
+    [
+      consulta.rotuloOperacoes,
+      itens.length < totalPesquisa
+        ? `${itens.length.toLocaleString('pt-BR')} de ${totalPesquisa.toLocaleString('pt-BR')} linhas (filtro da tabela)`
+        : `${itens.length.toLocaleString('pt-BR')} linhas`,
+      'melhor preço = o menor preço pago pela loja no período',
+    ].join(' · ')
+  )
+  cabecalho(ws, LINHA_CABECALHO, [
+    { titulo: 'Loja', largura: 30 },
+    { titulo: 'Categoria', largura: 24 },
+    { titulo: 'Nº no plano', largura: 11 },
+    { titulo: 'Item', largura: 40 },
+    { titulo: 'Unidade', largura: 9 },
+    { titulo: 'Melhor preço', largura: 14, direita: true },
+    { titulo: 'Marca', largura: 50 },
+    { titulo: 'Mês', largura: 22 },
+  ])
+  let n = LINHA_CABECALHO + 1
+  for (const i of itens) {
+    const linha = ws.getRow(n++)
+    linha.values = [
+      i.categoriaNome,
+      i.conta,
+      i.indice || null,
+      i.descricao,
+      formatUnidade(i.medida) || null,
+      i.melhor,
+      i.marcas.length > 0 ? i.marcas.join(', ') : 'não informada',
+      formatMeses(i.meses),
+    ]
+    linha.getCell(6).numFmt = FORMATO_MOEDA_EXCEL
+  }
+  ws.views = [{ state: 'frozen', ySplit: LINHA_CABECALHO, xSplit: 1 }]
+  ws.autoFilter = {
+    from: { row: LINHA_CABECALHO, column: 1 },
+    to: { row: Math.max(n - 1, LINHA_CABECALHO + 1), column: 8 },
+  }
+  await baixar(wb, 'Análise marcas', consulta)
 }

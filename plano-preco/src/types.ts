@@ -258,3 +258,42 @@ export interface ItemDaLoja {
   porMi: number | null
   faturamento: number | null
 }
+
+/** O melhor preço de um item numa loja e a marca dele (aba Análise Marcas, §16). */
+export interface ItemComMarca {
+  categoria: string
+  categoriaNome: string
+  indice: string
+  descricao: string
+  medida: string
+  melhor: number
+  /** As marcas do melhor preço; vazio = não informada. */
+  marcas: string[]
+  /** Os meses do melhor preço (`AAAA-MM`). */
+  meses: string[]
+}
+
+export interface LojaMarcas {
+  loja: string
+  itens: ItemComMarca[]
+}
+
+export interface MarcasResposta {
+  de: string
+  ate: string
+  lojas: LojaMarcas[]
+}
+
+/** Uma linha-item da árvore da Análise Marcas: o grupo (`categoria`) é a LOJA. */
+export interface MarcaDaLoja {
+  categoria: string
+  categoriaNome: string
+  indice: string
+  descricao: string
+  /** A categoria do plano. */
+  conta: string
+  medida: string
+  melhor: number
+  marcas: string[]
+  meses: string[]
+}

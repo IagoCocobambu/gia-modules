@@ -5,6 +5,10 @@
 Primeira versão, a partir do painel **Plano de Preços** do Superset sobre
 `planos_superset.fato_plano_precos_mat`.
 
+- **Aba Análise Marcas (01/12/2026)**: por loja, em árvore (proposta B de
+  `docs/artefatos/marcas-propostas.html`): o melhor preço de cada item no período, a marca
+  desse preço (todas, no empate; “não informada” para #N/D, 0 ou vazio) e o mês. Item pelo
+  nome real do produto. Handler novo `marcas`; Excel.
 - **Aba Análise de Consumo (01/12/2026)**: por loja, em árvore (proposta B de
   `docs/artefatos/consumo-propostas.html`): a loja com o faturamento do período e os itens que
   ela consumiu, com a quantidade e o consumo por R$ 1 mi faturado. Itens pelo nome real do

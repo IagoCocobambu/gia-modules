@@ -259,3 +259,36 @@ export function ehDeTeste(o: { nome: string }): boolean {
 export function formatConsumo(v: number): string {
   return v.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 }
+
+/**
+ * Os meses de forma curta, por ano: `["2026-01","2026-02","2026-04"]` → `01, 02 e 04/2026`;
+ * três ou mais seguidos viram faixa: `01 a 04/2026`. Anos diferentes, separados por ` · `.
+ */
+export function formatMeses(meses: string[]): string {
+  const porAno = new Map<string, number[]>()
+  for (const m of meses) {
+    const [ano, mes] = m.split('-')
+    if (!ano || !mes) continue
+    const lista = porAno.get(ano) ?? []
+    lista.push(Number(mes))
+    porAno.set(ano, lista)
+  }
+  const dd = (n: number) => String(n).padStart(2, '0')
+  return [...porAno.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([ano, lista]) => {
+      const ms = [...new Set(lista)].sort((a, b) => a - b)
+      const partes: string[] = []
+      for (let i = 0; i < ms.length;) {
+        let j = i
+        while (j + 1 < ms.length && ms[j + 1] === ms[j] + 1) j++
+        if (j - i >= 2) partes.push(`${dd(ms[i])} a ${dd(ms[j])}`)
+        else for (let k = i; k <= j; k++) partes.push(dd(ms[k]))
+        i = j + 1
+      }
+      const texto =
+        partes.length > 1 ? `${partes.slice(0, -1).join(', ')} e ${partes.at(-1)}` : partes[0]
+      return `${texto}/${ano}`
+    })
+    .join(' · ')
+}

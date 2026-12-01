@@ -119,6 +119,13 @@ faturamento do período; dentro, os itens que a loja consumiu (nome real do prod
 Marca, Quantidade e Consumo por R$ 1 mi = quantidade ÷ faturamento × 1 milhão). Sem as linhas de
 quantidade zero. Excel com uma linha por loja e item (docs/conceito.md §15).
 
+### RF-10: Aba Análise Marcas
+
+Por loja (as operações escolhidas), em árvore: dentro da loja, cada item com o melhor preço do
+período (o menor > 0), a marca desse preço (todas, no empate; “não informada” para #N/D, 0 ou
+vazio) e o mês (ou meses) em que ele saiu. Marca como a loja digitou. Excel com uma linha por loja
+e item (docs/conceito.md §16).
+
 ## 4. Telas e fluxos (obrigatório)
 
 ### 4.1 Mapa de telas
@@ -202,6 +209,9 @@ As regras completas, com exemplos, estão no `docs/conceito.md` §5. Em resumo:
 - [x] Análise de consumo, 2026, todas as operações: 94 lojas e 6.562 itens consumidos;
       01.CB GOIANIA com faturamento R$ 33.479.240,04 e MIX 26-50 21.580 kg = 644,6 kg por
       R$ 1 mi; 17.VST RECIFE com SALMAO INTEIRO (16.536 kg), e não “FILÉ DE DOURADO”.
+- [x] Análise marcas, 2026, todas as operações: 6.561 pares loja × item; 753 com marca não
+      informada; 01.CB GOIANIA, MIX 26-50: R$ 57,11 · AQUACLARA CB GYN, AQUAFORTE CB GYN ·
+      01 e 02/2026.
 - [x] Campo Operações ao lado do período, abrindo com todas as do escopo marcadas; com todas,
       os números são os da rede (MIX 26-50: R$ 40,53 · 73.PLUS CE).
 - [x] Só 01.CB GOIANIA e 03.CB JK: todas as abas recortam; Goiânia 01/2026 = 4,85% (menor

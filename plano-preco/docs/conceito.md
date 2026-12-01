@@ -341,3 +341,35 @@ medida: soma do faturamento e da quantidade, 2026).
 | Peça            | Onde existe                                                                                          | Decisão                                                                                                                                                                          | Artefato                           |
 | --------------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
 | Tabela por loja | SDK — `DataReport` (árvore com `linhaFixa`/`secaoDaLinha`, `sorting` controlado, cartões no celular) | **proposta B** (usuário, 01/12/2026): o grupo da árvore é a **loja** (itens e faturamento na linha dela), dentro os itens com Categoria, Marca, Quantidade e Consumo por R$ 1 mi | `artefatos/consumo-propostas.html` |
+
+## 16. Aba 6 — Análise Marcas
+
+Pedido do usuário (01/12/2026), com o print (“Marcas por Loja”, tabela dinâmica: conta e item
+nas linhas, uma dupla de colunas Melhor Preço / Marca por loja) e a consulta do painel.
+
+### 16.1 O que a consulta do painel faz (reproduzida no DW em 01/12/2026)
+
+- Por loja e `nivel_2`: o menor preço ≠ 0 do ano e a primeira marca em ordem alfabética entre
+  as linhas com esse preço — sem dizer o mês. Bate com o print (Goiânia, MIX 26-50: R$ 57,11,
+  AQUACLARA CB GYN).
+- Em 2026, 6.561 pares loja × item com compra: **753** (11%) com o melhor preço só com marca
+  “#N/D” ou “0” (o painel mostra “#N/D” e “R$ 0,00”); **444** com marcas diferentes no mesmo
+  melhor preço (empate); 1.623 com o melhor preço em mais de um mês.
+- A marca é texto livre de cada loja: **6.779** grafias em 2026 (“AQUAFORT”, “AQUA FORT”,
+  “AQUAFORTE CB GYN”, “AQUAFORT - CBAF”, várias juntas “GOUMAR/AQUACLARA/…”).
+- O item é o `nivel_2` (nas lojas Vasto, o nome do catálogo CB — R1).
+
+### 16.2 Regras
+
+| Nº  | Regra                                                                                                                                                            | Exemplo                                                               | Fonte               |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ------------------- |
+| M1  | Marca **não informada** = vazia, “#N/D”, “N/D”, “0”, “-” ou só número/R$; se no mesmo melhor preço houver outra linha com a marca preenchida, vale a preenchida. | Goiânia, MIX 20-40: R$ 48,00 · não informada                          | usuário, 01/12/2026 |
+| M2  | **Empate**: todas as marcas do melhor preço (sem repetir) e os **meses** em que ele saiu (“01, 02 e 04/2026”; 3+ seguidos = “01 a 04/2026”).                     | Goiânia, MIX 26-50: AQUACLARA CB GYN, AQUAFORTE CB GYN · 01 e 02/2026 | usuário, 01/12/2026 |
+| M3  | Marca **como a loja digitou** (só sem espaços sobrando): arrumar pediria uma lista de marcas mantida por alguém.                                                 | —                                                                     | usuário, 01/12/2026 |
+| M4  | Melhor preço = o menor preço **> 0** da loja no período (negativo = sem compra, C6); item = produto de verdade (R1).                                             | —                                                                     | R1, C6              |
+
+### 16.3 Componentes
+
+| Peça            | Onde existe                 | Decisão                                                                                                                               | Artefato                          |
+| --------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
+| Tabela por loja | SDK — `DataReport` (árvore) | **proposta B** (usuário, 01/12/2026): o desenho da Análise de Consumo — a loja é o grupo; dentro, Categoria, Melhor preço, Marca, Mês | `artefatos/marcas-propostas.html` |
