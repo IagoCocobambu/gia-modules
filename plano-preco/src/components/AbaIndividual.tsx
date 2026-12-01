@@ -22,6 +22,7 @@ import {
 import { cn } from '@gia-cb/ui/cn'
 import { exportarIndividual } from '../exportar'
 import {
+  EXPORTAR_SO_ICONE,
   formatMes,
   formatMoeda,
   formatMoedaCurta,
@@ -439,7 +440,7 @@ export function AbaIndividual({
         </div>
       </Recolhivel>
       <div
-        className={cn(compacto ? 'shrink-0' : 'min-h-0 flex-1')}
+        className={cn(EXPORTAR_SO_ICONE, compacto ? 'shrink-0' : 'min-h-0 flex-1')}
         data-tour={comTour ? 'plano-preco-individual-tabela' : undefined}
       >
         <DataReport<Linha>

@@ -4,6 +4,7 @@ import { DataReport, EmptyState, SegmentedControl, toast, type ColumnDef } from 
 import { cn } from '@gia-cb/ui/cn'
 import { exportarComparativoLojas } from '../exportar'
 import {
+  EXPORTAR_SO_ICONE,
   formatMoeda,
   formatMoedaInteira,
   formatPeriodo,
@@ -169,7 +170,7 @@ export function ComparativoLojas({
       {/* As sub-abas coladas no alto da tabela. */}
       {abas}
       <div
-        className={cn('min-w-0', compacto ? 'shrink-0' : 'min-h-0 flex-1')}
+        className={cn('min-w-0', EXPORTAR_SO_ICONE, compacto ? 'shrink-0' : 'min-h-0 flex-1')}
         data-tour={comTour ? 'plano-preco-comparativo-lojas' : undefined}
       >
         <DataReport<Linha>

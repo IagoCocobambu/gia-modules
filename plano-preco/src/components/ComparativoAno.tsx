@@ -4,6 +4,7 @@ import { DataReport, EmptyState, StatCard, toast, type ColumnDef } from '@gia-cb
 import { cn } from '@gia-cb/ui/cn'
 import { exportarComparativoAno } from '../exportar'
 import {
+  EXPORTAR_SO_ICONE,
   formatMes,
   formatMoeda,
   formatMoedaInteira,
@@ -326,7 +327,7 @@ export function ComparativoAno({
       {/* As sub-abas coladas no alto da tabela. */}
       {abas}
       <div
-        className={cn('min-w-0', compacto ? 'shrink-0' : 'min-h-0 flex-1')}
+        className={cn('min-w-0', EXPORTAR_SO_ICONE, compacto ? 'shrink-0' : 'min-h-0 flex-1')}
         data-tour={comTour ? 'plano-preco-comparativo-tabela' : undefined}
       >
         <DataReport<Linha>

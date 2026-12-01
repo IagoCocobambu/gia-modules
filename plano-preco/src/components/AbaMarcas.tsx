@@ -3,7 +3,13 @@ import { Award } from 'lucide-react'
 import { DataReport, EmptyState, toast, type ColumnDef } from '@gia-cb/ui'
 import { cn } from '@gia-cb/ui/cn'
 import { exportarMarcas } from '../exportar'
-import { formatMeses, formatMoeda, formatPeriodo, formatUnidade } from '../helpers'
+import {
+  EXPORTAR_SO_ICONE,
+  formatMeses,
+  formatMoeda,
+  formatPeriodo,
+  formatUnidade,
+} from '../helpers'
 import { itensDasLinhas, useArvore, type LinhaDe } from '../hooks/use-arvore'
 import type { Consulta, MarcaDaLoja, MarcasResposta } from '../types'
 import { BotaoCategorias, CartaoCategoria, CelulaItem } from './PecasDaArvore'
@@ -151,7 +157,7 @@ export function AbaMarcas({ consulta, dados, carregando, onAtualizar, compacto, 
 
   return (
     <div
-      className={cn('min-w-0', compacto ? 'shrink-0' : 'min-h-0 flex-1')}
+      className={cn('min-w-0', EXPORTAR_SO_ICONE, compacto ? 'shrink-0' : 'min-h-0 flex-1')}
       data-tour={comTour ? 'plano-preco-marcas' : undefined}
     >
       <DataReport<Linha>

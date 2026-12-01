@@ -4,6 +4,7 @@ import { DataReport, EmptyState, toast, type ColumnDef } from '@gia-cb/ui'
 import { cn } from '@gia-cb/ui/cn'
 import { exportarConsumo } from '../exportar'
 import {
+  EXPORTAR_SO_ICONE,
   formatConsumo,
   formatMoedaCurta,
   formatPeriodo,
@@ -169,7 +170,7 @@ export function AbaConsumo({ consulta, dados, carregando, onAtualizar, compacto,
 
   return (
     <div
-      className={cn('min-w-0', compacto ? 'shrink-0' : 'min-h-0 flex-1')}
+      className={cn('min-w-0', EXPORTAR_SO_ICONE, compacto ? 'shrink-0' : 'min-h-0 flex-1')}
       data-tour={comTour ? 'plano-preco-consumo' : undefined}
     >
       <DataReport<Linha>

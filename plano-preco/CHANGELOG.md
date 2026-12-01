@@ -5,6 +5,9 @@
 Primeira versão, a partir do painel **Plano de Preços** do Superset sobre
 `planos_superset.fato_plano_precos_mat`.
 
+- **Exportar só com o ícone em tabela estreita (01/12/2026)**: em todas as abas, quando a tabela
+  fica com menos de ~58rem, o botão Exportar mostra só o ícone, para a barra caber numa linha
+  (`EXPORTAR_SO_ICONE`; o DataReport não tem prop para isso).
 - **Gráfico Comparativo (Lojas) com o modo Geral (01/12/2026)**: o campo do item abre em
   “Geral (todos os itens)” — cada loja abre com os seus itens (preço médio, mínimo, máximo,
   meses e quanto paga acima ou abaixo da média das lojas no mesmo item, com o destaque de fora

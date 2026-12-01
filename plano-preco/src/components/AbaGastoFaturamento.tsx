@@ -3,7 +3,7 @@ import { Store } from 'lucide-react'
 import { DataReport, EmptyState, SegmentedControl, toast, type ColumnDef } from '@gia-cb/ui'
 import { cn } from '@gia-cb/ui/cn'
 import { exportarGastoFaturamento } from '../exportar'
-import { formatMes, formatPercentual, formatPeriodo } from '../helpers'
+import { EXPORTAR_SO_ICONE, formatMes, formatPercentual, formatPeriodo } from '../helpers'
 import type {
   Consulta,
   GastoFaturamentoResposta,
@@ -112,7 +112,7 @@ export function AbaGastoFaturamento({
 
   return (
     <div
-      className={cn(compacto ? 'shrink-0' : 'min-h-0 flex-1')}
+      className={cn(EXPORTAR_SO_ICONE, compacto ? 'shrink-0' : 'min-h-0 flex-1')}
       data-tour={comTour ? 'plano-preco-gasto-tabela' : undefined}
     >
       <DataReport<LojaGasto>

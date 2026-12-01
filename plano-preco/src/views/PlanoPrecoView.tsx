@@ -29,6 +29,7 @@ import {
   ABAS,
   descreverOperacoes,
   ehDeTeste,
+  EXPORTAR_SO_ICONE,
   NOME_MODULO,
   periodoInicial,
   ROLAGEM_FINA,
@@ -292,7 +293,7 @@ export function PlanoPrecoView() {
   } else {
     conteudo = (
       <div
-        className={cn(compacto ? 'shrink-0' : 'min-h-0 flex-1')}
+        className={cn(EXPORTAR_SO_ICONE, compacto ? 'shrink-0' : 'min-h-0 flex-1')}
         data-tour={temResultado ? 'plano-preco-tabela' : undefined}
       >
         <TabelaConsolidado
