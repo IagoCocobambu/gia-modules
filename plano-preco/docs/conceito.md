@@ -373,3 +373,38 @@ nas linhas, uma dupla de colunas Melhor Preço / Marca por loja) e a consulta do
 | Peça            | Onde existe                 | Decisão                                                                                                                               | Artefato                          |
 | --------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
 | Tabela por loja | SDK — `DataReport` (árvore) | **proposta B** (usuário, 01/12/2026): o desenho da Análise de Consumo — a loja é o grupo; dentro, Categoria, Melhor preço, Marca, Mês | `artefatos/marcas-propostas.html` |
+
+## 17. Aba 7 — Gráfico Comparativo (Lojas)
+
+Pedido do usuário (01/12/2026), com os prints e as seis consultas do painel (cartões de melhor e
+pior preço, tabela e gráfico “Comparativo entre lojas”, cartões “Preço Médio Geral” ±40%), todas
+com o filtro de loja do painel.
+
+### 17.1 O que as consultas do painel fazem (reproduzidas no DW em 01/12/2026, Goiânia 2026)
+
+- **Preço médio** = média simples de **todos os preços de todos os itens** da loja: R$ 31,39 é a
+  média de 710 preços de 97 itens em kg, L, unidade e bandeja. Entre lojas, depende do mix: as
+  Vasto (32 itens caros) dão ~R$ 75 e as CB ~R$ 41, sem pagarem mais pelo mesmo produto.
+- **±40%** = 1,4 × e 0,6 × essa média (R$ 43,95 e R$ 18,84); a consulta chama o primeiro de
+  “Médio + 60%”.
+- **Melhor / pior preço**: o menor e o maior preço da loja entre todos os itens (R$ 1,37 é água
+  mineral 330 ml; R$ 215,16 é bacalhau por kg), sem dizer o item, com “Medida: Unidade” para
+  qualquer um (é o `max(medida)` da tabela).
+
+### 17.2 Regras
+
+| Nº  | Regra                                                                                                                                                                          | Exemplo                                            | Fonte               |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------- | ------------------- |
+| G1  | A comparação é **por item** (escolhido na tela; abre no item que mais lojas compraram).                                                                                        | ALHO DESCASCADO, 87 lojas                          | usuário, 01/12/2026 |
+| G2  | **Preço médio da loja** = média dos preços > 0 do item na loja (só os meses com compra); mínimo, máximo e meses com compra.                                                    | —                                                  | C2                  |
+| G3  | **Média das lojas** = média de todos os preços > 0 do item nas operações escolhidas; **faixa** = 0,6 × a 1,4 × a média (±40%); loja **fora da faixa** = preço médio fora dela. | ALHO: R$ 18,85; R$ 11,31 a R$ 26,39; 6 lojas       | painel / usuário    |
+| G4  | **Melhor / pior**: o menor e o maior preço > 0 do item; a primeira loja em ordem alfabética com ele, os meses e as marcas dela nesse preço (M1, M2).                           | BACALHAU LOMBO: R$ 70,50 · 49.CB DEL REY · 06/2026 | painel corrigido    |
+
+### 17.3 Componentes
+
+| Peça              | Onde existe                                                                                                                                   | Decisão                                                                                                                                                                                                                                          | Artefato                                 |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------- |
+| Escolha do item   | SDK — `SearchableSelect`                                                                                                                      | usar do SDK                                                                                                                                                                                                                                      | `artefatos/grafico-lojas-propostas.html` |
+| Indicadores       | workspace — padrão 3 (`BarraIndicadores`, já copiada)                                                                                         | 5 indicadores; “fora da faixa” filtra a tabela                                                                                                                                                                                                   | idem                                     |
+| Ranking das lojas | SDK — não há gráfico (`plano-adega/docs/questionamentos-sdk/Q-01-componentes-de-grafico.md`); workspace — `BarrasRanking` do dashboard-contas | **cópia sem alteração** (padrão 16) do `BarrasRanking` e do que ele usa: `graficos.ts`, `hooks/use-tamanho.ts`, `hooks/use-entrada.ts`, `DicaGrafico`, `PaginacaoGrafico`, `contexto-grafico.ts`, `paginar.ts` (usuário, 01/12/2026: proposta B) | idem                                     |
+| Tabela das lojas  | SDK — `DataReport`                                                                                                                            | usar do SDK; com o gráfico ao lado, pelo menos 49rem (abaixo de 48rem ele vira cartões); com a área estreita, a aba rola inteira                                                                                                                 | idem                                     |

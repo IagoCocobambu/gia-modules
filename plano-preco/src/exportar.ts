@@ -18,6 +18,8 @@ import type {
   IndividualResposta,
   ItemConsolidado,
   ItemDaLoja,
+  ItemDoGrafico,
+  PrecoNaLoja,
   MarcaDaLoja,
   ItemMensal,
   LojaGasto,
@@ -656,4 +658,68 @@ export async function exportarMarcas(
     to: { row: Math.max(n - 1, LINHA_CABECALHO + 1), column: 8 },
   }
   await baixar(wb, 'Análise marcas', consulta)
+}
+
+/** Excel do Gráfico Comparativo (Lojas): o item escolhido, uma linha por loja à vista. */
+export async function exportarGraficoLojas(
+  item: ItemDoGrafico,
+  lojas: PrecoNaLoja[],
+  consulta: Consulta
+): Promise<void> {
+  const { Workbook } = await import('exceljs')
+  const wb = new Workbook()
+  wb.creator = NOME_MODULO
+  const ws = wb.addWorksheet('Comparativo entre lojas')
+  const un = formatUnidade(item.medida)
+  const porUn = un ? ` por ${un}` : ''
+  const moeda = (v: number) =>
+    v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }).replace(/\u00a0/g, ' ')
+  topo(
+    ws,
+    `${NOME_MODULO} · ${item.descricao} · ${formatPeriodo(consulta.de, consulta.ate)}`,
+    [
+      consulta.rotuloOperacoes,
+      `${item.categoriaNome} · preço${porUn}`,
+      `média das lojas ${moeda(item.media)}`,
+      `faixa ±40%: ${moeda(item.media * 0.6)} a ${moeda(item.media * 1.4)}`,
+    ].join(' · ')
+  )
+  cabecalho(ws, LINHA_CABECALHO, [
+    { titulo: 'Loja', largura: 30 },
+    { titulo: 'Preço médio pago', largura: 17, direita: true },
+    { titulo: 'Mínimo', largura: 14, direita: true },
+    { titulo: 'Máximo', largura: 14, direita: true },
+    { titulo: 'Meses com compra', largura: 17, direita: true },
+    { titulo: 'Vs. média', largura: 11, direita: true },
+    { titulo: 'Fora da faixa ±40%', largura: 19 },
+  ])
+  let n = LINHA_CABECALHO + 1
+  for (const l of lojas) {
+    const linha = ws.getRow(n++)
+    const vs = item.media > 0 ? l.medio / item.media - 1 : null
+    linha.values = [
+      l.loja,
+      l.medio,
+      l.minimo,
+      l.maximo,
+      l.meses,
+      vs,
+      vs !== null && Math.abs(vs) > 0.4 ? (vs > 0 ? 'acima' : 'abaixo') : null,
+    ]
+    linha.getCell(2).numFmt = FORMATO_MOEDA_EXCEL
+    linha.getCell(3).numFmt = FORMATO_MOEDA_EXCEL
+    linha.getCell(4).numFmt = FORMATO_MOEDA_EXCEL
+    linha.getCell(6).numFmt = '+0.0%;-0.0%;0.0%'
+  }
+  ws.views = [{ state: 'frozen', ySplit: LINHA_CABECALHO, xSplit: 1 }]
+  ws.autoFilter = {
+    from: { row: LINHA_CABECALHO, column: 1 },
+    to: { row: Math.max(n - 1, LINHA_CABECALHO + 1), column: 7 },
+  }
+  // Sem / \ : * ? " < > | no nome do arquivo (ex.: o item “80/100”).
+  await baixar(
+    wb,
+    `Comparativo entre lojas - ${item.descricao.replace(/[\\/:*?"<>|]/g, '-')}`,
+    consulta
+  )
 }

@@ -51,7 +51,8 @@ abas não cabem, as **setas** ‹ › nas pontas do trilho mostram as outras; ao
 o trilho rola até ela. No celular, arraste o trilho com o dedo.
 
 Por enquanto, o **Plano Consolidado**, o **Plano Individual**, o **Gasto vs. Faturamento**, o
-**Plano Comparativo**, a **Análise de Consumo** e a **Análise Marcas** têm conteúdo; as outras abas aparecem como **em breve** e entram nas próximas versões.
+**Plano Comparativo**, a **Análise de Consumo**, a **Análise Marcas** e o **Gráfico Comparativo
+(Lojas)** têm conteúdo; as outras abas aparecem como **em breve** e entram nas próximas versões.
       `,
     },
     {
@@ -292,6 +293,38 @@ diferentes (ex.: “AQUAFORT” e “AQUAFORT - CBAF”).
 - **Ordenar**: clique no cabeçalho; a ordem vale dentro de cada loja.
 - **Achar uma marca**: no computador, o filtro da coluna Marca (o funil); no celular, a busca.
 - **Exportar**: uma linha por loja e item à vista (a loja fechada vai inteira).
+      `,
+    },
+    {
+      id: 'grafico-lojas',
+      title: 'A aba Gráfico Comparativo (Lojas)',
+      content: `
+## Um item, todas as lojas
+
+A comparação é **por item**: escolha o item no campo do alto (abre no item que mais lojas
+compraram). Assim os preços estão todos na mesma unidade — comparar a média de todos os itens
+juntos misturaria água por unidade com bacalhau por kg.
+
+A barra de indicadores mostra:
+
+- **Melhor** e **pior**: o menor e o maior preço pago pelo item no período, com a loja e o mês
+  (a marca aparece na dica, com o mouse);
+- **Média das lojas**: a média de todos os preços pagos pelo item no período, nas operações
+  escolhidas (os meses sem compra não entram);
+- **Faixa ±40% da média**: de 40% abaixo a 40% acima da média;
+- **Fora da faixa**: quantas lojas têm o preço médio fora dela. Clique para ver na tabela só
+  essas lojas; clique de novo para tirar o filtro.
+
+Embaixo:
+
+- **Preço médio por loja**: o gráfico com as lojas da que pagou mais caro para a mais barata; a
+  linha tracejada é a média das lojas. Passe o mouse numa barra para ver o mínimo, o máximo e os
+  meses. As setas embaixo do gráfico mostram as outras lojas.
+- **Lojas**: a tabela com o preço médio, o mínimo, o máximo e os meses com compra de cada loja,
+  com o selo **acima da faixa** ou **abaixo da faixa**. O Exportar baixa a tabela do item
+  escolhido.
+
+Em telas menores, o gráfico e a tabela ficam um embaixo do outro e a aba rola inteira.
       `,
     },
     {

@@ -5,6 +5,12 @@
 Primeira versão, a partir do painel **Plano de Preços** do Superset sobre
 `planos_superset.fato_plano_precos_mat`.
 
+- **Aba Gráfico Comparativo (Lojas) (01/12/2026)**: por item (o painel tirava uma média só de
+  todos os itens e unidades), proposta B de `docs/artefatos/grafico-lojas-propostas.html`:
+  indicadores (melhor, pior, média das lojas, faixa ±40%, lojas fora da faixa — filtra a
+  tabela), ranking das lojas com a régua na média e a tabela das lojas. Gráfico copiado do
+  dashboard-contas (`BarrasRanking` e as peças dele — padrão 16; o SDK não tem gráfico).
+  Handler novo `grafico-lojas`; Excel.
 - **Aba Análise Marcas (01/12/2026)**: por loja, em árvore (proposta B de
   `docs/artefatos/marcas-propostas.html`): o melhor preço de cada item no período, a marca
   desse preço (todas, no empate; “não informada” para #N/D, 0 ou vazio) e o mês. Item pelo

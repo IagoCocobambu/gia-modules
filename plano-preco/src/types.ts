@@ -297,3 +297,43 @@ export interface MarcaDaLoja {
   marcas: string[]
   meses: string[]
 }
+
+/** O preço de um item numa loja (aba Gráfico Comparativo (Lojas), §17). */
+export interface PrecoNaLoja {
+  loja: string
+  medio: number
+  minimo: number
+  maximo: number
+  /** Meses com compra no período. */
+  meses: number
+}
+
+/** O melhor ou o pior preço de um item: a loja, os meses e as marcas. */
+export interface Extremo {
+  preco: number
+  loja: string
+  meses: string[]
+  /** Vazio = não informada. */
+  marcas: string[]
+}
+
+export interface ItemDoGrafico {
+  categoria: string
+  categoriaNome: string
+  indice: string
+  descricao: string
+  marca: Marca
+  medida: string
+  /** Média de todos os preços > 0 do item nas lojas escolhidas. */
+  media: number
+  /** Da loja de maior preço médio para a de menor. */
+  lojas: PrecoNaLoja[]
+  melhor: Extremo | null
+  pior: Extremo | null
+}
+
+export interface GraficoLojasResposta {
+  de: string
+  ate: string
+  itens: ItemDoGrafico[]
+}

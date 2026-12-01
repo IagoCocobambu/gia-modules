@@ -32,7 +32,7 @@ export const tour = defineTour({
       screen: '/plano-preco',
       target: '[data-tour="plano-preco-abas"]',
       title: 'As abas',
-      body: 'As abas ficam logo abaixo dos filtros. Por enquanto, o **Plano Consolidado**, o **Plano Individual**, o **Gasto vs. Faturamento**, o **Plano Comparativo**, a **Análise de Consumo** e a **Análise Marcas** têm conteúdo; as outras entram nas próximas versões.',
+      body: 'As abas ficam logo abaixo dos filtros. Por enquanto, o **Plano Consolidado**, o **Plano Individual**, o **Gasto vs. Faturamento**, o **Plano Comparativo**, a **Análise de Consumo**, a **Análise Marcas** e o **Gráfico Comparativo (Lojas)** têm conteúdo; as outras entram nas próximas versões.',
       placement: 'bottom',
     },
     {
@@ -97,6 +97,14 @@ export const tour = defineTour({
       target: '[data-tour="plano-preco-abas"]',
       title: 'Análise Marcas',
       body: 'Na aba **Análise Marcas**, cada loja abre e mostra o **melhor preço** que ela pagou por item no período, a **marca** desse preço (todas, se houve empate) e o **mês**.',
+      placement: 'bottom',
+    },
+    {
+      id: 'grafico-lojas',
+      screen: '/plano-preco',
+      target: '[data-tour="plano-preco-abas"]',
+      title: 'Gráfico Comparativo (Lojas)',
+      body: 'No **Gráfico Comparativo (Lojas)**, escolha um item: o melhor e o pior preço, a média das lojas e a faixa **±40%**, o gráfico das lojas da mais cara para a mais barata e a tabela com quem está **fora da faixa**.',
       placement: 'bottom',
     },
   ],
