@@ -254,3 +254,8 @@ export function ehDeTeste(o: { nome: string }): boolean {
   const ponto = o.nome.indexOf('.')
   return (ponto < 0 ? o.nome : o.nome.slice(0, ponto)).trim() === '999'
 }
+
+/** O consumo por R$ 1 mi faturado, com uma casa: `644,6`. */
+export function formatConsumo(v: number): string {
+  return v.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+}

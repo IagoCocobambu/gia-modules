@@ -3,6 +3,7 @@ import { createServerClient } from '@gia-cb/sdk/server-client'
 import type {
   ComparativoLojasResposta,
   ComparativoResposta,
+  ConsumoResposta,
   Consulta,
   ConsolidadoResposta,
   GastoFaturamentoResposta,
@@ -69,3 +70,7 @@ export const useComparativo = (consulta: Consulta | null) =>
 /** A sub-aba Loja do Plano Comparativo: uma coluna por operação escolhida. */
 export const useComparativoLojas = (consulta: Consulta | null) =>
   useAba<ComparativoLojasResposta>('comparativo-lojas', consulta)
+
+/** A aba Análise de Consumo: por loja, os itens consumidos e o faturamento. */
+export const useConsumo = (consulta: Consulta | null) =>
+  useAba<ConsumoResposta>('consumo', consulta)

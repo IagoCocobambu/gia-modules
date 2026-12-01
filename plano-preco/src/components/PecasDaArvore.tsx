@@ -17,9 +17,12 @@ const ROTULO_TOOLBAR = '@lg:hidden @5xl:inline [@media(hover:none)]:inline'
 export function CelulaItem<T extends { descricao: string }>({
   linha,
   onAlternar,
+  detalhe,
 }: {
   linha: LinhaDe<T>
   onAlternar: (num: string) => void
+  /** Texto depois do número de itens, na linha do grupo (ex.: o faturamento da loja). */
+  detalhe?: (grupo: CategoriaDe<T>) => string
 }) {
   if (linha.tipo === 'item')
     return <span className="block truncate pl-7">{linha.item.descricao}</span>
@@ -46,6 +49,7 @@ export function CelulaItem<T extends { descricao: string }>({
       <span className="truncate font-semibold text-foreground">{c.nome}</span>
       <span className="shrink-0 text-xs font-normal text-muted-foreground">
         {quantosItens(c.itens.length)}
+        {detalhe && ` · ${detalhe(c)}`}
       </span>
     </span>
   )
@@ -56,16 +60,21 @@ export function CartaoCategoria<T>({
   categoria,
   aberta,
   onAlternar,
+  detalhe,
 }: {
   categoria: CategoriaDe<T>
   aberta: boolean
   onAlternar: (num: string) => void
+  detalhe?: string
 }) {
   return (
     <div className="flex items-center justify-between gap-3">
       <div className="min-w-0">
         <div className="truncate font-semibold text-foreground">{categoria.nome}</div>
-        <div className="text-xs text-muted-foreground">{quantosItens(categoria.itens.length)}</div>
+        <div className="text-xs text-muted-foreground">
+          {quantosItens(categoria.itens.length)}
+          {detalhe && ` · ${detalhe}`}
+        </div>
       </div>
       <Button
         variant="ghost"
@@ -89,6 +98,7 @@ export function BotaoCategorias({
   desligado,
   compacto,
   soIcone = false,
+  grupos = 'categorias',
 }: {
   todasFechadas: boolean
   onAlternar: () => void
@@ -96,13 +106,17 @@ export function BotaoCategorias({
   compacto: boolean
   /** Só o ícone com mouse (o rótulo fica no toque), para a barra caber numa linha. */
   soIcone?: boolean
+  /** O que são os grupos, na dica (“categorias”, “lojas”). */
+  grupos?: string
 }) {
   return (
     <Dica
       content={
         todasFechadas
-          ? 'Abrir todas as categorias'
-          : 'Fechar todas as categorias: só as categorias e o total de cada uma'
+          ? `Abrir todas as ${grupos}`
+          : grupos === 'categorias'
+            ? 'Fechar todas as categorias: só as categorias e o total de cada uma'
+            : `Fechar todas as ${grupos}`
       }
     >
       <Button

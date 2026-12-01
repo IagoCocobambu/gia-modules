@@ -5,6 +5,12 @@
 Primeira versão, a partir do painel **Plano de Preços** do Superset sobre
 `planos_superset.fato_plano_precos_mat`.
 
+- **Aba Análise de Consumo (01/12/2026)**: por loja, em árvore (proposta B de
+  `docs/artefatos/consumo-propostas.html`): a loja com o faturamento do período e os itens que
+  ela consumiu, com a quantidade e o consumo por R$ 1 mi faturado. Itens pelo nome real do
+  produto (nas lojas Vasto, a consulta do painel mostrava o nome do catálogo CB), sem as
+  linhas de quantidade zero. Handler novo `consumo`; Excel.
+
 - **Lojas Vasto primeiro no comparativo por loja (01/12/2026)**: as 7 colunas Vasto logo
   depois da Marca, depois as CB (os itens Vasto só têm valor nelas); o Excel segue a ordem.
 - **Sub-abas Ano/Loja discretas (30/11/2026)**: menores, sem o fundo nas inativas e coladas no

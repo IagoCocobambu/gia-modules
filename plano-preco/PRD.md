@@ -112,6 +112,13 @@ variação das três medidas lado a lado (Total gasto, Preço médio, Quantidade
 entre todos os itens das operações escolhidas, com o item e a unidade). Sub-aba Loja: as operações escolhidas na barra lado a lado, uma por coluna (preço médio pago, quantidade, total
 pago). Excel nas duas (docs/conceito.md §13).
 
+### RF-9: Aba Análise de Consumo
+
+Por loja (as operações escolhidas), em árvore: a linha da loja com o número de itens e o
+faturamento do período; dentro, os itens que a loja consumiu (nome real do produto, Categoria,
+Marca, Quantidade e Consumo por R$ 1 mi = quantidade ÷ faturamento × 1 milhão). Sem as linhas de
+quantidade zero. Excel com uma linha por loja e item (docs/conceito.md §15).
+
 ## 4. Telas e fluxos (obrigatório)
 
 ### 4.1 Mapa de telas
@@ -192,6 +199,9 @@ As regras completas, com exemplos, estão no `docs/conceito.md` §5. Em resumo:
       26.CB UBERLANDIA · 01/2026 (ovo, bdj).
 - [x] Comparativo por loja: MIX 26-50, 2026 = R$ 1.287.683 (Goiânia), R$ 1.514.870 (Analia
       Franco), R$ 2.156.979 (JK).
+- [x] Análise de consumo, 2026, todas as operações: 94 lojas e 6.562 itens consumidos;
+      01.CB GOIANIA com faturamento R$ 33.479.240,04 e MIX 26-50 21.580 kg = 644,6 kg por
+      R$ 1 mi; 17.VST RECIFE com SALMAO INTEIRO (16.536 kg), e não “FILÉ DE DOURADO”.
 - [x] Campo Operações ao lado do período, abrindo com todas as do escopo marcadas; com todas,
       os números são os da rede (MIX 26-50: R$ 40,53 · 73.PLUS CE).
 - [x] Só 01.CB GOIANIA e 03.CB JK: todas as abas recortam; Goiânia 01/2026 = 4,85% (menor

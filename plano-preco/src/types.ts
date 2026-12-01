@@ -216,3 +216,45 @@ export type MedidaComparativo = 'total' | 'preco' | 'quantidade'
 
 /** As sub-abas do Plano Comparativo. */
 export type SubAbaComparativo = 'ano' | 'loja'
+
+/** Um item que a loja consumiu no período (aba Análise de Consumo, §15). */
+export interface ItemConsumido {
+  categoria: string
+  categoriaNome: string
+  indice: string
+  descricao: string
+  marca: Marca
+  medida: string
+  quantidade: number
+}
+
+/** Uma loja da Análise de Consumo: o faturamento do período e os itens consumidos. */
+export interface LojaConsumo {
+  loja: string
+  /** `null` = o DW não tem o faturamento da loja. */
+  faturamento: number | null
+  itens: ItemConsumido[]
+}
+
+export interface ConsumoResposta {
+  de: string
+  ate: string
+  lojas: LojaConsumo[]
+}
+
+/** Uma linha-item da árvore da Análise de Consumo: o grupo (`categoria`) é a LOJA. */
+export interface ItemDaLoja {
+  /** A loja (o grupo da árvore). */
+  categoria: string
+  categoriaNome: string
+  indice: string
+  descricao: string
+  /** A categoria do plano (camarão, hortifrúti…). */
+  conta: string
+  marca: Marca
+  medida: string
+  quantidade: number
+  /** Quantidade ÷ faturamento da loja × 1 milhão; `null` sem faturamento. */
+  porMi: number | null
+  faturamento: number | null
+}

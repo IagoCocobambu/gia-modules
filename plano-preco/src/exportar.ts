@@ -16,6 +16,7 @@ import type {
   ItemPorLoja,
   IndividualResposta,
   ItemConsolidado,
+  ItemDaLoja,
   ItemMensal,
   LojaGasto,
 } from './types'
@@ -538,4 +539,65 @@ export async function exportarComparativoLojas(
     to: { row: Math.max(n - 1, LINHA_CABECALHO + 1), column: 9 },
   }
   await baixar(wb, 'Comparativo por loja', consulta)
+}
+
+/**
+ * Excel da Análise de Consumo: uma linha por loja e item à vista na tabela (a loja fechada
+ * vai inteira), com o faturamento da loja e o consumo por R$ 1 mi faturado.
+ */
+export async function exportarConsumo(
+  itens: ItemDaLoja[],
+  consulta: Consulta,
+  totalPesquisa: number
+): Promise<void> {
+  const { Workbook } = await import('exceljs')
+  const wb = new Workbook()
+  wb.creator = NOME_MODULO
+  const ws = wb.addWorksheet('Análise de consumo')
+  topo(
+    ws,
+    `${NOME_MODULO} · Análise de consumo · ${formatPeriodo(consulta.de, consulta.ate)}`,
+    [
+      consulta.rotuloOperacoes,
+      itens.length < totalPesquisa
+        ? `${itens.length.toLocaleString('pt-BR')} de ${totalPesquisa.toLocaleString('pt-BR')} linhas (filtro da tabela)`
+        : `${itens.length.toLocaleString('pt-BR')} linhas`,
+      'consumo por R$ 1 mi = quantidade ÷ faturamento da loja × 1.000.000',
+    ].join(' · ')
+  )
+  cabecalho(ws, LINHA_CABECALHO, [
+    { titulo: 'Loja', largura: 30 },
+    { titulo: 'Faturamento da loja', largura: 19, direita: true },
+    { titulo: 'Categoria', largura: 24 },
+    { titulo: 'Nº no plano', largura: 11 },
+    { titulo: 'Item', largura: 40 },
+    { titulo: 'Marca', largura: 11 },
+    { titulo: 'Unidade', largura: 9 },
+    { titulo: 'Quantidade', largura: 13, direita: true },
+    { titulo: 'Consumo por R$ 1 mi', largura: 19, direita: true },
+  ])
+  let n = LINHA_CABECALHO + 1
+  for (const i of itens) {
+    const linha = ws.getRow(n++)
+    linha.values = [
+      i.categoriaNome,
+      i.faturamento,
+      i.conta,
+      i.indice || null,
+      i.descricao,
+      i.marca,
+      formatUnidade(i.medida) || null,
+      i.quantidade,
+      i.porMi,
+    ]
+    linha.getCell(2).numFmt = FORMATO_MOEDA_EXCEL
+    linha.getCell(8).numFmt = '#,##0.####'
+    linha.getCell(9).numFmt = '#,##0.0'
+  }
+  ws.views = [{ state: 'frozen', ySplit: LINHA_CABECALHO, xSplit: 1 }]
+  ws.autoFilter = {
+    from: { row: LINHA_CABECALHO, column: 1 },
+    to: { row: Math.max(n - 1, LINHA_CABECALHO + 1), column: 9 },
+  }
+  await baixar(wb, 'Análise de consumo', consulta)
 }

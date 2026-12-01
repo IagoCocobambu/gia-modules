@@ -50,8 +50,8 @@ Gráfico Comparativo (Lojas), Gráfico Comparativo (Meses) e Tabela Comparativa.
 abas não cabem, as **setas** ‹ › nas pontas do trilho mostram as outras; ao abrir uma aba,
 o trilho rola até ela. No celular, arraste o trilho com o dedo.
 
-Por enquanto, o **Plano Consolidado**, o **Plano Individual**, o **Gasto vs. Faturamento** e
-o **Plano Comparativo** têm conteúdo; as outras abas aparecem como **em breve** e entram nas próximas versões.
+Por enquanto, o **Plano Consolidado**, o **Plano Individual**, o **Gasto vs. Faturamento**, o
+**Plano Comparativo** e a **Análise de Consumo** têm conteúdo; as outras abas aparecem como **em breve** e entram nas próximas versões.
       `,
     },
     {
@@ -235,6 +235,35 @@ Na sub-aba Ano, o Excel traz os dois períodos com as três medidas, as variaç�
 o pior preço de cada item. Na sub-aba Loja, uma linha por item e loja escolhida.
 
 Preço negativo no DW é erro de lançamento: a tela o trata como “sem compra”.
+      `,
+    },
+    {
+      id: 'analise-consumo',
+      title: 'A aba Análise de Consumo',
+      content: `
+## Quanto cada loja consome
+
+Uma linha por **loja** (as operações escolhidas na barra), que abre e fecha como as categorias
+das outras abas. A linha da loja mostra quantos itens ela consumiu e o **faturamento da loja**
+no período. Dentro dela, cada item que a loja consumiu, com:
+
+- **Categoria** e **Marca** (CB, Vasto ou as duas);
+- **Quantidade**: o que a loja consumiu no período, na unidade do item;
+- **Consumo por R$ 1 mi**: a quantidade dividida pelo faturamento da loja, vezes 1 milhão — quanto
+  a loja consome a cada R$ 1 milhão faturado. Ex.: Goiânia consumiu 21.580 kg de MIX 26-50 com
+  R$ 33,5 mi de faturamento: **644,6 kg** a cada R$ 1 mi. Serve para comparar lojas de tamanhos
+  diferentes.
+
+Só aparecem os itens que a loja **consumiu** (quantidade acima de zero). Nas lojas **Vasto**, o
+item é o produto que a loja comprou de verdade (ex.: SALMAO INTEIRO, BIJUPIRA).
+
+- **Ordenar**: clique no cabeçalho; a ordem vale dentro de cada loja (ex.: o que a loja mais
+  consome por R$ 1 mi no topo).
+- **Fechar todas**: a tabela vira a lista das lojas com o faturamento de cada uma.
+- **Comparar lojas**: escolha as lojas no campo **Operações** e pesquise; ou exporte e compare no
+  Excel.
+- **Exportar**: uma linha por loja e item à vista, com o faturamento da loja, a quantidade e o
+  consumo por R$ 1 mi (a loja fechada vai inteira).
       `,
     },
     {

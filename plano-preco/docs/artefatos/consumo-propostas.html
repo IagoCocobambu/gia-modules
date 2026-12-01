@@ -1,0 +1,792 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tela da Análise de Consumo</title>
+    <style>
+      :root {
+        --page: oklch(0.945 0.006 250);
+        --card: oklch(1 0 0);
+        --ink: oklch(0.18 0.02 250);
+        --ink2: oklch(0.45 0.02 250);
+        --rule: oklch(0.89 0.008 250);
+        --pri: oklch(0.5 0.21 261);
+        --ok: oklch(0.48 0.13 150);
+        --no: oklch(0.52 0.2 25);
+        --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        color-scheme: light;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme='light']) {
+          --page: oklch(0.1 0.015 250);
+          --card: oklch(0.16 0.02 250);
+          --ink: oklch(0.97 0.005 250);
+          --ink2: oklch(0.74 0.02 250);
+          --rule: oklch(0.28 0.02 250);
+          --pri: oklch(0.74 0.15 260);
+          --ok: oklch(0.76 0.14 150);
+          --no: oklch(0.75 0.16 25);
+          color-scheme: dark;
+        }
+      }
+      :root[data-theme='dark'] {
+        --page: oklch(0.1 0.015 250);
+        --card: oklch(0.16 0.02 250);
+        --ink: oklch(0.97 0.005 250);
+        --ink2: oklch(0.74 0.02 250);
+        --rule: oklch(0.28 0.02 250);
+        --pri: oklch(0.74 0.15 260);
+        --ok: oklch(0.76 0.14 150);
+        --no: oklch(0.75 0.16 25);
+        color-scheme: dark;
+      }
+      .tl {
+        --bg: oklch(0.965 0.005 250);
+        --sf: oklch(1 0 0);
+        --fg: oklch(0.18 0.02 250);
+        --mu: oklch(0.955 0.006 250);
+        --mf: oklch(0.535 0.02 250);
+        --bd: oklch(0.925 0.008 250);
+        --p: oklch(0.55 0.21 261);
+        --pf: oklch(1 0 0);
+        --wa: oklch(0.6 0.16 70);
+        --info: oklch(0.55 0.15 245);
+        --exc: oklch(0.55 0.2 15);
+        color-scheme: light;
+      }
+      .td {
+        --bg: oklch(0.13 0.018 250);
+        --sf: oklch(0.18 0.02 250);
+        --fg: oklch(0.97 0.005 250);
+        --mu: oklch(0.245 0.02 250);
+        --mf: oklch(0.665 0.02 250);
+        --bd: oklch(0.29 0.02 250);
+        --p: oklch(0.68 0.18 260);
+        --pf: oklch(1 0 0);
+        --wa: oklch(0.78 0.16 70);
+        --info: oklch(0.72 0.13 245);
+        --exc: oklch(0.72 0.17 15);
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--page);
+        color: var(--ink);
+        font: 15px/1.5 var(--font);
+      }
+      .w {
+        max-width: 1360px;
+        margin: 0 auto;
+        padding: 32px 16px 64px;
+      }
+      h1 {
+        font-size: 26px;
+        line-height: 1.2;
+        margin: 0 0 6px;
+      }
+      .lead {
+        color: var(--ink2);
+        margin: 0 0 24px;
+        max-width: 86ch;
+      }
+      .prop {
+        background: var(--card);
+        border: 1px solid var(--rule);
+        border-radius: 14px;
+        padding: 20px;
+        margin: 0 0 24px;
+      }
+      .prop.rec {
+        border: 2px solid var(--pri);
+      }
+      .prop h2 {
+        margin: 0;
+        font-size: 18px;
+      }
+      .prop .what {
+        color: var(--ink2);
+        margin: 4px 0 14px;
+        max-width: 94ch;
+      }
+      .tag {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 1px 8px;
+        border-radius: 999px;
+        background: color-mix(in oklab, var(--pri) 14%, transparent);
+        color: var(--pri);
+        margin-left: 8px;
+        vertical-align: 2px;
+      }
+      .meta {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 8px 20px;
+        margin-top: 14px;
+        font-size: 14px;
+      }
+      .meta b {
+        display: block;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--ink2);
+      }
+      .pro {
+        color: var(--ok);
+      }
+      .con {
+        color: var(--no);
+      }
+      .temas {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+      }
+      .linha-temas {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(0, 390px));
+        gap: 10px;
+        align-items: start;
+      }
+      .amostra {
+        border-radius: 10px;
+        padding: 12px;
+        background: var(--bg);
+        color: var(--fg);
+        overflow: hidden;
+        min-width: 0;
+      }
+      .amostra .rot {
+        font-size: 11px;
+        color: var(--mf);
+        margin: 0 0 6px;
+      }
+      .tela {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        min-width: 0;
+      }
+      .card {
+        border: 1px solid var(--bd);
+        background: var(--sf);
+        border-radius: 10px;
+        overflow: hidden;
+        min-width: 0;
+      }
+      .card .cab {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--bd);
+      }
+      .card .cab b {
+        font-size: 14px;
+      }
+      .card .cab small {
+        display: block;
+        color: var(--mf);
+        font-size: 11px;
+      }
+      .card .cab .acoes {
+        margin-left: auto;
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .ic {
+        width: 26px;
+        height: 26px;
+        border: 1px solid var(--bd);
+        border-radius: 6px;
+      }
+      .rolar {
+        overflow-x: auto;
+      }
+      table {
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: 12px;
+        white-space: nowrap;
+      }
+      th,
+      td {
+        padding: 6px 10px;
+        border-bottom: 1px solid var(--bd);
+        border-right: 1px solid color-mix(in oklab, var(--bd) 60%, transparent);
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      th {
+        background: var(--mu);
+        font-size: 10.5px;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--mf);
+        font-weight: 700;
+      }
+      th.grupo {
+        text-align: center;
+        color: var(--fg);
+      }
+      td:first-child,
+      th:first-child {
+        text-align: left;
+        position: sticky;
+        left: 0;
+        background: var(--sf);
+        z-index: 1;
+      }
+      th:first-child {
+        background: var(--mu);
+      }
+      tr.cat td {
+        background: var(--mu);
+        font-weight: 700;
+      }
+      tr.cat td:first-child {
+        background: var(--mu);
+      }
+      .ind {
+        padding-left: 26px !important;
+      }
+      .mf {
+        color: var(--mf);
+        font-weight: 400;
+      }
+      .selo {
+        display: inline-block;
+        width: 74px;
+        text-align: center;
+        font-size: 10.5px;
+        font-weight: 600;
+        border-radius: 999px;
+        padding: 0 6px;
+        border: 1px solid;
+      }
+      .selo.cb {
+        color: var(--info);
+        background: color-mix(in oklab, var(--info) 12%, transparent);
+        border-color: color-mix(in oklab, var(--info) 35%, transparent);
+      }
+      .selo.vst {
+        color: var(--exc);
+        background: color-mix(in oklab, var(--exc) 12%, transparent);
+        border-color: color-mix(in oklab, var(--exc) 35%, transparent);
+      }
+      .vazio {
+        color: var(--mf);
+      }
+      .seg {
+        display: inline-flex;
+        gap: 2px;
+        padding: 2px;
+        border: 1px solid var(--bd);
+        border-radius: 7px;
+        font-size: 12px;
+        background: var(--sf);
+      }
+      .seg span {
+        padding: 3px 10px;
+        border-radius: 5px;
+        color: var(--mf);
+      }
+      .seg span.on {
+        background: var(--fg);
+        color: var(--sf);
+        font-weight: 600;
+      }
+      .barra {
+        border: 1px solid var(--bd);
+        background: var(--sf);
+        border-radius: 12px;
+        padding: 6px;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 2px;
+      }
+      .cel .barra {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .ind-i {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        padding: 6px 8px;
+        min-width: 0;
+      }
+      .ind-i .q {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        flex: none;
+        display: grid;
+        place-items: center;
+        font-weight: 700;
+        font-size: 13px;
+      }
+      .ind-i .v {
+        font-size: 15px;
+        font-weight: 600;
+        line-height: 1.2;
+        font-variant-numeric: tabular-nums;
+      }
+      .ind-i .l {
+        font-size: 11px;
+        color: var(--mf);
+        line-height: 1.2;
+      }
+      .t-wa .q {
+        background: color-mix(in oklab, var(--wa) 18%, transparent);
+        color: var(--wa);
+      }
+      .t-wa .v {
+        color: var(--wa);
+      }
+      .t-p .q {
+        background: color-mix(in oklab, var(--p) 14%, transparent);
+        color: var(--p);
+      }
+      .t-n .q {
+        background: var(--mu);
+        color: var(--mf);
+      }
+      .meses {
+        display: flex;
+        gap: 4px;
+        flex-wrap: wrap;
+        padding: 6px 8px 2px;
+        font-size: 11px;
+        color: var(--mf);
+      }
+      .meses span {
+        border: 1px solid var(--bd);
+        border-radius: 999px;
+        padding: 0 7px;
+      }
+      .meses span b {
+        color: var(--fg);
+        font-variant-numeric: tabular-nums;
+      }
+      .sub {
+        display: flex;
+        gap: 4px;
+        padding: 6px 6px 0;
+        border-bottom: 1px solid var(--bd);
+      }
+      .sub span {
+        padding: 6px 16px;
+        border: 1px solid transparent;
+        border-bottom: 0;
+        border-radius: 8px 8px 0 0;
+        background: color-mix(in oklab, var(--mu) 70%, transparent);
+        color: var(--mf);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+      .sub span.on {
+        background: var(--sf);
+        border-color: var(--bd);
+        color: var(--p);
+        margin-bottom: -1px;
+      }
+      .duplo b {
+        display: block;
+        font-weight: 600;
+      }
+      .duplo small {
+        color: var(--mf);
+        font-size: 10.5px;
+      }
+      .mcard {
+        border-top: 1px solid var(--bd);
+        padding: 10px 14px;
+        font-size: 12.5px;
+      }
+      .mcard .t {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        font-weight: 600;
+        margin-bottom: 6px;
+      }
+      .mcard .lin {
+        display: flex;
+        justify-content: space-between;
+        color: var(--mf);
+      }
+      .mcard .lin span:last-child {
+        color: var(--fg);
+        font-variant-numeric: tabular-nums;
+      }
+      .quadro table {
+        white-space: normal;
+        font-size: 14px;
+        width: 100%;
+      }
+      .quadro th,
+      .quadro td {
+        text-align: left;
+        border-bottom: 1px solid var(--rule);
+        border-right: 0;
+        padding: 8px 10px;
+        vertical-align: top;
+        position: static;
+        background: none;
+        color: var(--ink);
+        font-size: 14px;
+        text-transform: none;
+        letter-spacing: 0;
+        font-weight: 400;
+      }
+      .quadro th {
+        font-weight: 700;
+      }
+      code {
+        font-size: 0.92em;
+      }
+      .lado {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 300px;
+        gap: 10px;
+        align-items: start;
+      }
+      .cel .lado {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .painel {
+        border: 1px solid var(--bd);
+        background: var(--sf);
+        border-radius: 10px;
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        font-size: 13px;
+      }
+      .painel h4 {
+        margin: 0;
+        font-size: 14px;
+      }
+      .sel {
+        height: 38px;
+        border: 1px solid var(--bd);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        padding: 0 10px;
+        justify-content: space-between;
+      }
+      .cartao {
+        border: 1px solid var(--bd);
+        border-radius: 10px;
+        padding: 10px 12px;
+      }
+      .cartao .tt {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        font-weight: 700;
+        margin-bottom: 6px;
+      }
+      .cartao .pr {
+        font-size: 20px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+      .cartao .ok {
+        color: var(--ok, #3aa85b);
+      }
+      .cartao .ru {
+        color: var(--wa);
+      }
+      .up {
+        color: var(--wa);
+      }
+      .down {
+        color: oklch(0.6 0.13 150);
+      }
+      tr.sel-l td {
+        background: color-mix(in oklab, var(--p) 10%, transparent) !important;
+      }
+      .faixa {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr 1fr;
+        gap: 8px;
+      }
+      .cel .faixa {
+        grid-template-columns: 1fr;
+      }
+      .btn-l {
+        border: 1px solid var(--bd);
+        border-radius: 6px;
+        padding: 1px 6px;
+        font-size: 11px;
+        color: var(--p);
+      }
+      .modal {
+        margin: 8px auto 0;
+        width: 420px;
+        max-width: 100%;
+        border: 1px solid var(--bd);
+        border-radius: 12px;
+        background: var(--sf);
+        box-shadow: 0 8px 24px oklch(0 0 0 / 0.2);
+        padding: 14px;
+        display: grid;
+        gap: 8px;
+      }
+
+      .barra {
+        display: grid;
+        grid-template-columns: 11rem 1fr 6.5rem;
+        gap: 8px;
+        align-items: center;
+        font-size: 12px;
+        padding: 3px 0;
+      }
+      .barra i {
+        display: block;
+        height: 10px;
+        border-radius: 4px;
+        background: var(--p);
+      }
+      .barra.cb i {
+        opacity: 0.85;
+      }
+      .grupoloja td {
+        background: var(--mu);
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="w">
+      <h1>Plano de Preço — tela da aba Análise de Consumo</h1>
+      <p class="lead">
+        Quanto cada loja consumiu de cada item no período, ao lado do <b>faturamento da loja</b>, e
+        o <b>consumo por R$ 1 mi faturado</b> (quantidade ÷ faturamento × 1 milhão), para comparar
+        lojas de tamanhos diferentes. Já decidido (01/12/2026): itens pelo
+        <b>nome real do produto</b> (as lojas Vasto mostravam o nome do catálogo CB), coluna de
+        consumo por R$ 1 mi e <b>sem as linhas de quantidade zero</b>. Período e Operações da barra
+        de filtros. Dados reais do DW: <b>jan–out/2026</b>. Só peças do
+        <code>@gia-cb/ui</code> alpha.72 — <b>DataReport</b> (árvore, cabeçalho agrupado, cartões no
+        celular), <b>SegmentedControl</b>, <b>SearchableSelect</b>.
+      </p>
+      <div id="props"></div>
+      <section class="prop quadro">
+        <h2>Comparação e recomendação</h2>
+        <div style="overflow-x: auto">
+          <table>
+            <tr>
+              <th>Proposta</th>
+              <th>Linhas</th>
+              <th>Faturamento</th>
+              <th>Compara lojas</th>
+            </tr>
+            <tr>
+              <td>A — Como no painel</td>
+              <td>loja × item, lista corrida (~6.500 linhas)</td>
+              <td>repetido em toda linha</td>
+              <td>ordenando a coluna Consumo por R$ 1 mi</td>
+            </tr>
+            <tr>
+              <td><b>B — Por loja</b></td>
+              <td>loja (abre/fecha) → itens</td>
+              <td>uma vez, na linha da loja</td>
+              <td>uma loja por vez; ordenar dentro da loja</td>
+            </tr>
+            <tr>
+              <td>C — Por item</td>
+              <td>item (abre/fecha) → lojas</td>
+              <td>em cada loja</td>
+              <td>sim: as lojas de um item, uma embaixo da outra</td>
+            </tr>
+            <tr>
+              <td>D — Matriz item × loja</td>
+              <td>item (árvore por categoria) × uma coluna por loja</td>
+              <td>no cabeçalho de cada loja</td>
+              <td>sim: lado a lado, como o Comparativo por loja</td>
+            </tr>
+            <tr>
+              <td>E — Ranking de um item</td>
+              <td>escolhe-se o item; barras por loja</td>
+              <td>em cada barra (dica)</td>
+              <td>sim, só de um item por vez</td>
+            </tr>
+          </table>
+        </div>
+        <p>
+          <b>Recomendação: B.</b> É a leitura do painel (o painel busca por loja), sem repetir o
+          faturamento em toda linha: ele aparece uma vez, na linha da loja, com o número de itens.
+          Dentro de cada loja, os itens com a categoria, a marca, a quantidade e o consumo por R$ 1
+          mi; ordenar pela coluna mostra o que a loja mais consome. Para comparar lojas num item, a
+          <b>C</b> é melhor; a <b>D</b> repete o desenho do Comparativo por loja (94 colunas com
+          todas as operações).
+        </p>
+      </section>
+    </div>
+    <script>
+      const FAT = {
+        '01.CB GOIANIA': 33479240.04,
+        '02.CB ANALIA FRANCO': 22363230.44,
+        '03.CB JK': 20998556.79,
+        '17.VST RECIFE': 2625136.16,
+      }
+      const L = [
+        ['01.CB GOIANIA', 'CAMARÃO', 'MIX 26-50', 'CB', 'kg', 21580],
+        ['01.CB GOIANIA', 'CAMARÃO', 'MIX 16-25', 'CB', 'kg', 4640],
+        ['01.CB GOIANIA', 'HORTIFRUTI', 'BATATA INGLESA', 'CB', 'kg', 33734],
+        ['01.CB GOIANIA', 'HORTIFRUTI', 'CEBOLA BRANCA GRANDE', 'CB', 'kg', 6326],
+        [
+          '01.CB GOIANIA',
+          'LEITES E DERIVADOS',
+          'LEITE PASTEURIZADO TIPO C (SACO)',
+          'CB',
+          'L',
+          57054,
+        ],
+        ['01.CB GOIANIA', 'LEITES E DERIVADOS', 'MANTEIGA SEM SAL', 'CB', 'kg', 862],
+        ['02.CB ANALIA FRANCO', 'CAMARÃO', 'MIX 26-50', 'CB', 'kg', 25400],
+        ['02.CB ANALIA FRANCO', 'HORTIFRUTI', 'BATATA INGLESA', 'CB', 'kg', 24137],
+        ['02.CB ANALIA FRANCO', 'LEITES E DERIVADOS', 'MANTEIGA SEM SAL', 'CB', 'kg', 870],
+        ['03.CB JK', 'CAMARÃO', 'MIX 26-50', 'CB', 'kg', 36200],
+        ['03.CB JK', 'HORTIFRUTI', 'BATATA INGLESA', 'CB', 'kg', 31794],
+        ['17.VST RECIFE', 'PEIXES E FRUTOS DO MAR', 'SALMAO INTEIRO', 'Vasto', 'kg', 16536],
+        ['17.VST RECIFE', 'PEIXES E FRUTOS DO MAR', 'BIJUPIRA', 'Vasto', 'kg', 4995],
+      ]
+      const brl = (v, d = 0) =>
+        'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d })
+      const mi = (v) =>
+        'R$ ' + (v / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' mi'
+      const num = (v, d = 0) =>
+        v.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d })
+      const por = (l) => (l[5] / FAT[l[0]]) * 1e6
+      const selo = (m) => `<span class="selo ${m === 'CB' ? 'cb' : 'vst'}">${m}</span>`
+      const q = (l) => `${num(l[5])} <span class="mf">${l[4]}</span>`
+      const p = (l) => `${num(por(l), 1)} <span class="mf">${l[4]}</span>`
+      const cab = (t, extra = '') =>
+        `<div class="cab"><div><b>${t}</b></div><div class="acoes">${extra}<span class="ic"></span><span class="ic"></span><span class="ic"></span></div></div>`
+      const seg2 = `<span class="seg"><span class="on">Consumo por R$ 1 mi</span><span>Quantidade</span></span>`
+      const lojas = [...new Set(L.map((l) => l[0]))]
+      const tabA = (c) => {
+        let h = `<tr><th>Loja</th><th>Categoria</th><th>Item</th><th>Marca</th><th>Faturamento</th><th>Quantidade</th><th>Por R$ 1 mi</th></tr>`
+        for (const l of L.slice(0, c ? 4 : 13))
+          h += `<tr><td style="text-align:left">${l[0]}</td><td style="text-align:left">${l[1]}</td><td style="text-align: left">${l[2]}</td><td style="text-align:center">${selo(l[3])}</td><td>${brl(FAT[l[0]], 2)}</td><td>${q(l)}</td><td>${p(l)}</td></tr>`
+        return `<div class="rolar"><table>${h}</table></div>`
+      }
+      const tabB = (c) => {
+        let h = `<tr><th>Loja / item</th><th>Categoria</th><th>Marca</th><th>Quantidade</th><th>Por R$ 1 mi</th></tr>`
+        for (const lj of lojas.slice(0, c ? 2 : 4)) {
+          const it = L.filter((l) => l[0] === lj)
+          h += `<tr class="cat"><td>▾ ${lj} <span class="mf">${it.length} itens · faturamento ${mi(FAT[lj])}</span></td><td></td><td></td><td></td><td></td></tr>`
+          for (const l of it)
+            h += `<tr><td class="ind">${l[2]}</td><td style="text-align:left">${l[1]}</td><td style="text-align:center">${selo(l[3])}</td><td>${q(l)}</td><td>${p(l)}</td></tr>`
+        }
+        return `<div class="rolar"><table>${h}</table></div>`
+      }
+      const itens = [...new Set(L.map((l) => l[2]))]
+      const tabC = (c) => {
+        let h = `<tr><th>Item / loja</th><th>Faturamento</th><th>Quantidade</th><th>Por R$ 1 mi</th></tr>`
+        for (const it of itens.slice(0, c ? 2 : 4)) {
+          const ls = L.filter((l) => l[2] === it).sort((a, b) => por(b) - por(a))
+          h += `<tr class="cat"><td>▾ ${it} <span class="mf">${ls[0][1]} · ${ls.length} lojas</span></td><td></td><td></td><td></td></tr>`
+          for (const l of ls)
+            h += `<tr><td class="ind">${l[0]}</td><td>${mi(FAT[l[0]])}</td><td>${q(l)}</td><td>${p(l)}</td></tr>`
+        }
+        return `<div class="rolar"><table>${h}</table></div>`
+      }
+      const tabD = () => {
+        const cols = ['17.VST RECIFE', '01.CB GOIANIA', '02.CB ANALIA FRANCO', '03.CB JK']
+        let h = `<tr><th>Item</th><th>Marca</th>${cols.map((c) => `<th>${c}<br><span class="mf" style="font-weight:400">${mi(FAT[c])}</span></th>`).join('')}</tr>`
+        let cat = ''
+        for (const it of itens) {
+          const ls = L.filter((l) => l[2] === it)
+          if (ls[0][1] !== cat) {
+            cat = ls[0][1]
+            h += `<tr class="cat"><td>▾ ${cat}</td><td></td>${cols.map(() => '<td></td>').join('')}</tr>`
+          }
+          h += `<tr><td class="ind">${it}</td><td style="text-align:center">${selo(ls[0][3])}</td>${cols
+            .map((c) => {
+              const l = ls.find((x) => x[0] === c)
+              return `<td>${l ? p(l) : '<span class="mf">—</span>'}</td>`
+            })
+            .join('')}</tr>`
+        }
+        return `<div class="rolar"><table>${h}</table></div>`
+      }
+      const tabE = () => {
+        const ls = L.filter((l) => l[2] === 'MIX 26-50').sort((a, b) => por(b) - por(a))
+        const max = por(ls[0])
+        return `<div style="padding:12px"><div class="sel" style="max-width:320px">MIX 26-50 <span class="mf">▾</span></div><p class="mf" style="font-size:12px;margin:8px 0">Consumo por R$ 1 mi faturado · jan–out/2026 · kg</p>${ls.map((l) => `<div class="barra"><span>${l[0]}</span><i style="width:${(por(l) / max) * 100}%"></i><b style="text-align:right">${num(por(l), 1)} kg</b></div>`).join('')}</div>`
+      }
+      const P = [
+        {
+          titulo: 'A — Como no painel: lista corrida loja × item',
+          what: 'O DataReport do SDK como entregue: uma linha por loja e item, com Categoria, Item, Marca, Faturamento da loja, Quantidade e Consumo por R$ 1 mi. A busca e os filtros de coluna acham a loja ou o item.',
+          altura: 'só a tabela',
+          pro: 'Igual ao painel; exporta direto; filtros por coluna em tudo.',
+          con: 'O faturamento da loja se repete em todas as linhas (parece do item); ~6.500 linhas corridas com todas as operações.',
+          html: (c) =>
+            `<div class="tela"><div class="card">${cab('Análise de consumo')}${tabA(c)}</div></div>`,
+        },
+        {
+          rec: true,
+          titulo: 'B — Por loja: a loja abre e mostra os itens',
+          what: 'Árvore no DataReport (como as categorias das outras abas), só que o grupo é a LOJA: a linha da loja traz o número de itens e o faturamento do período, uma vez só; dentro, os itens com Categoria, Marca, Quantidade e Consumo por R$ 1 mi. Ordenar ordena dentro de cada loja; “Fechar todas” vira a lista das lojas com o faturamento.',
+          altura: 'só a tabela',
+          pro: 'Leitura do painel (por loja) sem o faturamento repetido; poucas colunas, cabe sem rolar para o lado; mesmo desenho de árvore das outras abas.',
+          con: 'Comparar lojas num item pede abrir várias lojas (ou usar a C/D).',
+          html: (c) =>
+            `<div class="tela"><div class="card">${cab('Análise de consumo')}${tabB(c)}</div></div>`,
+        },
+        {
+          titulo: 'C — Por item: o item abre e mostra as lojas',
+          what: 'Árvore em que o grupo é o ITEM (com a categoria): dentro, as lojas que consumiram, com o faturamento, a quantidade e o consumo por R$ 1 mi, da que mais consome para a que menos.',
+          altura: 'só a tabela',
+          pro: 'Compara as lojas num item de uma vez; quem consome demais aparece no topo.',
+          con: '~120 itens para abrir; para ver uma loja inteira, escolhe-se só ela em Operações.',
+          html: (c) =>
+            `<div class="tela"><div class="card">${cab('Análise de consumo')}${tabC(c)}</div></div>`,
+        },
+        {
+          titulo: 'D — Matriz: itens nas linhas, uma coluna por loja',
+          what: 'Como o Comparativo por loja: árvore por categoria nas linhas, uma coluna por operação (Vasto primeiro), com o faturamento no cabeçalho. Um seletor troca entre Consumo por R$ 1 mi e Quantidade.',
+          altura: 'só a tabela',
+          pro: 'Compara todas as lojas e itens lado a lado; mesmo desenho do Comparativo por loja.',
+          con: 'Com todas as operações, ~94 colunas e rolagem lateral; faturamento só no cabeçalho.',
+          html: (c) =>
+            `<div class="tela"><div class="card">${cab('Análise de consumo', seg2)}${tabD()}</div></div>`,
+        },
+        {
+          titulo: 'E — Ranking de um item, em barras',
+          what: 'Escolhe-se um item (SearchableSelect) e cada loja vira uma barra com o consumo por R$ 1 mi, da maior para a menor. A tabela da A fica embaixo, para exportar.',
+          altura: '~300 px das barras + a tabela',
+          pro: 'Visual: a loja fora da curva salta aos olhos.',
+          con: 'Um item por vez; mais uma peça na tela; a lista de lojas pode ser longa (94 barras).',
+          html: (c) =>
+            `<div class="tela"><div class="card">${cab('Consumo por loja')}${tabE()}</div></div>`,
+        },
+      ]
+      const alvo = document.getElementById('props')
+      for (const pp of P) {
+        const amostra = (tema, rot, c) =>
+          `<div class="amostra ${tema} ${c ? 'cel' : 'pc'}"><p class="rot">${rot}</p>${pp.html(c)}</div>`
+        alvo.insertAdjacentHTML(
+          'beforeend',
+          `<section class="prop${pp.rec ? ' rec' : ''}"><h2>${pp.titulo}${pp.rec ? '<span class="tag">Recomendada</span>' : ''}</h2><p class="what">${pp.what}</p><div class="temas">${amostra('tl', 'Claro · computador (área de 1280 px)', false)}${amostra('td', 'Escuro · computador', false)}<div class="linha-temas">${amostra('tl', 'Claro · celular (390 px)', true)}${amostra('td', 'Escuro · celular', true)}</div></div><div class="meta"><div><b>Altura</b>${pp.altura}</div><div><b>Prós</b><span class="pro">${pp.pro}</span></div><div><b>Contras</b><span class="con">${pp.con}</span></div></div></section>`
+        )
+      }
+    </script>
+  </body>
+</html>

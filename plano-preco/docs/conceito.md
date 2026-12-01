@@ -311,3 +311,33 @@ sub-aba Loja com as duas colunas (MIX 26-50: R$ 1.287.683 e R$ 2.156.979).
 | Peça                 | Onde existe                                                                                             | Decisão                                                                                         |
 | -------------------- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
 | Escolha de operações | SDK — não há seletor de operações; workspace — `SeletorDeOperacoes` (dashboard-contas, Dashboard de RH) | `EscolhaDeOperacoes`, derivado do `SeletorDeOperacoes` sem o interruptor (O3); dica pelo `Dica` |
+
+## 15. Aba 5 — Análise de Consumo
+
+Pedido do usuário (01/12/2026), com o print e a consulta do painel (por loja, conta, item e
+medida: soma do faturamento e da quantidade, 2026).
+
+### 15.1 O que a consulta do painel faz (reproduzida no DW em 01/12/2026)
+
+- **Faturamento** é o da **loja** no período (a fato repete o faturamento do mês em toda linha
+  de item; somar por item dá a soma dos meses): Goiânia jan–out/2026 = R$ 33.479.240,04 em todo
+  item. Todo item tem os 10 meses, então o valor é o mesmo em todas as linhas da loja.
+- O item é o `nivel_2`, que nas **lojas Vasto** traz o nome do catálogo **CB**: em 17.VST
+  RECIFE, “2.3 FILÉ DE DOURADO” é SALMÃO INTEIRO (16.536 kg) e “2.1 BACALHAU LOMBO” é BIJUPIRÁ.
+- 1.403 das 7.967 linhas de 2026 têm quantidade **zero**.
+
+### 15.2 Regras
+
+| Nº  | Regra                                                                                                                                              | Exemplo                                                    | Fonte               |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | ------------------- |
+| A1  | Item = **produto de verdade** (`indice_formatado` + `descricao_indice`, R1), com a Marca (R12).                                                    | 17.VST RECIFE: SALMAO INTEIRO, 16.536 kg                   | usuário, 01/12/2026 |
+| A2  | **Consumo por R$ 1 mi** = quantidade ÷ faturamento da loja × 1.000.000.                                                                            | Goiânia, MIX 26-50: 21.580 kg ÷ R$ 33,48 mi = **644,6 kg** | usuário, 01/12/2026 |
+| A3  | **Sem as linhas de quantidade zero.**                                                                                                              | 2026: 6.562 itens consumidos em 94 lojas                   | usuário, 01/12/2026 |
+| A4  | Faturamento da loja = soma, nos meses do período, do faturamento do mês (uma vez por loja e mês). Loja sem faturamento: consumo por R$ 1 mi vazio. | Goiânia jan–out/2026 = R$ 33.479.240,04                    | consulta do painel  |
+| A5  | Período e operações da barra de filtros (§14).                                                                                                     | —                                                          | §14                 |
+
+### 15.3 Componentes
+
+| Peça            | Onde existe                                                                                          | Decisão                                                                                                                                                                          | Artefato                           |
+| --------------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| Tabela por loja | SDK — `DataReport` (árvore com `linhaFixa`/`secaoDaLinha`, `sorting` controlado, cartões no celular) | **proposta B** (usuário, 01/12/2026): o grupo da árvore é a **loja** (itens e faturamento na linha dela), dentro os itens com Categoria, Marca, Quantidade e Consumo por R$ 1 mi | `artefatos/consumo-propostas.html` |

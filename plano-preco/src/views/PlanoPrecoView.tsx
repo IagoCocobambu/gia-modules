@@ -8,11 +8,13 @@ import {
   useComparativo,
   useComparativoLojas,
   useConsolidado,
+  useConsumo,
   useGastoFaturamento,
   useIndividual,
   useOperacoes,
 } from '../api/plano-preco'
 import { AbaComparativo } from '../components/AbaComparativo'
+import { AbaConsumo } from '../components/AbaConsumo'
 import { AbaGastoFaturamento } from '../components/AbaGastoFaturamento'
 import { AbaIndividual } from '../components/AbaIndividual'
 import { AbasDoPlano } from '../components/AbasDoPlano'
@@ -31,7 +33,8 @@ import { useLarguraArea } from '../hooks/use-largura-area'
 import type { Aba, Consulta, SubAbaComparativo } from '../types'
 
 // Plano de Preço — o painel do Superset no portal (docs/conceito.md). Na 0.1.0, as abas
-// Plano Consolidado, Plano Individual, Gasto vs. Faturamento e Plano Comparativo; as outras
+// Plano Consolidado, Plano Individual, Gasto vs. Faturamento, Plano Comparativo e Análise de
+// Consumo; as outras
 // aparecem no trilho e entram uma a uma.
 // Cada aba busca os seus dados só quando está aberta (o resultado fica em cache ao trocar).
 //
@@ -80,6 +83,7 @@ export function PlanoPrecoView() {
     canView && aba === 'comparativo' && subComparativo === 'loja' ? consulta : null
   )
   const gastoQuery = useGastoFaturamento(canView && aba === 'gasto-faturamento' ? consulta : null)
+  const consumoQuery = useConsumo(canView && aba === 'consumo' ? consulta : null)
   // A consulta da aba aberta (as abas “em breve” não têm).
   const ativa =
     aba === 'consolidado'
@@ -88,11 +92,13 @@ export function PlanoPrecoView() {
         ? individualQuery
         : aba === 'gasto-faturamento'
           ? gastoQuery
-          : aba === 'comparativo'
-            ? subComparativo === 'ano'
-              ? comparativoQuery
-              : comparativoLojasQuery
-            : null
+          : aba === 'consumo'
+            ? consumoQuery
+            : aba === 'comparativo'
+              ? subComparativo === 'ano'
+                ? comparativoQuery
+                : comparativoLojasQuery
+              : null
   const carregando = ativa?.isFetching ?? false
   const erro = ativa?.error ?? null
   const temResultado = ativa !== null && ativa.data !== undefined && !erro
@@ -144,7 +150,8 @@ export function PlanoPrecoView() {
     aba !== 'consolidado' &&
     aba !== 'individual' &&
     aba !== 'gasto-faturamento' &&
-    aba !== 'comparativo'
+    aba !== 'comparativo' &&
+    aba !== 'consumo'
   ) {
     const nome = ABAS.find((a) => a.id === aba)?.label ?? ''
     conteudo = (
@@ -152,7 +159,7 @@ export function PlanoPrecoView() {
         <EmptyState
           icon={Construction}
           title={`${nome}: em breve`}
-          description="Esta aba ainda está sendo trazida para o portal. Por enquanto, use o Plano Consolidado, o Plano Individual, o Gasto vs. Faturamento e o Plano Comparativo."
+          description="Esta aba ainda está sendo trazida para o portal. Por enquanto, use o Plano Consolidado, o Plano Individual, o Gasto vs. Faturamento, o Plano Comparativo e a Análise de Consumo."
         />
       </div>
     )
@@ -204,6 +211,18 @@ export function PlanoPrecoView() {
         carregando={carregando}
         compacto={compacto}
         estreito={empilhar}
+        comTour={temResultado}
+      />
+    )
+  } else if (aba === 'consumo') {
+    conteudo = (
+      <AbaConsumo
+        key={`${consulta.de}|${consulta.ate}|${consulta.operacoes.join(',')}`}
+        consulta={consulta}
+        dados={consumoQuery.data}
+        carregando={carregando}
+        onAtualizar={() => void consumoQuery.refetch()}
+        compacto={compacto}
         comTour={temResultado}
       />
     )
