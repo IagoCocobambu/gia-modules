@@ -292,3 +292,11 @@ export function formatMeses(meses: string[]): string {
     })
     .join(' · ')
 }
+
+/**
+ * Com a tabela estreita, o botão Exportar do DataReport fica só com o ícone (o rótulo continua
+ * no `aria-label`), para a barra caber numa linha (pedido do usuário, 01/12/2026). O DataReport
+ * não tem prop para isso: a regra esconde o texto do botão pela largura do invólucro.
+ */
+export const EXPORTAR_SO_ICONE =
+  '@container @max-[58rem]:[&_button[aria-label=Exportar]_span:not(:has(svg))]:!hidden'

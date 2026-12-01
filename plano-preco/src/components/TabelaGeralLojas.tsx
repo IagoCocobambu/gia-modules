@@ -3,7 +3,7 @@ import { Store } from 'lucide-react'
 import { DataReport, EmptyState, toast, type ColumnDef } from '@gia-cb/ui'
 import { cn } from '@gia-cb/ui/cn'
 import { exportarGraficoLojasGeral } from '../exportar'
-import { formatMoeda, formatUnidade } from '../helpers'
+import { EXPORTAR_SO_ICONE, formatMoeda, formatUnidade } from '../helpers'
 import { itensDasLinhas, useArvore, type LinhaDe } from '../hooks/use-arvore'
 import type { Consulta, ItemNaLoja } from '../types'
 import { CartaoCategoria, CelulaItem } from './PecasDaArvore'
@@ -167,7 +167,7 @@ export function TabelaGeralLojas({
 
   return (
     <div
-      className={cn('min-w-0', preencher ? 'min-h-0 flex-1' : 'shrink-0')}
+      className={cn('min-w-0', EXPORTAR_SO_ICONE, preencher ? 'min-h-0 flex-1' : 'shrink-0')}
       data-tour={comTour ? 'plano-preco-grafico-geral' : undefined}
     >
       <DataReport<Linha>

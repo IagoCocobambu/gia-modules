@@ -20,7 +20,13 @@ import {
 } from '@gia-cb/ui'
 import { cn } from '@gia-cb/ui/cn'
 import { exportarGraficoLojas } from '../exportar'
-import { formatMeses, formatMoeda, formatPeriodo, formatUnidade } from '../helpers'
+import {
+  EXPORTAR_SO_ICONE,
+  formatMeses,
+  formatMoeda,
+  formatPeriodo,
+  formatUnidade,
+} from '../helpers'
 import type {
   Consulta,
   Extremo,
@@ -459,7 +465,7 @@ export function AbaGraficoLojas({
   )
 
   const tabela = (
-    <div className={cn('min-w-0', lado ? 'min-h-0 flex-1' : 'shrink-0')}>
+    <div className={cn('min-w-0', EXPORTAR_SO_ICONE, lado ? 'min-h-0 flex-1' : 'shrink-0')}>
       <DataReport<PrecoNaLoja>
         key={item ? chaveDoItem(item) : 'sem-item'}
         fillHeight={lado}
@@ -539,9 +545,9 @@ export function AbaGraficoLojas({
           comTour={comTour}
         />
       ) : lado ? (
-        // A tabela com pelo menos 57rem: abaixo de 48rem o DataReport vira cartões, e abaixo de
-        // ~57rem a barra dela (título à esquerda; item, Totais e Exportar à direita) quebra.
-        <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(57rem,1.5fr)] gap-3">
+        // A tabela com pelo menos 50rem: abaixo de 48rem o DataReport vira cartões. Abaixo de
+        // 58rem o Exportar fica só com o ícone (EXPORTAR_SO_ICONE), e a barra cabe numa linha.
+        <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(50rem,1.3fr)] gap-3">
           {ranking}
           {tabela}
         </div>
