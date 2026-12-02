@@ -5,6 +5,11 @@
 Primeira versão, a partir do painel **Plano de Preços** do Superset sobre
 `planos_superset.fato_plano_precos_mat`.
 
+- **Correção do Selecionar todas (02/12/2026)**: com alguma operação marcada (caixa com "−"), o
+  clique na caixa marcava todas e desmarcava no mesmo clique — o `Checkbox` do SDK troca o ícone e
+  o `<label>` repetia o clique (Q-05 do `dashboard-plano-adega`). Vale também para os grupos Por
+  estado / Por região. A loja de teste (999) continua fora do “todas” (decisão O2, mantida pelo
+  usuário em 02/12/2026).
 - **Fonte oficial (01/12/2026)**: todas as abas leem o schema `plano_preco` do DW (o último
   plano válido de cada operação e mês) e o faturamento do Plano de Contas, no lugar da tabela
   auxiliar do Superset. A operação casa pela `loc_ref` (a própria ref) e o nome da loja é o do

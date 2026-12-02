@@ -289,6 +289,15 @@ export function EscolhaDeOperacoes({
             className="fixed z-[70] flex flex-col overflow-hidden rounded-lg border border-border bg-surface shadow-lg"
             role="dialog"
             aria-label="Escolher as operações"
+            // Contorno do `Checkbox` do SDK (Q-05 do dashboard-plano-adega): na caixa com "−"
+            // (Selecionar todas, estado, região), o clique troca o "−" pelo "✓"; o elemento
+            // clicado sai da página e o `<label>` em volta repete o clique na caixa — marcava
+            // tudo e desmarcava em seguida. Clique DENTRO da caixa já foi tratado pelo onClick
+            // dela: sem o `preventDefault`, o label não o repete. Clique no texto continua
+            // passando pelo label (não entra aqui) e marca uma vez.
+            onClickCapture={(e) => {
+              if ((e.target as Element).closest('button[role="checkbox"]')) e.preventDefault()
+            }}
           >
             <div className="flex shrink-0 flex-col gap-2 border-b border-border p-2">
               <Input

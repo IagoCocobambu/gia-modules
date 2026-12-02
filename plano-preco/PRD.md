@@ -279,6 +279,9 @@ Sem telemetria própria (o portal registra o acesso à tela).
   lado — contornado no módulo.
 - **Q-02 aberto** (SDK): barras de rolagem do `DataReport` sem o estilo do SDK — contornado com
   a `ROLAGEM_FINA`.
+- **Checkbox do SDK com "−" desfaz o próprio clique** (Selecionar todas, grupos por estado e
+  região): questionamento Q-05 do módulo `dashboard-plano-adega`, aberto; contornado no painel
+  das operações — conferir ao subir o SDK.
 - **Escopo por operação**: cada pessoa vê só as operações do seu acesso; o **menor preço** do
   gasto a mais continua o da rede inteira (o valor aparece só dentro da conta, não por loja).
 - **Operação × plano**: pela `loc_ref` do plano, igual à ref da operação (docs/conceito.md §20).
