@@ -62,8 +62,8 @@ expandido:
 - **Pago × melhor preço** e **Acima do melhor preço**: o **mês a mês** — lojas, pago, pelo melhor
   preço, gasto a mais, % acima, faturamento, gasto a mais ÷ faturamento e o % acima do mesmo mês
   da comparação. O botão **Geral / Por loja** troca entre as lojas somadas (Geral, o padrão) e a
-  **árvore loja → mês**: uma linha por loja com o período, da que mais gastou a mais para a que
-  menos; abrindo a loja, os meses dela com as mesmas colunas (a comparação é a do mês da própria
+  **árvore loja → mês**: uma linha por loja com o período, pelo **número da loja** (01, 02, …;
+  clique no cabeçalho para ordenar por outra coluna); abrindo a loja, os meses dela com as mesmas colunas (a comparação é a do mês da própria
   loja);
 - **Gasto por categoria**: **todos os itens**, da categoria que mais pagou para a que menos pagou;
 - **Itens com mais gasto a mais**: **todos os itens** (ou só os da categoria escolhida no seletor

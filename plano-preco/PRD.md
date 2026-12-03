@@ -129,7 +129,7 @@ Expandido, cada loja em cada mês do item (handler `item-meses`, só com o cart�
 Na tabela dos cartões Pago × melhor preço da rede e Acima do melhor preço (tela cheia), o botão
 Geral | Por loja. Geral (o padrão) é um mês por linha, as lojas somadas. Por loja é a árvore loja
 → mês (proposta A de `docs/artefatos/pago-por-loja-propostas.html`, escolha do usuário em
-03/12/2026): uma linha por loja com o período, ordenada pelo gasto a mais; abrindo, os meses dela
+03/12/2026): uma linha por loja com o período, ordenada pelo número da loja; abrindo, os meses dela
 com as mesmas colunas, e a comparação do mês da própria loja. Dados do `visao-geral` (nada novo
 no servidor).
 

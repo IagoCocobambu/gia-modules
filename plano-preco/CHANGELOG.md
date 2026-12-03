@@ -47,8 +47,8 @@ Primeira versão, a partir do painel **Plano de Preços** do Superset sobre
 - **Mês a mês Geral | Por loja (03/12/2026)**: pedido do usuário. Na tabela dos cartões Pago ×
   melhor preço da rede e Acima do melhor preço, o botão Geral | Por loja. Geral é a tabela de antes
   (padrão); Por loja é a árvore loja → mês (proposta A de
-  `docs/artefatos/pago-por-loja-propostas.html`): uma linha por loja com o período, da que mais
-  gastou a mais para a que menos, e os meses dela ao abrir. Componente novo `TabelaMesAMes`; o
+  `docs/artefatos/pago-por-loja-propostas.html`): uma linha por loja com o período, pelo número
+  da loja (01.CB GOIANIA primeiro), e os meses dela ao abrir. Componente novo `TabelaMesAMes`; o
   `TabelaEmArvore` ganhou `contagem` e `colunaDoItem`. Sem mudança no servidor.
 - **Filtrar por coluna na árvore (03/12/2026)**: pedido do usuário ("cadê os outros itens do data
   report?"). As tabelas em árvore voltam a ter o filtro por coluna do `DataReport`, como as

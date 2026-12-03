@@ -634,6 +634,6 @@ achatar grupo + filhas no `data` com `sorting` controlado — é o `TabelaEmArvo
 **Mês a mês Geral | Por loja (03/12/2026)**: na tabela dos cartões da Evolução, o botão Geral |
 Por loja. Cinco propostas para o Por loja em `docs/artefatos/pago-por-loja-propostas.html` (loja →
 mês, mês → loja, matriz loja × mês, região → loja → mês, lista plana); **escolha do usuário: A,
-loja → mês** — uma linha por loja com o período (ordem do gasto a mais), os meses ao abrir, as
+loja → mês** — uma linha por loja com o período (pelo número da loja — usuário, 03/12/2026), os meses ao abrir, as
 mesmas colunas do Geral e a comparação do mês da própria loja. Geral continua o padrão. As
 seções §5–§19 ficam como registro das regras das abas.

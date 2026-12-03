@@ -13,13 +13,17 @@ import { TabelaEmArvore } from './TabelaEmArvore'
 // docs/artefatos/pago-por-loja-propostas.html):
 // - Geral (o padrão): um mês por linha, as lojas somadas — a tabela de antes;
 // - Por loja: a árvore loja → mês (`TabelaEmArvore`). Uma linha por loja com o período, da que
-//   mais gastou a mais para a que menos; abrindo, os meses dela, com as mesmas colunas. O mês da
+//   pelo número da loja (01, 02, …; pedido do usuário, 03/12/2026); abrindo, os meses dela, com
+//   as mesmas colunas. O mês da
 //   comparação é o da própria loja (vazio se ela não tinha plano nele).
 
 type Modo = 'geral' | 'loja'
 
 /** Na árvore, a loja e o mês vão na 1ª coluna; a contagem de lojas não se aplica. */
 const FORA_DA_ARVORE = new Set(['mes', 'lojas'])
+
+const numeroDaLoja = (loja: string) =>
+  Number(/^\s*(\d+)/.exec(loja)?.[1] ?? Number.POSITIVE_INFINITY)
 
 const meses = (n: number) => `${n} ${n === 1 ? 'mês' : 'meses'}`
 
@@ -71,8 +75,10 @@ export function TabelaMesAMes({
         .filter((m): m is MesDoPainel => m !== null)
       return itens.length ? [{ id: `loja:${loja}`, nome: loja, grupos: [], itens }] : []
     })
-    const aMais = (g: GrupoDaArvore<MesDoPainel>) => g.itens.reduce((s, m) => s + m.totais.aMais, 0)
-    return grupos.sort((a, b) => aMais(b) - aMais(a))
+    // Pelo número da loja (01.CB GOIANIA primeiro); clicar no cabeçalho reordena.
+    return grupos.sort(
+      (a, b) => numeroDaLoja(a.nome) - numeroDaLoja(b.nome) || a.nome.localeCompare(b.nome, 'pt-BR')
+    )
   }, [modo, lojas, mesesDoPeriodo, mesesDaComparacao])
 
   const camposDaArvore = useMemo(() => campos.filter((c) => !FORA_DA_ARVORE.has(c.id)), [campos])
