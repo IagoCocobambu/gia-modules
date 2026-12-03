@@ -31,19 +31,21 @@ import type { Consulta } from '../types'
 // a dele filtra linha a linha e separaria o item do seu grupo; esta mantém o caminho e abre os
 // grupos que têm resultado. O "Filtrar por coluna" é o do `DataReport` (pedido do usuário,
 // 03/12/2026: a barra igual à das outras tabelas), mas olha a ÁRVORE INTEIRA (pedido do usuário,
-// 03/12/2026: "só traz das lojas que estavam com o acordeão aberto"): com um filtro ligado,
-// todos os grupos abrem (como na busca); o item fica se o valor dele casa, e o grupo fica se o
-// valor dele (a soma dos itens) casa OU se algum item debaixo dele casa — o item nunca aparece
-// sem a loja ou a categoria acima. O nome do item leva o caminho dos grupos, então filtrar a
+// 03/12/2026: "só traz das lojas que estavam com o acordeão aberto"): o grupo fica se o valor
+// dele (a soma dos itens) casa OU se algum item debaixo dele casa, mesmo FECHADO; o item fica
+// se o valor dele casa. Cada grupo continua como o usuário deixou — aberto mostra os itens que
+// casam, fechado fica fechado até ele abrir — e Abrir todos / Fechar todos seguem livres
+// (pedido do usuário, 03/12/2026). O nome do item leva o caminho dos grupos, então filtrar a
 // loja pelo nome mantém os itens dela. Exportar leva o que a tabela mostra com a busca e os
-// filtros, uma linha por item, com uma coluna para cada nível de grupo — o grupo FECHADO entra
-// com todos os itens dele.
+// filtros, uma linha por item, com uma coluna para cada nível de grupo — do grupo FECHADO, os
+// itens dele que passam nos filtros.
 //
 // O `DataReport` não expõe o estado dos filtros nem a função que compara (a sintaxe `>100`,
 // `a..b`, `!texto`…). A comparação é a dele: o filtro da coluna pega a função padrão da tabela
-// (`defaultColumn.filterFn`, pela própria linha) e a aplica aos valores dos itens. Para saber se
-// há filtro ligado (e abrir os grupos), o `autoRemove` do filtro avisa a cada valor digitado, e o
-// clique que fecha a linha de filtros (o `DataReport` limpa todos) zera o estado aqui.
+// (`defaultColumn.filterFn`, pela própria linha) e a aplica aos valores dos itens. Para o
+// Exportar saber quais filtros estão ligados, o `autoRemove` do filtro avisa a cada valor
+// digitado, e o clique que fecha a linha de filtros (o `DataReport` limpa todos) zera o estado
+// aqui; a comparação de cada coluna fica guardada da última filtragem.
 
 /** O filtro em uso numa coluna, aplicado a um valor qualquer. */
 type Casa = (valor: unknown) => boolean
@@ -108,7 +110,6 @@ export function TabelaEmArvore<T>({
   const [sorting, setSorting] = useState<SortingState>([])
   // Os filtros por coluna ligados no `DataReport` (id da coluna → texto).
   const [filtros, setFiltros] = useState<Readonly<Record<string, string>>>({})
-  const filtrando = Object.values(filtros).some((v) => v.trim() !== '')
   const raiz = useRef<HTMLDivElement>(null)
 
   const alternar = useCallback(
@@ -133,10 +134,10 @@ export function TabelaEmArvore<T>({
   const t = paraBusca(termo.trim())
   const filtrados = useMemo(() => filtrarArvore(grupos, t, textoDoItem), [grupos, t, textoDoItem])
   const todosOsIds = useMemo(() => idsDosGrupos(grupos), [grupos])
-  // Buscando ou filtrando, os grupos abrem sozinhos (o filtro olha todos os itens).
+  // Buscando, os grupos com resultado abrem sozinhos; com filtro, cada um fica como está.
   const abertosAgora = useMemo(
-    () => (t || filtrando ? new Set(idsDosGrupos(filtrados)) : abertos),
-    [t, filtrando, filtrados, abertos]
+    () => (t ? new Set(idsDosGrupos(filtrados)) : abertos),
+    [t, filtrados, abertos]
   )
   const linhas = useMemo(
     () => achatarArvore(filtrados, abertosAgora, campos, nomeDoItem, sorting),
@@ -153,32 +154,39 @@ export function TabelaEmArvore<T>({
     [campos, nomeDoItem]
   )
 
-  const filtroDaArvore = useMemo(
-    () =>
-      Object.assign(
-        (row: Row<LinhaDaArvore<T>>, columnId: string, valor: unknown) => {
-          const casa = casadorDaColuna(row, columnId, valor)
-          const l = row.original
-          if (l.tipo === 'item') return casa(valorDoItem(columnId, l.item, l.caminho))
-          if (casa(row.getValue(columnId))) return true
-          return itensComCaminho([l.grupo], l.caminho).some((i) =>
-            casa(valorDoItem(columnId, i.item, i.caminho))
-          )
-        },
-        {
-          // Chamado pelo `DataReport` a cada valor digitado no filtro (inclusive ao limpar).
-          autoRemove: (valor: unknown, coluna?: { id: string }) => {
-            const texto = valor == null ? '' : String(valor)
-            if (coluna)
-              queueMicrotask(() =>
-                setFiltros((f) => (f[coluna.id] === texto ? f : { ...f, [coluna.id]: texto }))
-              )
-            return texto.trim() === ''
-          },
+  // O filtro das colunas e, junto, a comparação de cada coluna guardada da última filtragem
+  // (para o Exportar aplicar aos itens dos grupos fechados).
+  const { filtroDaArvore, casadores } = useMemo(() => {
+    const casadores = new Map<string, { filtro: unknown; casa: Casa }>()
+    const filtroDaArvore = Object.assign(
+      (row: Row<LinhaDaArvore<T>>, columnId: string, valor: unknown) => {
+        let guardado = casadores.get(columnId)
+        if (!guardado || guardado.filtro !== valor) {
+          guardado = { filtro: valor, casa: casadorDaColuna(row, columnId, valor) }
+          casadores.set(columnId, guardado)
         }
-      ),
-    [valorDoItem]
-  )
+        const casa = guardado.casa
+        const l = row.original
+        if (l.tipo === 'item') return casa(valorDoItem(columnId, l.item, l.caminho))
+        if (casa(row.getValue(columnId))) return true
+        return itensComCaminho([l.grupo], l.caminho).some((i) =>
+          casa(valorDoItem(columnId, i.item, i.caminho))
+        )
+      },
+      {
+        // Chamado pelo `DataReport` a cada valor digitado no filtro (inclusive ao limpar).
+        autoRemove: (valor: unknown, coluna?: { id: string }) => {
+          const texto = valor == null ? '' : String(valor)
+          if (coluna)
+            queueMicrotask(() =>
+              setFiltros((f) => (f[coluna.id] === texto ? f : { ...f, [coluna.id]: texto }))
+            )
+          return texto.trim() === ''
+        },
+      }
+    )
+    return { filtroDaArvore, casadores }
+  }, [valorDoItem])
 
   const colunas = useMemo<ColumnDef<LinhaDaArvore<T>, unknown>[]>(
     () => [
@@ -258,13 +266,21 @@ export function TabelaEmArvore<T>({
 
   const exportar = async (visiveis: LinhaDaArvore<T>[]) => {
     // Uma linha por item, com o caminho dos grupos: o que a tabela mostra (busca e filtros);
-    // o grupo fechado entra com todos os itens dele, o aberto pelos itens à vista.
+    // o grupo aberto entra pelos itens à vista, o fechado pelos itens dele que passam nos filtros.
+    const ligados = Object.entries(filtros).flatMap(([id, texto]) => {
+      const guardado = casadores.get(id)
+      return texto.trim() && guardado && String(guardado.filtro) === texto
+        ? [{ id, casa: guardado.casa }]
+        : []
+    })
+    const passa = (i: { caminho: string[]; item: T }) =>
+      ligados.every((f) => f.casa(valorDoItem(f.id, i.item, i.caminho)))
     const out = visiveis.flatMap((l) =>
       l.tipo === 'item'
         ? [{ caminho: l.caminho, item: l.item }]
         : l.aberto
           ? []
-          : itensComCaminho([l.grupo], l.caminho)
+          : itensComCaminho([l.grupo], l.caminho).filter(passa)
     )
     const colunasExcel: ColunaDoExcel<{ caminho: string[]; item: T }>[] = [
       ...niveis.map((n, k) => ({
@@ -349,7 +365,7 @@ export function TabelaEmArvore<T>({
               variant="ghost"
               className="h-9 shrink-0 gap-1.5 px-3 [@media(hover:none)]:h-11"
               onClick={() => setAbertos(tudoAberto ? new Set() : new Set(todosOsIds))}
-              disabled={t !== '' || filtrando}
+              disabled={t !== ''}
             >
               {tudoAberto ? (
                 <ChevronsDownUp className="h-4 w-4" aria-hidden />

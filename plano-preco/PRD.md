@@ -142,10 +142,10 @@ categoria, a tabela expandida é uma árvore em acordeão (linhas de grupo e de 
 categoria → item nos outros dois, começando com uma linha por loja. A linha do grupo mostra só o
 que se soma (pago, gasto a mais, % acima; no Consumo, o faturamento da loja). Busca própria da
 tabela (mantém o caminho e abre os grupos com resultado), filtro por coluna do `DataReport` sobre a
-árvore inteira (com filtro ligado, os grupos abrem; o item fica se casa, o grupo se ele ou algum
-item dele casa — inclusive os grupos que estavam fechados), ordenação dentro de cada grupo, Abrir
+árvore inteira (o item fica se casa, o grupo se ele ou algum item dele casa, mesmo fechado; cada
+grupo fica aberto ou fechado como o usuário deixou, e Abrir/Fechar todos seguem livres), ordenação dentro de cada grupo, Abrir
 todos / Fechar todos, Exportar com uma linha por item e uma coluna por nível, respeitando busca e
-filtros (grupo fechado entra inteiro).
+filtros (do grupo fechado, os itens que passam nos filtros).
 
 ### RF-7: Cartão Consumo
 
