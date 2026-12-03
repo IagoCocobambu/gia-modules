@@ -46,16 +46,17 @@ estado inteiro (ex.: **SPC · 20 operações**) ou a quantidade.
 
 Depois do **Pesquisar**, a tela mostra o **painel**: ele junta as operações escolhidas e
 mostra, de cima para baixo: os números do período, a evolução mês a mês, a composição do gasto,
-o preço de cada item nas lojas, o desempenho de cada loja, o consumo e, quando houver, os preços
-fora do padrão. O painel rola; os gráficos ficam parados.
+o preço de cada item nas lojas, o preço do item mês a mês, o consumo, o desempenho de cada loja e,
+quando houver, os preços fora do padrão. O painel rola; os gráficos ficam parados.
 
 ## Expandir um cartão: o gráfico e a tabela completa
 
 Cada cartão de gráfico tem, no canto direito, o botão **Expandir** (aparece ao passar o mouse no
 cartão; no celular, fica sempre à vista). Ele abre o cartão em **tela cheia**: o gráfico no alto e,
 embaixo, a **tabela completa** com os números, com busca, filtros por coluna, ordenação (clique no
-cabeçalho), calculadora e **Exportar** (baixa em Excel só as linhas que a tabela mostra, com a busca
-e os filtros). O botão do canto ou a tecla **Esc** fecham a tela cheia. O que cada cartão mostra
+cabeçalho), calculadora, o botão de **colunas** (mostra ou esconde colunas; algumas, como o **Nº
+no plano**, começam escondidas) e **Exportar** (baixa em Excel só as linhas que a tabela mostra, com
+a busca e os filtros, e **todas** as colunas, mesmo as escondidas). O botão do canto ou a tecla **Esc** fecham a tela cheia. O que cada cartão mostra
 expandido:
 
 - **Pago × melhor preço** e **Acima do melhor preço**: o **mês a mês** — lojas, pago, pelo melhor
@@ -63,12 +64,17 @@ expandido:
   da comparação;
 - **Gasto por categoria**: **todos os itens**, da categoria que mais pagou para a que menos pagou;
 - **Itens com mais gasto a mais**: **todos os itens**, do maior gasto a mais para o menor, com
-  quantidade, unidade, preço médio, **menor** e **maior preço** lançados nas lojas escolhidas,
-  categoria, quantas lojas compraram e quantos preços fora do padrão;
+  o pago, a quantidade e o preço médio **do período e da comparação** e a variação de cada um,
+  unidade, **menor** e **maior preço** lançados nas lojas escolhidas (com a loja e o mês de cada
+  um), categoria, **marca** (Coco Bambu ou Vasto), quantas lojas compraram e quantos preços fora do
+  padrão;
 - **Gasto a mais ÷ faturamento**: **todas as lojas** (ou regiões), com pago, gasto a mais, % acima,
-  faturamento e a porcentagem;
+  faturamento, **gasto total ÷ faturamento** e a porcentagem; o botão **Período / Mês a mês** troca
+  para cada loja em cada mês;
 - **Preço do item nas lojas** e **Consumo**: as lojas do item escolhido (em **Todos os itens**, cada
   loja em cada item);
+- **Preço do item mês a mês**: cada loja em cada mês do item escolhido (em **Todos os itens**, cada
+  item em cada mês);
 - **Preços fora do padrão, por loja**: a lista dos preços fora do padrão.
 
 No celular, a tela cheia rola inteira e cada linha da tabela vira um cartão (toque em **Ver mais**
@@ -84,6 +90,9 @@ para os outros campos).
   menos 1. Ex.: 53,9% = pagou-se R$ 1,54 para cada R$ 1,00 que custaria pelo melhor preço.
 - **Gasto a mais ÷ faturamento**: o gasto a mais dividido pelo faturamento das lojas, contando só
   os meses em que a loja tem faturamento.
+
+Nas tabelas dos cartões há também o **gasto total ÷ faturamento**: tudo o que a loja pagou no plano
+dividido pelo faturamento dela, nos mesmos meses com faturamento.
 
 ## Comparar com
 
@@ -128,6 +137,12 @@ quantas lojas entraram.
   item que tem preço fora do padrão no período; passe o mouse na barra para ver o pago, quanto ficou
   acima do melhor preço e quantos preços fora do padrão. As setas embaixo mostram os outros itens.
 
+Na tabela dos itens (cartão expandido), as colunas da **comparação** mostram o pago, a quantidade e
+o preço médio do item no período de **Comparar com**, e a variação de cada um (ex.: **+9,24%** no
+pago). Essa comparação por item usa **todas as operações escolhidas** nos dois períodos — não só as
+mesmas lojas, como nos quatro números do alto —, então um item comprado por uma loja nova sobe na
+variação. Item sem compra na comparação fica com a comparação vazia.
+
 ## Preço do item nas lojas
 
 Escolha o item no seletor do cartão (abre no item com mais gasto a mais; dá para buscar pelo nome).
@@ -136,20 +151,48 @@ e a linha tracejada é o preço médio das operações escolhidas juntas. Embaix
 **melhor** e o **pior preço** lançados no período, com a loja e o mês. Passe o mouse na barra para
 ver a quantidade, o pago e o gasto a mais da loja.
 
+O subtítulo traz também o **preço médio da rede inteira** no item (todas as lojas, não só as
+escolhidas).
+
 Expandido, a tabela traz cada loja no item: preço médio, gasto a mais, quanto ficou acima do
-melhor preço, pago, quantidade, unidade, menor e maior preço lançados e em quantos meses comprou.
+melhor preço, pago, quantidade, unidade, menor e maior preço lançados, em quantos meses comprou e:
+
+- **Preço médio da rede** e **Vs. média da rede**: quanto o preço médio da loja ficou acima (+) ou
+  abaixo (−) do preço médio da rede inteira;
+- **Faixa ±40%**: marca **Acima da faixa** a loja que pagou mais de 40% acima da média da rede e
+  **Abaixo da faixa** a que pagou menos de 40% abaixo dela (em geral, preço lançado em outra
+  unidade); entre as duas, **Dentro**;
+- **Preço atual** e **Mês do preço atual**: o preço médio do último mês em que a loja comprou;
+- **Variação no período**: do preço do primeiro mês em que a loja comprou para o do último.
 
 Em **Todos os itens** (a primeira opção do seletor), o gráfico ordena as lojas pelo **gasto a mais**
 somado de todos os itens, e a tabela expandida traz **cada loja em cada item** — busque a loja para
 ver tudo o que ela comprou no período, ou o item para comparar as lojas. O gasto a mais é sempre
 contra o **menor preço da rede no mês**, a mesma conta dos números do alto.
 
+## Preço do item mês a mês
+
+Escolha o item no seletor do cartão (abre no item com mais gasto a mais). A linha azul é o
+**preço médio pago** pelas operações escolhidas em cada mês (o pago dividido pela quantidade) e a
+tracejada é o **menor preço pago na rede** no mês — a distância entre as duas é o que se pagou acima
+do melhor preço. O subtítulo traz o **preço atual** (o do último mês), a variação desde o primeiro
+mês do período e o preço médio da rede inteira.
+
+Expandido, a tabela traz **cada loja em cada mês** do item: preço médio, menor preço da rede no
+mês, quanto ficou acima do melhor preço, preço médio da rede no mês e quanto ficou acima ou abaixo
+dele, quantidade, pago e gasto a mais. Busque a loja para ver a evolução do preço dela.
+
+Em **Todos os itens** não há gráfico (somar preços de itens diferentes não faz sentido): a tabela
+expandida traz **cada item em cada mês**, com as mesmas colunas, mais a unidade e a categoria.
+
 ## Desempenho das lojas
 
 O botão **Lojas / Regiões** escolhe o que aparece. O gráfico ordena pelo **gasto a mais ÷
 faturamento** da loja, com a régua das operações escolhidas juntas; a tabela traz o pago, o gasto a
 mais, quanto ficou acima do melhor preço, o faturamento e a porcentagem — ela fica no cartão
-expandido (botão **Expandir**). Loja que **compra para outras** aparece com porcentagem bem alta (o gasto é dela, o
+expandido (botão **Expandir**), com o **gasto total ÷ faturamento** ao lado. Na tabela, o botão
+**Período / Mês a mês** troca entre o período inteiro e **cada loja (ou região) em cada mês**. Loja
+que **compra para outras** aparece com porcentagem bem alta (o gasto é dela, o
 faturamento das outras lojas não).
 
 ## Consumo
@@ -226,7 +269,8 @@ para o resultado. A **seta** no cabeçalho reabre a barra para uma nova pesquisa
 Os quatro números ficam um embaixo do outro e os gráficos ocupam a largura toda. O botão de
 **expandir** fica sempre à vista no canto de cada cartão; expandido, a tela cheia rola inteira
 e cada linha da tabela vira um cartão (toque em **Ver mais** para os outros campos). O seletor
-de item dos cartões Preço do item nas lojas e Consumo fica embaixo do título.
+de item dos cartões Preço do item nas lojas, Preço do item mês a mês e Consumo fica embaixo do
+título.
       `,
     },
   ],
@@ -278,6 +322,22 @@ de item dos cartões Preço do item nas lojas e Consumo fica embaixo do título.
         {
           q: 'Como vejo tudo o que uma loja comprou no período?',
           a: 'No cartão **Preço do item nas lojas**, escolha **Todos os itens** e expanda: a tabela traz cada loja em cada item. Busque o nome da loja.',
+        },
+        {
+          q: 'Como vejo o preço de um item mês a mês, loja por loja?',
+          a: 'No cartão **Preço do item mês a mês**, escolha o item e expanda: a tabela traz cada loja em cada mês, com o menor preço e o preço médio da rede no mês. Busque a loja para ver só ela.',
+        },
+        {
+          q: 'Como comparo cada item com o ano anterior?',
+          a: 'Expanda o cartão **Itens com mais gasto a mais**: a tabela traz o pago, a quantidade e o preço médio do período e da comparação (o que estiver em **Comparar com**), com a variação de cada um. Essa comparação usa todas as operações escolhidas, sem limitar às mesmas lojas.',
+        },
+        {
+          q: 'Onde está o Nº do item no plano?',
+          a: 'Na coluna **Nº no plano**, que começa escondida nas tabelas de itens: abra o botão de **colunas** da tabela e marque-a. O Excel da tabela sempre traz essa coluna.',
+        },
+        {
+          q: 'O que é a Faixa ±40% no Preço do item nas lojas?',
+          a: 'Marca a loja que pagou mais de 40% acima (**Acima da faixa**) ou menos de 40% abaixo (**Abaixo da faixa**) do **preço médio da rede inteira** no item. Abaixo da faixa costuma ser preço lançado em outra unidade; acima, um preço a negociar ou um erro de lançamento.',
         },
         {
           q: 'Como vejo só o gasto de cada categoria?',

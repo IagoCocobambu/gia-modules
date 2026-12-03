@@ -7,7 +7,9 @@ import { defineHandler, HttpError, sql } from '@gia-cb/sdk/server'
 // melhor e o pior preço com a loja, os meses e as marcas (regras M1/M2 da Análise Marcas).
 // Devolve TODOS os itens de uma vez (~120 × ~94 lojas): trocar o item na tela é imediato.
 // Desde 03/12/2026 cada loja traz também a quantidade, o pago e o "pelo melhor preço da rede"
-// (o cartão Preço do item nas lojas da Visão geral — conceito §22.1).
+// (o cartão Preço do item nas lojas da Visão geral — conceito §22.1) e o preço do primeiro e do
+// último mês com compra (a variação no período); cada item traz o preço médio da REDE inteira
+// (03/12/2026).
 // Ficam fora a loja de teste, as linhas de total e as de categoria.
 //
 // REGRA: handler auto-contido — só importa de @gia-cb/sdk/server.
@@ -36,6 +38,12 @@ interface PrecoNaLoja {
    * as escolhidas), × quantidade — a mesma conta do gasto a mais da Visão geral (VG2).
    */
   pelo: number
+  /**
+   * O preço do primeiro e do último mês com compra no período: Σ preço × quantidade ÷ Σ
+   * quantidade do mês (sem quantidade, a média dos preços); `mes` = `AAAA-MM`.
+   */
+  primeiro: { preco: number; mes: string }
+  ultimo: { preco: number; mes: string }
 }
 
 interface Extremo {
@@ -56,6 +64,11 @@ interface ItemDoGrafico {
   medida: string
   /** Média de todos os preços > 0 do item nas lojas escolhidas. */
   media: number
+  /**
+   * Preço médio do item na REDE inteira no período (todas as lojas, não só as escolhidas): Σ
+   * preço × quantidade ÷ Σ quantidade; sem quantidade, a média dos preços > 0.
+   */
+  mediaRede: number
   /** Da loja de maior preço médio para a de menor. */
   lojas: PrecoNaLoja[]
   melhor: Extremo | null
@@ -122,6 +135,12 @@ function numero(v: number | string | null): number | null {
   return Number.isFinite(n) ? n : null
 }
 
+/** `202601` → `2026-01`. */
+function mesDe(am: number | string): string {
+  const n = Number(am) || 0
+  return `${Math.floor(n / 100)}-${String(n % 100).padStart(2, '0')}`
+}
+
 function partesDaCategoria(nivel1: string): [string, string] {
   const m = /^\s*(\d+)\s+(.*)$/.exec(nivel1)
   return m ? [m[1], m[2].trim()] : ['', nivel1.trim()]
@@ -159,7 +178,7 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
   const fim = Number(mAte[1]) * 100 + Number(mAte[2])
   const escolha = operacoesEscolhidas(ctx.body?.operacoes, await ctx.operacoes())
 
-  const [porLoja, extremos] = await Promise.all([
+  const [porLojaEMes, extremos, redeInteira] = await Promise.all([
     consultar(
       'gráfico por lojas',
       () => sql<
@@ -173,7 +192,7 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
           n: number | string
           minimo: string
           maximo: string
-          meses: number | string
+          am: number | string
           quantidade: string
           pago: string
           pelo: string
@@ -211,15 +230,15 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
           select ano, mes, indice_formatado, descricao_indice, min(preco) as menor
           from base group by ano, mes, indice_formatado, descricao_indice
         )
+        -- Cada loja escolhida em cada mês: o handler junta o período e tira o 1º e o último mês.
         select max(nivel_1) as nivel_1, indice_formatado as indice, descricao_indice as descricao,
-               max(nullif(medida, '')) as medida, loja,
+               max(nullif(medida, '')) as medida, loja, ano * 100 + mes as am,
                sum(preco) as soma, count(*) as n, min(preco) as minimo, max(preco) as maximo,
-               count(distinct ano * 100 + mes) as meses,
                sum(quantidade) as quantidade, sum(preco * quantidade) as pago,
                sum(menor * quantidade) as pelo
         from base join est using (ano, mes, indice_formatado, descricao_indice)
         where loc_ref = any(${escolha.refs})
-        group by indice_formatado, descricao_indice, loja
+        group by indice_formatado, descricao_indice, loja, ano * 100 + mes
       `
     ),
     consultar(
@@ -275,26 +294,111 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
         from b where preco = mx
       `
     ),
+    consultar(
+      'preço médio da rede por item',
+      () => sql<Array<{ indice: string; descricao: string; media: string }>>`
+        select i.indice_formatado as indice, i.descricao as descricao,
+               case when sum(coalesce(r.quantidade, 0)) > 0
+                    then sum(r.preco * coalesce(r.quantidade, 0)) / sum(coalesce(r.quantidade, 0))
+                    else avg(r.preco) end as media
+        from plano_preco.planos p
+        join plano_preco.resumo r on r.plano_id = p.plano_id
+        join plano_preco.indices i on i.indice = r.indice and not i.is_group
+        where p.is_last and p.deletado_em is null
+          and p.loc_ref ~ '^[0-9]+ ' and p.loc_ref !~ '^0*999 '
+          and not (i.tipo_operacao = 'Vasto' and p.loc_ref !~* ' vst$')
+          and p.ano * 100 + p.mes between ${inicio} and ${fim}
+          and r.preco > 0
+        group by i.indice_formatado, i.descricao
+      `
+    ),
   ])
 
   const chave = (indice: string, descricao: string) => `${indice.trim()}|${descricao.trim()}`
+  const mediaDaRede = new Map(
+    redeInteira.map((r) => [chave(r.indice ?? '', r.descricao ?? ''), numero(r.media) ?? 0])
+  )
+
+  // Cada loja em cada item: a soma dos meses e o preço do primeiro e do último mês com compra.
+  interface Acumulado {
+    nivel1: string
+    indice: string
+    descricao: string
+    medida: string
+    loja: string
+    soma: number
+    n: number
+    minimo: number
+    maximo: number
+    meses: number
+    quantidade: number
+    pago: number
+    pelo: number
+    primeiro: { preco: number; mes: string }
+    ultimo: { preco: number; mes: string }
+  }
+  const porLoja = new Map<string, Acumulado>()
+  for (const l of porLojaEMes) {
+    const loja = (l.loja ?? '').trim()
+    const kl = `${chave(l.indice ?? '', l.descricao ?? '')}|${loja}`
+    const soma = numero(l.soma) ?? 0
+    const n = Number(l.n) || 0
+    const quantidade = numero(l.quantidade) ?? 0
+    const pago = numero(l.pago) ?? 0
+    const mes = mesDe(l.am)
+    const precoDoMes = { preco: quantidade > 0 ? pago / quantidade : n > 0 ? soma / n : 0, mes }
+    let a = porLoja.get(kl)
+    if (!a) {
+      a = {
+        nivel1: l.nivel_1 ?? '',
+        indice: l.indice ?? '',
+        descricao: l.descricao ?? '',
+        medida: (l.medida ?? '').trim(),
+        loja,
+        soma: 0,
+        n: 0,
+        minimo: Number.POSITIVE_INFINITY,
+        maximo: 0,
+        meses: 0,
+        quantidade: 0,
+        pago: 0,
+        pelo: 0,
+        primeiro: precoDoMes,
+        ultimo: precoDoMes,
+      }
+      porLoja.set(kl, a)
+    }
+    a.soma += soma
+    a.n += n
+    a.minimo = Math.min(a.minimo, numero(l.minimo) ?? Number.POSITIVE_INFINITY)
+    a.maximo = Math.max(a.maximo, numero(l.maximo) ?? 0)
+    a.meses += 1
+    a.quantidade += quantidade
+    a.pago += pago
+    a.pelo += numero(l.pelo) ?? 0
+    if (!a.medida && l.medida) a.medida = l.medida.trim()
+    if (mes < a.primeiro.mes) a.primeiro = precoDoMes
+    if (mes > a.ultimo.mes) a.ultimo = precoDoMes
+  }
+
   const itens = new Map<
     string,
     ItemDoGrafico & { soma: number; n: number; cb: boolean; vst: boolean }
   >()
-  for (const l of porLoja) {
-    const k = chave(l.indice ?? '', l.descricao ?? '')
+  for (const l of porLoja.values()) {
+    const k = chave(l.indice, l.descricao)
     let it = itens.get(k)
     if (!it) {
-      const [categoria, categoriaNome] = partesDaCategoria(l.nivel_1 ?? '')
+      const [categoria, categoriaNome] = partesDaCategoria(l.nivel1)
       it = {
         categoria,
         categoriaNome,
-        indice: (l.indice ?? '').trim(),
-        descricao: (l.descricao ?? '').replace(/\s+/g, ' ').trim(),
+        indice: l.indice.trim(),
+        descricao: l.descricao.replace(/\s+/g, ' ').trim(),
         marca: 'CB',
-        medida: (l.medida ?? '').trim(),
+        medida: l.medida,
         media: 0,
+        mediaRede: mediaDaRede.get(k) ?? 0,
         lojas: [],
         melhor: null,
         pior: null,
@@ -305,23 +409,22 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
       }
       itens.set(k, it)
     }
-    const soma = numero(l.soma) ?? 0
-    const n = Number(l.n) || 0
-    const loja = (l.loja ?? '').trim()
-    it.soma += soma
-    it.n += n
-    if (VASTO.test(loja)) it.vst = true
+    it.soma += l.soma
+    it.n += l.n
+    if (VASTO.test(l.loja)) it.vst = true
     else it.cb = true
-    if (!it.medida && l.medida) it.medida = l.medida.trim()
+    if (!it.medida && l.medida) it.medida = l.medida
     it.lojas.push({
-      loja,
-      medio: n > 0 ? soma / n : 0,
-      minimo: numero(l.minimo) ?? 0,
-      maximo: numero(l.maximo) ?? 0,
-      meses: Number(l.meses) || 0,
-      quantidade: numero(l.quantidade) ?? 0,
-      pago: numero(l.pago) ?? 0,
-      pelo: numero(l.pelo) ?? 0,
+      loja: l.loja,
+      medio: l.n > 0 ? l.soma / l.n : 0,
+      minimo: Number.isFinite(l.minimo) ? l.minimo : 0,
+      maximo: l.maximo,
+      meses: l.meses,
+      quantidade: l.quantidade,
+      pago: l.pago,
+      pelo: l.pelo,
+      primeiro: l.primeiro,
+      ultimo: l.ultimo,
     })
   }
 

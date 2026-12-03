@@ -18,6 +18,8 @@ export interface Totais {
   faturamento: number
   /** Gasto a mais só dos meses com faturamento (VG6). */
   aMaisComFaturamento: number
+  /** Pago só dos meses com faturamento (o gasto total ÷ faturamento, como VG6). */
+  pagoComFaturamento: number
   /** Lojas com plano. */
   lojas: number
 }
@@ -28,6 +30,7 @@ const VAZIO: Totais = {
   aMais: 0,
   faturamento: 0,
   aMaisComFaturamento: 0,
+  pagoComFaturamento: 0,
   lojas: 0,
 }
 
@@ -37,6 +40,10 @@ export const acimaDoMelhor = (t: Totais): number | null => (t.pelo > 0 ? t.pago 
 /** Gasto a mais ÷ faturamento (fração); `null` sem faturamento. */
 export const aMaisSobreFaturamento = (t: Totais): number | null =>
   t.faturamento > 0 ? t.aMaisComFaturamento / t.faturamento : null
+
+/** Gasto total (o pago) ÷ faturamento (fração), só os meses com faturamento; `null` sem ele. */
+export const pagoSobreFaturamento = (t: Totais): number | null =>
+  t.faturamento > 0 ? t.pagoComFaturamento / t.faturamento : null
 
 /** `AAAA-MM` ± n meses. */
 export function somarMeses(mes: string, n: number): string {
@@ -81,6 +88,7 @@ export function somar(
     if (l.faturamento !== null) {
       t.faturamento += l.faturamento
       t.aMaisComFaturamento += aMais
+      t.pagoComFaturamento += l.pago
     }
   }
   t.lojas = vistas.size
@@ -172,4 +180,18 @@ export function desempenho(
     lojas: new Set(g.linhas.map((l) => l.loja)).size,
     totais: somar(g.linhas, meses),
   }))
+}
+
+/** Uma loja (ou região) num mês do período (cartão Desempenho das lojas, Mês a mês). */
+export interface DesempenhoNoMes extends DesempenhoDaUnidade {
+  mes: string
+}
+
+/** Cada loja (ou região) em cada mês do período. */
+export function desempenhoPorMes(
+  lojas: LojaNoMes[],
+  meses: readonly string[],
+  por: 'loja' | 'regiao'
+): DesempenhoNoMes[] {
+  return meses.flatMap((mes) => desempenho(lojas, new Set([mes]), por).map((u) => ({ ...u, mes })))
 }

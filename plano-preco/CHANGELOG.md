@@ -40,6 +40,17 @@ Primeira versão, a partir do painel **Plano de Preços** do Superset sobre
   itens, sem gráfico (somaria kg com litros) e a tabela com cada loja em cada item. Preços fora do
   padrão vira o último cartão da Visão geral (ranking das lojas pela quantidade, a lista no cartão
   expandido); o aviso laranja abre esse cartão em tela cheia, no lugar da janela da lista.
+- **Cartões cobrem as tabelas das abas (03/12/2026, "Sim, cobrir todas")**: o que só as abas
+  mostravam virou coluna ou cartão (mapa no conceito §22.1). Cartão novo **Preço do item mês a
+  mês** (preço médio pago × menor preço da rede no mês; expandido, loja × mês do item pelo handler
+  novo `item-meses`, ou item × mês em Todos os itens). Itens: pago, quantidade e preço médio da
+  comparação com a variação (todas as operações escolhidas), marca, loja e mês do menor e do maior
+  preço e o Nº no plano (coluna escondida, sempre no Excel). Preço do item nas lojas: preço médio
+  da rede, Vs. média, Faixa ±40% (contra a média da rede), preço atual e variação do 1º ao último
+  mês. Desempenho das lojas: botão Período / Mês a mês e o gasto total ÷ faturamento. Botão de
+  colunas nas tabelas dos cartões. `visao-geral` e `grafico-lojas` devolvem os dados novos (~1,8 s
+  e ~2,1 s). Conferido: a soma dos meses do item = o pago dele (gordura vegetal, R$ 14.823.104).
+  Fica de fora só a Análise Marcas.
 - **Aba Visão geral (03/12/2026)**: começo do redesenho no modelo do Dashboard de Contas
   (docs/conceito.md §21–22). Primeira aba, a tela abre nela (proposta B de
   `docs/artefatos/visao-geral-propostas.html`): cartões de pago, gasto a mais, % acima do melhor

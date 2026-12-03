@@ -60,6 +60,9 @@ export interface PrecoNaLoja {
   pago: number
   /** As mesmas compras pelo menor preço da rede no mês (gasto a mais = pago − pelo). */
   pelo: number
+  /** O preço do primeiro e do último mês com compra no período (`mes` = `AAAA-MM`). */
+  primeiro: { preco: number; mes: string }
+  ultimo: { preco: number; mes: string }
 }
 
 /** O melhor ou o pior preço de um item: a loja, os meses e as marcas. */
@@ -80,6 +83,8 @@ export interface ItemDoGrafico {
   medida: string
   /** Média de todos os preços > 0 do item nas lojas escolhidas. */
   media: number
+  /** Preço médio do item na rede inteira no período (Σ preço × qtd ÷ Σ qtd). */
+  mediaRede: number
   /** Da loja de maior preço médio para a de menor. */
   lojas: PrecoNaLoja[]
   melhor: Extremo | null
@@ -112,6 +117,8 @@ export interface LojaNoMes {
 /** O pago de uma categoria ou de um item no período (Visão geral). */
 export interface ParteDoGasto {
   nome: string
+  /** Número do item no plano (`1.1`); vazio na categoria. */
+  indice: string
   /** Categoria do item (vazia na linha de categoria). */
   categoria: string
   medida: string
@@ -139,6 +146,25 @@ export interface PrecoForaDoPadrao {
   quantidade: number
 }
 
+/** Um item num mês, nas operações escolhidas (handler `visao-geral`). */
+export interface ItemNoMes {
+  mes: string
+  item: string
+  pago: number
+  pelo: number
+  quantidade: number
+}
+
+/** Um item num mês do período, na rede inteira (handler `visao-geral`). */
+export interface ItemNaRede {
+  mes: string
+  item: string
+  /** Menor preço > 0 lançado na rede. */
+  menor: number
+  /** Σ preço × quantidade ÷ Σ quantidade; sem quantidade, a média dos preços. */
+  medio: number
+}
+
 export interface VisaoGeralResposta {
   de: string
   ate: string
@@ -147,4 +173,27 @@ export interface VisaoGeralResposta {
   categorias: ParteDoGasto[]
   itens: ParteDoGasto[]
   foraDoPadrao: PrecoForaDoPadrao[]
+  /** Do 1º mês da comparação ao último do período. */
+  itensNoMes: ItemNoMes[]
+  /** Só os meses do período. */
+  itensNaRede: ItemNaRede[]
+}
+
+/** Uma loja escolhida num mês, para um item (handler `item-meses`). */
+export interface LojaNoMesDoItem {
+  loja: string
+  mes: string
+  medio: number
+  quantidade: number
+  pago: number
+  pelo: number
+  menorRede: number
+  medioRede: number
+}
+
+export interface ItemMesesResposta {
+  de: string
+  ate: string
+  item: string
+  lojas: LojaNoMesDoItem[]
 }

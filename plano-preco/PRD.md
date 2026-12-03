@@ -77,16 +77,19 @@ do painel de origem saíram e o conteúdo delas está nos cartões): 4 números 
 % acima do melhor preço da rede, gasto a mais ÷ faturamento) com a variação contra o **ano
 anterior** ou o **período anterior** (Comparar com), nas mesmas lojas; evolução mês a mês (pago ×
 melhor preço; % acima com a comparação); gasto por categoria e itens com mais gasto a mais; preço
-do item nas lojas; desempenho das lojas e regiões pelo gasto a mais ÷ faturamento; consumo; preços
-fora do padrão. Handler `visao-geral` (e `grafico-lojas`/`consumo` nos cartões com seletor).
+do item nas lojas; preço do item mês a mês; consumo; desempenho das lojas e regiões pelo gasto a
+mais ÷ faturamento; preços fora do padrão. Handler `visao-geral` (e `grafico-lojas`, `item-meses` e
+`consumo` nos cartões com seletor).
 
 ### RF-3: Cartão que expande com a tabela completa
 
 Cada cartão de gráfico **expande em tela cheia** (`TelaCheia` do SDK) com o gráfico no alto e o
 `DataReport` completo embaixo (proposta B de `docs/artefatos/painel-cartoes-propostas.html`):
-busca, filtros, ordenação, calculadora e Exportar das linhas filtradas. Mês a mês; itens por
-categoria; itens (quantidade, preço médio, menor e maior preço, lojas, preços fora do padrão);
-lojas ou regiões. Esc sai.
+busca, filtros, ordenação, calculadora, botão de colunas (colunas escondidas de início, como o
+Nº no plano, vão sempre no Excel) e Exportar das linhas filtradas. Mês a mês; itens por
+categoria; itens (pago, quantidade e preço médio do período e da comparação, com a variação;
+menor e maior preço com a loja e o mês; marca; lojas; preços fora do padrão; Nº no plano); lojas
+ou regiões, no período ou mês a mês, com o gasto total ÷ faturamento. Esc sai.
 
 ### RF-4: Exportar
 
@@ -105,9 +108,19 @@ rola inteira e as linhas da tabela viram cartões do `DataReport`.
 No lugar do Plano Individual, dos Gráficos Comparativos e da Tabela Comparativa: o item escolhido
 (abre no de maior gasto a mais; "Todos os itens" no topo), o ranking das lojas pelo preço médio
 pago (pago ÷ quantidade) com a régua das operações escolhidas e o melhor e o pior preço (loja e
-mês) no subtítulo; expandido, as lojas do item; em Todos os itens, o ranking pelo gasto a mais e
-a tabela com cada loja em cada item. Dados do `grafico-lojas` (o gasto a mais bate com o do
+mês) e o preço médio da rede inteira no subtítulo; expandido, as lojas do item, com o preço médio
+da rede, Vs. média da rede, a Faixa ±40% (contra a média da rede), o preço atual (último mês com
+compra) e a variação do 1º ao último mês; em Todos os itens, o ranking pelo gasto a mais e a
+tabela com cada loja em cada item. Dados do `grafico-lojas` (o gasto a mais bate com o do
 painel).
+
+### RF-6a: Cartão Preço do item mês a mês
+
+No lugar do Gráfico Meses e da parte mensal do Plano Individual: o item escolhido (abre no de maior
+gasto a mais), o preço médio pago pelas operações escolhidas em cada mês e o menor preço da rede no
+mês (tracejado); preço atual, variação desde o 1º mês e preço médio da rede no subtítulo.
+Expandido, cada loja em cada mês do item (handler `item-meses`, só com o cartão expandido); em
+Todos os itens, sem gráfico e a tabela com cada item em cada mês (`visao-geral`).
 
 ### RF-7: Cartão Consumo
 
@@ -151,8 +164,8 @@ Nenhum no portal (só leitura do DW).
 
 ### 5.3 Integrações externas
 
-DW (Postgres) por `GIA_SERVER_DATABASE_URL`, pelos handlers `visao-geral`, `grafico-lojas` e
-`consumo` em `src/server/`, e `operacoes` (as operações do escopo).
+DW (Postgres) por `GIA_SERVER_DATABASE_URL`, pelos handlers `visao-geral`, `grafico-lojas`,
+`item-meses` e `consumo` em `src/server/`, e `operacoes` (as operações do escopo).
 
 ### 5.4 BFF / processamento em segundo plano
 
@@ -199,7 +212,13 @@ As regras completas, com exemplos, estão no `docs/conceito.md` §5 e §21.2. Em
       6.564 linhas.
 - [x] Preços fora do padrão, 2026: 554 no aviso; o aviso abre o cartão em tela cheia com os 554;
       Exportar do cartão baixa a lista.
-- [x] Sem abas: depois do Pesquisar só são chamados `visao-geral`, `grafico-lojas` e `consumo`.
+- [x] Sem abas: depois do Pesquisar só são chamados `visao-geral`, `grafico-lojas` e `consumo`
+      (`item-meses` só ao expandir o cartão do mês a mês com um item).
+- [x] Cartões cobrem as tabelas das abas antigas (03/12/2026, 01–11/2026): gordura vegetal mês a
+      mês com 605 linhas (loja × mês), a soma dos meses = o pago do item (R$ 14.823.104); Todos os
+      itens com 1.227 linhas (item × mês); comparação por item preenchida (pago +9,24%, preço
+      médio −5,39% contra 2025); média da rede R$ 102,55/un = pago ÷ quantidade; melhor preço
+      83.CB AMAZONAS 05/2026, pior 26.CB UBERLANDIA 01/2026; desempenho mês a mês com 931 linhas.
 - [x] Sem rolagem lateral em 1440, 1024, 820 e 390 px, antes e depois da pesquisa, claro e
       escuro; tela cheia com a tabela em 1440, 1024 e 390 px.
 
@@ -216,9 +235,11 @@ Sem telemetria própria (o portal registra o acesso à tela).
 - **Preços fora do padrão** (preço de outra unidade): entram na conta como vêm (decisão do usuário,
   03/12/2026) e podem virar o “menor preço da rede”, aumentando o gasto a mais (~R$ 27 mi em
   01–10/2026). Mitigação: aviso, cartão com a lista e planilha no Excel, para corrigir na origem.
-- **O que as abas mostravam e os cartões não** (03/12/2026): a Análise Marcas (decisão do usuário),
-  a variação do preço do 1º ao último mês por loja e item (Tabela Comparativa) e o gasto total ÷
-  faturamento por loja (Gasto vs. Faturamento). Mitigação: pedir de volta como coluna ou cartão.
+- **O que as abas mostravam e os cartões não** (03/12/2026): só a Análise Marcas (decisão do
+  usuário); o resto virou coluna ou cartão no mesmo dia. Diferença de conta: a comparação **por
+  item** usa todas as operações escolhidas nos dois períodos (não só as mesmas lojas, como os 4
+  números), e a Faixa ±40% passou a ser medida contra a média da **rede inteira**. Mitigação: FAQ
+  explica as duas contas.
 - **Fonte oficial** (desde 01/12/2026): o módulo lê o schema `plano_preco` e o faturamento do
   `plano_conta` (não mais a auxiliar do Superset). O usuário do banco em produção precisa de
   `SELECT` nessas tabelas (INTEGRATION §2.1) — sem ele, o painel responde com erro do banco.
@@ -252,12 +273,13 @@ DW (Postgres), leitura dos schemas `plano_preco` (planos, resumo, indices) e `pl
 ## 12. Insumo pra FAQ (obrigatório)
 
 Período, operações e Pesquisar; o painel (os 4 números, Comparar com, preços fora do padrão,
-evolução, composição, preço do item nas lojas, desempenho das lojas, consumo); expandir um cartão
-(tabela completa, busca, filtros, Exportar); itens das lojas Vasto; os dois Exportar; celular.
+evolução, composição com a comparação por item, preço do item nas lojas com a média da rede e a
+faixa ±40%, preço do item mês a mês, consumo, desempenho das lojas no período ou mês a mês, gasto
+total ÷ faturamento); expandir um cartão (tabela completa, busca, filtros, colunas, Exportar); itens das lojas Vasto; os dois Exportar; celular.
 
 ## 13. Insumo pra Tour (obrigatório)
 
-Operações → período → Pesquisar → os 4 números → mês a mês (e o botão Expandir) → composição → preço do item nas lojas → consumo → desempenho das lojas.
+Operações → período → Pesquisar → os 4 números → mês a mês (e o botão Expandir) → composição → preço do item nas lojas → preço do item mês a mês → consumo → desempenho das lojas.
 
 ## 14. Histórico
 
@@ -274,3 +296,10 @@ As 9 abas saíram (decisão do usuário): a tela é o painel de cartões, cada u
 cheia com o gráfico e a tabela completa. Saíram os handlers `consolidado`, `individual`,
 `gasto-faturamento`, `comparativo`, `comparativo-lojas`, `marcas`, `grafico-meses` e
 `tabela-comparativa`. RF-3 a RF-13 da v1.0 (uma por aba) viraram RF-2 a RF-8.
+
+### 2026-12-03 — cartões cobrem as tabelas das abas
+
+O que só as abas mostravam virou coluna ou cartão: comparação por item, marca, Nº no plano (coluna
+escondida), loja e mês do menor e do maior preço; média da rede, Vs. média, Faixa ±40%, preço atual
+e variação no período por loja; desempenho mês a mês e gasto total ÷ faturamento; o cartão Preço do
+item mês a mês (handler novo `item-meses`). Fica de fora só a Análise Marcas. RF-6a novo.

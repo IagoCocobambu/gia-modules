@@ -2,11 +2,13 @@ import { useMemo, useRef, useState, type ReactNode } from 'react'
 import { Download, Loader2, RefreshCw, TriangleAlert } from 'lucide-react'
 import { Button, EmptyState, SegmentedControl, Skeleton, toast } from '@gia-cb/ui'
 import { cn } from '@gia-cb/ui/cn'
+import { useGraficoLojas } from '../api/plano-preco'
 import {
+  camposItens,
   camposLojas,
   camposMeses,
   CAMPOS_FORA,
-  CAMPOS_ITENS,
+  type ItemDoPainel,
   type MesDoPainel,
 } from '../colunas-do-painel'
 import { exportarVisaoGeral } from '../exportar'
@@ -18,12 +20,14 @@ import {
   acimaDoMelhor,
   aMaisSobreFaturamento,
   desempenho,
+  desempenhoPorMes,
   diferenca,
   resumir,
   variacao,
   type DesempenhoDaUnidade,
 } from '../visao-geral'
 import { CartaoConsumo } from './CartaoConsumo'
+import { CartaoItemMesAMes } from './CartaoItemMesAMes'
 import { CartaoPainel } from './CartaoPainel'
 import { CartaoPrecoNasLojas } from './CartaoPrecoNasLojas'
 import { TabelaDoCartao } from './TabelaDoCartao'
@@ -117,6 +121,8 @@ export function AbaVisaoGeral({
   useEntradaEmCascata(raiz, !carregando && dados !== undefined)
   const [modo, setModo] = useState<ModoDeComparacao>('ano')
   const [por, setPor] = useState<'loja' | 'regiao'>('loja')
+  const [lojasPorMes, setLojasPorMes] = useState(false)
+  const graficoLojas = useGraficoLojas(consulta)
   const [foraAberto, setForaAberto] = useState(false)
   const [exportando, setExportando] = useState(false)
 
@@ -191,8 +197,45 @@ export function AbaVisaoGeral({
     [unidades, por]
   )
 
-  const camposDasLojas = useMemo(() => camposLojas(por), [por])
+  const camposDasLojas = useMemo(() => camposLojas(por, lojasPorMes), [por, lojasPorMes])
+  const unidadesPorMes = useMemo(
+    () =>
+      dados && lojasPorMes
+        ? desempenhoPorMes(dados.lojas, resumo?.meses ?? [], por).sort(
+            (a, b) =>
+              a.nome.localeCompare(b.nome, 'pt-BR', { numeric: true }) || a.mes.localeCompare(b.mes)
+          )
+        : [],
+    [dados, resumo, por, lojasPorMes]
+  )
   const nomeComparacao = modo === 'ano' ? 'do ano anterior' : 'do período anterior'
+  const camposDosItens = useMemo(() => camposItens(nomeComparacao), [nomeComparacao])
+  // Os itens com o "Comparar com" (todas as operações escolhidas, nos meses da comparação) e,
+  // do `grafico-lojas`, a marca e a loja e os meses do menor e do maior preço.
+  const itensDoPainel = useMemo<ItemDoPainel[]>(() => {
+    if (!dados || !resumo) return []
+    const mesesComp = new Set(resumo.mesesComparacao)
+    const comp = new Map<string, { pago: number; quantidade: number }>()
+    for (const l of dados.itensNoMes) {
+      if (!mesesComp.has(l.mes)) continue
+      const t = comp.get(l.item) ?? { pago: 0, quantidade: 0 }
+      t.pago += l.pago
+      t.quantidade += l.quantidade
+      comp.set(l.item, t)
+    }
+    const normal = (t: string) => t.replace(/\s+/g, ' ').trim()
+    const doGrafico = new Map((graficoLojas.data?.itens ?? []).map((i) => [normal(i.descricao), i]))
+    return dados.itens.map((i) => {
+      const g = doGrafico.get(normal(i.nome))
+      return {
+        ...i,
+        marca: g?.marca ?? null,
+        menorEm: g?.melhor ? { loja: g.melhor.loja, meses: g.melhor.meses } : null,
+        maiorEm: g?.pior ? { loja: g.pior.loja, meses: g.pior.meses } : null,
+        comp: comp.get(i.nome) ?? null,
+      }
+    })
+  }, [dados, resumo, graficoLojas.data])
   const camposDosMeses = useMemo(() => camposMeses(nomeComparacao), [nomeComparacao])
   const mesesDoPainel = useMemo<MesDoPainel[]>(
     () =>
@@ -210,10 +253,10 @@ export function AbaVisaoGeral({
   // primeiro e, dentro dela, o item que mais pagou.
   const itensPorCategoria = useMemo(() => {
     const ordem = new Map((dados?.categorias ?? []).map((c, k) => [c.nome, k]))
-    return [...(dados?.itens ?? [])].sort(
+    return [...itensDoPainel].sort(
       (a, b) => (ordem.get(a.categoria) ?? 999) - (ordem.get(b.categoria) ?? 999) || b.pago - a.pago
     )
-  }, [dados])
+  }, [dados, itensDoPainel])
   const totalPagoCategorias = useMemo(
     () => (dados?.categorias ?? []).reduce((s, c) => s + c.pago, 0),
     [dados]
@@ -567,10 +610,10 @@ export function AbaVisaoGeral({
               )}
               tabela={({ preencher }) => (
                 <TabelaDoCartao
-                  campos={CAMPOS_ITENS}
+                  campos={camposDosItens}
                   dados={itensPorCategoria}
                   nome="Itens por categoria"
-                  contexto="menor e maior preço = lançados nas lojas escolhidas no período"
+                  contexto={`menor e maior preço = lançados nas lojas escolhidas no período · comparação ${nomeComparacao} = todas as operações escolhidas`}
                   countNoun="itens"
                   busca="Buscar item ou categoria…"
                   preencher={preencher}
@@ -591,10 +634,10 @@ export function AbaVisaoGeral({
               )}
               tabela={({ preencher }) => (
                 <TabelaDoCartao
-                  campos={CAMPOS_ITENS}
-                  dados={dados.itens}
+                  campos={camposDosItens}
+                  dados={itensDoPainel}
                   nome="Itens"
-                  contexto="menor e maior preço = lançados nas lojas escolhidas no período"
+                  contexto={`menor e maior preço = lançados nas lojas escolhidas no período · comparação ${nomeComparacao} = todas as operações escolhidas`}
                   countNoun="itens"
                   busca="Buscar item…"
                   preencher={preencher}
@@ -608,6 +651,19 @@ export function AbaVisaoGeral({
         <Secao titulo="Lojas" tourId={comTour ? 'plano-preco-visao-precos' : undefined}>
           <CartaoPrecoNasLojas
             consulta={consulta}
+            itemInicial={dados.itens[0]?.nome ?? null}
+            compacto={compacto}
+          />
+        </Secao>
+
+        <Secao
+          titulo="Mês a mês do item"
+          tourId={comTour ? 'plano-preco-visao-mes-item' : undefined}
+        >
+          <CartaoItemMesAMes
+            consulta={consulta}
+            dados={dados}
+            meses={resumo.meses}
             itemInicial={dados.itens[0]?.nome ?? null}
             compacto={compacto}
           />
@@ -656,12 +712,23 @@ export function AbaVisaoGeral({
             )}
             tabela={({ preencher }) => (
               <TabelaDoCartao
-                key={por}
+                key={`${por}|${lojasPorMes}`}
                 campos={camposDasLojas}
-                dados={unidades}
-                nome={por === 'loja' ? 'Lojas' : 'Regiões'}
-                contexto="gasto a mais ÷ faturamento = só os meses com faturamento"
-                countNoun={por === 'loja' ? 'lojas' : 'regiões'}
+                dados={lojasPorMes ? unidadesPorMes : unidades}
+                nome={`${por === 'loja' ? 'Lojas' : 'Regiões'}${lojasPorMes ? ' mês a mês' : ''}`}
+                contexto="gasto a mais ÷ faturamento e gasto total ÷ faturamento = só os meses com faturamento"
+                countNoun={lojasPorMes ? 'linhas' : por === 'loja' ? 'lojas' : 'regiões'}
+                acoes={
+                  <SegmentedControl<'periodo' | 'mes'>
+                    value={lojasPorMes ? 'mes' : 'periodo'}
+                    onChange={(v) => setLojasPorMes(v === 'mes')}
+                    ariaLabel="Período ou mês a mês"
+                    options={[
+                      { value: 'periodo', label: 'Período' },
+                      { value: 'mes', label: 'Mês a mês' },
+                    ]}
+                  />
+                }
                 busca={por === 'loja' ? 'Buscar loja…' : 'Buscar região…'}
                 preencher={preencher}
                 consulta={consulta}

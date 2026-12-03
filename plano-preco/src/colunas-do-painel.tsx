@@ -11,11 +11,12 @@ import {
   formatQuantidade,
   formatUnidade,
 } from './helpers'
-import type { ParteDoGasto, PrecoForaDoPadrao } from './types'
+import type { LojaNoMesDoItem, ParteDoGasto, PrecoForaDoPadrao } from './types'
 import {
   acimaDoMelhor,
   aMaisSobreFaturamento,
   diferenca,
+  pagoSobreFaturamento,
   type DesempenhoDaUnidade,
   type Totais,
 } from './visao-geral'
@@ -24,7 +25,8 @@ import {
 // declarado UMA vez e vira as duas coisas: a coluna do `DataReport` e a coluna do Excel do
 // Exportar dele — o arquivo sai com as mesmas colunas, na mesma ordem, que a tela.
 
-type Tipo = 'texto' | 'moeda' | 'pct' | 'numero'
+/** `variacao` = fração com sinal (+12,34%). */
+type Tipo = 'texto' | 'moeda' | 'pct' | 'variacao' | 'numero'
 
 export interface Campo<T> {
   id: string
@@ -39,9 +41,17 @@ export interface Campo<T> {
   destaque?: boolean
   /** Célula própria (o ⚠ do item); sem ela, o valor formatado pelo tipo. */
   celula?: (linha: T) => ReactNode
+  /** Começa escondida na tela (o botão de colunas a mostra); vai sempre no Excel. */
+  oculta?: boolean
 }
 
-const CALCULADORA = { texto: false, moeda: 'moeda', pct: 'percentual', numero: 'numero' } as const
+const CALCULADORA = {
+  texto: false,
+  moeda: 'moeda',
+  pct: 'percentual',
+  variacao: 'percentual',
+  numero: 'numero',
+} as const
 
 function formatar(tipo: Tipo, v: string | number | null): string {
   if (v === null || v === '') return '—'
@@ -49,6 +59,7 @@ function formatar(tipo: Tipo, v: string | number | null): string {
   const n = Number(v)
   if (tipo === 'moeda') return formatMoeda(n)
   if (tipo === 'pct') return formatPercentual(n)
+  if (tipo === 'variacao') return `${n > 0 ? '+' : ''}${formatPercentual(n)}`
   return formatQuantidade(n)
 }
 
@@ -88,117 +99,234 @@ export function excelDosCampos<T>(campos: Campo<T>[]): ColunaDoExcel<T>[] {
 const aMais = (p: { pago: number; pelo: number }) => p.pago - p.pelo
 const acima = (p: { pago: number; pelo: number }) => (p.pelo > 0 ? p.pago / p.pelo - 1 : null)
 
+/** A loja e os meses do menor ou do maior preço de um item (`grafico-lojas`). */
+export interface OndeFoi {
+  loja: string
+  meses: string[]
+}
+
+/** Um item no painel: o período, o "Comparar com" e o que vem do `grafico-lojas`. */
+export interface ItemDoPainel extends ParteDoGasto {
+  /** CB, Vasto ou CB e Vasto; `null` enquanto o `grafico-lojas` não chega. */
+  marca: string | null
+  menorEm: OndeFoi | null
+  maiorEm: OndeFoi | null
+  /** O mesmo item nos meses da comparação (todas as operações escolhidas); `null` sem compra. */
+  comp: { pago: number; quantidade: number } | null
+}
+
+const variacaoDe = (atual: number | null, anterior: number | null): number | null =>
+  atual === null || anterior === null || anterior <= 0 ? null : atual / anterior - 1
+const precoMedio = (pago: number, quantidade: number) => (quantidade > 0 ? pago / quantidade : null)
+const mesesPorExtenso = (meses: string[]) => meses.map(formatMes).join(', ') || null
+
 /** Os itens (cartões Gasto por categoria e Itens com mais gasto a mais). */
-export const CAMPOS_ITENS: Campo<ParteDoGasto>[] = [
-  {
-    id: 'nome',
-    titulo: 'Item',
-    tipo: 'texto',
-    valor: (i) => i.nome,
-    mobile: 'primary',
-    largura: 44,
-    celula: (i) => (
-      <span className="inline-flex items-center gap-1.5 whitespace-nowrap font-medium">
-        {i.foraDoPadrao > 0 && (
-          <TriangleAlert
-            className="h-3.5 w-3.5 shrink-0 text-warning"
-            aria-label="Tem preço fora do padrão"
-          />
-        )}
-        {i.nome}
-      </span>
-    ),
-  },
-  {
-    id: 'aMais',
-    titulo: 'Gasto a mais',
-    tipo: 'moeda',
-    valor: aMais,
-    mobile: 'primary',
-    largura: 18,
-    destaque: true,
-  },
-  {
-    id: 'acima',
-    titulo: 'Acima do melhor preço',
-    tipo: 'pct',
-    valor: acima,
-    mobile: 'detail',
-    largura: 14,
-  },
-  {
-    id: 'pago',
-    titulo: 'Pago',
-    tipo: 'moeda',
-    valor: (i) => i.pago,
-    mobile: 'detail',
-    largura: 18,
-  },
-  {
-    id: 'quantidade',
-    titulo: 'Quantidade',
-    tipo: 'numero',
-    valor: (i) => i.quantidade,
-    mobile: 'detail',
-    largura: 13,
-  },
-  {
-    id: 'unidade',
-    titulo: 'Unidade',
-    tipo: 'texto',
-    valor: (i) => formatUnidade(i.medida) || null,
-    mobile: 'detail',
-    largura: 9,
-  },
-  {
-    id: 'medio',
-    titulo: 'Preço médio',
-    tipo: 'moeda',
-    valor: (i) => (i.quantidade > 0 ? i.pago / i.quantidade : null),
-    mobile: 'detail',
-    largura: 14,
-  },
-  {
-    id: 'menor',
-    titulo: 'Menor preço',
-    tipo: 'moeda',
-    valor: (i) => i.menor,
-    mobile: 'detail',
-    largura: 14,
-  },
-  {
-    id: 'maior',
-    titulo: 'Maior preço',
-    tipo: 'moeda',
-    valor: (i) => i.maior,
-    mobile: 'detail',
-    largura: 14,
-  },
-  {
-    id: 'categoria',
-    titulo: 'Categoria',
-    tipo: 'texto',
-    valor: (i) => i.categoria || null,
-    mobile: 'detail',
-    largura: 24,
-  },
-  {
-    id: 'lojas',
-    titulo: 'Lojas',
-    tipo: 'numero',
-    valor: (i) => i.lojas,
-    mobile: 'detail',
-    largura: 8,
-  },
-  {
-    id: 'fora',
-    titulo: 'Preços fora do padrão',
-    tipo: 'numero',
-    valor: (i) => i.foraDoPadrao || null,
-    mobile: 'detail',
-    largura: 14,
-  },
-]
+export function camposItens(nomeComparacao: string): Campo<ItemDoPainel>[] {
+  return [
+    {
+      id: 'nome',
+      titulo: 'Item',
+      tipo: 'texto',
+      valor: (i) => i.nome,
+      mobile: 'primary',
+      largura: 44,
+      celula: (i) => (
+        <span className="inline-flex items-center gap-1.5 whitespace-nowrap font-medium">
+          {i.foraDoPadrao > 0 && (
+            <TriangleAlert
+              className="h-3.5 w-3.5 shrink-0 text-warning"
+              aria-label="Tem preço fora do padrão"
+            />
+          )}
+          {i.nome}
+        </span>
+      ),
+    },
+    {
+      id: 'aMais',
+      titulo: 'Gasto a mais',
+      tipo: 'moeda',
+      valor: aMais,
+      mobile: 'primary',
+      largura: 18,
+      destaque: true,
+    },
+    {
+      id: 'acima',
+      titulo: 'Acima do melhor preço',
+      tipo: 'pct',
+      valor: acima,
+      mobile: 'detail',
+      largura: 14,
+    },
+    {
+      id: 'pago',
+      titulo: 'Pago',
+      tipo: 'moeda',
+      valor: (i) => i.pago,
+      mobile: 'detail',
+      largura: 18,
+    },
+    {
+      id: 'pagoComp',
+      titulo: `Pago ${nomeComparacao}`,
+      tipo: 'moeda',
+      valor: (i) => i.comp?.pago ?? null,
+      mobile: 'detail',
+      largura: 18,
+    },
+    {
+      id: 'varPago',
+      titulo: 'Variação do pago',
+      tipo: 'variacao',
+      valor: (i) => variacaoDe(i.pago, i.comp?.pago ?? null),
+      mobile: 'detail',
+      largura: 12,
+    },
+    {
+      id: 'quantidade',
+      titulo: 'Quantidade',
+      tipo: 'numero',
+      valor: (i) => i.quantidade,
+      mobile: 'detail',
+      largura: 13,
+    },
+    {
+      id: 'quantidadeComp',
+      titulo: `Quantidade ${nomeComparacao}`,
+      tipo: 'numero',
+      valor: (i) => i.comp?.quantidade ?? null,
+      mobile: 'detail',
+      largura: 15,
+    },
+    {
+      id: 'unidade',
+      titulo: 'Unidade',
+      tipo: 'texto',
+      valor: (i) => formatUnidade(i.medida) || null,
+      mobile: 'detail',
+      largura: 9,
+    },
+    {
+      id: 'medio',
+      titulo: 'Preço médio',
+      tipo: 'moeda',
+      valor: (i) => precoMedio(i.pago, i.quantidade),
+      mobile: 'detail',
+      largura: 14,
+    },
+    {
+      id: 'medioComp',
+      titulo: `Preço médio ${nomeComparacao}`,
+      tipo: 'moeda',
+      valor: (i) => (i.comp ? precoMedio(i.comp.pago, i.comp.quantidade) : null),
+      mobile: 'detail',
+      largura: 16,
+    },
+    {
+      id: 'varMedio',
+      titulo: 'Variação do preço',
+      tipo: 'variacao',
+      valor: (i) =>
+        variacaoDe(
+          precoMedio(i.pago, i.quantidade),
+          i.comp ? precoMedio(i.comp.pago, i.comp.quantidade) : null
+        ),
+      mobile: 'detail',
+      largura: 12,
+    },
+    {
+      id: 'menor',
+      titulo: 'Menor preço',
+      tipo: 'moeda',
+      valor: (i) => i.menor,
+      mobile: 'detail',
+      largura: 14,
+    },
+    {
+      id: 'lojaMenor',
+      titulo: 'Loja do menor preço',
+      tipo: 'texto',
+      valor: (i) => i.menorEm?.loja ?? null,
+      mobile: 'detail',
+      largura: 28,
+    },
+    {
+      id: 'mesMenor',
+      titulo: 'Mês do menor preço',
+      tipo: 'texto',
+      valor: (i) => (i.menorEm ? mesesPorExtenso(i.menorEm.meses) : null),
+      mobile: 'detail',
+      largura: 12,
+    },
+    {
+      id: 'maior',
+      titulo: 'Maior preço',
+      tipo: 'moeda',
+      valor: (i) => i.maior,
+      mobile: 'detail',
+      largura: 14,
+    },
+    {
+      id: 'lojaMaior',
+      titulo: 'Loja do maior preço',
+      tipo: 'texto',
+      valor: (i) => i.maiorEm?.loja ?? null,
+      mobile: 'detail',
+      largura: 28,
+    },
+    {
+      id: 'mesMaior',
+      titulo: 'Mês do maior preço',
+      tipo: 'texto',
+      valor: (i) => (i.maiorEm ? mesesPorExtenso(i.maiorEm.meses) : null),
+      mobile: 'detail',
+      largura: 12,
+    },
+    {
+      id: 'categoria',
+      titulo: 'Categoria',
+      tipo: 'texto',
+      valor: (i) => i.categoria || null,
+      mobile: 'detail',
+      largura: 24,
+    },
+    {
+      id: 'marca',
+      titulo: 'Marca',
+      tipo: 'texto',
+      valor: (i) => i.marca,
+      mobile: 'detail',
+      largura: 11,
+    },
+    {
+      id: 'lojas',
+      titulo: 'Lojas',
+      tipo: 'numero',
+      valor: (i) => i.lojas,
+      mobile: 'detail',
+      largura: 8,
+    },
+    {
+      id: 'fora',
+      titulo: 'Preços fora do padrão',
+      tipo: 'numero',
+      valor: (i) => i.foraDoPadrao || null,
+      mobile: 'detail',
+      largura: 14,
+    },
+    {
+      // O número no plano só no Excel por padrão (R13: na tela, o item sem o número).
+      id: 'indice',
+      titulo: 'Nº no plano',
+      tipo: 'texto',
+      valor: (i) => i.indice || null,
+      mobile: 'detail',
+      largura: 11,
+      oculta: true,
+    },
+  ]
+}
 
 /** Um mês do período, com o mês da comparação ao lado (cartões da Evolução). */
 export interface MesDoPainel {
@@ -276,6 +404,14 @@ export function camposMeses(nomeComparacao: string): Campo<MesDoPainel>[] {
       largura: 16,
     },
     {
+      id: 'pagoSobreFat',
+      titulo: 'Gasto total ÷ faturamento',
+      tipo: 'pct',
+      valor: (m) => pagoSobreFaturamento(m.totais),
+      mobile: 'detail',
+      largura: 16,
+    },
+    {
       id: 'mesComp',
       titulo: `Mês ${nomeComparacao}`,
       tipo: 'texto',
@@ -303,8 +439,26 @@ export function camposMeses(nomeComparacao: string): Campo<MesDoPainel>[] {
   ]
 }
 
-/** As lojas (ou regiões) no período (cartão Desempenho das lojas). */
-export function camposLojas(por: 'loja' | 'regiao'): Campo<DesempenhoDaUnidade>[] {
+/** Uma loja (ou região) no período ou num mês (`mes`). */
+type UnidadeDoPainel = DesempenhoDaUnidade & { mes?: string }
+
+/**
+ * As lojas (ou regiões) no período ou, com `comMes`, em cada mês (cartão Desempenho das
+ * lojas).
+ */
+export function camposLojas(por: 'loja' | 'regiao', comMes = false): Campo<UnidadeDoPainel>[] {
+  const mes: Campo<UnidadeDoPainel>[] = comMes
+    ? [
+        {
+          id: 'mes',
+          titulo: 'Mês',
+          tipo: 'texto',
+          valor: (u) => (u.mes ? formatMes(u.mes) : null),
+          mobile: 'primary',
+          largura: 10,
+        },
+      ]
+    : []
   return [
     {
       id: 'nome',
@@ -313,8 +467,9 @@ export function camposLojas(por: 'loja' | 'regiao'): Campo<DesempenhoDaUnidade>[
       valor: (u) => u.nome,
       mobile: 'primary',
       largura: 30,
-      celula: (u) => <span className="font-medium">{u.nome}</span>,
+      celula: (u) => <span className="whitespace-nowrap font-medium">{u.nome}</span>,
     },
+    ...mes,
     por === 'loja'
       ? {
           id: 'regiao',
@@ -373,6 +528,14 @@ export function camposLojas(por: 'loja' | 'regiao'): Campo<DesempenhoDaUnidade>[
       mobile: 'primary',
       largura: 16,
     },
+    {
+      id: 'pagoSobreFat',
+      titulo: 'Gasto total ÷ faturamento',
+      tipo: 'pct',
+      valor: (u) => pagoSobreFaturamento(u.totais),
+      mobile: 'detail',
+      largura: 16,
+    },
   ]
 }
 
@@ -390,7 +553,19 @@ export interface LinhaLojaItem {
   meses: number
   /** Pago ÷ quantidade; sem quantidade, a média dos preços lançados. */
   medio: number
+  indice: string
+  marca: string
+  /** Preço médio do item na rede inteira no período. */
+  mediaRede: number
+  /** O preço do primeiro e do último mês com compra (`mes` = `AAAA-MM`). */
+  primeiro: { preco: number; mes: string }
+  ultimo: { preco: number; mes: string }
 }
+
+/** A loja acima de 140% ou abaixo de 60% do preço médio da rede no item. */
+export const FAIXA = 0.4
+
+const vsRede = (l: LinhaLojaItem) => (l.mediaRede > 0 ? l.medio / l.mediaRede - 1 : null)
 
 /** As lojas de um item (`comItem` = falso) ou cada loja em cada item (`comItem` = verdadeiro). */
 export function camposLojaItem(comItem: boolean): Campo<LinhaLojaItem>[] {
@@ -491,8 +666,79 @@ export function camposLojaItem(comItem: boolean): Campo<LinhaLojaItem>[] {
       mobile: 'detail',
       largura: 10,
     },
+    {
+      id: 'mediaRede',
+      titulo: 'Preço médio da rede',
+      tipo: 'moeda',
+      valor: (l) => l.mediaRede || null,
+      mobile: 'detail',
+      largura: 16,
+    },
+    {
+      id: 'vsRede',
+      titulo: 'Vs. média da rede',
+      tipo: 'variacao',
+      valor: vsRede,
+      mobile: 'detail',
+      largura: 12,
+    },
+    {
+      id: 'faixa',
+      titulo: 'Faixa ±40%',
+      tipo: 'texto',
+      valor: (l) => {
+        const v = vsRede(l)
+        return v === null ? null : v > FAIXA ? 'Acima' : v < -FAIXA ? 'Abaixo' : 'Dentro'
+      },
+      mobile: 'detail',
+      largura: 10,
+      celula: (l) => {
+        const v = vsRede(l)
+        if (v === null) return <span className="text-muted-foreground">—</span>
+        const fora = v > FAIXA ? 'Acima' : v < -FAIXA ? 'Abaixo' : null
+        return fora ? (
+          <span
+            className={cn(
+              'inline-flex whitespace-nowrap rounded-full px-2 text-xs font-medium',
+              fora === 'Acima' ? 'bg-warning/15 text-warning' : 'bg-primary/10 text-primary'
+            )}
+          >
+            {fora} da faixa
+          </span>
+        ) : (
+          <span className="text-xs text-muted-foreground">Dentro</span>
+        )
+      },
+    },
+    {
+      id: 'atual',
+      titulo: 'Preço atual',
+      tipo: 'moeda',
+      valor: (l) => l.ultimo.preco || null,
+      mobile: 'detail',
+      largura: 14,
+    },
+    {
+      id: 'mesAtual',
+      titulo: 'Mês do preço atual',
+      tipo: 'texto',
+      valor: (l) => (l.ultimo.mes ? formatMes(l.ultimo.mes) : null),
+      mobile: 'detail',
+      largura: 12,
+    },
+    {
+      id: 'varPeriodo',
+      titulo: 'Variação no período',
+      tipo: 'variacao',
+      valor: (l) =>
+        l.ultimo.mes > l.primeiro.mes && l.primeiro.preco > 0
+          ? l.ultimo.preco / l.primeiro.preco - 1
+          : null,
+      mobile: 'detail',
+      largura: 12,
+    },
     ...(comItem
-      ? [
+      ? ([
           {
             id: 'categoria',
             titulo: 'Categoria',
@@ -500,9 +746,174 @@ export function camposLojaItem(comItem: boolean): Campo<LinhaLojaItem>[] {
             valor: (l) => l.categoria || null,
             mobile: 'detail',
             largura: 24,
-          } as Campo<LinhaLojaItem>,
-        ]
+          },
+          {
+            id: 'marca',
+            titulo: 'Marca',
+            tipo: 'texto',
+            valor: (l) => l.marca || null,
+            mobile: 'detail',
+            largura: 11,
+          },
+          {
+            id: 'indice',
+            titulo: 'Nº no plano',
+            tipo: 'texto',
+            valor: (l) => l.indice || null,
+            mobile: 'detail',
+            largura: 11,
+            oculta: true,
+          },
+        ] satisfies Campo<LinhaLojaItem>[])
       : []),
+  ]
+}
+
+/** Um item num mês, nas operações escolhidas (cartão Preço do item mês a mês, Todos os itens). */
+export interface LinhaItemMes {
+  item: string
+  categoria: string
+  medida: string
+  mes: string
+  pago: number
+  pelo: number
+  quantidade: number
+  /** Menor e preço médio da rede no mês (`null` = o item não teve preço na rede). */
+  menorRede: number | null
+  medioRede: number | null
+}
+
+/** Uma loja escolhida num mês, num item (cartão Preço do item mês a mês, com o item). */
+export type LinhaLojaMes = LojaNoMesDoItem
+
+/** O mês a mês: cada item em cada mês (`porLoja` = falso) ou cada loja em cada mês do item. */
+export function camposMesAMes(porLoja: boolean): Campo<LinhaItemMes | LinhaLojaMes>[] {
+  const medio = (l: LinhaItemMes | LinhaLojaMes) =>
+    'loja' in l ? l.medio : precoMedio(l.pago, l.quantidade)
+  const medioRede = (l: LinhaItemMes | LinhaLojaMes) => l.medioRede || null
+  const primeiro: Campo<LinhaItemMes | LinhaLojaMes> = porLoja
+    ? {
+        id: 'loja',
+        titulo: 'Loja',
+        tipo: 'texto',
+        valor: (l) => ('loja' in l ? l.loja : null),
+        mobile: 'primary',
+        largura: 30,
+        celula: (l) => (
+          <span className="whitespace-nowrap font-medium">{'loja' in l ? l.loja : ''}</span>
+        ),
+      }
+    : {
+        id: 'item',
+        titulo: 'Item',
+        tipo: 'texto',
+        valor: (l) => ('item' in l ? l.item : null),
+        mobile: 'primary',
+        largura: 44,
+        celula: (l) => (
+          <span className="whitespace-nowrap font-medium">{'item' in l ? l.item : ''}</span>
+        ),
+      }
+  const doItem: Campo<LinhaItemMes | LinhaLojaMes>[] = porLoja
+    ? []
+    : [
+        {
+          id: 'unidade',
+          titulo: 'Unidade',
+          tipo: 'texto',
+          valor: (l) => ('medida' in l ? formatUnidade(l.medida) || null : null),
+          mobile: 'detail',
+          largura: 9,
+        },
+        {
+          id: 'categoria',
+          titulo: 'Categoria',
+          tipo: 'texto',
+          valor: (l) => ('categoria' in l ? l.categoria || null : null),
+          mobile: 'detail',
+          largura: 24,
+        },
+      ]
+  return [
+    primeiro,
+    {
+      id: 'mes',
+      titulo: 'Mês',
+      tipo: 'texto',
+      valor: (l) => formatMes(l.mes),
+      mobile: 'primary',
+      largura: 10,
+    },
+    {
+      id: 'medio',
+      titulo: 'Preço médio',
+      tipo: 'moeda',
+      valor: medio,
+      mobile: 'primary',
+      largura: 14,
+    },
+    {
+      id: 'menorRede',
+      titulo: 'Menor preço da rede',
+      tipo: 'moeda',
+      valor: (l) => l.menorRede || null,
+      mobile: 'detail',
+      largura: 14,
+    },
+    {
+      id: 'acima',
+      titulo: 'Acima do melhor preço',
+      tipo: 'pct',
+      valor: (l) => (l.pelo > 0 ? l.pago / l.pelo - 1 : null),
+      mobile: 'detail',
+      largura: 14,
+    },
+    {
+      id: 'medioRede',
+      titulo: 'Preço médio da rede',
+      tipo: 'moeda',
+      valor: medioRede,
+      mobile: 'detail',
+      largura: 16,
+    },
+    {
+      id: 'vsRede',
+      titulo: 'Vs. média da rede',
+      tipo: 'variacao',
+      valor: (l) => {
+        const m = medio(l)
+        const r = medioRede(l)
+        return m === null || r === null ? null : m / r - 1
+      },
+      mobile: 'detail',
+      largura: 12,
+    },
+    {
+      id: 'quantidade',
+      titulo: 'Quantidade',
+      tipo: 'numero',
+      valor: (l) => l.quantidade,
+      mobile: 'detail',
+      largura: 13,
+    },
+    {
+      id: 'pago',
+      titulo: 'Pago',
+      tipo: 'moeda',
+      valor: (l) => l.pago,
+      mobile: 'detail',
+      largura: 18,
+    },
+    {
+      id: 'aMais',
+      titulo: 'Gasto a mais',
+      tipo: 'moeda',
+      valor: (l) => l.pago - l.pelo,
+      mobile: 'detail',
+      largura: 18,
+      destaque: true,
+    },
+    ...doItem,
   ]
 }
 

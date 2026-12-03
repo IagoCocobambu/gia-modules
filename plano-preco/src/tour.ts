@@ -60,6 +60,14 @@ export const tour = defineTour({
       placement: 'top',
     },
     {
+      id: 'visao-mes-item',
+      screen: '/plano-preco',
+      target: '[data-tour="plano-preco-visao-mes-item"]',
+      title: 'Preço do item mês a mês',
+      body: 'O **preço médio pago** pelo **item** escolhido em cada mês, ao lado do **menor preço da rede** no mês (tracejado), com o preço atual e a variação no período. Expandido, a tabela traz cada loja em cada mês.',
+      placement: 'top',
+    },
+    {
       id: 'visao-consumo',
       screen: '/plano-preco',
       target: '[data-tour="plano-preco-visao-consumo"]',
@@ -72,7 +80,7 @@ export const tour = defineTour({
       screen: '/plano-preco',
       target: '[data-tour="plano-preco-visao-lojas"]',
       title: 'Desempenho das lojas',
-      body: 'Cada loja (ou região, no botão **Regiões**) pelo **gasto a mais sobre o faturamento**, com a régua das operações escolhidas. Expandido, o cartão traz a tabela com todas as lojas. **Exportar**, no alto do painel, baixa tudo em Excel.',
+      body: 'Cada loja (ou região, no botão **Regiões**) pelo **gasto a mais sobre o faturamento**, com a régua das operações escolhidas. Expandido, o cartão traz a tabela com todas as lojas, no período ou **mês a mês**. **Exportar**, no alto do painel, baixa tudo em Excel.',
       placement: 'top',
     },
   ],

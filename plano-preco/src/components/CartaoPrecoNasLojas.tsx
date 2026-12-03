@@ -43,6 +43,11 @@ const linha = (i: ItemDoGrafico, l: PrecoNaLoja): LinhaLojaItem => ({
   maximo: l.maximo,
   meses: l.meses,
   medio: precoMedio(l),
+  indice: i.indice,
+  marca: i.marca,
+  mediaRede: i.mediaRede,
+  primeiro: l.primeiro,
+  ultimo: l.ultimo,
 })
 
 const numeroDaLoja = (loja: string) =>
@@ -168,7 +173,7 @@ export function CartaoPrecoNasLojas({ consulta, itemInicial, compacto, tourId }:
       titulo="Preço do item nas lojas"
       descricao={
         item
-          ? `Preço médio pago por loja (pago ÷ quantidade). A régua é o preço médio das operações escolhidas.${extremos ? ` ${extremos[0].toUpperCase()}${extremos.slice(1)}.` : ''}`
+          ? `Preço médio pago por loja (pago ÷ quantidade). A régua é o preço médio das operações escolhidas${item.mediaRede > 0 ? `; o da rede inteira é ${formatMoeda(item.mediaRede)}${porUn}` : ''}.${extremos ? ` ${extremos[0].toUpperCase()}${extremos.slice(1)}.` : ''}`
           : 'Gasto a mais de cada loja, somando os itens. Expandido: cada loja em cada item — o que comprou, por quanto e quanto pagou acima do melhor preço da rede.'
       }
       acao={seletor}

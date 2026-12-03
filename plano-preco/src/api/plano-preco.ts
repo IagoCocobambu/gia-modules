@@ -4,6 +4,7 @@ import type {
   ConsumoResposta,
   Consulta,
   GraficoLojasResposta,
+  ItemMesesResposta,
   OperacaoDoEscopo,
   VisaoGeralResposta,
 } from '../types'
@@ -59,3 +60,33 @@ export const useGraficoLojas = (consulta: Consulta | null) =>
 /** O painel: por loja e mês (o período e a comparação), categorias, itens e preços fora do padrão. */
 export const useVisaoGeral = (consulta: Consulta | null) =>
   useAba<VisaoGeralResposta>('visao-geral', consulta)
+
+/**
+ * O cartão Preço do item mês a mês expandido: cada loja escolhida em cada mês, para UM item. Só
+ * busca com o item escolhido (`item` = `null` desliga).
+ */
+export function useItemMeses(consulta: Consulta | null, item: string | null) {
+  return useQuery({
+    queryKey: [
+      'plano-preco',
+      'item-meses',
+      consulta?.de,
+      consulta?.ate,
+      consulta?.operacoes.join(','),
+      item,
+    ],
+    queryFn: () =>
+      server.call<ItemMesesResposta>('item-meses', {
+        de: consulta!.de,
+        ate: consulta!.ate,
+        operacoes: consulta!.operacoes,
+        item: item!,
+      }),
+    enabled: consulta !== null && item !== null,
+    staleTime: Infinity,
+    gcTime: 30 * 60_000,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    retry: false,
+  })
+}

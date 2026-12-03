@@ -597,7 +597,21 @@ faturamento; em Todos os itens, sem gráfico, porque somaria unidades diferentes
 **Preços fora do padrão, por loja** (último da Visão geral, só com algum no período; o aviso
 laranja o abre em tela cheia — a janela da lista saiu). **Abas tiradas (03/12/2026, "Sim, tirar
 as abas")**: a tela é só o painel; saíram as 9 abas antigas, os 8 handlers que só elas usavam e o
-que dependia deles. Ficaram de fora dos cartões a Análise Marcas (já decidido), a variação do preço
-do 1º ao último mês por loja e item (Tabela Comparativa) e o gasto total ÷ faturamento por loja
-(Gasto vs. Faturamento) — voltam como coluna ou cartão se o usuário pedir. As seções §5–§19 ficam
-como registro das regras das abas.
+que dependia deles. **Cartões cobrem as tabelas das abas (03/12/2026, "Sim, cobrir todas")**:
+o que só as abas mostravam virou coluna ou cartão —
+
+| Aba antiga                              | Onde ficou                                                                                                                                           |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Plano Individual (item × mês)           | cartão novo **Preço do item mês a mês** (`CartaoItemMesAMes`): em Todos os itens, item × mês (`visao-geral`); com um item, loja × mês (`item-meses`) |
+| Gasto vs. Faturamento                   | Desempenho das lojas: botão **Período / Mês a mês** na tabela e a coluna **Gasto total ÷ faturamento** (também no mês a mês do painel)               |
+| Plano Comparativo (por item)            | Itens: pago, quantidade e preço médio da comparação e a variação de cada um                                                                          |
+| Gráfico Meses                           | Preço do item mês a mês: preço médio pago × menor preço da rede no mês                                                                               |
+| Tabela Comparativa                      | Preço do item nas lojas: preço atual (último mês com compra), variação do 1º ao último mês, preço médio da rede e Vs. média da rede                  |
+| Gráficos Comparativos                   | Preço do item nas lojas: Vs. média e **Faixa ±40%**                                                                                                  |
+| Marca, Nº, loja/mês do melhor e do pior | Itens: Marca, Nº no plano (coluna escondida, sempre no Excel), loja e mês do menor e do maior preço                                                  |
+
+Duas contas mudaram em relação às abas: a comparação **por item** usa todas as operações escolhidas
+nos dois períodos (os 4 números do alto seguem só as mesmas lojas), e a
+**Faixa ±40%** é medida contra o preço médio da **rede inteira** no item (pago ÷ quantidade), a
+mesma régua do subtítulo. Fica de fora só a Análise Marcas (decisão do usuário). As seções §5–§19
+ficam como registro das regras das abas.

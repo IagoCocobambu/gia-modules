@@ -255,7 +255,7 @@ export async function exportarVisaoGeral(
 export interface ColunaDoExcel<T> {
   titulo: string
   largura: number
-  formato?: 'moeda' | 'pct' | 'numero'
+  formato?: 'moeda' | 'pct' | 'variacao' | 'numero'
   valor: (linha: T) => string | number | null
 }
 
@@ -284,7 +284,12 @@ export async function exportarTabelaDoCartao<T>(
     LINHA_CABECALHO,
     colunas.map((c) => ({ titulo: c.titulo, largura: c.largura, direita: c.formato !== undefined }))
   )
-  const formato = { moeda: FORMATO_MOEDA_EXCEL, pct: '0.00%', numero: '#,##0.####' }
+  const formato = {
+    moeda: FORMATO_MOEDA_EXCEL,
+    pct: '0.00%',
+    variacao: '+0.00%;-0.00%;0.00%',
+    numero: '#,##0.####',
+  }
   let n = LINHA_CABECALHO + 1
   for (const l of linhas) {
     const linha = ws.getRow(n++)

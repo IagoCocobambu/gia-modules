@@ -11,12 +11,13 @@
 
 Módulo **só leitura** — não cria tabela nem migration no portal e não grava nada.
 
-| Handler (`src/server/`) | Fonte                                                                                                                                                                                                                                                                                                   | Acesso                    |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
-| `grafico-lojas.ts`      | o plano de preço (DW, schema `plano_preco`), por item e loja: soma, quantidade, mínimo e máximo dos preços > 0, os meses com compra, o pago e as mesmas compras pelo menor preço da rede no mês (cartão Preço do item nas lojas); e as linhas do menor e do maior preço de cada item (loja, mês, marca) | `GIA_SERVER_DATABASE_URL` |
-| `consumo.ts`            | a mesma tabela, por loja e item: a quantidade consumida no período (> 0) e o faturamento da loja (uma vez por mês)                                                                                                                                                                                      | `GIA_SERVER_DATABASE_URL` |
-| `operacoes.ts`          | `ctx.operacoes()` + `ctx.empresas()` (UF e `regiaoCb`): as operações do escopo do usuário, para o campo Operações — sem consulta ao DW                                                                                                                                                                  | —                         |
-| `visao-geral.ts`        | a mesma tabela, por loja e mês (o período e até 12 meses antes): pago e pago pelo menor preço da rede no mês, e o faturamento; por categoria e item no período; e os preços abaixo de 40% da mediana do item no mês                                                                                     | `GIA_SERVER_DATABASE_URL` |
+| Handler (`src/server/`) | Fonte                                                                                                                                                                                                                                                                                                                                                                              | Acesso                    |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| `grafico-lojas.ts`      | o plano de preço (DW, schema `plano_preco`), por item e loja: soma, quantidade, mínimo e máximo dos preços > 0, os meses com compra, o preço do 1º e do último mês, o pago e as mesmas compras pelo menor preço da rede no mês (cartão Preço do item nas lojas); o preço médio de cada item na rede inteira; e as linhas do menor e do maior preço de cada item (loja, mês, marca) | `GIA_SERVER_DATABASE_URL` |
+| `consumo.ts`            | a mesma tabela, por loja e item: a quantidade consumida no período (> 0) e o faturamento da loja (uma vez por mês)                                                                                                                                                                                                                                                                 | `GIA_SERVER_DATABASE_URL` |
+| `item-meses.ts`         | a mesma tabela, de **um item** (pela descrição): por loja escolhida e mês, o preço médio, a quantidade, o pago, as mesmas compras pelo menor preço da rede no mês, o menor e o preço médio da rede no mês (cartão Preço do item mês a mês, só expandido)                                                                                                                           | `GIA_SERVER_DATABASE_URL` |
+| `operacoes.ts`          | `ctx.operacoes()` + `ctx.empresas()` (UF e `regiaoCb`): as operações do escopo do usuário, para o campo Operações — sem consulta ao DW                                                                                                                                                                                                                                             | —                         |
+| `visao-geral.ts`        | a mesma tabela, por loja e mês (o período e até 12 meses antes): pago e pago pelo menor preço da rede no mês, e o faturamento; por categoria e item no período; por item e mês (pago, pelo menor preço, quantidade) e o menor e o preço médio de cada item na rede em cada mês; e os preços abaixo de 40% da mediana do item no mês                                                | `GIA_SERVER_DATABASE_URL` |
 
 - **Fonte oficial** (decisão do usuário, 01/12/2026; `docs/conceito.md` §20): o schema
   `plano_preco` do DW — `planos` (o último plano válido de cada operação e mês: `is_last` e
@@ -67,7 +68,8 @@ Módulo **só leitura** — não cria tabela nem migration no portal e não grav
 
 Grupo na árvore de Grupos e Papéis: Planos › Plano de Preço.
 
-**Erros do handler**: 422 (período ausente ou inválido; nenhuma operação), 403 (sem permissão;
+**Erros do handler**: 422 (período ausente ou inválido; nenhuma operação; item vazio ou com mais
+de 200 caracteres no `item-meses`), 403 (sem permissão;
 operação fora do escopo), 503 (falha no
 banco do DW), 504 (DW passou de 30 s). O detalhe técnico fica no log com o prefixo
 `[plano-preco]`.
@@ -77,9 +79,12 @@ banco do DW), 504 (DW passou de 30 s). O detalhe técnico fica no log com o pref
 - Substitui o painel **Plano de Preços** do Superset. As 9 abas dele viraram, na 0.1.0, um
   **painel de cartões** (decisão do usuário, 03/12/2026; `docs/conceito.md` §22.1): cada cartão
   expande em tela cheia com o gráfico e a tabela completa (`DataReport`). O que cada aba mostrava
-  está nos cartões (mapa em `docs/artefatos/painel-cartoes-propostas.html`); saíram de vez a
-  Análise Marcas, as colunas Loja do melhor/pior preço e o total "média com zeros × quantidade"
-  (o total é o pago de fato).
+  está nos cartões (mapa em `docs/artefatos/painel-cartoes-propostas.html`) — comparação por item,
+  marca, Nº no plano, loja e mês do melhor/pior preço, média da rede, Faixa ±40%, variação do 1º
+  ao último mês, gasto total ÷ faturamento e o mês a mês do item; saíram de vez a Análise Marcas e
+  o total "média com zeros × quantidade" (o total é o pago de fato). A comparação por item usa
+  todas as operações escolhidas nos dois períodos, e a Faixa ±40% é medida contra a média da rede
+  inteira.
 - **Gasto a mais sobre faturamento corrigido** (decisão do usuário, 30/11/2026): a conta do
   Superset dava ~−0,18% todo mês (menor preço zero das lojas que não compraram, sinal trocado,
   faturamento somado uma vez por item). Explicação em `docs/gasto-a-mais-correcao.md`.

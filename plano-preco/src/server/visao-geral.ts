@@ -14,7 +14,11 @@ import { defineHandler, HttpError, sql } from '@gia-cb/sdk/server'
 // - VG3: preço fora do padrão = preço > 0 abaixo de 40% da mediana dos preços do item no mês na
 //   rede (ex.: o preço do kg num item comprado por balde). Entra na conta COMO VEM — só é
 //   sinalizado (decisão do usuário, 03/12/2026);
-// - faturamento da loja, UMA vez por mês (Plano de Contas, índice 1000).
+// - faturamento da loja, UMA vez por mês (Plano de Contas, índice 1000);
+// - cada item em cada mês (o período e os meses antes dele): pago, pelo melhor preço e
+//   quantidade nas operações escolhidas — o cartão Preço do item mês a mês e a comparação de
+//   cada item (03/12/2026); e, nos meses do período, o menor preço e o preço médio do item na
+//   REDE inteira (Σ preço × quantidade ÷ Σ quantidade; sem quantidade, a média dos preços).
 // Ficam fora a loja de teste, as linhas de total e as de categoria.
 //
 // REGRA: handler auto-contido — só importa de @gia-cb/sdk/server. `consultar` é o mesmo do
@@ -44,6 +48,8 @@ interface LojaNoMes {
 
 interface Parte {
   nome: string
+  /** Número do item no plano (`1.1`); vazio na categoria. */
+  indice: string
   /** Categoria do item (vazia na linha de categoria). */
   categoria: string
   medida: string
@@ -71,6 +77,25 @@ interface PrecoForaDoPadrao {
   quantidade: number
 }
 
+/** Um item num mês, nas operações escolhidas. */
+interface ItemNoMes {
+  mes: string
+  item: string
+  pago: number
+  pelo: number
+  quantidade: number
+}
+
+/** Um item num mês do período, na rede inteira. */
+interface ItemNaRede {
+  mes: string
+  item: string
+  /** Menor preço > 0 lançado na rede. */
+  menor: number
+  /** Σ preço × quantidade ÷ Σ quantidade; sem quantidade, a média dos preços > 0. */
+  medio: number
+}
+
 interface Resposta {
   de: string
   ate: string
@@ -79,6 +104,10 @@ interface Resposta {
   categorias: Parte[]
   itens: Parte[]
   foraDoPadrao: PrecoForaDoPadrao[]
+  /** Do 1º mês da comparação ao último do período. */
+  itensNoMes: ItemNoMes[]
+  /** Só os meses do período. */
+  itensNaRede: ItemNaRede[]
 }
 
 const MES = /^(\d{4})-(0[1-9]|1[0-2])$/
@@ -172,7 +201,7 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
     'visão geral',
     () => sql<
       Array<{
-        tipo: 'loja' | 'categoria' | 'item' | 'fora'
+        tipo: 'loja' | 'categoria' | 'item' | 'fora' | 'imes' | 'rede'
         am: number | null
         nome: string | null
         extra: string | null
@@ -184,6 +213,7 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
         v4: string | null
         v5: string | null
         v6: string | null
+        idx: string | null
       }>
     >`
       with base as (
@@ -227,7 +257,9 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
       -- O menor preço e a mediana de cada produto no mês, na rede inteira (preço > 0).
       est as (
         select am, idx, d, min(preco) as menor,
-               percentile_cont(0.5) within group (order by preco) as mediana
+               percentile_cont(0.5) within group (order by preco) as mediana,
+               case when sum(quantidade) > 0 then sum(preco * quantidade) / sum(quantidade)
+                    else avg(preco) end as medio
         from base where preco > 0 group by am, idx, d
       ),
       compras as (
@@ -243,7 +275,7 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
       select 'loja' as tipo, l.am, l.loja as nome, l.regiao as extra, null as medida,
              coalesce(c.pago, 0)::text as v1, coalesce(c.pelo, 0)::text as v2,
              l.faturamento::text as v3, null as n,
-             null as v4, null as v5, null as v6
+             null as v4, null as v5, null as v6, null as idx
       from lojas l
       left join (
         select am, loja, sum(preco * quantidade) as pago, sum(menor * quantidade) as pelo
@@ -253,20 +285,29 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
       select 'categoria', null, categoria, null, null,
              sum(preco * quantidade)::text, sum(menor * quantidade)::text,
              sum(quantidade)::text, count(*) filter (where fora)::text,
-             min(preco)::text, max(preco)::text, count(distinct loja)::text
+             min(preco)::text, max(preco)::text, count(distinct loja)::text, null
       from compras where am between ${inicio} and ${fim}
       group by categoria
       union all
       select 'item', null, d, max(categoria), max(medida),
              sum(preco * quantidade)::text, sum(menor * quantidade)::text,
              sum(quantidade)::text, count(*) filter (where fora)::text,
-             min(preco)::text, max(preco)::text, count(distinct loja)::text
+             min(preco)::text, max(preco)::text, count(distinct loja)::text, idx
       from compras where am between ${inicio} and ${fim}
       group by idx, d
       union all
       select 'fora', am, loja, d, medida, preco::text, mediana::text, quantidade::text, null,
-             null, null, null
+             null, null, null, null
       from compras where am between ${inicio} and ${fim} and fora
+      union all
+      select 'imes', am, d, null, null,
+             sum(preco * quantidade)::text, sum(menor * quantidade)::text,
+             sum(quantidade)::text, null, null, null, null, idx
+      from compras group by am, idx, d
+      union all
+      select 'rede', am, d, null, null, menor::text, medio::text, null, null,
+             null, null, null, idx
+      from est where am between ${inicio} and ${fim}
     `
   )
 
@@ -274,8 +315,25 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
   const categorias: Parte[] = []
   const itens: Parte[] = []
   const foraDoPadrao: PrecoForaDoPadrao[] = []
+  const itensNoMes: ItemNoMes[] = []
+  const itensNaRede: ItemNaRede[] = []
   for (const l of linhas) {
-    if (l.tipo === 'loja') {
+    if (l.tipo === 'imes') {
+      itensNoMes.push({
+        mes: textoDoMes(Number(l.am)),
+        item: (l.nome ?? '').trim(),
+        pago: numero(l.v1),
+        pelo: numero(l.v2),
+        quantidade: numero(l.v3),
+      })
+    } else if (l.tipo === 'rede') {
+      itensNaRede.push({
+        mes: textoDoMes(Number(l.am)),
+        item: (l.nome ?? '').trim(),
+        menor: numero(l.v1),
+        medio: numero(l.v2),
+      })
+    } else if (l.tipo === 'loja') {
       const fat = l.v3 === null ? null : numero(l.v3)
       lojas.push({
         mes: textoDoMes(Number(l.am)),
@@ -298,6 +356,7 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
     } else {
       const parte: Parte = {
         nome: (l.nome ?? '').trim() || 'Sem categoria',
+        indice: (l.idx ?? '').trim(),
         categoria: l.tipo === 'item' ? (l.extra ?? '').trim() : '',
         medida: (l.medida ?? '').trim(),
         pago: numero(l.v1),
@@ -321,7 +380,7 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
       a.item.localeCompare(b.item, 'pt-BR')
   )
 
-  return { de, ate, lojas, categorias, itens, foraDoPadrao }
+  return { de, ate, lojas, categorias, itens, foraDoPadrao, itensNoMes, itensNaRede }
 })
 
 export const config = { secrets: ['GIA_SERVER_DATABASE_URL'] }
