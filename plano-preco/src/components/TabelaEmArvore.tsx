@@ -6,6 +6,7 @@ import {
   achatarArvore,
   filtrarArvore,
   idsDosGrupos,
+  itensComCaminho,
   paraBusca,
   quantosItens,
   type GrupoDaArvore,
@@ -20,8 +21,12 @@ import type { Consulta } from '../types'
 // fechados (uma linha por grupo); a linha do grupo traz só o que se soma entre itens (ex.: o
 // pago, o gasto a mais — `noGrupo` do campo). A busca é desta tabela, não a do `DataReport`:
 // a dele filtra linha a linha e separaria o item do seu grupo; esta mantém o caminho e abre os
-// grupos que têm resultado. Exportar leva todos os itens (abertos ou não, com a busca), uma
-// linha por item, com uma coluna para cada nível de grupo.
+// grupos que têm resultado. O "Filtrar por coluna" é o do `DataReport` (pedido do usuário,
+// 03/12/2026: a barra igual à das outras tabelas), linha a linha: a linha do grupo é filtrada
+// pelo valor dela (a soma dos itens) e o item pelo dele; o nome do item leva o caminho dos
+// grupos, então filtrar a loja pelo nome mantém os itens dela. Exportar leva o que a tabela
+// mostra com a busca e os filtros, uma linha por item, com uma coluna para cada nível de grupo
+// — o grupo FECHADO entra com todos os itens dele.
 
 const RECUO = ['', 'pl-6', 'pl-12', 'pl-[4.5rem]']
 
@@ -110,7 +115,9 @@ export function TabelaEmArvore<T>({
       {
         id: 'nome',
         header: tituloNome,
-        accessorFn: (l) => (l.tipo === 'grupo' ? l.grupo.nome : nomeDoItem(l.item)),
+        // O filtro da coluna lê este valor: o item leva os grupos acima dele.
+        accessorFn: (l) =>
+          l.tipo === 'grupo' ? l.grupo.nome : [...l.caminho, nomeDoItem(l.item)].join(' · '),
         // Largura para o nome inteiro (a coluna é fixa à esquerda: rola junto com o resto).
         size: largura,
         meta: { mobile: 'primary', calculadora: false },
@@ -177,16 +184,16 @@ export function TabelaEmArvore<T>({
     [campos]
   )
 
-  const exportar = async () => {
-    // Uma linha por item, com o caminho dos grupos (a busca vale; aberto ou fechado, não).
-    const out: { caminho: string[]; item: T }[] = []
-    const descer = (lista: GrupoDaArvore<T>[], caminho: string[]) => {
-      for (const g of lista) {
-        if (g.grupos.length) descer(g.grupos, [...caminho, g.nome])
-        else for (const item of g.itens) out.push({ caminho: [...caminho, g.nome], item })
-      }
-    }
-    descer(filtrados, [])
+  const exportar = async (visiveis: LinhaDaArvore<T>[]) => {
+    // Uma linha por item, com o caminho dos grupos: o que a tabela mostra (busca e filtros);
+    // o grupo fechado entra com todos os itens dele, o aberto pelos itens à vista.
+    const out = visiveis.flatMap((l) =>
+      l.tipo === 'item'
+        ? [{ caminho: l.caminho, item: l.item }]
+        : l.aberto
+          ? []
+          : itensComCaminho([l.grupo], l.caminho)
+    )
     const colunasExcel: ColunaDoExcel<{ caminho: string[]; item: T }>[] = [
       ...niveis.map((n, k) => ({
         titulo: n,
@@ -212,7 +219,6 @@ export function TabelaEmArvore<T>({
       getRowId={(l) => l.id}
       sorting={sorting}
       onSortingChange={setSorting}
-      conditionalFilters={false}
       columnPinning={{ left: ['nome'] }}
       linhaFixa={(l) => l.tipo === 'grupo' && l.nivel === 0 && l.aberto}
       secaoDaLinha={(l) => l.secao}

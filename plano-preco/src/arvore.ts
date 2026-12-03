@@ -27,8 +27,18 @@ export type LinhaDaArvore<T> =
       /** Todos os itens debaixo do grupo (para o valor do grupo nas colunas). */
       todos: T[]
       secao: string
+      /** Os nomes dos grupos acima deste (vazio no 1º nível). */
+      caminho: string[]
     }
-  | { tipo: 'item'; id: string; nivel: number; item: T; secao: string }
+  | {
+      tipo: 'item'
+      id: string
+      nivel: number
+      item: T
+      secao: string
+      /** Os nomes dos grupos acima do item (ex.: `['03.CB JK', 'CAMARÃO']`). */
+      caminho: string[]
+    }
 
 /** Todos os itens debaixo do grupo, em qualquer nível. */
 export function itensDe<T>(g: GrupoDaArvore<T>): T[] {
@@ -38,6 +48,18 @@ export function itensDe<T>(g: GrupoDaArvore<T>): T[] {
 /** Os ids de todos os grupos (para "Abrir todos"). */
 export function idsDosGrupos<T>(grupos: GrupoDaArvore<T>[]): string[] {
   return grupos.flatMap((g) => [g.id, ...idsDosGrupos(g.grupos)])
+}
+
+/** Cada item debaixo dos grupos da lista, com o caminho até ele (para o Excel). */
+export function itensComCaminho<T>(
+  grupos: GrupoDaArvore<T>[],
+  caminho: string[] = []
+): { caminho: string[]; item: T }[] {
+  return grupos.flatMap((g) =>
+    g.grupos.length
+      ? itensComCaminho(g.grupos, [...caminho, g.nome])
+      : g.itens.map((item) => ({ caminho: [...caminho, g.nome], item }))
+  )
 }
 
 /** Sem acento e em minúsculas, para a busca. */
@@ -116,7 +138,12 @@ export function achatarArvore<T>(
   }
 
   const out: LinhaDaArvore<T>[] = []
-  const descer = (lista: GrupoDaArvore<T>[], nivel: number, secao: string | null) => {
+  const descer = (
+    lista: GrupoDaArvore<T>[],
+    nivel: number,
+    secao: string | null,
+    caminho: string[]
+  ) => {
     for (const g of ordenarGrupos(lista)) {
       const s = secao ?? g.id
       const aberto = abertos.has(g.id)
@@ -128,9 +155,11 @@ export function achatarArvore<T>(
         aberto,
         todos: itensDe(g),
         secao: s,
+        caminho,
       })
       if (!aberto) continue
-      if (g.grupos.length) descer(g.grupos, nivel + 1, s)
+      const abaixo = [...caminho, g.nome]
+      if (g.grupos.length) descer(g.grupos, nivel + 1, s, abaixo)
       else
         ordenarItens(g.itens).forEach((item) =>
           out.push({
@@ -139,11 +168,12 @@ export function achatarArvore<T>(
             nivel: nivel + 1,
             item,
             secao: s,
+            caminho: abaixo,
           })
         )
     }
   }
-  descer(grupos, 0, null)
+  descer(grupos, 0, null, [])
   return out
 }
 

@@ -50,6 +50,11 @@ Primeira versão, a partir do painel **Plano de Preços** do Superset sobre
   `docs/artefatos/pago-por-loja-propostas.html`): uma linha por loja com o período, da que mais
   gastou a mais para a que menos, e os meses dela ao abrir. Componente novo `TabelaMesAMes`; o
   `TabelaEmArvore` ganhou `contagem` e `colunaDoItem`. Sem mudança no servidor.
+- **Filtrar por coluna na árvore (03/12/2026)**: pedido do usuário ("cadê os outros itens do data
+  report?"). As tabelas em árvore voltam a ter o filtro por coluna do `DataReport`, como as
+  outras: linha a linha (o grupo pelo valor somado, o item pelo dele), o nome do item com o
+  caminho dos grupos (filtrar a loja mantém os itens dela). O Exportar segue busca e filtros; o
+  grupo fechado entra com todos os itens.
 - **Seletor por categoria e tabela em árvore (03/12/2026)**: pedido do usuário. O cartão Preço do
   item mês a mês abre em **Todos os itens**: gráfico do % acima do melhor preço em cada mês e, na
   tela cheia, a árvore categoria → item com um mês por coluna (Preço médio / % acima / Pago /
