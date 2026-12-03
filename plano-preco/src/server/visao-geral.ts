@@ -51,6 +51,13 @@ interface Parte {
   pelo: number
   /** Quantos lançamentos fora do padrão (VG3) entraram. */
   foraDoPadrao: number
+  /** Quantidade comprada (só faz sentido no item: a categoria mistura unidades). */
+  quantidade: number
+  /** Menor e maior preço lançado no período (preço > 0), nas lojas escolhidas. */
+  menor: number | null
+  maior: number | null
+  /** Lojas que compraram. */
+  lojas: number
 }
 
 interface PrecoForaDoPadrao {
@@ -174,6 +181,9 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
         v2: string | null
         v3: string | null
         n: string | null
+        v4: string | null
+        v5: string | null
+        v6: string | null
       }>
     >`
       with base as (
@@ -232,7 +242,8 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
       )
       select 'loja' as tipo, l.am, l.loja as nome, l.regiao as extra, null as medida,
              coalesce(c.pago, 0)::text as v1, coalesce(c.pelo, 0)::text as v2,
-             l.faturamento::text as v3, null as n
+             l.faturamento::text as v3, null as n,
+             null as v4, null as v5, null as v6
       from lojas l
       left join (
         select am, loja, sum(preco * quantidade) as pago, sum(menor * quantidade) as pelo
@@ -240,18 +251,21 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
       ) c using (am, loja)
       union all
       select 'categoria', null, categoria, null, null,
-             sum(preco * quantidade)::text, sum(menor * quantidade)::text, null,
-             count(*) filter (where fora)::text
+             sum(preco * quantidade)::text, sum(menor * quantidade)::text,
+             sum(quantidade)::text, count(*) filter (where fora)::text,
+             min(preco)::text, max(preco)::text, count(distinct loja)::text
       from compras where am between ${inicio} and ${fim}
       group by categoria
       union all
       select 'item', null, d, max(categoria), max(medida),
-             sum(preco * quantidade)::text, sum(menor * quantidade)::text, null,
-             count(*) filter (where fora)::text
+             sum(preco * quantidade)::text, sum(menor * quantidade)::text,
+             sum(quantidade)::text, count(*) filter (where fora)::text,
+             min(preco)::text, max(preco)::text, count(distinct loja)::text
       from compras where am between ${inicio} and ${fim}
       group by idx, d
       union all
-      select 'fora', am, loja, d, medida, preco::text, mediana::text, quantidade::text, null
+      select 'fora', am, loja, d, medida, preco::text, mediana::text, quantidade::text, null,
+             null, null, null
       from compras where am between ${inicio} and ${fim} and fora
     `
   )
@@ -289,6 +303,10 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
         pago: numero(l.v1),
         pelo: numero(l.v2),
         foraDoPadrao: numero(l.n),
+        quantidade: numero(l.v3),
+        menor: l.v4 === null ? null : numero(l.v4),
+        maior: l.v5 === null ? null : numero(l.v5),
+        lojas: numero(l.v6),
       }
       ;(l.tipo === 'item' ? itens : categorias).push(parte)
     }

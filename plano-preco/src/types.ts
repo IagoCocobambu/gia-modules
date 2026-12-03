@@ -482,6 +482,13 @@ export interface ParteDoGasto {
   pelo: number
   /** Quantos lançamentos fora do padrão (VG3) entraram. */
   foraDoPadrao: number
+  /** Quantidade comprada (só faz sentido no item: a categoria mistura unidades). */
+  quantidade: number
+  /** Menor e maior preço lançado no período (preço > 0), nas lojas escolhidas. */
+  menor: number | null
+  maior: number | null
+  /** Lojas que compraram. */
+  lojas: number
 }
 
 /** Um preço abaixo de 40% da mediana do item no mês (VG3): entra na conta, só é sinalizado. */

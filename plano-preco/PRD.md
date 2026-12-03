@@ -153,7 +153,10 @@ faturamento) com a variação contra o **ano anterior** ou o **período anterior
 nas mesmas lojas; aviso dos **preços fora do padrão** (abaixo de 40% da mediana do item no mês)
 com a lista; evolução mês a mês (pago × melhor preço; % acima com a comparação); gasto por
 categoria e itens com mais gasto a mais; lojas e regiões pelo gasto a mais ÷ faturamento.
-Exportar com 5 planilhas. Handler `visao-geral`.
+Exportar com 5 planilhas. Handler `visao-geral`. Cada cartão de gráfico **expande em tela cheia**
+com o gráfico no alto e o `DataReport` completo embaixo (conceito §22.1, proposta B): mês a mês,
+itens por categoria, itens (com quantidade, preço médio, menor e maior preço, lojas) e lojas ou
+regiões — busca, filtros, ordenação, calculadora e Exportar das linhas filtradas.
 
 ### RF-11: Aba Gráfico Comparativo (Lojas)
 

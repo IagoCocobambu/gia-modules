@@ -48,7 +48,7 @@ export const tour = defineTour({
       screen: '/plano-preco',
       target: '[data-tour="plano-preco-visao-evolucao"]',
       title: 'Mês a mês',
-      body: 'O **pago** ao lado do que as mesmas compras custariam pelo **melhor preço da rede**, e o **% acima do melhor preço** em cada mês, com a comparação tracejada. Passe o mouse num mês para ver os números.',
+      body: 'O **pago** ao lado do que as mesmas compras custariam pelo **melhor preço da rede**, e o **% acima do melhor preço** em cada mês, com a comparação tracejada. Passe o mouse num mês para ver os números. O botão **Expandir**, no canto de cada cartão, abre o gráfico em tela cheia com a **tabela completa** (busca, filtros e Exportar).',
       placement: 'top',
     },
     {
@@ -64,7 +64,7 @@ export const tour = defineTour({
       screen: '/plano-preco',
       target: '[data-tour="plano-preco-visao-lojas"]',
       title: 'Desempenho das lojas',
-      body: 'Cada loja (ou região, no botão **Regiões**) pelo **gasto a mais sobre o faturamento**, com a régua das operações escolhidas, e a tabela com os números. **Exportar**, no alto da aba, baixa tudo em Excel.',
+      body: 'Cada loja (ou região, no botão **Regiões**) pelo **gasto a mais sobre o faturamento**, com a régua das operações escolhidas. Expandido, o cartão traz a tabela com todas as lojas. **Exportar**, no alto da aba, baixa tudo em Excel.',
       placement: 'top',
     },
     {

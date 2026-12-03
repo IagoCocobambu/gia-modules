@@ -1087,3 +1087,53 @@ export async function exportarVisaoGeral(
 
   await baixar(wb, 'Visão geral', consulta)
 }
+
+/** Uma coluna da planilha de um cartão do painel. */
+export interface ColunaDoExcel<T> {
+  titulo: string
+  largura: number
+  formato?: 'moeda' | 'pct' | 'numero'
+  valor: (linha: T) => string | number | null
+}
+
+/**
+ * Excel da tabela de um cartão do painel em tela cheia (§22.1): uma planilha com as linhas que a
+ * tabela mostra (com a busca e os filtros), nas colunas dadas.
+ */
+export async function exportarTabelaDoCartao<T>(
+  nome: string,
+  contexto: string,
+  colunas: ColunaDoExcel<T>[],
+  linhas: T[],
+  consulta: Consulta
+): Promise<void> {
+  const { Workbook } = await import('exceljs')
+  const wb = new Workbook()
+  wb.creator = NOME_MODULO
+  const ws = wb.addWorksheet(nome.replace(/[\\/?*[\]:]/g, ' ').slice(0, 31))
+  topo(
+    ws,
+    `${NOME_MODULO} · ${nome} · ${formatPeriodo(consulta.de, consulta.ate)}`,
+    [consulta.rotuloOperacoes, contexto].filter(Boolean).join(' · ')
+  )
+  cabecalho(
+    ws,
+    LINHA_CABECALHO,
+    colunas.map((c) => ({ titulo: c.titulo, largura: c.largura, direita: c.formato !== undefined }))
+  )
+  const formato = { moeda: FORMATO_MOEDA_EXCEL, pct: '0.00%', numero: '#,##0.####' }
+  let n = LINHA_CABECALHO + 1
+  for (const l of linhas) {
+    const linha = ws.getRow(n++)
+    linha.values = colunas.map((c) => c.valor(l))
+    colunas.forEach((c, k) => {
+      if (c.formato) linha.getCell(k + 1).numFmt = formato[c.formato]
+    })
+  }
+  ws.views = [{ state: 'frozen', ySplit: LINHA_CABECALHO, xSplit: 1 }]
+  ws.autoFilter = {
+    from: { row: LINHA_CABECALHO, column: 1 },
+    to: { row: Math.max(n - 1, LINHA_CABECALHO + 1), column: colunas.length },
+  }
+  await baixar(wb, nome, consulta)
+}

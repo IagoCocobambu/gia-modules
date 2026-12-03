@@ -11,7 +11,16 @@ import {
   type ColumnDef,
 } from '@gia-cb/ui'
 import { cn } from '@gia-cb/ui/cn'
-import { exportarVisaoGeral } from '../exportar'
+import {
+  camposLojas,
+  camposMeses,
+  CAMPOS_ITENS,
+  colunasDosCampos,
+  excelDosCampos,
+  type Campo,
+  type MesDoPainel,
+} from '../colunas-do-painel'
+import { exportarTabelaDoCartao, exportarVisaoGeral } from '../exportar'
 import { COR } from '../graficos'
 import {
   formatMes,
@@ -38,6 +47,7 @@ import {
   variacao,
   type DesempenhoDaUnidade,
 } from '../visao-geral'
+import { CartaoPainel } from './CartaoPainel'
 import { BarrasRanking, type ItemRanking } from './graficos/BarrasRanking'
 import { CartaoKpi } from './graficos/CartaoKpi'
 import { ColunasAgrupadas, LegendaDeSeries } from './graficos/ColunasAgrupadas'
@@ -54,6 +64,10 @@ import { LinhasNoTempo } from './graficos/LinhasNoTempo'
 // - Composição: o gasto por categoria e os itens com mais gasto a mais (`BarrasRanking`);
 // - Desempenho das lojas: gasto a mais ÷ faturamento por loja ou região (`BarrasRanking`) e
 //   a tabela das lojas (`DataReport`).
+//
+// Cada cartão é um `CartaoPainel` (§22.1, proposta B de docs/artefatos/painel-cartoes-propostas.html):
+// o botão do canto abre o cartão em tela cheia, com o gráfico no alto e a tabela completa
+// (`DataReport`) embaixo — mês a mês, itens por categoria, itens, lojas ou regiões.
 //
 // A página rola; os gráficos não (decisão do modelo). No celular, quem rola é a tela.
 // Os cartões não levam a dica do `CartaoKpi` (`ajuda`): o tooltip só pelo `Dica`, com mouse
@@ -78,6 +92,52 @@ function pct1(v: number | null): string {
     : `${(v * 100).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`
 }
 
+/** A tabela de um cartão em tela cheia: o `DataReport` com o Exportar em Excel. */
+function TabelaDoCartao<T>({
+  campos,
+  dados,
+  nome,
+  contexto,
+  countNoun,
+  busca,
+  preencher,
+  consulta,
+}: {
+  campos: Campo<T>[]
+  dados: T[]
+  /** Nome da planilha e do arquivo. */
+  nome: string
+  contexto: string
+  countNoun: string
+  busca: string
+  preencher: boolean
+  consulta: Consulta
+}) {
+  const colunas = useMemo(() => colunasDosCampos(campos), [campos])
+  return (
+    <DataReport<T>
+      columns={colunas}
+      data={dados}
+      countNoun={countNoun}
+      pageSize={50}
+      enableSorting
+      globalSearch
+      searchPlaceholder={busca}
+      calculadora
+      fillHeight={preencher}
+      fullscreenToggle={false}
+      onExport={async (linhas) => {
+        try {
+          await exportarTabelaDoCartao(nome, contexto, excelDosCampos(campos), linhas, consulta)
+        } catch (e) {
+          console.error('[plano-preco] exportar tabela do cartão:', e)
+          toast.error('Não foi possível gerar o Excel. Tente de novo.')
+        }
+      }}
+    />
+  )
+}
+
 function Secao({
   titulo,
   extra,
@@ -100,38 +160,6 @@ function Secao({
       </div>
       {children}
     </section>
-  )
-}
-
-function Cartao({
-  titulo,
-  descricao,
-  acao,
-  children,
-  className,
-}: {
-  titulo: string
-  descricao: string
-  acao?: ReactNode
-  children: ReactNode
-  className?: string
-}) {
-  return (
-    <div
-      className={cn(
-        'flex min-w-0 flex-col gap-2 rounded-lg border border-border bg-surface p-3 sm:p-4',
-        className
-      )}
-    >
-      <div className="flex flex-wrap items-start gap-2">
-        <div className="min-w-0 flex-1">
-          <h3 className="text-sm font-semibold text-foreground">{titulo}</h3>
-          <p className="text-xs text-muted-foreground">{descricao}</p>
-        </div>
-        {acao}
-      </div>
-      {children}
-    </div>
   )
 }
 
@@ -230,75 +258,33 @@ export function AbaVisaoGeral({
     [unidades, por]
   )
 
-  const colunasLojas = useMemo<ColumnDef<DesempenhoDaUnidade, unknown>[]>(() => {
-    const moeda = (id: string, header: string, v: (u: DesempenhoDaUnidade) => number | null) =>
-      ({
-        id,
-        header,
-        accessorFn: v,
-        meta: { mobile: 'detail', calculadora: 'moeda' },
-        cell: ({ getValue }: { getValue: () => unknown }) => (
-          <span className="block whitespace-nowrap text-right tabular-nums">
-            {getValue() === null ? '—' : formatMoeda(getValue() as number)}
-          </span>
-        ),
-      }) as ColumnDef<DesempenhoDaUnidade, unknown>
-    const fracao = (id: string, header: string, v: (u: DesempenhoDaUnidade) => number | null) =>
-      ({
-        id,
-        header,
-        accessorFn: v,
-        meta: { mobile: 'detail', calculadora: 'percentual' },
-        cell: ({ getValue }: { getValue: () => unknown }) => (
-          <span className="block whitespace-nowrap text-right tabular-nums">
-            {formatPercentual(getValue() as number | null)}
-          </span>
-        ),
-      }) as ColumnDef<DesempenhoDaUnidade, unknown>
-    return [
-      {
-        id: 'nome',
-        header: por === 'loja' ? 'Loja' : 'Região',
-        accessorKey: 'nome',
-        meta: { mobile: 'primary' },
-        cell: ({ row }) => <span className="font-medium">{row.original.nome}</span>,
-      },
-      ...(por === 'loja'
-        ? [
-            {
-              id: 'regiao',
-              header: 'Região',
-              accessorFn: (u: DesempenhoDaUnidade) => u.regiao || null,
-              meta: { mobile: 'detail' },
-              cell: ({ getValue }: { getValue: () => unknown }) =>
-                (getValue() as string | null) ?? <span className="text-muted-foreground">—</span>,
-            } as ColumnDef<DesempenhoDaUnidade, unknown>,
-          ]
-        : [
-            {
-              id: 'lojas',
-              header: 'Lojas',
-              accessorFn: (u: DesempenhoDaUnidade) => u.lojas,
-              meta: { mobile: 'detail' },
-              cell: ({ getValue }: { getValue: () => unknown }) => (
-                <span className="block text-right tabular-nums">{getValue() as number}</span>
-              ),
-            } as ColumnDef<DesempenhoDaUnidade, unknown>,
-          ]),
-      moeda('pago', 'Pago', (u) => u.totais.pago),
-      {
-        ...moeda('aMais', 'Gasto a mais', (u) => u.totais.aMais),
-        meta: { mobile: 'primary', calculadora: 'moeda' },
-      } as ColumnDef<DesempenhoDaUnidade, unknown>,
-      fracao('acima', 'Acima do melhor preço', (u) => acimaDoMelhor(u.totais)),
-      moeda('faturamento', 'Faturamento', (u) => u.totais.faturamento || null),
-      {
-        ...fracao('sobreFat', 'Gasto a mais ÷ faturamento', (u) => aMaisSobreFaturamento(u.totais)),
-        meta: { mobile: 'primary', calculadora: 'percentual' },
-      } as ColumnDef<DesempenhoDaUnidade, unknown>,
-    ]
-  }, [por])
-
+  const camposDasLojas = useMemo(() => camposLojas(por), [por])
+  const nomeComparacao = modo === 'ano' ? 'do ano anterior' : 'do período anterior'
+  const camposDosMeses = useMemo(() => camposMeses(nomeComparacao), [nomeComparacao])
+  const mesesDoPainel = useMemo<MesDoPainel[]>(
+    () =>
+      resumo
+        ? resumo.meses.map((m, k) => ({
+            mes: m,
+            totais: resumo.porMes[k],
+            mesComparacao: resumo.mesesComparacao[k] ?? null,
+            comparacao: resumo.porMesComparacao[k] ?? null,
+          }))
+        : [],
+    [resumo]
+  )
+  // Itens por categoria (a tabela do cartão Gasto por categoria): a categoria que mais pagou
+  // primeiro e, dentro dela, o item que mais pagou.
+  const itensPorCategoria = useMemo(() => {
+    const ordem = new Map((dados?.categorias ?? []).map((c, k) => [c.nome, k]))
+    return [...(dados?.itens ?? [])].sort(
+      (a, b) => (ordem.get(a.categoria) ?? 999) - (ordem.get(b.categoria) ?? 999) || b.pago - a.pago
+    )
+  }, [dados])
+  const totalPagoCategorias = useMemo(
+    () => (dados?.categorias ?? []).reduce((s, c) => s + c.pago, 0),
+    [dados]
+  )
   const colunasFora = useMemo<ColumnDef<PrecoForaDoPadrao, unknown>[]>(
     () => [
       {
@@ -398,7 +384,7 @@ export function AbaVisaoGeral({
 
   const { periodo, mesmasAtual, mesmasAnterior, porMes, porMesComparacao } = resumo
   const qtdFora = dados.foraDoPadrao.length
-  const totalPago = dados.categorias.reduce((s, c) => s + c.pago, 0)
+  const totalPago = totalPagoCategorias
   const rede = aMaisSobreFaturamento(periodo)
 
   return (
@@ -526,128 +512,190 @@ export function AbaVisaoGeral({
 
         <Secao titulo="Evolução" tourId={comTour ? 'plano-preco-visao-evolucao' : undefined}>
           <div className="grid grid-cols-1 gap-3 @4xl:grid-cols-2">
-            <Cartao
+            <CartaoPainel
               titulo="Pago × melhor preço da rede"
               descricao="O que as lojas pagaram em cada mês e quanto as mesmas compras custariam pelo menor preço pago na rede por produto, no mês."
-            >
-              <LegendaDeSeries
-                series={[
-                  { id: 'pago', nome: 'Pago', cor: COR.faturamento },
-                  { id: 'pelo', nome: 'Pelo melhor preço', cor: COR.lucro },
-                ]}
-              />
-              <ColunasAgrupadas
-                meses={resumo.meses.map((m, k) => ({
-                  rotulo: mesCurto(m),
-                  noPeriodo: false,
-                  lojas: porMes[k].lojas,
-                }))}
-                series={[
-                  {
-                    id: 'pago',
-                    nome: 'Pago',
-                    cor: COR.faturamento,
-                    valores: porMes.map((t) => t.pago),
-                  },
-                  {
-                    id: 'pelo',
-                    nome: 'Pelo melhor preço',
-                    cor: COR.lucro,
-                    valores: porMes.map((t) => t.pelo),
-                  },
-                ]}
-                formatarEixo={formatMoedaCurta}
-                formatarValor={(v) => (v === null ? '—' : formatMoeda(v))}
-                altura={240}
-              />
-            </Cartao>
-            <Cartao
+              compacto={compacto}
+              grafico={(cheia) => (
+                <>
+                  <LegendaDeSeries
+                    series={[
+                      { id: 'pago', nome: 'Pago', cor: COR.faturamento },
+                      { id: 'pelo', nome: 'Pelo melhor preço', cor: COR.lucro },
+                    ]}
+                  />
+                  <ColunasAgrupadas
+                    meses={resumo.meses.map((m, k) => ({
+                      rotulo: mesCurto(m),
+                      noPeriodo: false,
+                      lojas: porMes[k].lojas,
+                    }))}
+                    series={[
+                      {
+                        id: 'pago',
+                        nome: 'Pago',
+                        cor: COR.faturamento,
+                        valores: porMes.map((t) => t.pago),
+                      },
+                      {
+                        id: 'pelo',
+                        nome: 'Pelo melhor preço',
+                        cor: COR.lucro,
+                        valores: porMes.map((t) => t.pelo),
+                      },
+                    ]}
+                    formatarEixo={formatMoedaCurta}
+                    formatarValor={(v) => (v === null ? '—' : formatMoeda(v))}
+                    altura={cheia ? 200 : 240}
+                  />
+                </>
+              )}
+              tabela={({ preencher }) => (
+                <TabelaDoCartao
+                  campos={camposDosMeses}
+                  dados={mesesDoPainel}
+                  nome="Mês a mês"
+                  contexto="pelo melhor preço = menor preço pago na rede pelo mesmo produto no mês × quantidade"
+                  countNoun="meses"
+                  busca="Buscar mês…"
+                  preencher={preencher}
+                  consulta={consulta}
+                />
+              )}
+            />
+            <CartaoPainel
               titulo="Acima do melhor preço, mês a mês"
               descricao={`Pago ÷ pelo melhor preço − 1. A tracejada é o mesmo mês da comparação (${modo === 'ano' ? 'ano anterior' : 'período anterior'}).`}
-            >
-              <LegendaDeSeries
-                series={[
-                  { id: 'atual', nome: 'Período', cor: COR.serie },
-                  {
-                    id: 'comp',
-                    nome: modo === 'ano' ? 'Ano anterior' : 'Período anterior',
-                    cor: COR.apagada,
-                    tracejada: true,
-                  },
-                ]}
-              />
-              <LinhasNoTempo
-                meses={resumo.meses.map((m) => ({ rotulo: mesCurto(m), noPeriodo: false }))}
-                series={[
-                  {
-                    id: 'atual',
-                    nome: 'Período',
-                    valores: porMes.map((t) => {
-                      const a = acimaDoMelhor(t)
-                      return a === null ? null : a * 100
-                    }),
-                  },
-                  {
-                    id: 'comp',
-                    nome: modo === 'ano' ? 'Ano anterior' : 'Período anterior',
-                    valores: porMesComparacao.map((t) => {
-                      const a = acimaDoMelhor(t)
-                      return a === null ? null : a * 100
-                    }),
-                  },
-                ]}
-                formatar={(v) =>
-                  v === null ? '—' : `${v.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`
-                }
-                altura={240}
-              />
-            </Cartao>
+              compacto={compacto}
+              grafico={(cheia) => (
+                <>
+                  <LegendaDeSeries
+                    series={[
+                      { id: 'atual', nome: 'Período', cor: COR.serie },
+                      {
+                        id: 'comp',
+                        nome: modo === 'ano' ? 'Ano anterior' : 'Período anterior',
+                        cor: COR.apagada,
+                        tracejada: true,
+                      },
+                    ]}
+                  />
+                  <LinhasNoTempo
+                    meses={resumo.meses.map((m) => ({ rotulo: mesCurto(m), noPeriodo: false }))}
+                    series={[
+                      {
+                        id: 'atual',
+                        nome: 'Período',
+                        valores: porMes.map((t) => {
+                          const a = acimaDoMelhor(t)
+                          return a === null ? null : a * 100
+                        }),
+                      },
+                      {
+                        id: 'comp',
+                        nome: modo === 'ano' ? 'Ano anterior' : 'Período anterior',
+                        valores: porMesComparacao.map((t) => {
+                          const a = acimaDoMelhor(t)
+                          return a === null ? null : a * 100
+                        }),
+                      },
+                    ]}
+                    formatar={(v) =>
+                      v === null
+                        ? '—'
+                        : `${v.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`
+                    }
+                    altura={cheia ? 200 : 240}
+                  />
+                </>
+              )}
+              tabela={({ preencher }) => (
+                <TabelaDoCartao
+                  campos={camposDosMeses}
+                  dados={mesesDoPainel}
+                  nome="Mês a mês"
+                  contexto="pelo melhor preço = menor preço pago na rede pelo mesmo produto no mês × quantidade"
+                  countNoun="meses"
+                  busca="Buscar mês…"
+                  preencher={preencher}
+                  consulta={consulta}
+                />
+              )}
+            />
           </div>
         </Secao>
 
         <Secao titulo="Composição" tourId={comTour ? 'plano-preco-visao-composicao' : undefined}>
           <div className="grid grid-cols-1 gap-3 @4xl:grid-cols-2">
-            <Cartao
+            <CartaoPainel
               titulo="Gasto por categoria"
-              descricao="O que as lojas pagaram no período em cada categoria e quanto disso ficou acima do melhor preço da rede."
-            >
-              <div className="min-w-0 overflow-x-auto">
-                <table className="w-full text-sm tabular-nums">
-                  <thead>
-                    <tr className="border-b border-border text-xs text-muted-foreground">
-                      <th className="py-1.5 pr-2 text-left font-medium">Categoria</th>
-                      <th className="px-2 py-1.5 text-right font-medium">Pago</th>
-                      <th className="hidden px-2 py-1.5 text-right font-medium @md:table-cell">
-                        % do pago
-                      </th>
-                      <th className="py-1.5 pl-2 text-right font-medium">Gasto a mais</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {dados.categorias.map((c: ParteDoGasto) => (
-                      <tr key={c.nome} className="border-b border-border/60 last:border-0">
-                        <td className="py-1.5 pr-2 text-foreground">{c.nome}</td>
-                        <td className="whitespace-nowrap px-2 py-1.5 text-right">
-                          {formatMoedaCurta(c.pago)}
-                        </td>
-                        <td className="hidden whitespace-nowrap px-2 py-1.5 text-right text-muted-foreground @md:table-cell">
-                          {pct1(totalPago > 0 ? c.pago / totalPago : null)}
-                        </td>
-                        <td className="whitespace-nowrap py-1.5 pl-2 text-right font-medium text-warning">
-                          {formatMoedaCurta(c.pago - c.pelo)}
-                        </td>
+              descricao="O que as lojas pagaram no período em cada categoria e quanto disso ficou acima do melhor preço da rede. Expandido: cada item, por categoria."
+              compacto={compacto}
+              grafico={() => (
+                <div className="min-w-0 overflow-x-auto">
+                  <table className="w-full text-sm tabular-nums">
+                    <thead>
+                      <tr className="border-b border-border text-xs text-muted-foreground">
+                        <th className="py-1.5 pr-2 text-left font-medium">Categoria</th>
+                        <th className="px-2 py-1.5 text-right font-medium">Pago</th>
+                        <th className="hidden px-2 py-1.5 text-right font-medium @md:table-cell">
+                          % do pago
+                        </th>
+                        <th className="py-1.5 pl-2 text-right font-medium">Gasto a mais</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </Cartao>
-            <Cartao
+                    </thead>
+                    <tbody>
+                      {dados.categorias.map((c: ParteDoGasto) => (
+                        <tr key={c.nome} className="border-b border-border/60 last:border-0">
+                          <td className="py-1.5 pr-2 text-foreground">{c.nome}</td>
+                          <td className="whitespace-nowrap px-2 py-1.5 text-right">
+                            {formatMoedaCurta(c.pago)}
+                          </td>
+                          <td className="hidden whitespace-nowrap px-2 py-1.5 text-right text-muted-foreground @md:table-cell">
+                            {pct1(totalPago > 0 ? c.pago / totalPago : null)}
+                          </td>
+                          <td className="whitespace-nowrap py-1.5 pl-2 text-right font-medium text-warning">
+                            {formatMoedaCurta(c.pago - c.pelo)}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+              tabela={({ preencher }) => (
+                <TabelaDoCartao
+                  campos={CAMPOS_ITENS}
+                  dados={itensPorCategoria}
+                  nome="Itens por categoria"
+                  contexto="menor e maior preço = lançados nas lojas escolhidas no período"
+                  countNoun="itens"
+                  busca="Buscar item ou categoria…"
+                  preencher={preencher}
+                  consulta={consulta}
+                />
+              )}
+            />
+            <CartaoPainel
               titulo="Itens com mais gasto a mais"
               descricao="Onde negociar primeiro: o que se pagou acima do melhor preço da rede em cada item. ⚠ = o item tem preço fora do padrão no período (ex.: o preço do kg num item comprado por balde)."
-            >
-              <BarrasRanking itens={itensRanking} substantivoPlural="itens" porPagina={8} />
-            </Cartao>
+              compacto={compacto}
+              grafico={() => (
+                <BarrasRanking itens={itensRanking} substantivoPlural="itens" porPagina={8} />
+              )}
+              tabela={({ preencher }) => (
+                <TabelaDoCartao
+                  campos={CAMPOS_ITENS}
+                  dados={dados.itens}
+                  nome="Itens"
+                  contexto="menor e maior preço = lançados nas lojas escolhidas no período"
+                  countNoun="itens"
+                  busca="Buscar item…"
+                  preencher={preencher}
+                  consulta={consulta}
+                />
+              )}
+            />
           </div>
         </Secao>
 
@@ -666,15 +714,15 @@ export function AbaVisaoGeral({
             />
           }
         >
-          <div className="flex flex-col gap-3">
-            <Cartao
-              titulo={
-                por === 'loja'
-                  ? 'Gasto a mais ÷ faturamento, por loja'
-                  : 'Gasto a mais ÷ faturamento, por região'
-              }
-              descricao="O que a loja pagou acima do melhor preço da rede, dividido pelo faturamento dela no período (só os meses com faturamento). A régua é o das operações escolhidas juntas."
-            >
+          <CartaoPainel
+            titulo={
+              por === 'loja'
+                ? 'Gasto a mais ÷ faturamento, por loja'
+                : 'Gasto a mais ÷ faturamento, por região'
+            }
+            descricao="O que a loja pagou acima do melhor preço da rede, dividido pelo faturamento dela no período (só os meses com faturamento). A régua é o das operações escolhidas juntas. Expandido: a tabela com todas."
+            compacto={compacto}
+            grafico={() => (
               <BarrasRanking
                 itens={unidadesRanking}
                 referencia={rede === null ? null : rede * 100}
@@ -683,20 +731,21 @@ export function AbaVisaoGeral({
                 substantivoPlural={por === 'loja' ? 'lojas' : 'regiões'}
                 porPagina={10}
               />
-            </Cartao>
-            <DataReport<DesempenhoDaUnidade>
-              key={por}
-              columns={colunasLojas}
-              data={unidades}
-              title={por === 'loja' ? 'Lojas' : 'Regiões'}
-              countNoun={por === 'loja' ? 'lojas' : 'regiões'}
-              pageSize={10}
-              enableSorting
-              globalSearch={compacto}
-              searchPlaceholder={por === 'loja' ? 'Buscar loja…' : 'Buscar região…'}
-              calculadora
-            />
-          </div>
+            )}
+            tabela={({ preencher }) => (
+              <TabelaDoCartao
+                key={por}
+                campos={camposDasLojas}
+                dados={unidades}
+                nome={por === 'loja' ? 'Lojas' : 'Regiões'}
+                contexto="gasto a mais ÷ faturamento = só os meses com faturamento"
+                countNoun={por === 'loja' ? 'lojas' : 'regiões'}
+                busca={por === 'loja' ? 'Buscar loja…' : 'Buscar região…'}
+                preencher={preencher}
+                consulta={consulta}
+              />
+            )}
+          />
         </Secao>
       </div>
 

@@ -577,6 +577,16 @@ Dashboard de Contas; cada cartão mostra o resumo e, ao expandir, abre em tela c
 `docs/artefatos/painel-cartoes-propostas.html` (recomendada: B, gráfico em cima e DataReport
 embaixo). Componentes: o SDK tem a `TelaCheia` (a mesma do `DataReport`) e o `DataReport`, mas não
 um cartão que junte os dois — as molduras dos outros módulos mostram na tela cheia uma tabela
-simples (e a do `dashboard-contas` tem a permissão e o nome dele no código). O cartão novo, feito
-com a `TelaCheia` e o `DataReport` do SDK, depende da escolha do usuário. **Escolha: pendente.**
-Se aprovada, substitui as abas Plano de preço, Comparativos e Por item da tabela acima.
+simples (e a do `dashboard-contas` tem a permissão e o nome dele no código). **Escolha do usuário
+(03/12/2026): B** — o gráfico no alto e o `DataReport` embaixo, como a tela cheia dos outros
+dashboards. Substitui as abas Plano de preço, Comparativos e Por item da tabela acima: o que elas
+mostrariam vira cartões do painel.
+
+Feito (03/12/2026): o `CartaoPainel` (`TelaCheia` + `DataReport` do SDK; a tabela só é montada em
+tela cheia; no computador preenche o que sobra da tela, no celular a tela cheia rola inteira) e os
+cartões da Visão geral — mês a mês, itens por categoria, itens e lojas/regiões. Cada campo da
+tabela é declarado uma vez (`src/colunas-do-painel.tsx`) e vira a coluna do `DataReport` e a do
+Excel do Exportar dele (linhas filtradas). Clicar numa barra ainda não marca a linha: o
+`BarrasRanking` é cópia (padrão 16) e não avisa o clique — a melhoria vai na referência
+(`dashboard-contas`) antes. Faltam os cartões Preço do item nas lojas, Consumo e Preços fora do
+padrão, e tirar as abas antigas.

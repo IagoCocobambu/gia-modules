@@ -62,6 +62,28 @@ A **Visão geral** é a primeira aba e a tela abre nela. Ela junta as operaçõe
 mostra, de cima para baixo: os números do período, a evolução mês a mês, a composição do gasto
 e o desempenho de cada loja. A aba rola; os gráficos ficam parados.
 
+## Expandir um cartão: o gráfico e a tabela completa
+
+Cada cartão de gráfico tem, no canto direito, o botão **Expandir** (aparece ao passar o mouse no
+cartão; no celular, fica sempre à vista). Ele abre o cartão em **tela cheia**: o gráfico no alto e,
+embaixo, a **tabela completa** com os números, com busca, filtros por coluna, ordenação (clique no
+cabeçalho), calculadora e **Exportar** (baixa em Excel só as linhas que a tabela mostra, com a busca
+e os filtros). O botão do canto ou a tecla **Esc** fecham a tela cheia. O que cada cartão mostra
+expandido:
+
+- **Pago × melhor preço** e **Acima do melhor preço**: o **mês a mês** — lojas, pago, pelo melhor
+  preço, gasto a mais, % acima, faturamento, gasto a mais ÷ faturamento e o % acima do mesmo mês
+  da comparação;
+- **Gasto por categoria**: **todos os itens**, da categoria que mais pagou para a que menos pagou;
+- **Itens com mais gasto a mais**: **todos os itens**, do maior gasto a mais para o menor, com
+  quantidade, unidade, preço médio, **menor** e **maior preço** lançados nas lojas escolhidas,
+  categoria, quantas lojas compraram e quantos preços fora do padrão;
+- **Gasto a mais ÷ faturamento**: **todas as lojas** (ou regiões), com pago, gasto a mais, % acima,
+  faturamento e a porcentagem.
+
+No celular, a tela cheia rola inteira e cada linha da tabela vira um cartão (toque em **Ver mais**
+para os outros campos).
+
 ## Os quatro números
 
 - **Pago no período**: a soma de **preço × quantidade** de tudo o que as lojas compraram.
@@ -115,8 +137,8 @@ quantas lojas entraram.
 
 O botão **Lojas / Regiões** escolhe o que aparece. O gráfico ordena pelo **gasto a mais ÷
 faturamento** da loja, com a régua das operações escolhidas juntas; a tabela traz o pago, o gasto a
-mais, quanto ficou acima do melhor preço, o faturamento e a porcentagem. Clique no cabeçalho para
-ordenar. Loja que **compra para outras** aparece com porcentagem bem alta (o gasto é dela, o
+mais, quanto ficou acima do melhor preço, o faturamento e a porcentagem — ela fica no cartão
+expandido (botão **Expandir**). Loja que **compra para outras** aparece com porcentagem bem alta (o gasto é dela, o
 faturamento das outras lojas não).
 
 ## Exportar e atualizar

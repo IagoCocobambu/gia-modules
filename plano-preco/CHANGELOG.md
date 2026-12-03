@@ -5,6 +5,16 @@
 Primeira versão, a partir do painel **Plano de Preços** do Superset sobre
 `planos_superset.fato_plano_precos_mat`.
 
+- **Cartões que expandem com a tabela completa (03/12/2026)**: ideia do usuário — no lugar das
+  abas, um painel de cartões em que cada um abre em tela cheia com o gráfico no alto e o
+  `DataReport` embaixo (proposta B de `docs/artefatos/painel-cartoes-propostas.html`, conceito
+  §22.1). Componente novo `CartaoPainel` (`TelaCheia` + `DataReport` do SDK; o SDK não tem o
+  cartão pronto) e `colunas-do-painel.tsx` (cada campo vira a coluna da tabela e a do Excel).
+  Aplicado aos cartões da Visão geral: mês a mês, itens por categoria, itens e lojas/regiões. A
+  tabela das lojas saiu da página e foi para o cartão expandido. O `visao-geral` passou a devolver,
+  em cada item e categoria, a quantidade, o menor e o maior preço e quantas lojas compraram.
+  Clicar numa barra ainda não marca a linha na tabela (o `BarrasRanking` é cópia e não avisa o
+  clique). As abas antigas seguem no trilho até virarem cartões.
 - **Aba Visão geral (03/12/2026)**: começo do redesenho no modelo do Dashboard de Contas
   (docs/conceito.md §21–22). Primeira aba, a tela abre nela (proposta B de
   `docs/artefatos/visao-geral-propostas.html`): cartões de pago, gasto a mais, % acima do melhor
