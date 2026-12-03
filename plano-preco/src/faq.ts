@@ -59,8 +59,9 @@ o trilho rola até ela. No celular, arraste o trilho com o dedo.
 ## O desempenho do período em uma tela
 
 A **Visão geral** é a primeira aba e a tela abre nela. Ela junta as operações escolhidas e
-mostra, de cima para baixo: os números do período, a evolução mês a mês, a composição do gasto
-e o desempenho de cada loja. A aba rola; os gráficos ficam parados.
+mostra, de cima para baixo: os números do período, a evolução mês a mês, a composição do gasto,
+o preço de cada item nas lojas, o desempenho de cada loja, o consumo e, quando houver, os preços
+fora do padrão. A aba rola; os gráficos ficam parados.
 
 ## Expandir um cartão: o gráfico e a tabela completa
 
@@ -79,7 +80,10 @@ expandido:
   quantidade, unidade, preço médio, **menor** e **maior preço** lançados nas lojas escolhidas,
   categoria, quantas lojas compraram e quantos preços fora do padrão;
 - **Gasto a mais ÷ faturamento**: **todas as lojas** (ou regiões), com pago, gasto a mais, % acima,
-  faturamento e a porcentagem.
+  faturamento e a porcentagem;
+- **Preço do item nas lojas** e **Consumo**: as lojas do item escolhido (em **Todos os itens**, cada
+  loja em cada item);
+- **Preços fora do padrão, por loja**: a lista dos preços fora do padrão.
 
 No celular, a tela cheia rola inteira e cada linha da tabela vira um cartão (toque em **Ver mais**
 para os outros campos).
@@ -112,9 +116,14 @@ para baixo em verde = melhorou. Os percentuais variam em **pontos** (p.p.).
 
 O aviso laranja **“preços fora do padrão”** conta os preços lançados **abaixo de 40% da mediana**
 do mesmo item no mesmo mês, na rede — em geral o preço de outra unidade (ex.: o preço do **kg**
-num item comprado por **balde**). Clique nele para ver a lista: item, loja, mês, o preço lançado e
-a mediana da rede. Esses preços **entram nas contas como foram lançados**: como um deles pode virar
-o “menor preço da rede”, eles aumentam o gasto a mais. Corrija no plano da loja.
+num item comprado por **balde**). Esses preços **entram nas contas como foram lançados**: como um
+deles pode virar o “menor preço da rede”, eles aumentam o gasto a mais. Corrija no plano da loja.
+
+O último cartão da aba, **Preços fora do padrão, por loja**, ordena as lojas por quantos preços
+fora do padrão lançaram. Clicar no aviso laranja abre esse cartão **expandido**: o gráfico no alto
+e a lista embaixo — item, loja, mês, o preço lançado, a mediana da rede, quanto o preço é da
+mediana, a quantidade e a unidade. Busque a loja ou o item e use **Exportar** para mandar a lista
+a quem corrige. Sem nenhum preço fora do padrão no período, o aviso e o cartão não aparecem.
 
 ## Evolução
 
@@ -156,6 +165,20 @@ faturamento** da loja, com a régua das operações escolhidas juntas; a tabela 
 mais, quanto ficou acima do melhor preço, o faturamento e a porcentagem — ela fica no cartão
 expandido (botão **Expandir**). Loja que **compra para outras** aparece com porcentagem bem alta (o gasto é dela, o
 faturamento das outras lojas não).
+
+## Consumo
+
+Quanto cada loja **consumiu** de um item para cada **R$ 1 milhão faturado** no período: a
+quantidade dividida pelo faturamento da loja, vezes 1 milhão. Assim dá para comparar lojas de
+tamanhos diferentes. Escolha o item no seletor do cartão (abre no item com mais gasto a mais;
+dá para buscar pelo nome); a linha tracejada é o consumo das operações escolhidas juntas (a
+soma das quantidades dividida pela soma dos faturamentos). Passe o mouse na barra para ver a
+quantidade e o faturamento da loja.
+
+Expandido, a tabela traz cada loja no item: o consumo por R$ 1 mi, a quantidade, a unidade e o
+faturamento. Em **Todos os itens** não há gráfico (somar kg com litros e unidades não faz
+sentido): a tabela expandida traz **cada loja em cada item**. Loja **sem faturamento** no período
+fica com o consumo vazio e fora do gráfico.
 
 ## Exportar e atualizar
 
@@ -603,7 +626,7 @@ o lado.
         },
         {
           q: 'O que é um “preço fora do padrão”?',
-          a: 'Um preço lançado **abaixo de 40% da mediana** do mesmo item no mesmo mês, na rede — em geral o preço de outra unidade (ex.: o do **kg** num item comprado por **balde**). Ele entra nas contas como foi lançado e aparece no aviso laranja da **Visão geral**; clique no aviso para ver a lista e corrija no plano da loja.',
+          a: 'Um preço lançado **abaixo de 40% da mediana** do mesmo item no mesmo mês, na rede — em geral o preço de outra unidade (ex.: o do **kg** num item comprado por **balde**). Ele entra nas contas como foi lançado e aparece no aviso laranja da **Visão geral**; clique no aviso para abrir o cartão **Preços fora do padrão, por loja** com a lista, e corrija no plano da loja.',
         },
         {
           q: 'Por que a variação da Visão geral não bate com a diferença dos totais?',

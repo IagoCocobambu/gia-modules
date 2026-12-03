@@ -40,7 +40,7 @@ export const tour = defineTour({
       screen: '/plano-preco',
       target: '[data-tour="plano-preco-visao-cartoes"]',
       title: 'Visão geral: o desempenho do período',
-      body: 'Quatro números do período: o **pago**, o **gasto a mais** (o que se pagou acima do menor preço da rede), quanto o pago ficou **acima do melhor preço** e o gasto a mais **sobre o faturamento**. A variação compara com o **ano anterior** ou o **período anterior** (botão **Comparar com**), nas mesmas lojas. O aviso laranja abre a lista dos **preços fora do padrão**.',
+      body: 'Quatro números do período: o **pago**, o **gasto a mais** (o que se pagou acima do menor preço da rede), quanto o pago ficou **acima do melhor preço** e o gasto a mais **sobre o faturamento**. A variação compara com o **ano anterior** ou o **período anterior** (botão **Comparar com**), nas mesmas lojas. O aviso laranja abre o cartão dos **preços fora do padrão**.',
       placement: 'bottom',
     },
     {
@@ -65,6 +65,14 @@ export const tour = defineTour({
       target: '[data-tour="plano-preco-visao-precos"]',
       title: 'Preço do item nas lojas',
       body: 'Escolha um **item** e veja o **preço médio** que cada loja pagou, com a régua das operações escolhidas e o melhor e o pior preço. Em **Todos os itens**, expandido, a tabela traz cada loja em cada item.',
+      placement: 'top',
+    },
+    {
+      id: 'visao-consumo',
+      screen: '/plano-preco',
+      target: '[data-tour="plano-preco-visao-consumo"]',
+      title: 'Consumo',
+      body: 'Quanto cada loja consumiu do **item** escolhido para cada **R$ 1 milhão faturado** — para comparar lojas de tamanhos diferentes —, com a régua das operações escolhidas. Em **Todos os itens**, expandido, a tabela traz cada loja em cada item.',
       placement: 'top',
     },
     {

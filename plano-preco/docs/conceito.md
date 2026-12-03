@@ -591,5 +591,8 @@ Excel do Exportar dele (linhas filtradas). Clicar numa barra ainda não marca a 
 (`dashboard-contas`) antes. Feito também (03/12/2026): o cartão **Preço do item nas lojas**
 (`CartaoPrecoNasLojas`, dados do `grafico-lojas`): preço médio = pago ÷ quantidade (sem quantidade,
 a média dos preços lançados); gasto a mais contra o menor preço da rede no mês, como VG2 — a soma
-das lojas bate com o item da Visão geral. Faltam os cartões Consumo e Preços fora do padrão, e
-tirar as abas antigas.
+das lojas bate com o item da Visão geral. Feitos (03/12/2026): o cartão **Consumo**
+(`CartaoConsumo`, dados do `consumo`; régua = Σ quantidade ÷ Σ faturamento das lojas com
+faturamento; em Todos os itens, sem gráfico, porque somaria unidades diferentes) e o cartão
+**Preços fora do padrão, por loja** (último da Visão geral, só com algum no período; o aviso
+laranja o abre em tela cheia — a janela da lista saiu). Falta tirar as abas antigas.

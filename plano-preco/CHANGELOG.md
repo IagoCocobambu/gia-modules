@@ -24,6 +24,12 @@ Primeira versão, a partir do painel **Plano de Preços** do Superset sobre
   lojas bate com o gasto a mais e o pago dos itens da Visão geral. Em tela cheia o ranking mostra
   5 barras por página (sobra altura para a tabela num notebook de 768 px); no celular o botão de
   expandir fica na linha do título.
+- **Cartões Consumo e Preços fora do padrão (03/12/2026)**: Consumo no lugar da Análise de
+  Consumo — seletor do item (abre no de maior gasto a mais), ranking das lojas pelo consumo por
+  R$ 1 mi faturado com a régua das operações escolhidas (Σ quantidade ÷ Σ faturamento); em Todos os
+  itens, sem gráfico (somaria kg com litros) e a tabela com cada loja em cada item. Preços fora do
+  padrão vira o último cartão da Visão geral (ranking das lojas pela quantidade, a lista no cartão
+  expandido); o aviso laranja abre esse cartão em tela cheia, no lugar da janela da lista.
 - **Aba Visão geral (03/12/2026)**: começo do redesenho no modelo do Dashboard de Contas
   (docs/conceito.md §21–22). Primeira aba, a tela abre nela (proposta B de
   `docs/artefatos/visao-geral-propostas.html`): cartões de pago, gasto a mais, % acima do melhor

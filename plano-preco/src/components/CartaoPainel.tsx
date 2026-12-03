@@ -39,6 +39,9 @@ interface Props {
   compacto: boolean
   tourId?: string
   className?: string
+  /** Tela cheia controlada por fora (ex.: o aviso dos preços fora do padrão abre o cartão). */
+  cheia?: boolean
+  onCheiaChange?: (cheia: boolean) => void
 }
 
 export function CartaoPainel({
@@ -50,8 +53,15 @@ export function CartaoPainel({
   compacto,
   tourId,
   className,
+  cheia: cheiaDeFora,
+  onCheiaChange,
 }: Props) {
-  const [cheia, setCheia] = useState(false)
+  const [cheiaPropria, setCheiaPropria] = useState(false)
+  const cheia = cheiaDeFora ?? cheiaPropria
+  const setCheia = (v: boolean) => {
+    setCheiaPropria(v)
+    onCheiaChange?.(v)
+  }
   const rotulo = cheia ? 'Sair da tela cheia' : 'Expandir em tela cheia'
 
   return (
@@ -76,7 +86,7 @@ export function CartaoPainel({
               size="icon"
               aria-label={rotulo}
               aria-pressed={cheia}
-              onClick={() => setCheia((v) => !v)}
+              onClick={() => setCheia(!cheia)}
               className={cn(
                 'h-8 w-8 shrink-0 transition-opacity duration-fast sm:order-last [@media(hover:none)]:h-10 [@media(hover:none)]:w-10',
                 !cheia &&

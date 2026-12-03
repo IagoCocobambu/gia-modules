@@ -4,13 +4,14 @@ import type { ColumnDef } from '@gia-cb/ui'
 import { cn } from '@gia-cb/ui/cn'
 import type { ColunaDoExcel } from './exportar'
 import {
+  formatConsumo,
   formatMes,
   formatMoeda,
   formatPercentual,
   formatQuantidade,
   formatUnidade,
 } from './helpers'
-import type { ParteDoGasto } from './types'
+import type { ParteDoGasto, PrecoForaDoPadrao } from './types'
 import {
   acimaDoMelhor,
   aMaisSobreFaturamento,
@@ -504,3 +505,173 @@ export function camposLojaItem(comItem: boolean): Campo<LinhaLojaItem>[] {
       : []),
   ]
 }
+
+/** Uma loja num item consumido (cartão Consumo). */
+export interface LinhaConsumo {
+  loja: string
+  item: string
+  categoria: string
+  medida: string
+  quantidade: number
+  /** Faturamento da loja no período (`null` = o DW não tem). */
+  faturamento: number | null
+  /** Quantidade ÷ faturamento × 1.000.000 (A2); `null` sem faturamento. */
+  porMilhao: number | null
+}
+
+/** As lojas de um item (`comItem` = falso) ou cada loja em cada item (`comItem` = verdadeiro). */
+export function camposConsumo(comItem: boolean): Campo<LinhaConsumo>[] {
+  return [
+    {
+      id: 'loja',
+      titulo: 'Loja',
+      tipo: 'texto',
+      valor: (l) => l.loja,
+      mobile: 'primary',
+      largura: 30,
+      celula: (l) => <span className="whitespace-nowrap font-medium">{l.loja}</span>,
+    },
+    ...(comItem
+      ? [
+          {
+            id: 'item',
+            titulo: 'Item',
+            tipo: 'texto',
+            valor: (l) => l.item,
+            mobile: 'primary',
+            largura: 44,
+            celula: (l) => <span className="whitespace-nowrap">{l.item}</span>,
+          } as Campo<LinhaConsumo>,
+        ]
+      : []),
+    {
+      id: 'porMilhao',
+      titulo: 'Consumo por R$ 1 mi faturado',
+      tipo: 'numero',
+      valor: (l) => l.porMilhao,
+      mobile: 'primary',
+      largura: 16,
+      celula: (l) => (
+        <span className="block whitespace-nowrap text-right font-medium tabular-nums">
+          {l.porMilhao === null
+            ? '—'
+            : `${formatConsumo(l.porMilhao)}${formatUnidade(l.medida) ? ` ${formatUnidade(l.medida)}` : ''}`}
+        </span>
+      ),
+    },
+    {
+      id: 'quantidade',
+      titulo: 'Quantidade',
+      tipo: 'numero',
+      valor: (l) => l.quantidade,
+      mobile: 'detail',
+      largura: 13,
+    },
+    {
+      id: 'unidade',
+      titulo: 'Unidade',
+      tipo: 'texto',
+      valor: (l) => formatUnidade(l.medida) || null,
+      mobile: 'detail',
+      largura: 9,
+    },
+    {
+      id: 'faturamento',
+      titulo: 'Faturamento da loja',
+      tipo: 'moeda',
+      valor: (l) => l.faturamento,
+      mobile: 'detail',
+      largura: 18,
+    },
+    ...(comItem
+      ? [
+          {
+            id: 'categoria',
+            titulo: 'Categoria',
+            tipo: 'texto',
+            valor: (l) => l.categoria || null,
+            mobile: 'detail',
+            largura: 24,
+          } as Campo<LinhaConsumo>,
+        ]
+      : []),
+  ]
+}
+
+/** Os preços fora do padrão (cartão Preços fora do padrão — VG3). */
+export const CAMPOS_FORA: Campo<PrecoForaDoPadrao>[] = [
+  {
+    id: 'item',
+    titulo: 'Item',
+    tipo: 'texto',
+    valor: (f) => f.item,
+    mobile: 'primary',
+    largura: 44,
+    celula: (f) => <span className="whitespace-nowrap font-medium">{f.item}</span>,
+  },
+  {
+    id: 'loja',
+    titulo: 'Loja',
+    tipo: 'texto',
+    valor: (f) => f.loja,
+    mobile: 'detail',
+    largura: 30,
+    celula: (f) => <span className="whitespace-nowrap">{f.loja}</span>,
+  },
+  {
+    id: 'mes',
+    titulo: 'Mês',
+    tipo: 'texto',
+    valor: (f) => formatMes(f.mes),
+    mobile: 'detail',
+    largura: 10,
+  },
+  {
+    id: 'preco',
+    titulo: 'Preço lançado',
+    tipo: 'moeda',
+    valor: (f) => f.preco,
+    mobile: 'primary',
+    largura: 15,
+    celula: (f) => (
+      <span className="block whitespace-nowrap text-right font-semibold tabular-nums text-warning">
+        {formatMoeda(f.preco)}
+        {formatUnidade(f.medida) && (
+          <span className="font-normal text-muted-foreground">/{formatUnidade(f.medida)}</span>
+        )}
+      </span>
+    ),
+  },
+  {
+    id: 'mediana',
+    titulo: 'Mediana da rede',
+    tipo: 'moeda',
+    valor: (f) => f.mediana,
+    mobile: 'primary',
+    largura: 15,
+  },
+  {
+    id: 'proporcao',
+    titulo: 'Preço ÷ mediana',
+    tipo: 'pct',
+    valor: (f) => (f.mediana > 0 ? f.preco / f.mediana : null),
+    mobile: 'detail',
+    largura: 12,
+  },
+  {
+    id: 'quantidade',
+    titulo: 'Quantidade',
+    tipo: 'numero',
+    valor: (f) => f.quantidade,
+    mobile: 'detail',
+    largura: 12,
+  },
+  {
+    id: 'unidade',
+    titulo: 'Unidade',
+    tipo: 'texto',
+    valor: (f) => formatUnidade(f.medida) || null,
+    mobile: 'detail',
+    largura: 9,
+  },
+]

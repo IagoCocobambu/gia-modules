@@ -1,35 +1,19 @@
 import { useMemo, useRef, useState, type ReactNode } from 'react'
 import { Download, Loader2, RefreshCw, TriangleAlert } from 'lucide-react'
-import {
-  Button,
-  DataReport,
-  EmptyState,
-  Modal,
-  SegmentedControl,
-  Skeleton,
-  toast,
-  type ColumnDef,
-} from '@gia-cb/ui'
+import { Button, EmptyState, SegmentedControl, Skeleton, toast } from '@gia-cb/ui'
 import { cn } from '@gia-cb/ui/cn'
-import { camposLojas, camposMeses, CAMPOS_ITENS, type MesDoPainel } from '../colunas-do-painel'
+import {
+  camposLojas,
+  camposMeses,
+  CAMPOS_FORA,
+  CAMPOS_ITENS,
+  type MesDoPainel,
+} from '../colunas-do-painel'
 import { exportarVisaoGeral } from '../exportar'
 import { COR } from '../graficos'
-import {
-  formatMes,
-  formatMoeda,
-  formatMoedaCurta,
-  formatPeriodo,
-  formatPercentual,
-  formatUnidade,
-} from '../helpers'
+import { formatMoeda, formatMoedaCurta, formatPeriodo, formatPercentual } from '../helpers'
 import { useEntradaEmCascata } from '../hooks/use-entrada'
-import type {
-  Consulta,
-  ModoDeComparacao,
-  ParteDoGasto,
-  PrecoForaDoPadrao,
-  VisaoGeralResposta,
-} from '../types'
+import type { Consulta, ModoDeComparacao, ParteDoGasto, VisaoGeralResposta } from '../types'
 import {
   acimaDoMelhor,
   aMaisSobreFaturamento,
@@ -39,6 +23,7 @@ import {
   variacao,
   type DesempenhoDaUnidade,
 } from '../visao-geral'
+import { CartaoConsumo } from './CartaoConsumo'
 import { CartaoPainel } from './CartaoPainel'
 import { CartaoPrecoNasLojas } from './CartaoPrecoNasLojas'
 import { TabelaDoCartao } from './TabelaDoCartao'
@@ -233,56 +218,25 @@ export function AbaVisaoGeral({
     () => (dados?.categorias ?? []).reduce((s, c) => s + c.pago, 0),
     [dados]
   )
-  const colunasFora = useMemo<ColumnDef<PrecoForaDoPadrao, unknown>[]>(
-    () => [
-      {
-        id: 'item',
-        header: 'Item',
-        accessorKey: 'item',
-        meta: { mobile: 'primary' },
-      },
-      {
-        id: 'loja',
-        header: 'Loja',
-        accessorKey: 'loja',
-        meta: { mobile: 'detail' },
-      },
-      {
-        id: 'mes',
-        header: 'Mês',
-        accessorFn: (f) => formatMes(f.mes),
-        meta: { mobile: 'detail' },
-      },
-      {
-        id: 'preco',
-        header: 'Preço lançado',
-        accessorKey: 'preco',
-        meta: { mobile: 'primary', calculadora: 'moeda' },
-        cell: ({ row }) => (
-          <span className="block whitespace-nowrap text-right font-semibold tabular-nums text-warning">
-            {formatMoeda(row.original.preco)}
-            {formatUnidade(row.original.medida) && (
-              <span className="font-normal text-muted-foreground">
-                /{formatUnidade(row.original.medida)}
-              </span>
-            )}
-          </span>
-        ),
-      },
-      {
-        id: 'mediana',
-        header: 'Mediana da rede',
-        accessorKey: 'mediana',
-        meta: { mobile: 'detail', calculadora: 'moeda' },
-        cell: ({ row }) => (
-          <span className="block whitespace-nowrap text-right tabular-nums">
-            {formatMoeda(row.original.mediana)}
-          </span>
-        ),
-      },
-    ],
-    []
-  )
+  // Os preços fora do padrão por loja (o gráfico do cartão): quantos e em quantos itens.
+  const foraPorLoja = useMemo<ItemRanking[]>(() => {
+    const porLoja = new Map<string, { n: number; itens: Set<string> }>()
+    for (const f of dados?.foraDoPadrao ?? []) {
+      const t = porLoja.get(f.loja) ?? { n: 0, itens: new Set<string>() }
+      t.n += 1
+      t.itens.add(f.item)
+      porLoja.set(f.loja, t)
+    }
+    return [...porLoja]
+      .sort((a, b) => b[1].n - a[1].n || a[0].localeCompare(b[0], 'pt-BR'))
+      .map(([loja, t]) => ({
+        chave: loja,
+        rotulo: loja,
+        valor: t.n,
+        valorFormatado: t.n.toLocaleString('pt-BR'),
+        detalhe: `${t.itens.size} ${t.itens.size === 1 ? 'item' : 'itens'}: ${[...t.itens].slice(0, 3).join(', ')}${t.itens.size > 3 ? '…' : ''}`,
+      }))
+  }, [dados])
 
   const exportar = async () => {
     if (!dados || !resumo) return
@@ -659,6 +613,14 @@ export function AbaVisaoGeral({
           />
         </Secao>
 
+        <Secao titulo="Consumo" tourId={comTour ? 'plano-preco-visao-consumo' : undefined}>
+          <CartaoConsumo
+            consulta={consulta}
+            itemInicial={dados.itens[0]?.nome ?? null}
+            compacto={compacto}
+          />
+        </Secao>
+
         <Secao
           titulo="Desempenho das lojas"
           tourId={comTour ? 'plano-preco-visao-lojas' : undefined}
@@ -707,31 +669,41 @@ export function AbaVisaoGeral({
             )}
           />
         </Secao>
-      </div>
 
-      <Modal open={foraAberto} onOpenChange={setForaAberto}>
-        <Modal.Content size="2xl">
-          <Modal.Header>
-            <Modal.Title>Preços fora do padrão</Modal.Title>
-            <Modal.Description>
-              Preços abaixo de 40% da mediana do item no mês, na rede — em geral lançados em outra
-              unidade (ex.: o preço do kg num item comprado por balde). Eles entram nas contas como
-              foram lançados; corrija no plano da loja.
-            </Modal.Description>
-          </Modal.Header>
-          <Modal.Body>
-            <DataReport<PrecoForaDoPadrao>
-              columns={colunasFora}
-              data={dados.foraDoPadrao}
-              countNoun="preços"
-              pageSize={10}
-              enableSorting
-              globalSearch
-              searchPlaceholder="Buscar item ou loja…"
+        {qtdFora > 0 && (
+          <Secao
+            titulo="Preços fora do padrão"
+            tourId={comTour ? 'plano-preco-visao-fora' : undefined}
+          >
+            <CartaoPainel
+              titulo="Preços fora do padrão, por loja"
+              descricao="Preços lançados abaixo de 40% da mediana do item no mês, na rede — em geral o preço de outra unidade (ex.: o do kg num item comprado por balde). Eles entram nas contas como foram lançados; corrija no plano da loja. Expandido: a lista com item, loja, mês, o preço lançado e a mediana."
+              compacto={compacto}
+              cheia={foraAberto}
+              onCheiaChange={setForaAberto}
+              grafico={(cheia) => (
+                <BarrasRanking
+                  itens={foraPorLoja}
+                  substantivoPlural="lojas"
+                  porPagina={cheia && !compacto ? 5 : 10}
+                />
+              )}
+              tabela={({ preencher }) => (
+                <TabelaDoCartao
+                  campos={CAMPOS_FORA}
+                  dados={dados.foraDoPadrao}
+                  nome="Preços fora do padrão"
+                  contexto="preço abaixo de 40% da mediana do item no mês, na rede · entram na conta como foram lançados"
+                  countNoun="preços"
+                  busca="Buscar item ou loja…"
+                  preencher={preencher}
+                  consulta={consulta}
+                />
+              )}
             />
-          </Modal.Body>
-        </Modal.Content>
-      </Modal>
+          </Secao>
+        )}
+      </div>
     </div>
   )
 }

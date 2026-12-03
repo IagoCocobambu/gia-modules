@@ -161,7 +161,13 @@ do item nas lojas** (no lugar do Plano Individual e dos Gráficos Comparativos):
 (abre no de maior gasto a mais), o ranking das lojas pelo preço médio pago (pago ÷ quantidade) com
 a régua das operações escolhidas e o melhor e o pior preço; expandido, as lojas do item; em Todos os
 itens, cada loja em cada item. Dados do `grafico-lojas`, que passou a devolver o pago e o "pelo
-melhor preço da rede" por loja e item (o gasto a mais bate com o da Visão geral).
+melhor preço da rede" por loja e item (o gasto a mais bate com o da Visão geral). Cartão
+**Consumo** (no lugar da Análise de Consumo): o item escolhido e o ranking das lojas pelo consumo
+por R$ 1 mi faturado, com a régua das operações escolhidas (Σ quantidade ÷ Σ faturamento); em Todos
+os itens, sem gráfico (unidades diferentes) e a tabela com cada loja em cada item. Dados do
+`consumo`. Cartão **Preços fora do padrão, por loja** (só com algum no período): ranking das lojas
+pela quantidade; expandido, a lista (item, loja, mês, preço lançado, mediana, preço ÷ mediana); o
+aviso laranja abre o cartão expandido (no lugar da janela da lista).
 
 ### RF-11: Aba Gráfico Comparativo (Lojas)
 
