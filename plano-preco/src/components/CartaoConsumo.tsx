@@ -34,13 +34,11 @@ const FORA_DA_ARVORE = new Set(['loja', 'item', 'categoria'])
 
 interface Props {
   consulta: Consulta
-  /** O item que abre escolhido, pela descrição. */
-  itemInicial: string | null
   compacto: boolean
   tourId?: string
 }
 
-export function CartaoConsumo({ consulta, itemInicial, compacto, tourId }: Props) {
+export function CartaoConsumo({ consulta, compacto, tourId }: Props) {
   const q = useConsumo(consulta)
   const [escolhido, setEscolhido] = useState<string | null>(null)
 
@@ -79,8 +77,8 @@ export function CartaoConsumo({ consulta, itemInicial, compacto, tourId }: Props
     return [...porNome].sort((a, b) => a[0].localeCompare(b[0], 'pt-BR'))
   }, [todasAsLinhas])
 
-  const inicial = itens.find(([nome]) => nome === itemInicial)?.[0] ?? itens[0]?.[0]
-  const chave = escolhido ?? inicial ?? TODOS
+  // Abre em Todos os itens (pedido do usuário, 03/12/2026).
+  const chave = escolhido ?? TODOS
   const escolha = lerEscolha(chave)
   const item = escolha.tipo === 'item' ? escolha.valor : null
   const categoria = escolha.tipo === 'categoria' ? escolha.nome : null

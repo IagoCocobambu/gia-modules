@@ -53,6 +53,8 @@ Primeira versão, a partir do painel **Plano de Preços** do Superset sobre
   Componente novo `TabelaEmArvore` (o `DataReport` do SDK com linhas de grupo no `data` e
   ordenação controlada, como a doc do SDK indica), `src/arvore.ts` e
   `src/seletor-por-categoria.tsx`. A lista plana item × mês e loja × item saiu das tabelas.
+  Depois, a pedido do usuário, Preço do item nas lojas e Consumo também abrem em Todos os itens
+  (antes abriam no item de maior gasto a mais).
 - **Cartões cobrem as tabelas das abas (03/12/2026, "Sim, cobrir todas")**: o que só as abas
   mostravam virou coluna ou cartão (mapa no conceito §22.1). Cartão novo **Preço do item mês a
   mês** (preço médio pago × menor preço da rede no mês; expandido, loja × mês do item pelo handler

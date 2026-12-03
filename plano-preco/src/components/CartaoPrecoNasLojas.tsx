@@ -64,19 +64,17 @@ const FORA_DA_ARVORE = new Set(['loja', 'item', 'categoria'])
 
 interface Props {
   consulta: Consulta
-  /** O item que abre escolhido (o de maior gasto a mais), pela descrição. */
-  itemInicial: string | null
   compacto: boolean
   tourId?: string
 }
 
-export function CartaoPrecoNasLojas({ consulta, itemInicial, compacto, tourId }: Props) {
+export function CartaoPrecoNasLojas({ consulta, compacto, tourId }: Props) {
   const q = useGraficoLojas(consulta)
   const itens = useMemo(() => q.data?.itens ?? [], [q.data])
   const [escolhido, setEscolhido] = useState<string | null>(null)
 
-  const inicial = itens.find((i) => i.descricao === itemInicial) ?? itens[0]
-  const chave = escolhido ?? (inicial ? chaveDoItem(inicial) : TODOS)
+  // Abre em Todos os itens (pedido do usuário, 03/12/2026).
+  const chave = escolhido ?? TODOS
   const escolha = lerEscolha(chave)
   const categoria = escolha.tipo === 'categoria' ? escolha.nome : null
   const item =

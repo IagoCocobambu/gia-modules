@@ -684,11 +684,7 @@ export function AbaVisaoGeral({
         </Secao>
 
         <Secao titulo="Lojas" tourId={comTour ? 'plano-preco-visao-precos' : undefined}>
-          <CartaoPrecoNasLojas
-            consulta={consulta}
-            itemInicial={dados.itens[0]?.nome ?? null}
-            compacto={compacto}
-          />
+          <CartaoPrecoNasLojas consulta={consulta} compacto={compacto} />
         </Secao>
 
         <Secao
@@ -704,11 +700,7 @@ export function AbaVisaoGeral({
         </Secao>
 
         <Secao titulo="Consumo" tourId={comTour ? 'plano-preco-visao-consumo' : undefined}>
-          <CartaoConsumo
-            consulta={consulta}
-            itemInicial={dados.itens[0]?.nome ?? null}
-            compacto={compacto}
-          />
+          <CartaoConsumo consulta={consulta} compacto={compacto} />
         </Secao>
 
         <Secao

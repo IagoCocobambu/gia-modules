@@ -56,7 +56,7 @@ export const tour = defineTour({
       screen: '/plano-preco',
       target: '[data-tour="plano-preco-visao-precos"]',
       title: 'Preço do item nas lojas',
-      body: 'Escolha um **item** e veja o **preço médio** que cada loja pagou, com a régua das operações escolhidas e o melhor e o pior preço. O seletor também tem **Todos os itens** e cada **categoria**: expandido, a tabela vira uma árvore loja → categoria → item.',
+      body: 'Abre em **Todos os itens**: as lojas pelo **gasto a mais** e, expandido, a árvore loja → categoria → item. No seletor, escolha uma **categoria** ou um **item** — no item, o **preço médio** que cada loja pagou, com a régua das operações escolhidas e o melhor e o pior preço.',
       placement: 'top',
     },
     {
@@ -72,7 +72,7 @@ export const tour = defineTour({
       screen: '/plano-preco',
       target: '[data-tour="plano-preco-visao-consumo"]',
       title: 'Consumo',
-      body: 'Quanto cada loja consumiu do **item** escolhido para cada **R$ 1 milhão faturado** — para comparar lojas de tamanhos diferentes —, com a régua das operações escolhidas. Em **Todos os itens** ou numa categoria, expandido, a tabela é a árvore loja → categoria → item.',
+      body: 'Abre em **Todos os itens**: expandido, a árvore loja → categoria → item. Escolha um **item** para ver quanto cada loja consumiu dele para cada **R$ 1 milhão faturado** — para comparar lojas de tamanhos diferentes —, com a régua das operações escolhidas.',
       placement: 'top',
     },
     {

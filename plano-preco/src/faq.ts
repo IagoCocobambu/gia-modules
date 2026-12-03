@@ -175,8 +175,8 @@ variação. Item sem compra na comparação fica com a comparação vazia.
 
 ## Preço do item nas lojas
 
-Escolha o item no seletor do cartão (abre no item com mais gasto a mais; dá para buscar pelo nome
-ou pela categoria). O gráfico ordena as lojas pelo **preço médio pago** no período — o pago dividido pela quantidade —
+O cartão abre em **Todos os itens** (veja abaixo). Escolha um item no seletor (dá para buscar pelo
+nome ou pela categoria): o gráfico ordena as lojas pelo **preço médio pago** no período — o pago dividido pela quantidade —
 e a linha tracejada é o preço médio das operações escolhidas juntas. Embaixo do título aparecem o
 **melhor** e o **pior preço** lançados no período, com a loja e o mês. Passe o mouse na barra para
 ver a quantidade, o pago e o gasto a mais da loja.
@@ -195,7 +195,7 @@ melhor preço, pago, quantidade, unidade, menor e maior preço lançados, em qua
 - **Preço atual** e **Mês do preço atual**: o preço médio do último mês em que a loja comprou;
 - **Variação no período**: do preço do primeiro mês em que a loja comprou para o do último.
 
-Em **Todos os itens** (a primeira opção do seletor) ou numa **categoria**, o gráfico ordena as lojas
+Em **Todos os itens** (como o cartão abre) ou numa **categoria**, o gráfico ordena as lojas
 pelo **gasto a mais** somado dos itens (todos ou só os da categoria), e a tabela expandida é a
 **árvore** loja → categoria → item: abra a loja para ver o que ela comprou no período, por categoria.
 Escolhendo uma categoria, as categorias já vêm abertas: abrir a loja mostra direto os itens. O gasto
@@ -235,8 +235,8 @@ faturamento das outras lojas não).
 
 Quanto cada loja **consumiu** de um item para cada **R$ 1 milhão faturado** no período: a
 quantidade dividida pelo faturamento da loja, vezes 1 milhão. Assim dá para comparar lojas de
-tamanhos diferentes. Escolha o item no seletor do cartão (abre no item com mais gasto a mais;
-dá para buscar pelo nome); a linha tracejada é o consumo das operações escolhidas juntas (a
+tamanhos diferentes. O cartão abre em **Todos os itens**; escolha um item no seletor (dá para
+buscar pelo nome ou pela categoria) para ver o gráfico, em que a linha tracejada é o consumo das operações escolhidas juntas (a
 soma das quantidades dividida pela soma dos faturamentos). Passe o mouse na barra para ver a
 quantidade e o faturamento da loja.
 

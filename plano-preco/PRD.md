@@ -107,7 +107,7 @@ rola inteira e as linhas da tabela viram cartões do `DataReport`.
 ### RF-6: Cartão Preço do item nas lojas
 
 No lugar do Plano Individual, dos Gráficos Comparativos e da Tabela Comparativa: o item escolhido
-(abre no de maior gasto a mais; "Todos os itens" no topo), o ranking das lojas pelo preço médio
+(abre em "Todos os itens", pedido do usuário de 03/12/2026), o ranking das lojas pelo preço médio
 pago (pago ÷ quantidade) com a régua das operações escolhidas e o melhor e o pior preço (loja e
 mês) e o preço médio da rede inteira no subtítulo; expandido, as lojas do item, com o preço médio
 da rede, Vs. média da rede, a Faixa ±40% (contra a média da rede), o preço atual (último mês com
@@ -137,7 +137,8 @@ todos / Fechar todos, Exportar com uma linha por item e uma coluna por nível.
 
 ### RF-7: Cartão Consumo
 
-No lugar da Análise de Consumo: o item escolhido e o ranking das lojas pelo consumo por R$ 1 mi
+No lugar da Análise de Consumo; abre em Todos os itens (pedido do usuário, 03/12/2026): com um
+item, o ranking das lojas pelo consumo por R$ 1 mi
 faturado (quantidade ÷ faturamento × 1 milhão), com a régua das operações escolhidas (Σ
 quantidade ÷ Σ faturamento); em Todos os itens ou numa categoria, sem gráfico (unidades
 diferentes) e a árvore loja → categoria → item (RF-6b). Loja sem faturamento fica com o consumo vazio e fora do gráfico. Dados
@@ -326,5 +327,5 @@ item mês a mês (handler novo `item-meses`). Fica de fora só a Análise Marcas
 
 Pedido do usuário: o mês a mês abre em Todos os itens com a árvore categoria → item (um mês por
 coluna); os seletores listam categorias e itens; em Todos os itens ou numa categoria, Preço nas lojas
-e Consumo mostram a árvore loja → categoria → item ("só para testar"). Preço nas lojas e Consumo
-continuam abrindo no item de maior gasto a mais. RF-6b novo.
+e Consumo mostram a árvore loja → categoria → item ("só para testar"). Em seguida o usuário pediu que
+Preço nas lojas e Consumo também abram em Todos os itens. RF-6b novo.

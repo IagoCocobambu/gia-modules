@@ -625,8 +625,8 @@ num botão (Preço médio / % acima / Pago / Quantidade). Os seletores dos cart�
 Todos os itens, cada categoria ("Categoria inteira") e os itens dela embaixo (escolha do usuário:
 "Categorias e itens"). Em Todos os itens ou numa categoria, Preço do item nas lojas e Consumo
 mostram a árvore loja → categoria → item, começando com uma linha por loja (pedido "só para
-testar"); esses dois continuam abrindo no item de maior gasto a mais (o usuário marcou só o mês a
-mês para abrir em Todos os itens). Linha de grupo só com o que se soma entre itens (pago, gasto a
+testar"); depois o usuário pediu que esses dois também abram em Todos os itens ("Sim, abrir em
+Todos") — os três cartões com item abrem em Todos os itens. Linha de grupo só com o que se soma entre itens (pago, gasto a
 mais, % acima, faturamento da loja). Componente: o SDK não tem árvore pronta no `DataReport` (o
 `arvore` do `@gia-cb/ui` é `LinhaExpansivel`/`PainelExpansivel`, para listas); a doc do SDK manda
 achatar grupo + filhas no `data` com `sorting` controlado — é o `TabelaEmArvore` do módulo. As
