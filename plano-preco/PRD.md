@@ -141,8 +141,9 @@ categoria, a tabela expandida é uma árvore em acordeão (linhas de grupo e de 
 `DataReport`, como a doc do SDK indica para árvores): categoria → item no mês a mês; loja →
 categoria → item nos outros dois, começando com uma linha por loja. A linha do grupo mostra só o
 que se soma (pago, gasto a mais, % acima; no Consumo, o faturamento da loja). Busca própria da
-tabela (mantém o caminho e abre os grupos com resultado), filtro por coluna do `DataReport` (linha
-a linha: o grupo pelo valor somado, o item pelo dele), ordenação dentro de cada grupo, Abrir
+tabela (mantém o caminho e abre os grupos com resultado), filtro por coluna do `DataReport` sobre a
+árvore inteira (com filtro ligado, os grupos abrem; o item fica se casa, o grupo se ele ou algum
+item dele casa — inclusive os grupos que estavam fechados), ordenação dentro de cada grupo, Abrir
 todos / Fechar todos, Exportar com uma linha por item e uma coluna por nível, respeitando busca e
 filtros (grupo fechado entra inteiro).
 

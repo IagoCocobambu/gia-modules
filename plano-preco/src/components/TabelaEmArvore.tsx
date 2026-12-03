@@ -1,6 +1,14 @@
-import { useCallback, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ChevronRight, ChevronsDownUp, ChevronsUpDown, Search } from 'lucide-react'
-import { Button, DataReport, Input, toast, type ColumnDef, type SortingState } from '@gia-cb/ui'
+import {
+  Button,
+  DataReport,
+  Input,
+  toast,
+  type ColumnDef,
+  type Row,
+  type SortingState,
+} from '@gia-cb/ui'
 import { cn } from '@gia-cb/ui/cn'
 import {
   achatarArvore,
@@ -22,11 +30,33 @@ import type { Consulta } from '../types'
 // pago, o gasto a mais — `noGrupo` do campo). A busca é desta tabela, não a do `DataReport`:
 // a dele filtra linha a linha e separaria o item do seu grupo; esta mantém o caminho e abre os
 // grupos que têm resultado. O "Filtrar por coluna" é o do `DataReport` (pedido do usuário,
-// 03/12/2026: a barra igual à das outras tabelas), linha a linha: a linha do grupo é filtrada
-// pelo valor dela (a soma dos itens) e o item pelo dele; o nome do item leva o caminho dos
-// grupos, então filtrar a loja pelo nome mantém os itens dela. Exportar leva o que a tabela
-// mostra com a busca e os filtros, uma linha por item, com uma coluna para cada nível de grupo
-// — o grupo FECHADO entra com todos os itens dele.
+// 03/12/2026: a barra igual à das outras tabelas), mas olha a ÁRVORE INTEIRA (pedido do usuário,
+// 03/12/2026: "só traz das lojas que estavam com o acordeão aberto"): com um filtro ligado,
+// todos os grupos abrem (como na busca); o item fica se o valor dele casa, e o grupo fica se o
+// valor dele (a soma dos itens) casa OU se algum item debaixo dele casa — o item nunca aparece
+// sem a loja ou a categoria acima. O nome do item leva o caminho dos grupos, então filtrar a
+// loja pelo nome mantém os itens dela. Exportar leva o que a tabela mostra com a busca e os
+// filtros, uma linha por item, com uma coluna para cada nível de grupo — o grupo FECHADO entra
+// com todos os itens dele.
+//
+// O `DataReport` não expõe o estado dos filtros nem a função que compara (a sintaxe `>100`,
+// `a..b`, `!texto`…). A comparação é a dele: o filtro da coluna pega a função padrão da tabela
+// (`defaultColumn.filterFn`, pela própria linha) e a aplica aos valores dos itens. Para saber se
+// há filtro ligado (e abrir os grupos), o `autoRemove` do filtro avisa a cada valor digitado, e o
+// clique que fecha a linha de filtros (o `DataReport` limpa todos) zera o estado aqui.
+
+/** O filtro em uso numa coluna, aplicado a um valor qualquer. */
+type Casa = (valor: unknown) => boolean
+
+function casadorDaColuna<L>(row: Row<L>, columnId: string, filtro: unknown): Casa {
+  const padrao = row.getAllCells()[0]?.getContext().table.options.defaultColumn?.filterFn
+  if (typeof padrao === 'function')
+    return (valor) =>
+      padrao({ getValue: () => valor } as unknown as Row<L>, columnId, filtro, () => {})
+  // Sem a função da tabela: contém o texto, sem acento.
+  const termo = paraBusca(String(filtro ?? '').trim())
+  return (valor) => paraBusca(String(valor ?? '')).includes(termo)
+}
 
 const RECUO = ['', 'pl-6', 'pl-12', 'pl-[4.5rem]']
 
@@ -76,6 +106,10 @@ export function TabelaEmArvore<T>({
   const [abertos, setAbertos] = useState<ReadonlySet<string>>(() => new Set(abertosDeInicio))
   const [termo, setTermo] = useState('')
   const [sorting, setSorting] = useState<SortingState>([])
+  // Os filtros por coluna ligados no `DataReport` (id da coluna → texto).
+  const [filtros, setFiltros] = useState<Readonly<Record<string, string>>>({})
+  const filtrando = Object.values(filtros).some((v) => v.trim() !== '')
+  const raiz = useRef<HTMLDivElement>(null)
 
   const alternar = useCallback(
     (id: string) =>
@@ -99,16 +133,52 @@ export function TabelaEmArvore<T>({
   const t = paraBusca(termo.trim())
   const filtrados = useMemo(() => filtrarArvore(grupos, t, textoDoItem), [grupos, t, textoDoItem])
   const todosOsIds = useMemo(() => idsDosGrupos(grupos), [grupos])
-  // Buscando, os grupos com resultado abrem sozinhos.
+  // Buscando ou filtrando, os grupos abrem sozinhos (o filtro olha todos os itens).
   const abertosAgora = useMemo(
-    () => (t ? new Set(idsDosGrupos(filtrados)) : abertos),
-    [t, filtrados, abertos]
+    () => (t || filtrando ? new Set(idsDosGrupos(filtrados)) : abertos),
+    [t, filtrando, filtrados, abertos]
   )
   const linhas = useMemo(
     () => achatarArvore(filtrados, abertosAgora, campos, nomeDoItem, sorting),
     [filtrados, abertosAgora, campos, nomeDoItem, sorting]
   )
   const tudoAberto = todosOsIds.length > 0 && todosOsIds.every((id) => abertos.has(id))
+
+  // O valor do item em cada coluna (o mesmo do `accessorFn`).
+  const valorDoItem = useCallback(
+    (columnId: string, item: T, caminho: string[]): unknown => {
+      if (columnId === 'nome') return [...caminho, nomeDoItem(item)].join(' · ')
+      return campos.find((c) => c.id === columnId)?.valor(item) ?? null
+    },
+    [campos, nomeDoItem]
+  )
+
+  const filtroDaArvore = useMemo(
+    () =>
+      Object.assign(
+        (row: Row<LinhaDaArvore<T>>, columnId: string, valor: unknown) => {
+          const casa = casadorDaColuna(row, columnId, valor)
+          const l = row.original
+          if (l.tipo === 'item') return casa(valorDoItem(columnId, l.item, l.caminho))
+          if (casa(row.getValue(columnId))) return true
+          return itensComCaminho([l.grupo], l.caminho).some((i) =>
+            casa(valorDoItem(columnId, i.item, i.caminho))
+          )
+        },
+        {
+          // Chamado pelo `DataReport` a cada valor digitado no filtro (inclusive ao limpar).
+          autoRemove: (valor: unknown, coluna?: { id: string }) => {
+            const texto = valor == null ? '' : String(valor)
+            if (coluna)
+              queueMicrotask(() =>
+                setFiltros((f) => (f[coluna.id] === texto ? f : { ...f, [coluna.id]: texto }))
+              )
+            return texto.trim() === ''
+          },
+        }
+      ),
+    [valorDoItem]
+  )
 
   const colunas = useMemo<ColumnDef<LinhaDaArvore<T>, unknown>[]>(
     () => [
@@ -120,6 +190,7 @@ export function TabelaEmArvore<T>({
           l.tipo === 'grupo' ? l.grupo.nome : [...l.caminho, nomeDoItem(l.item)].join(' · '),
         // Largura para o nome inteiro (a coluna é fixa à esquerda: rola junto com o resto).
         size: largura,
+        filterFn: filtroDaArvore,
         meta: { mobile: 'primary', calculadora: false },
         cell: ({ row }) => {
           const l = row.original
@@ -167,6 +238,7 @@ export function TabelaEmArvore<T>({
         id: c.id,
         header: c.titulo,
         accessorFn: (l) => (l.tipo === 'item' ? c.valor(l.item) : (c.noGrupo?.(l.todos) ?? null)),
+        filterFn: filtroDaArvore,
         meta: { mobile: c.mobile, calculadora: calculadoraDoTipo(c.tipo) },
         cell: ({ row }) => {
           const l = row.original
@@ -176,7 +248,7 @@ export function TabelaEmArvore<T>({
         },
       })),
     ],
-    [campos, tituloNome, nomeDoItem, alternar, largura, contagem]
+    [campos, tituloNome, nomeDoItem, alternar, largura, contagem, filtroDaArvore]
   )
 
   const visibilidade = useMemo(
@@ -212,74 +284,84 @@ export function TabelaEmArvore<T>({
   }
 
   return (
-    <DataReport<LinhaDaArvore<T>>
-      columns={colunas}
-      data={linhas}
-      loading={carregando}
-      getRowId={(l) => l.id}
-      sorting={sorting}
-      onSortingChange={setSorting}
-      columnPinning={{ left: ['nome'] }}
-      linhaFixa={(l) => l.tipo === 'grupo' && l.nivel === 0 && l.aberto}
-      secaoDaLinha={(l) => l.secao}
-      zebra={false}
-      rowClassName={(l) =>
-        l.tipo === 'grupo'
-          ? cn(
-              l.nivel === 0 ? '[&>td]:!bg-muted' : '[&>td]:!bg-muted/50',
-              'cursor-pointer [&>td:first-child]:!z-[16]'
-            )
-          : undefined
-      }
-      onRowClick={(l) => {
-        if (l.tipo === 'grupo') alternar(l.grupo.id)
+    // Fechar a linha de filtros limpa todos eles no `DataReport`: aqui também.
+    <div
+      ref={raiz}
+      className="contents"
+      onClickCapture={(e) => {
+        const botao = (e.target as HTMLElement).closest('button[aria-label="Filtrar por coluna"]')
+        if (botao && raiz.current?.querySelector('thead input')) setFiltros({})
       }}
-      dadosAoVivo
-      countNoun="linhas"
-      pageSize={500}
-      calculadora={{
-        rotulo: nome,
-        contexto: `${consulta.de}|${consulta.ate}|${nome}`,
-        linhaNoIntervalo: (l) => l.tipo === 'item' || !l.aberto,
-      }}
-      fillHeight={preencher}
-      fullscreenToggle={false}
-      columnVisibilityToggle
-      initialColumnVisibility={visibilidade}
-      filters={
-        <div className="relative w-full min-w-0 sm:w-64">
-          <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-            aria-hidden
-          />
-          <Input
-            value={termo}
-            onChange={(e) => setTermo(e.target.value)}
-            placeholder={busca}
-            aria-label={busca.replace(/…$/, '')}
-            className="pl-9"
-          />
-        </div>
-      }
-      actions={
-        <>
-          {acoes}
-          <Button
-            variant="ghost"
-            className="h-9 shrink-0 gap-1.5 px-3 [@media(hover:none)]:h-11"
-            onClick={() => setAbertos(tudoAberto ? new Set() : new Set(todosOsIds))}
-            disabled={t !== ''}
-          >
-            {tudoAberto ? (
-              <ChevronsDownUp className="h-4 w-4" aria-hidden />
-            ) : (
-              <ChevronsUpDown className="h-4 w-4" aria-hidden />
-            )}
-            {tudoAberto ? 'Fechar todos' : 'Abrir todos'}
-          </Button>
-        </>
-      }
-      onExport={exportar}
-    />
+    >
+      <DataReport<LinhaDaArvore<T>>
+        columns={colunas}
+        data={linhas}
+        loading={carregando}
+        getRowId={(l) => l.id}
+        sorting={sorting}
+        onSortingChange={setSorting}
+        columnPinning={{ left: ['nome'] }}
+        linhaFixa={(l) => l.tipo === 'grupo' && l.nivel === 0 && l.aberto}
+        secaoDaLinha={(l) => l.secao}
+        zebra={false}
+        rowClassName={(l) =>
+          l.tipo === 'grupo'
+            ? cn(
+                l.nivel === 0 ? '[&>td]:!bg-muted' : '[&>td]:!bg-muted/50',
+                'cursor-pointer [&>td:first-child]:!z-[16]'
+              )
+            : undefined
+        }
+        onRowClick={(l) => {
+          if (l.tipo === 'grupo') alternar(l.grupo.id)
+        }}
+        dadosAoVivo
+        countNoun="linhas"
+        pageSize={500}
+        calculadora={{
+          rotulo: nome,
+          contexto: `${consulta.de}|${consulta.ate}|${nome}`,
+          linhaNoIntervalo: (l) => l.tipo === 'item' || !l.aberto,
+        }}
+        fillHeight={preencher}
+        fullscreenToggle={false}
+        columnVisibilityToggle
+        initialColumnVisibility={visibilidade}
+        filters={
+          <div className="relative w-full min-w-0 sm:w-64">
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden
+            />
+            <Input
+              value={termo}
+              onChange={(e) => setTermo(e.target.value)}
+              placeholder={busca}
+              aria-label={busca.replace(/…$/, '')}
+              className="pl-9"
+            />
+          </div>
+        }
+        actions={
+          <>
+            {acoes}
+            <Button
+              variant="ghost"
+              className="h-9 shrink-0 gap-1.5 px-3 [@media(hover:none)]:h-11"
+              onClick={() => setAbertos(tudoAberto ? new Set() : new Set(todosOsIds))}
+              disabled={t !== '' || filtrando}
+            >
+              {tudoAberto ? (
+                <ChevronsDownUp className="h-4 w-4" aria-hidden />
+              ) : (
+                <ChevronsUpDown className="h-4 w-4" aria-hidden />
+              )}
+              {tudoAberto ? 'Fechar todos' : 'Abrir todos'}
+            </Button>
+          </>
+        }
+        onExport={exportar}
+      />
+    </div>
   )
 }

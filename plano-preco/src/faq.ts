@@ -110,10 +110,14 @@ mais** e o **% acima do melhor preço** (no Consumo, o faturamento da loja); pre
 ficam vazios ali, porque misturariam unidades (kg, litro, unidade). A **busca** da tabela procura
 loja, categoria e item e abre sozinha os grupos com resultado. Clicar no cabeçalho ordena **dentro
 de cada grupo** (os grupos se reordenam pela coluna que tem valor no grupo, como o gasto a mais).
-O **Filtrar por coluna** (o funil da barra) funciona como nas outras tabelas, linha a linha: a
-linha do grupo é filtrada pelo valor dela (a soma dos itens) e cada item pelo dele — ex.: **>4000000**
-no gasto a mais deixa só as lojas que gastaram mais de R$ 4 milhões a mais. Filtrar a 1ª coluna
-pelo nome da loja mantém os itens dela. O **Exportar** baixa uma linha por item, com a loja e a
+O **Filtrar por coluna** (o funil da barra) usa a mesma escrita das outras tabelas e olha **todos
+os itens**, com o grupo aberto ou fechado: com um filtro ligado, os grupos abrem sozinhos e
+aparecem os itens que casam, sempre com a loja (e a categoria) acima deles. Ex.: **02/2026** na 1ª
+coluna do Por loja mostra cada loja com o mês 02/2026 dela. O grupo também fica quando o valor
+dele (a soma dos itens) casa — **>4000000** no gasto a mais mostra as lojas que gastaram mais de
+R$ 4 milhões a mais no período, mesmo que nenhum mês sozinho passe disso. Filtrar a 1ª coluna
+pelo nome da loja mantém os itens dela. Fechar o funil limpa os filtros e os grupos voltam como
+estavam. O **Exportar** baixa uma linha por item, com a loja e a
 categoria em colunas, respeitando a busca e os filtros (grupo fechado entra com todos os itens).
 
 ## Os quatro números

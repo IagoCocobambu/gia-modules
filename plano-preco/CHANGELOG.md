@@ -55,6 +55,11 @@ Primeira versão, a partir do painel **Plano de Preços** do Superset sobre
   outras: linha a linha (o grupo pelo valor somado, o item pelo dele), o nome do item com o
   caminho dos grupos (filtrar a loja mantém os itens dela). O Exportar segue busca e filtros; o
   grupo fechado entra com todos os itens.
+- **Filtro da árvore olha os grupos fechados (03/12/2026)**: pedido do usuário ("só traz das
+  lojas que estavam com o acordeão aberto"). Com um filtro por coluna ligado, a árvore abre todos
+  os grupos e filtra todos os itens; o grupo fica se ele ou algum item debaixo dele casa (o item
+  nunca aparece sem a loja ou a categoria). A comparação continua a do `DataReport`. Vale para as
+  quatro árvores do módulo (Por loja, mês a mês por item, Preço nas lojas, Consumo).
 - **Seletor por categoria e tabela em árvore (03/12/2026)**: pedido do usuário. O cartão Preço do
   item mês a mês abre em **Todos os itens**: gráfico do % acima do melhor preço em cada mês e, na
   tela cheia, a árvore categoria → item com um mês por coluna (Preço médio / % acima / Pago /
