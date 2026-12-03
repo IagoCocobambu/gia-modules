@@ -2,7 +2,7 @@ import type { ModuleFaq } from '@gia-cb/sdk/modules'
 
 export const faq: ModuleFaq = {
   summary:
-    'O **Plano de Preço** mostra os preços de compra dos itens do plano (camarão, peixes, carnes, hortifrúti, laticínios, secos e bebidas) nas **operações do seu acesso**: todas as abas valem para as operações escolhidas na barra de filtros. A aba **Plano Consolidado** traz, para cada item e no período escolhido, o **melhor** e o **pior preço** com a loja e o mês, o **preço médio**, a **quantidade** e o **total gasto**, agrupados por categoria. É só consulta: nada é gravado.',
+    'O **Plano de Preço** mostra os preços de compra dos itens do plano (camarão, peixes, carnes, hortifrúti, laticínios, secos e bebidas) nas **operações do seu acesso**: todas as abas valem para as operações escolhidas na barra de filtros. A **Visão geral** resume o período: o pago, o gasto a mais sobre o melhor preço da rede, a evolução mês a mês, as categorias, os itens e as lojas. A aba **Plano Consolidado** traz, para cada item e no período escolhido, o **melhor** e o **pior preço** com a loja e o mês, o **preço médio**, a **quantidade** e o **total gasto**, agrupados por categoria. É só consulta: nada é gravado.',
   sections: [
     {
       id: 'primeiros-passos',
@@ -44,12 +44,91 @@ estado inteiro (ex.: **SPC · 20 operações**) ou a quantidade.
       content: `
 ## Abas abaixo dos filtros
 
-O trilho de abas fica logo abaixo da barra de filtros: **Plano Consolidado**, Plano
-Individual, Gasto vs. Faturamento, Plano Comparativo, Análise de Consumo, Análise Marcas,
+O trilho de abas fica logo abaixo da barra de filtros: **Visão geral** (a tela abre nela),
+**Plano Consolidado**, Plano Individual, Gasto vs. Faturamento, Plano Comparativo, Análise de Consumo, Análise Marcas,
 Gráfico Comparativo (Lojas), Gráfico Comparativo (Meses) e Tabela Comparativa. Quando as
 abas não cabem, as **setas** ‹ › nas pontas do trilho mostram as outras; ao abrir uma aba,
 o trilho rola até ela. No celular, arraste o trilho com o dedo.
 
+      `,
+    },
+    {
+      id: 'visao-geral',
+      title: 'A aba Visão geral',
+      content: `
+## O desempenho do período em uma tela
+
+A **Visão geral** é a primeira aba e a tela abre nela. Ela junta as operações escolhidas e
+mostra, de cima para baixo: os números do período, a evolução mês a mês, a composição do gasto
+e o desempenho de cada loja. A aba rola; os gráficos ficam parados.
+
+## Os quatro números
+
+- **Pago no período**: a soma de **preço × quantidade** de tudo o que as lojas compraram.
+- **Gasto a mais**: o que se pagou acima do **menor preço da rede**. Para cada item e mês, o
+  preço que a loja pagou menos o menor preço pago pelo mesmo produto na rede, vezes a quantidade.
+  O menor preço é sempre o da **rede inteira**, mesmo com poucas operações escolhidas.
+- **Acima do melhor preço**: pago ÷ o que as mesmas compras custariam pelo menor preço da rede,
+  menos 1. Ex.: 53,9% = pagou-se R$ 1,54 para cada R$ 1,00 que custaria pelo melhor preço.
+- **Gasto a mais ÷ faturamento**: o gasto a mais dividido pelo faturamento das lojas, contando só
+  os meses em que a loja tem faturamento.
+
+## Comparar com
+
+Ao lado do título, **Comparar com** escolhe contra o que a variação é feita:
+
+- **Ano anterior**: os mesmos meses do ano anterior (ex.: jan a nov/2026 contra jan a nov/2025);
+- **Período anterior**: o mesmo número de meses logo antes do período (ex.: jan a nov/2026
+  contra fev a dez/2025).
+
+Só entram os meses do período que **já têm plano**. A variação compara **as mesmas lojas** nos
+dois períodos: loja com plano só no período atual fica fora da variação (a linha do título diz
+quantas) e continua nos números do período. Seta para cima em vermelho = piorou (pagou mais);
+para baixo em verde = melhorou. Os percentuais variam em **pontos** (p.p.).
+
+## Preços fora do padrão
+
+O aviso laranja **“preços fora do padrão”** conta os preços lançados **abaixo de 40% da mediana**
+do mesmo item no mesmo mês, na rede — em geral o preço de outra unidade (ex.: o preço do **kg**
+num item comprado por **balde**). Clique nele para ver a lista: item, loja, mês, o preço lançado e
+a mediana da rede. Esses preços **entram nas contas como foram lançados**: como um deles pode virar
+o “menor preço da rede”, eles aumentam o gasto a mais. Corrija no plano da loja.
+
+## Evolução
+
+- **Pago × melhor preço da rede**: o que as lojas pagaram em cada mês (azul) e quanto as mesmas
+  compras custariam pelo menor preço da rede (verde). A diferença entre as duas é o gasto a mais.
+- **Acima do melhor preço, mês a mês**: a porcentagem de cada mês; a linha tracejada é o mesmo mês
+  da comparação.
+
+Um mês com poucos planos lançados (ex.: o mês corrente) aparece baixo: passe o mouse para ver
+quantas lojas entraram.
+
+## Composição
+
+- **Gasto por categoria**: o pago de cada categoria, a parte dela no total e o gasto a mais.
+- **Itens com mais gasto a mais**: o ranking dos itens — onde negociar primeiro. O **⚠** marca o
+  item que tem preço fora do padrão no período; passe o mouse na barra para ver o pago, quanto ficou
+  acima do melhor preço e quantos preços fora do padrão. As setas embaixo mostram os outros itens.
+
+## Desempenho das lojas
+
+O botão **Lojas / Regiões** escolhe o que aparece. O gráfico ordena pelo **gasto a mais ÷
+faturamento** da loja, com a régua das operações escolhidas juntas; a tabela traz o pago, o gasto a
+mais, quanto ficou acima do melhor preço, o faturamento e a porcentagem. Clique no cabeçalho para
+ordenar. Loja que **compra para outras** aparece com porcentagem bem alta (o gasto é dela, o
+faturamento das outras lojas não).
+
+## Exportar e atualizar
+
+**Exportar**, no alto da aba, baixa um Excel com cinco planilhas: **Mês a mês** (com a comparação),
+**Categorias**, **Itens**, **Lojas** e **Preços fora do padrão**. O botão de **atualizar** busca os
+mesmos dados de novo.
+
+## No celular
+
+Os quatro números ficam um embaixo do outro, os gráficos ocupam a largura toda e cada loja vira um
+cartão com o gasto a mais e a porcentagem (toque em **Ver mais** para os outros campos).
       `,
     },
     {
@@ -483,6 +562,14 @@ o lado.
         {
           q: 'Apareceu um preço muito fora do normal. Está errado?',
           a: 'A tela mostra o preço **como está no DW**, sem corrigir. Um preço muito acima dos outros (ex.: R$ 1.340,00 o kg num item que costuma custar R$ 60,00) costuma ser erro de lançamento na loja: confira com a loja do pior preço, que aparece ao lado com o mês.',
+        },
+        {
+          q: 'O que é um “preço fora do padrão”?',
+          a: 'Um preço lançado **abaixo de 40% da mediana** do mesmo item no mesmo mês, na rede — em geral o preço de outra unidade (ex.: o do **kg** num item comprado por **balde**). Ele entra nas contas como foi lançado e aparece no aviso laranja da **Visão geral**; clique no aviso para ver a lista e corrija no plano da loja.',
+        },
+        {
+          q: 'Por que a variação da Visão geral não bate com a diferença dos totais?',
+          a: 'Porque a variação compara **as mesmas lojas** nos dois períodos. Uma loja que abriu no período (sem plano na comparação) entra no número do período, mas fica fora da variação — a linha do título diz quantas.',
         },
         {
           q: 'Quais lojas aparecem?',

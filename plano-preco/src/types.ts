@@ -73,6 +73,7 @@ export type LinhaConsolidado =
 
 /** As abas da tela, na ordem do painel do Superset. */
 export type Aba =
+  | 'visao-geral'
   | 'consolidado'
   | 'individual'
   | 'gasto-faturamento'
@@ -452,4 +453,54 @@ export interface LinhaComparativa {
   mediaRede: number | null
   /** Preço médio da loja ÷ média da rede no item − 1; `null` sem média. */
   vsRede: number | null
+}
+
+/** Contra o que a Visão geral compara o período (o "Comparar com" da aba, VG4). */
+export type ModoDeComparacao = 'ano' | 'anterior'
+
+/** Uma loja num mês (handler `visao-geral`, VG1–VG2). */
+export interface LojaNoMes {
+  /** `AAAA-MM`. */
+  mes: string
+  loja: string
+  /** Região da rede (NCO, NE, SPC, SPISE, SUL); vazia quando o cadastro não tem. */
+  regiao: string
+  pago: number
+  /** O que as mesmas compras custariam pelo menor preço da rede no mês. */
+  pelo: number
+  /** `null` = sem faturamento no DW. */
+  faturamento: number | null
+}
+
+/** O pago de uma categoria ou de um item no período (Visão geral). */
+export interface ParteDoGasto {
+  nome: string
+  /** Categoria do item (vazia na linha de categoria). */
+  categoria: string
+  medida: string
+  pago: number
+  pelo: number
+  /** Quantos lançamentos fora do padrão (VG3) entraram. */
+  foraDoPadrao: number
+}
+
+/** Um preço abaixo de 40% da mediana do item no mês (VG3): entra na conta, só é sinalizado. */
+export interface PrecoForaDoPadrao {
+  mes: string
+  loja: string
+  item: string
+  medida: string
+  preco: number
+  mediana: number
+  quantidade: number
+}
+
+export interface VisaoGeralResposta {
+  de: string
+  ate: string
+  /** Do 1º mês da comparação (até 12 meses antes) ao último do período. */
+  lojas: LojaNoMes[]
+  categorias: ParteDoGasto[]
+  itens: ParteDoGasto[]
+  foraDoPadrao: PrecoForaDoPadrao[]
 }

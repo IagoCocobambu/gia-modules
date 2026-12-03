@@ -145,6 +145,16 @@ Com um item: cada linha é uma loja, com o **Vs. média da rede**; indicadores c
 (loja e mês), média da rede, média das escolhidas e lojas que compraram. Indicadores recolhíveis
 (botão Totais). Excel com um mês por coluna (docs/conceito.md §19).
 
+### RF-14: Aba Visão geral
+
+Primeira aba, a tela abre nela (docs/conceito.md §21, proposta B no desenho do Dashboard de
+Contas): 4 cartões (pago, gasto a mais, % acima do melhor preço da rede, gasto a mais ÷
+faturamento) com a variação contra o **ano anterior** ou o **período anterior** (Comparar com),
+nas mesmas lojas; aviso dos **preços fora do padrão** (abaixo de 40% da mediana do item no mês)
+com a lista; evolução mês a mês (pago × melhor preço; % acima com a comparação); gasto por
+categoria e itens com mais gasto a mais; lojas e regiões pelo gasto a mais ÷ faturamento.
+Exportar com 5 planilhas. Handler `visao-geral`.
+
 ### RF-11: Aba Gráfico Comparativo (Lojas)
 
 Abre em **Geral (todos os itens)**: árvore loja → itens com preço médio, mínimo, máximo, meses e Vs. média (média das lojas no mesmo item), fora da faixa ±40% em destaque, e indicadores próprios (melhor/pior entre todos os itens, lojas, itens, fora da faixa). Escolhendo um item (SearchableSelect à direita na barra da tabela): barra de
@@ -260,6 +270,12 @@ As regras completas, com exemplos, estão no `docs/conceito.md` §5. Em resumo:
 - [ ] Operação fora do escopo no corpo do pedido → 403; nenhuma → 422 (conferido no código,
       não na homologação).
 
+- [x] Visão geral, todas as operações, 01–11/2026 × 01–11/2025: pago R$ 278,5 mi (+6,5% nas
+      mesmas lojas), gasto a mais R$ 97,5 mi, 53,9% acima do melhor preço, 6,22% do faturamento;
+      553 preços fora do padrão; Período anterior compara com 02–12/2025.
+- [x] Visão geral sem rolagem lateral em 1440, 1280, 1024, 820, 768 e 390 px; no celular os
+      cartões ficam um por linha e cada loja vira cartão com o gasto a mais e a porcentagem.
+
 ## 8. Fora de escopo
 
 As abas 5 a 9; gravar ou editar o plano; corrigir dados do DW.
@@ -271,7 +287,13 @@ Sem telemetria própria (o portal registra o acesso à tela).
 ## 10. Riscos e mitigações
 
 - **Total gasto igual ao Superset** (≈ metade da soma do que foi pago): decisão do
-  usuário em 30/11/2026; a FAQ explica a conta.
+  usuário em 30/11/2026; **revogada em 03/12/2026** — sai no redesenho das abas
+  (docs/conceito.md §22), que ainda está em andamento.
+- **Preços fora do padrão** (preço de outra unidade): entram na conta como vêm (decisão do usuário,
+  03/12/2026) e podem virar o “menor preço da rede”, aumentando o gasto a mais (~R$ 27 mi em
+  01–10/2026). Mitigação: aviso, lista e planilha na Visão geral, para corrigir na origem.
+- **Redesenho em andamento** (03/12/2026): as abas Plano de preço, Comparativos e Por item ainda
+  não existem; até lá, as 9 abas antigas ficam no trilho ao lado da Visão geral.
 - **Fonte oficial** (desde 01/12/2026): o módulo lê o schema `plano_preco` e o faturamento do
   `plano_conta` (não mais a auxiliar do Superset). O usuário do banco em produção precisa de
   `SELECT` nessas tabelas (INTEGRATION §2.1) — sem ele, toda aba responde com erro do banco.
@@ -304,13 +326,14 @@ DW (Postgres), leitura dos schemas `plano_preco` (planos, resumo, indices) e `pl
 
 ## 12. Insumo pra FAQ (obrigatório)
 
-Período e Pesquisar; abas; a árvore (abrir/fechar, presa no topo, ordenar dentro da
+Período e Pesquisar; abas; a Visão geral (os 4 números, Comparar com, preços fora do padrão,
+evolução, composição, lojas); a árvore (abrir/fechar, presa no topo, ordenar dentro da
 categoria, busca); as colunas e as contas (preço médio simples, total gasto com zeros);
 itens das lojas Vasto; Exportar; celular.
 
 ## 13. Insumo pra Tour (obrigatório)
 
-Filtros (período) → Pesquisar → abas → tabela → ações (busca, Fechar todas, Exportar).
+Filtros (período) → Pesquisar → abas → Visão geral (cartões, evolução, composição, lojas) → tabela → ações (busca, Fechar todas, Exportar).
 
 ## 14. Histórico
 

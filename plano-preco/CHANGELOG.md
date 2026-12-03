@@ -5,6 +5,15 @@
 Primeira versão, a partir do painel **Plano de Preços** do Superset sobre
 `planos_superset.fato_plano_precos_mat`.
 
+- **Aba Visão geral (03/12/2026)**: começo do redesenho no modelo do Dashboard de Contas
+  (docs/conceito.md §21–22). Primeira aba, a tela abre nela (proposta B de
+  `docs/artefatos/visao-geral-propostas.html`): cartões de pago, gasto a mais, % acima do melhor
+  preço e gasto a mais ÷ faturamento com a variação contra o ano anterior ou o período anterior
+  (mesmas lojas); aviso e lista dos preços fora do padrão (abaixo de 40% da mediana do item no
+  mês — entram na conta como vêm); evolução mês a mês; gasto por categoria e itens com mais gasto
+  a mais; lojas e regiões. Handler novo `visao-geral`; Excel com 5 planilhas. Cópias novas do
+  dashboard-contas: `CartaoKpi`, `ColunasAgrupadas`, trecho de `formato.ts`.
+
 - **Correção do Selecionar todas (02/12/2026)**: com alguma operação marcada (caixa com "−"), o
   clique na caixa marcava todas e desmarcava no mesmo clique — o `Checkbox` do SDK troca o ícone e
   o `<label>` repetia o clique (Q-05 do `dashboard-plano-adega`). Vale também para os grupos Por

@@ -11,19 +11,20 @@
 
 Módulo **só leitura** — não cria tabela nem migration no portal e não grava nada.
 
-| Handler (`src/server/`) | Fonte                                                                                                                                                                                                          | Acesso                    |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
-| `comparativo.ts`        | a mesma tabela, por item: o período e o mesmo período do ano anterior (preço médio pago, quantidade, total) e o melhor e o pior preço do período                                                               | `GIA_SERVER_DATABASE_URL` |
-| `comparativo-lojas.ts`  | a mesma tabela, por item e loja: preço médio pago, quantidade e total pago (as operações escolhidas com dado no período)                                                                                       | `GIA_SERVER_DATABASE_URL` |
-| `tabela-comparativa.ts` | a mesma tabela, por item, loja e mês: o menor preço > 0 das operações escolhidas; e a média dos preços > 0 da rede inteira por item no período                                                                 | `GIA_SERVER_DATABASE_URL` |
-| `grafico-meses.ts`      | a mesma tabela, por item, loja e mês: preço médio pago, pago (preço × qtd) e quantidade das operações escolhidas; e a média e o menor preço da rede inteira por item e mês                                     | `GIA_SERVER_DATABASE_URL` |
-| `grafico-lojas.ts`      | a mesma tabela, por item e loja: soma, quantidade, mínimo e máximo dos preços > 0 e os meses com compra; e as linhas do menor e do maior preço de cada item (loja, mês, marca)                                 | `GIA_SERVER_DATABASE_URL` |
-| `marcas.ts`             | a mesma tabela, por loja e item: o menor preço > 0 do período, as marcas e os meses desse preço                                                                                                                | `GIA_SERVER_DATABASE_URL` |
-| `consumo.ts`            | a mesma tabela, por loja e item: a quantidade consumida no período (> 0) e o faturamento da loja (uma vez por mês)                                                                                             | `GIA_SERVER_DATABASE_URL` |
-| `gasto-faturamento.ts`  | a mesma tabela, por loja e mês: pago acima do menor preço da rede, gasto total com os itens e o faturamento da loja (uma vez por mês)                                                                          | `GIA_SERVER_DATABASE_URL` |
-| `individual.ts`         | a mesma tabela, por item e mês (preço médio sem zeros, quantidade, total) e o gasto a mais sobre faturamento (menor preço pago por produto e mês; faturamento da coluna `faturamento`, uma vez por loja e mês) | `GIA_SERVER_DATABASE_URL` |
-| `operacoes.ts`          | `ctx.operacoes()` + `ctx.empresas()` (UF e `regiaoCb`): as operações do escopo do usuário, para o campo Operações — sem consulta ao DW                                                                         | —                         |
-| `consolidado.ts`        | o plano de preço (DW, schema `plano_preco`), agrupado por item (`indice_formatado` + descrição) no período                                                                                                     | `GIA_SERVER_DATABASE_URL` |
+| Handler (`src/server/`) | Fonte                                                                                                                                                                                                               | Acesso                    |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| `comparativo.ts`        | a mesma tabela, por item: o período e o mesmo período do ano anterior (preço médio pago, quantidade, total) e o melhor e o pior preço do período                                                                    | `GIA_SERVER_DATABASE_URL` |
+| `comparativo-lojas.ts`  | a mesma tabela, por item e loja: preço médio pago, quantidade e total pago (as operações escolhidas com dado no período)                                                                                            | `GIA_SERVER_DATABASE_URL` |
+| `tabela-comparativa.ts` | a mesma tabela, por item, loja e mês: o menor preço > 0 das operações escolhidas; e a média dos preços > 0 da rede inteira por item no período                                                                      | `GIA_SERVER_DATABASE_URL` |
+| `grafico-meses.ts`      | a mesma tabela, por item, loja e mês: preço médio pago, pago (preço × qtd) e quantidade das operações escolhidas; e a média e o menor preço da rede inteira por item e mês                                          | `GIA_SERVER_DATABASE_URL` |
+| `grafico-lojas.ts`      | a mesma tabela, por item e loja: soma, quantidade, mínimo e máximo dos preços > 0 e os meses com compra; e as linhas do menor e do maior preço de cada item (loja, mês, marca)                                      | `GIA_SERVER_DATABASE_URL` |
+| `marcas.ts`             | a mesma tabela, por loja e item: o menor preço > 0 do período, as marcas e os meses desse preço                                                                                                                     | `GIA_SERVER_DATABASE_URL` |
+| `consumo.ts`            | a mesma tabela, por loja e item: a quantidade consumida no período (> 0) e o faturamento da loja (uma vez por mês)                                                                                                  | `GIA_SERVER_DATABASE_URL` |
+| `gasto-faturamento.ts`  | a mesma tabela, por loja e mês: pago acima do menor preço da rede, gasto total com os itens e o faturamento da loja (uma vez por mês)                                                                               | `GIA_SERVER_DATABASE_URL` |
+| `individual.ts`         | a mesma tabela, por item e mês (preço médio sem zeros, quantidade, total) e o gasto a mais sobre faturamento (menor preço pago por produto e mês; faturamento da coluna `faturamento`, uma vez por loja e mês)      | `GIA_SERVER_DATABASE_URL` |
+| `operacoes.ts`          | `ctx.operacoes()` + `ctx.empresas()` (UF e `regiaoCb`): as operações do escopo do usuário, para o campo Operações — sem consulta ao DW                                                                              | —                         |
+| `visao-geral.ts`        | a mesma tabela, por loja e mês (o período e até 12 meses antes): pago e pago pelo menor preço da rede no mês, e o faturamento; por categoria e item no período; e os preços abaixo de 40% da mediana do item no mês | `GIA_SERVER_DATABASE_URL` |
+| `consolidado.ts`        | o plano de preço (DW, schema `plano_preco`), agrupado por item (`indice_formatado` + descrição) no período                                                                                                          | `GIA_SERVER_DATABASE_URL` |
 
 - **Fonte oficial** (decisão do usuário, 01/12/2026; `docs/conceito.md` §20): o schema
   `plano_preco` do DW — `planos` (o último plano válido de cada operação e mês: `is_last` e
@@ -93,6 +94,11 @@ banco do DW), 504 (DW passou de 30 s). O detalhe técnico fica no log com o pref
   melhor e do pior preço, e o período por intervalo de meses. O preço médio (média simples)
   e o total gasto (média com zeros × quantidade) seguem a query.
 - Excel gerado no navegador com `exceljs` (import dinâmico).
+- **Redesenho no modelo do Dashboard de Contas** (03/12/2026, em andamento — docs/conceito.md
+  §22): a aba **Visão geral** já está no módulo; as 9 abas antigas viram Plano de preço,
+  Comparativos e Por item nas próximas entregas.
+- Cópias do `dashboard-contas` para a Visão geral: `CartaoKpi`, `ColunasAgrupadas` e o trecho de
+  `formato.ts` (o mesmo do `dashboard-plano-adega`), sem alteração (padrão 16).
 - `Dica` (ref. `fechamento-maestro`) e `MensagemErro` (ref. `fechamento-ifood-mensal`) são
   cópias sem alteração (padrão 16).
 

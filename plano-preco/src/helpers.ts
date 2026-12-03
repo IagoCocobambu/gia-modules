@@ -190,6 +190,7 @@ export function quantosItens(n: number): string {
 
 /** As abas da tela, na ordem do painel do Superset (docs/conceito.md §3). */
 export const ABAS: ReadonlyArray<{ id: Aba; label: string }> = [
+  { id: 'visao-geral', label: 'Visão geral' },
   { id: 'consolidado', label: 'Plano Consolidado' },
   { id: 'individual', label: 'Plano Individual' },
   { id: 'gasto-faturamento', label: 'Gasto vs. Faturamento' },

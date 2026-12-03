@@ -1,0 +1,309 @@
+import { defineHandler, HttpError, sql } from '@gia-cb/sdk/server'
+
+// Visão geral (docs/conceito.md §21): o desempenho das operações escolhidas no período, no
+// desenho da Visão geral do Dashboard de Contas (proposta B de
+// docs/artefatos/visao-geral-propostas.html, 03/12/2026).
+//
+// Devolve os números por LOJA e MÊS (o período e os meses antes dele, para o "Comparar com"
+// trocar na tela sem nova consulta), o gasto por categoria e por item no período e os preços
+// fora do padrão:
+// - VG1: pago = Σ preço × quantidade (o que as lojas pagaram de fato);
+// - VG2: pelo melhor preço = Σ menor preço PAGO na rede pelo mesmo produto no mês × quantidade
+//   (a rede inteira, como no gasto a mais — docs/gasto-a-mais-correcao.md); gasto a mais =
+//   pago − pelo melhor preço;
+// - VG3: preço fora do padrão = preço > 0 abaixo de 40% da mediana dos preços do item no mês na
+//   rede (ex.: o preço do kg num item comprado por balde). Entra na conta COMO VEM — só é
+//   sinalizado (decisão do usuário, 03/12/2026);
+// - faturamento da loja, UMA vez por mês (Plano de Contas, índice 1000).
+// Ficam fora a loja de teste, as linhas de total e as de categoria.
+//
+// REGRA: handler auto-contido — só importa de @gia-cb/sdk/server. `consultar` é o mesmo do
+// consolidado.ts.
+
+interface Body {
+  /** `AAAA-MM`, o primeiro mês do período. */
+  de: string
+  /** `AAAA-MM`, o último mês do período (incluído). */
+  ate: string
+  /** As refs das operações escolhidas (`ctx.operacoes()`). */
+  operacoes: string[]
+}
+
+interface LojaNoMes {
+  /** `AAAA-MM`. */
+  mes: string
+  loja: string
+  /** Região da rede (NCO, NE, SPC, SPISE, SUL), da Empresa no portal; vazia quando não há. */
+  regiao: string
+  pago: number
+  /** O que as mesmas compras custariam pelo menor preço da rede. */
+  pelo: number
+  /** `null` = sem faturamento no DW. */
+  faturamento: number | null
+}
+
+interface Parte {
+  nome: string
+  /** Categoria do item (vazia na linha de categoria). */
+  categoria: string
+  medida: string
+  pago: number
+  pelo: number
+  /** Quantos lançamentos fora do padrão (VG3) entraram. */
+  foraDoPadrao: number
+}
+
+interface PrecoForaDoPadrao {
+  mes: string
+  loja: string
+  item: string
+  medida: string
+  preco: number
+  /** A mediana dos preços do item no mês, na rede. */
+  mediana: number
+  quantidade: number
+}
+
+interface Resposta {
+  de: string
+  ate: string
+  /** Do 1º mês da comparação (até 12 meses antes) ao último do período. */
+  lojas: LojaNoMes[]
+  categorias: Parte[]
+  itens: Parte[]
+  foraDoPadrao: PrecoForaDoPadrao[]
+}
+
+const MES = /^(\d{4})-(0[1-9]|1[0-2])$/
+
+/** Tempo limite da consulta ao DW (abaixo do tempo da Edge Function). */
+const TIMEOUT_MS = 30_000
+
+/** Abaixo desta fração da mediana do item no mês, o preço é sinalizado (VG3). */
+const FORA_DO_PADRAO = 0.4
+
+/**
+ * As operações pedidas, conferidas contra o escopo do usuário (`ctx.operacoes()`): as refs (a
+ * `loc_ref` dos planos — docs/conceito.md §20) e o nome de cada uma no cadastro. Nenhuma → 422;
+ * alguma fora do escopo → 403.
+ */
+function operacoesEscolhidas(
+  pedidas: unknown,
+  escopo: Array<{ ref: string; nome: string }>
+): { refs: string[]; nomes: string[] } {
+  if (!Array.isArray(pedidas) || pedidas.length === 0)
+    throw new HttpError(422, 'Escolha ao menos uma operação.')
+  const porRef = new Map(escopo.map((o) => [o.ref.trim().toLowerCase(), o.nome.trim()]))
+  const refs: string[] = []
+  const nomes: string[] = []
+  for (const ref of new Set(pedidas.map((p) => String(p).trim().toLowerCase()))) {
+    const nome = porRef.get(ref)
+    if (nome === undefined)
+      throw new HttpError(403, 'Uma das operações escolhidas não está no seu acesso.')
+    refs.push(ref)
+    nomes.push(nome || ref)
+  }
+  return { refs, nomes }
+}
+
+/** Consulta ao DW com tempo limite; erro técnico só no log (padrão 14). */
+async function consultar<T>(oQue: string, consulta: () => PromiseLike<T>): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const limite = new Promise<never>((_, rejeitar) => {
+    timer = setTimeout(
+      () =>
+        rejeitar(new HttpError(504, 'O banco do DW demorou demais para responder. Tente de novo.')),
+      TIMEOUT_MS
+    )
+  })
+  try {
+    return await Promise.race([Promise.resolve(consulta()), limite])
+  } catch (e) {
+    if (e instanceof HttpError) throw e
+    console.error(`[plano-preco] ${oQue}:`, e)
+    throw new HttpError(503, 'Falha no banco de dados do DW. Tente de novo em instantes.')
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+function numero(v: number | string | null): number {
+  const n = Number(v ?? 0)
+  return Number.isFinite(n) ? n : 0
+}
+
+const textoDoMes = (am: number) => `${Math.floor(am / 100)}-${String(am % 100).padStart(2, '0')}`
+
+export default defineHandler<Body, Resposta>(async (ctx) => {
+  await ctx.requirePermission('plano-preco.ler')
+  const de = String(ctx.body?.de ?? '')
+  const ate = String(ctx.body?.ate ?? '')
+  const mDe = MES.exec(de)
+  const mAte = MES.exec(ate)
+  if (!mDe || !mAte) throw new HttpError(422, 'Informe o período: mês inicial e mês final.')
+  if (de > ate) throw new HttpError(422, 'O mês inicial vem depois do mês final.')
+  const anoDe = Number(mDe[1])
+  const mesDe = Number(mDe[2])
+  const inicio = anoDe * 100 + mesDe
+  const fim = Number(mAte[1]) * 100 + Number(mAte[2])
+  // A comparação (mesmo período do ano anterior ou o período anterior, do mesmo tamanho) fica
+  // nos meses antes do período: busca tantos meses antes quantos o período tem, no mínimo 12.
+  const tamanho = (Number(mAte[1]) - anoDe) * 12 + Number(mAte[2]) - mesDe + 1
+  const indiceDesde = anoDe * 12 + (mesDe - 1) - Math.max(12, tamanho)
+  const desde = Math.floor(indiceDesde / 12) * 100 + (indiceDesde % 12) + 1
+
+  const [escopo, empresas] = await Promise.all([ctx.operacoes(), ctx.empresas()])
+  const escolha = operacoesEscolhidas(ctx.body?.operacoes, escopo)
+  // A região da rede de cada operação escolhida: a da Empresa dela no cadastro do portal.
+  const regiaoDaEmpresa = new Map(empresas.map((e) => [e.id, e.regiaoCb ?? '']))
+  const regiaoDaRef = new Map(
+    escopo.map((o) => [o.ref.trim().toLowerCase(), regiaoDaEmpresa.get(o.empresaId) ?? ''])
+  )
+  const regioes = escolha.refs.map((r) => regiaoDaRef.get(r) ?? '')
+
+  const linhas = await consultar(
+    'visão geral',
+    () => sql<
+      Array<{
+        tipo: 'loja' | 'categoria' | 'item' | 'fora'
+        am: number | null
+        nome: string | null
+        extra: string | null
+        medida: string | null
+        v1: string | null
+        v2: string | null
+        v3: string | null
+        n: string | null
+      }>
+    >`
+      with base as (
+        select ano * 100 + mes as am, loja, regiao_cb, nivel_1 as categoria,
+               indice_formatado as idx, descricao_indice as d, medida, preco, quantidade,
+               faturamento, loc_ref = any(${escolha.refs}) as escolhida
+        from (
+          -- O plano de preço (docs/conceito.md §20): o último plano válido de cada operação e
+          -- mês, um item por linha (sem as categorias), sem a loja de teste (999); preço e
+          -- quantidade vazios contam como zero.
+          select p.ano, p.mes, lower(trim(p.loc_ref)) as loc_ref,
+                 coalesce(o.nome, p.loc_ref) as loja,
+                 g.descricao as nivel_1,
+                 i.indice_formatado, i.descricao as descricao_indice, i.medida,
+                 nullif(o.regiao, '') as regiao_cb,
+                 coalesce(r.preco, 0) as preco, coalesce(r.quantidade, 0) as quantidade,
+                 f.faturamento
+          from plano_preco.planos p
+          join plano_preco.resumo r on r.plano_id = p.plano_id
+          join plano_preco.indices i on i.indice = r.indice and not i.is_group
+          left join plano_preco.indices g
+            on g.is_group and g.tipo_operacao = i.tipo_operacao
+           and g.indice_formatado = split_part(i.indice_formatado, '.', 1)
+          left join unnest(${escolha.refs}::text[], ${escolha.nomes}::text[], ${regioes}::text[])
+            as o(ref, nome, regiao)
+            on o.ref = lower(trim(p.loc_ref))
+          left join (
+            select cp.loc_ref, cp.ano, cp.mes, max(cr.valor) as faturamento
+            from plano_conta.planos cp
+            join plano_conta.resumo cr on cr.plano_id = cp.id and cr.indice = 1000
+            where cp.is_last and cp.deletado_em is null
+            group by cp.loc_ref, cp.ano, cp.mes
+          ) f on f.loc_ref = p.loc_ref and f.ano = p.ano and f.mes = p.mes
+          where p.is_last and p.deletado_em is null
+            and p.loc_ref ~ '^[0-9]+ ' and p.loc_ref !~ '^0*999 '
+            -- Os planos das lojas Coco Bambu de 2025 trazem também os itens da Vasto, zerados.
+            and not (i.tipo_operacao = 'Vasto' and p.loc_ref !~* ' vst$')
+        ) as fato
+        where ano * 100 + mes between ${desde} and ${fim}
+      ),
+      -- O menor preço e a mediana de cada produto no mês, na rede inteira (preço > 0).
+      est as (
+        select am, idx, d, min(preco) as menor,
+               percentile_cont(0.5) within group (order by preco) as mediana
+        from base where preco > 0 group by am, idx, d
+      ),
+      compras as (
+        select b.am, b.loja, b.categoria, b.idx, b.d, b.medida, b.preco, b.quantidade,
+               e.menor, e.mediana, b.preco < ${FORA_DO_PADRAO} * e.mediana as fora
+        from base b join est e using (am, idx, d)
+        where b.preco > 0 and b.escolhida
+      ),
+      lojas as (
+        select am, loja, max(regiao_cb) as regiao, max(faturamento) as faturamento
+        from base where escolhida group by am, loja
+      )
+      select 'loja' as tipo, l.am, l.loja as nome, l.regiao as extra, null as medida,
+             coalesce(c.pago, 0)::text as v1, coalesce(c.pelo, 0)::text as v2,
+             l.faturamento::text as v3, null as n
+      from lojas l
+      left join (
+        select am, loja, sum(preco * quantidade) as pago, sum(menor * quantidade) as pelo
+        from compras group by am, loja
+      ) c using (am, loja)
+      union all
+      select 'categoria', null, categoria, null, null,
+             sum(preco * quantidade)::text, sum(menor * quantidade)::text, null,
+             count(*) filter (where fora)::text
+      from compras where am between ${inicio} and ${fim}
+      group by categoria
+      union all
+      select 'item', null, d, max(categoria), max(medida),
+             sum(preco * quantidade)::text, sum(menor * quantidade)::text, null,
+             count(*) filter (where fora)::text
+      from compras where am between ${inicio} and ${fim}
+      group by idx, d
+      union all
+      select 'fora', am, loja, d, medida, preco::text, mediana::text, quantidade::text, null
+      from compras where am between ${inicio} and ${fim} and fora
+    `
+  )
+
+  const lojas: LojaNoMes[] = []
+  const categorias: Parte[] = []
+  const itens: Parte[] = []
+  const foraDoPadrao: PrecoForaDoPadrao[] = []
+  for (const l of linhas) {
+    if (l.tipo === 'loja') {
+      const fat = l.v3 === null ? null : numero(l.v3)
+      lojas.push({
+        mes: textoDoMes(Number(l.am)),
+        loja: (l.nome ?? '').trim(),
+        regiao: (l.extra ?? '').trim(),
+        pago: numero(l.v1),
+        pelo: numero(l.v2),
+        faturamento: fat !== null && fat > 0 ? fat : null,
+      })
+    } else if (l.tipo === 'fora') {
+      foraDoPadrao.push({
+        mes: textoDoMes(Number(l.am)),
+        loja: (l.nome ?? '').trim(),
+        item: (l.extra ?? '').trim(),
+        medida: (l.medida ?? '').trim(),
+        preco: numero(l.v1),
+        mediana: numero(l.v2),
+        quantidade: numero(l.v3),
+      })
+    } else {
+      const parte: Parte = {
+        nome: (l.nome ?? '').trim() || 'Sem categoria',
+        categoria: l.tipo === 'item' ? (l.extra ?? '').trim() : '',
+        medida: (l.medida ?? '').trim(),
+        pago: numero(l.v1),
+        pelo: numero(l.v2),
+        foraDoPadrao: numero(l.n),
+      }
+      ;(l.tipo === 'item' ? itens : categorias).push(parte)
+    }
+  }
+  const porGastoAMais = (a: Parte, b: Parte) => b.pago - b.pelo - (a.pago - a.pelo)
+  categorias.sort((a, b) => b.pago - a.pago)
+  itens.sort(porGastoAMais)
+  foraDoPadrao.sort(
+    (a, b) =>
+      b.mes.localeCompare(a.mes) ||
+      a.loja.localeCompare(b.loja, 'pt-BR') ||
+      a.item.localeCompare(b.item, 'pt-BR')
+  )
+
+  return { de, ate, lojas, categorias, itens, foraDoPadrao }
+})
+
+export const config = { secrets: ['GIA_SERVER_DATABASE_URL'] }

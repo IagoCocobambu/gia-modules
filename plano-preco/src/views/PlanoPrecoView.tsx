@@ -16,6 +16,7 @@ import {
   useIndividual,
   useMarcas,
   useOperacoes,
+  useVisaoGeral,
 } from '../api/plano-preco'
 import { AbaComparativo } from '../components/AbaComparativo'
 import { AbaConsumo } from '../components/AbaConsumo'
@@ -25,6 +26,7 @@ import { AbaGraficoMeses } from '../components/AbaGraficoMeses'
 import { AbaTabelaComparativa } from '../components/AbaTabelaComparativa'
 import { AbaIndividual } from '../components/AbaIndividual'
 import { AbaMarcas } from '../components/AbaMarcas'
+import { AbaVisaoGeral } from '../components/AbaVisaoGeral'
 import { AbasDoPlano } from '../components/AbasDoPlano'
 import { FiltrosBar } from '../components/FiltrosBar'
 import { MensagemErro } from '../components/MensagemErro'
@@ -77,11 +79,12 @@ export function PlanoPrecoView() {
         .sort(),
     [operacoes, marcadas]
   )
-  const [aba, setAba] = useState<Aba>('consolidado')
+  const [aba, setAba] = useState<Aba>('visao-geral')
   const [subComparativo, setSubComparativo] = useState<SubAbaComparativo>('ano')
   const [area, setArea] = useState<HTMLDivElement | null>(null)
   const { compacto, semSubtitulo, empilhar, cabeEnxuta } = useLarguraArea(area)
 
+  const visaoQuery = useVisaoGeral(canView && aba === 'visao-geral' ? consulta : null)
   const consolidadoQuery = useConsolidado(canView && aba === 'consolidado' ? consulta : null)
   const individualQuery = useIndividual(canView && aba === 'individual' ? consulta : null)
   const comparativoQuery = useComparativo(
@@ -100,27 +103,29 @@ export function PlanoPrecoView() {
   )
   // A consulta da aba aberta.
   const ativa =
-    aba === 'consolidado'
-      ? consolidadoQuery
-      : aba === 'individual'
-        ? individualQuery
-        : aba === 'gasto-faturamento'
-          ? gastoQuery
-          : aba === 'consumo'
-            ? consumoQuery
-            : aba === 'marcas'
-              ? marcasQuery
-              : aba === 'grafico-lojas'
-                ? graficoLojasQuery
-                : aba === 'grafico-meses'
-                  ? graficoMesesQuery
-                  : aba === 'tabela-comparativa'
-                    ? tabelaQuery
-                    : aba === 'comparativo'
-                      ? subComparativo === 'ano'
-                        ? comparativoQuery
-                        : comparativoLojasQuery
-                      : null
+    aba === 'visao-geral'
+      ? visaoQuery
+      : aba === 'consolidado'
+        ? consolidadoQuery
+        : aba === 'individual'
+          ? individualQuery
+          : aba === 'gasto-faturamento'
+            ? gastoQuery
+            : aba === 'consumo'
+              ? consumoQuery
+              : aba === 'marcas'
+                ? marcasQuery
+                : aba === 'grafico-lojas'
+                  ? graficoLojasQuery
+                  : aba === 'grafico-meses'
+                    ? graficoMesesQuery
+                    : aba === 'tabela-comparativa'
+                      ? tabelaQuery
+                      : aba === 'comparativo'
+                        ? subComparativo === 'ano'
+                          ? comparativoQuery
+                          : comparativoLojasQuery
+                        : null
   const carregando = ativa?.isFetching ?? false
   const erro = ativa?.error ?? null
   const temResultado = ativa !== null && ativa.data !== undefined && !erro
@@ -197,6 +202,18 @@ export function PlanoPrecoView() {
           description="Escolha o mês inicial e o mês final, confira as operações e clique em Pesquisar. Os planos juntam as operações escolhidas."
         />
       </div>
+    )
+  } else if (aba === 'visao-geral') {
+    conteudo = (
+      <AbaVisaoGeral
+        key={`${consulta.de}|${consulta.ate}|${consulta.operacoes.join(',')}`}
+        consulta={consulta}
+        dados={visaoQuery.data}
+        carregando={carregando}
+        onAtualizar={() => void visaoQuery.refetch()}
+        compacto={compacto}
+        comTour={temResultado}
+      />
     )
   } else if (aba === 'comparativo') {
     conteudo = (

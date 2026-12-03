@@ -13,6 +13,7 @@ import type {
   IndividualResposta,
   MarcasResposta,
   OperacaoDoEscopo,
+  VisaoGeralResposta,
 } from '../types'
 
 // `call(...)` chaveia o transporte sozinho: em dev bate no runner do `gia dev`
@@ -93,3 +94,7 @@ export const useGraficoMeses = (consulta: Consulta | null) =>
 /** A aba Tabela Comparativa: por item e loja, o preço de cada mês e a média da rede. */
 export const useTabelaComparativa = (consulta: Consulta | null) =>
   useAba<TabelaComparativaResposta>('tabela-comparativa', consulta)
+
+/** A aba Visão geral: por loja e mês (o período e a comparação), categorias, itens e preços fora do padrão. */
+export const useVisaoGeral = (consulta: Consulta | null) =>
+  useAba<VisaoGeralResposta>('visao-geral', consulta)

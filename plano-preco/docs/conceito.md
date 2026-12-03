@@ -513,3 +513,58 @@ Pedido do usuário (01/12/2026): a `planos_superset.fato_plano_precos_mat` é um
   (ex.: 42.CB PATIO PAULISTA, 4.1 ABACAXI R$ 5,73 × 226 aparecia também como 4.1 ACELGA, e
   89.CB RECREIO, 2.1 BACALHAU LOMBO R$ 130,00 como 2.1 BIJUPIRA). A oficial não tem o erro:
   BIJUPIRA jan–out/2025 = R$ 36,90 (só a 17.VST RECIFE), e não R$ 83,45.
+
+## 21. Aba Visão geral (03/12/2026)
+
+Pedido do usuário em 03/12/2026: "remova os dados desnecessários e replique o modelo do Dashboard
+de Contas" (`dashboard-contas`, 0.1.5). Desenho escolhido: **proposta B** de
+`docs/artefatos/visao-geral-propostas.html` — a Visão geral do modelo, com os itens.
+
+### 21.1 O que mostra
+
+1. **Desempenho geral**: 4 cartões (`CartaoKpi`, cópia do dashboard-contas) — pago no período,
+   gasto a mais, % acima do melhor preço, gasto a mais ÷ faturamento —, com a variação e o
+   minigráfico do mês a mês (sem minigráfico no celular: ele cortava o rótulo). Na linha do
+   título: lojas com plano, a comparação e o aviso **preços fora do padrão** (abre a lista).
+   **Comparar com** (Ano anterior | Período anterior), **atualizar** e **Exportar** à direita.
+2. **Evolução**: pago × pelo melhor preço da rede (`ColunasAgrupadas`, cópia) e % acima do melhor
+   preço com a comparação tracejada (`LinhasNoTempo`).
+3. **Composição**: gasto por categoria (tabela) e itens com mais gasto a mais (`BarrasRanking`, ⚠
+   no item com preço fora do padrão).
+4. **Desempenho das lojas**: Lojas | Regiões; ranking pelo gasto a mais ÷ faturamento com a régua
+   das escolhidas e a tabela (`DataReport`, 10 por página).
+
+Sem a moldura de tela cheia e Excel por cartão do modelo (`MolduraGrafico`): a do dashboard-contas
+traz no código a permissão e o nome daquele módulo, e a do reports-maestro usa outro
+`contexto-grafico` com o mesmo nome do que o módulo já tem — não dá cópia idêntica (padrão 16). No
+lugar, um **Exportar** da aba com 5 planilhas. Fica para quando o SDK tiver gráficos (Q-01 do
+plano-adega).
+
+### 21.2 Regras
+
+| Nº  | Regra                                                                                                                                                                                                                           | Exemplo (todas as operações, 01–11/2026)                                                 | Fonte                                                                           |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| VG1 | **Pago** = Σ preço × quantidade (o que se pagou de fato).                                                                                                                                                                       | R$ 278,5 mi                                                                              | usuário, 03/12/2026 (sai o total “média com zeros”)                             |
+| VG2 | **Pelo melhor preço** = Σ menor preço pago na **rede inteira** pelo mesmo produto no mês × quantidade; **gasto a mais** = pago − pelo melhor preço; **acima do melhor preço** = pago ÷ pelo melhor − 1.                         | R$ 97,5 mi; 53,9%                                                                        | §11 (gasto a mais corrigido), §18 (GM1)                                         |
+| VG3 | **Preço fora do padrão** = preço > 0 abaixo de **40% da mediana** do item no mês, na rede. Entra na conta **como vem**; só é sinalizado (aviso + lista + ⚠ no item + planilha no Excel).                                        | 553 lançamentos; gordura vegetal R$ 11 × mediana R$ 170 (preço do kg num item por balde) | usuário, 03/12/2026 (eu recomendara tirar da conta: o gasto a mais cairia ~28%) |
+| VG4 | **Comparar com**: mesmo período do **ano anterior** (padrão) ou **período anterior** do mesmo tamanho, sobre os meses do período com plano. Troca na tela, sem nova consulta (o handler devolve até 12 meses antes do período). | jan–nov/2026 × jan–nov/2025, ou × fev–dez/2025                                           | modelo; sub-aba Ano                                                             |
+| VG5 | A **variação** compara as **mesmas lojas** (com plano nos dois períodos); o número do período é o de todas.                                                                                                                     | 3 lojas fora da variação                                                                 | modelo                                                                          |
+| VG6 | Gasto a mais ÷ faturamento soma só os meses **com faturamento** (G6).                                                                                                                                                           | 6,22%                                                                                    | §12                                                                             |
+
+## 22. Redesenho no modelo do Dashboard de Contas (03/12/2026)
+
+Decidido com o usuário em 03/12/2026: as 9 abas viram as **4 do Dashboard de Contas**, com a
+mesma barra do topo. Ordem de entrega: Visão geral (§21, feita) → Plano de preço → Comparativos →
+Por item; as abas antigas saem quando as novas cobrirem o que elas mostram.
+
+| Aba nova       | O que mostra                                                                                                     | Vem de                                                                              |
+| -------------- | ---------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Visão geral    | §21                                                                                                              | gasto a mais do Plano Individual; Gráfico Comparativo (Meses) no Geral              |
+| Plano de preço | árvore categoria → item: pago, quantidade, preço médio, melhor e pior, contra a comparação; mês a mês no período | Plano Consolidado + Plano Individual + sub-aba Ano                                  |
+| Comparativos   | uma coluna por loja, região ou estado contra a média, a melhor ou a pior                                         | Comparativo por loja, Gasto vs. Faturamento, Tabela Comparativa, Análise de Consumo |
+| Por item       | uma linha por loja, uma coluna por item escolhido, com o gráfico do item que ordena                              | Gráficos Comparativos (Lojas e Meses) por item                                      |
+
+**Saem** (usuário, 03/12/2026, "Sim, os 4"): o total gasto “média com zeros × quantidade” (em
+todas as abas o total vira o pago de fato — revoga R6); a aba Análise Marcas (a marca fica como
+informação do melhor preço); a sub-aba Ano (vira o Comparar com); as colunas Loja do melhor/pior
+preço (a comparação entre lojas fica nos Comparativos).
