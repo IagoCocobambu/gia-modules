@@ -24,6 +24,16 @@ Primeira versão, a partir do painel **Plano de Preços** do Superset sobre
   lojas bate com o gasto a mais e o pago dos itens da Visão geral. Em tela cheia o ranking mostra
   5 barras por página (sobra altura para a tabela num notebook de 768 px); no celular o botão de
   expandir fica na linha do título.
+- **Sem abas: só o painel de cartões (03/12/2026)**: decisão do usuário. Saíram o trilho das 9
+  abas, as telas delas (Plano Consolidado, Plano Individual, Gasto vs. Faturamento, Plano
+  Comparativo, Análise de Consumo, Análise Marcas, Gráficos Comparativos e Tabela Comparativa), os
+  handlers `consolidado`, `individual`, `gasto-faturamento`, `comparativo`, `comparativo-lojas`,
+  `marcas`, `grafico-meses` e `tabela-comparativa` e o que só elas usavam (Excel de cada aba,
+  `BarraIndicadores`, `Recolhivel`, árvore por categoria). Depois do Pesquisar a tela chama só
+  `visao-geral`, `grafico-lojas` e `consumo`. Ficaram de fora dos cartões: a Análise Marcas, a
+  variação do preço do 1º ao último mês (Tabela Comparativa) e o gasto total ÷ faturamento por
+  loja. FAQ, tour, PRD e INTEGRATION reescritos para o painel; subtítulo e descrição do módulo
+  novos.
 - **Cartões Consumo e Preços fora do padrão (03/12/2026)**: Consumo no lugar da Análise de
   Consumo — seletor do item (abre no de maior gasto a mais), ranking das lojas pelo consumo por
   R$ 1 mi faturado com a régua das operações escolhidas (Σ quantidade ÷ Σ faturamento); em Todos os

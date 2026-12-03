@@ -18,7 +18,7 @@ import { defineHandler, HttpError, sql } from '@gia-cb/sdk/server'
 // Ficam fora a loja de teste, as linhas de total e as de categoria.
 //
 // REGRA: handler auto-contido — só importa de @gia-cb/sdk/server. `consultar` é o mesmo do
-// consolidado.ts.
+// grafico-lojas.ts e do consumo.ts.
 
 interface Body {
   /** `AAAA-MM`, o primeiro mês do período. */

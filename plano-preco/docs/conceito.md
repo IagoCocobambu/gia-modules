@@ -595,4 +595,9 @@ das lojas bate com o item da Visão geral. Feitos (03/12/2026): o cartão **Cons
 (`CartaoConsumo`, dados do `consumo`; régua = Σ quantidade ÷ Σ faturamento das lojas com
 faturamento; em Todos os itens, sem gráfico, porque somaria unidades diferentes) e o cartão
 **Preços fora do padrão, por loja** (último da Visão geral, só com algum no período; o aviso
-laranja o abre em tela cheia — a janela da lista saiu). Falta tirar as abas antigas.
+laranja o abre em tela cheia — a janela da lista saiu). **Abas tiradas (03/12/2026, "Sim, tirar
+as abas")**: a tela é só o painel; saíram as 9 abas antigas, os 8 handlers que só elas usavam e o
+que dependia deles. Ficaram de fora dos cartões a Análise Marcas (já decidido), a variação do preço
+do 1º ao último mês por loja e item (Tabela Comparativa) e o gasto total ÷ faturamento por loja
+(Gasto vs. Faturamento) — voltam como coluna ou cartão se o usuário pedir. As seções §5–§19 ficam
+como registro das regras das abas.

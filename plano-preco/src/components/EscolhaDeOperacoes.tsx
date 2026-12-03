@@ -6,7 +6,7 @@ import { cn } from '@gia-cb/ui/cn'
 import { ehDeTeste } from '../helpers'
 import { Dica } from './Dica'
 
-// Escolha das operações da barra de filtros — quais operações entram nas abas.
+// Escolha das operações da barra de filtros — quais operações entram no painel.
 //
 // DERIVADO (não é cópia — padrão 16) de dashboard-contas/src/components/SeletorDeOperacoes.tsx:
 // o mesmo painel (busca, Por operação / Por estado / Por região, Selecionar todas, painel

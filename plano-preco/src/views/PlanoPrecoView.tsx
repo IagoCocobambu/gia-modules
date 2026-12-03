@@ -4,54 +4,29 @@ import { EmptyState, toast, TourReplayButton, WidthFrame, type PeriodoDeMeses } 
 import { cn } from '@gia-cb/ui/cn'
 import { useTourReplayTrigger } from '@gia-cb/sdk/modules'
 import { useCanAccess } from '@gia-cb/sdk/permissions'
-import {
-  useComparativo,
-  useComparativoLojas,
-  useConsolidado,
-  useConsumo,
-  useGastoFaturamento,
-  useGraficoLojas,
-  useGraficoMeses,
-  useTabelaComparativa,
-  useIndividual,
-  useMarcas,
-  useOperacoes,
-  useVisaoGeral,
-} from '../api/plano-preco'
-import { AbaComparativo } from '../components/AbaComparativo'
-import { AbaConsumo } from '../components/AbaConsumo'
-import { AbaGastoFaturamento } from '../components/AbaGastoFaturamento'
-import { AbaGraficoLojas } from '../components/AbaGraficoLojas'
-import { AbaGraficoMeses } from '../components/AbaGraficoMeses'
-import { AbaTabelaComparativa } from '../components/AbaTabelaComparativa'
-import { AbaIndividual } from '../components/AbaIndividual'
-import { AbaMarcas } from '../components/AbaMarcas'
+import { useOperacoes, useVisaoGeral } from '../api/plano-preco'
 import { AbaVisaoGeral } from '../components/AbaVisaoGeral'
-import { AbasDoPlano } from '../components/AbasDoPlano'
 import { FiltrosBar } from '../components/FiltrosBar'
 import { MensagemErro } from '../components/MensagemErro'
-import { TabelaConsolidado } from '../components/TabelaConsolidado'
 import {
   descreverOperacoes,
   ehDeTeste,
-  EXPORTAR_SO_ICONE,
   NOME_MODULO,
   periodoInicial,
   ROLAGEM_FINA,
 } from '../helpers'
 import { useLarguraArea } from '../hooks/use-largura-area'
-import type { Aba, Consulta, SubAbaComparativo } from '../types'
+import type { Consulta } from '../types'
 
-// Plano de Preço — o painel do Superset no portal (docs/conceito.md). Na 0.1.0, as abas
-// Plano Consolidado, Plano Individual, Gasto vs. Faturamento, Plano Comparativo, Análise de
-// Consumo, Análise Marcas e os Gráficos Comparativos (Lojas e Meses); a outra
-// aparecem no trilho e entram uma a uma.
-// Cada aba busca os seus dados só quando está aberta (o resultado fica em cache ao trocar).
+// Plano de Preço — o plano de preços da rede no portal (docs/conceito.md). Uma página só, o
+// painel de cartões (§22.1): cada cartão mostra o resumo e expande em tela cheia com o gráfico no
+// alto e a tabela completa (`DataReport`) embaixo. As 9 abas do painel de origem saíram em
+// 03/12/2026 (decisão do usuário): o que elas mostravam está nos cartões.
 //
-// Todas as abas valem para as operações escolhidas na barra (o escopo do usuário; abrem
-// todas marcadas, menos a de teste).
+// Tudo vale para as operações escolhidas na barra (o escopo do usuário; abrem todas marcadas,
+// menos a de teste).
 //
-// Tela: barra de filtros (período e operações) → abas → tabela (`flex-1 min-h-0`). Nada é consultado
+// Tela: barra de filtros (período e operações) → painel de cartões (rola). Nada é consultado
 // antes do Pesquisar.
 
 export function PlanoPrecoView() {
@@ -79,56 +54,13 @@ export function PlanoPrecoView() {
         .sort(),
     [operacoes, marcadas]
   )
-  const [aba, setAba] = useState<Aba>('visao-geral')
-  const [subComparativo, setSubComparativo] = useState<SubAbaComparativo>('ano')
   const [area, setArea] = useState<HTMLDivElement | null>(null)
   const { compacto, semSubtitulo, empilhar, cabeEnxuta } = useLarguraArea(area)
 
-  const visaoQuery = useVisaoGeral(canView && aba === 'visao-geral' ? consulta : null)
-  const consolidadoQuery = useConsolidado(canView && aba === 'consolidado' ? consulta : null)
-  const individualQuery = useIndividual(canView && aba === 'individual' ? consulta : null)
-  const comparativoQuery = useComparativo(
-    canView && aba === 'comparativo' && subComparativo === 'ano' ? consulta : null
-  )
-  const comparativoLojasQuery = useComparativoLojas(
-    canView && aba === 'comparativo' && subComparativo === 'loja' ? consulta : null
-  )
-  const gastoQuery = useGastoFaturamento(canView && aba === 'gasto-faturamento' ? consulta : null)
-  const consumoQuery = useConsumo(canView && aba === 'consumo' ? consulta : null)
-  const marcasQuery = useMarcas(canView && aba === 'marcas' ? consulta : null)
-  const graficoLojasQuery = useGraficoLojas(canView && aba === 'grafico-lojas' ? consulta : null)
-  const graficoMesesQuery = useGraficoMeses(canView && aba === 'grafico-meses' ? consulta : null)
-  const tabelaQuery = useTabelaComparativa(
-    canView && aba === 'tabela-comparativa' ? consulta : null
-  )
-  // A consulta da aba aberta.
-  const ativa =
-    aba === 'visao-geral'
-      ? visaoQuery
-      : aba === 'consolidado'
-        ? consolidadoQuery
-        : aba === 'individual'
-          ? individualQuery
-          : aba === 'gasto-faturamento'
-            ? gastoQuery
-            : aba === 'consumo'
-              ? consumoQuery
-              : aba === 'marcas'
-                ? marcasQuery
-                : aba === 'grafico-lojas'
-                  ? graficoLojasQuery
-                  : aba === 'grafico-meses'
-                    ? graficoMesesQuery
-                    : aba === 'tabela-comparativa'
-                      ? tabelaQuery
-                      : aba === 'comparativo'
-                        ? subComparativo === 'ano'
-                          ? comparativoQuery
-                          : comparativoLojasQuery
-                        : null
-  const carregando = ativa?.isFetching ?? false
-  const erro = ativa?.error ?? null
-  const temResultado = ativa !== null && ativa.data !== undefined && !erro
+  const visaoQuery = useVisaoGeral(canView ? consulta : null)
+  const carregando = visaoQuery.isFetching
+  const erro = visaoQuery.error ?? null
+  const temResultado = visaoQuery.data !== undefined && !erro
 
   const semAlteracao =
     consulta !== null &&
@@ -139,8 +71,8 @@ export function PlanoPrecoView() {
   /** Dispara a pesquisa. Devolve `false` quando ela foi recusada. */
   const pesquisar = (): boolean => {
     if (semAlteracao) {
-      if (!ativa?.isError) return false
-      void ativa.refetch()
+      if (!visaoQuery.isError) return false
+      void visaoQuery.refetch()
       return true
     }
     if (refsMarcadas.length === 0) {
@@ -179,7 +111,7 @@ export function PlanoPrecoView() {
         <MensagemErro
           erro={erro}
           origem="Plano de preço (DW)"
-          onTentarDeNovo={() => void ativa?.refetch()}
+          onTentarDeNovo={() => void visaoQuery.refetch()}
         />
       </div>
     )
@@ -203,7 +135,7 @@ export function PlanoPrecoView() {
         />
       </div>
     )
-  } else if (aba === 'visao-geral') {
+  } else {
     conteudo = (
       <AbaVisaoGeral
         key={`${consulta.de}|${consulta.ate}|${consulta.operacoes.join(',')}`}
@@ -214,134 +146,6 @@ export function PlanoPrecoView() {
         compacto={compacto}
         comTour={temResultado}
       />
-    )
-  } else if (aba === 'comparativo') {
-    conteudo = (
-      <AbaComparativo
-        key={`${consulta.de}|${consulta.ate}|${consulta.operacoes.join(',')}`}
-        consulta={consulta}
-        subAba={subComparativo}
-        onSubAba={setSubComparativo}
-        ano={{
-          dados: comparativoQuery.data,
-          onAtualizar: () => void comparativoQuery.refetch(),
-        }}
-        lojas={{
-          dados: comparativoLojasQuery.data,
-          onAtualizar: () => void comparativoLojasQuery.refetch(),
-        }}
-        carregando={carregando}
-        compacto={compacto}
-        estreito={empilhar}
-        comTour={temResultado}
-      />
-    )
-  } else if (aba === 'tabela-comparativa') {
-    conteudo = (
-      <AbaTabelaComparativa
-        key={`${consulta.de}|${consulta.ate}|${consulta.operacoes.join(',')}`}
-        consulta={consulta}
-        dados={tabelaQuery.data}
-        carregando={carregando}
-        onAtualizar={() => void tabelaQuery.refetch()}
-        compacto={compacto}
-        estreito={empilhar}
-        comTour={temResultado}
-      />
-    )
-  } else if (aba === 'grafico-meses') {
-    conteudo = (
-      <AbaGraficoMeses
-        key={`${consulta.de}|${consulta.ate}|${consulta.operacoes.join(',')}`}
-        consulta={consulta}
-        dados={graficoMesesQuery.data}
-        carregando={carregando}
-        onAtualizar={() => void graficoMesesQuery.refetch()}
-        compacto={compacto}
-        estreito={empilhar}
-        comTour={temResultado}
-      />
-    )
-  } else if (aba === 'grafico-lojas') {
-    conteudo = (
-      <AbaGraficoLojas
-        key={`${consulta.de}|${consulta.ate}|${consulta.operacoes.join(',')}`}
-        consulta={consulta}
-        dados={graficoLojasQuery.data}
-        carregando={carregando}
-        onAtualizar={() => void graficoLojasQuery.refetch()}
-        compacto={compacto}
-        estreito={empilhar}
-        comTour={temResultado}
-      />
-    )
-  } else if (aba === 'marcas') {
-    conteudo = (
-      <AbaMarcas
-        key={`${consulta.de}|${consulta.ate}|${consulta.operacoes.join(',')}`}
-        consulta={consulta}
-        dados={marcasQuery.data}
-        carregando={carregando}
-        onAtualizar={() => void marcasQuery.refetch()}
-        compacto={compacto}
-        comTour={temResultado}
-      />
-    )
-  } else if (aba === 'consumo') {
-    conteudo = (
-      <AbaConsumo
-        key={`${consulta.de}|${consulta.ate}|${consulta.operacoes.join(',')}`}
-        consulta={consulta}
-        dados={consumoQuery.data}
-        carregando={carregando}
-        onAtualizar={() => void consumoQuery.refetch()}
-        compacto={compacto}
-        comTour={temResultado}
-      />
-    )
-  } else if (aba === 'gasto-faturamento') {
-    conteudo = (
-      <AbaGastoFaturamento
-        key={`${consulta.de}|${consulta.ate}|${consulta.operacoes.join(',')}`}
-        consulta={consulta}
-        dados={gastoQuery.data}
-        carregando={carregando}
-        onAtualizar={() => void gastoQuery.refetch()}
-        compacto={compacto}
-        comTour={temResultado}
-      />
-    )
-  } else if (aba === 'individual') {
-    conteudo = (
-      <AbaIndividual
-        // Outro período: a aba recomeça (categorias abertas, sem ordenação).
-        key={`${consulta.de}|${consulta.ate}|${consulta.operacoes.join(',')}`}
-        consulta={consulta}
-        dados={individualQuery.data}
-        carregando={carregando}
-        onAtualizar={() => void individualQuery.refetch()}
-        compacto={compacto}
-        estreito={empilhar}
-        comTour={temResultado}
-      />
-    )
-  } else {
-    conteudo = (
-      <div
-        className={cn(EXPORTAR_SO_ICONE, compacto ? 'shrink-0' : 'min-h-0 flex-1')}
-        data-tour={temResultado ? 'plano-preco-tabela' : undefined}
-      >
-        <TabelaConsolidado
-          // Outro período: a tabela recomeça (categorias abertas, sem ordenação).
-          key={`${consulta.de}|${consulta.ate}|${consulta.operacoes.join(',')}`}
-          consulta={consulta}
-          itens={consolidadoQuery.data?.itens ?? []}
-          carregando={carregando}
-          onAtualizar={() => void consolidadoQuery.refetch()}
-          compacto={compacto}
-          comTour={temResultado}
-        />
-      </div>
     )
   }
 
@@ -368,16 +172,14 @@ export function PlanoPrecoView() {
           onMarcadasChange={setEscolhidas}
           pesquisando={carregando}
           onPesquisar={pesquisar}
-          semAlteracao={semAlteracao && !ativa?.isError}
+          semAlteracao={semAlteracao && !visaoQuery.isError}
           // Com resultado na tela, a barra enxuta (padrão 8).
-          enxuto={(temResultado || (ativa === null && consulta !== null)) && cabeEnxuta}
+          enxuto={temResultado && cabeEnxuta}
           compacto={compacto}
           semSubtitulo={semSubtitulo}
           empilhar={empilhar}
           tituloExtra={<TourReplayButton onClick={replayTour} />}
         />
-        {/* Abas logo abaixo dos filtros (decisão do usuário, 30/11/2026). */}
-        <AbasDoPlano ativa={aba} onChange={setAba} />
         {conteudo}
       </div>
     </WidthFrame>

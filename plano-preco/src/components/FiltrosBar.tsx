@@ -15,7 +15,7 @@ import { EscolhaDeOperacoes, type OperacaoDaEscolha } from './EscolhaDeOperacoes
 // - No celular, sempre o `ListHeader`, que recolhe ao pesquisar (padrão 1).
 
 const SUBTITULO =
-  'Melhor e pior preço de cada item, com a loja e o mês, nas operações e no período escolhidos.'
+  'Quanto as lojas pagaram acima do melhor preço da rede, por item, loja e mês, nas operações e no período escolhidos.'
 
 interface FiltrosBarProps {
   periodo: PeriodoDeMeses
