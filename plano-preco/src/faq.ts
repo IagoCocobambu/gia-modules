@@ -61,7 +61,10 @@ expandido:
 
 - **Pago × melhor preço** e **Acima do melhor preço**: o **mês a mês** — lojas, pago, pelo melhor
   preço, gasto a mais, % acima, faturamento, gasto a mais ÷ faturamento e o % acima do mesmo mês
-  da comparação;
+  da comparação. O botão **Geral / Por loja** troca entre as lojas somadas (Geral, o padrão) e a
+  **árvore loja → mês**: uma linha por loja com o período, da que mais gastou a mais para a que
+  menos; abrindo a loja, os meses dela com as mesmas colunas (a comparação é a do mês da própria
+  loja);
 - **Gasto por categoria**: **todos os itens**, da categoria que mais pagou para a que menos pagou;
 - **Itens com mais gasto a mais**: **todos os itens** (ou só os da categoria escolhida no seletor
   do cartão), do maior gasto a mais para o menor, com
@@ -97,7 +100,9 @@ Em **Todos os itens** ou numa categoria, a tabela expandida agrupa as linhas em 
 
 - **Preço do item mês a mês**: uma linha por **categoria**; abrindo, os **itens** dela;
 - **Preço do item nas lojas** e **Consumo**: uma linha por **loja**; abrindo a loja, as
-  **categorias** do que ela comprou; abrindo a categoria, os **itens**.
+  **categorias** do que ela comprou; abrindo a categoria, os **itens**;
+- **Pago × melhor preço** e **Acima do melhor preço**, em **Por loja**: uma linha por **loja**;
+  abrindo, os **meses** dela.
 
 Clique na linha (ou na seta) para abrir ou fechar; **Abrir todos** / **Fechar todos** fazem isso em
 tudo de uma vez. A linha do grupo mostra só o que se soma entre itens — o **pago**, o **gasto a
@@ -387,6 +392,10 @@ título.
         {
           q: 'Por que o cartão Consumo não mostra gráfico em Todos os itens?',
           a: 'Porque somaria itens de unidades diferentes (kg com litros e unidades). Escolha um item para ver o gráfico; expandido, Todos os itens traz a árvore loja → categoria → item.',
+        },
+        {
+          q: 'Como vejo o mês a mês de cada loja?',
+          a: 'Expanda o cartão **Pago × melhor preço da rede** (ou **Acima do melhor preço, mês a mês**) e clique em **Por loja**, na barra da tabela. Aparece uma linha por loja com o período; clique na loja para ver os meses dela. **Geral** volta às lojas somadas.',
         },
         {
           q: 'Como vejo só uma categoria (ex.: camarão) nos cartões?',

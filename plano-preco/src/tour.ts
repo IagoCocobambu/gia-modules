@@ -40,7 +40,7 @@ export const tour = defineTour({
       screen: '/plano-preco',
       target: '[data-tour="plano-preco-visao-evolucao"]',
       title: 'Mês a mês',
-      body: 'O **pago** ao lado do que as mesmas compras custariam pelo **melhor preço da rede**, e o **% acima do melhor preço** em cada mês, com a comparação tracejada. Passe o mouse num mês para ver os números. O botão **Expandir**, no canto de cada cartão, abre o gráfico em tela cheia com a **tabela completa** (busca, filtros e Exportar).',
+      body: 'O **pago** ao lado do que as mesmas compras custariam pelo **melhor preço da rede**, e o **% acima do melhor preço** em cada mês, com a comparação tracejada. Passe o mouse num mês para ver os números. O botão **Expandir**, no canto de cada cartão, abre o gráfico em tela cheia com a **tabela completa** (busca, filtros e Exportar); aqui, o botão **Por loja** da tabela mostra cada loja com os meses dela.',
       placement: 'top',
     },
     {

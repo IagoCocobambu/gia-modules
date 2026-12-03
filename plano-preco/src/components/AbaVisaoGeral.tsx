@@ -31,6 +31,7 @@ import { CartaoItemMesAMes } from './CartaoItemMesAMes'
 import { CartaoPainel } from './CartaoPainel'
 import { CartaoPrecoNasLojas } from './CartaoPrecoNasLojas'
 import { TabelaDoCartao } from './TabelaDoCartao'
+import { TabelaMesAMes } from './TabelaMesAMes'
 import { BarrasRanking, type ItemRanking } from './graficos/BarrasRanking'
 import { CartaoKpi } from './graficos/CartaoKpi'
 import { ColunasAgrupadas, LegendaDeSeries } from './graficos/ColunasAgrupadas'
@@ -515,15 +516,14 @@ export function AbaVisaoGeral({
                 </>
               )}
               tabela={({ preencher }) => (
-                <TabelaDoCartao
+                <TabelaMesAMes
                   campos={camposDosMeses}
-                  dados={mesesDoPainel}
-                  nome="Mês a mês"
-                  contexto="pelo melhor preço = menor preço pago na rede pelo mesmo produto no mês × quantidade"
-                  countNoun="meses"
-                  busca="Buscar mês…"
-                  preencher={preencher}
+                  geral={mesesDoPainel}
+                  lojas={dados.lojas}
+                  mesesDoPeriodo={resumo.meses}
+                  mesesDaComparacao={resumo.mesesComparacao}
                   consulta={consulta}
+                  preencher={preencher}
                 />
               )}
             />
@@ -574,15 +574,14 @@ export function AbaVisaoGeral({
                 </>
               )}
               tabela={({ preencher }) => (
-                <TabelaDoCartao
+                <TabelaMesAMes
                   campos={camposDosMeses}
-                  dados={mesesDoPainel}
-                  nome="Mês a mês"
-                  contexto="pelo melhor preço = menor preço pago na rede pelo mesmo produto no mês × quantidade"
-                  countNoun="meses"
-                  busca="Buscar mês…"
-                  preencher={preencher}
+                  geral={mesesDoPainel}
+                  lojas={dados.lojas}
+                  mesesDoPeriodo={resumo.meses}
+                  mesesDaComparacao={resumo.mesesComparacao}
                   consulta={consulta}
+                  preencher={preencher}
                 />
               )}
             />

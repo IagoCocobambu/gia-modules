@@ -95,6 +95,21 @@ export function somar(
   return t
 }
 
+/** Soma totais já calculados (a linha da loja na árvore do mês a mês); `lojas` = o maior. */
+export function somarTotais(lista: Totais[]): Totais {
+  const t = { ...VAZIO }
+  for (const x of lista) {
+    t.pago += x.pago
+    t.pelo += x.pelo
+    t.aMais += x.aMais
+    t.faturamento += x.faturamento
+    t.aMaisComFaturamento += x.aMaisComFaturamento
+    t.pagoComFaturamento += x.pagoComFaturamento
+    t.lojas = Math.max(t.lojas, x.lojas)
+  }
+  return t
+}
+
 /** As lojas com plano nos meses dados. */
 export function lojasNosMeses(lojas: LojaNoMes[], meses: ReadonlySet<string>): Set<string> {
   return new Set(lojas.filter((l) => meses.has(l.mes)).map((l) => l.loja))

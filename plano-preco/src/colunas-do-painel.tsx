@@ -17,6 +17,7 @@ import {
   aMaisSobreFaturamento,
   diferenca,
   pagoSobreFaturamento,
+  somarTotais,
   type DesempenhoDaUnidade,
   type Totais,
 } from './visao-geral'
@@ -351,6 +352,12 @@ export interface MesDoPainel {
 }
 
 export function camposMeses(nomeComparacao: string): Campo<MesDoPainel>[] {
+  // Na árvore loja → mês (Por loja), a linha da loja soma os meses dela.
+  const soma = (ms: MesDoPainel[]) => somarTotais(ms.map((m) => m.totais))
+  const somaComp = (ms: MesDoPainel[]) => {
+    const c = ms.flatMap((m) => (m.comparacao ? [m.comparacao] : []))
+    return c.length ? somarTotais(c) : null
+  }
   return [
     {
       id: 'mes',
@@ -373,6 +380,7 @@ export function camposMeses(nomeComparacao: string): Campo<MesDoPainel>[] {
       titulo: 'Pago',
       tipo: 'moeda',
       valor: (m) => m.totais.pago,
+      noGrupo: (ms) => soma(ms).pago,
       mobile: 'primary',
       largura: 18,
     },
@@ -381,6 +389,7 @@ export function camposMeses(nomeComparacao: string): Campo<MesDoPainel>[] {
       titulo: 'Pelo melhor preço',
       tipo: 'moeda',
       valor: (m) => m.totais.pelo,
+      noGrupo: (ms) => soma(ms).pelo,
       mobile: 'detail',
       largura: 18,
     },
@@ -389,6 +398,7 @@ export function camposMeses(nomeComparacao: string): Campo<MesDoPainel>[] {
       titulo: 'Gasto a mais',
       tipo: 'moeda',
       valor: (m) => m.totais.aMais,
+      noGrupo: (ms) => soma(ms).aMais,
       mobile: 'primary',
       largura: 18,
       destaque: true,
@@ -398,6 +408,7 @@ export function camposMeses(nomeComparacao: string): Campo<MesDoPainel>[] {
       titulo: 'Acima do melhor preço',
       tipo: 'pct',
       valor: (m) => acimaDoMelhor(m.totais),
+      noGrupo: (ms) => acimaDoMelhor(soma(ms)),
       mobile: 'detail',
       largura: 14,
     },
@@ -406,6 +417,7 @@ export function camposMeses(nomeComparacao: string): Campo<MesDoPainel>[] {
       titulo: 'Faturamento',
       tipo: 'moeda',
       valor: (m) => m.totais.faturamento || null,
+      noGrupo: (ms) => soma(ms).faturamento || null,
       mobile: 'detail',
       largura: 18,
     },
@@ -414,6 +426,7 @@ export function camposMeses(nomeComparacao: string): Campo<MesDoPainel>[] {
       titulo: 'Gasto a mais ÷ faturamento',
       tipo: 'pct',
       valor: (m) => aMaisSobreFaturamento(m.totais),
+      noGrupo: (ms) => aMaisSobreFaturamento(soma(ms)),
       mobile: 'detail',
       largura: 16,
     },
@@ -422,6 +435,7 @@ export function camposMeses(nomeComparacao: string): Campo<MesDoPainel>[] {
       titulo: 'Gasto total ÷ faturamento',
       tipo: 'pct',
       valor: (m) => pagoSobreFaturamento(m.totais),
+      noGrupo: (ms) => pagoSobreFaturamento(soma(ms)),
       mobile: 'detail',
       largura: 16,
     },
@@ -438,6 +452,10 @@ export function camposMeses(nomeComparacao: string): Campo<MesDoPainel>[] {
       titulo: `Acima do melhor preço ${nomeComparacao}`,
       tipo: 'pct',
       valor: (m) => (m.comparacao ? acimaDoMelhor(m.comparacao) : null),
+      noGrupo: (ms) => {
+        const c = somaComp(ms)
+        return c ? acimaDoMelhor(c) : null
+      },
       mobile: 'detail',
       largura: 16,
     },
@@ -447,6 +465,10 @@ export function camposMeses(nomeComparacao: string): Campo<MesDoPainel>[] {
       tipo: 'pct',
       valor: (m) =>
         m.comparacao ? diferenca(acimaDoMelhor(m.totais), acimaDoMelhor(m.comparacao)) : null,
+      noGrupo: (ms) => {
+        const c = somaComp(ms)
+        return c ? diferenca(acimaDoMelhor(soma(ms)), acimaDoMelhor(c)) : null
+      },
       mobile: 'detail',
       largura: 12,
     },

@@ -629,5 +629,11 @@ testar"); depois o usuário pediu que esses dois também abram em Todos os itens
 Todos") — os três cartões com item abrem em Todos os itens. Linha de grupo só com o que se soma entre itens (pago, gasto a
 mais, % acima, faturamento da loja). Componente: o SDK não tem árvore pronta no `DataReport` (o
 `arvore` do `@gia-cb/ui` é `LinhaExpansivel`/`PainelExpansivel`, para listas); a doc do SDK manda
-achatar grupo + filhas no `data` com `sorting` controlado — é o `TabelaEmArvore` do módulo. As
+achatar grupo + filhas no `data` com `sorting` controlado — é o `TabelaEmArvore` do módulo.
+
+**Mês a mês Geral | Por loja (03/12/2026)**: na tabela dos cartões da Evolução, o botão Geral |
+Por loja. Cinco propostas para o Por loja em `docs/artefatos/pago-por-loja-propostas.html` (loja →
+mês, mês → loja, matriz loja × mês, região → loja → mês, lista plana); **escolha do usuário: A,
+loja → mês** — uma linha por loja com o período (ordem do gasto a mais), os meses ao abrir, as
+mesmas colunas do Geral e a comparação do mês da própria loja. Geral continua o padrão. As
 seções §5–§19 ficam como registro das regras das abas.

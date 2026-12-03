@@ -30,6 +30,7 @@ Copie o `.env.example` para `.env` e preencha a conexão de leitura do DW.
 | `src/components/CartaoPrecoNasLojas.tsx`, `CartaoItemMesAMes.tsx`, `CartaoConsumo.tsx`         | os cartões com seletor de item                                                           |
 | `src/colunas-do-painel.tsx`                                                                    | os campos das tabelas dos cartões (coluna do `DataReport` e do Excel)                    |
 | `src/components/TabelaEmArvore.tsx`, `src/arvore.ts`, `src/seletor-por-categoria.tsx`          | a tabela em árvore (categoria → item, loja → categoria → item) e o seletor por categoria |
+| `src/components/TabelaMesAMes.tsx`                                                             | a tabela da Evolução com o botão Geral / Por loja (árvore loja → mês)                    |
 | `src/server/visao-geral.ts`, `grafico-lojas.ts`, `item-meses.ts`, `consumo.ts`, `operacoes.ts` | os handlers (DW e escopo do usuário)                                                     |
 | `src/exportar.ts`                                                                              | o Excel do painel e o das tabelas dos cartões                                            |
 | `src/components/graficos/`, `src/graficos.ts`, `src/formato.ts`                                | cópias do `dashboard-contas` (padrão 16), sem alteração                                  |

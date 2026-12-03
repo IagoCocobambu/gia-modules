@@ -44,6 +44,10 @@ interface Props<T> {
   carregando?: boolean
   /** Largura da 1ª coluna, em px (padrão 340). */
   largura?: number
+  /** Título da coluna do item no Excel (padrão "Item"). */
+  colunaDoItem?: string
+  /** O texto ao lado do nome do grupo (padrão: `12 itens`). */
+  contagem?: (n: number) => string
 }
 
 export function TabelaEmArvore<T>({
@@ -61,6 +65,8 @@ export function TabelaEmArvore<T>({
   acoes,
   carregando = false,
   largura = 340,
+  contagem = quantosItens,
+  colunaDoItem = 'Item',
 }: Props<T>) {
   const [abertos, setAbertos] = useState<ReadonlySet<string>>(() => new Set(abertosDeInicio))
   const [termo, setTermo] = useState('')
@@ -144,7 +150,7 @@ export function TabelaEmArvore<T>({
                 {l.grupo.nome}
               </span>
               <span className="shrink-0 whitespace-nowrap text-xs font-normal text-muted-foreground">
-                {quantosItens(l.todos.length)}
+                {contagem(l.todos.length)}
               </span>
             </span>
           )
@@ -163,7 +169,7 @@ export function TabelaEmArvore<T>({
         },
       })),
     ],
-    [campos, tituloNome, nomeDoItem, alternar, largura]
+    [campos, tituloNome, nomeDoItem, alternar, largura, contagem]
   )
 
   const visibilidade = useMemo(
@@ -187,7 +193,7 @@ export function TabelaEmArvore<T>({
         largura: 28,
         valor: (r: { caminho: string[] }) => r.caminho[k] ?? null,
       })),
-      { titulo: 'Item', largura: 44, valor: (r) => nomeDoItem(r.item) },
+      { titulo: colunaDoItem, largura: 44, valor: (r) => nomeDoItem(r.item) },
       ...excelDosCampos(campos).map((c) => ({ ...c, valor: (r: { item: T }) => c.valor(r.item) })),
     ]
     try {

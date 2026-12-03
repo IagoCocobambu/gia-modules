@@ -124,6 +124,15 @@ Período. Com uma categoria, o mesmo só dela. Com um item: o preço médio pago
 mês (tracejado); preço atual, variação desde o 1º mês e preço médio da rede no subtítulo.
 Expandido, cada loja em cada mês do item (handler `item-meses`, só com o cartão expandido).
 
+### RF-6c: Mês a mês Geral | Por loja
+
+Na tabela dos cartões Pago × melhor preço da rede e Acima do melhor preço (tela cheia), o botão
+Geral | Por loja. Geral (o padrão) é um mês por linha, as lojas somadas. Por loja é a árvore loja
+→ mês (proposta A de `docs/artefatos/pago-por-loja-propostas.html`, escolha do usuário em
+03/12/2026): uma linha por loja com o período, ordenada pelo gasto a mais; abrindo, os meses dela
+com as mesmas colunas, e a comparação do mês da própria loja. Dados do `visao-geral` (nada novo
+no servidor).
+
 ### RF-6b: Seletor por categoria e tabela em árvore
 
 Nos cartões Preço do item nas lojas, Preço do item mês a mês e Consumo, o seletor lista Todos os
@@ -238,6 +247,10 @@ As regras completas, com exemplos, estão no `docs/conceito.md` §5 e §21.2. Em
       lojas em Todos os itens com 94 lojas (01.CB GOIANIA: 78 itens, CAMARÃO 5 itens) e Excel com
       6.564 itens; Consumo em CAMARÃO com as categorias abertas; busca "salmao" acha 2 itens e o
       Excel sai só com eles; celular abre e fecha pelo toque; sem erros no console.
+- [x] Por loja (03/12/2026, 01–11/2026): 94 lojas, 03.CB JK no topo (pago R$ 17.575.939,01, gasto
+      a mais R$ 10.791.512,34, 159,06%); 01.CB GOIANIA 01/2026 = R$ 715.995,09 pago e R$ 164.484,09
+      a mais, igual ao cartão de desempenho; Geral volta às 11 linhas; celular e 1440 escuro sem
+      erros.
 - [x] Sem rolagem lateral em 1440, 1024, 820 e 390 px, antes e depois da pesquisa, claro e
       escuro; tela cheia com a tabela em 1440, 1024 e 390 px.
 
@@ -329,3 +342,8 @@ Pedido do usuário: o mês a mês abre em Todos os itens com a árvore categoria
 coluna); os seletores listam categorias e itens; em Todos os itens ou numa categoria, Preço nas lojas
 e Consumo mostram a árvore loja → categoria → item ("só para testar"). Em seguida o usuário pediu que
 Preço nas lojas e Consumo também abram em Todos os itens. RF-6b novo.
+
+### 2026-12-03 — mês a mês por loja
+
+Botão Geral | Por loja na tabela dos cartões da Evolução; Por loja = árvore loja → mês (proposta A,
+escolha do usuário). RF-6c novo.

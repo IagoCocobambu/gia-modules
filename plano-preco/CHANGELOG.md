@@ -44,6 +44,12 @@ Primeira versão, a partir do painel **Plano de Preços** do Superset sobre
   categoria no cartão (Todas as categorias ou uma só, no mesmo `SearchableSelect` dos outros
   cartões): o ranking e a tabela expandida mostram só os itens da categoria; o Exportar da tabela
   leva a categoria no título. Em Todas as categorias, a dica de cada barra traz a categoria.
+- **Mês a mês Geral | Por loja (03/12/2026)**: pedido do usuário. Na tabela dos cartões Pago ×
+  melhor preço da rede e Acima do melhor preço, o botão Geral | Por loja. Geral é a tabela de antes
+  (padrão); Por loja é a árvore loja → mês (proposta A de
+  `docs/artefatos/pago-por-loja-propostas.html`): uma linha por loja com o período, da que mais
+  gastou a mais para a que menos, e os meses dela ao abrir. Componente novo `TabelaMesAMes`; o
+  `TabelaEmArvore` ganhou `contagem` e `colunaDoItem`. Sem mudança no servidor.
 - **Seletor por categoria e tabela em árvore (03/12/2026)**: pedido do usuário. O cartão Preço do
   item mês a mês abre em **Todos os itens**: gráfico do % acima do melhor preço em cada mês e, na
   tela cheia, a árvore categoria → item com um mês por coluna (Preço médio / % acima / Pago /
