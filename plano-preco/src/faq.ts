@@ -72,14 +72,40 @@ expandido:
 - **Gasto a mais ÷ faturamento**: **todas as lojas** (ou regiões), com pago, gasto a mais, % acima,
   faturamento, **gasto total ÷ faturamento** e a porcentagem; o botão **Período / Mês a mês** troca
   para cada loja em cada mês;
-- **Preço do item nas lojas** e **Consumo**: as lojas do item escolhido (em **Todos os itens**, cada
-  loja em cada item);
-- **Preço do item mês a mês**: cada loja em cada mês do item escolhido (em **Todos os itens**, cada
-  item em cada mês);
+- **Preço do item nas lojas** e **Consumo**: as lojas do item escolhido (em **Todos os itens** ou
+  numa categoria, a **árvore** loja → categoria → item);
+- **Preço do item mês a mês**: cada loja em cada mês do item escolhido (em **Todos os itens** ou
+  numa categoria, a **árvore** categoria → item, com um mês por coluna);
 - **Preços fora do padrão, por loja**: a lista dos preços fora do padrão.
 
 No celular, a tela cheia rola inteira e cada linha da tabela vira um cartão (toque em **Ver mais**
 para os outros campos).
+
+## O seletor de item: categorias e itens
+
+Os cartões **Preço do item nas lojas**, **Preço do item mês a mês** e **Consumo** têm um seletor
+com três tipos de opção: **Todos os itens**; cada **categoria** (marcada com o ícone de camadas e
+“Categoria inteira”); e, logo abaixo de cada categoria, os **itens** dela. Dá para buscar pelo nome
+da categoria ou do item.
+
+- **Todos os itens** ou uma **categoria**: a tabela expandida vira uma **árvore** (veja abaixo).
+- Um **item**: o gráfico e a lista daquele item.
+
+## A tabela em árvore
+
+Em **Todos os itens** ou numa categoria, a tabela expandida agrupa as linhas em **acordeão**:
+
+- **Preço do item mês a mês**: uma linha por **categoria**; abrindo, os **itens** dela;
+- **Preço do item nas lojas** e **Consumo**: uma linha por **loja**; abrindo a loja, as
+  **categorias** do que ela comprou; abrindo a categoria, os **itens**.
+
+Clique na linha (ou na seta) para abrir ou fechar; **Abrir todos** / **Fechar todos** fazem isso em
+tudo de uma vez. A linha do grupo mostra só o que se soma entre itens — o **pago**, o **gasto a
+mais** e o **% acima do melhor preço** (no Consumo, o faturamento da loja); preço e quantidade
+ficam vazios ali, porque misturariam unidades (kg, litro, unidade). A **busca** da tabela procura
+loja, categoria e item e abre sozinha os grupos com resultado. Clicar no cabeçalho ordena **dentro
+de cada grupo** (os grupos se reordenam pela coluna que tem valor no grupo, como o gasto a mais).
+O **Exportar** baixa uma linha por item, com a loja e a categoria em colunas, respeitando a busca.
 
 ## Os quatro números
 
@@ -149,8 +175,8 @@ variação. Item sem compra na comparação fica com a comparação vazia.
 
 ## Preço do item nas lojas
 
-Escolha o item no seletor do cartão (abre no item com mais gasto a mais; dá para buscar pelo nome).
-O gráfico ordena as lojas pelo **preço médio pago** no período — o pago dividido pela quantidade —
+Escolha o item no seletor do cartão (abre no item com mais gasto a mais; dá para buscar pelo nome
+ou pela categoria). O gráfico ordena as lojas pelo **preço médio pago** no período — o pago dividido pela quantidade —
 e a linha tracejada é o preço médio das operações escolhidas juntas. Embaixo do título aparecem o
 **melhor** e o **pior preço** lançados no período, com a loja e o mês. Passe o mouse na barra para
 ver a quantidade, o pago e o gasto a mais da loja.
@@ -169,14 +195,22 @@ melhor preço, pago, quantidade, unidade, menor e maior preço lançados, em qua
 - **Preço atual** e **Mês do preço atual**: o preço médio do último mês em que a loja comprou;
 - **Variação no período**: do preço do primeiro mês em que a loja comprou para o do último.
 
-Em **Todos os itens** (a primeira opção do seletor), o gráfico ordena as lojas pelo **gasto a mais**
-somado de todos os itens, e a tabela expandida traz **cada loja em cada item** — busque a loja para
-ver tudo o que ela comprou no período, ou o item para comparar as lojas. O gasto a mais é sempre
-contra o **menor preço da rede no mês**, a mesma conta dos números do alto.
+Em **Todos os itens** (a primeira opção do seletor) ou numa **categoria**, o gráfico ordena as lojas
+pelo **gasto a mais** somado dos itens (todos ou só os da categoria), e a tabela expandida é a
+**árvore** loja → categoria → item: abra a loja para ver o que ela comprou no período, por categoria.
+Escolhendo uma categoria, as categorias já vêm abertas: abrir a loja mostra direto os itens. O gasto
+a mais é sempre contra o **menor preço da rede no mês**, a mesma conta dos números do alto.
 
 ## Preço do item mês a mês
 
-Escolha o item no seletor do cartão (abre no item com mais gasto a mais). A linha azul é o
+O cartão abre em **Todos os itens**: o gráfico mostra quanto se pagou **acima do melhor preço da
+rede** em cada mês (o pago ÷ as mesmas compras pelo menor preço da rede, menos 1) e a tabela
+expandida é a **árvore** categoria → item, com **um mês por coluna** e o **Período** no fim. O botão
+**Preço médio / % acima / Pago / Quantidade**, na barra da tabela, escolhe o que as colunas dos meses
+mostram; na linha da categoria aparecem o pago e o % acima (preço e quantidade não se somam entre
+itens). Escolhendo uma **categoria**, o gráfico e a tabela ficam só com ela (e ela já vem aberta).
+
+Escolhendo um **item**, a linha azul é o
 **preço médio pago** pelas operações escolhidas em cada mês (o pago dividido pela quantidade) e a
 tracejada é o **menor preço pago na rede** no mês — a distância entre as duas é o que se pagou acima
 do melhor preço. O subtítulo traz o **preço atual** (o do último mês), a variação desde o primeiro
@@ -186,8 +220,6 @@ Expandido, a tabela traz **cada loja em cada mês** do item: preço médio, meno
 mês, quanto ficou acima do melhor preço, preço médio da rede no mês e quanto ficou acima ou abaixo
 dele, quantidade, pago e gasto a mais. Busque a loja para ver a evolução do preço dela.
 
-Em **Todos os itens** não há gráfico (somar preços de itens diferentes não faz sentido): a tabela
-expandida traz **cada item em cada mês**, com as mesmas colunas, mais a unidade e a categoria.
 
 ## Desempenho das lojas
 
@@ -209,9 +241,10 @@ soma das quantidades dividida pela soma dos faturamentos). Passe o mouse na barr
 quantidade e o faturamento da loja.
 
 Expandido, a tabela traz cada loja no item: o consumo por R$ 1 mi, a quantidade, a unidade e o
-faturamento. Em **Todos os itens** não há gráfico (somar kg com litros e unidades não faz
-sentido): a tabela expandida traz **cada loja em cada item**. Loja **sem faturamento** no período
-fica com o consumo vazio e fora do gráfico.
+faturamento. Em **Todos os itens** ou numa **categoria** não há gráfico (somar kg com litros e
+unidades não faz sentido): a tabela expandida é a **árvore** loja → categoria → item, com o
+faturamento na linha da loja. Loja **sem faturamento** no período fica com o consumo vazio e fora
+do gráfico.
 
 ## Exportar e atualizar
 
@@ -325,7 +358,7 @@ título.
         },
         {
           q: 'Como vejo tudo o que uma loja comprou no período?',
-          a: 'No cartão **Preço do item nas lojas**, escolha **Todos os itens** e expanda: a tabela traz cada loja em cada item. Busque o nome da loja.',
+          a: 'No cartão **Preço do item nas lojas**, escolha **Todos os itens** e expanda: a tabela traz uma linha por loja. Abra a loja (clique na linha) para ver as categorias e abra a categoria para ver os itens. A busca da tabela acha a loja.',
         },
         {
           q: 'Como vejo o preço de um item mês a mês, loja por loja?',
@@ -353,7 +386,15 @@ título.
         },
         {
           q: 'Por que o cartão Consumo não mostra gráfico em Todos os itens?',
-          a: 'Porque somaria itens de unidades diferentes (kg com litros e unidades). Escolha um item para ver o gráfico; expandido, Todos os itens traz a tabela com cada loja em cada item.',
+          a: 'Porque somaria itens de unidades diferentes (kg com litros e unidades). Escolha um item para ver o gráfico; expandido, Todos os itens traz a árvore loja → categoria → item.',
+        },
+        {
+          q: 'Como vejo só uma categoria (ex.: camarão) nos cartões?',
+          a: 'No seletor do cartão, escolha a **categoria** (a opção com “Categoria inteira”), não um item. O gráfico e a tabela ficam só com os itens dela; expandida, a tabela vem com a categoria aberta.',
+        },
+        {
+          q: 'Por que a linha da categoria (ou da loja) não mostra preço nem quantidade?',
+          a: 'Porque somaria itens de unidades diferentes (kg, litro, unidade). A linha do grupo mostra só o que se soma: o pago, o gasto a mais e o % acima do melhor preço. Abra o grupo para ver o preço e a quantidade de cada item.',
         },
       ],
     },

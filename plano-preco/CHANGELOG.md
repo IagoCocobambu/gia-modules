@@ -44,6 +44,15 @@ Primeira versão, a partir do painel **Plano de Preços** do Superset sobre
   categoria no cartão (Todas as categorias ou uma só, no mesmo `SearchableSelect` dos outros
   cartões): o ranking e a tabela expandida mostram só os itens da categoria; o Exportar da tabela
   leva a categoria no título. Em Todas as categorias, a dica de cada barra traz a categoria.
+- **Seletor por categoria e tabela em árvore (03/12/2026)**: pedido do usuário. O cartão Preço do
+  item mês a mês abre em **Todos os itens**: gráfico do % acima do melhor preço em cada mês e, na
+  tela cheia, a árvore categoria → item com um mês por coluna (Preço médio / % acima / Pago /
+  Quantidade). Os seletores dos três cartões com item listam Todos os itens, as categorias e os
+  itens de cada uma; escolher a categoria recorta o cartão. Em Todos os itens ou numa categoria,
+  Preço nas lojas e Consumo mostram a árvore loja → categoria → item (para teste do usuário).
+  Componente novo `TabelaEmArvore` (o `DataReport` do SDK com linhas de grupo no `data` e
+  ordenação controlada, como a doc do SDK indica), `src/arvore.ts` e
+  `src/seletor-por-categoria.tsx`. A lista plana item × mês e loja × item saiu das tabelas.
 - **Cartões cobrem as tabelas das abas (03/12/2026, "Sim, cobrir todas")**: o que só as abas
   mostravam virou coluna ou cartão (mapa no conceito §22.1). Cartão novo **Preço do item mês a
   mês** (preço médio pago × menor preço da rede no mês; expandido, loja × mês do item pelo handler

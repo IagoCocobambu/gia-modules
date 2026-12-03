@@ -111,24 +111,36 @@ No lugar do Plano Individual, dos Gráficos Comparativos e da Tabela Comparativa
 pago (pago ÷ quantidade) com a régua das operações escolhidas e o melhor e o pior preço (loja e
 mês) e o preço médio da rede inteira no subtítulo; expandido, as lojas do item, com o preço médio
 da rede, Vs. média da rede, a Faixa ±40% (contra a média da rede), o preço atual (último mês com
-compra) e a variação do 1º ao último mês; em Todos os itens, o ranking pelo gasto a mais e a
-tabela com cada loja em cada item. Dados do `grafico-lojas` (o gasto a mais bate com o do
+compra) e a variação do 1º ao último mês; em Todos os itens ou numa categoria (seletor por
+categoria, RF-6b), o ranking pelo gasto a mais e a árvore loja → categoria → item. Dados do `grafico-lojas` (o gasto a mais bate com o do
 painel).
 
 ### RF-6a: Cartão Preço do item mês a mês
 
-No lugar do Gráfico Meses e da parte mensal do Plano Individual: o item escolhido (abre no de maior
-gasto a mais), o preço médio pago pelas operações escolhidas em cada mês e o menor preço da rede no
+No lugar do Gráfico Meses e da parte mensal do Plano Individual. Abre em **Todos os itens**
+(pedido do usuário, 03/12/2026): o % pago acima do melhor preço da rede em cada mês e, expandido, a
+árvore categoria → item com um mês por coluna (preço médio, % acima, pago ou quantidade) e o
+Período. Com uma categoria, o mesmo só dela. Com um item: o preço médio pago pelas operações escolhidas em cada mês e o menor preço da rede no
 mês (tracejado); preço atual, variação desde o 1º mês e preço médio da rede no subtítulo.
-Expandido, cada loja em cada mês do item (handler `item-meses`, só com o cartão expandido); em
-Todos os itens, sem gráfico e a tabela com cada item em cada mês (`visao-geral`).
+Expandido, cada loja em cada mês do item (handler `item-meses`, só com o cartão expandido).
+
+### RF-6b: Seletor por categoria e tabela em árvore
+
+Nos cartões Preço do item nas lojas, Preço do item mês a mês e Consumo, o seletor lista Todos os
+itens, cada categoria (ordem do plano) e, abaixo dela, os itens. Em Todos os itens ou numa
+categoria, a tabela expandida é uma árvore em acordeão (linhas de grupo e de item no `data` do
+`DataReport`, como a doc do SDK indica para árvores): categoria → item no mês a mês; loja →
+categoria → item nos outros dois, começando com uma linha por loja. A linha do grupo mostra só o
+que se soma (pago, gasto a mais, % acima; no Consumo, o faturamento da loja). Busca própria da
+tabela (mantém o caminho e abre os grupos com resultado), ordenação dentro de cada grupo, Abrir
+todos / Fechar todos, Exportar com uma linha por item e uma coluna por nível.
 
 ### RF-7: Cartão Consumo
 
 No lugar da Análise de Consumo: o item escolhido e o ranking das lojas pelo consumo por R$ 1 mi
 faturado (quantidade ÷ faturamento × 1 milhão), com a régua das operações escolhidas (Σ
-quantidade ÷ Σ faturamento); em Todos os itens, sem gráfico (unidades diferentes) e a tabela com
-cada loja em cada item. Loja sem faturamento fica com o consumo vazio e fora do gráfico. Dados
+quantidade ÷ Σ faturamento); em Todos os itens ou numa categoria, sem gráfico (unidades
+diferentes) e a árvore loja → categoria → item (RF-6b). Loja sem faturamento fica com o consumo vazio e fora do gráfico. Dados
 do `consumo`.
 
 ### RF-8: Preços fora do padrão
@@ -220,6 +232,11 @@ As regras completas, com exemplos, estão no `docs/conceito.md` §5 e §21.2. Em
       itens com 1.227 linhas (item × mês); comparação por item preenchida (pago +9,24%, preço
       médio −5,39% contra 2025); média da rede R$ 102,55/un = pago ÷ quantidade; melhor preço
       83.CB AMAZONAS 05/2026, pior 26.CB UBERLANDIA 01/2026; desempenho mês a mês com 931 linhas.
+- [x] Árvore (03/12/2026, 01–12/2026): mês a mês abre em Todos os itens com 7 categorias (CAMARÃO
+      8 itens, pago da categoria = soma dos itens); CAMARÃO pelo seletor abre só ela; Preço nas
+      lojas em Todos os itens com 94 lojas (01.CB GOIANIA: 78 itens, CAMARÃO 5 itens) e Excel com
+      6.564 itens; Consumo em CAMARÃO com as categorias abertas; busca "salmao" acha 2 itens e o
+      Excel sai só com eles; celular abre e fecha pelo toque; sem erros no console.
 - [x] Sem rolagem lateral em 1440, 1024, 820 e 390 px, antes e depois da pesquisa, claro e
       escuro; tela cheia com a tabela em 1440, 1024 e 390 px.
 
@@ -304,3 +321,10 @@ O que só as abas mostravam virou coluna ou cartão: comparação por item, marc
 escondida), loja e mês do menor e do maior preço; média da rede, Vs. média, Faixa ±40%, preço atual
 e variação no período por loja; desempenho mês a mês e gasto total ÷ faturamento; o cartão Preço do
 item mês a mês (handler novo `item-meses`). Fica de fora só a Análise Marcas. RF-6a novo.
+
+### 2026-12-03 — seletor por categoria e tabela em árvore
+
+Pedido do usuário: o mês a mês abre em Todos os itens com a árvore categoria → item (um mês por
+coluna); os seletores listam categorias e itens; em Todos os itens ou numa categoria, Preço nas lojas
+e Consumo mostram a árvore loja → categoria → item ("só para testar"). Preço nas lojas e Consumo
+continuam abrindo no item de maior gasto a mais. RF-6b novo.

@@ -56,7 +56,7 @@ export const tour = defineTour({
       screen: '/plano-preco',
       target: '[data-tour="plano-preco-visao-precos"]',
       title: 'Preço do item nas lojas',
-      body: 'Escolha um **item** e veja o **preço médio** que cada loja pagou, com a régua das operações escolhidas e o melhor e o pior preço. Em **Todos os itens**, expandido, a tabela traz cada loja em cada item.',
+      body: 'Escolha um **item** e veja o **preço médio** que cada loja pagou, com a régua das operações escolhidas e o melhor e o pior preço. O seletor também tem **Todos os itens** e cada **categoria**: expandido, a tabela vira uma árvore loja → categoria → item.',
       placement: 'top',
     },
     {
@@ -64,7 +64,7 @@ export const tour = defineTour({
       screen: '/plano-preco',
       target: '[data-tour="plano-preco-visao-mes-item"]',
       title: 'Preço do item mês a mês',
-      body: 'O **preço médio pago** pelo **item** escolhido em cada mês, ao lado do **menor preço da rede** no mês (tracejado), com o preço atual e a variação no período. Expandido, a tabela traz cada loja em cada mês.',
+      body: 'Abre em **Todos os itens**: quanto se pagou **acima do melhor preço** em cada mês e, expandido, as **categorias** em acordeão com os itens embaixo e um mês por coluna (preço médio, % acima, pago ou quantidade). Escolha uma categoria ou um **item**: no item, o preço médio pago ao lado do menor preço da rede.',
       placement: 'top',
     },
     {
@@ -72,7 +72,7 @@ export const tour = defineTour({
       screen: '/plano-preco',
       target: '[data-tour="plano-preco-visao-consumo"]',
       title: 'Consumo',
-      body: 'Quanto cada loja consumiu do **item** escolhido para cada **R$ 1 milhão faturado** — para comparar lojas de tamanhos diferentes —, com a régua das operações escolhidas. Em **Todos os itens**, expandido, a tabela traz cada loja em cada item.',
+      body: 'Quanto cada loja consumiu do **item** escolhido para cada **R$ 1 milhão faturado** — para comparar lojas de tamanhos diferentes —, com a régua das operações escolhidas. Em **Todos os itens** ou numa categoria, expandido, a tabela é a árvore loja → categoria → item.',
       placement: 'top',
     },
     {

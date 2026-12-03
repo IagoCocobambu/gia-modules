@@ -615,5 +615,19 @@ nos dois períodos (os 4 números do alto seguem só as mesmas lojas), e a
 **Faixa ±40%** é medida contra o preço médio da **rede inteira** no item (pago ÷ quantidade), a
 mesma régua do subtítulo. Fica de fora só a Análise Marcas (decisão do usuário). Pedido do usuário (03/12/2026): o cartão **Itens com mais
 gasto a mais** ganhou o seletor de **categoria** (Todas as categorias ou uma só; o mesmo
-`SearchableSelect` dos outros cartões), que recorta o ranking e a tabela expandida. As seções §5–§19
-ficam como registro das regras das abas.
+`SearchableSelect` dos outros cartões), que recorta o ranking e a tabela expandida.
+
+**Seletor por categoria e tabela em árvore (03/12/2026, pedido do usuário)**: o cartão Preço do item
+mês a mês abre em **Todos os itens**, com o % acima do melhor preço em cada mês no gráfico e, na tela
+cheia, a árvore categoria → item com um mês por coluna — o desenho da árvore por categoria das abas
+antigas (proposta A de `docs/artefatos/categorias-propostas.html`), agora com a medida das colunas
+num botão (Preço médio / % acima / Pago / Quantidade). Os seletores dos cartões com item listam
+Todos os itens, cada categoria ("Categoria inteira") e os itens dela embaixo (escolha do usuário:
+"Categorias e itens"). Em Todos os itens ou numa categoria, Preço do item nas lojas e Consumo
+mostram a árvore loja → categoria → item, começando com uma linha por loja (pedido "só para
+testar"); esses dois continuam abrindo no item de maior gasto a mais (o usuário marcou só o mês a
+mês para abrir em Todos os itens). Linha de grupo só com o que se soma entre itens (pago, gasto a
+mais, % acima, faturamento da loja). Componente: o SDK não tem árvore pronta no `DataReport` (o
+`arvore` do `@gia-cb/ui` é `LinhaExpansivel`/`PainelExpansivel`, para listas); a doc do SDK manda
+achatar grupo + filhas no `data` com `sorting` controlado — é o `TabelaEmArvore` do módulo. As
+seções §5–§19 ficam como registro das regras das abas.

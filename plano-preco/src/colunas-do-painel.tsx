@@ -26,7 +26,7 @@ import {
 // Exportar dele — o arquivo sai com as mesmas colunas, na mesma ordem, que a tela.
 
 /** `variacao` = fração com sinal (+12,34%). */
-type Tipo = 'texto' | 'moeda' | 'pct' | 'variacao' | 'numero'
+export type Tipo = 'texto' | 'moeda' | 'pct' | 'variacao' | 'numero'
 
 export interface Campo<T> {
   id: string
@@ -43,6 +43,12 @@ export interface Campo<T> {
   celula?: (linha: T) => ReactNode
   /** Começa escondida na tela (o botão de colunas a mostra); vai sempre no Excel. */
   oculta?: boolean
+  /**
+   * O valor na linha de um GRUPO da árvore (`TabelaEmArvore`), a partir dos itens dele (ex.: a
+   * soma do pago). Sem ele, a linha do grupo fica vazia na coluna — preço e quantidade não se
+   * somam entre itens de unidades diferentes.
+   */
+  noGrupo?: (itens: T[]) => string | number | null
 }
 
 const CALCULADORA = {
@@ -53,7 +59,7 @@ const CALCULADORA = {
   numero: 'numero',
 } as const
 
-function formatar(tipo: Tipo, v: string | number | null): string {
+export function formatar(tipo: Tipo, v: string | number | null): string {
   if (v === null || v === '') return '—'
   if (tipo === 'texto') return String(v)
   const n = Number(v)
@@ -63,27 +69,35 @@ function formatar(tipo: Tipo, v: string | number | null): string {
   return formatQuantidade(n)
 }
 
+/**
+ * O valor do campo formatado pelo tipo (alinhado à direita quando é número). Função, não
+ * componente: este arquivo não exporta componentes (react-refresh do host).
+ */
+export function valorDoCampo<T>(campo: Campo<T>, v: string | number | null, grupo = false) {
+  return (
+    <span
+      className={cn(
+        'whitespace-nowrap',
+        campo.tipo !== 'texto' && 'block text-right tabular-nums',
+        campo.destaque && 'font-medium text-warning',
+        grupo && 'font-semibold',
+        v === null && 'text-muted-foreground'
+      )}
+    >
+      {formatar(campo.tipo, v)}
+    </span>
+  )
+}
+
+export const calculadoraDoTipo = (tipo: Tipo) => CALCULADORA[tipo]
+
 export function colunasDosCampos<T>(campos: Campo<T>[]): ColumnDef<T, unknown>[] {
   return campos.map((c) => ({
     id: c.id,
     header: c.titulo,
     accessorFn: c.valor,
     meta: { mobile: c.mobile, calculadora: CALCULADORA[c.tipo] },
-    cell: ({ row }) =>
-      c.celula ? (
-        c.celula(row.original)
-      ) : (
-        <span
-          className={cn(
-            'whitespace-nowrap',
-            c.tipo !== 'texto' && 'block text-right tabular-nums',
-            c.destaque && 'font-medium text-warning',
-            c.valor(row.original) === null && 'text-muted-foreground'
-          )}
-        >
-          {formatar(c.tipo, c.valor(row.original))}
-        </span>
-      ),
+    cell: ({ row }) => (c.celula ? c.celula(row.original) : valorDoCampo(c, c.valor(row.original))),
   }))
 }
 
@@ -609,6 +623,7 @@ export function camposLojaItem(comItem: boolean): Campo<LinhaLojaItem>[] {
       mobile: comItem ? 'detail' : 'primary',
       largura: 18,
       destaque: true,
+      noGrupo: (itens) => itens.reduce((s, l) => s + l.pago - l.pelo, 0),
     },
     {
       id: 'acima',
@@ -617,6 +632,10 @@ export function camposLojaItem(comItem: boolean): Campo<LinhaLojaItem>[] {
       valor: (l) => (l.pelo > 0 ? l.pago / l.pelo - 1 : null),
       mobile: 'detail',
       largura: 14,
+      noGrupo: (itens) => {
+        const pelo = itens.reduce((s, l) => s + l.pelo, 0)
+        return pelo > 0 ? itens.reduce((s, l) => s + l.pago, 0) / pelo - 1 : null
+      },
     },
     {
       id: 'pago',
@@ -625,6 +644,7 @@ export function camposLojaItem(comItem: boolean): Campo<LinhaLojaItem>[] {
       valor: (l) => l.pago,
       mobile: 'detail',
       largura: 18,
+      noGrupo: (itens) => itens.reduce((s, l) => s + l.pago, 0),
     },
     {
       id: 'quantidade',
@@ -769,71 +789,22 @@ export function camposLojaItem(comItem: boolean): Campo<LinhaLojaItem>[] {
   ]
 }
 
-/** Um item num mês, nas operações escolhidas (cartão Preço do item mês a mês, Todos os itens). */
-export interface LinhaItemMes {
-  item: string
-  categoria: string
-  medida: string
-  mes: string
-  pago: number
-  pelo: number
-  quantidade: number
-  /** Menor e preço médio da rede no mês (`null` = o item não teve preço na rede). */
-  menorRede: number | null
-  medioRede: number | null
-}
-
 /** Uma loja escolhida num mês, num item (cartão Preço do item mês a mês, com o item). */
 export type LinhaLojaMes = LojaNoMesDoItem
 
-/** O mês a mês: cada item em cada mês (`porLoja` = falso) ou cada loja em cada mês do item. */
-export function camposMesAMes(porLoja: boolean): Campo<LinhaItemMes | LinhaLojaMes>[] {
-  const medio = (l: LinhaItemMes | LinhaLojaMes) =>
-    'loja' in l ? l.medio : precoMedio(l.pago, l.quantidade)
-  const medioRede = (l: LinhaItemMes | LinhaLojaMes) => l.medioRede || null
-  const primeiro: Campo<LinhaItemMes | LinhaLojaMes> = porLoja
-    ? {
-        id: 'loja',
-        titulo: 'Loja',
-        tipo: 'texto',
-        valor: (l) => ('loja' in l ? l.loja : null),
-        mobile: 'primary',
-        largura: 30,
-        celula: (l) => (
-          <span className="whitespace-nowrap font-medium">{'loja' in l ? l.loja : ''}</span>
-        ),
-      }
-    : {
-        id: 'item',
-        titulo: 'Item',
-        tipo: 'texto',
-        valor: (l) => ('item' in l ? l.item : null),
-        mobile: 'primary',
-        largura: 44,
-        celula: (l) => (
-          <span className="whitespace-nowrap font-medium">{'item' in l ? l.item : ''}</span>
-        ),
-      }
-  const doItem: Campo<LinhaItemMes | LinhaLojaMes>[] = porLoja
-    ? []
-    : [
-        {
-          id: 'unidade',
-          titulo: 'Unidade',
-          tipo: 'texto',
-          valor: (l) => ('medida' in l ? formatUnidade(l.medida) || null : null),
-          mobile: 'detail',
-          largura: 9,
-        },
-        {
-          id: 'categoria',
-          titulo: 'Categoria',
-          tipo: 'texto',
-          valor: (l) => ('categoria' in l ? l.categoria || null : null),
-          mobile: 'detail',
-          largura: 24,
-        },
-      ]
+/** O mês a mês de um item: cada loja escolhida em cada mês. */
+export function camposMesAMes(): Campo<LinhaLojaMes>[] {
+  const medio = (l: LinhaLojaMes) => l.medio
+  const medioRede = (l: LinhaLojaMes) => l.medioRede || null
+  const primeiro: Campo<LinhaLojaMes> = {
+    id: 'loja',
+    titulo: 'Loja',
+    tipo: 'texto',
+    valor: (l) => l.loja,
+    mobile: 'primary',
+    largura: 30,
+    celula: (l) => <span className="whitespace-nowrap font-medium">{l.loja}</span>,
+  }
   return [
     primeiro,
     {
@@ -913,7 +884,6 @@ export function camposMesAMes(porLoja: boolean): Campo<LinhaItemMes | LinhaLojaM
       largura: 18,
       destaque: true,
     },
-    ...doItem,
   ]
 }
 
@@ -922,6 +892,8 @@ export interface LinhaConsumo {
   loja: string
   item: string
   categoria: string
+  /** Nº do item no plano (ordem da árvore). */
+  indice: string
   medida: string
   quantidade: number
   /** Faturamento da loja no período (`null` = o DW não tem). */
@@ -993,6 +965,8 @@ export function camposConsumo(comItem: boolean): Campo<LinhaConsumo>[] {
       valor: (l) => l.faturamento,
       mobile: 'detail',
       largura: 18,
+      // O mesmo em todos os itens da loja: na linha da loja (e da categoria), o dela.
+      noGrupo: (itens) => itens[0]?.faturamento ?? null,
     },
     ...(comItem
       ? [
@@ -1086,3 +1060,83 @@ export const CAMPOS_FORA: Campo<PrecoForaDoPadrao>[] = [
     largura: 9,
   },
 ]
+
+/** Um item com os meses do período (árvore do cartão Preço do item mês a mês). */
+export interface ItemMesAMes {
+  nome: string
+  categoria: string
+  medida: string
+  indice: string
+  meses: Record<string, { pago: number; pelo: number; quantidade: number }>
+  periodo: { pago: number; pelo: number; quantidade: number }
+}
+
+/** O que cada coluna de mês mostra na árvore do mês a mês. */
+export type MedidaDoMes = 'preco' | 'acima' | 'pago' | 'quantidade'
+
+type Soma = { pago: number; pelo: number; quantidade: number }
+
+const somar = (lista: (Soma | undefined)[]): Soma =>
+  lista.reduce<Soma>(
+    (s, v) =>
+      v
+        ? { pago: s.pago + v.pago, pelo: s.pelo + v.pelo, quantidade: s.quantidade + v.quantidade }
+        : s,
+    { pago: 0, pelo: 0, quantidade: 0 }
+  )
+
+/**
+ * As colunas da árvore categoria → item do mês a mês: a unidade, um mês por coluna e o período.
+ * Na linha da categoria, só o que se soma entre itens: o pago e o % acima do melhor preço
+ * (Σ pago ÷ Σ pelo melhor preço − 1); preço e quantidade misturariam unidades.
+ */
+export function camposMesesDoItem(meses: string[], medida: MedidaDoMes): Campo<ItemMesAMes>[] {
+  const tipo: Tipo = medida === 'acima' ? 'pct' : medida === 'quantidade' ? 'numero' : 'moeda'
+  const valorDe = (v: Soma | undefined): number | null => {
+    if (!v) return null
+    if (medida === 'pago') return v.pago || null
+    if (medida === 'quantidade') return v.quantidade || null
+    if (medida === 'acima') return v.pelo > 0 ? v.pago / v.pelo - 1 : null
+    return precoMedio(v.pago, v.quantidade)
+  }
+  const noGrupo =
+    medida === 'pago' || medida === 'acima'
+      ? (soma: (i: ItemMesAMes) => Soma | undefined) => (itens: ItemMesAMes[]) =>
+          valorDe(somar(itens.map(soma)))
+      : undefined
+  const coluna = (
+    id: string,
+    titulo: string,
+    soma: (i: ItemMesAMes) => Soma | undefined,
+    mobile: 'primary' | 'detail'
+  ): Campo<ItemMesAMes> => ({
+    id,
+    titulo,
+    tipo,
+    valor: (i) => valorDe(soma(i)),
+    mobile,
+    largura: 14,
+    noGrupo: noGrupo?.(soma),
+  })
+  return [
+    {
+      id: 'unidade',
+      titulo: 'Unidade',
+      tipo: 'texto',
+      valor: (i) => formatUnidade(i.medida) || null,
+      mobile: 'detail',
+      largura: 9,
+    },
+    ...meses.map((m) => coluna(`m${m}`, formatMes(m), (i) => i.meses[m], 'detail')),
+    coluna('periodo', 'Período', (i) => i.periodo, 'primary'),
+    {
+      id: 'indice',
+      titulo: 'Nº no plano',
+      tipo: 'texto',
+      valor: (i) => i.indice || null,
+      mobile: 'detail',
+      largura: 11,
+      oculta: true,
+    },
+  ]
+}

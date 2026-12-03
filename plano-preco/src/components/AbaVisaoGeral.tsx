@@ -699,7 +699,6 @@ export function AbaVisaoGeral({
             consulta={consulta}
             dados={dados}
             meses={resumo.meses}
-            itemInicial={dados.itens[0]?.nome ?? null}
             compacto={compacto}
           />
         </Secao>
