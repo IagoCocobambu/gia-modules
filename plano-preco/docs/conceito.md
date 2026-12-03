@@ -568,3 +568,15 @@ Por item; as abas antigas saem quando as novas cobrirem o que elas mostram.
 todas as abas o total vira o pago de fato — revoga R6); a aba Análise Marcas (a marca fica como
 informação do melhor preço); a sub-aba Ano (vira o Comparar com); as colunas Loja do melhor/pior
 preço (a comparação entre lojas fica nos Comparativos).
+
+### 22.1 Ideia em avaliação: painel de cartões com o DataReport na tela cheia (03/12/2026)
+
+Ideia do usuário em 03/12/2026: no lugar das abas, **uma página de cartões** no modelo do
+Dashboard de Contas; cada cartão mostra o resumo e, ao expandir, abre em tela cheia com o
+**DataReport** do SDK. O que vai em cada cartão e 5 propostas para o cartão expandido estão em
+`docs/artefatos/painel-cartoes-propostas.html` (recomendada: B, gráfico em cima e DataReport
+embaixo). Componentes: o SDK tem a `TelaCheia` (a mesma do `DataReport`) e o `DataReport`, mas não
+um cartão que junte os dois — as molduras dos outros módulos mostram na tela cheia uma tabela
+simples (e a do `dashboard-contas` tem a permissão e o nome dele no código). O cartão novo, feito
+com a `TelaCheia` e o `DataReport` do SDK, depende da escolha do usuário. **Escolha: pendente.**
+Se aprovada, substitui as abas Plano de preço, Comparativos e Por item da tabela acima.

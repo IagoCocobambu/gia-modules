@@ -1,0 +1,1268 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Painel de cartões</title>
+    <style>
+      :root {
+        --page: oklch(0.945 0.006 250);
+        --card: oklch(1 0 0);
+        --ink: oklch(0.18 0.02 250);
+        --ink2: oklch(0.45 0.02 250);
+        --rule: oklch(0.89 0.008 250);
+        --pri: oklch(0.5 0.21 261);
+        --ok: oklch(0.48 0.13 150);
+        --no: oklch(0.52 0.2 25);
+        --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        color-scheme: light;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme='light']) {
+          --page: oklch(0.1 0.015 250);
+          --card: oklch(0.16 0.02 250);
+          --ink: oklch(0.97 0.005 250);
+          --ink2: oklch(0.74 0.02 250);
+          --rule: oklch(0.28 0.02 250);
+          --pri: oklch(0.74 0.15 260);
+          --ok: oklch(0.76 0.14 150);
+          --no: oklch(0.75 0.16 25);
+          color-scheme: dark;
+        }
+      }
+      :root[data-theme='dark'] {
+        --page: oklch(0.1 0.015 250);
+        --card: oklch(0.16 0.02 250);
+        --ink: oklch(0.97 0.005 250);
+        --ink2: oklch(0.74 0.02 250);
+        --rule: oklch(0.28 0.02 250);
+        --pri: oklch(0.74 0.15 260);
+        --ok: oklch(0.76 0.14 150);
+        --no: oklch(0.75 0.16 25);
+        color-scheme: dark;
+      }
+      .tl {
+        --bg: oklch(0.965 0.005 250);
+        --sf: oklch(1 0 0);
+        --fg: oklch(0.18 0.02 250);
+        --mu: oklch(0.955 0.006 250);
+        --mf: oklch(0.535 0.02 250);
+        --bd: oklch(0.925 0.008 250);
+        --p: oklch(0.55 0.21 261);
+        --sc: oklch(0.6 0.15 150);
+        --wa: oklch(0.65 0.16 60);
+        --de: oklch(0.58 0.21 25);
+        --info: oklch(0.55 0.15 245);
+        color-scheme: light;
+      }
+      .td {
+        --bg: oklch(0.13 0.018 250);
+        --sf: oklch(0.18 0.02 250);
+        --fg: oklch(0.97 0.005 250);
+        --mu: oklch(0.245 0.02 250);
+        --mf: oklch(0.665 0.02 250);
+        --bd: oklch(0.29 0.02 250);
+        --p: oklch(0.68 0.18 260);
+        --sc: oklch(0.74 0.15 150);
+        --wa: oklch(0.8 0.15 70);
+        --de: oklch(0.72 0.17 25);
+        --info: oklch(0.72 0.13 245);
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--page);
+        color: var(--ink);
+        font: 15px/1.5 var(--font);
+      }
+      .w {
+        max-width: 1360px;
+        margin: 0 auto;
+        padding: 32px 16px 64px;
+      }
+      h1 {
+        font-size: 26px;
+        line-height: 1.2;
+        margin: 0 0 6px;
+      }
+      .lead {
+        color: var(--ink2);
+        margin: 0 0 24px;
+        max-width: 90ch;
+      }
+      .prop {
+        background: var(--card);
+        border: 1px solid var(--rule);
+        border-radius: 14px;
+        padding: 20px;
+        margin: 0 0 24px;
+      }
+      .prop.rec {
+        border: 2px solid var(--pri);
+      }
+      .prop h2 {
+        margin: 0;
+        font-size: 18px;
+      }
+      .prop .what {
+        color: var(--ink2);
+        margin: 4px 0 14px;
+        max-width: 100ch;
+      }
+      .tag {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 1px 8px;
+        border-radius: 999px;
+        background: color-mix(in oklab, var(--pri) 14%, transparent);
+        color: var(--pri);
+        margin-left: 8px;
+        vertical-align: 2px;
+      }
+      .meta {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 8px 20px;
+        margin-top: 14px;
+        font-size: 14px;
+      }
+      .meta b {
+        display: block;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--ink2);
+      }
+      .pro {
+        color: var(--ok);
+      }
+      .con {
+        color: var(--no);
+      }
+      .mapa {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+      }
+      .mapa th,
+      .mapa td {
+        text-align: left;
+        padding: 8px 10px;
+        border-bottom: 1px solid var(--rule);
+        vertical-align: top;
+      }
+      .mapa th {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--ink2);
+      }
+      .mapa td:first-child {
+        font-weight: 600;
+      }
+      .sai {
+        color: var(--no);
+      }
+      .temas {
+        display: grid;
+        gap: 10px;
+      }
+      .linha-temas {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(0, 390px));
+        gap: 10px;
+        align-items: start;
+      }
+      .amostra {
+        border-radius: 10px;
+        padding: 12px;
+        background: var(--bg);
+        color: var(--fg);
+        overflow: hidden;
+        min-width: 0;
+        font-size: 13px;
+      }
+      .amostra .rot {
+        font-size: 11px;
+        color: var(--mf);
+        margin: 0 0 6px;
+      }
+      .topo {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        border: 1px solid var(--bd);
+        background: var(--sf);
+        border-radius: 10px;
+        padding: 8px 12px;
+        margin-bottom: 8px;
+      }
+      .topo b {
+        font-size: 14px;
+      }
+      .campo {
+        border: 1px solid var(--bd);
+        border-radius: 7px;
+        padding: 3px 10px;
+        font-size: 12px;
+        color: var(--fg);
+        white-space: nowrap;
+      }
+      .btn {
+        background: var(--p);
+        color: #fff;
+        border-radius: 7px;
+        padding: 3px 12px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .abas {
+        display: flex;
+        gap: 4px;
+        margin: 0 0 10px;
+        font-size: 12px;
+        overflow: hidden;
+      }
+      .abas span {
+        padding: 4px 10px;
+        border-radius: 7px;
+        color: var(--mf);
+        white-space: nowrap;
+      }
+      .abas span.on {
+        background: var(--sf);
+        color: var(--fg);
+        font-weight: 600;
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+      }
+      .sec {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin: 10px 0 6px;
+      }
+      .sec b {
+        font-size: 14px;
+      }
+      .sec small {
+        color: var(--mf);
+        font-size: 11.5px;
+      }
+      .chip {
+        font-size: 11px;
+        font-weight: 600;
+        padding: 1px 8px;
+        border-radius: 999px;
+        background: color-mix(in oklab, var(--wa) 18%, transparent);
+        color: var(--wa);
+        border: 1px solid color-mix(in oklab, var(--wa) 40%, transparent);
+        white-space: nowrap;
+      }
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .cel .cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .kpi {
+        border: 1px solid var(--bd);
+        background: var(--sf);
+        border-radius: 10px;
+        padding: 10px 12px;
+        min-width: 0;
+        position: relative;
+      }
+      .kpi .t {
+        font-size: 11.5px;
+        color: var(--mf);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .kpi .v {
+        font-size: 22px;
+        font-weight: 700;
+        line-height: 1.25;
+        font-variant-numeric: tabular-nums;
+      }
+      .cel .kpi .v {
+        font-size: 18px;
+      }
+      .kpi .d {
+        font-size: 11.5px;
+        color: var(--mf);
+      }
+      .kpi .d .up {
+        color: var(--de);
+      }
+      .kpi .d .dn {
+        color: var(--sc);
+      }
+      .kpi svg.sp {
+        position: absolute;
+        right: 10px;
+        top: 8px;
+        width: 64px;
+        height: 22px;
+      }
+      .cel .kpi svg.sp {
+        display: none;
+      }
+      .grade2 {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .cel .grade2 {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .lado {
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+        gap: 8px;
+      }
+      .cel .lado {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .box {
+        border: 1px solid var(--bd);
+        background: var(--sf);
+        border-radius: 10px;
+        padding: 10px 12px;
+        min-width: 0;
+      }
+      .box h4 {
+        margin: 0;
+        font-size: 13px;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .box h4 .x {
+        margin-left: auto;
+        width: 18px;
+        height: 18px;
+        border: 1px solid var(--bd);
+        border-radius: 5px;
+      }
+      .box p {
+        margin: 2px 0 6px;
+        color: var(--mf);
+        font-size: 11px;
+        line-height: 1.35;
+      }
+      .leg {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        font-size: 11px;
+        color: var(--mf);
+        margin-bottom: 4px;
+      }
+      .leg i {
+        display: inline-block;
+        width: 9px;
+        height: 9px;
+        border-radius: 2px;
+        margin-right: 4px;
+        vertical-align: -1px;
+      }
+      svg.ch {
+        width: 100%;
+        display: block;
+      }
+      svg text {
+        fill: var(--mf);
+        font: 10px var(--font);
+      }
+      .rk {
+        display: grid;
+        gap: 5px;
+        font-size: 11.5px;
+      }
+      .rk .l {
+        display: grid;
+        grid-template-columns: minmax(0, 9.5rem) minmax(0, 1fr) 4.8rem;
+        gap: 6px;
+        align-items: center;
+      }
+      .rk .n {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .rk .b {
+        height: 9px;
+        border-radius: 3px;
+        background: var(--mu);
+        position: relative;
+        overflow: hidden;
+      }
+      .rk .b span {
+        position: absolute;
+        inset: 0 auto 0 0;
+        border-radius: 3px;
+      }
+      .rk .v {
+        white-space: nowrap;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        font-weight: 600;
+      }
+      .rk .alerta {
+        color: var(--wa);
+        font-weight: 700;
+      }
+      table.t {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 11.5px;
+        font-variant-numeric: tabular-nums;
+      }
+      table.t th,
+      table.t td {
+        padding: 4px 6px;
+        border-bottom: 1px solid var(--bd);
+        text-align: right;
+        white-space: nowrap;
+      }
+      table.t th {
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--mf);
+        background: var(--mu);
+      }
+      table.t td:first-child,
+      table.t th:first-child {
+        text-align: left;
+      }
+      .seg {
+        display: inline-flex;
+        gap: 2px;
+        padding: 2px;
+        border: 1px solid var(--bd);
+        border-radius: 7px;
+        font-size: 11px;
+        background: var(--sf);
+        margin-left: auto;
+      }
+      .seg span {
+        padding: 1px 8px;
+        border-radius: 5px;
+        color: var(--mf);
+      }
+      .seg span.on {
+        background: var(--fg);
+        color: var(--sf);
+        font-weight: 600;
+      }
+      .reg {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .cel .reg {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .reg .box .v {
+        font-size: 18px;
+        font-weight: 700;
+      }
+      .aviso {
+        border: 1px solid color-mix(in oklab, var(--wa) 40%, transparent);
+        background: color-mix(in oklab, var(--wa) 10%, var(--sf));
+        border-radius: 10px;
+        padding: 8px 12px;
+        font-size: 12px;
+      }
+      .aviso b {
+        color: var(--wa);
+      }
+      .mf {
+        color: var(--mf);
+      }
+      .cel .pct {
+        display: none;
+      }
+      .amostra.cel {
+        max-width: 390px;
+      }
+      .ex {
+        display: inline-grid;
+        place-items: center;
+        width: 20px;
+        height: 20px;
+        border: 1px solid var(--bd);
+        border-radius: 5px;
+        font-size: 11px;
+        color: var(--mf);
+        margin-left: auto;
+        flex-shrink: 0;
+      }
+      .ex.on {
+        border-color: var(--p);
+        color: var(--p);
+        box-shadow: 0 0 0 2px color-mix(in oklab, var(--p) 25%, transparent);
+      }
+      .fs {
+        border: 1px solid var(--bd);
+        background: var(--sf);
+        border-radius: 10px;
+        padding: 10px 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-width: 0;
+      }
+      .fsh {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+      }
+      .fsh b {
+        font-size: 14px;
+      }
+      .fsh small {
+        display: block;
+        color: var(--mf);
+        font-size: 11px;
+        line-height: 1.35;
+      }
+      .sair {
+        margin-left: auto;
+        white-space: nowrap;
+        font-size: 11px;
+        color: var(--mf);
+        border: 1px solid var(--bd);
+        border-radius: 6px;
+        padding: 1px 8px;
+      }
+      .dr {
+        border: 1px solid var(--bd);
+        border-radius: 8px;
+        overflow: hidden;
+        min-width: 0;
+      }
+      .dr .tb {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        padding: 6px 8px;
+        border-bottom: 1px solid var(--bd);
+        flex-wrap: wrap;
+      }
+      .dr .busca {
+        flex: 1 1 140px;
+        min-width: 0;
+        border: 1px solid var(--bd);
+        border-radius: 6px;
+        padding: 2px 8px;
+        color: var(--mf);
+        font-size: 11.5px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .dr .bt {
+        border: 1px solid var(--bd);
+        border-radius: 6px;
+        padding: 2px 8px;
+        font-size: 11px;
+        white-space: nowrap;
+      }
+      .dr .rol {
+        overflow-x: auto;
+      }
+      .dr table.t td,
+      .dr table.t th {
+        padding: 5px 8px;
+      }
+      .dr tr.sel td {
+        background: color-mix(in oklab, var(--p) 12%, transparent);
+      }
+      .dr .pg {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 6px 8px;
+        font-size: 11px;
+        color: var(--mf);
+        border-top: 1px solid var(--bd);
+        flex-wrap: wrap;
+      }
+      .mc {
+        display: grid;
+        gap: 6px;
+        padding: 6px;
+      }
+      .mc .c {
+        border: 1px solid var(--bd);
+        border-radius: 8px;
+        padding: 6px 8px;
+        display: grid;
+        gap: 2px;
+      }
+      .mc .c b {
+        font-size: 12px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .mc .c .lin {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 11.5px;
+        font-variant-numeric: tabular-nums;
+      }
+      .mc .c .mais {
+        font-size: 11px;
+        color: var(--p);
+      }
+      .md {
+        display: grid;
+        grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+        gap: 8px;
+      }
+      .lista {
+        border: 1px solid var(--bd);
+        border-radius: 8px;
+        overflow: hidden;
+        font-size: 11.5px;
+      }
+      .lista div {
+        display: flex;
+        justify-content: space-between;
+        gap: 6px;
+        padding: 5px 8px;
+        border-bottom: 1px solid var(--bd);
+      }
+      .lista div span:first-child {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .lista div span:last-child {
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+        color: var(--wa);
+        font-weight: 600;
+      }
+      .lista div.on {
+        background: color-mix(in oklab, var(--p) 12%, transparent);
+        box-shadow: inset 3px 0 0 var(--p);
+      }
+      .fs .rk .l {
+        grid-template-columns: minmax(0, 20rem) minmax(0, 1fr) 5.2rem;
+      }
+      .cel .fs .rk .l {
+        grid-template-columns: minmax(0, 8rem) minmax(0, 1fr) 4.6rem;
+      }
+      .dr table.t td.esq,
+      .dr table.t th.esq {
+        text-align: left;
+      }
+      .rk .l.on .n {
+        font-weight: 700;
+        color: var(--p);
+      }
+      .nota {
+        font-size: 11px;
+        color: var(--mf);
+      }
+      .passo {
+        display: grid;
+        gap: 6px;
+      }
+      .passo > .rot2 {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--mf);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="w">
+      <h1>Painel de cartões com a tabela na tela cheia</h1>
+      <p class="lead">
+        Ideia de 03/12/2026: no lugar das abas (Plano Consolidado, Plano Individual, Gastos vs.
+        Faturamento…), o Plano de Preço vira <b>uma página de cartões</b>, no modelo do Dashboard de
+        Contas. Cada cartão mostra o resumo em gráfico; ao <b>expandir</b>, abre em tela cheia com o
+        <b>DataReport</b> do SDK (busca, filtros, colunas, calculadora, Exportar). Abaixo, primeiro
+        o painel e o que vai em cada cartão; depois, 5 propostas para o cartão expandido. Números
+        reais do DW: jan a out/2026, todas as operações (as lojas aparecem pelo código do plano,
+        ex.: “08 CB”).
+      </p>
+
+      <section class="prop">
+        <h2>O painel: uma página no lugar das abas</h2>
+        <p class="what">
+          Igual em todas as propostas (a D muda só o desenho dos cartões). A barra do topo é a do
+          Dashboard de Contas (Operações, Período, <b>Comparar com</b> e Consultar) e vale para
+          todos os cartões. Na tela, cada cartão traz o resumo; o botão ⤢ no canto abre a tela
+          cheia.
+        </p>
+        <div style="overflow-x: auto">
+          <table class="mapa">
+            <thead>
+              <tr>
+                <th>Cartão</th>
+                <th>Na página</th>
+                <th>Expandido (DataReport)</th>
+                <th>Substitui</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Resumo e Evolução</td>
+                <td>4 números do topo; pago × melhor preço e % acima, mês a mês</td>
+                <td>
+                  Mês a mês: pago, pelo melhor preço, gasto a mais, % acima, contra a comparação
+                </td>
+                <td>Visão geral (já feita), Gráfico Comparativo (Meses)</td>
+              </tr>
+              <tr>
+                <td>Gasto por categoria</td>
+                <td>Tabela curta das categorias</td>
+                <td>
+                  Categoria → item: quantidade, pago, preço médio, melhor e pior preço, gasto a
+                  mais, contra a comparação
+                </td>
+                <td>Plano Consolidado, sub-aba Ano</td>
+              </tr>
+              <tr>
+                <td>Itens com mais gasto a mais</td>
+                <td>Ranking dos 8 primeiros, com ⚠ nos preços fora do padrão</td>
+                <td>Os 119 itens com todas as colunas</td>
+                <td>Plano Consolidado</td>
+              </tr>
+              <tr>
+                <td>Preço do item nas lojas</td>
+                <td>Escolha do item e ranking das lojas pelo preço médio</td>
+                <td>Loja × item: quantidade, preço médio, pago, gasto a mais, % acima do melhor</td>
+                <td>Plano Individual, Gráficos Comparativos (Lojas e Meses)</td>
+              </tr>
+              <tr>
+                <td>Desempenho das lojas</td>
+                <td>Ranking do gasto a mais ÷ faturamento (Lojas | Regiões)</td>
+                <td>Todas as lojas: pago, gasto a mais, faturamento, % do faturamento, região</td>
+                <td>Gasto vs. Faturamento, Comparativo Loja, Tabela Comparativa</td>
+              </tr>
+              <tr>
+                <td>Consumo</td>
+                <td>Quantidade comprada por loja do item escolhido</td>
+                <td>Loja × item: quantidade, consumo por faturamento</td>
+                <td>Análise de Consumo</td>
+              </tr>
+              <tr>
+                <td>Preços fora do padrão</td>
+                <td>Aviso com a quantidade</td>
+                <td>A lista: mês, loja, item, preço, mediana da rede</td>
+                <td>—</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="temas" id="painel" style="margin-top: 14px"></div>
+        <div class="meta">
+          <div><b>Altura</b>≈ 4 telas de notebook (a página rola; cada cartão tem altura fixa)</div>
+          <div>
+            <b>Prós</b
+            ><span class="pro"
+              >Tudo numa tela, do resumo ao detalhe; some a dúvida “em que aba está isso?”. Mesmo
+              desenho do Dashboard de Contas.</span
+            >
+          </div>
+          <div>
+            <b>Contras</b
+            ><span class="con"
+              >Quem usava uma aba no dia a dia ganha um clique (expandir). Dá para aliviar com um
+              link direto que já abre o cartão expandido.</span
+            >
+          </div>
+        </div>
+      </section>
+
+      <div id="props"></div>
+    </div>
+
+    <script>
+      const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out']
+      const PAGO = [26.89, 32.22, 26.72, 26.07, 28.37, 28.14, 27.85, 28.37, 26.54, 25.02]
+      const PELO = [18.38, 20.56, 15.97, 16.59, 19.91, 19.02, 19.41, 17.83, 15.33, 16.15]
+      const ACIMA = [46.3, 56.7, 67.3, 57.2, 42.5, 47.9, 43.5, 59.1, 73.1, 54.9]
+      const AMF = [5.37, 8.42, 6.8, 6.33, 4.94, 6.08, 5.53, 6.37, 7.31, 5.55]
+      const ANT_ACIMA = [45.4, 56.3, 54.6, 63.0, 51.1, 50.2, 40.7, 63.5, 43.0, 46.6]
+      const CAT = [
+        ['CAMARÃO', 66.35, 5.99],
+        ['LEITES E DERIVADOS', 58.15, 22.82],
+        ['SECOS E CONGELADOS', 46.53, 27.7],
+        ['CARNES', 36.07, 10.35],
+        ['PEIXES E FRUTOS DO MAR', 32.08, 11.53],
+      ]
+      // item, categoria, unidade, quantidade, pago (R$ mil), preço médio, melhor, pior, gasto a mais (R$ mil), lojas
+      const ITENS = [
+        [
+          'GORDURA VEGETAL / ÓLEO DE ALGODÃO (BALDE)',
+          'SECOS E CONGELADOS',
+          'Unidade',
+          142774,
+          14567,
+          102.03,
+          10.13,
+          696.0,
+          12963,
+          86,
+          true,
+        ],
+        ['FILÉ MIGNON SEM CORDÃO', 'CARNES', 'KG', 281355, 22223, 78.99, 32.9, 396.85, 7196, 68],
+        [
+          'ARROZ BRANCO TIPO 1 (5kg)',
+          'SECOS E CONGELADOS',
+          'Unidade',
+          324406,
+          6736,
+          20.76,
+          4.2,
+          1350.0,
+          5212,
+          86,
+          true,
+        ],
+        [
+          'MARGARINA SOFITELI 15KG (BALDE)',
+          'LEITES E DERIVADOS',
+          'Unidade',
+          66162,
+          5650,
+          85.4,
+          8.57,
+          671.1,
+          5070,
+          85,
+          true,
+        ],
+        [
+          'SALMAO INTEIRO',
+          'PEIXES E FRUTOS DO MAR',
+          'KG',
+          22933,
+          5311,
+          231.59,
+          40.71,
+          329.43,
+          4310,
+          6,
+        ],
+        [
+          'QUEIJO CATUPIRY 1,5kg (BISNAGA)',
+          'LEITES E DERIVADOS',
+          'Unidade',
+          188857,
+          8403,
+          44.49,
+          13.98,
+          1187.91,
+          3153,
+          83,
+          true,
+        ],
+        [
+          'OVO DE GALINHA (30UN)',
+          'HORTIFRUTI',
+          'BDJ',
+          1075238,
+          3560,
+          3.31,
+          0.33,
+          5400.0,
+          3106,
+          87,
+          true,
+        ],
+        [
+          'CREME DE LEITE FRESCO',
+          'LEITES E DERIVADOS',
+          'L',
+          182777,
+          4764,
+          26.07,
+          4.18,
+          1131.0,
+          2886,
+          86,
+          true,
+        ],
+        ['BATATA INGLESA', 'HORTIFRUTI', 'KG', 1602830, 5263, 3.28, 1.01, 2110.2, 2731, 87, true],
+        ['MIX 26-50', 'CAMARÃO', 'KG', 613960, 36644, 59.69, 40.53, 1340.0, 2690, 61],
+        [
+          'LEITE PASTEURIZADO TIPO C (SACO)',
+          'LEITES E DERIVADOS',
+          'L',
+          2390693,
+          9403,
+          3.93,
+          2.63,
+          2810.0,
+          2520,
+          86,
+        ],
+        [
+          'BACALHAU LOMBO',
+          'PEIXES E FRUTOS DO MAR',
+          'KG',
+          27512,
+          4691,
+          170.52,
+          70.5,
+          239.75,
+          2276,
+          59,
+        ],
+      ]
+      // loja, quantidade (kg), preço médio, pago (R$ mil), gasto a mais (R$ mil), % acima do melhor
+      const FILE = [
+        ['08 CB', 14968, 82.9, 1241, 423, 51.7],
+        ['03 CB', 12091, 73.26, 886, 273, 44.6],
+        ['05 CB', 9868, 79.12, 781, 271, 53.2],
+        ['23 CB', 9213, 76.8, 708, 245, 52.9],
+        ['14 CB', 8696, 79.93, 695, 234, 50.8],
+        ['40 CB', 8744, 80.69, 706, 233, 49.4],
+        ['04 CB', 7675, 85.0, 652, 230, 54.5],
+        ['01 CB', 10040, 74.6, 749, 215, 40.2],
+        ['20 CB', 7062, 82.17, 580, 199, 52.1],
+        ['06 CB', 7914, 75.84, 600, 185, 44.5],
+      ]
+      const n0 = (v) => Math.round(v).toLocaleString('pt-BR')
+      const n1 = (v) =>
+        v.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+      const n2 = (v) =>
+        v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+      const mi = (v) => `R$ ${n1(v)} mi`
+      const rs = (v) => `R$ ${n2(v)}`
+      const mil = (v) => (v >= 1000 ? `R$ ${n2(v / 1000)} mi` : `R$ ${n0(v)} mil`)
+
+      // ── Peças do painel (as mesmas da Visão geral) ──────────────────────────
+      function spark(vs, cor) {
+        const mx = Math.max(...vs),
+          mn = Math.min(...vs)
+        const pts = vs
+          .map(
+            (v, i) => `${(i / (vs.length - 1)) * 60 + 2},${20 - ((v - mn) / (mx - mn || 1)) * 16}`
+          )
+          .join(' ')
+        return `<svg class="sp" viewBox="0 0 64 22"><polyline points="${pts}" fill="none" stroke="var(${cor})" stroke-width="1.4"/></svg>`
+      }
+      const kpi = (t, v, d, vs, cor) =>
+        `<div class="kpi"><div class="t">${t}</div><div class="v">${v}</div><div class="d"><span class="up">${d}</span> vs. 2025</div>${spark(vs, cor)}</div>`
+      const CARDS = () =>
+        `<div class="cards">${kpi('Pago no período', 'R$ 276,2 mi', '↗ +18,2%', PAGO, '--p')}${kpi(
+          'Gasto a mais',
+          'R$ 97,0 mi',
+          '↗ +23,1%',
+          PAGO.map((p, i) => p - PELO[i]),
+          '--wa'
+        )}${kpi('Acima do melhor preço', '54,2%', '↗ +3,3 p.p.', ACIMA, '--wa')}${kpi('Gasto a mais ÷ faturamento', '6,23%', '↗ +0,25 p.p.', AMF, '--wa')}</div>`
+      function linha(vs, ant, c) {
+        const W = 600,
+          H = c ? 130 : 150,
+          base = H - 22,
+          mx = 80
+        let s = ''
+        for (const v of [0, 40, 80]) {
+          const y = base - (v / mx) * (base - 10)
+          s += `<line x1="34" x2="${W}" y1="${y}" y2="${y}" stroke="var(--bd)"/><text x="0" y="${y + 3}">${v}%</text>`
+        }
+        const step = (W - 50) / 9
+        const p = (arr) =>
+          arr.map((v, i) => `${44 + i * step},${base - (v / mx) * (base - 10)}`).join(' ')
+        s += `<polyline points="${p(ant)}" fill="none" stroke="var(--mf)" stroke-dasharray="4 3" stroke-width="1.5"/><polyline points="${p(vs)}" fill="none" stroke="var(--wa)" stroke-width="2"/>`
+        MESES.forEach((m, i) => (s += `<text x="${38 + i * step}" y="${H - 6}">${m}</text>`))
+        return `<svg class="ch" viewBox="0 0 ${W} ${H}">${s}</svg>`
+      }
+      const DESEMP = [
+        ['03 CB', 51.3],
+        ['07 CB', 13.41],
+        ['23 CB', 8.51],
+        ['25 CB', 8.33],
+        ['49 CB', 7.65],
+      ]
+      function colunas(c) {
+        const W = 600,
+          H = c ? 130 : 150,
+          base = H - 22,
+          mx = 35
+        let s = ''
+        for (const v of [0, 15, 30]) {
+          const y = base - (v / mx) * (base - 10)
+          s += `<line x1="40" x2="${W}" y1="${y}" y2="${y}" stroke="var(--bd)"/><text x="0" y="${y + 3}">R$ ${v} mi</text>`
+        }
+        const step = (W - 44) / 10
+        MESES.forEach((m, i) => {
+          const x = 44 + i * step + step * 0.18,
+            bw = step * 0.3
+          const h1 = (PAGO[i] / mx) * (base - 10),
+            h2 = (PELO[i] / mx) * (base - 10)
+          s += `<rect x="${x}" y="${base - h1}" width="${bw}" height="${h1}" rx="2" fill="var(--p)"/><rect x="${x + bw + 2}" y="${base - h2}" width="${bw}" height="${h2}" rx="2" fill="var(--sc)"/><text x="${x + bw - 6}" y="${H - 6}">${m}</text>`
+        })
+        return `<div class="leg"><span><i style="background:var(--p)"></i>Pago</span><span><i style="background:var(--sc)"></i>Pelo melhor preço</span></div><svg class="ch" viewBox="0 0 ${W} ${H}">${s}</svg>`
+      }
+      const rk = (rows, max, cor, fmt, on) =>
+        `<div class="rk">${rows.map((r) => `<div class="l${on && r[0] === on ? ' on' : ''}"><span class="n">${r[2] === true ? '<span class="alerta">⚠</span> ' : ''}${r[0]}</span><span class="b"><span style="width:${(r[1] / max) * 100}%;background:var(${cor})"></span></span><span class="v">${fmt(r[1])}</span></div>`).join('')}</div>`
+      const ex = (on) =>
+        `<span class="ex${on ? ' on' : ''}" title="Expandir em tela cheia">⤢</span>`
+      const box = (titulo, sub, corpo, on) =>
+        `<div class="box"><h4>${titulo}${ex(on)}</h4><p>${sub}</p>${corpo}</div>`
+      const CATBOX = () =>
+        box(
+          'Gasto por categoria',
+          'Pago no período e quanto ficou acima do melhor preço da rede.',
+          `<div style="overflow-x:auto"><table class="t"><thead><tr><th>Categoria</th><th>Pago</th><th>Gasto a mais</th></tr></thead><tbody>${CAT.map((c) => `<tr><td>${c[0]}</td><td>${mi(c[1])}</td><td style="color:var(--wa)">${mi(c[2])}</td></tr>`).join('')}</tbody></table></div>`
+        )
+      const ITENSBOX = (on) =>
+        box(
+          'Itens com mais gasto a mais',
+          '⚠ = tem preço fora do padrão no período.',
+          rk(
+            ITENS.slice(0, 6).map((i) => [i[0], i[8], i[10]]),
+            13000,
+            '--wa',
+            mil
+          ),
+          on
+        )
+      const LOJABOX = () =>
+        box(
+          'Preço do item nas lojas',
+          'FILÉ MIGNON SEM CORDÃO ▾ · preço médio pago, melhor da rede R$ 32,90.',
+          rk(
+            FILE.slice(0, 5).map((l) => [l[0], l[2]]),
+            90,
+            '--p',
+            rs
+          )
+        )
+      const TOPO = (c) =>
+        c
+          ? `<div class="topo"><b>Plano de Preço</b><span class="campo" style="margin-left:auto">▾</span></div>`
+          : `<div class="topo"><b>Plano de Preço</b><span class="campo">Todas as operações ▾</span><span class="campo">Jan/26 até Out/26</span><span class="campo">Comparar com: Ano anterior ▾</span><span class="btn">Consultar</span><span class="chip" style="margin-left:auto">547 preços fora do padrão</span></div>`
+      const sec = (t) => `<div class="sec"><b>${t}</b></div>`
+      const PAINEL = (c) =>
+        `${TOPO(c)}${sec('Resumo')}${CARDS()}${sec('Evolução')}<div class="grade2">${box('Acima do melhor preço, mês a mês', 'A tracejada é o mesmo mês de 2025.', linha(ACIMA, ANT_ACIMA, c))}${box('Pago × melhor preço', 'Por mês, o que as lojas pagaram e o que custaria pelo menor preço da rede.', colunas(c))}</div>${sec('Composição')}<div class="grade2">${CATBOX()}${ITENSBOX(true)}</div>${sec('Lojas')}<div class="grade2">${LOJABOX()}${box(
+          'Desempenho das lojas',
+          'Gasto a mais ÷ faturamento · Lojas | Regiões',
+          rk(DESEMP, 60, '--wa', (v) => `${n2(v)}%`)
+        )}</div><p class="nota" style="margin:8px 0 0">… e os cartões Consumo e Preços fora do padrão. O ⤢ destacado é o cartão expandido nas propostas abaixo.</p>`
+
+      // ── Peças da tela cheia ─────────────────────────────────────────────────
+      const FS = (titulo, sub, corpo, extra = '') =>
+        `<div class="fs"><div class="fsh"><div style="min-width:0"><b>${titulo}</b><small>${sub}</small></div>${extra}<span class="sair">✕ Sair (Esc)</span></div>${corpo}</div>`
+      const COLS_ITENS = [
+        'Item',
+        'Categoria',
+        'Un.',
+        'Qtd.',
+        'Pago',
+        'Preço médio',
+        'Melhor',
+        'Pior',
+        'Gasto a mais',
+        'Lojas',
+      ]
+      const linhaItem = (i) => [
+        `${i[10] ? '<span class="alerta" style="color:var(--wa)">⚠</span> ' : ''}${i[0]}`,
+        i[1],
+        i[2],
+        n0(i[3]),
+        mil(i[4]),
+        rs(i[5]),
+        rs(i[6]),
+        rs(i[7]),
+        `<span style="color:var(--wa);font-weight:600">${mil(i[8])}</span>`,
+        i[9],
+      ]
+      const COLS_FILE = [
+        'Loja',
+        'Qtd. (kg)',
+        'Preço médio',
+        'Pago',
+        'Gasto a mais',
+        '% acima do melhor',
+      ]
+      const linhaFile = (l) => [
+        l[0],
+        n0(l[1]),
+        rs(l[2]),
+        mil(l[3]),
+        `<span style="color:var(--wa);font-weight:600">${mil(l[4])}</span>`,
+        `${n1(l[5])}%`,
+      ]
+      function DR({ busca, cols, linhas, total, sel, n = 8, esq = 1 }) {
+        return `<div class="dr"><div class="tb"><span class="busca">${busca}</span><span class="bt">Filtros</span><span class="bt">Colunas</span><span class="bt">⬇ Exportar</span></div><div class="rol"><table class="t"><thead><tr>${cols.map((c, j) => `<th${j < esq ? ' class="esq"' : ''}>${c}</th>`).join('')}</tr></thead><tbody>${linhas
+          .slice(0, n)
+          .map(
+            (l, k) =>
+              `<tr${sel === k ? ' class="sel"' : ''}>${l.map((v, j) => `<td${j < esq ? ' class="esq"' : ''}>${v}</td>`).join('')}</tr>`
+          )
+          .join(
+            ''
+          )}</tbody></table></div><div class="pg"><span>Exibindo 1–${n} de ${total}</span><span>‹ 1 2 3 … ›</span></div></div>`
+      }
+      // DataReport no celular: um cartão por linha, os campos 'primary' à vista.
+      function MC({ busca, linhas, total, n = 4 }) {
+        return `<div class="dr"><div class="tb"><span class="busca">${busca}</span><span class="bt">⋯</span></div><div class="mc">${linhas
+          .slice(0, n)
+          .map(
+            (l) =>
+              `<div class="c"><b>${l.nome}</b>${l.campos.map(([k, v]) => `<div class="lin"><span class="mf">${k}</span><span>${v}</span></div>`).join('')}<span class="mais">Ver mais ${l.mais} campos</span></div>`
+          )
+          .join(
+            ''
+          )}</div><div class="pg"><span>1–${n} de ${total}</span><span>‹ ›</span></div></div>`
+      }
+      const mcItens = ITENS.map((i) => ({
+        nome: `${i[10] ? '⚠ ' : ''}${i[0]}`,
+        campos: [
+          ['Gasto a mais', `<b style="color:var(--wa)">${mil(i[8])}</b>`],
+          ['Pago', mil(i[4])],
+        ],
+        mais: 8,
+      }))
+      const mcFile = FILE.map((l) => ({
+        nome: l[0],
+        campos: [
+          ['Preço médio', `<b>${rs(l[2])}</b>`],
+          ['Gasto a mais', `<span style="color:var(--wa)">${mil(l[4])}</span>`],
+        ],
+        mais: 3,
+      }))
+      const T_ITENS = 'Itens com mais gasto a mais'
+      const S_ITENS = 'jan a out/2026 · todas as operações · 119 itens · ⚠ = preço fora do padrão'
+      const drItens = (o = {}) =>
+        DR({
+          busca: 'Buscar em 119 itens…',
+          cols: COLS_ITENS,
+          linhas: ITENS.map(linhaItem),
+          total: 119,
+          esq: 3,
+          ...o,
+        })
+      const rankItens = (c, on) =>
+        rk(
+          ITENS.slice(0, c ? 5 : 8).map((i) => [c ? i[0].slice(0, 22) : i[0], i[8], i[10]]),
+          13000,
+          '--wa',
+          mil,
+          on
+        )
+
+      const P = [
+        {
+          titulo: 'A — Tela cheia com o DataReport, como o SDK entrega',
+          what: 'O ⤢ abre a TelaCheia do SDK (a mesma do DataReport) e ela mostra só o DataReport, como ele vem: busca, Filtros, Colunas, Exportar, ordenação, calculadora e paginação. O gráfico fica na página; na tela cheia, só os dados.',
+          altura: 'Tela inteira para a tabela: ~14 linhas num notebook de 768 px de altura',
+          pro: 'O máximo de linhas à vista; peças do SDK sem nada por cima; o mais simples de fazer e de manter.',
+          con: 'Ao expandir, o gráfico some — quem abriu para “ver de perto” o gráfico não o encontra na tela cheia.',
+          html: (c) =>
+            FS(
+              T_ITENS,
+              S_ITENS,
+              c ? MC({ busca: 'Buscar item…', linhas: mcItens, total: 119 }) : drItens({ n: 10 })
+            ),
+        },
+        {
+          rec: true,
+          titulo: 'B — Gráfico em cima, DataReport embaixo',
+          what: 'A tela cheia repete o gráfico do cartão numa faixa baixa no alto e, embaixo, o DataReport com todas as linhas — como a tela cheia de hoje (Dashboard de Contas, Plano de Adega), só que com a tabela completa do SDK no lugar da tabela simples. Clicar numa barra marca a linha na tabela.',
+          altura: 'Gráfico ~200 px + tabela com ~8 linhas num notebook de 768 px',
+          pro: 'Quem expande vê o gráfico maior E os dados; é o que o usuário já conhece da tela cheia dos outros dashboards.',
+          con: 'Menos linhas à vista que a A; no celular o gráfico empurra a tabela para baixo (rola).',
+          html: (c) =>
+            FS(
+              T_ITENS,
+              S_ITENS,
+              `${rankItens(c, 'FILÉ MIGNON SEM CORDÃO')}${c ? MC({ busca: 'Buscar item…', linhas: mcItens, total: 119, n: 2 }) : drItens({ sel: 1, n: 6 })}`
+            ),
+        },
+        {
+          titulo: 'C — Gráfico ou Tabela, numa chave',
+          what: 'Na tela cheia, uma chave Gráfico | Tabela no cabeçalho. “Tabela” (o padrão ao expandir) mostra o DataReport na tela inteira; “Gráfico” mostra o gráfico grande, com todas as barras.',
+          altura: 'Tela inteira para um dos dois: ~14 linhas na Tabela',
+          pro: 'Tabela e gráfico, cada um com a tela toda; serve bem no celular.',
+          con: 'Um clique a mais para trocar; não dá para olhar o gráfico e a tabela juntos.',
+          html: (c) =>
+            FS(
+              T_ITENS,
+              S_ITENS,
+              c ? MC({ busca: 'Buscar item…', linhas: mcItens, total: 119 }) : drItens({ n: 10 }),
+              '<span class="seg" style="margin:0 0 0 auto"><span>Gráfico</span><span class="on">Tabela</span></span>'
+            ),
+        },
+        {
+          titulo: 'D — Cartões que já são tabela, com “Ver todos”',
+          what: 'Na página, o cartão mostra as 5 primeiras linhas da tabela (sem gráfico) e um botão “Ver todos os 119 itens”, que abre a tela cheia com o DataReport. Os cartões de evolução continuam com gráfico.',
+          altura: 'Cartão na página ~230 px; tela cheia ~14 linhas',
+          pro: 'Os números aparecem já na página, sem expandir; o botão diz o que vai abrir.',
+          con: 'A página fica cheia de tabelinhas e perde o jeito de dashboard; foge do Dashboard de Contas.',
+          html: (c) =>
+            `<div class="passo"><span class="rot2">Na página</span><div class="box"><h4>${T_ITENS}${ex(true)}</h4><div style="overflow-x:auto"><table class="t"><thead><tr><th>Item</th><th>Pago</th><th>Gasto a mais</th></tr></thead><tbody>${ITENS.slice(
+              0,
+              5
+            )
+              .map(
+                (i) =>
+                  `<tr><td>${i[10] ? '⚠ ' : ''}${c ? i[0].slice(0, 20) + '…' : i[0]}</td><td>${mil(i[4])}</td><td style="color:var(--wa)">${mil(i[8])}</td></tr>`
+              )
+              .join(
+                ''
+              )}</tbody></table></div><p style="margin:6px 0 0"><span class="bt" style="border:1px solid var(--bd);border-radius:6px;padding:2px 8px;color:var(--p)">Ver todos os 119 itens</span></p></div><span class="rot2">Ao clicar</span>${FS(T_ITENS, S_ITENS, c ? MC({ busca: 'Buscar item…', linhas: mcItens, total: 119, n: 2 }) : drItens({ n: 6 }))}</div>`,
+        },
+        {
+          titulo: 'E — Lista e detalhe',
+          what: 'Na tela cheia, à esquerda a lista dos itens (o ranking do cartão, clicável); à direita, o DataReport das lojas do item escolhido — o que hoje é o Plano Individual. No celular, a lista primeiro; tocar num item abre as lojas dele, com “‹ Itens” para voltar.',
+          altura: 'Lista ~15 itens + tabela ~14 linhas, lado a lado',
+          pro: 'Vai do “o que pesa” ao “em que loja” sem sair da tela cheia; junta dois cartões num só.',
+          con: 'Tela cheia diferente das outras (cada cartão teria a sua); a lista estreita corta nomes longos.',
+          html: (c) =>
+            FS(
+              T_ITENS,
+              'jan a out/2026 · clique num item para ver as lojas',
+              c
+                ? `<span class="nota">‹ Itens · <b>FILÉ MIGNON SEM CORDÃO</b> · 68 lojas</span>${MC({ busca: 'Buscar loja…', linhas: mcFile, total: 68, n: 3 })}`
+                : `<div class="md"><div class="lista">${ITENS.slice(0, 9)
+                    .map(
+                      (i, k) =>
+                        `<div${k === 1 ? ' class="on"' : ''}><span>${i[10] ? '⚠ ' : ''}${i[0]}</span><span>${mil(i[8])}</span></div>`
+                    )
+                    .join(
+                      ''
+                    )}</div><div style="min-width:0;display:grid;gap:6px;align-content:start"><span class="nota"><b style="color:var(--fg)">FILÉ MIGNON SEM CORDÃO</b> · 68 lojas · melhor preço da rede R$ 32,90</span>${DR({ busca: 'Buscar em 68 lojas…', cols: COLS_FILE, linhas: FILE.map(linhaFile), total: 68, n: 8 })}</div></div>`
+            ),
+        },
+      ]
+
+      const am = (tema, rot, c, html) =>
+        `<div class="amostra ${tema} ${c ? 'cel' : 'pc'}"><p class="rot">${rot}</p>${html(c)}</div>`
+      document.getElementById('painel').innerHTML =
+        `${am('tl', 'Claro · computador', false, PAINEL)}${am('td', 'Escuro · computador', false, PAINEL)}<div class="linha-temas">${am('tl', 'Claro · celular', true, PAINEL)}${am('td', 'Escuro · celular', true, PAINEL)}</div>`
+      const alvo = document.getElementById('props')
+      for (const pp of P) {
+        alvo.insertAdjacentHTML(
+          'beforeend',
+          `<section class="prop${pp.rec ? ' rec' : ''}"><h2>${pp.titulo}${pp.rec ? '<span class="tag">Recomendada</span>' : ''}</h2><p class="what">${pp.what}</p><div class="temas">${am('tl', 'Claro · computador · tela cheia', false, pp.html)}${am('td', 'Escuro · computador · tela cheia', false, pp.html)}<div class="linha-temas">${am('tl', 'Claro · celular · tela cheia', true, pp.html)}${am('td', 'Escuro · celular · tela cheia', true, pp.html)}</div></div><div class="meta"><div><b>Altura</b>${pp.altura}</div><div><b>Prós</b><span class="pro">${pp.pro}</span></div><div><b>Contras</b><span class="con">${pp.con}</span></div></div></section>`
+        )
+      }
+    </script>
+  </body>
+</html>
