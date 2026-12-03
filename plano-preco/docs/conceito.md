@@ -613,5 +613,7 @@ o que só as abas mostravam virou coluna ou cartão —
 Duas contas mudaram em relação às abas: a comparação **por item** usa todas as operações escolhidas
 nos dois períodos (os 4 números do alto seguem só as mesmas lojas), e a
 **Faixa ±40%** é medida contra o preço médio da **rede inteira** no item (pago ÷ quantidade), a
-mesma régua do subtítulo. Fica de fora só a Análise Marcas (decisão do usuário). As seções §5–§19
+mesma régua do subtítulo. Fica de fora só a Análise Marcas (decisão do usuário). Pedido do usuário (03/12/2026): o cartão **Itens com mais
+gasto a mais** ganhou o seletor de **categoria** (Todas as categorias ou uma só; o mesmo
+`SearchableSelect` dos outros cartões), que recorta o ranking e a tabela expandida. As seções §5–§19
 ficam como registro das regras das abas.

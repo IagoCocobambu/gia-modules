@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState, type ReactNode } from 'react'
 import { Download, Loader2, RefreshCw, TriangleAlert } from 'lucide-react'
-import { Button, EmptyState, SegmentedControl, Skeleton, toast } from '@gia-cb/ui'
+import { Button, EmptyState, SearchableSelect, SegmentedControl, Skeleton, toast } from '@gia-cb/ui'
 import { cn } from '@gia-cb/ui/cn'
 import { useGraficoLojas } from '../api/plano-preco'
 import {
@@ -55,6 +55,8 @@ import { LinhasNoTempo } from './graficos/LinhasNoTempo'
 // A página rola; os gráficos não (decisão do modelo). No celular, quem rola é a tela.
 // Os cartões não levam a dica do `CartaoKpi` (`ajuda`): o tooltip só pelo `Dica`, com mouse
 // (padrão 2) — a conta de cada número está no subtítulo do bloco e na FAQ.
+
+const TODAS = '__todas'
 
 const COMPARACOES: { value: ModoDeComparacao; label: string }[] = [
   { value: 'ano', label: 'Ano anterior' },
@@ -162,16 +164,26 @@ export function AbaVisaoGeral({
       ? formatPeriodo(resumo.mesesComparacao[0], resumo.mesesComparacao.at(-1)!)
       : ''
 
+  // Categoria do cartão "Itens com mais gasto a mais": recorta o ranking e a tabela. Categoria
+  // que não existe na pesquisa nova volta para todas.
+  const [categoriaEscolhida, setCategoriaEscolhida] = useState(TODAS)
+  const categoriaItens =
+    categoriaEscolhida !== TODAS && dados?.categorias.some((c) => c.nome === categoriaEscolhida)
+      ? categoriaEscolhida
+      : TODAS
   const itensRanking = useMemo<ItemRanking[]>(
     () =>
       (dados?.itens ?? [])
-        .filter((i) => i.pago - i.pelo > 0)
+        .filter(
+          (i) => i.pago - i.pelo > 0 && (categoriaItens === TODAS || i.categoria === categoriaItens)
+        )
         .map((i) => ({
           chave: `${i.categoria}|${i.nome}`,
           rotulo: `${i.foraDoPadrao > 0 ? '⚠ ' : ''}${i.nome}`,
           valor: i.pago - i.pelo,
           valorFormatado: formatMoedaCurta(i.pago - i.pelo),
           detalhe: [
+            categoriaItens === TODAS ? i.categoria : '',
             `pago ${formatMoedaCurta(i.pago)}`,
             `${pct1(i.pelo > 0 ? i.pago / i.pelo - 1 : null)} acima do melhor preço`,
             i.foraDoPadrao > 0
@@ -181,7 +193,7 @@ export function AbaVisaoGeral({
             .filter(Boolean)
             .join(' · '),
         })),
-    [dados]
+    [dados, categoriaItens]
   )
   const unidadesRanking = useMemo<ItemRanking[]>(
     () =>
@@ -248,6 +260,13 @@ export function AbaVisaoGeral({
           }))
         : [],
     [resumo]
+  )
+  const itensDaCategoria = useMemo(
+    () =>
+      categoriaItens === TODAS
+        ? itensDoPainel
+        : itensDoPainel.filter((i) => i.categoria === categoriaItens),
+    [itensDoPainel, categoriaItens]
   )
   // Itens por categoria (a tabela do cartão Gasto por categoria): a categoria que mais pagou
   // primeiro e, dentro dela, o item que mais pagou.
@@ -623,10 +642,26 @@ export function AbaVisaoGeral({
             />
             <CartaoPainel
               titulo="Itens com mais gasto a mais"
-              descricao="Onde negociar primeiro: o que se pagou acima do melhor preço da rede em cada item. ⚠ = o item tem preço fora do padrão no período (ex.: o preço do kg num item comprado por balde)."
+              descricao={`Onde negociar primeiro: o que se pagou acima do melhor preço da rede em cada item${categoriaItens === TODAS ? '' : ` de ${categoriaItens}`}. ⚠ = o item tem preço fora do padrão no período (ex.: o preço do kg num item comprado por balde).`}
+              acao={
+                <div className="w-full min-w-0 sm:w-56">
+                  <SearchableSelect<string>
+                    options={[
+                      { value: TODAS, label: 'Todas as categorias' },
+                      ...dados.categorias.map((c) => ({ value: c.nome, label: c.nome })),
+                    ]}
+                    value={categoriaItens}
+                    onChange={(v) => setCategoriaEscolhida(v)}
+                    placeholder="Escolha a categoria"
+                    searchPlaceholder="Buscar categoria…"
+                    triggerProps={{ 'aria-label': 'Categoria dos itens' }}
+                  />
+                </div>
+              }
               compacto={compacto}
               grafico={(cheia) => (
                 <BarrasRanking
+                  key={categoriaItens}
                   itens={itensRanking}
                   substantivoPlural="itens"
                   porPagina={cheia && !compacto ? 5 : 8}
@@ -635,8 +670,8 @@ export function AbaVisaoGeral({
               tabela={({ preencher }) => (
                 <TabelaDoCartao
                   campos={camposDosItens}
-                  dados={itensDoPainel}
-                  nome="Itens"
+                  dados={itensDaCategoria}
+                  nome={categoriaItens === TODAS ? 'Itens' : `Itens · ${categoriaItens}`}
                   contexto={`menor e maior preço = lançados nas lojas escolhidas no período · comparação ${nomeComparacao} = todas as operações escolhidas`}
                   countNoun="itens"
                   busca="Buscar item…"

@@ -48,7 +48,7 @@ export const tour = defineTour({
       screen: '/plano-preco',
       target: '[data-tour="plano-preco-visao-composicao"]',
       title: 'Onde está o gasto a mais',
-      body: 'O **gasto por categoria** e os **itens com mais gasto a mais** — onde negociar primeiro. O **⚠** marca os itens com preço fora do padrão no período.',
+      body: 'O **gasto por categoria** e os **itens com mais gasto a mais** — onde negociar primeiro. O seletor de **categoria** do ranking mostra os itens de uma categoria só. O **⚠** marca os itens com preço fora do padrão no período.',
       placement: 'top',
     },
     {

@@ -40,6 +40,10 @@ Primeira versão, a partir do painel **Plano de Preços** do Superset sobre
   itens, sem gráfico (somaria kg com litros) e a tabela com cada loja em cada item. Preços fora do
   padrão vira o último cartão da Visão geral (ranking das lojas pela quantidade, a lista no cartão
   expandido); o aviso laranja abre esse cartão em tela cheia, no lugar da janela da lista.
+- **Categoria nos Itens com mais gasto a mais (03/12/2026)**: pedido do usuário. Seletor de
+  categoria no cartão (Todas as categorias ou uma só, no mesmo `SearchableSelect` dos outros
+  cartões): o ranking e a tabela expandida mostram só os itens da categoria; o Exportar da tabela
+  leva a categoria no título. Em Todas as categorias, a dica de cada barra traz a categoria.
 - **Cartões cobrem as tabelas das abas (03/12/2026, "Sim, cobrir todas")**: o que só as abas
   mostravam virou coluna ou cartão (mapa no conceito §22.1). Cartão novo **Preço do item mês a
   mês** (preço médio pago × menor preço da rede no mês; expandido, loja × mês do item pelo handler

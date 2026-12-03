@@ -63,7 +63,8 @@ expandido:
   preço, gasto a mais, % acima, faturamento, gasto a mais ÷ faturamento e o % acima do mesmo mês
   da comparação;
 - **Gasto por categoria**: **todos os itens**, da categoria que mais pagou para a que menos pagou;
-- **Itens com mais gasto a mais**: **todos os itens**, do maior gasto a mais para o menor, com
+- **Itens com mais gasto a mais**: **todos os itens** (ou só os da categoria escolhida no seletor
+  do cartão), do maior gasto a mais para o menor, com
   o pago, a quantidade e o preço médio **do período e da comparação** e a variação de cada um,
   unidade, **menor** e **maior preço** lançados nas lojas escolhidas (com a loja e o mês de cada
   um), categoria, **marca** (Coco Bambu ou Vasto), quantas lojas compraram e quantos preços fora do
@@ -136,6 +137,9 @@ quantas lojas entraram.
 - **Itens com mais gasto a mais**: o ranking dos itens — onde negociar primeiro. O **⚠** marca o
   item que tem preço fora do padrão no período; passe o mouse na barra para ver o pago, quanto ficou
   acima do melhor preço e quantos preços fora do padrão. As setas embaixo mostram os outros itens.
+  O seletor do cartão escolhe a **categoria**: **Todas as categorias** (o padrão, com a categoria
+  de cada item ao passar o mouse) ou uma só, como **CARNES** — o ranking e a tabela expandida
+  passam a mostrar só os itens dela.
 
 Na tabela dos itens (cartão expandido), as colunas da **comparação** mostram o pago, a quantidade e
 o preço médio do item no período de **Comparar com**, e a variação de cada um (ex.: **+9,24%** no
@@ -338,6 +342,10 @@ título.
         {
           q: 'O que é a Faixa ±40% no Preço do item nas lojas?',
           a: 'Marca a loja que pagou mais de 40% acima (**Acima da faixa**) ou menos de 40% abaixo (**Abaixo da faixa**) do **preço médio da rede inteira** no item. Abaixo da faixa costuma ser preço lançado em outra unidade; acima, um preço a negociar ou um erro de lançamento.',
+        },
+        {
+          q: 'Como vejo os itens com mais gasto a mais de uma categoria só?',
+          a: 'No cartão **Itens com mais gasto a mais**, escolha a categoria no seletor (ex.: **CARNES**). O ranking e a tabela expandida mostram só os itens dela; **Todas as categorias** volta a juntar tudo.',
         },
         {
           q: 'Como vejo só o gasto de cada categoria?',
