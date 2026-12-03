@@ -1,0 +1,759 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gasto por categoria</title>
+    <style>
+      :root {
+        --page: oklch(0.945 0.006 250);
+        --card: oklch(1 0 0);
+        --ink: oklch(0.18 0.02 250);
+        --ink2: oklch(0.45 0.02 250);
+        --rule: oklch(0.89 0.008 250);
+        --pri: oklch(0.5 0.21 261);
+        --ok: oklch(0.48 0.13 150);
+        --no: oklch(0.52 0.2 25);
+        --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        color-scheme: light;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme='light']) {
+          --page: oklch(0.1 0.015 250);
+          --card: oklch(0.16 0.02 250);
+          --ink: oklch(0.97 0.005 250);
+          --ink2: oklch(0.74 0.02 250);
+          --rule: oklch(0.28 0.02 250);
+          --pri: oklch(0.74 0.15 260);
+          --ok: oklch(0.76 0.14 150);
+          --no: oklch(0.75 0.16 25);
+          color-scheme: dark;
+        }
+      }
+      :root[data-theme='dark'] {
+        --page: oklch(0.1 0.015 250);
+        --card: oklch(0.16 0.02 250);
+        --ink: oklch(0.97 0.005 250);
+        --ink2: oklch(0.74 0.02 250);
+        --rule: oklch(0.28 0.02 250);
+        --pri: oklch(0.74 0.15 260);
+        --ok: oklch(0.76 0.14 150);
+        --no: oklch(0.75 0.16 25);
+        color-scheme: dark;
+      }
+      /* Tokens do tema do portal nas amostras (claro / escuro). */
+      .tl {
+        --bg: oklch(0.965 0.005 250);
+        --sf: oklch(1 0 0);
+        --fg: oklch(0.18 0.02 250);
+        --mu: oklch(0.955 0.006 250);
+        --mf: oklch(0.535 0.02 250);
+        --bd: oklch(0.925 0.008 250);
+        --p: oklch(0.55 0.21 261);
+        --pm: oklch(0.8 0.08 261);
+        --wa: oklch(0.66 0.16 60);
+        --c1: oklch(0.6 0.17 255);
+        --c2: oklch(0.62 0.13 195);
+        --c3: oklch(0.68 0.15 75);
+        --c4: oklch(0.58 0.17 25);
+        --c5: oklch(0.58 0.14 300);
+        --c6: oklch(0.62 0.15 145);
+        --c7: oklch(0.6 0.03 250);
+        color-scheme: light;
+      }
+      .td {
+        --bg: oklch(0.13 0.018 250);
+        --sf: oklch(0.18 0.02 250);
+        --fg: oklch(0.97 0.005 250);
+        --mu: oklch(0.245 0.02 250);
+        --mf: oklch(0.665 0.02 250);
+        --bd: oklch(0.29 0.02 250);
+        --p: oklch(0.68 0.18 260);
+        --pm: oklch(0.42 0.08 261);
+        --wa: oklch(0.8 0.15 70);
+        --c1: oklch(0.7 0.15 255);
+        --c2: oklch(0.74 0.12 195);
+        --c3: oklch(0.8 0.14 80);
+        --c4: oklch(0.7 0.16 25);
+        --c5: oklch(0.7 0.13 300);
+        --c6: oklch(0.74 0.14 145);
+        --c7: oklch(0.66 0.03 250);
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--page);
+        color: var(--ink);
+        font: 15px/1.5 var(--font);
+      }
+      .w {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 32px 16px 64px;
+      }
+      h1 {
+        font-size: 26px;
+        line-height: 1.2;
+        margin: 0 0 6px;
+      }
+      .lead {
+        color: var(--ink2);
+        margin: 0 0 16px;
+        max-width: 100ch;
+      }
+      .topo {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: start;
+        flex-wrap: wrap;
+      }
+      #tema {
+        font: inherit;
+        font-size: 13px;
+        padding: 6px 12px;
+        border-radius: 8px;
+        border: 1px solid var(--rule);
+        background: var(--card);
+        color: var(--ink);
+        cursor: pointer;
+      }
+      .prop {
+        background: var(--card);
+        border: 1px solid var(--rule);
+        border-radius: 14px;
+        padding: 20px;
+        margin: 0 0 24px;
+      }
+      .prop.rec {
+        border: 2px solid var(--pri);
+      }
+      .prop h2 {
+        margin: 0;
+        font-size: 18px;
+      }
+      .what {
+        color: var(--ink2);
+        margin: 4px 0 14px;
+        max-width: 110ch;
+      }
+      .tag {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 1px 8px;
+        border-radius: 999px;
+        background: color-mix(in oklab, var(--pri) 14%, transparent);
+        color: var(--pri);
+        margin-left: 8px;
+        vertical-align: 2px;
+      }
+      .meta {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 8px 20px;
+        margin-top: 14px;
+        font-size: 14px;
+      }
+      .meta b {
+        display: block;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--ink2);
+      }
+      .pro {
+        color: var(--ok);
+      }
+      .con {
+        color: var(--no);
+      }
+      .temas {
+        display: grid;
+        gap: 10px;
+      }
+      .linha-desk {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 560px), 1fr));
+        gap: 10px;
+        align-items: start;
+      }
+      .linha-cel {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(0, 380px));
+        gap: 10px;
+        align-items: start;
+      }
+      .amostra {
+        border-radius: 10px;
+        padding: 12px;
+        background: var(--bg);
+        color: var(--fg);
+        overflow: hidden;
+        min-width: 0;
+        font-size: 13px;
+      }
+      .rot {
+        font-size: 11px;
+        color: var(--mf);
+        margin: 0 0 6px;
+      }
+      /* O cartão do painel. */
+      .cartao {
+        border: 1px solid var(--bd);
+        background: var(--sf);
+        border-radius: 10px;
+        padding: 12px 14px;
+        position: relative;
+      }
+      .cartao h3 {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .cartao .ds {
+        margin: 2px 26px 10px 0;
+        font-size: 11.5px;
+        color: var(--mf);
+        line-height: 1.4;
+      }
+      .cartao .exp {
+        position: absolute;
+        right: 12px;
+        top: 12px;
+        width: 16px;
+        height: 16px;
+        color: var(--mf);
+      }
+      .num {
+        font-variant-numeric: tabular-nums;
+      }
+      .wa {
+        color: var(--wa);
+        font-weight: 600;
+      }
+      .mf {
+        color: var(--mf);
+      }
+      /* A: tabela de hoje. */
+      table.hoje {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12.5px;
+        font-variant-numeric: tabular-nums;
+      }
+      table.hoje th {
+        font-weight: 500;
+        font-size: 11px;
+        color: var(--mf);
+        text-align: right;
+        padding: 5px 6px;
+        border-bottom: 1px solid var(--bd);
+      }
+      table.hoje td {
+        text-align: right;
+        padding: 6px;
+        border-bottom: 1px solid color-mix(in oklab, var(--bd) 60%, transparent);
+        white-space: nowrap;
+      }
+      table.hoje th:first-child,
+      table.hoje td:first-child {
+        text-align: left;
+        padding-left: 0;
+        white-space: normal;
+      }
+      .cel table.hoje .pc {
+        display: none;
+      }
+      /* Barras (B, C). */
+      .leg {
+        display: flex;
+        gap: 14px;
+        flex-wrap: wrap;
+        font-size: 11px;
+        color: var(--mf);
+        margin: 0 0 8px;
+      }
+      .leg i {
+        display: inline-block;
+        width: 9px;
+        height: 9px;
+        border-radius: 2px;
+        margin-right: 5px;
+        vertical-align: -1px;
+      }
+      .linhas {
+        display: grid;
+        gap: 7px;
+        position: relative;
+      }
+      .lin {
+        display: grid;
+        grid-template-columns: 150px minmax(0, 1fr) 118px;
+        gap: 10px;
+        align-items: center;
+        border-radius: 6px;
+        padding: 2px 4px;
+        margin: 0 -4px;
+      }
+      .lin.ho {
+        background: var(--mu);
+      }
+      .lin .nm {
+        font-size: 12px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .trilho {
+        height: 14px;
+        display: flex;
+        border-radius: 3px;
+        overflow: hidden;
+      }
+      .trilho span {
+        height: 100%;
+      }
+      .lin .vl {
+        text-align: right;
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.25;
+      }
+      .lin .vl small {
+        display: block;
+        font-size: 10.5px;
+      }
+      .lin2 {
+        grid-template-columns: 150px minmax(0, 1fr) 86px;
+        align-items: start;
+      }
+      .lin2 .det {
+        grid-column: 2 / 4;
+        font-size: 10.5px;
+        color: var(--mf);
+        margin-top: -4px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .cel .lin,
+      .cel .lin2 {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 2px 8px;
+      }
+      .cel .lin .trilho {
+        grid-column: 1 / 3;
+        grid-row: 2;
+      }
+      .cel .lin .vl small {
+        display: inline;
+        margin-left: 6px;
+      }
+      .cel .lin2 .det {
+        grid-column: 1 / 3;
+        grid-row: 3;
+        margin-top: 0;
+      }
+      .dica {
+        position: absolute;
+        z-index: 2;
+        width: 270px;
+        padding: 8px 10px;
+        border-radius: 8px;
+        border: 1px solid var(--bd);
+        background: color-mix(in oklab, var(--sf) 92%, var(--fg));
+        box-shadow: 0 6px 20px rgb(0 0 0 / 0.18);
+        font-size: 11.5px;
+        line-height: 1.45;
+      }
+      .dica b {
+        display: block;
+        font-size: 12px;
+        margin-bottom: 2px;
+      }
+      .cel .dica {
+        display: none;
+      }
+      /* D: mosaico. */
+      .mosaico {
+        position: relative;
+        height: 250px;
+      }
+      .cel .mosaico {
+        height: 300px;
+      }
+      .tile {
+        position: absolute;
+        border: 2px solid var(--sf);
+        border-radius: 6px;
+        padding: 6px 7px;
+        overflow: hidden;
+        font-size: 11px;
+        line-height: 1.3;
+      }
+      .tile b {
+        display: block;
+        font-size: 11.5px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .grad {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        color: var(--mf);
+        margin-top: 8px;
+      }
+      .grad span.g {
+        width: 120px;
+        height: 8px;
+        border-radius: 4px;
+        background: linear-gradient(
+          90deg,
+          color-mix(in oklab, var(--wa) 8%, var(--sf)),
+          color-mix(in oklab, var(--wa) 75%, var(--sf))
+        );
+      }
+      /* E: anel. */
+      .anel {
+        display: grid;
+        grid-template-columns: 170px minmax(0, 1fr);
+        gap: 16px;
+        align-items: center;
+      }
+      .cel .anel {
+        grid-template-columns: 1fr;
+        justify-items: center;
+      }
+      .anel svg {
+        width: 170px;
+        height: 170px;
+      }
+      .lg {
+        width: 100%;
+        display: grid;
+        gap: 4px;
+        font-size: 12px;
+      }
+      .lg div {
+        display: grid;
+        grid-template-columns: 10px minmax(0, 1fr) 48px 78px;
+        gap: 8px;
+        align-items: center;
+        font-variant-numeric: tabular-nums;
+      }
+      .lg div span:nth-child(2) {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .lg div span:nth-child(n + 3) {
+        text-align: right;
+        white-space: nowrap;
+      }
+      .lg i {
+        width: 10px;
+        height: 10px;
+        border-radius: 3px;
+      }
+      .lg .cab {
+        font-size: 10.5px;
+        color: var(--mf);
+      }
+      .mapa {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+        margin: 6px 0 24px;
+      }
+      .mapa th,
+      .mapa td {
+        text-align: left;
+        padding: 8px 10px;
+        border-bottom: 1px solid var(--rule);
+        vertical-align: top;
+      }
+      .mapa th {
+        font-size: 12px;
+        text-transform: uppercase;
+        color: var(--ink2);
+      }
+      .nota {
+        background: var(--card);
+        border: 1px solid var(--rule);
+        border-radius: 12px;
+        padding: 12px 16px;
+        margin: 0 0 24px;
+        font-size: 14px;
+      }
+      .nota b {
+        color: var(--ink);
+      }
+      @media (max-width: 640px) {
+        .mapa {
+          font-size: 13px;
+        }
+        .mapa th:nth-child(3),
+        .mapa td:nth-child(3) {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="w">
+      <div class="topo">
+        <div>
+          <h1>Gasto por categoria — 5 propostas para o gráfico do cartão</h1>
+          <p class="lead">
+            Hoje o cartão mostra uma tabela pequena (categoria, pago, % do pago, gasto a mais). As
+            propostas trocam só a parte de cima do cartão; a tabela dos itens, ao expandir, fica
+            igual. Dados reais da consulta de 01/2026 a 12/2026, todas as operações (94 lojas, 7
+            categorias, 119 itens). Cada proposta aparece como fica no painel (o cartão ocupa
+            metade da largura) e no celular, nos temas claro e escuro.
+          </p>
+        </div>
+        <button id="tema" type="button">Tema: sistema</button>
+      </div>
+      <table class="mapa">
+        <thead>
+          <tr>
+            <th>Proposta</th>
+            <th>O que salta aos olhos</th>
+            <th>Pergunta que responde</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>A</b> — Tabela (hoje)</td>
+            <td>Os números exatos</td>
+            <td>Quanto cada categoria custou e quanto ficou a mais</td>
+          </tr>
+          <tr>
+            <td><b>B</b> — Barras: pago = melhor preço + a mais</td>
+            <td>O tamanho de cada categoria e o pedaço desperdiçado dela</td>
+            <td>Onde está o dinheiro e quanto dele foi a mais</td>
+          </tr>
+          <tr>
+            <td><b>C</b> — Ranking do gasto a mais</td>
+            <td>A categoria onde mais se perde, primeiro</td>
+            <td>Onde negociar primeiro (com o item que mais pesa em cada uma)</td>
+          </tr>
+          <tr>
+            <td><b>D</b> — Mosaico</td>
+            <td>Área = pago; cor = % acima do melhor preço</td>
+            <td>Qual categoria é grande <i>e</i> cara ao mesmo tempo</td>
+          </tr>
+          <tr>
+            <td><b>E</b> — Anel</td>
+            <td>A fatia de cada categoria no total pago</td>
+            <td>Como o gasto se divide entre as categorias</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="nota">
+        <b>Vale para todas:</b> passar o mouse mostra os números da categoria e o item com mais
+        gasto a mais nela; clicar na categoria pode abrir o cartão expandido já filtrado nela (opcional
+        — diga se quer). <b>Atenção ao dado:</b> o gasto a mais de SECOS E CONGELADOS (R$ 28,1 mi)
+        vem quase metade da GORDURA VEGETAL / ÓLEO DE ALGODÃO (BALDE), R$ 13,2 mi, item com 69 preços
+        fora do padrão (preço do kg lançado em item comprado por balde). Qualquer gráfico vai
+        destacar essa categoria; a dica mostra os preços fora do padrão para não enganar.
+      </div>
+      <div id="props"></div>
+    </div>
+    <script>
+      const CATS = [
+        { nome: 'CAMARÃO', pago: 66860249, pelo: 60866365, itens: 8, fora: 0, top: ['MIX 26-50', 2689653] },
+        { nome: 'LEITES E DERIVADOS', pago: 59018829, pelo: 36076220, itens: 17, fora: 129, top: ['MARGARINA SOFITELI 15KG (BALDE)', 5078674] },
+        { nome: 'SECOS E CONGELADOS', pago: 47207352, pelo: 19128769, itens: 27, fora: 211, top: ['GORDURA VEGETAL / ÓLEO DE ALGODÃO (BALDE)', 13198594] },
+        { nome: 'CARNES', pago: 36707475, pelo: 26188782, itens: 14, fora: 10, top: ['FILÉ MIGNON SEM CORDÃO', 7300852] },
+        { nome: 'PEIXES E FRUTOS DO MAR', pago: 32421075, pelo: 20860859, itens: 16, fora: 3, top: ['SALMAO INTEIRO', 4310457] },
+        { nome: 'HORTIFRUTI', pago: 27329514, pelo: 12727607, itens: 24, fora: 147, top: ['OVO DE GALINHA (30UN)', 3152263] },
+        { nome: 'BEBIDAS', pago: 10305196, pelo: 6031464, itens: 13, fora: 54, top: ['REFRI COCA ZERO (KS)', 942606] },
+      ].map((c, k) => ({ ...c, cor: `var(--c${k + 1})`, aMais: c.pago - c.pelo, acima: (c.pago - c.pelo) / c.pelo }))
+      const TOTAL = CATS.reduce((s, c) => s + c.pago, 0)
+      const mi = (v) => 'R$ ' + (v / 1e6).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' mi'
+      const pct = (v) => (v * 100).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%'
+      const titulo = (c) => c.charAt(0) + c.slice(1).toLowerCase()
+      const EXP = '<svg class="exp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>'
+      const cartao = (desc, corpo) => `<div class="cartao">${EXP}<h3>Gasto por categoria</h3><p class="ds">${desc}</p>${corpo}</div>`
+      const dica = (c, top, left) =>
+        `<div class="dica" style="top:${top}px;left:${left}"><b>${c.nome}</b>Pago <span class="num">${mi(c.pago)}</span> (${pct(c.pago / TOTAL)} do total)<br>Pelo melhor preço <span class="num">${mi(c.pelo)}</span><br><span class="wa">Gasto a mais ${mi(c.aMais)} · ${pct(c.acima)} acima</span><br>${c.itens} itens · ${c.fora} preços fora do padrão<br><span class="mf">Maior gasto a mais: ${c.top[0]} (${mi(c.top[1])})</span></div>`
+
+      // A — hoje.
+      const A = (cel) =>
+        cartao(
+          'O que as lojas pagaram no período em cada categoria e quanto disso ficou acima do melhor preço da rede. Expandido: cada item, por categoria.',
+          `<table class="hoje"><thead><tr><th>Categoria</th><th>Pago</th><th class="pc">% do pago</th><th>Gasto a mais</th></tr></thead><tbody>${CATS.map(
+            (c) => `<tr><td>${c.nome}</td><td>${mi(c.pago)}</td><td class="pc mf">${pct(c.pago / TOTAL)}</td><td class="wa">${mi(c.aMais)}</td></tr>`
+          ).join('')}</tbody></table>`
+        )
+
+      // B — barras empilhadas: pelo melhor preço + gasto a mais = pago.
+      const B = (cel) => {
+        const max = Math.max(...CATS.map((c) => c.pago))
+        return cartao(
+          'O que cada categoria custou no período: a parte azul é o que custaria pelo melhor preço da rede, a laranja é o que se pagou a mais.',
+          `<div class="leg"><span><i style="background:var(--pm)"></i>Pelo melhor preço</span><span><i style="background:var(--wa)"></i>Gasto a mais</span></div><div class="linhas">${CATS.map(
+            (c, k) =>
+              `<div class="lin${!cel && k === 2 ? ' ho' : ''}"><span class="nm">${c.nome}</span><div class="trilho"><span style="width:${(c.pelo / max) * 100}%;background:var(--pm)"></span><span style="width:${(c.aMais / max) * 100}%;background:var(--wa)"></span></div><span class="vl"><b>${mi(c.pago)}</b><small class="wa">${pct(c.acima)} acima</small></span></div>`
+          ).join('')}${cel ? '' : dica(CATS[2], 96, '42%')}</div>`
+        )
+      }
+
+      // C — ranking pelo gasto a mais, com o item que mais pesa.
+      const C = (cel) => {
+        const ord = [...CATS].sort((a, b) => b.aMais - a.aMais)
+        const max = ord[0].aMais
+        return cartao(
+          'Onde se pagou mais acima do melhor preço da rede, por categoria — e o item que mais pesa em cada uma.',
+          `<div class="linhas">${ord
+            .map(
+              (c, k) =>
+                `<div class="lin lin2${!cel && k === 0 ? ' ho' : ''}"><span class="nm">${c.nome}</span><div class="trilho"><span style="width:${(c.aMais / max) * 100}%;background:var(--wa)"></span></div><span class="vl wa">${mi(c.aMais)}</span><span class="det">pago ${mi(c.pago)} · ${pct(c.acima)} acima · maior: ${titulo(c.top[0])} (${mi(c.top[1])})</span></div>`
+            )
+            .join('')}${cel ? '' : dica(ord[0], 30, '44%')}</div>`
+        )
+      }
+
+      // D — mosaico (treemap): área = pago, cor = % acima.
+      function squarify(itens, x, y, w, h) {
+        const out = []
+        const total = itens.reduce((s, i) => s + i.v, 0)
+        const esc = (w * h) / total
+        let resto = itens.map((i) => ({ ...i, a: i.v * esc }))
+        const pior = (linha, lado) => {
+          const s = linha.reduce((t, i) => t + i.a, 0)
+          return Math.max(...linha.map((i) => Math.max((lado * lado * i.a) / (s * s), (s * s) / (lado * lado * i.a))))
+        }
+        while (resto.length) {
+          const lado = Math.min(w, h)
+          let linha = [resto[0]]
+          let k = 1
+          while (k < resto.length && pior([...linha, resto[k]], lado) <= pior(linha, lado)) linha.push(resto[k++])
+          resto = resto.slice(k)
+          const s = linha.reduce((t, i) => t + i.a, 0)
+          if (w >= h) {
+            const lw = s / h
+            let yy = y
+            for (const i of linha) { const ih = i.a / lw; out.push({ ...i, x, y: yy, w: lw, h: ih }); yy += ih }
+            x += lw; w -= lw
+          } else {
+            const lh = s / w
+            let xx = x
+            for (const i of linha) { const iw = i.a / lh; out.push({ ...i, x: xx, y, w: iw, h: lh }); xx += iw }
+            y += lh; h -= lh
+          }
+        }
+        return out
+      }
+      const D = (cel) => {
+        const W = cel ? 330 : 590
+        const H = cel ? 300 : 250
+        const maxA = Math.max(...CATS.map((c) => c.acima))
+        const t = squarify(CATS.map((c) => ({ c, v: c.pago })), 0, 0, W, H)
+        return cartao(
+          'Cada bloco é uma categoria: o tamanho é o que se pagou no período; quanto mais laranja, mais acima do melhor preço da rede.',
+          `<div class="mosaico" style="max-width:${W}px">${t
+            .map(({ c, x, y, w, h }) => {
+              const forte = 8 + (c.acima / maxA) * 67
+              const peq = w < 90 || h < 52
+              return `<div class="tile" style="left:${(x / W) * 100}%;top:${y}px;width:${(w / W) * 100}%;height:${h}px;background:color-mix(in oklab, var(--wa) ${forte}%, var(--sf))"><b>${peq ? titulo(c.nome).slice(0, 8) + '…' : c.nome}</b>${peq ? '' : `<span class="num">${mi(c.pago)}</span><br><span class="num" style="font-weight:600">${pct(c.acima)} acima</span>`}</div>`
+            })
+            .join('')}</div><div class="grad">menos acima <span class="g"></span> mais acima do melhor preço</div>`
+        )
+      }
+
+      // E — anel com a fatia de cada categoria no pago.
+      const E = (cel) => {
+        const R = 70
+        const r = 50
+        let a0 = -Math.PI / 2
+        const arcos = CATS.map((c) => {
+          const a1 = a0 + (c.pago / TOTAL) * Math.PI * 2
+          const p = (ang, raio) => [85 + raio * Math.cos(ang), 85 + raio * Math.sin(ang)]
+          const g = a1 - a0 > Math.PI ? 1 : 0
+          const [x0, y0] = p(a0 + 0.012, R)
+          const [x1, y1] = p(a1 - 0.012, R)
+          const [x2, y2] = p(a1 - 0.012, r)
+          const [x3, y3] = p(a0 + 0.012, r)
+          const d = `M${x0},${y0} A${R},${R} 0 ${g} 1 ${x1},${y1} L${x2},${y2} A${r},${r} 0 ${g} 0 ${x3},${y3} Z`
+          a0 = a1
+          return `<path d="${d}" fill="${c.cor}"/>`
+        }).join('')
+        return cartao(
+          'Como o que as lojas pagaram no período se divide entre as categorias, e quanto de cada uma ficou acima do melhor preço da rede.',
+          `<div class="anel"><svg viewBox="0 0 170 170" role="img" aria-label="Pago por categoria">${arcos}<text x="85" y="80" text-anchor="middle" font-size="9" fill="var(--mf)">pago no período</text><text x="85" y="96" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--fg)">${mi(TOTAL)}</text></svg><div class="lg"><div class="cab"><span></span><span>Categoria</span><span>% pago</span><span>A mais</span></div>${CATS.map(
+            (c) => `<div><i style="background:${c.cor}"></i><span>${c.nome}</span><span>${pct(c.pago / TOTAL)}</span><span class="wa">${mi(c.aMais)}</span></div>`
+          ).join('')}</div></div>`
+        )
+      }
+
+      const PROPS = [
+        {
+          t: 'A — Tabela (como está hoje)',
+          f: A,
+          what: 'A tabela pequena de hoje: categoria, pago, a parte no total e o gasto a mais, da categoria que mais pagou para a que menos pagou. No celular, sai a coluna % do pago.',
+          alt: '≈ 300 px (7 linhas + cabeçalho)',
+          pro: 'Números exatos à vista; já está pronta; cabe em qualquer largura.',
+          con: 'Não é gráfico: não mostra de relance o tamanho nem o desperdício; é o único cartão do painel que é só texto; repete a tabela que abre ao expandir.',
+        },
+        {
+          t: 'B — Barras: pago dividido em “pelo melhor preço” + “gasto a mais”',
+          f: B,
+          rec: true,
+          what: 'Uma barra por categoria, do maior pago para o menor. O comprimento total é o pago; a parte azul é o que custaria pelo melhor preço da rede e a laranja é o gasto a mais. À direita, o pago e o % acima. A dica (mouse) traz os números, os preços fora do padrão e o item com mais gasto a mais.',
+          alt: '≈ 230 px (7 barras + legenda) — mais baixo que hoje',
+          pro: 'Responde as duas perguntas do cartão num olhar: onde está o dinheiro (o comprimento) e quanto foi a mais (o laranja). Mostra que CAMARÃO é a maior categoria mas quase sem desperdício (9,8%), e SECOS E CONGELADOS mais da metade laranja. Mesmo desenho de barras dos outros cartões.',
+          con: 'O valor exato do gasto a mais só aparece na dica (no celular, na tabela expandida) — no lugar dele, a barra mostra o % acima.',
+        },
+        {
+          t: 'C — Ranking do gasto a mais, com o item que mais pesa',
+          f: C,
+          what: 'Uma barra por categoria, do maior gasto a mais para o menor (o mesmo desenho do cartão “Itens com mais gasto a mais”). Embaixo de cada barra, o pago, o % acima e o item que mais pesa nela.',
+          alt: '≈ 300 px (7 barras de duas linhas)',
+          pro: 'Vai direto a “onde negociar”: SECOS E CONGELADOS primeiro, e já diz que a gordura vegetal puxa a categoria. A linha de detalhe dá o caminho para o item.',
+          con: 'Perde a ideia de tamanho (CAMARÃO, a maior categoria, fica em penúltimo); fica parecido com o cartão vizinho, que já é um ranking de gasto a mais (por item).',
+        },
+        {
+          t: 'D — Mosaico: tamanho = pago, cor = % acima',
+          f: D,
+          what: 'Cada categoria é um bloco: a área é o que se pagou e a cor vai de clara (perto do melhor preço) a laranja forte (muito acima). Categoria pequena mostra só o nome; o resto na dica.',
+          alt: '≈ 270 px no computador, ≈ 320 px no celular',
+          pro: 'O mais visual: um bloco grande e laranja chama atenção sozinho (SECOS E CONGELADOS, HORTIFRUTI). Ocupa bem a largura do cartão.',
+          con: 'Comparar áreas é menos preciso que comparar barras; BEBIDAS (3,7%) vira um bloco minúsculo sem número; cor sozinha não diz o valor (precisa da legenda); no celular os blocos ficam apertados.',
+        },
+        {
+          t: 'E — Anel com a fatia de cada categoria',
+          f: E,
+          what: 'Um anel com a fatia de cada categoria no pago do período e o total no meio; ao lado, a legenda com a parte no total e o gasto a mais. Mesmo tipo de gráfico do anel de canais de outros módulos.',
+          alt: '≈ 200 px no computador (anel ao lado da legenda), ≈ 380 px no celular',
+          pro: 'Mostra bem a composição (“camarão é um quarto de tudo”); familiar; o total do período fica em destaque.',
+          con: 'O gasto a mais fica só na legenda, como na tabela de hoje — o gráfico não mostra o desperdício, que é o assunto do painel; 7 cores para distinguir; fatias pequenas difíceis de comparar.',
+        },
+      ]
+
+      const am = (tema, rotulo, cel, f) => `<div class="amostra ${tema}${cel ? ' cel' : ''}"><p class="rot">${rotulo}</p>${f(cel)}</div>`
+      document.getElementById('props').innerHTML = PROPS.map(
+        (p) =>
+          `<section class="prop${p.rec ? ' rec' : ''}"><h2>${p.t}${p.rec ? '<span class="tag">Recomendada</span>' : ''}</h2><p class="what">${p.what}</p><div class="temas"><div class="linha-desk">${am('tl', 'Claro · computador · cartão no painel (metade da largura)', false, p.f)}${am('td', 'Escuro · computador · cartão no painel', false, p.f)}</div><div class="linha-cel">${am('tl', 'Claro · celular', true, p.f)}${am('td', 'Escuro · celular', true, p.f)}</div></div><div class="meta"><div><b>Altura do gráfico</b>${p.alt}</div><div><b>Prós</b><span class="pro">${p.pro}</span></div><div><b>Contras</b><span class="con">${p.con}</span></div></div></section>`
+      ).join('')
+      const bt = document.getElementById('tema')
+      const modos = ['sistema', 'light', 'dark']
+      let k = 0
+      bt.onclick = () => {
+        k = (k + 1) % 3
+        const m = modos[k]
+        if (m === 'sistema') document.documentElement.removeAttribute('data-theme')
+        else document.documentElement.setAttribute('data-theme', m)
+        bt.textContent = 'Tema: ' + (m === 'sistema' ? 'sistema' : m === 'light' ? 'claro' : 'escuro')
+      }
+    </script>
+  </body>
+</html>
