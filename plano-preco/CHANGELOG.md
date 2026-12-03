@@ -50,6 +50,12 @@ Primeira versão, a partir do painel **Plano de Preços** do Superset sobre
   `docs/artefatos/pago-por-loja-propostas.html`): uma linha por loja com o período, pelo número
   da loja (01.CB GOIANIA primeiro), e os meses dela ao abrir. Componente novo `TabelaMesAMes`; o
   `TabelaEmArvore` ganhou `contagem` e `colunaDoItem`. Sem mudança no servidor.
+- **Gasto por categoria em barras (03/12/2026)**: pedido do usuário. A tabela pequena do cartão
+  virou barras (proposta B de `docs/artefatos/gasto-categoria-propostas.html`): uma por categoria,
+  o pago dividido em pelo melhor preço (verde) + gasto a mais (laranja), com o pago e o % acima à
+  direita; a dica (só com mouse) traz os valores, itens, preços fora do padrão e o item com mais
+  gasto a mais. Componente novo do módulo `BarrasEmpilhadas` (o SDK não tem gráfico e as cópias
+  não dividem a barra). A tabela expandida não mudou.
 - **Filtrar por coluna na árvore (03/12/2026)**: pedido do usuário ("cadê os outros itens do data
   report?"). As tabelas em árvore voltam a ter o filtro por coluna do `DataReport`, como as
   outras: linha a linha (o grupo pelo valor somado, o item pelo dele), o nome do item com o

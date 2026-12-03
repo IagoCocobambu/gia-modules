@@ -32,6 +32,7 @@ import { CartaoPainel } from './CartaoPainel'
 import { CartaoPrecoNasLojas } from './CartaoPrecoNasLojas'
 import { TabelaDoCartao } from './TabelaDoCartao'
 import { TabelaMesAMes } from './TabelaMesAMes'
+import { BarrasEmpilhadas, type ItemEmpilhado } from './graficos/BarrasEmpilhadas'
 import { BarrasRanking, type ItemRanking } from './graficos/BarrasRanking'
 import { CartaoKpi } from './graficos/CartaoKpi'
 import { ColunasAgrupadas, LegendaDeSeries } from './graficos/ColunasAgrupadas'
@@ -45,7 +46,9 @@ import { LinhasNoTempo } from './graficos/LinhasNoTempo'
 //   (VG3) abre a lista;
 // - Evolução: pago × pelo melhor preço da rede (`ColunasAgrupadas`) e o % acima do melhor
 //   preço com a comparação tracejada (`LinhasNoTempo`);
-// - Composição: o gasto por categoria e os itens com mais gasto a mais (`BarrasRanking`);
+// - Composição: o gasto por categoria (`BarrasEmpilhadas`: o pago dividido em pelo melhor preço
+//   + gasto a mais — proposta B de docs/artefatos/gasto-categoria-propostas.html, usuário,
+//   03/12/2026) e os itens com mais gasto a mais (`BarrasRanking`);
 // - Desempenho das lojas: gasto a mais ÷ faturamento por loja ou região (`BarrasRanking`) e
 //   a tabela das lojas (`DataReport`).
 //
@@ -281,6 +284,63 @@ export function AbaVisaoGeral({
     () => (dados?.categorias ?? []).reduce((s, c) => s + c.pago, 0),
     [dados]
   )
+  // O gráfico do cartão Gasto por categoria: uma barra por categoria (na ordem do pago), o
+  // pago dividido em pelo melhor preço + gasto a mais; a dica traz o item com mais gasto a mais.
+  const barrasDasCategorias = useMemo<ItemEmpilhado[]>(() => {
+    if (!dados) return []
+    const maior = new Map<string, ParteDoGasto>()
+    const quantos = new Map<string, number>()
+    for (const i of dados.itens) {
+      quantos.set(i.categoria, (quantos.get(i.categoria) ?? 0) + 1)
+      const m = maior.get(i.categoria)
+      if (!m || i.pago - i.pelo > m.pago - m.pelo) maior.set(i.categoria, i)
+    }
+    return dados.categorias.map((c) => {
+      const aMais = c.pago - c.pelo
+      const top = maior.get(c.nome)
+      const n = quantos.get(c.nome) ?? 0
+      return {
+        chave: c.nome,
+        rotulo: c.nome,
+        rotuloTotal: 'Pago',
+        total: formatMoedaCurta(c.pago),
+        destaque: `${pct1(c.pelo > 0 ? aMais / c.pelo : null)} acima`,
+        partes: [
+          {
+            rotulo: 'Pelo melhor preço',
+            valor: c.pelo,
+            cor: COR.lucro,
+            formatado: formatMoedaCurta(c.pelo),
+          },
+          {
+            rotulo: 'Gasto a mais',
+            valor: aMais,
+            cor: COR.despesas,
+            formatado: formatMoedaCurta(aMais),
+          },
+        ],
+        detalhe: (
+          <>
+            <p>
+              {pct1(totalPagoCategorias > 0 ? c.pago / totalPagoCategorias : null)} do pago ·{' '}
+              {pct1(c.pelo > 0 ? aMais / c.pelo : null)} acima do melhor preço
+            </p>
+            <p>
+              {n} {n === 1 ? 'item' : 'itens'}
+              {c.foraDoPadrao > 0
+                ? ` · ${c.foraDoPadrao.toLocaleString('pt-BR')} ${c.foraDoPadrao === 1 ? 'preço fora' : 'preços fora'} do padrão`
+                : ''}
+            </p>
+            {top && top.pago - top.pelo > 0 && (
+              <p>
+                Maior gasto a mais: {top.nome} ({formatMoedaCurta(top.pago - top.pelo)})
+              </p>
+            )}
+          </>
+        ),
+      }
+    })
+  }, [dados, totalPagoCategorias])
   // Os preços fora do padrão por loja (o gráfico do cartão): quantos e em quantos itens.
   const foraPorLoja = useMemo<ItemRanking[]>(() => {
     const porLoja = new Map<string, { n: number; itens: Set<string> }>()
@@ -349,7 +409,6 @@ export function AbaVisaoGeral({
 
   const { periodo, mesmasAtual, mesmasAnterior, porMes, porMesComparacao } = resumo
   const qtdFora = dados.foraDoPadrao.length
-  const totalPago = totalPagoCategorias
   const rede = aMaisSobreFaturamento(periodo)
 
   return (
@@ -592,38 +651,17 @@ export function AbaVisaoGeral({
           <div className="grid grid-cols-1 gap-3 @4xl:grid-cols-2">
             <CartaoPainel
               titulo="Gasto por categoria"
-              descricao="O que as lojas pagaram no período em cada categoria e quanto disso ficou acima do melhor preço da rede. Expandido: cada item, por categoria."
+              descricao="O que cada categoria custou no período: a barra inteira é o pago, a parte verde é o que custaria pelo melhor preço da rede e a laranja é o que se pagou a mais. À direita, o pago e o % acima do melhor preço. Expandido: cada item, por categoria."
               compacto={compacto}
               grafico={() => (
-                <div className="min-w-0 overflow-x-auto">
-                  <table className="w-full text-sm tabular-nums">
-                    <thead>
-                      <tr className="border-b border-border text-xs text-muted-foreground">
-                        <th className="py-1.5 pr-2 text-left font-medium">Categoria</th>
-                        <th className="px-2 py-1.5 text-right font-medium">Pago</th>
-                        <th className="hidden px-2 py-1.5 text-right font-medium @md:table-cell">
-                          % do pago
-                        </th>
-                        <th className="py-1.5 pl-2 text-right font-medium">Gasto a mais</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {dados.categorias.map((c: ParteDoGasto) => (
-                        <tr key={c.nome} className="border-b border-border/60 last:border-0">
-                          <td className="py-1.5 pr-2 text-foreground">{c.nome}</td>
-                          <td className="whitespace-nowrap px-2 py-1.5 text-right">
-                            {formatMoedaCurta(c.pago)}
-                          </td>
-                          <td className="hidden whitespace-nowrap px-2 py-1.5 text-right text-muted-foreground @md:table-cell">
-                            {pct1(totalPago > 0 ? c.pago / totalPago : null)}
-                          </td>
-                          <td className="whitespace-nowrap py-1.5 pl-2 text-right font-medium text-warning">
-                            {formatMoedaCurta(c.pago - c.pelo)}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                <div className="flex flex-col gap-2">
+                  <LegendaDeSeries
+                    series={[
+                      { id: 'pelo', nome: 'Pelo melhor preço', cor: COR.lucro },
+                      { id: 'aMais', nome: 'Gasto a mais', cor: COR.despesas },
+                    ]}
+                  />
+                  <BarrasEmpilhadas itens={barrasDasCategorias} substantivoPlural="categorias" />
                 </div>
               )}
               tabela={({ preencher }) => (

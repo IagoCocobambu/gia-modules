@@ -76,7 +76,9 @@ Uma página só, sem abas (decisão do usuário, 03/12/2026 — docs/conceito.md
 do painel de origem saíram e o conteúdo delas está nos cartões): 4 números (pago, gasto a mais,
 % acima do melhor preço da rede, gasto a mais ÷ faturamento) com a variação contra o **ano
 anterior** ou o **período anterior** (Comparar com), nas mesmas lojas; evolução mês a mês (pago ×
-melhor preço; % acima com a comparação); gasto por categoria e itens com mais gasto a mais (com
+melhor preço; % acima com a comparação); gasto por categoria (barras com o pago dividido em pelo
+melhor preço + gasto a mais, e o % acima — proposta B de `docs/artefatos/gasto-categoria-propostas.html`)
+e itens com mais gasto a mais (com
 seletor de categoria: o ranking e a tabela só da categoria escolhida); preço
 do item nas lojas; preço do item mês a mês; consumo; desempenho das lojas e regiões pelo gasto a
 mais ÷ faturamento; preços fora do padrão. Handler `visao-geral` (e `grafico-lojas`, `item-meses` e

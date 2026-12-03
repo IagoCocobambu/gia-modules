@@ -529,8 +529,10 @@ de Contas" (`dashboard-contas`, 0.1.5). Desenho escolhido: **proposta B** de
    **Comparar com** (Ano anterior | Período anterior), **atualizar** e **Exportar** à direita.
 2. **Evolução**: pago × pelo melhor preço da rede (`ColunasAgrupadas`, cópia) e % acima do melhor
    preço com a comparação tracejada (`LinhasNoTempo`).
-3. **Composição**: gasto por categoria (tabela) e itens com mais gasto a mais (`BarrasRanking`, ⚠
-   no item com preço fora do padrão).
+3. **Composição**: gasto por categoria (`BarrasEmpilhadas`: o pago de cada categoria dividido em
+   pelo melhor preço + gasto a mais, com o % acima — **proposta B** de
+   `artefatos/gasto-categoria-propostas.html`, escolha do usuário em 03/12/2026; era uma tabela) e
+   itens com mais gasto a mais (`BarrasRanking`, ⚠ no item com preço fora do padrão).
 4. **Desempenho das lojas**: Lojas | Regiões; ranking pelo gasto a mais ÷ faturamento com a régua
    das escolhidas e a tabela (`DataReport`, 10 por página).
 

@@ -515,8 +515,8 @@
             Hoje o cartão mostra uma tabela pequena (categoria, pago, % do pago, gasto a mais). As
             propostas trocam só a parte de cima do cartão; a tabela dos itens, ao expandir, fica
             igual. Dados reais da consulta de 01/2026 a 12/2026, todas as operações (94 lojas, 7
-            categorias, 119 itens). Cada proposta aparece como fica no painel (o cartão ocupa
-            metade da largura) e no celular, nos temas claro e escuro.
+            categorias, 119 itens). Cada proposta aparece como fica no painel (o cartão ocupa metade
+            da largura) e no celular, nos temas claro e escuro.
           </p>
         </div>
         <button id="tema" type="button">Tema: sistema</button>
@@ -559,30 +559,91 @@
       </table>
       <div class="nota">
         <b>Vale para todas:</b> passar o mouse mostra os números da categoria e o item com mais
-        gasto a mais nela; clicar na categoria pode abrir o cartão expandido já filtrado nela (opcional
-        — diga se quer). <b>Atenção ao dado:</b> o gasto a mais de SECOS E CONGELADOS (R$ 28,1 mi)
-        vem quase metade da GORDURA VEGETAL / ÓLEO DE ALGODÃO (BALDE), R$ 13,2 mi, item com 69 preços
-        fora do padrão (preço do kg lançado em item comprado por balde). Qualquer gráfico vai
-        destacar essa categoria; a dica mostra os preços fora do padrão para não enganar.
+        gasto a mais nela; clicar na categoria pode abrir o cartão expandido já filtrado nela
+        (opcional — diga se quer). <b>Atenção ao dado:</b> o gasto a mais de SECOS E CONGELADOS (R$
+        28,1 mi) vem quase metade da GORDURA VEGETAL / ÓLEO DE ALGODÃO (BALDE), R$ 13,2 mi, item com
+        69 preços fora do padrão (preço do kg lançado em item comprado por balde). Qualquer gráfico
+        vai destacar essa categoria; a dica mostra os preços fora do padrão para não enganar.
       </div>
       <div id="props"></div>
     </div>
     <script>
       const CATS = [
-        { nome: 'CAMARÃO', pago: 66860249, pelo: 60866365, itens: 8, fora: 0, top: ['MIX 26-50', 2689653] },
-        { nome: 'LEITES E DERIVADOS', pago: 59018829, pelo: 36076220, itens: 17, fora: 129, top: ['MARGARINA SOFITELI 15KG (BALDE)', 5078674] },
-        { nome: 'SECOS E CONGELADOS', pago: 47207352, pelo: 19128769, itens: 27, fora: 211, top: ['GORDURA VEGETAL / ÓLEO DE ALGODÃO (BALDE)', 13198594] },
-        { nome: 'CARNES', pago: 36707475, pelo: 26188782, itens: 14, fora: 10, top: ['FILÉ MIGNON SEM CORDÃO', 7300852] },
-        { nome: 'PEIXES E FRUTOS DO MAR', pago: 32421075, pelo: 20860859, itens: 16, fora: 3, top: ['SALMAO INTEIRO', 4310457] },
-        { nome: 'HORTIFRUTI', pago: 27329514, pelo: 12727607, itens: 24, fora: 147, top: ['OVO DE GALINHA (30UN)', 3152263] },
-        { nome: 'BEBIDAS', pago: 10305196, pelo: 6031464, itens: 13, fora: 54, top: ['REFRI COCA ZERO (KS)', 942606] },
-      ].map((c, k) => ({ ...c, cor: `var(--c${k + 1})`, aMais: c.pago - c.pelo, acima: (c.pago - c.pelo) / c.pelo }))
+        {
+          nome: 'CAMARÃO',
+          pago: 66860249,
+          pelo: 60866365,
+          itens: 8,
+          fora: 0,
+          top: ['MIX 26-50', 2689653],
+        },
+        {
+          nome: 'LEITES E DERIVADOS',
+          pago: 59018829,
+          pelo: 36076220,
+          itens: 17,
+          fora: 129,
+          top: ['MARGARINA SOFITELI 15KG (BALDE)', 5078674],
+        },
+        {
+          nome: 'SECOS E CONGELADOS',
+          pago: 47207352,
+          pelo: 19128769,
+          itens: 27,
+          fora: 211,
+          top: ['GORDURA VEGETAL / ÓLEO DE ALGODÃO (BALDE)', 13198594],
+        },
+        {
+          nome: 'CARNES',
+          pago: 36707475,
+          pelo: 26188782,
+          itens: 14,
+          fora: 10,
+          top: ['FILÉ MIGNON SEM CORDÃO', 7300852],
+        },
+        {
+          nome: 'PEIXES E FRUTOS DO MAR',
+          pago: 32421075,
+          pelo: 20860859,
+          itens: 16,
+          fora: 3,
+          top: ['SALMAO INTEIRO', 4310457],
+        },
+        {
+          nome: 'HORTIFRUTI',
+          pago: 27329514,
+          pelo: 12727607,
+          itens: 24,
+          fora: 147,
+          top: ['OVO DE GALINHA (30UN)', 3152263],
+        },
+        {
+          nome: 'BEBIDAS',
+          pago: 10305196,
+          pelo: 6031464,
+          itens: 13,
+          fora: 54,
+          top: ['REFRI COCA ZERO (KS)', 942606],
+        },
+      ].map((c, k) => ({
+        ...c,
+        cor: `var(--c${k + 1})`,
+        aMais: c.pago - c.pelo,
+        acima: (c.pago - c.pelo) / c.pelo,
+      }))
       const TOTAL = CATS.reduce((s, c) => s + c.pago, 0)
-      const mi = (v) => 'R$ ' + (v / 1e6).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' mi'
-      const pct = (v) => (v * 100).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%'
+      const mi = (v) =>
+        'R$ ' +
+        (v / 1e6).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) +
+        ' mi'
+      const pct = (v) =>
+        (v * 100).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) +
+        '%'
       const titulo = (c) => c.charAt(0) + c.slice(1).toLowerCase()
-      const EXP = '<svg class="exp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>'
-      const cartao = (desc, corpo) => `<div class="cartao">${EXP}<h3>Gasto por categoria</h3><p class="ds">${desc}</p>${corpo}</div>`
+      const EXP =
+        '<svg class="exp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>'
+      const cartao = (desc, corpo) =>
+        `<div class="cartao">${EXP}<h3>Gasto por categoria</h3><p class="ds">${desc}</p>${corpo}</div>`
       const dica = (c, top, left) =>
         `<div class="dica" style="top:${top}px;left:${left}"><b>${c.nome}</b>Pago <span class="num">${mi(c.pago)}</span> (${pct(c.pago / TOTAL)} do total)<br>Pelo melhor preço <span class="num">${mi(c.pelo)}</span><br><span class="wa">Gasto a mais ${mi(c.aMais)} · ${pct(c.acima)} acima</span><br>${c.itens} itens · ${c.fora} preços fora do padrão<br><span class="mf">Maior gasto a mais: ${c.top[0]} (${mi(c.top[1])})</span></div>`
 
@@ -591,7 +652,8 @@
         cartao(
           'O que as lojas pagaram no período em cada categoria e quanto disso ficou acima do melhor preço da rede. Expandido: cada item, por categoria.',
           `<table class="hoje"><thead><tr><th>Categoria</th><th>Pago</th><th class="pc">% do pago</th><th>Gasto a mais</th></tr></thead><tbody>${CATS.map(
-            (c) => `<tr><td>${c.nome}</td><td>${mi(c.pago)}</td><td class="pc mf">${pct(c.pago / TOTAL)}</td><td class="wa">${mi(c.aMais)}</td></tr>`
+            (c) =>
+              `<tr><td>${c.nome}</td><td>${mi(c.pago)}</td><td class="pc mf">${pct(c.pago / TOTAL)}</td><td class="wa">${mi(c.aMais)}</td></tr>`
           ).join('')}</tbody></table>`
         )
 
@@ -630,25 +692,40 @@
         let resto = itens.map((i) => ({ ...i, a: i.v * esc }))
         const pior = (linha, lado) => {
           const s = linha.reduce((t, i) => t + i.a, 0)
-          return Math.max(...linha.map((i) => Math.max((lado * lado * i.a) / (s * s), (s * s) / (lado * lado * i.a))))
+          return Math.max(
+            ...linha.map((i) =>
+              Math.max((lado * lado * i.a) / (s * s), (s * s) / (lado * lado * i.a))
+            )
+          )
         }
         while (resto.length) {
           const lado = Math.min(w, h)
           let linha = [resto[0]]
           let k = 1
-          while (k < resto.length && pior([...linha, resto[k]], lado) <= pior(linha, lado)) linha.push(resto[k++])
+          while (k < resto.length && pior([...linha, resto[k]], lado) <= pior(linha, lado))
+            linha.push(resto[k++])
           resto = resto.slice(k)
           const s = linha.reduce((t, i) => t + i.a, 0)
           if (w >= h) {
             const lw = s / h
             let yy = y
-            for (const i of linha) { const ih = i.a / lw; out.push({ ...i, x, y: yy, w: lw, h: ih }); yy += ih }
-            x += lw; w -= lw
+            for (const i of linha) {
+              const ih = i.a / lw
+              out.push({ ...i, x, y: yy, w: lw, h: ih })
+              yy += ih
+            }
+            x += lw
+            w -= lw
           } else {
             const lh = s / w
             let xx = x
-            for (const i of linha) { const iw = i.a / lh; out.push({ ...i, x: xx, y, w: iw, h: lh }); xx += iw }
-            y += lh; h -= lh
+            for (const i of linha) {
+              const iw = i.a / lh
+              out.push({ ...i, x: xx, y, w: iw, h: lh })
+              xx += iw
+            }
+            y += lh
+            h -= lh
           }
         }
         return out
@@ -657,7 +734,13 @@
         const W = cel ? 330 : 590
         const H = cel ? 300 : 250
         const maxA = Math.max(...CATS.map((c) => c.acima))
-        const t = squarify(CATS.map((c) => ({ c, v: c.pago })), 0, 0, W, H)
+        const t = squarify(
+          CATS.map((c) => ({ c, v: c.pago })),
+          0,
+          0,
+          W,
+          H
+        )
         return cartao(
           'Cada bloco é uma categoria: o tamanho é o que se pagou no período; quanto mais laranja, mais acima do melhor preço da rede.',
           `<div class="mosaico" style="max-width:${W}px">${t
@@ -666,7 +749,9 @@
               const peq = w < 90 || h < 52
               return `<div class="tile" style="left:${(x / W) * 100}%;top:${y}px;width:${(w / W) * 100}%;height:${h}px;background:color-mix(in oklab, var(--wa) ${forte}%, var(--sf))"><b>${peq ? titulo(c.nome).slice(0, 8) + '…' : c.nome}</b>${peq ? '' : `<span class="num">${mi(c.pago)}</span><br><span class="num" style="font-weight:600">${pct(c.acima)} acima</span>`}</div>`
             })
-            .join('')}</div><div class="grad">menos acima <span class="g"></span> mais acima do melhor preço</div>`
+            .join(
+              ''
+            )}</div><div class="grad">menos acima <span class="g"></span> mais acima do melhor preço</div>`
         )
       }
 
@@ -690,7 +775,8 @@
         return cartao(
           'Como o que as lojas pagaram no período se divide entre as categorias, e quanto de cada uma ficou acima do melhor preço da rede.',
           `<div class="anel"><svg viewBox="0 0 170 170" role="img" aria-label="Pago por categoria">${arcos}<text x="85" y="80" text-anchor="middle" font-size="9" fill="var(--mf)">pago no período</text><text x="85" y="96" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--fg)">${mi(TOTAL)}</text></svg><div class="lg"><div class="cab"><span></span><span>Categoria</span><span>% pago</span><span>A mais</span></div>${CATS.map(
-            (c) => `<div><i style="background:${c.cor}"></i><span>${c.nome}</span><span>${pct(c.pago / TOTAL)}</span><span class="wa">${mi(c.aMais)}</span></div>`
+            (c) =>
+              `<div><i style="background:${c.cor}"></i><span>${c.nome}</span><span>${pct(c.pago / TOTAL)}</span><span class="wa">${mi(c.aMais)}</span></div>`
           ).join('')}</div></div>`
         )
       }
@@ -739,7 +825,8 @@
         },
       ]
 
-      const am = (tema, rotulo, cel, f) => `<div class="amostra ${tema}${cel ? ' cel' : ''}"><p class="rot">${rotulo}</p>${f(cel)}</div>`
+      const am = (tema, rotulo, cel, f) =>
+        `<div class="amostra ${tema}${cel ? ' cel' : ''}"><p class="rot">${rotulo}</p>${f(cel)}</div>`
       document.getElementById('props').innerHTML = PROPS.map(
         (p) =>
           `<section class="prop${p.rec ? ' rec' : ''}"><h2>${p.t}${p.rec ? '<span class="tag">Recomendada</span>' : ''}</h2><p class="what">${p.what}</p><div class="temas"><div class="linha-desk">${am('tl', 'Claro · computador · cartão no painel (metade da largura)', false, p.f)}${am('td', 'Escuro · computador · cartão no painel', false, p.f)}</div><div class="linha-cel">${am('tl', 'Claro · celular', true, p.f)}${am('td', 'Escuro · celular', true, p.f)}</div></div><div class="meta"><div><b>Altura do gráfico</b>${p.alt}</div><div><b>Prós</b><span class="pro">${p.pro}</span></div><div><b>Contras</b><span class="con">${p.con}</span></div></div></section>`
@@ -752,7 +839,8 @@
         const m = modos[k]
         if (m === 'sistema') document.documentElement.removeAttribute('data-theme')
         else document.documentElement.setAttribute('data-theme', m)
-        bt.textContent = 'Tema: ' + (m === 'sistema' ? 'sistema' : m === 'light' ? 'claro' : 'escuro')
+        bt.textContent =
+          'Tema: ' + (m === 'sistema' ? 'sistema' : m === 'light' ? 'claro' : 'escuro')
       }
     </script>
   </body>

@@ -174,7 +174,14 @@ quantas lojas entraram.
 
 ## Composição
 
-- **Gasto por categoria**: o pago de cada categoria, a parte dela no total e o gasto a mais.
+- **Gasto por categoria**: uma barra por categoria, da que mais pagou para a que menos pagou. A
+  barra inteira é o **pago** no período; a parte **verde** é o que as mesmas compras custariam pelo
+  melhor preço da rede, e a **laranja** é o **gasto a mais**. À direita, o pago e o **% acima do
+  melhor preço** (gasto a mais ÷ pelo melhor preço). Ex.: CAMARÃO é a categoria que mais pesa, mas
+  quase toda verde (perto de 10% acima); numa categoria com mais laranja que verde, pagou-se mais
+  que o dobro do melhor preço. Passando o mouse, a dica traz os valores, a parte da categoria no
+  pago, quantos itens e preços fora do padrão ela tem e o **item com mais gasto a mais** nela. No
+  celular não há dica: os valores de cada item estão no cartão expandido.
 - **Itens com mais gasto a mais**: o ranking dos itens — onde negociar primeiro. O **⚠** marca o
   item que tem preço fora do padrão no período; passe o mouse na barra para ver o pago, quanto ficou
   acima do melhor preço e quantos preços fora do padrão. As setas embaixo mostram os outros itens.
@@ -397,7 +404,11 @@ título.
         },
         {
           q: 'Como vejo só o gasto de cada categoria?',
-          a: 'O cartão **Gasto por categoria** mostra o pago, a parte de cada categoria e o gasto a mais. Expandido, ele traz todos os itens, da categoria que mais pagou para a que menos pagou.',
+          a: 'O cartão **Gasto por categoria** tem uma barra por categoria: a barra inteira é o pago, a parte verde é o que custaria pelo melhor preço da rede e a laranja é o gasto a mais; à direita, o pago e o % acima. Expandido, ele traz todos os itens, da categoria que mais pagou para a que menos pagou.',
+        },
+        {
+          q: 'O que é a parte laranja das barras do Gasto por categoria?',
+          a: 'É o **gasto a mais**: o que se pagou acima do que as mesmas compras custariam pelo menor preço pago na rede por produto, no mês. A parte verde é esse custo pelo melhor preço; somadas, dão o pago. Quanto maior a parte laranja da barra, mais a categoria ficou acima do melhor preço. Um item com preço fora do padrão (ex.: o preço do kg num item comprado por balde) pode inflar a parte laranja — a dica mostra quantos a categoria tem.',
         },
         {
           q: 'Por que o cartão Consumo não mostra gráfico em Todos os itens?',

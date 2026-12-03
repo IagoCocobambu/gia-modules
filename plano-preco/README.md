@@ -33,6 +33,7 @@ Copie o `.env.example` para `.env` e preencha a conexão de leitura do DW.
 | `src/components/TabelaMesAMes.tsx`                                                             | a tabela da Evolução com o botão Geral / Por loja (árvore loja → mês)                    |
 | `src/server/visao-geral.ts`, `grafico-lojas.ts`, `item-meses.ts`, `consumo.ts`, `operacoes.ts` | os handlers (DW e escopo do usuário)                                                     |
 | `src/exportar.ts`                                                                              | o Excel do painel e o das tabelas dos cartões                                            |
-| `src/components/graficos/`, `src/graficos.ts`, `src/formato.ts`                                | cópias do `dashboard-contas` (padrão 16), sem alteração                                  |
+| `src/components/graficos/`, `src/graficos.ts`, `src/formato.ts`                                | cópias do `dashboard-contas` (padrão 16), sem alteração — menos o `BarrasEmpilhadas`     |
+| `src/components/graficos/BarrasEmpilhadas.tsx`                                                 | do módulo (não é cópia): barras com o pago dividido em partes (Gasto por categoria)      |
 | `src/hooks/use-largura-area.ts`                                                                | largura da área (padrão 19)                                                              |
 | `src/components/Dica.tsx`, `MensagemErro.tsx`                                                  | cópias do workspace (padrões 2, 11 e 16), sem alteração                                  |
