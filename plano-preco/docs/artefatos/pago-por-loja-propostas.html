@@ -1,0 +1,1026 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pago por loja</title>
+    <style>
+      :root {
+        --page: oklch(0.945 0.006 250);
+        --card: oklch(1 0 0);
+        --ink: oklch(0.18 0.02 250);
+        --ink2: oklch(0.45 0.02 250);
+        --rule: oklch(0.89 0.008 250);
+        --pri: oklch(0.5 0.21 261);
+        --ok: oklch(0.48 0.13 150);
+        --no: oklch(0.52 0.2 25);
+        --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        color-scheme: light;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme='light']) {
+          --page: oklch(0.1 0.015 250);
+          --card: oklch(0.16 0.02 250);
+          --ink: oklch(0.97 0.005 250);
+          --ink2: oklch(0.74 0.02 250);
+          --rule: oklch(0.28 0.02 250);
+          --pri: oklch(0.74 0.15 260);
+          --ok: oklch(0.76 0.14 150);
+          --no: oklch(0.75 0.16 25);
+          color-scheme: dark;
+        }
+      }
+      :root[data-theme='dark'] {
+        --page: oklch(0.1 0.015 250);
+        --card: oklch(0.16 0.02 250);
+        --ink: oklch(0.97 0.005 250);
+        --ink2: oklch(0.74 0.02 250);
+        --rule: oklch(0.28 0.02 250);
+        --pri: oklch(0.74 0.15 260);
+        --ok: oklch(0.76 0.14 150);
+        --no: oklch(0.75 0.16 25);
+        color-scheme: dark;
+      }
+      .tl {
+        --bg: oklch(0.965 0.005 250);
+        --sf: oklch(1 0 0);
+        --fg: oklch(0.18 0.02 250);
+        --mu: oklch(0.955 0.006 250);
+        --mf: oklch(0.535 0.02 250);
+        --bd: oklch(0.925 0.008 250);
+        --p: oklch(0.55 0.21 261);
+        --wa: oklch(0.62 0.16 60);
+        color-scheme: light;
+      }
+      .td {
+        --bg: oklch(0.13 0.018 250);
+        --sf: oklch(0.18 0.02 250);
+        --fg: oklch(0.97 0.005 250);
+        --mu: oklch(0.245 0.02 250);
+        --mf: oklch(0.665 0.02 250);
+        --bd: oklch(0.29 0.02 250);
+        --p: oklch(0.68 0.18 260);
+        --wa: oklch(0.8 0.15 70);
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--page);
+        color: var(--ink);
+        font: 15px/1.5 var(--font);
+      }
+      .w {
+        max-width: 1360px;
+        margin: 0 auto;
+        padding: 32px 16px 64px;
+      }
+      h1 {
+        font-size: 26px;
+        line-height: 1.2;
+        margin: 0 0 6px;
+      }
+      .lead {
+        color: var(--ink2);
+        margin: 0 0 24px;
+        max-width: 95ch;
+      }
+      .prop {
+        background: var(--card);
+        border: 1px solid var(--rule);
+        border-radius: 14px;
+        padding: 20px;
+        margin: 0 0 24px;
+      }
+      .prop.rec {
+        border: 2px solid var(--pri);
+      }
+      .prop h2 {
+        margin: 0;
+        font-size: 18px;
+      }
+      .what {
+        color: var(--ink2);
+        margin: 4px 0 14px;
+        max-width: 110ch;
+      }
+      .tag {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 1px 8px;
+        border-radius: 999px;
+        background: color-mix(in oklab, var(--pri) 14%, transparent);
+        color: var(--pri);
+        margin-left: 8px;
+        vertical-align: 2px;
+      }
+      .meta {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 8px 20px;
+        margin-top: 14px;
+        font-size: 14px;
+      }
+      .meta b {
+        display: block;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--ink2);
+      }
+      .pro {
+        color: var(--ok);
+      }
+      .con {
+        color: var(--no);
+      }
+      .temas {
+        display: grid;
+        gap: 10px;
+      }
+      .linha-temas {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(0, 390px));
+        gap: 10px;
+        align-items: start;
+      }
+      .amostra {
+        border-radius: 10px;
+        padding: 12px;
+        background: var(--bg);
+        color: var(--fg);
+        overflow: hidden;
+        min-width: 0;
+        font-size: 13px;
+      }
+      .rot {
+        font-size: 11px;
+        color: var(--mf);
+        margin: 0 0 6px;
+      }
+      .rep {
+        border: 1px solid var(--bd);
+        background: var(--sf);
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      .bar {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--bd);
+      }
+      .busca {
+        flex: 0 1 220px;
+        min-width: 120px;
+        border: 1px solid var(--bd);
+        border-radius: 8px;
+        padding: 5px 10px;
+        color: var(--mf);
+        font-size: 12px;
+      }
+      .seg {
+        display: inline-flex;
+        border: 1px solid var(--bd);
+        border-radius: 8px;
+        padding: 2px;
+        gap: 2px;
+      }
+      .seg span {
+        padding: 3px 10px;
+        border-radius: 6px;
+        font-size: 12px;
+        color: var(--mf);
+        white-space: nowrap;
+      }
+      .seg span.on {
+        background: var(--fg);
+        color: var(--sf);
+        font-weight: 600;
+      }
+      .btn {
+        font-size: 12px;
+        font-weight: 600;
+        padding: 5px 10px;
+        border-radius: 8px;
+        white-space: nowrap;
+      }
+      .btn.ex {
+        background: var(--mu);
+      }
+      .rol {
+        overflow-x: auto;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+      }
+      th {
+        background: var(--mu);
+        color: var(--mf);
+        font-size: 10.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        text-align: right;
+        padding: 7px 10px;
+        white-space: nowrap;
+        border-bottom: 1px solid var(--bd);
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+        position: sticky;
+        left: 0;
+        background: inherit;
+      }
+      td {
+        padding: 6px 10px;
+        text-align: right;
+        white-space: nowrap;
+        border-bottom: 1px solid var(--bd);
+      }
+      tr {
+        background: var(--sf);
+      }
+      tr.g0 {
+        background: var(--mu);
+        font-weight: 600;
+      }
+      tr.g1 {
+        background: color-mix(in oklab, var(--mu) 50%, var(--sf));
+        font-weight: 500;
+      }
+      .wa {
+        color: var(--wa);
+        font-weight: 600;
+      }
+      .cv {
+        display: inline-block;
+        width: 12px;
+        color: var(--mf);
+      }
+      .n {
+        color: var(--mf);
+        font-weight: 400;
+        font-size: 11px;
+        margin-left: 4px;
+      }
+      .pe {
+        padding: 6px 12px;
+        color: var(--mf);
+        font-size: 11px;
+        border-top: 1px solid var(--bd);
+      }
+      .cel .card {
+        padding: 9px 12px;
+        border-bottom: 1px solid var(--bd);
+      }
+      .cel .card.g {
+        background: var(--mu);
+      }
+      .cel .l1 {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        font-weight: 600;
+      }
+      .cel .l2 {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        color: var(--mf);
+        font-size: 12px;
+      }
+      .cel .vm {
+        color: var(--p);
+        font-size: 11px;
+      }
+      .mapa {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+        margin-top: 6px;
+      }
+      .mapa th,
+      .mapa td {
+        text-align: left;
+        padding: 8px 10px;
+        border-bottom: 1px solid var(--rule);
+        background: none;
+        color: var(--ink);
+        position: static;
+        text-transform: none;
+        font-size: 14px;
+        white-space: normal;
+        letter-spacing: 0;
+      }
+      .mapa th {
+        font-size: 12px;
+        text-transform: uppercase;
+        color: var(--ink2);
+      }
+      .tema {
+        position: fixed;
+        top: 12px;
+        right: 12px;
+        font: 13px var(--font);
+        background: var(--card);
+        color: var(--ink);
+        border: 1px solid var(--rule);
+        border-radius: 8px;
+        padding: 4px 10px;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <button class="tema" id="tema" type="button">Tema: sistema</button>
+    <div class="w">
+      <h1>Pago × melhor preço da rede — Geral e Por loja</h1>
+      <p class="lead">
+        Pedido de 03/12/2026: na tabela do cartão <b>Pago × melhor preço da rede</b> (tela cheia),
+        um botão <b>Geral | Por loja</b>. <b>Geral</b> é a tabela de hoje (um mês por linha) e fica
+        como padrão. As 5 propostas abaixo são para o <b>Por loja</b>. Em todas, o gráfico do alto
+        continua o da rede (pago × melhor preço por mês), o botão fica na barra da tabela (o
+        <code>SegmentedControl</code> do SDK, como o Lojas/Regiões) e o Exportar leva o que a tabela
+        mostra. Números reais de jan–nov/2026, todas as operações (94 lojas com plano); as amostras
+        mostram só as primeiras linhas. Nada novo no servidor: o painel já recebe cada loja em cada
+        mês.
+      </p>
+      <section class="prop">
+        <h2>Como fica hoje (Geral) — continua sendo o padrão</h2>
+        <p class="what">
+          Um mês por linha, as lojas somadas. É o que aparece ao expandir o cartão e ao voltar para
+          Geral.
+        </p>
+        <div id="geral"></div>
+      </section>
+      <div id="props"></div>
+    </div>
+    <script>
+      const D = {
+        meses: [
+          '2026-01',
+          '2026-02',
+          '2026-03',
+          '2026-04',
+          '2026-05',
+          '2026-06',
+          '2026-07',
+          '2026-08',
+          '2026-09',
+          '2026-10',
+          '2026-11',
+        ],
+        geral: [
+          {
+            mes: '2026-01',
+            n: 91,
+            pago: 26892002,
+            pelo: 18375572,
+            fat: 158474609,
+            amf: 8511594,
+            pf: 26885777,
+          },
+          {
+            mes: '2026-02',
+            n: 91,
+            pago: 32215425,
+            pelo: 20559871,
+            fat: 138446730,
+            amf: 11650297,
+            pf: 32191422,
+          },
+          {
+            mes: '2026-03',
+            n: 92,
+            pago: 26718900,
+            pelo: 15970466,
+            fat: 158100123,
+            amf: 10746157,
+            pf: 26704994,
+          },
+          {
+            mes: '2026-04',
+            n: 92,
+            pago: 26068049,
+            pelo: 16585309,
+            fat: 149741616,
+            amf: 9482248,
+            pf: 26061171,
+          },
+          {
+            mes: '2026-05',
+            n: 92,
+            pago: 28374228,
+            pelo: 19905700,
+            fat: 171316782,
+            amf: 8466940,
+            pf: 28371922,
+          },
+          {
+            mes: '2026-06',
+            n: 94,
+            pago: 28136392,
+            pelo: 19023188,
+            fat: 149791454,
+            amf: 9108208,
+            pf: 28126820,
+          },
+          {
+            mes: '2026-07',
+            n: 94,
+            pago: 27849195,
+            pelo: 19411464,
+            fat: 152706828,
+            amf: 8427879,
+            pf: 27768686,
+          },
+          {
+            mes: '2026-08',
+            n: 91,
+            pago: 28370433,
+            pelo: 17830760,
+            fat: 165566411,
+            amf: 10536840,
+            pf: 28338308,
+          },
+          {
+            mes: '2026-09',
+            n: 91,
+            pago: 26540350,
+            pelo: 15330650,
+            fat: 153280165,
+            amf: 11199067,
+            pf: 26474846,
+          },
+          {
+            mes: '2026-10',
+            n: 90,
+            pago: 25022311,
+            pelo: 16153803,
+            fat: 159803389,
+            amf: 8865301,
+            pf: 24985453,
+          },
+          {
+            mes: '2026-11',
+            n: 14,
+            pago: 3662405,
+            pelo: 2733282,
+            fat: 1936946,
+            amf: 62651,
+            pf: 266302,
+          },
+        ],
+        lojas: [
+          {
+            loja: '03.CB JK',
+            regiao: 'SPC',
+            periodo: { pago: 17575939, pelo: 6784427, fat: 20998557, amf: 10773008, pf: 17499552 },
+            meses: {
+              '2026-01': { pago: 1158620, pelo: 518105, fat: 1904420, amf: 640515, pf: 1158620 },
+              '2026-02': { pago: 1202003, pelo: 558308, fat: 1654841, amf: 643695, pf: 1202003 },
+              '2026-03': { pago: 2297245, pelo: 855997, fat: 2088821, amf: 1441248, pf: 2297245 },
+              '2026-04': { pago: 1570389, pelo: 542578, fat: 2126668, amf: 1027811, pf: 1570389 },
+              '2026-05': { pago: 1918033, pelo: 845797, fat: 2390521, amf: 1072237, pf: 1918033 },
+              '2026-06': { pago: 1989158, pelo: 822424, fat: 2034016, amf: 1166734, pf: 1989158 },
+              '2026-07': { pago: 2511683, pelo: 822525, fat: 1942794, amf: 1689158, pf: 2511683 },
+              '2026-08': { pago: 2090399, pelo: 1157566, fat: 2465566, amf: 932833, pf: 2090399 },
+              '2026-09': { pago: 1381011, pelo: 298177, fat: 2239135, amf: 1082834, pf: 1381011 },
+              '2026-10': { pago: 1381011, pelo: 305068, fat: 2151773, amf: 1075943, pf: 1381011 },
+              '2026-11': { pago: 76387, pelo: 57883, fat: 0, amf: 0, pf: 0 },
+            },
+          },
+          {
+            loja: '17.VST RECIFE',
+            regiao: 'NE',
+            periodo: { pago: 7685369, pelo: 3001795, fat: 2625136, amf: 4668317, pf: 7583551 },
+            meses: {
+              '2026-01': { pago: 33300, pelo: 26875, fat: 431303, amf: 6425, pf: 33300 },
+              '2026-02': { pago: 7402040, pelo: 2772039, fat: 436952, amf: 4630002, pf: 7402040 },
+              '2026-03': { pago: 26048, pelo: 21129, fat: 392215, amf: 4919, pf: 26048 },
+              '2026-04': { pago: 42915, pelo: 37359, fat: 479946, amf: 5556, pf: 42915 },
+              '2026-05': { pago: 23117, pelo: 19757, fat: 504739, amf: 3361, pf: 23117 },
+              '2026-06': { pago: 56130, pelo: 38076, fat: 379981, amf: 18054, pf: 56130 },
+              '2026-07': { pago: 37568, pelo: 33226, fat: 0, amf: 0, pf: 0 },
+              '2026-08': { pago: 32125, pelo: 29292, fat: 0, amf: 0, pf: 0 },
+              '2026-09': { pago: 32125, pelo: 24044, fat: 0, amf: 0, pf: 0 },
+            },
+          },
+          {
+            loja: '07.CB BAHIA',
+            regiao: 'NE',
+            periodo: { pago: 8149229, pelo: 4357215, fat: 26736634, amf: 3586277, pf: 7476109 },
+            meses: {
+              '2026-01': { pago: 891477, pelo: 443052, fat: 3054138, amf: 448424, pf: 891477 },
+              '2026-02': { pago: 881391, pelo: 443448, fat: 2470677, amf: 437942, pf: 881391 },
+              '2026-03': { pago: 665259, pelo: 398097, fat: 2826024, amf: 267162, pf: 665259 },
+              '2026-04': { pago: 839455, pelo: 347805, fat: 2573855, amf: 491650, pf: 839455 },
+              '2026-05': { pago: 767616, pelo: 336338, fat: 3090646, amf: 431277, pf: 767616 },
+              '2026-06': { pago: 559693, pelo: 426285, fat: 2185237, amf: 133409, pf: 559693 },
+              '2026-07': { pago: 713821, pelo: 416397, fat: 2798008, amf: 297423, pf: 713821 },
+              '2026-08': { pago: 984167, pelo: 483582, fat: 2811628, amf: 500584, pf: 984167 },
+              '2026-09': { pago: 715648, pelo: 368377, fat: 2404337, amf: 347271, pf: 715648 },
+              '2026-10': { pago: 457583, pelo: 226450, fat: 2522083, amf: 231133, pf: 457583 },
+              '2026-11': { pago: 673120, pelo: 467382, fat: 0, amf: 0, pf: 0 },
+            },
+          },
+          {
+            loja: '08.CB TERESINA',
+            regiao: 'NE',
+            periodo: { pago: 7527285, pelo: 4869576, fat: 33434217, amf: 2501390, pf: 7064734 },
+            meses: {
+              '2026-01': { pago: 491742, pelo: 307577, fat: 3148930, amf: 184166, pf: 491742 },
+              '2026-02': { pago: 853044, pelo: 646256, fat: 2698106, amf: 206788, pf: 853044 },
+              '2026-03': { pago: 686469, pelo: 359755, fat: 3109443, amf: 326714, pf: 686469 },
+              '2026-04': { pago: 519234, pelo: 311721, fat: 2723521, amf: 207513, pf: 519234 },
+              '2026-05': { pago: 826194, pelo: 590972, fat: 3294448, amf: 235223, pf: 826194 },
+              '2026-06': { pago: 943187, pelo: 668879, fat: 2711768, amf: 274308, pf: 943187 },
+              '2026-07': { pago: 550833, pelo: 329160, fat: 3847171, amf: 221673, pf: 550833 },
+              '2026-08': { pago: 849251, pelo: 535140, fat: 3974333, amf: 314112, pf: 849251 },
+              '2026-09': { pago: 489735, pelo: 211093, fat: 3888776, amf: 278641, pf: 489735 },
+              '2026-10': { pago: 855044, pelo: 602791, fat: 4037720, amf: 252253, pf: 855044 },
+              '2026-11': { pago: 462551, pelo: 306233, fat: 0, amf: 0, pf: 0 },
+            },
+          },
+          {
+            loja: '01.CB GOIANIA',
+            regiao: 'NCO',
+            periodo: { pago: 7572712, pelo: 5275362, fat: 33479240, amf: 2167486, pf: 6819419 },
+            meses: {
+              '2026-01': { pago: 715995, pelo: 551511, fat: 3392848, amf: 164484, pf: 715995 },
+              '2026-02': { pago: 611797, pelo: 448794, fat: 2826081, amf: 163003, pf: 611797 },
+              '2026-03': { pago: 447453, pelo: 219486, fat: 3271497, amf: 227966, pf: 447453 },
+              '2026-04': { pago: 654730, pelo: 419471, fat: 3329351, amf: 235259, pf: 654730 },
+              '2026-05': { pago: 961724, pelo: 741818, fat: 3643671, amf: 219906, pf: 961724 },
+              '2026-06': { pago: 490570, pelo: 259076, fat: 3217083, amf: 231493, pf: 490570 },
+              '2026-07': { pago: 1044859, pelo: 821677, fat: 3243527, amf: 223181, pf: 1044859 },
+              '2026-08': { pago: 617848, pelo: 384758, fat: 3573156, amf: 233090, pf: 617848 },
+              '2026-09': { pago: 553135, pelo: 288276, fat: 3566207, amf: 264860, pf: 553135 },
+              '2026-10': { pago: 721308, pelo: 517065, fat: 3415820, amf: 204243, pf: 721308 },
+              '2026-11': { pago: 753293, pelo: 623430, fat: 0, amf: 0, pf: 0 },
+            },
+          },
+          {
+            loja: '20.CB ANHEMBI',
+            regiao: 'SPC',
+            periodo: { pago: 7863825, pelo: 5593774, fat: 37249061, amf: 2270050, pf: 7863825 },
+            meses: {
+              '2026-01': { pago: 477109, pelo: 317204, fat: 3425562, amf: 159905, pf: 477109 },
+              '2026-02': { pago: 763097, pelo: 607663, fat: 3024665, amf: 155434, pf: 763097 },
+              '2026-03': { pago: 687320, pelo: 431782, fat: 3737556, amf: 255539, pf: 687320 },
+              '2026-04': { pago: 781746, pelo: 515066, fat: 3406358, amf: 266680, pf: 781746 },
+              '2026-05': { pago: 1118367, pelo: 916560, fat: 4323607, amf: 201807, pf: 1118367 },
+              '2026-06': { pago: 722036, pelo: 492315, fat: 3523803, amf: 229721, pf: 722036 },
+              '2026-07': { pago: 847857, pelo: 661408, fat: 3373804, amf: 186449, pf: 847857 },
+              '2026-08': { pago: 804920, pelo: 579347, fat: 4679631, amf: 225572, pf: 804920 },
+              '2026-09': { pago: 914557, pelo: 505638, fat: 3872749, amf: 408919, pf: 914557 },
+              '2026-10': { pago: 746816, pelo: 566792, fat: 3881328, amf: 180024, pf: 746816 },
+            },
+          },
+          {
+            loja: '14.CB CAMPINAS',
+            regiao: 'SPISE',
+            periodo: { pago: 6763503, pelo: 4780181, fat: 31480294, amf: 1983321, pf: 6763503 },
+            meses: {
+              '2026-01': { pago: 505735, pelo: 344204, fat: 3532557, amf: 161531, pf: 505735 },
+              '2026-02': { pago: 730726, pelo: 563842, fat: 3108372, amf: 166885, pf: 730726 },
+              '2026-03': { pago: 786517, pelo: 560289, fat: 3284618, amf: 226229, pf: 786517 },
+              '2026-04': { pago: 416419, pelo: 249990, fat: 3138055, amf: 166428, pf: 416419 },
+              '2026-05': { pago: 683421, pelo: 532777, fat: 3381179, amf: 150644, pf: 683421 },
+              '2026-06': { pago: 969554, pelo: 718424, fat: 2824406, amf: 251130, pf: 969554 },
+              '2026-07': { pago: 481015, pelo: 334288, fat: 2988747, amf: 146727, pf: 481015 },
+              '2026-08': { pago: 489040, pelo: 308571, fat: 3082420, amf: 180469, pf: 489040 },
+              '2026-09': { pago: 1100574, pelo: 789157, fat: 3043428, amf: 311417, pf: 1100574 },
+              '2026-10': { pago: 600501, pelo: 378640, fat: 3096514, amf: 221861, pf: 600501 },
+            },
+          },
+          {
+            loja: '23.CB MANAUS',
+            regiao: 'NCO',
+            periodo: { pago: 5549305, pelo: 3665154, fat: 22151700, amf: 1884151, pf: 5549305 },
+            meses: {
+              '2026-01': { pago: 788651, pelo: 682193, fat: 2132587, amf: 106458, pf: 788651 },
+              '2026-02': { pago: 336235, pelo: 197541, fat: 1885708, amf: 138694, pf: 336235 },
+              '2026-03': { pago: 370074, pelo: 171028, fat: 2169210, amf: 199046, pf: 370074 },
+              '2026-04': { pago: 304326, pelo: 157684, fat: 2123181, amf: 146642, pf: 304326 },
+              '2026-05': { pago: 1069012, pelo: 830915, fat: 2468028, amf: 238097, pf: 1069012 },
+              '2026-06': { pago: 348799, pelo: 188082, fat: 2174997, amf: 160717, pf: 348799 },
+              '2026-07': { pago: 374000, pelo: 205485, fat: 2143364, amf: 168515, pf: 374000 },
+              '2026-08': { pago: 616387, pelo: 268542, fat: 2342051, amf: 347844, pf: 616387 },
+              '2026-09': { pago: 922868, pelo: 700405, fat: 2224719, amf: 222464, pf: 922868 },
+              '2026-10': { pago: 418953, pelo: 263280, fat: 2487853, amf: 155673, pf: 418953 },
+            },
+          },
+        ],
+        nLojas: 94,
+        regioes: [
+          {
+            regiao: 'SPC',
+            lojas: 20,
+            periodo: {
+              pago: 68050015,
+              pelo: 41576854,
+              fat: 351504335,
+              amf: 26220928,
+              pf: 67185625,
+            },
+          },
+          {
+            regiao: 'SPISE',
+            lojas: 32,
+            periodo: {
+              pago: 73502866,
+              pelo: 50191959,
+              fat: 443667927,
+              amf: 23157872,
+              pf: 72684048,
+            },
+          },
+          {
+            regiao: 'NE',
+            lojas: 16,
+            periodo: {
+              pago: 55823568,
+              pelo: 33628481,
+              fat: 289249991,
+              amf: 21817776,
+              pf: 54586079,
+            },
+          },
+          {
+            regiao: 'NCO',
+            lojas: 17,
+            periodo: {
+              pago: 56939178,
+              pelo: 38680420,
+              fat: 333360198,
+              amf: 18128895,
+              pf: 56185886,
+            },
+          },
+          {
+            regiao: 'SUL',
+            lojas: 9,
+            periodo: { pago: 25534062, pelo: 17802350, fat: 141382604, amf: 7731712, pf: 25534062 },
+          },
+        ],
+      }
+      const moeda = (v) => 'R$ ' + Math.round(v).toLocaleString('pt-BR')
+      const pct = (v) =>
+        v === null
+          ? '—'
+          : (v * 100).toLocaleString('pt-BR', {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            }) + '%'
+      const mesR = (m) => m.slice(5) + '/' + m.slice(0, 4)
+      const ac = (t) => (t.pelo > 0 ? t.pago / t.pelo - 1 : null)
+      const sf = (t) => (t.fat > 0 ? t.amf / t.fat : null)
+      const tf = (t) => (t.fat > 0 ? t.pf / t.fat : null)
+      const COLS = [
+        'Pago',
+        'Pelo melhor preço',
+        'Gasto a mais',
+        'Acima do melhor preço',
+        'Faturamento',
+        'Gasto a mais ÷ fat.',
+        'Gasto total ÷ fat.',
+      ]
+      const vals = (t) => [
+        moeda(t.pago),
+        moeda(t.pelo),
+        `<span class="wa">${moeda(t.pago - t.pelo)}</span>`,
+        pct(ac(t)),
+        t.fat ? moeda(t.fat) : '—',
+        pct(sf(t)),
+        pct(tf(t)),
+      ]
+      const linha = (cls, nome, cels) =>
+        `<tr class="${cls}"><td>${nome}</td>${cels.map((c) => `<td>${c}</td>`).join('')}</tr>`
+      const grupo = (nivel, aberto, nome, n) =>
+        `${'&nbsp;'.repeat(nivel * 4)}<span class="cv">${aberto ? '▾' : '▸'}</span> ${nome}<span class="n">${n}</span>`
+      const filho = (nivel, nome) => `${'&nbsp;'.repeat(nivel * 4 + 4)}${nome}`
+      const tabela = (titulo1, cols, linhas, rodape) =>
+        `<div class="rol"><table><thead><tr><th>${titulo1}</th>${cols.map((c) => `<th>${c}</th>`).join('')}</tr></thead><tbody>${linhas.join('')}</tbody></table></div><div class="pe">${rodape}</div>`
+      const barra = (modo, extra = '') =>
+        `<div class="bar"><span class="busca">⌕ Buscar ${modo === 'g' ? 'mês' : 'loja'}…</span><span class="seg"><span class="${modo === 'g' ? 'on' : ''}">Geral</span><span class="${modo === 'g' ? '' : 'on'}">Por loja</span></span>${extra}<span class="btn">⇕ Abrir todos</span><span class="btn ex">⤓ Exportar</span></div>`
+      const barraSem = (modo, extra = '') =>
+        barra(modo, extra).replace('<span class="btn">⇕ Abrir todos</span>', '')
+      const am = (cls, rot, cel, html) =>
+        `<div class="amostra ${cls}"><p class="rot">${rot}</p><div class="rep${cel ? ' cel' : ''}">${cel ? html.cel : html.pc}</div></div>`
+      const card = (g, nome, sub, valor, sub2, vm) =>
+        `<div class="card${g ? ' g' : ''}"><div class="l1"><span>${nome}</span><span class="wa">${valor}</span></div><div class="l2"><span>${sub}</span><span>${sub2}</span></div>${vm ? `<div class="vm">› Ver mais ${vm} campos</div>` : ''}</div>`
+      const L = D.lojas,
+        M = D.meses,
+        G = D.geral
+
+      // Geral
+      const geralPc =
+        barraSem('g') +
+        tabela(
+          'Mês',
+          ['Lojas', ...COLS],
+          G.slice(0, 6).map((g) => linha('', mesR(g.mes), [g.n, ...vals(g)])),
+          'Exibindo 1–11 de 11 meses'
+        )
+      document.getElementById('geral').innerHTML =
+        `<div class="temas">${am('tl', 'Claro · computador', false, { pc: geralPc })}${am('td', 'Escuro · computador', false, { pc: geralPc })}</div>`
+
+      // A: loja → mês
+      const A = {
+        pc:
+          barra('l') +
+          tabela(
+            'Loja / mês',
+            ['Meses', ...COLS],
+            [
+              linha('g0', grupo(0, true, L[0].loja, L[0].regiao), [
+                Object.keys(L[0].meses).length,
+                ...vals(L[0].periodo),
+              ]),
+              ...M.slice(0, 4).map((m) =>
+                linha('', filho(0, mesR(m)), ['', ...vals(L[0].meses[m])])
+              ),
+              ...L.slice(1, 5).map((l) =>
+                linha('g0', grupo(0, false, l.loja, l.regiao), [
+                  Object.keys(l.meses).length,
+                  ...vals(l.periodo),
+                ])
+              ),
+            ],
+            `Exibindo ${D.nLojas} lojas · aberta: ${L[0].loja} (11 meses)`
+          ),
+        cel:
+          barra('l') +
+          card(
+            true,
+            '▾ ' + L[0].loja,
+            L[0].regiao + ' · ' + Object.keys(L[0].meses).length + ' meses',
+            moeda(L[0].periodo.pago - L[0].periodo.pelo),
+            pct(ac(L[0].periodo)) + ' acima',
+            6
+          ) +
+          M.slice(0, 2)
+            .map((m) =>
+              card(
+                false,
+                mesR(m),
+                'pago ' + moeda(L[0].meses[m].pago),
+                moeda(L[0].meses[m].pago - L[0].meses[m].pelo),
+                pct(ac(L[0].meses[m])) + ' acima',
+                5
+              )
+            )
+            .join('') +
+          card(
+            true,
+            '▸ ' + L[1].loja,
+            L[1].regiao + ' · ' + Object.keys(L[1].meses).length + ' meses',
+            moeda(L[1].periodo.pago - L[1].periodo.pelo),
+            pct(ac(L[1].periodo)) + ' acima',
+            6
+          ),
+      }
+      // B: mês → loja
+      const doMes = (m) =>
+        L.filter((l) => l.meses[m]).sort(
+          (a, b) => b.meses[m].pago - b.meses[m].pelo - (a.meses[m].pago - a.meses[m].pelo)
+        )
+      const B = {
+        pc:
+          barra('l') +
+          tabela(
+            'Mês / loja',
+            ['Lojas', ...COLS],
+            [
+              linha('g0', grupo(0, true, mesR(M[0]), ''), [G[0].n, ...vals(G[0])]),
+              ...doMes(M[0])
+                .slice(0, 4)
+                .map((l) => linha('', filho(0, l.loja), ['', ...vals(l.meses[M[0]])])),
+              ...G.slice(1, 5).map((g) =>
+                linha('g0', grupo(0, false, mesR(g.mes), ''), [g.n, ...vals(g)])
+              ),
+            ],
+            'Exibindo 11 meses · aberto: 01/2026 (91 lojas)'
+          ),
+        cel:
+          barra('l') +
+          card(
+            true,
+            '▾ ' + mesR(M[0]),
+            G[0].n + ' lojas',
+            moeda(G[0].pago - G[0].pelo),
+            pct(ac(G[0])) + ' acima',
+            6
+          ) +
+          doMes(M[0])
+            .slice(0, 2)
+            .map((l) =>
+              card(
+                false,
+                l.loja,
+                'pago ' + moeda(l.meses[M[0]].pago),
+                moeda(l.meses[M[0]].pago - l.meses[M[0]].pelo),
+                pct(ac(l.meses[M[0]])) + ' acima',
+                5
+              )
+            )
+            .join('') +
+          card(
+            true,
+            '▸ ' + mesR(M[1]),
+            G[1].n + ' lojas',
+            moeda(G[1].pago - G[1].pelo),
+            pct(ac(G[1])) + ' acima',
+            6
+          ),
+      }
+      // C: matriz loja × mês (medida = gasto a mais)
+      const C = {
+        pc:
+          barraSem(
+            'l',
+            '<span class="seg"><span class="on">Gasto a mais</span><span>% acima</span><span>Pago</span><span>÷ fat.</span></span>'
+          ) +
+          tabela(
+            'Loja',
+            [...M.slice(0, 6).map(mesR), '…', 'Período'],
+            L.slice(0, 6).map((l) =>
+              linha('', l.loja, [
+                ...M.slice(0, 6).map((m) =>
+                  l.meses[m]
+                    ? `<span class="wa">${moeda(l.meses[m].pago - l.meses[m].pelo)}</span>`
+                    : '—'
+                ),
+                '…',
+                `<b class="wa">${moeda(l.periodo.pago - l.periodo.pelo)}</b>`,
+              ])
+            ),
+            `Exibindo ${D.nLojas} lojas · uma coluna por mês (11) + Período`
+          ),
+        cel:
+          barraSem(
+            'l',
+            '<span class="seg"><span class="on">Gasto a mais</span><span>% acima</span></span>'
+          ) +
+          L.slice(0, 3)
+            .map((l) =>
+              card(false, l.loja, 'período', moeda(l.periodo.pago - l.periodo.pelo), '', 11)
+            )
+            .join(''),
+      }
+      // D: região → loja → mês
+      const R = D.regioes
+      const D_ = {
+        pc:
+          barra('l') +
+          tabela(
+            'Região / loja / mês',
+            ['Lojas', ...COLS],
+            [
+              linha('g0', grupo(0, true, R[0].regiao, ''), [R[0].lojas, ...vals(R[0].periodo)]),
+              linha('g1', grupo(1, true, L[0].loja, ''), [
+                Object.keys(L[0].meses).length + ' meses',
+                ...vals(L[0].periodo),
+              ]),
+              ...M.slice(0, 2).map((m) =>
+                linha('', filho(1, mesR(m)), ['', ...vals(L[0].meses[m])])
+              ),
+              linha('g1', grupo(1, false, L[5].loja, ''), [
+                Object.keys(L[5].meses).length + ' meses',
+                ...vals(L[5].periodo),
+              ]),
+              ...R.slice(1, 4).map((r) =>
+                linha('g0', grupo(0, false, r.regiao, ''), [r.lojas, ...vals(r.periodo)])
+              ),
+            ],
+            'Exibindo 5 regiões · aberta: SPC (20 lojas)'
+          ),
+        cel:
+          barra('l') +
+          card(
+            true,
+            '▾ ' + R[0].regiao,
+            R[0].lojas + ' lojas',
+            moeda(R[0].periodo.pago - R[0].periodo.pelo),
+            pct(ac(R[0].periodo)) + ' acima',
+            6
+          ) +
+          card(
+            true,
+            '&nbsp;&nbsp;▸ ' + L[0].loja,
+            '11 meses',
+            moeda(L[0].periodo.pago - L[0].periodo.pelo),
+            pct(ac(L[0].periodo)) + ' acima',
+            6
+          ) +
+          card(
+            true,
+            '▸ ' + R[1].regiao,
+            R[1].lojas + ' lojas',
+            moeda(R[1].periodo.pago - R[1].periodo.pelo),
+            pct(ac(R[1].periodo)) + ' acima',
+            6
+          ),
+      }
+      // E: lista plana loja × mês
+      const E = {
+        pc:
+          barraSem('l') +
+          tabela(
+            'Loja',
+            ['Mês', ...COLS],
+            [M[0], M[1], M[2]]
+              .flatMap((m) => [])
+              .concat(
+                M.slice(0, 3).map((m) => linha('', L[4].loja, [mesR(m), ...vals(L[4].meses[m])])),
+                M.slice(0, 3).map((m) => linha('', L[0].loja, [mesR(m), ...vals(L[0].meses[m])]))
+              ),
+            'Exibindo 1–50 de 1.009 linhas'
+          ),
+        cel:
+          barraSem('l') +
+          M.slice(0, 3)
+            .map((m) =>
+              card(
+                false,
+                L[4].loja,
+                mesR(m),
+                moeda(L[4].meses[m].pago - L[4].meses[m].pelo),
+                pct(ac(L[4].meses[m])) + ' acima',
+                6
+              )
+            )
+            .join(''),
+      }
+      const PROPS = [
+        {
+          t: 'A — Loja → mês (acordeão por loja)',
+          rec: true,
+          html: A,
+          what: 'Uma linha por loja com o período inteiro, da que mais gastou a mais para a que menos (o clique no cabeçalho reordena). Abrindo a loja, os meses dela embaixo, com as mesmas colunas do Geral. É o acordeão do Plano de Adega / da árvore dos outros cartões (<code>TabelaEmArvore</code>), com a loja no lugar da categoria.',
+          alt: 'Fechada: 94 linhas (uma por loja). Cada loja aberta: +11 linhas.',
+          pro: 'Lê como você descreveu: lista todas as lojas e abre os meses de cada uma. Mesmas colunas do Geral. Ranking das lojas de cara; a busca acha a loja e já abre. Reaproveita o componente que já existe.',
+          con: 'Para comparar o mesmo mês entre lojas, é preciso abrir várias. 94 linhas fechadas (rola).',
+        },
+        {
+          t: 'B — Mês → loja (o Geral que abre)',
+          html: B,
+          what: 'As linhas do Geral viram grupos: um mês por linha, igual ao de hoje, e abrindo o mês aparecem as lojas daquele mês, da que mais gastou a mais para a que menos.',
+          alt: 'Fechada: 11 linhas (igual ao Geral). Cada mês aberto: +~92 linhas.',
+          pro: 'Fechada é idêntica ao Geral (nada muda de lugar); o total do mês fica em cima das lojas que o formam. Bom para "quem puxou o gasto a mais de março?".',
+          con: 'Para ver uma loja ao longo do ano, é preciso abrir os 11 meses. Talvez nem precise do botão Geral/Por loja (bastaria abrir o mês).',
+        },
+        {
+          t: 'C — Matriz loja × mês (uma coluna por mês)',
+          html: C,
+          what: 'Uma linha por loja e uma coluna por mês, com uma medida de cada vez (botão Gasto a mais / % acima / Pago / ÷ faturamento) e o Período no fim — como a árvore do Preço do item mês a mês, sem acordeão.',
+          alt: '94 linhas, 12 colunas de número (rola para o lado em notebook).',
+          pro: 'Compara a loja mês a mês e as lojas entre si numa tela só, sem abrir nada. Fácil de ver mês ruim (calculadora soma a linha).',
+          con: 'Uma medida por vez. Não é acordeão (não é o que você descreveu). No celular, os meses vão para o "Ver mais".',
+        },
+        {
+          t: 'D — Região → loja → mês (três níveis)',
+          html: D_,
+          what: 'Primeiro as 5 regiões; abrindo a região, as lojas dela (período); abrindo a loja, os meses.',
+          alt: 'Fechada: 5 linhas. Região aberta: +9 a 32 lojas; loja aberta: +11 meses.',
+          pro: 'Começa curta e dá a visão por região de graça (a mesma do Lojas/Regiões do cartão de desempenho).',
+          con: 'Três cliques até o mês de uma loja. A visão por região já existe no cartão Gasto a mais ÷ faturamento.',
+        },
+        {
+          t: 'E — Lista loja × mês (sem acordeão)',
+          html: E,
+          what: 'Uma linha por loja em cada mês, com busca, filtros por coluna e ordenação livres — a mesma lista do botão Mês a mês do cartão Gasto a mais ÷ faturamento.',
+          alt: '~1.009 linhas, 50 por página.',
+          pro: 'Filtros e ordenação do DataReport sem restrição (ex.: filtrar % acima > 60%). Nada novo para aprender.',
+          con: 'Repete o que o cartão de desempenho já tem. Lista longa, sem o total da loja.',
+        },
+      ]
+      document.getElementById('props').innerHTML = PROPS.map(
+        (p) =>
+          `<section class="prop${p.rec ? ' rec' : ''}"><h2>${p.t}${p.rec ? '<span class="tag">Recomendada</span>' : ''}</h2><p class="what">${p.what}</p><div class="temas">${am('tl', 'Claro · computador · tela cheia', false, p.html)}${am('td', 'Escuro · computador · tela cheia', false, p.html)}<div class="linha-temas">${am('tl', 'Claro · celular', true, p.html)}${am('td', 'Escuro · celular', true, p.html)}</div></div><div class="meta"><div><b>Altura</b>${p.alt}</div><div><b>Prós</b><span class="pro">${p.pro}</span></div><div><b>Contras</b><span class="con">${p.con}</span></div></div></section>`
+      ).join('')
+      const bt = document.getElementById('tema')
+      const modos = ['sistema', 'light', 'dark']
+      let k = 0
+      bt.onclick = () => {
+        k = (k + 1) % 3
+        const m = modos[k]
+        if (m === 'sistema') document.documentElement.removeAttribute('data-theme')
+        else document.documentElement.setAttribute('data-theme', m)
+        bt.textContent =
+          'Tema: ' + (m === 'sistema' ? 'sistema' : m === 'light' ? 'claro' : 'escuro')
+      }
+    </script>
+  </body>
+</html>
