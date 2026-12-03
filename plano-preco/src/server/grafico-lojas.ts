@@ -6,6 +6,8 @@ import { defineHandler, HttpError, sql } from '@gia-cb/sdk/server'
 // das lojas (todos os preços > 0 do item — como o preço médio pago do Comparativo, C2) e o
 // melhor e o pior preço com a loja, os meses e as marcas (regras M1/M2 da Análise Marcas).
 // Devolve TODOS os itens de uma vez (~120 × ~94 lojas): trocar o item na tela é imediato.
+// Desde 03/12/2026 cada loja traz também a quantidade, o pago e o "pelo melhor preço da rede"
+// (o cartão Preço do item nas lojas da Visão geral — conceito §22.1).
 // Ficam fora a loja de teste, as linhas de total e as de categoria.
 //
 // REGRA: handler auto-contido — só importa de @gia-cb/sdk/server.
@@ -26,6 +28,14 @@ interface PrecoNaLoja {
   maximo: number
   /** Meses com compra no período. */
   meses: number
+  /** Quantidade comprada e o pago (preço × quantidade) no período. */
+  quantidade: number
+  pago: number
+  /**
+   * O que as mesmas compras custariam pelo MENOR preço da rede no mês (todas as lojas, não só
+   * as escolhidas), × quantidade — a mesma conta do gasto a mais da Visão geral (VG2).
+   */
+  pelo: number
 }
 
 interface Extremo {
@@ -164,13 +174,13 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
           minimo: string
           maximo: string
           meses: number | string
+          quantidade: string
+          pago: string
+          pelo: string
         }>
       >`
-        select max(nivel_1) as nivel_1, indice_formatado as indice, descricao_indice as descricao,
-               max(nullif(medida, '')) as medida, loja,
-               sum(preco) as soma, count(*) as n, min(preco) as minimo, max(preco) as maximo,
-               count(distinct ano * 100 + mes) as meses
-        from (
+        with base as (
+        select * from (
           -- O plano de preço (docs/conceito.md §20): o último plano válido de cada operação e
           -- mês, um item por linha (sem as categorias), sem a loja de teste (999); preço e
           -- quantidade vazios contam como zero.
@@ -195,7 +205,20 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
         ) as fato
         where ano * 100 + mes between ${inicio} and ${fim}
           and preco > 0
-          and loc_ref = any(${escolha.refs})
+        ),
+        -- O menor preço de cada produto no mês, na rede inteira (como o est da Visão geral).
+        est as (
+          select ano, mes, indice_formatado, descricao_indice, min(preco) as menor
+          from base group by ano, mes, indice_formatado, descricao_indice
+        )
+        select max(nivel_1) as nivel_1, indice_formatado as indice, descricao_indice as descricao,
+               max(nullif(medida, '')) as medida, loja,
+               sum(preco) as soma, count(*) as n, min(preco) as minimo, max(preco) as maximo,
+               count(distinct ano * 100 + mes) as meses,
+               sum(quantidade) as quantidade, sum(preco * quantidade) as pago,
+               sum(menor * quantidade) as pelo
+        from base join est using (ano, mes, indice_formatado, descricao_indice)
+        where loc_ref = any(${escolha.refs})
         group by indice_formatado, descricao_indice, loja
       `
     ),
@@ -296,6 +319,9 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
       minimo: numero(l.minimo) ?? 0,
       maximo: numero(l.maximo) ?? 0,
       meses: Number(l.meses) || 0,
+      quantidade: numero(l.quantidade) ?? 0,
+      pago: numero(l.pago) ?? 0,
+      pelo: numero(l.pelo) ?? 0,
     })
   }
 

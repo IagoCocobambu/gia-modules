@@ -588,5 +588,8 @@ cartões da Visão geral — mês a mês, itens por categoria, itens e lojas/reg
 tabela é declarado uma vez (`src/colunas-do-painel.tsx`) e vira a coluna do `DataReport` e a do
 Excel do Exportar dele (linhas filtradas). Clicar numa barra ainda não marca a linha: o
 `BarrasRanking` é cópia (padrão 16) e não avisa o clique — a melhoria vai na referência
-(`dashboard-contas`) antes. Faltam os cartões Preço do item nas lojas, Consumo e Preços fora do
-padrão, e tirar as abas antigas.
+(`dashboard-contas`) antes. Feito também (03/12/2026): o cartão **Preço do item nas lojas**
+(`CartaoPrecoNasLojas`, dados do `grafico-lojas`): preço médio = pago ÷ quantidade (sem quantidade,
+a média dos preços lançados); gasto a mais contra o menor preço da rede no mês, como VG2 — a soma
+das lojas bate com o item da Visão geral. Faltam os cartões Consumo e Preços fora do padrão, e
+tirar as abas antigas.

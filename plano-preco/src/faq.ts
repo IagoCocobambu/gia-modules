@@ -133,6 +133,22 @@ quantas lojas entraram.
   item que tem preço fora do padrão no período; passe o mouse na barra para ver o pago, quanto ficou
   acima do melhor preço e quantos preços fora do padrão. As setas embaixo mostram os outros itens.
 
+## Preço do item nas lojas
+
+Escolha o item no seletor do cartão (abre no item com mais gasto a mais; dá para buscar pelo nome).
+O gráfico ordena as lojas pelo **preço médio pago** no período — o pago dividido pela quantidade —
+e a linha tracejada é o preço médio das operações escolhidas juntas. Embaixo do título aparecem o
+**melhor** e o **pior preço** lançados no período, com a loja e o mês. Passe o mouse na barra para
+ver a quantidade, o pago e o gasto a mais da loja.
+
+Expandido, a tabela traz cada loja no item: preço médio, gasto a mais, quanto ficou acima do
+melhor preço, pago, quantidade, unidade, menor e maior preço lançados e em quantos meses comprou.
+
+Em **Todos os itens** (a primeira opção do seletor), o gráfico ordena as lojas pelo **gasto a mais**
+somado de todos os itens, e a tabela expandida traz **cada loja em cada item** — busque a loja para
+ver tudo o que ela comprou no período, ou o item para comparar as lojas. O gasto a mais é sempre
+contra o **menor preço da rede no mês**, a mesma conta dos números do alto.
+
 ## Desempenho das lojas
 
 O botão **Lojas / Regiões** escolhe o que aparece. O gráfico ordena pelo **gasto a mais ÷

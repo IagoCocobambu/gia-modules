@@ -307,6 +307,11 @@ export interface PrecoNaLoja {
   maximo: number
   /** Meses com compra no período. */
   meses: number
+  /** Quantidade comprada e o pago (preço × quantidade) no período. */
+  quantidade: number
+  pago: number
+  /** As mesmas compras pelo menor preço da rede no mês (gasto a mais = pago − pelo). */
+  pelo: number
 }
 
 /** O melhor ou o pior preço de um item: a loja, os meses e as marcas. */

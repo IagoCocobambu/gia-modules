@@ -374,3 +374,133 @@ export function camposLojas(por: 'loja' | 'regiao'): Campo<DesempenhoDaUnidade>[
     },
   ]
 }
+
+/** Uma loja num item (cartão Preço do item nas lojas). */
+export interface LinhaLojaItem {
+  loja: string
+  item: string
+  categoria: string
+  medida: string
+  quantidade: number
+  pago: number
+  pelo: number
+  minimo: number
+  maximo: number
+  meses: number
+  /** Pago ÷ quantidade; sem quantidade, a média dos preços lançados. */
+  medio: number
+}
+
+/** As lojas de um item (`comItem` = falso) ou cada loja em cada item (`comItem` = verdadeiro). */
+export function camposLojaItem(comItem: boolean): Campo<LinhaLojaItem>[] {
+  const item: Campo<LinhaLojaItem>[] = comItem
+    ? [
+        {
+          id: 'item',
+          titulo: 'Item',
+          tipo: 'texto',
+          valor: (l) => l.item,
+          mobile: 'primary',
+          largura: 44,
+          celula: (l) => <span className="whitespace-nowrap">{l.item}</span>,
+        },
+      ]
+    : []
+  return [
+    {
+      id: 'loja',
+      titulo: 'Loja',
+      tipo: 'texto',
+      valor: (l) => l.loja,
+      mobile: 'primary',
+      largura: 30,
+      celula: (l) => <span className="whitespace-nowrap font-medium">{l.loja}</span>,
+    },
+    ...item,
+    {
+      id: 'medio',
+      titulo: 'Preço médio',
+      tipo: 'moeda',
+      valor: (l) => l.medio,
+      mobile: 'primary',
+      largura: 14,
+    },
+    {
+      id: 'aMais',
+      titulo: 'Gasto a mais',
+      tipo: 'moeda',
+      valor: (l) => l.pago - l.pelo,
+      mobile: comItem ? 'detail' : 'primary',
+      largura: 18,
+      destaque: true,
+    },
+    {
+      id: 'acima',
+      titulo: 'Acima do melhor preço',
+      tipo: 'pct',
+      valor: (l) => (l.pelo > 0 ? l.pago / l.pelo - 1 : null),
+      mobile: 'detail',
+      largura: 14,
+    },
+    {
+      id: 'pago',
+      titulo: 'Pago',
+      tipo: 'moeda',
+      valor: (l) => l.pago,
+      mobile: 'detail',
+      largura: 18,
+    },
+    {
+      id: 'quantidade',
+      titulo: 'Quantidade',
+      tipo: 'numero',
+      valor: (l) => l.quantidade,
+      mobile: 'detail',
+      largura: 13,
+    },
+    {
+      id: 'unidade',
+      titulo: 'Unidade',
+      tipo: 'texto',
+      valor: (l) => formatUnidade(l.medida) || null,
+      mobile: 'detail',
+      largura: 9,
+    },
+    {
+      id: 'minimo',
+      titulo: 'Menor preço',
+      tipo: 'moeda',
+      valor: (l) => l.minimo,
+      mobile: 'detail',
+      largura: 14,
+    },
+    {
+      id: 'maximo',
+      titulo: 'Maior preço',
+      tipo: 'moeda',
+      valor: (l) => l.maximo,
+      mobile: 'detail',
+      largura: 14,
+    },
+    {
+      id: 'meses',
+      titulo: 'Meses com compra',
+      tipo: 'numero',
+      valor: (l) => l.meses,
+      mobile: 'detail',
+      largura: 10,
+    },
+    ...(comItem
+      ? [
+          {
+            id: 'categoria',
+            titulo: 'Categoria',
+            tipo: 'texto',
+            valor: (l) => l.categoria || null,
+            mobile: 'detail',
+            largura: 24,
+          } as Campo<LinhaLojaItem>,
+        ]
+      : []),
+  ]
+}

@@ -11,16 +11,8 @@ import {
   type ColumnDef,
 } from '@gia-cb/ui'
 import { cn } from '@gia-cb/ui/cn'
-import {
-  camposLojas,
-  camposMeses,
-  CAMPOS_ITENS,
-  colunasDosCampos,
-  excelDosCampos,
-  type Campo,
-  type MesDoPainel,
-} from '../colunas-do-painel'
-import { exportarTabelaDoCartao, exportarVisaoGeral } from '../exportar'
+import { camposLojas, camposMeses, CAMPOS_ITENS, type MesDoPainel } from '../colunas-do-painel'
+import { exportarVisaoGeral } from '../exportar'
 import { COR } from '../graficos'
 import {
   formatMes,
@@ -48,6 +40,8 @@ import {
   type DesempenhoDaUnidade,
 } from '../visao-geral'
 import { CartaoPainel } from './CartaoPainel'
+import { CartaoPrecoNasLojas } from './CartaoPrecoNasLojas'
+import { TabelaDoCartao } from './TabelaDoCartao'
 import { BarrasRanking, type ItemRanking } from './graficos/BarrasRanking'
 import { CartaoKpi } from './graficos/CartaoKpi'
 import { ColunasAgrupadas, LegendaDeSeries } from './graficos/ColunasAgrupadas'
@@ -90,52 +84,6 @@ function pct1(v: number | null): string {
   return v === null
     ? '—'
     : `${(v * 100).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`
-}
-
-/** A tabela de um cartão em tela cheia: o `DataReport` com o Exportar em Excel. */
-function TabelaDoCartao<T>({
-  campos,
-  dados,
-  nome,
-  contexto,
-  countNoun,
-  busca,
-  preencher,
-  consulta,
-}: {
-  campos: Campo<T>[]
-  dados: T[]
-  /** Nome da planilha e do arquivo. */
-  nome: string
-  contexto: string
-  countNoun: string
-  busca: string
-  preencher: boolean
-  consulta: Consulta
-}) {
-  const colunas = useMemo(() => colunasDosCampos(campos), [campos])
-  return (
-    <DataReport<T>
-      columns={colunas}
-      data={dados}
-      countNoun={countNoun}
-      pageSize={50}
-      enableSorting
-      globalSearch
-      searchPlaceholder={busca}
-      calculadora
-      fillHeight={preencher}
-      fullscreenToggle={false}
-      onExport={async (linhas) => {
-        try {
-          await exportarTabelaDoCartao(nome, contexto, excelDosCampos(campos), linhas, consulta)
-        } catch (e) {
-          console.error('[plano-preco] exportar tabela do cartão:', e)
-          toast.error('Não foi possível gerar o Excel. Tente de novo.')
-        }
-      }}
-    />
-  )
 }
 
 function Secao({
@@ -546,7 +494,7 @@ export function AbaVisaoGeral({
                     ]}
                     formatarEixo={formatMoedaCurta}
                     formatarValor={(v) => (v === null ? '—' : formatMoeda(v))}
-                    altura={cheia ? 200 : 240}
+                    altura={cheia ? 180 : 240}
                   />
                 </>
               )}
@@ -605,7 +553,7 @@ export function AbaVisaoGeral({
                         ? '—'
                         : `${v.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`
                     }
-                    altura={cheia ? 200 : 240}
+                    altura={cheia ? 180 : 240}
                   />
                 </>
               )}
@@ -680,8 +628,12 @@ export function AbaVisaoGeral({
               titulo="Itens com mais gasto a mais"
               descricao="Onde negociar primeiro: o que se pagou acima do melhor preço da rede em cada item. ⚠ = o item tem preço fora do padrão no período (ex.: o preço do kg num item comprado por balde)."
               compacto={compacto}
-              grafico={() => (
-                <BarrasRanking itens={itensRanking} substantivoPlural="itens" porPagina={8} />
+              grafico={(cheia) => (
+                <BarrasRanking
+                  itens={itensRanking}
+                  substantivoPlural="itens"
+                  porPagina={cheia && !compacto ? 5 : 8}
+                />
               )}
               tabela={({ preencher }) => (
                 <TabelaDoCartao
@@ -697,6 +649,14 @@ export function AbaVisaoGeral({
               )}
             />
           </div>
+        </Secao>
+
+        <Secao titulo="Lojas" tourId={comTour ? 'plano-preco-visao-precos' : undefined}>
+          <CartaoPrecoNasLojas
+            consulta={consulta}
+            itemInicial={dados.itens[0]?.nome ?? null}
+            compacto={compacto}
+          />
         </Secao>
 
         <Secao
@@ -722,14 +682,14 @@ export function AbaVisaoGeral({
             }
             descricao="O que a loja pagou acima do melhor preço da rede, dividido pelo faturamento dela no período (só os meses com faturamento). A régua é o das operações escolhidas juntas. Expandido: a tabela com todas."
             compacto={compacto}
-            grafico={() => (
+            grafico={(cheia) => (
               <BarrasRanking
                 itens={unidadesRanking}
                 referencia={rede === null ? null : rede * 100}
                 referenciaFormatada={formatPercentual(rede)}
                 rotuloReferencia="operações escolhidas"
                 substantivoPlural={por === 'loja' ? 'lojas' : 'regiões'}
-                porPagina={10}
+                porPagina={cheia && !compacto ? 5 : 10}
               />
             )}
             tabela={({ preencher }) => (

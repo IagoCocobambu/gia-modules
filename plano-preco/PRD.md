@@ -156,7 +156,12 @@ categoria e itens com mais gasto a mais; lojas e regiões pelo gasto a mais ÷ f
 Exportar com 5 planilhas. Handler `visao-geral`. Cada cartão de gráfico **expande em tela cheia**
 com o gráfico no alto e o `DataReport` completo embaixo (conceito §22.1, proposta B): mês a mês,
 itens por categoria, itens (com quantidade, preço médio, menor e maior preço, lojas) e lojas ou
-regiões — busca, filtros, ordenação, calculadora e Exportar das linhas filtradas.
+regiões — busca, filtros, ordenação, calculadora e Exportar das linhas filtradas. Cartão **Preço
+do item nas lojas** (no lugar do Plano Individual e dos Gráficos Comparativos): o item escolhido
+(abre no de maior gasto a mais), o ranking das lojas pelo preço médio pago (pago ÷ quantidade) com
+a régua das operações escolhidas e o melhor e o pior preço; expandido, as lojas do item; em Todos os
+itens, cada loja em cada item. Dados do `grafico-lojas`, que passou a devolver o pago e o "pelo
+melhor preço da rede" por loja e item (o gasto a mais bate com o da Visão geral).
 
 ### RF-11: Aba Gráfico Comparativo (Lojas)
 

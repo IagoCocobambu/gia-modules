@@ -15,6 +15,15 @@ Primeira versão, a partir do painel **Plano de Preços** do Superset sobre
   em cada item e categoria, a quantidade, o menor e o maior preço e quantas lojas compraram.
   Clicar numa barra ainda não marca a linha na tabela (o `BarrasRanking` é cópia e não avisa o
   clique). As abas antigas seguem no trilho até virarem cartões.
+- **Cartão Preço do item nas lojas (03/12/2026)**: no lugar do Plano Individual e dos Gráficos
+  Comparativos. Seletor do item (abre no de maior gasto a mais; "Todos os itens" no topo), ranking
+  das lojas pelo preço médio pago (pago ÷ quantidade) com a régua das operações escolhidas, melhor e
+  pior preço no subtítulo. Expandido: as lojas do item; em Todos os itens, cada loja em cada item
+  (6.563 linhas em jan–out/2026). O `grafico-lojas` passou a devolver, por loja e item, a
+  quantidade, o pago e as mesmas compras pelo menor preço da rede no mês — conferido: a soma das
+  lojas bate com o gasto a mais e o pago dos itens da Visão geral. Em tela cheia o ranking mostra
+  5 barras por página (sobra altura para a tabela num notebook de 768 px); no celular o botão de
+  expandir fica na linha do título.
 - **Aba Visão geral (03/12/2026)**: começo do redesenho no modelo do Dashboard de Contas
   (docs/conceito.md §21–22). Primeira aba, a tela abre nela (proposta B de
   `docs/artefatos/visao-geral-propostas.html`): cartões de pago, gasto a mais, % acima do melhor

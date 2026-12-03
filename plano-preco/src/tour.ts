@@ -60,6 +60,14 @@ export const tour = defineTour({
       placement: 'top',
     },
     {
+      id: 'visao-precos',
+      screen: '/plano-preco',
+      target: '[data-tour="plano-preco-visao-precos"]',
+      title: 'Preço do item nas lojas',
+      body: 'Escolha um **item** e veja o **preço médio** que cada loja pagou, com a régua das operações escolhidas e o melhor e o pior preço. Em **Todos os itens**, expandido, a tabela traz cada loja em cada item.',
+      placement: 'top',
+    },
+    {
       id: 'visao-lojas',
       screen: '/plano-preco',
       target: '[data-tour="plano-preco-visao-lojas"]',

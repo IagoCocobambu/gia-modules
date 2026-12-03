@@ -63,12 +63,13 @@ export function CartaoPainel({
           cheia ? cn('min-h-0 flex-1 gap-3', compacto && 'overflow-y-auto') : className
         )}
       >
+        {/* No celular: título e botão na 1ª linha, a ação (o seletor) embaixo, na largura
+            toda. Do `sm` para cima: título, ação e botão na mesma linha. */}
         <div className="flex flex-wrap items-start gap-2">
           <div className="min-w-[11rem] flex-1">
             <h3 className="text-sm font-semibold text-foreground">{titulo}</h3>
             <p className="text-xs text-muted-foreground">{descricao}</p>
           </div>
-          {acao && <div className="max-w-full shrink-0">{acao}</div>}
           <Dica content={cheia ? 'Sair da tela cheia (Esc)' : 'Expandir com a tabela completa'}>
             <Button
               variant="ghost"
@@ -77,7 +78,7 @@ export function CartaoPainel({
               aria-pressed={cheia}
               onClick={() => setCheia((v) => !v)}
               className={cn(
-                'h-8 w-8 shrink-0 transition-opacity duration-fast [@media(hover:none)]:h-10 [@media(hover:none)]:w-10',
+                'h-8 w-8 shrink-0 transition-opacity duration-fast sm:order-last [@media(hover:none)]:h-10 [@media(hover:none)]:w-10',
                 !cheia &&
                   'opacity-0 group-focus-within/cartao:opacity-100 group-hover/cartao:opacity-100 [@media(hover:none)]:opacity-100'
               )}
@@ -89,6 +90,7 @@ export function CartaoPainel({
               )}
             </Button>
           </Dica>
+          {acao && <div className="w-full min-w-0 sm:w-auto sm:max-w-full sm:shrink-0">{acao}</div>}
         </div>
         <div className={cn('min-w-0', cheia && 'shrink-0')}>{grafico(cheia)}</div>
         {cheia && tabela && (
