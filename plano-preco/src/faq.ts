@@ -379,7 +379,7 @@ A aba **Por índice** responde “quem é o maior e o menor **neste** índice?�
 loja escolhida (ou uma região, um estado, em **Linhas**) e cada **coluna** é um índice: o **TOTAL
 DO PLANO**, uma **categoria** (Camarão, Peixes e frutos do mar…) ou um **item**. A aba abre com
 as 7 categorias e o total; o seletor **Índices** marca e desmarca (a busca acha o item pelo nome
-ou pelo número). As colunas ficam sempre na ordem do plano.
+ou pelo número; **Selecionar todas**, no pé da lista, marca tudo — ou só o que a busca achou). As colunas ficam sempre na ordem do plano.
 
 **Para ordenar**, clique no nome da coluna: a 1ª vez, do maior para o menor; a 2ª, do menor para
 o maior; a 3ª volta à ordem das lojas. A aba abre ordenada pela primeira coluna, do maior. Quem

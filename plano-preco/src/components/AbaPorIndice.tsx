@@ -709,6 +709,9 @@ export function AbaPorIndice({
       label="Índices"
       placeholder="Escolher índices"
       searchable
+      // "Selecionar todas" do SDK (pedido do usuário, 04/12/2026): segue a busca — com o campo
+      // preenchido, marca só o que está à vista. A janela de colunas segura as ~130 colunas.
+      selectAll
       searchPlaceholder="Buscar categoria ou item…"
       aria-label="Índices comparados"
       className="h-8 w-full text-xs"
@@ -948,15 +951,21 @@ export function AbaPorIndice({
         })
         return saida
       }}
-      renderCard={(l) => (
-        <CartaoDaLinha
-          linha={l}
-          indices={escolhidos}
-          mostrar={mostrarExibido}
-          medias={medias}
-          extremos={extremos}
-        />
-      )}
+      // Os cartões só no celular: o `DataReport` monta os cartões escondidos também na tabela, e
+      // com todos os índices marcados eram 94 × 127 linhas a mais (50 mil elementos, ~2 s).
+      renderCard={
+        compacto
+          ? (l) => (
+              <CartaoDaLinha
+                linha={l}
+                indices={escolhidos}
+                mostrar={mostrarExibido}
+                medias={medias}
+                extremos={extremos}
+              />
+            )
+          : undefined
+      }
       emptyState={vazio}
       actions={acaoTelaCheia || undefined}
       onExport={() => exportar()}

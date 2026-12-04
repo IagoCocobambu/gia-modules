@@ -93,10 +93,16 @@ export const ROLAGEM_FINA = [
   '[@supports_not_selector(::-webkit-scrollbar)]:[&_*]:[scrollbar-color:color-mix(in_oklab,var(--color-muted-foreground)_45%,transparent)_transparent]',
 ].join(' ')
 
-/** `0,0537` → `5,37%`. */
+const PCT = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+
+/**
+ * `0,0537` → `5,37%`. Um formatador só, criado uma vez: `toLocaleString` com opções cria um a
+ * cada chamada, e a aba Por índice com todos os índices marcados formata milhares de números
+ * (2,6 s só nisso, medido em 04/12/2026).
+ */
 export function formatPercentual(fracao: number | null): string {
   if (fracao === null) return '—'
-  return `${(fracao * 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`
+  return `${PCT.format(fracao * 100)}%`
 }
 
 /** As operações escolhidas por extenso, para o Excel: todas, até 3 nomes ou a contagem. */

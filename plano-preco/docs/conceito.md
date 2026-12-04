@@ -725,7 +725,7 @@ usuário: A, igual ao modelo, em % do faturamento**. Terceira aba, depois da Com
 
 As lojas escolhidas nas **linhas** (ou regiões, estados — **Linhas**) e os **índices** escolhidos
 nas **colunas**: o **TOTAL DO PLANO**, uma **categoria** ou um **item** (o `MultiSelect` do SDK,
-com busca; abre com as 7 categorias e o total; colunas sempre na ordem do plano). Clicar no
+com busca e **Selecionar todas** — que segue a busca; abre com as 7 categorias e o total; colunas sempre na ordem do plano). Clicar no
 cabeçalho ordena (maior → menor → ordem da lista); abre ordenada pela 1ª coluna, do maior. A linha
 **Média das linhas** fica fixa no alto. À direita, o **gráfico de ranking** (`BarrasRanking`, cópia
 do modelo) do índice que ordena, com a média tracejada e páginas pelo tamanho do quadro.

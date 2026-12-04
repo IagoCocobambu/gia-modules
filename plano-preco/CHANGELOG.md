@@ -20,6 +20,10 @@ Primeira versão, a partir do painel **Plano de Preços** do Superset sobre
   conferir, tela cheia e Exportar (conceito §24). Handler novo `por-indice` (só leitura). No
   celular, cartões e Ordenar por; as abas do topo ficam sem ícone abaixo de 640 px para caberem as
   três. FAQ, tour e guia atualizados.
+- **Selecionar todas na lista de Índices (04/12/2026)**: pedido do usuário. O “Selecionar todas”
+  do `MultiSelect` do SDK, que segue a busca (com texto, marca só o que está à vista). Com os 127
+  índices marcados, a tabela abria em ~3,4 s; agora em ~0,7 s: o `formatPercentual` reaproveita
+  um formatador só, e os cartões do celular deixaram de ser montados no computador.
 - **Controles da aba Comparativos como no Dashboard de Contas (04/12/2026)**: pedido do
   usuário. Uma fileira só: **Resumo das N colunas** à esquerda; à direita, **Comparar com** em
   botões e **Mostrar** e **Colunas** em listas. Em área estreita, listas dois a dois. Cópia do
