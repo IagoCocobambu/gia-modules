@@ -71,15 +71,16 @@ export function formatar(tipo: Tipo, v: string | number | null): string {
 }
 
 /**
- * O valor do campo formatado pelo tipo (alinhado à direita quando é número). Função, não
- * componente: este arquivo não exporta componentes (react-refresh do host).
+ * O valor do campo formatado pelo tipo, à esquerda como todo valor de tabela (padrão 21 do
+ * workspace; número com `tabular-nums`). Função, não componente: este arquivo não exporta
+ * componentes (react-refresh do host).
  */
 export function valorDoCampo<T>(campo: Campo<T>, v: string | number | null, grupo = false) {
   return (
     <span
       className={cn(
         'whitespace-nowrap',
-        campo.tipo !== 'texto' && 'block text-right tabular-nums',
+        campo.tipo !== 'texto' && 'tabular-nums',
         campo.destaque && 'font-medium text-warning',
         grupo && 'font-semibold',
         v === null && 'text-muted-foreground'
@@ -971,7 +972,7 @@ export function camposConsumo(comItem: boolean): Campo<LinhaConsumo>[] {
       mobile: 'primary',
       largura: 16,
       celula: (l) => (
-        <span className="block whitespace-nowrap text-right font-medium tabular-nums">
+        <span className="whitespace-nowrap font-medium tabular-nums">
           {l.porMilhao === null
             ? '—'
             : `${formatConsumo(l.porMilhao)}${formatUnidade(l.medida) ? ` ${formatUnidade(l.medida)}` : ''}`}
@@ -1055,7 +1056,7 @@ export const CAMPOS_FORA: Campo<PrecoForaDoPadrao>[] = [
     mobile: 'primary',
     largura: 15,
     celula: (f) => (
-      <span className="block whitespace-nowrap text-right font-semibold tabular-nums text-warning">
+      <span className="whitespace-nowrap font-semibold tabular-nums text-warning">
         {formatMoeda(f.preco)}
         {formatUnidade(f.medida) && (
           <span className="font-normal text-muted-foreground">/{formatUnidade(f.medida)}</span>

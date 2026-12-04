@@ -50,6 +50,9 @@ Primeira versão, a partir do painel **Plano de Preços** do Superset sobre
   `docs/artefatos/pago-por-loja-propostas.html`): uma linha por loja com o período, pelo número
   da loja (01.CB GOIANIA primeiro), e os meses dela ao abrir. Componente novo `TabelaMesAMes`; o
   `TabelaEmArvore` ganhou `contagem` e `colunaDoItem`. Sem mudança no servidor.
+- **Tabelas alinhadas à esquerda (04/12/2026)**: pedido do usuário (padrão 21 do workspace).
+  Títulos e valores de todas as colunas à esquerda, inclusive números (com `tabular-nums`):
+  saiu o `text-right` do `valorDoCampo` e das células do Consumo e dos Preços fora do padrão.
 - **Gasto por categoria expandido em árvore (04/12/2026)**: pedido do usuário ("onde encontro o
   plano consolidado?"). A tabela do cartão expandido virou a árvore categoria → item
   (`TabelaEmArvore`), na ordem do plano, como o Plano Consolidado: a linha da categoria soma o
