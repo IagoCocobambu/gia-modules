@@ -120,7 +120,7 @@ que responde e o que é cada coluna da tabela completa.
 | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
 | **Pago no período**            | A soma de preço × quantidade de **todos os itens, de todas as categorias, de todas as lojas escolhidas** no campo Operações, em todos os meses do período. | Tamanho do gasto.                                                 |
 | **Gasto a mais**               | Quanto se pagou acima do melhor preço da rede.                                                                                                             | O tamanho da oportunidade de economia, em reais.                  |
-| **Acima do melhor preço**      | O gasto a mais em %.                                                                                                                                       | Mostra se a rede compra bem ou mal, independente do tamanho.      |
+| **Acima do melhor preço**      | Gasto a mais ÷ **pelo melhor preço** (não ÷ pago). Ex.: R$ 400 a mais sobre R$ 600 pelo melhor preço = 66,7%.                                              | Mostra se a rede compra bem ou mal, independente do tamanho.      |
 | **Gasto a mais ÷ faturamento** | O gasto a mais como parte da receita.                                                                                                                      | Traduz o problema para a linguagem do resultado: "x% da receita". |
 
 Cada número vem com a **variação** contra o período de **Comparar com**. A variação compara
@@ -150,20 +150,20 @@ período de comparação.
 **Tabela completa dos dois cartões de evolução** (uma linha por mês). O botão **Geral / Por loja**
 troca entre a rede somada e uma árvore **loja → mês** (as lojas em ordem de número: 01, 02…).
 
-| Coluna                                            | O que é                                                      | Para que serve                                                    |
-| ------------------------------------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------- |
-| **Mês** (ou **Loja / mês** no Por loja)           | O mês (e a loja, no Por loja).                               | Identifica a linha.                                               |
-| **Lojas**                                         | Quantas lojas lançaram plano no mês.                         | Avisa quando o mês está incompleto (poucas lojas = número baixo). |
-| **Pago**                                          | O que se pagou no mês.                                       | Gasto real.                                                       |
-| **Pelo melhor preço**                             | O que as mesmas compras custariam pelo melhor preço da rede. | Custo ideal.                                                      |
-| **Gasto a mais**                                  | Pago − pelo melhor preço.                                    | Economia possível no mês.                                         |
-| **Acima do melhor preço**                         | O gasto a mais em %.                                         | Compara meses entre si.                                           |
-| **Faturamento**                                   | O que as lojas venderam no mês.                              | Régua de tamanho.                                                 |
-| **Gasto a mais ÷ faturamento**                    | Quanto da receita do mês foi gasto a mais.                   | Impacto no resultado.                                             |
-| **Gasto total ÷ faturamento**                     | Quanto da receita do mês foi gasto nos itens do plano.       | Peso das compras na receita.                                      |
-| **Mês do ano anterior** / **do período anterior** | O mês com que a linha é comparada.                           | Mostra contra o que se está comparando.                           |
-| **Acima do melhor preço (comparação)**            | O % acima naquele mês de comparação.                         | O "antes".                                                        |
-| **Diferença do acima**                            | % acima de agora − % acima da comparação, em pontos (p.p.).  | Negativo = melhorou; positivo = piorou.                           |
+| Coluna                                            | O que é                                                                                                       | Para que serve                                                    |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| **Mês** (ou **Loja / mês** no Por loja)           | O mês (e a loja, no Por loja).                                                                                | Identifica a linha.                                               |
+| **Lojas**                                         | Quantas lojas lançaram plano no mês.                                                                          | Avisa quando o mês está incompleto (poucas lojas = número baixo). |
+| **Pago**                                          | O que se pagou no mês.                                                                                        | Gasto real.                                                       |
+| **Pelo melhor preço**                             | O que as mesmas compras custariam pelo melhor preço da rede.                                                  | Custo ideal.                                                      |
+| **Gasto a mais**                                  | Pago − pelo melhor preço.                                                                                     | Economia possível no mês.                                         |
+| **Acima do melhor preço**                         | Gasto a mais ÷ **pelo melhor preço** (não ÷ pago). Ex.: R$ 400 a mais sobre R$ 600 pelo melhor preço = 66,7%. | Compara meses entre si.                                           |
+| **Faturamento**                                   | O que as lojas venderam no mês.                                                                               | Régua de tamanho.                                                 |
+| **Gasto a mais ÷ faturamento**                    | Quanto da receita do mês foi gasto a mais.                                                                    | Impacto no resultado.                                             |
+| **Gasto total ÷ faturamento**                     | Quanto da receita do mês foi gasto nos itens do plano.                                                        | Peso das compras na receita.                                      |
+| **Mês do ano anterior** / **do período anterior** | O mês com que a linha é comparada.                                                                            | Mostra contra o que se está comparando.                           |
+| **Acima do melhor preço (comparação)**            | O % acima naquele mês de comparação.                                                                          | O "antes".                                                        |
+| **Diferença do acima**                            | % acima de agora − % acima da comparação, em pontos (p.p.).                                                   | Negativo = melhorou; positivo = piorou.                           |
 
 ### 5.4 Composição — "Gasto por categoria"
 
