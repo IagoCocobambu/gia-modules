@@ -883,3 +883,26 @@ módulo (`<id>.ler`): quem vê os dados na tela pode baixá-los. Não é preciso
   não libera nada, até a equipe do SDK responder
   (`couvert/docs/questionamentos-sdk/Q-03-permissao-modulo-so-leitura.md`).
 - A FAQ, o `PRD.md` e o `INTEGRATION.md` dizem qual permissão libera o Exportar.
+
+## Padrões de alinhamento
+
+### 21. Tabela: tudo alinhado à esquerda, títulos e valores
+
+Toda tabela que o módulo mostra na tela alinha **à esquerda** o **título** (cabeçalho) e o
+**valor** de **todas** as colunas — inclusive número, moeda, porcentagem, quantidade e data.
+Vale para o `DataReport` (lista e árvore), a linha de grupo da árvore, tabela simples em
+diálogo, cartão ou dica, e o cartão de cada linha no celular.
+
+- **Nada de alinhar à direita ou centralizar**: sem `text-right`, `text-center`,
+  `justify-end`, `ml-auto` ou `textAlign: 'right'` na célula, no cabeçalho ou no helper que
+  formata o valor (ex.: um `valorDoCampo` com `block text-right` perde o `text-right`).
+- Número continua com **`tabular-nums`**: os algarismos têm a mesma largura e a coluna segue
+  fácil de ler à esquerda.
+- O que vem **antes** do valor (o selo `3×` do padrão 6, o ⚠ de alerta) fica antes dele, também
+  à esquerda.
+- Se o SDK alinhar algum título ou valor por conta própria e não houver prop para mudar, siga
+  a regra geral (pergunte ao usuário e escreva o questionamento à equipe do SDK) em vez de
+  forçar com CSS por cima do componente.
+- **Módulo existente**: alinha na **próxima versão** dele (vai no `CHANGELOG.md`), não muda
+  sozinho no meio de uma versão já entregue.
+- Fora deste padrão: o Excel do Exportar e o PDF (padrão 17), que seguem as regras deles.
