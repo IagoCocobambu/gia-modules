@@ -341,10 +341,51 @@ Use o **Exportar** desta tabela para mandar a lista a quem corrige.
 
 ---
 
+## 5b. A aba Comparativos — as lojas lado a lado
+
+**O que mostra**: o plano nas linhas (cada **categoria**, que abre nos **itens**, na ordem do plano)
+e **uma coluna por loja** (ou por região, ou por estado). Cada loja é comparada com as **outras
+lojas escolhidas** — nada de fora da seleção entra na conta. Verde = a loja paga **mais barato**
+que a referência; vermelho = **mais caro**; quanto mais forte, mais longe (degraus de 2%, 5%, 10%
+e 20%).
+
+**Pergunta que responde**: "Neste item, **quais das minhas lojas pagam mais caro que as outras**,
+e quanto dinheiro isso dá?" e "Qual **região** compra mais caro?"
+
+**Os três botões de cima**:
+
+| Botão            | Opções                      | O que muda                                                                                                                          |
+| ---------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| **Comparar com** | Média · Melhor · Pior       | A régua: o preço médio das lojas escolhidas (quem compra mais pesa mais), o menor preço entre elas ou o maior.                      |
+| **Mostrar**      | Preço · Δ · Ganho R$ · Tudo | Quais números aparecem em cada loja. **Tudo** mostra os três; um só deixa a grade estreita, bom para olhar muitas lojas de uma vez. |
+| **Colunas**      | Operação · Região · Estado  | Uma coluna por loja, ou as lojas somadas por região ou estado (o cabeçalho diz quantas: **NE · 16**).                               |
+
+**As colunas da grade**:
+
+| Coluna                            | O que é                                                                                                    | Para que serve                                                             |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| **Categoria / item**              | A categoria (abre nos itens) e o item, com a unidade.                                                      | Identifica a linha.                                                        |
+| **Média** / **Melhor** / **Pior** | No bloco **Lojas selecionadas**: o preço médio, o menor e o maior preço do item entre as lojas escolhidas. | Mostra a régua; o número em azul é a que está em uso.                      |
+| **Preço** (por loja)              | Pago ÷ quantidade da loja no item. Na linha da categoria, o **pago** da loja na categoria.                 | O preço que a loja pagou.                                                  |
+| **Δ** (por loja)                  | Quanto o preço da loja está acima (+) ou abaixo (−) da régua.                                              | Compara lojas de tamanhos diferentes.                                      |
+| **Ganho R$** (por loja)           | (preço da loja − régua) × quantidade da loja. **+** = economia possível; **−** = o que ela já economiza.   | Mostra **onde está o dinheiro**: o mesmo % pesa mais em quem compra muito. |
+
+**Exemplo**: a régua é a média, R$ 79,47 o kg de filé mignon. A loja pagou R$ 81,99 e comprou
+3.500 kg: **Δ +3,2%** e **Ganho +R$ 8,8 mil** — o que ela economizaria pagando a média.
+
+**Cuidados**: item que **uma loja só** comprou não tem régua ("—"). A linha da categoria não tem
+preço (somaria kg com litro); ela mostra o Δ e o Ganho da categoria inteira. A linha acima da
+grade diz quanto as lojas pagaram acima da régua, a coluna mais cara e as operações escolhidas
+**sem plano** no período (que ficam de fora).
+
+---
+
 ## 6. Exportar para o Excel
 
 - **Exportar no alto do painel**: um arquivo com 5 planilhas (**Mês a mês**, **Categorias**,
   **Itens**, **Lojas** e **Preços fora do padrão**).
+- **Exportar da aba Comparativos**: a grade, uma linha por item e uma de total por categoria, com
+  a régua e os números que o **Mostrar** escolheu em cada loja (ou região, estado).
 - **Exportar de um cartão expandido**: só aquela tabela, com as linhas que estão na tela (busca e
   filtros aplicados) e todas as colunas, inclusive as escondidas.
 

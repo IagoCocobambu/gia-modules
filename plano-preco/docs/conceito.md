@@ -642,3 +642,44 @@ mês, mês → loja, matriz loja × mês, região → loja → mês, lista plana
 loja → mês** — uma linha por loja com o período (pelo número da loja — usuário, 03/12/2026), os meses ao abrir, as
 mesmas colunas do Geral e a comparação do mês da própria loja. Geral continua o padrão. As
 seções §5–§19 ficam como registro das regras das abas.
+
+## 23. Aba Comparativos (04/12/2026)
+
+Pedido do usuário em 04/12/2026: "precisamos de uma aba de comparativos assim como a do Dashboard
+de Contas", reforçado: "é uma aba de comparativo **entre as lojas selecionadas**". Cinco propostas
+em `docs/artefatos/comparativos-propostas.html`; **escolha do usuário: A, igual ao modelo**. A tela
+volta a ter abas (`Tabs` do SDK, abaixo da barra de filtros, depois da pesquisa): **Visão geral**
+(o painel de cartões, §21–§22) e **Comparativos**.
+
+### 23.1 O que mostra
+
+O plano em árvore (categoria → item, na ordem do plano; `TabelaEmArvore` não serve porque a grade
+tem cabeçalho em dois níveis) e uma coluna por **operação**, **região** ou **estado** (Colunas), cada
+uma com **Preço · Δ · Ganho R$** (Mostrar: um deles ou Tudo — abre em Tudo), contra a referência de
+**Comparar com** (Média | Melhor | Pior). Antes das colunas, o bloco **Lojas selecionadas · N** com a
+média, a melhor e a pior. Acima da grade, o resumo: colunas, lojas, quanto se pagou acima da
+referência, a coluna mais cara e as operações escolhidas sem plano. Dados: o handler
+`grafico-lojas` (já devolvia pago e quantidade por loja e item); a região e o estado vêm do
+`operacoes` (o nome da loja que o handler devolve é o nome da operação no cadastro).
+
+### 23.2 Regras
+
+| Nº  | Regra                                                                                                                                                                                                                                | Fonte                  |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------- |
+| CP1 | Só as **lojas escolhidas** entram, nas colunas e na referência. Sem "melhor preço da rede" e sem "Período" (a loja contra ela mesma).                                                                                                | usuário, 04/12/2026    |
+| CP2 | **Preço** da coluna = pago ÷ quantidade; loja com preço sem quantidade = média dos preços lançados (sem peso nas somas). Região/estado = pago somado ÷ quantidade somada.                                                            | cartão Preço nas lojas |
+| CP3 | Referência sempre de **lojas**, mesmo com colunas por região: **Média** = Σ pago ÷ Σ quantidade das lojas que compraram o item; **Melhor**/**Pior** = menor/maior preço entre elas. Item com **uma loja só** = sem referência ("—"). | modelo                 |
+| CP4 | **Δ** = preço ÷ referência − 1; **Ganho R$** = (preço − referência) × quantidade; abaixo de R$ 100 fica em branco.                                                                                                                   | modelo (lá, R$ 500)    |
+| CP5 | Linha da **categoria**: pago, Δ ponderado (pago ÷ Σ referência × quantidade − 1) e Ganho somado, só dos itens com referência.                                                                                                        | proposta A             |
+| CP6 | Cor pela distância: verde abaixo, vermelho acima, degraus 2/5/10/20%; menos de 2% cinza.                                                                                                                                             | modelo (lá, em p.p.)   |
+| CP7 | Com menos de duas lojas com plano, a aba pede mais operações (não mostra a grade de zeros).                                                                                                                                          | modelo                 |
+
+### 23.3 Componentes
+
+`DataReport` do SDK com colunas agrupadas, nome fixo à esquerda, linha da categoria fixa ao abrir e
+`mobileLayout="table"` (o dado é uma matriz itens × lojas; o cartão por linha teria centenas de
+campos). Cópias sem alteração do `dashboard-contas` (padrão 16): `DicaDaGrade` (uma dica para a
+grade inteira, só com mouse — padrão 2), `janela-de-colunas.ts` e `use-janela-de-colunas.ts` (só as
+colunas à vista são desenhadas: com as 94 lojas em Tudo e todas as categorias abertas, 36 mil
+células e 3,4 s para abrir; com a janela, ~4,8 mil células e 0,9 s, medido em 04/12/2026).
+Controles: `SegmentedControl` do SDK; no celular, `Select` do SDK.

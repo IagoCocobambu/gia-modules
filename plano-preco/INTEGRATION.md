@@ -92,9 +92,14 @@ banco do DW), 504 (DW passou de 30 s). O detalhe técnico fica no log com o pref
 - Diferenças em relação à query do Superset (decisões do usuário, 30/11/2026): um item por
   número + descrição (as lojas Vasto não se misturam com as CB) e o período por intervalo de
   meses. O preço médio é o pago ÷ a quantidade (sem quantidade, a média dos preços lançados).
+- **Aba Comparativos** (04/12/2026, `docs/conceito.md` §23): a comparação entre as lojas
+  escolhidas, no modelo da Comparativos do Dashboard de Contas. Não tem handler novo: usa o
+  `grafico-lojas` e a região/estado do `operacoes`.
 - Excel gerado no navegador com `exceljs` (import dinâmico).
 - Cópias do `dashboard-contas` para a Visão geral: `CartaoKpi`, `ColunasAgrupadas` e o trecho de
   `formato.ts` (o mesmo do `dashboard-plano-adega`), sem alteração (padrão 16).
+- Cópias do `dashboard-contas` para a aba Comparativos: `DicaDaGrade`, `janela-de-colunas.ts` e
+  `hooks/use-janela-de-colunas.ts`, sem alteração (padrão 16).
 - `Dica` (ref. `fechamento-maestro`) e `MensagemErro` (ref. `fechamento-ifood-mensal`) são
   cópias sem alteração (padrão 16).
 

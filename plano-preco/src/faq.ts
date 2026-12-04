@@ -2,7 +2,7 @@ import type { ModuleFaq } from '@gia-cb/sdk/modules'
 
 export const faq: ModuleFaq = {
   summary:
-    'O **Dashboard de Preços** mostra os preços de compra dos itens do plano (camarão, peixes, carnes, hortifrúti, laticínios, secos e bebidas) nas **operações do seu acesso** escolhidas na barra de filtros, num **painel de cartões**: o pago e o **gasto a mais** sobre o melhor preço da rede, a evolução mês a mês, as categorias, os itens, o preço de cada item nas lojas, o desempenho das lojas, o **consumo** por faturamento e os **preços fora do padrão**. Cada cartão **expande** em tela cheia com a **tabela completa** (busca, filtros e Exportar). É só consulta: nada é gravado.',
+    'O **Dashboard de Preços** mostra os preços de compra dos itens do plano (camarão, peixes, carnes, hortifrúti, laticínios, secos e bebidas) nas **operações do seu acesso** escolhidas na barra de filtros, em duas abas. A **Visão geral** é um **painel de cartões**: o pago e o **gasto a mais** sobre o melhor preço da rede, a evolução mês a mês, as categorias, os itens, o preço de cada item nas lojas, o desempenho das lojas, o **consumo** por faturamento e os **preços fora do padrão**. Cada cartão **expande** em tela cheia com a **tabela completa** (busca, filtros e Exportar). A aba **Comparativos** compara as **lojas escolhidas entre si**: cada item do plano com uma coluna por loja (ou região, estado), contra a **média**, a **melhor** ou a **pior** loja da seleção. É só consulta: nada é gravado.',
   sections: [
     {
       id: 'primeiros-passos',
@@ -284,6 +284,66 @@ cartão com o gasto a mais e a porcentagem (toque em **Ver mais** para os outros
       `,
     },
     {
+      id: 'comparativos',
+      title: 'Aba Comparativos',
+      content: `
+## As lojas escolhidas, lado a lado
+
+Depois do **Pesquisar**, as abas **Visão geral** e **Comparativos** aparecem embaixo da barra de
+filtros. A **Comparativos** compara as **lojas escolhidas entre si**: nada de fora da seleção
+entra na conta.
+
+A grade **Comparativo** traz o plano nas linhas — cada **categoria**, que abre nos **itens**, na
+ordem do plano — e **uma coluna por loja**. Antes das lojas, o bloco **Lojas selecionadas** mostra
+a **Média**, o **Melhor** (menor) e o **Pior** (maior) preço do item entre as lojas escolhidas; o
+número em azul é a referência em uso.
+
+Em cada loja:
+
+- **Preço** — o preço médio que a loja pagou no item no período: o pago ÷ a quantidade. Loja que
+  lançou o preço sem quantidade fica com a média dos preços lançados.
+- **Δ** — quanto o preço da loja está **acima** (+) ou **abaixo** (−) da referência.
+- **Ganho R$** — quanto a loja **economizaria** se pagasse o preço da referência: (preço da loja −
+  referência) × quantidade da loja. **+** é economia possível (a loja paga mais caro); **−** é o
+  que ela já economiza. Abaixo de R$ 100, a célula fica em branco.
+
+A **linha da categoria** não tem preço, porque somaria itens de unidades diferentes (kg, litro,
+unidade). Ela mostra o **pago** da loja na categoria, o **Δ** da categoria inteira (o pago ÷ o
+que as mesmas quantidades custariam na referência − 1) e o **Ganho R$** somado.
+
+**Cores:** **verde** é mais barato que a referência e **vermelho** é mais caro, mais forte quanto
+mais longe — os degraus são 2%, 5%, 10% e 20%. Menos de 2% fica cinza. Passe o mouse numa célula
+para ver todos os números dela juntos.
+
+## Controles
+
+Ficam acima da grade:
+
+- **Comparar com** — a referência: **Média** (o pago somado ÷ a quantidade somada das lojas que
+  compraram o item; loja que compra mais pesa mais), **Melhor** (o menor preço entre as lojas) ou
+  **Pior** (o maior).
+- **Mostrar** — **Preço**, **Δ**, **Ganho R$** ou **Tudo** (os três, como a grade abre). Com
+  muitas lojas, um número só deixa cada coluna mais estreita e a grade mais leve para percorrer.
+- **Colunas** — uma coluna por **Operação**, por **Região** ou por **Estado**. A região e o estado
+  somam as lojas deles (pago somado ÷ quantidade somada); o cabeçalho diz quantas (**NE · 16**).
+  A referência continua sendo de **lojas**.
+
+Na grade: a **busca** acha a categoria ou o item, **Abrir todos** / **Fechar todos** abrem as
+categorias, **tela cheia** amplia a grade e **Exportar** baixa o Excel.
+
+A linha acima da grade diz quantas colunas e lojas entraram, quanto as lojas pagaram **acima da
+referência** (a soma do Ganho R$ de quem está acima), a coluna **mais cara** no total e as
+operações escolhidas **sem plano** no período, que ficam de fora.
+
+## Item comprado por uma loja só
+
+Média, melhor e pior precisam de **duas lojas ou mais**. Item que só uma loja comprou mostra
+**—** na referência, no Δ e no Ganho — comparar a loja com ela mesma daria zero, e zero pareceria
+resultado. Com **uma operação só** escolhida (ou só uma com plano), a aba pede para escolher
+mais operações.
+      `,
+    },
+    {
       id: 'itens-vasto',
       title: 'Itens das lojas Vasto',
       content: `
@@ -306,10 +366,13 @@ o **mesmo produto** nas duas listas, as lojas das duas marcas são comparadas ju
       id: 'exportar',
       title: 'Exportar para o Excel',
       content: `
-## Dois jeitos de exportar
+## Três jeitos de exportar
 
 - **Exportar**, no alto do painel: um Excel com cinco planilhas — **Mês a mês** (com a
   comparação), **Categorias**, **Itens**, **Lojas** e **Preços fora do padrão**.
+- **Exportar** da grade da aba **Comparativos**: uma linha por item e uma linha de total por
+  categoria, com as referências e, para cada coluna (loja, região ou estado), os números que o
+  **Mostrar** escolheu. A 2ª linha do arquivo diz a referência, as colunas e a busca usadas.
 - **Exportar** da tabela de um cartão expandido: só as linhas que a tabela mostra (com a
   busca e os filtros de coluna), com as mesmas colunas. O título do arquivo diz o cartão e o
   período, e a 2ª linha diz as operações e a conta usada.
@@ -333,6 +396,13 @@ Os quatro números ficam um embaixo do outro e os gráficos ocupam a largura tod
 e cada linha da tabela vira um cartão (toque em **Ver mais** para os outros campos). O seletor
 de item dos cartões Preço do item nas lojas, Preço do item mês a mês e Consumo fica embaixo do
 título.
+
+## A aba Comparativos no celular
+
+Os controles viram seletores (**Comparar**, **Mostrar** e **Colunas**) e a grade continua uma
+tabela: o nome da categoria ou do item fica fixo à esquerda e as lojas rolam para o lado. Não há
+dica ao tocar numa célula — o que cada número quer dizer está nesta página, na seção **Aba
+Comparativos**.
       `,
     },
   ],
@@ -377,6 +447,22 @@ título.
     {
       category: 'Uso',
       items: [
+        {
+          q: 'Contra o que cada loja é comparada na aba Comparativos?',
+          a: 'Contra as **outras lojas escolhidas**, na referência de **Comparar com**: a **Média** (pago somado ÷ quantidade somada das lojas que compraram o item), a **Melhor** (o menor preço entre elas) ou a **Pior** (o maior). Nada de fora da seleção entra na conta.',
+        },
+        {
+          q: 'O que é o Ganho R$ da aba Comparativos?',
+          a: 'Quanto a loja economizaria se pagasse o preço da referência no item: (preço da loja − referência) × quantidade que ela comprou. **+** é economia possível; **−** é o que ela já economiza. Na linha da categoria, é a soma dos itens. Abaixo de R$ 100, fica em branco.',
+        },
+        {
+          q: 'Por que um item mostra “—” na Média, no Δ e no Ganho?',
+          a: 'Porque só uma das lojas escolhidas comprou o item no período: não há com quem comparar. Escolha mais operações ou um período maior.',
+        },
+        {
+          q: 'Como vejo qual região compra mais caro?',
+          a: 'Na aba **Comparativos**, escolha **Colunas: Região**. Cada coluna soma as lojas da região (pago somado ÷ quantidade somada) e é medida contra a média das lojas escolhidas; a linha acima da grade diz a coluna mais cara.',
+        },
         {
           q: 'Como vejo a tabela com todos os números de um gráfico?',
           a: 'Clique em **Expandir**, no canto do cartão (aparece ao passar o mouse; no celular, fica sempre à vista). O cartão abre em tela cheia com o gráfico no alto e a **tabela completa** embaixo, com busca, filtros, ordenação, calculadora e **Exportar**. **Esc** ou o mesmo botão fecham.',

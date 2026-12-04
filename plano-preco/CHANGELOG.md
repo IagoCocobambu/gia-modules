@@ -5,6 +5,13 @@
 Primeira versão, a partir do painel **Plano de Preços** do Superset sobre
 `planos_superset.fato_plano_precos_mat`.
 
+- **Aba Comparativos (04/12/2026)**: pedido do usuário, proposta A de
+  `docs/artefatos/comparativos-propostas.html` (igual ao modelo do Dashboard de Contas). A tela
+  volta a ter abas: **Visão geral** (o painel de cartões) e **Comparativos**, a comparação entre
+  as lojas escolhidas — plano em árvore nas linhas, uma coluna por operação, região ou estado,
+  Preço · Δ · Ganho R$ contra a média, a melhor ou a pior loja da seleção (conceito §23). Sem
+  handler novo (usa o `grafico-lojas`). Cópias do `dashboard-contas`: `DicaDaGrade` e a janela de
+  colunas (só as colunas à vista são desenhadas). FAQ, tour e guia do módulo atualizados.
 - **Nome do módulo: Dashboard de Preços (04/12/2026)**: pedido do usuário. Muda o que aparece no
   menu (Dashboards › Planos › Dashboard de Preços), no título da tela, no grupo das permissões
   (Planos › Dashboard de Preços) e no nome dos arquivos do Exportar. O id (`plano-preco`), a rota

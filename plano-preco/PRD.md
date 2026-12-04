@@ -101,6 +101,16 @@ No alto do painel, Excel com 5 planilhas (Mês a mês, Categorias, Itens, Lojas,
 padrão); na tabela de cada cartão expandido, Excel das linhas à vista, com as mesmas colunas. Com
 a permissão `.ler` (padrão 20).
 
+### RF-4a: Aba Comparativos
+
+Abas **Visão geral | Comparativos** (`Tabs` do SDK) depois da pesquisa. A Comparativos compara as
+**lojas escolhidas entre si** (conceito §23): plano em árvore nas linhas, uma coluna por operação,
+região ou estado, com Preço, Δ e Ganho R$ contra a média, a melhor ou a pior loja da seleção;
+Mostrar, Colunas, busca, Abrir/Fechar todos, tela cheia e Exportar (uma linha por item e por
+categoria, com os números que o Mostrar escolheu). No celular, `mobileLayout="table"`: o dado é
+uma matriz itens × lojas, e o cartão por linha do `DataReport` teria centenas de campos — exceção
+prevista pelo SDK, justificada aqui.
+
 ### RF-5: Celular e telas estreitas
 
 Filtros recolhem ao pesquisar (padrão 1); barra enxuta depois da pesquisa a partir de 900 px de
@@ -259,6 +269,10 @@ As regras completas, com exemplos, estão no `docs/conceito.md` §5 e §21.2. Em
       erros.
 - [x] Sem rolagem lateral em 1440, 1024, 820 e 390 px, antes e depois da pesquisa, claro e
       escuro; tela cheia com a tabela em 1440, 1024 e 390 px.
+- [x] Comparativos (04/12/2026, todas as operações, 01–12/2026): 94 colunas (8 operações sem plano
+      avisadas), Média do CAMARAO 08/10 INTEIRO R$ 73,85; Colunas: Região = 5 colunas (NE +40,8%
+      no item); Abrir todos com 94 lojas em Tudo em 0,9 s (janela de colunas); dica com todos os
+      números; Excel baixado; sem rolagem lateral nem erros em 1440 claro, 1024 escuro e 390.
 
 ## 8. Fora de escopo
 
