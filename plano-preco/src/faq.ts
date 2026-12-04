@@ -2,7 +2,7 @@ import type { ModuleFaq } from '@gia-cb/sdk/modules'
 
 export const faq: ModuleFaq = {
   summary:
-    'O **Dashboard de Preços** mostra os preços de compra dos itens do plano (camarão, peixes, carnes, hortifrúti, laticínios, secos e bebidas) nas **operações do seu acesso** escolhidas na barra de filtros, em duas abas. A **Visão geral** é um **painel de cartões**: o pago e o **gasto a mais** sobre o melhor preço da rede, a evolução mês a mês, as categorias, os itens, o preço de cada item nas lojas, o desempenho das lojas, o **consumo** por faturamento e os **preços fora do padrão**. Cada cartão **expande** em tela cheia com a **tabela completa** (busca, filtros e Exportar). A aba **Comparativos** compara as **lojas escolhidas entre si**: cada item do plano com uma coluna por loja (ou região, estado), contra a **média**, a **melhor** ou a **pior** loja da seleção. É só consulta: nada é gravado.',
+    'O **Dashboard de Preços** mostra os preços de compra dos itens do plano (camarão, peixes, carnes, hortifrúti, laticínios, secos e bebidas) nas **operações do seu acesso** escolhidas na barra de filtros, em três abas. A **Visão geral** é um **painel de cartões**: o pago e o **gasto a mais** sobre o melhor preço da rede, a evolução mês a mês, as categorias, os itens, o preço de cada item nas lojas, o desempenho das lojas, o **consumo** por faturamento e os **preços fora do padrão**. Cada cartão **expande** em tela cheia com a **tabela completa** (busca, filtros e Exportar). A aba **Comparativos** compara as **lojas escolhidas entre si**: cada item do plano com uma coluna por loja (ou região, estado), contra a **média**, a **melhor** ou a **pior** loja da seleção. A aba **Por índice** é o **ranking** das lojas escolhidas: uma linha por loja (ou região, estado) e uma coluna por categoria, item ou o total do plano, em **% do faturamento**, R$, Δ média ou A mais — clique no nome da coluna para ordenar. É só consulta: nada é gravado.',
   sections: [
     {
       id: 'primeiros-passos',
@@ -370,6 +370,54 @@ mais operações.
       `,
     },
     {
+      id: 'por-indice',
+      title: 'Aba Por índice',
+      content: `
+## O ranking das lojas em cada índice
+
+A aba **Por índice** responde “quem é o maior e o menor **neste** índice?”. Cada **linha** é uma
+loja escolhida (ou uma região, um estado, em **Linhas**) e cada **coluna** é um índice: o **TOTAL
+DO PLANO**, uma **categoria** (Camarão, Peixes e frutos do mar…) ou um **item**. A aba abre com
+as 7 categorias e o total; o seletor **Índices** marca e desmarca (a busca acha o item pelo nome
+ou pelo número). As colunas ficam sempre na ordem do plano.
+
+**Para ordenar**, clique no nome da coluna: a 1ª vez, do maior para o menor; a 2ª, do menor para
+o maior; a 3ª volta à ordem das lojas. A aba abre ordenada pela primeira coluna, do maior. Quem
+não tem valor no índice fica sempre no fim.
+
+## O que cada número é (Mostrar)
+
+- **% fat.** — o que a loja **pagou** nos itens do índice **÷ o faturamento** dela, contando só
+  os meses em que ela tem faturamento. Compara loja grande com loja pequena. Loja sem faturamento
+  mostra **—**.
+- **R$** — o **pago** no índice, no período.
+- **Δ média** — o % fat. da loja **menos a média das linhas**, em pontos percentuais (**+2,10
+  p.p.** = 2,10 pontos acima da média). Vermelho acima, verde abaixo, mais forte quanto mais
+  longe da média.
+- **A mais** — o que a loja pagou **acima do menor preço da rede** no mês, nas mesmas compras (o
+  gasto a mais da Visão geral).
+
+No **% fat.** e no **A mais**, o **vermelho** marca o maior e o **verde** o menor de cada coluna.
+
+## A média das linhas e o gráfico
+
+A linha **Média das linhas**, no alto da tabela, é a régua de cada coluna: no %, o pago somado ÷
+o faturamento somado das linhas que compraram o índice; em R$ e A mais, a média simples das
+linhas. Em **Linhas: Região**, a régua é a das regiões.
+
+O **gráfico** ao lado mostra o ranking do índice que ordena a tabela (sem ordem, o primeiro), na
+mesma ordem, com a média tracejada. **Só a tabela** dá a largura toda para a tabela. Em tela
+mais estreita, a aba mostra a tabela **ou** o gráfico (**Ver**) e os controles ficam no botão
+**Ajustes**.
+
+## O aviso ⚠ ao lado do nome
+
+Aparece quando o pago no plano inteiro passa de **metade do faturamento** da loja no período.
+Não é normal: costuma ser faturamento faltando ou baixo demais no DW, ou um preço lançado na
+unidade errada. A loja continua na tabela; confira o faturamento e os preços dela.
+      `,
+    },
+    {
       id: 'itens-vasto',
       title: 'Itens das lojas Vasto',
       content: `
@@ -392,13 +440,16 @@ o **mesmo produto** nas duas listas, as lojas das duas marcas são comparadas ju
       id: 'exportar',
       title: 'Exportar para o Excel',
       content: `
-## Três jeitos de exportar
+## Quatro jeitos de exportar
 
 - **Exportar**, no alto do painel: um Excel com cinco planilhas — **Mês a mês** (com a
   comparação), **Categorias**, **Itens**, **Lojas** e **Preços fora do padrão**.
 - **Exportar** da grade da aba **Comparativos**: uma linha por item e uma linha de total por
   categoria, com as referências e, para cada coluna (loja, região ou estado), os números que o
   **Mostrar** escolheu. A 2ª linha do arquivo diz a referência, as colunas e a busca usadas.
+- **Exportar** da tabela da aba **Por índice**: uma linha por loja (ou região, estado), na ordem
+  da tela, com o faturamento e, para cada índice marcado, o **pago**, o **% do faturamento** e o
+  **A mais**. A primeira linha é a **Média das linhas**.
 - **Exportar** da tabela de um cartão expandido: só as linhas que a tabela mostra (com a
   busca e os filtros de coluna), com as mesmas colunas. O título do arquivo diz o cartão e o
   período, e a 2ª linha diz as operações e a conta usada.
@@ -429,6 +480,14 @@ Os controles viram listas, dois a dois (**Comparar com**, **Mostrar** e **Coluna
 fica acima deles (os cartões rolam para o lado com o dedo) e a grade continua uma tabela: o nome da categoria ou do item fica fixo à esquerda e as lojas rolam para o lado. Não há
 dica ao tocar numa célula — o que cada número quer dizer está nesta página, na seção **Aba
 Comparativos**.
+
+## A aba Por índice no celular
+
+Os controles (**Índices**, **Mostrar**, **Linhas** e **Ordenar por**) ficam no botão **Ajustes**,
+que diz quantos índices estão marcados. Como a lista vira cartões, sem cabeçalho para tocar, a
+ordem se escolhe em **Ordenar por** (e **Primeiro: o maior / o menor**). **Ver** troca entre a
+**tabela** — cada loja vira um cartão com a posição e um índice por linha — e o **gráfico** do
+índice que ordena.
       `,
     },
   ],
@@ -496,6 +555,22 @@ Comparativos**.
         {
           q: 'Como vejo qual região compra mais caro?',
           a: 'Na aba **Comparativos**, escolha **Colunas: Região**. Cada coluna soma as lojas da região (pago somado ÷ quantidade somada) e é medida contra a média das lojas escolhidas; a linha acima da grade diz a coluna mais cara.',
+        },
+        {
+          q: 'Como vejo as lojas que mais gastam com camarão (ou outro índice)?',
+          a: 'Na aba **Por índice**, clique no nome da coluna **CAMARÃO**: a tabela ordena do maior para o menor % do faturamento, e o gráfico ao lado mostra o ranking. Para um item, marque-o no seletor **Índices** (a busca acha pelo nome ou pelo número).',
+        },
+        {
+          q: 'O que é o % fat. da aba Por índice?',
+          a: 'O que a loja pagou nos itens do índice dividido pelo faturamento dela, contando só os meses em que ela tem faturamento (um mês sem faturamento somaria no pago sem somar no faturamento). Loja sem faturamento no período mostra **—**.',
+        },
+        {
+          q: 'Por que uma loja tem ⚠ ao lado do nome na aba Por índice?',
+          a: 'Porque o pago no plano inteiro passa de **metade do faturamento** dela no período — o que não é normal. Costuma ser faturamento faltando ou baixo demais, ou um preço lançado na unidade errada. A loja continua na tabela para ser conferida.',
+        },
+        {
+          q: 'Por que a média das linhas muda quando troco Linhas para Região?',
+          a: 'Porque a régua é a das linhas da tabela. Por operação, a média soma só as lojas que compraram o índice; por região, cada região soma o faturamento de todas as suas lojas, inclusive as que não compraram aquele índice.',
         },
         {
           q: 'Como vejo a tabela com todos os números de um gráfico?',

@@ -6,6 +6,7 @@ import type {
   GraficoLojasResposta,
   ItemMesesResposta,
   OperacaoDoEscopo,
+  PorIndiceResposta,
   VisaoGeralResposta,
 } from '../types'
 
@@ -56,6 +57,10 @@ export const useConsumo = (consulta: Consulta | null) =>
 /** O cartão Preço do item nas lojas: por item, o preço de cada loja (todos os itens). */
 export const useGraficoLojas = (consulta: Consulta | null) =>
   useAba<GraficoLojasResposta>('grafico-lojas', consulta)
+
+/** A aba Por índice: por loja, o faturamento e o pago de cada item (só busca com a aba aberta). */
+export const usePorIndice = (consulta: Consulta | null) =>
+  useAba<PorIndiceResposta>('por-indice', consulta)
 
 /** O painel: por loja e mês (o período e a comparação), categorias, itens e preços fora do padrão. */
 export const useVisaoGeral = (consulta: Consulta | null) =>

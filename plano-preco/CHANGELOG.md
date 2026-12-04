@@ -12,6 +12,14 @@ Primeira versão, a partir do painel **Plano de Preços** do Superset sobre
   Preço · Δ · Ganho R$ contra a média, a melhor ou a pior loja da seleção (conceito §23). Sem
   handler novo (usa o `grafico-lojas`). Cópias do `dashboard-contas`: `DicaDaGrade` e a janela de
   colunas (só as colunas à vista são desenhadas). FAQ, tour e guia do módulo atualizados.
+- **Aba Por índice (04/12/2026)**: pedido do usuário, proposta A de
+  `docs/artefatos/por-indice-propostas.html` (igual ao modelo do Dashboard de Contas, em % do
+  faturamento). O ranking das lojas escolhidas: uma linha por operação, região ou estado e uma
+  coluna por índice (total do plano, categoria ou item), em % fat., R$, Δ média ou A mais;
+  ordena pelo cabeçalho, linha Média das linhas, gráfico de ranking ao lado, ⚠ de faturamento a
+  conferir, tela cheia e Exportar (conceito §24). Handler novo `por-indice` (só leitura). No
+  celular, cartões e Ordenar por; as abas do topo ficam sem ícone abaixo de 640 px para caberem as
+  três. FAQ, tour e guia atualizados.
 - **Controles da aba Comparativos como no Dashboard de Contas (04/12/2026)**: pedido do
   usuário. Uma fileira só: **Resumo das N colunas** à esquerda; à direita, **Comparar com** em
   botões e **Mostrar** e **Colunas** em listas. Em área estreita, listas dois a dois. Cópia do

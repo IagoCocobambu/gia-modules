@@ -16,6 +16,7 @@ Módulo **só leitura** — não cria tabela nem migration no portal e não grav
 | `grafico-lojas.ts`      | o plano de preço (DW, schema `plano_preco`), por item e loja: soma, quantidade, mínimo e máximo dos preços > 0, os meses com compra, o preço do 1º e do último mês, o pago e as mesmas compras pelo menor preço da rede no mês (cartão Preço do item nas lojas); o preço médio de cada item na rede inteira; e as linhas do menor e do maior preço de cada item (loja, mês, marca) | `GIA_SERVER_DATABASE_URL` |
 | `consumo.ts`            | a mesma tabela, por loja e item: a quantidade consumida no período (> 0) e o faturamento da loja (uma vez por mês)                                                                                                                                                                                                                                                                 | `GIA_SERVER_DATABASE_URL` |
 | `item-meses.ts`         | a mesma tabela, de **um item** (pela descrição): por loja escolhida e mês, o preço médio, a quantidade, o pago, as mesmas compras pelo menor preço da rede no mês, o menor e o preço médio da rede no mês (cartão Preço do item mês a mês, só expandido)                                                                                                                           | `GIA_SERVER_DATABASE_URL` |
+| `por-indice.ts`         | a mesma tabela, por loja escolhida e item: o pago, as mesmas compras pelo menor preço da rede no mês e o pago só dos meses com faturamento; e o faturamento de cada loja (uma vez por mês, só os meses que têm) — aba Por índice                                                                                                                                                   | `GIA_SERVER_DATABASE_URL` |
 | `operacoes.ts`          | `ctx.operacoes()` + `ctx.empresas()` (UF e `regiaoCb`): as operações do escopo do usuário, para o campo Operações — sem consulta ao DW                                                                                                                                                                                                                                             | —                         |
 | `visao-geral.ts`        | a mesma tabela, por loja e mês (o período e até 12 meses antes): pago e pago pelo menor preço da rede no mês, e o faturamento; por categoria e item no período; por item e mês (pago, pelo menor preço, quantidade) e o menor e o preço médio de cada item na rede em cada mês; e os preços abaixo de 40% da mediana do item no mês                                                | `GIA_SERVER_DATABASE_URL` |
 
@@ -95,6 +96,10 @@ banco do DW), 504 (DW passou de 30 s). O detalhe técnico fica no log com o pref
 - **Aba Comparativos** (04/12/2026, `docs/conceito.md` §23): a comparação entre as lojas
   escolhidas, no modelo da Comparativos do Dashboard de Contas. Não tem handler novo: usa o
   `grafico-lojas` e a região/estado do `operacoes`.
+- **Aba Por índice** (04/12/2026, `docs/conceito.md` §24): o ranking das lojas escolhidas em cada
+  categoria, item ou no total do plano, no modelo da aba Por índice do Dashboard de Contas.
+  Handler novo **`por-indice`** (só leitura, mesma conexão e mesmos erros dos outros), chamado só
+  quando a aba é aberta. Usa também a `BarrasRanking` (cópia do `dashboard-contas`, já no módulo).
 - Excel gerado no navegador com `exceljs` (import dinâmico).
 - Cópias do `dashboard-contas` para a Visão geral: `CartaoKpi`, `ColunasAgrupadas` e o trecho de
   `formato.ts` (o mesmo do `dashboard-plano-adega`), sem alteração (padrão 16).

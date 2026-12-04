@@ -31,8 +31,8 @@ export const tour = defineTour({
       id: 'abas',
       screen: '/plano-preco',
       target: '[data-tour="plano-preco-abas"]',
-      title: 'Visão geral e Comparativos',
-      body: 'Duas abas, para o mesmo período e as mesmas operações. A **Visão geral** é o painel de cartões. A **Comparativos** põe as lojas escolhidas **lado a lado**: cada item com uma coluna por loja (ou região, estado), contra a **média**, a **melhor** ou a **pior** loja da seleção — verde mais barato, vermelho mais caro.',
+      title: 'Visão geral, Comparativos e Por índice',
+      body: 'Três abas, para o mesmo período e as mesmas operações. A **Visão geral** é o painel de cartões. A **Comparativos** põe as lojas escolhidas **lado a lado**: cada item com uma coluna por loja (ou região, estado), contra a **média**, a **melhor** ou a **pior** loja da seleção — verde mais barato, vermelho mais caro. A **Por índice** é o **ranking**: uma linha por loja e uma coluna por categoria, item ou o total, em % do faturamento — clique no nome da coluna para ordenar.',
       placement: 'bottom',
     },
     {

@@ -708,3 +708,61 @@ O `useCabeOResumo` segue a ideia do `useCabemTotais` do `fechamento-maestro` (re
 ao fechar, só reabrindo com 24 px a mais. Não é cópia: o de lá lê a estrutura do `Recolhivel`.
 Medido em 04/12/2026 (Colunas: Região, 5 cartões): 1440×900 abre e a grade mostra 5,5 linhas;
 1440×680 e 1024×768 ficam fechados (a grade teria 1 e 2 linhas).
+
+## 24. Aba Por índice (04/12/2026)
+
+Pedido do usuário em 04/12/2026: "Preciso implementar um ranqueamento por índice assim como o
+Dashboard de Contas". Cinco propostas em `docs/artefatos/por-indice-propostas.html`; **escolha do
+usuário: A, igual ao modelo, em % do faturamento**. Terceira aba, depois da Comparativos.
+
+> **Correção dos números das propostas.** O artefato das propostas somou, no faturamento, também
+> os 12 meses antes do período (o `visao-geral` devolve as lojas desde o 1º mês da comparação), e
+> os % ficaram com mais ou menos a metade do certo (Total 8,51% no artefato; 17,70% na tela, com
+> o faturamento só do período). O desenho escolhido não muda; os números da tela são os do
+> handler `por-indice` (PI2).
+
+### 24.1 O que mostra
+
+As lojas escolhidas nas **linhas** (ou regiões, estados — **Linhas**) e os **índices** escolhidos
+nas **colunas**: o **TOTAL DO PLANO**, uma **categoria** ou um **item** (o `MultiSelect` do SDK,
+com busca; abre com as 7 categorias e o total; colunas sempre na ordem do plano). Clicar no
+cabeçalho ordena (maior → menor → ordem da lista); abre ordenada pela 1ª coluna, do maior. A linha
+**Média das linhas** fica fixa no alto. À direita, o **gráfico de ranking** (`BarrasRanking`, cópia
+do modelo) do índice que ordena, com a média tracejada e páginas pelo tamanho do quadro.
+**Mostrar**: % fat. | R$ | Δ média | A mais. **Gráfico**: Com gráfico | Só a tabela. Tela cheia e
+Exportar. Dados: handler novo `por-indice` (só leitura) e a região/estado do `operacoes`.
+
+### 24.2 Regras
+
+| Nº  | Regra                                                                                                                                                                                                                 | Fonte                |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
+| PI1 | **R$** = o pago no índice (Σ preço × quantidade dos itens dele) no período.                                                                                                                                           | VG1                  |
+| PI2 | **% fat.** = o pago **só dos meses com faturamento** ÷ o faturamento desses meses (o do Plano de Contas, índice 1000, uma vez por mês). Loja sem faturamento = "—".                                                   | VG6, proposta A      |
+| PI3 | **A mais** = pago − as mesmas compras pelo menor preço da rede no mês.                                                                                                                                                | VG2                  |
+| PI4 | **Δ média** = % fat. da linha − a média das linhas, em p.p.; a cor pela distância **relativa** à média (degraus 2/5/10/20% de CP6), porque 1 p.p. é muito no Camarão (~5%) e pouco no Total (~18%).                   | modelo, adaptado     |
+| PI5 | **Média das linhas** (a régua da tabela e do gráfico): no %, Σ pago ÷ Σ faturamento das linhas que compraram o índice; em R$ e A mais, a média simples. A régua é a das **linhas exibidas** (por região, as regiões). | modelo               |
+| PI6 | Linha de região/estado = as lojas somadas (pago, A mais, faturamento). Sem dado no índice = "—" e **sempre no fim** da ordem.                                                                                         | modelo               |
+| PI7 | **Verde** o menor e **vermelho** o maior da coluna, só no % fat. e no A mais (no R$, o vermelho só diria "loja grande").                                                                                              | modelo, adaptado     |
+| PI8 | **⚠ faturamento a conferir**: o pago no plano inteiro passa de **50% do faturamento** da linha. A linha continua na tabela.                                                                                           | proposta A (o aviso) |
+
+### 24.3 Componentes
+
+Do modelo (`dashboard-contas/src/components/AbaPorIndice.tsx`), o mesmo arranjo: tabela à esquerda
+(`DataReport`, `#` e o nome fixos, `summaryRow` com a média, janela de colunas), gráfico à direita,
+**Ajustes** (`Modal` do SDK) e **Ver: Tabela | Gráfico** quando não cabem lado a lado, `TelaCheia`
+do SDK na aba inteira, estado dos índices guardado na tela (trocar de aba não perde a escolha).
+Diferenças: lado a lado pela **largura da aba** (≥ 1.136 px: 768 da tabela + 360 do gráfico + 8;
+padrão 19), não da janela; títulos e valores à esquerda (padrão 21); dicas só com mouse pela
+`DicaDaGrade` e pela `Dica` (padrão 2); o gráfico num quadro simples (a `MolduraGrafico` do modelo
+traz a planilha de lá) que informa a altura ao `BarrasRanking` (`AlturaDoCorpoDoGrafico`); sem o
+"Δ anterior" (proposta C). No celular, cada linha vira um cartão (`renderCard`) e a ordem se
+escolhe em **Ordenar por** / **Primeiro**, dentro dos Ajustes (os cartões não têm cabeçalho para
+clicar). As abas do topo perdem os ícones abaixo de 640 px para caberem as três.
+
+A linha **Média das linhas** é uma média (a régua), não um total: nenhum número da aba se soma
+(padrão 3).
+
+Medido em 04/12/2026 (todas as operações, 01–12/2026): `por-indice` em ~2,9 s e 227 KB (94 lojas,
+119 itens, 6.561 pares loja × item); Camarão: média 5,08%, 89.CB RECREIO no topo com 13,68% (70
+lojas compraram); Total: média 17,70%; ⚠ em 17.VST RECIFE (288,88%) e 03.CB JK (83,34%); 86.VST
+BARRA sem faturamento.

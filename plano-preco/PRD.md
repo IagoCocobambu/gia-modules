@@ -115,6 +115,17 @@ prevista pelo SDK, justificada aqui.
 cartões, um por coluna — pago (selo Maior/Menor pago), Δ contra a referência, Ganho R$ e Itens
 acima. Abre sozinho com até 8 colunas e só se a grade ainda mostrar 5 linhas (padrão 10).
 
+### RF-4b: Aba Por índice
+
+Terceira aba (conceito §24, proposta A, 04/12/2026): o **ranking** das lojas escolhidas — uma
+linha por operação, região ou estado e uma coluna por índice (total do plano, categoria ou item,
+escolhidos no `MultiSelect`; abre com as 7 categorias e o total). Mostrar **% fat.** (pago ÷
+faturamento, só os meses com faturamento), R$, Δ média (p.p.) ou A mais; clique no cabeçalho
+ordena; linha **Média das linhas** no alto (uma média, não um total — padrão 3); gráfico de
+ranking do índice que ordena; ⚠ quando o pago no plano passa de 50% do faturamento; tela cheia e
+Exportar (pago, % e A mais de cada índice). Abaixo de 1.136 px de aba, Ajustes e Ver tabela ou
+gráfico; no celular, cartões e **Ordenar por**. Handler `por-indice`.
+
 ### RF-5: Celular e telas estreitas
 
 Filtros recolhem ao pesquisar (padrão 1); barra enxuta depois da pesquisa a partir de 900 px de
@@ -208,7 +219,7 @@ Nenhum no portal (só leitura do DW).
 ### 5.3 Integrações externas
 
 DW (Postgres) por `GIA_SERVER_DATABASE_URL`, pelos handlers `visao-geral`, `grafico-lojas`,
-`item-meses` e `consumo` em `src/server/`, e `operacoes` (as operações do escopo).
+`item-meses`, `consumo` e `por-indice` em `src/server/`, e `operacoes` (as operações do escopo).
 
 ### 5.4 BFF / processamento em segundo plano
 
@@ -283,6 +294,13 @@ As regras completas, com exemplos, estão no `docs/conceito.md` §5 e §21.2. Em
       aberto pelo botão, a escolha manda; nenhum número cortado; sem rolagem lateral nem erros em
       1440 claro/escuro, 1024 escuro e 390 escuro.
 
+- [x] Por índice (04/12/2026, todas as operações, 01–12/2026): 94 operações × 8 índices; Camarão
+      média 5,08% com 89.CB RECREIO no topo (13,68%); Total média 17,70%; ordem maior → menor →
+      lista pelo cabeçalho; ⚠ em 17.VST RECIFE (288,88%) e 03.CB JK (83,34%); Linhas: Região = 5
+      linhas; Δ média, R$ e A mais com a régua do gráfico; Excel com a Média das linhas e 94
+      lojas; sem rolagem lateral nem erros em 1440 claro/escuro, 1280, 1024 escuro, 820 e 390
+      claro/escuro.
+
 ## 8. Fora de escopo
 
 Gravar ou editar o plano; corrigir dados do DW; marcar a linha da tabela ao clicar na barra do gráfico (o `BarrasRanking` é cópia — a melhoria vai antes na referência, `dashboard-contas`).
@@ -292,6 +310,10 @@ Gravar ou editar o plano; corrigir dados do DW; marcar a linha da tabela ao clic
 Sem telemetria própria (o portal registra o acesso à tela).
 
 ## 10. Riscos e mitigações
+
+- **Faturamento duvidoso no DW** (aba Por índice, 04/12/2026): 17.VST RECIFE tem pago no plano
+  2,9 vezes o faturamento, e 03.CB JK 83% dele; o % fat. dessas lojas não é confiável. Mitigação:
+  o ⚠ ao lado do nome (pago > 50% do faturamento), na FAQ, para conferir na origem.
 
 - **Preços fora do padrão** (preço de outra unidade): entram na conta como vêm (decisão do usuário,
   03/12/2026) e podem virar o “menor preço da rede”, aumentando o gasto a mais (~R$ 27 mi em

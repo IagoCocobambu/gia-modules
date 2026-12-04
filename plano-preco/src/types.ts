@@ -197,3 +197,28 @@ export interface ItemMesesResposta {
   item: string
   lojas: LojaNoMesDoItem[]
 }
+
+/** Um item do plano na aba Por índice (handler `por-indice`). */
+export interface ItemDoPlano {
+  categoria: string
+  categoriaNome: string
+  indice: string
+  descricao: string
+  medida: string
+}
+
+/** Uma loja na aba Por índice: o faturamento e, por item comprado, o pago. */
+export interface LojaPorIndice {
+  loja: string
+  /** Soma do faturamento dos meses do período que têm faturamento; `null` = nenhum. */
+  faturamento: number | null
+  /** `[posição em itens, pago, pelo melhor preço, pago só nos meses com faturamento]`. */
+  valores: Array<[number, number, number, number]>
+}
+
+export interface PorIndiceResposta {
+  de: string
+  ate: string
+  itens: ItemDoPlano[]
+  lojas: LojaPorIndice[]
+}

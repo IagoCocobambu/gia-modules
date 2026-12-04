@@ -388,12 +388,59 @@ grade diz quanto as lojas pagaram acima da régua, a coluna mais cara e as opera
 
 ---
 
+## 5c. A aba Por índice — o ranking das lojas
+
+**O que mostra**: **uma linha por loja** (ou por região, ou por estado) e **uma coluna por
+índice** — o **TOTAL DO PLANO**, uma **categoria** (Camarão, Carnes…) ou um **item**. Abre com as 7
+categorias e o total, ordenada pela primeira coluna, do maior para o menor. Ao lado, o **gráfico**
+com o ranking do índice que ordena a tabela.
+
+**Pergunta que responde**: "**Quem gasta mais** com camarão (ou carnes, ou um item) **para o
+tamanho que tem**?" e "Quem paga **mais acima do melhor preço** da rede neste índice?"
+
+**Os controles de cima**:
+
+| Controle    | Opções                           | O que muda                                                                                      |
+| ----------- | -------------------------------- | ----------------------------------------------------------------------------------------------- |
+| **Índices** | o total, as categorias, os itens | Quais colunas a tabela tem (a busca acha o item pelo nome ou pelo número).                      |
+| **Mostrar** | % fat. · R$ · Δ média · A mais   | O número de cada célula (ver abaixo).                                                           |
+| **Linhas**  | Operação · Região · Estado       | Uma linha por loja, ou as lojas somadas por região ou estado (o nome diz quantas: **NE · 16**). |
+| **Gráfico** | Com gráfico · Só a tabela        | Mostra o ranking ao lado ou dá a largura toda à tabela.                                         |
+
+**Os números (Mostrar)**:
+
+| Opção       | O que é                                                                           | Para que serve                                    |
+| ----------- | --------------------------------------------------------------------------------- | ------------------------------------------------- |
+| **% fat.**  | O pago nos itens do índice ÷ o faturamento da loja (só os meses com faturamento). | Compara loja grande com pequena.                  |
+| **R$**      | O pago no índice, no período.                                                     | Onde está o dinheiro.                             |
+| **Δ média** | O % fat. da loja − a média das linhas, em pontos (**+2,10 p.p.**).                | Quanto cada loja está acima ou abaixo das outras. |
+| **A mais**  | O que se pagou acima do menor preço da rede no mês, nas mesmas compras.           | Quanto a loja deixou na mesa por preço.           |
+
+**Ordenar**: clique no nome da coluna — 1ª vez do maior, 2ª do menor, 3ª volta à lista. Quem não
+tem valor fica sempre no fim. **Média das linhas**, no alto: no %, o pago somado ÷ o faturamento
+somado; em R$ e A mais, a média simples — é a linha tracejada do gráfico. **Vermelho** = o maior e
+**verde** = o menor da coluna (no % fat. e no A mais).
+
+**Exemplo**: Camarão, 01–12/2026 — média 5,08% do faturamento; 89.CB RECREIO no topo com 13,68%
+(gasta com camarão quase três vezes o que a média gasta, para o tamanho dela).
+
+**Cuidados**: **⚠** ao lado do nome = o pago no plano passa de metade do faturamento no DW
+(17.VST RECIFE e 03.CB JK em 2026) — confira o faturamento antes de comparar. Loja sem
+faturamento mostra **—** no %. Em tela estreita, a aba mostra a tabela **ou** o gráfico (**Ver**)
+e os controles ficam em **Ajustes**; no celular, cada loja vira um cartão e a ordem fica em
+**Ordenar por**.
+
+---
+
 ## 6. Exportar para o Excel
 
 - **Exportar no alto do painel**: um arquivo com 5 planilhas (**Mês a mês**, **Categorias**,
   **Itens**, **Lojas** e **Preços fora do padrão**).
 - **Exportar da aba Comparativos**: a grade, uma linha por item e uma de total por categoria, com
   a régua e os números que o **Mostrar** escolheu em cada loja (ou região, estado).
+- **Exportar da aba Por índice**: uma linha por loja (ou região, estado), na ordem da tela, com o
+  faturamento e o **pago**, o **% do faturamento** e o **A mais** de cada índice marcado; a
+  primeira linha é a **Média das linhas**.
 - **Exportar de um cartão expandido**: só aquela tabela, com as linhas que estão na tela (busca e
   filtros aplicados) e todas as colunas, inclusive as escondidas.
 

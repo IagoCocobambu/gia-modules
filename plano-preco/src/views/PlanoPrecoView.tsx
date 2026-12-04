@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { ArrowLeftRight, BarChart3, Tags } from 'lucide-react'
+import { ArrowLeftRight, BarChart3, ListOrdered, Tags } from 'lucide-react'
 import {
   EmptyState,
   Tabs,
@@ -13,6 +13,7 @@ import { useTourReplayTrigger } from '@gia-cb/sdk/modules'
 import { useCanAccess } from '@gia-cb/sdk/permissions'
 import { useOperacoes, useVisaoGeral } from '../api/plano-preco'
 import { AbaComparativos } from '../components/AbaComparativos'
+import { AbaPorIndice } from '../components/AbaPorIndice'
 import { AbaVisaoGeral } from '../components/AbaVisaoGeral'
 import { FiltrosBar } from '../components/FiltrosBar'
 import { MensagemErro } from '../components/MensagemErro'
@@ -26,10 +27,11 @@ import {
 import { useLarguraArea } from '../hooks/use-largura-area'
 import type { Consulta } from '../types'
 
-// Dashboard de Preços — o plano de preços da rede no portal (docs/conceito.md). Duas abas, no
+// Dashboard de Preços — o plano de preços da rede no portal (docs/conceito.md). Três abas, no
 // modelo do Dashboard de Contas: a **Visão geral**, o painel de cartões (§22.1: cada cartão
-// mostra o resumo e expande em tela cheia com o gráfico no alto e a tabela completa embaixo), e a
-// **Comparativos** (§23, 04/12/2026), a comparação entre as lojas escolhidas. As 9 abas do painel
+// mostra o resumo e expande em tela cheia com o gráfico no alto e a tabela completa embaixo), a
+// **Comparativos** (§23, 04/12/2026), a comparação entre as lojas escolhidas, e a **Por índice**
+// (§24, 04/12/2026), o ranking das lojas em cada categoria, item ou no total do plano. As 9 abas do painel
 // de origem saíram em 03/12/2026 (decisão do usuário): o que elas mostravam está nos cartões.
 //
 // Tudo vale para as operações escolhidas na barra (o escopo do usuário; abrem todas marcadas,
@@ -39,7 +41,7 @@ import type { Consulta } from '../types'
 // painel de cartões (rola) ou a grade da Comparativos. Nada é consultado
 // antes do Pesquisar.
 
-type Aba = 'visao' | 'comparativos'
+type Aba = 'visao' | 'comparativos' | 'porIndice'
 
 export function PlanoPrecoView() {
   // O Exportar usa a mesma permissão da leitura (padrão 20).
@@ -51,6 +53,8 @@ export function PlanoPrecoView() {
   const [periodo, setPeriodo] = useState<PeriodoDeMeses>(periodoInicial)
   const [consulta, setConsulta] = useState<Consulta | null>(null)
   const [aba, setAba] = useState<Aba>('visao')
+  // Os índices escolhidos na aba Por índice ficam aqui: trocar de aba não pode perdê-los.
+  const [indicesPorIndice, setIndicesPorIndice] = useState<string[] | null>(null)
   const operacoesQuery = useOperacoes()
   const operacoes = useMemo(() => operacoesQuery.data ?? [], [operacoesQuery.data])
   // O rascunho das operações; `null` = ainda não mexeu: todas as de verdade marcadas.
@@ -155,16 +159,22 @@ export function PlanoPrecoView() {
     conteudo = (
       <>
         {temResultado && (
+          // No celular as três abas só cabem sem os ícones (390 px: a lista passava da tela e a
+          // área inteira rolava de lado).
           <div className="shrink-0" data-tour="plano-preco-abas">
             <Tabs value={aba} onValueChange={(v) => setAba(v as Aba)}>
               <Tabs.List>
-                <Tabs.Trigger value="visao" className="px-3">
-                  <BarChart3 className="h-4 w-4" aria-hidden />
+                <Tabs.Trigger value="visao" className="px-2 sm:px-3">
+                  <BarChart3 className="hidden h-4 w-4 sm:block" aria-hidden />
                   Visão geral
                 </Tabs.Trigger>
-                <Tabs.Trigger value="comparativos" className="px-3">
-                  <ArrowLeftRight className="h-4 w-4" aria-hidden />
+                <Tabs.Trigger value="comparativos" className="px-2 sm:px-3">
+                  <ArrowLeftRight className="hidden h-4 w-4 sm:block" aria-hidden />
                   Comparativos
+                </Tabs.Trigger>
+                <Tabs.Trigger value="porIndice" className="px-2 sm:px-3">
+                  <ListOrdered className="hidden h-4 w-4 sm:block" aria-hidden />
+                  Por índice
                 </Tabs.Trigger>
               </Tabs.List>
             </Tabs>
@@ -186,6 +196,17 @@ export function PlanoPrecoView() {
             key={chave}
             consulta={consulta}
             operacoes={operacoes}
+            compacto={compacto}
+            comTour
+          />
+        )}
+        {temResultado && aba === 'porIndice' && (
+          <AbaPorIndice
+            key={chave}
+            consulta={consulta}
+            operacoes={operacoes}
+            indices={indicesPorIndice}
+            onIndicesChange={setIndicesPorIndice}
             compacto={compacto}
             comTour
           />
