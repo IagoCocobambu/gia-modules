@@ -682,7 +682,11 @@ campos). Cópias sem alteração do `dashboard-contas` (padrão 16): `DicaDaGrad
 grade inteira, só com mouse — padrão 2), `janela-de-colunas.ts` e `use-janela-de-colunas.ts` (só as
 colunas à vista são desenhadas: com as 94 lojas em Tudo e todas as categorias abertas, 36 mil
 células e 3,4 s para abrir; com a janela, ~4,8 mil células e 0,9 s, medido em 04/12/2026).
-Controles: `SegmentedControl` do SDK; no celular, `Select` do SDK.
+Controles no formato e na posição do modelo (pedido do usuário, 04/12/2026): uma fileira com o
+botão do resumo à esquerda e, à direita, **Comparar com** em pílulas e **Mostrar**/**Colunas** em
+seletor; em área estreita (`@3xl` do contêiner), seletores dois a dois. Cópia sem alteração do
+`Escolha` do `dashboard-contas` (padrão 16; `SegmentedControl` e `Select` do SDK). A dica de cada
+opção só com mouse (padrão 2); a explicação da grade foi para o lado do título.
 
 ### 23.4 Resumo das colunas (04/12/2026)
 

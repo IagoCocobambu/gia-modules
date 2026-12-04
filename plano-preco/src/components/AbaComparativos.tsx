@@ -1,4 +1,4 @@
-import { useCallback, useDeferredValue, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useDeferredValue, useMemo, useState } from 'react'
 import {
   ChevronDown,
   ChevronRight,
@@ -12,8 +12,6 @@ import {
   DataReport,
   EmptyState,
   Input,
-  SegmentedControl,
-  Select,
   toast,
   type ColumnDef,
   type SegmentedControlOption,
@@ -59,6 +57,7 @@ import type { Consulta, OperacaoDoEscopo } from '../types'
 import { CartoesDoResumo } from './CartoesDoResumo'
 import { Dica } from './Dica'
 import { DicaDaGrade } from './DicaDaGrade'
+import { Escolha } from './Escolha'
 import { MensagemErro } from './MensagemErro'
 
 // A aba Comparativos (docs/conceito.md §23; proposta A de
@@ -80,16 +79,29 @@ import { MensagemErro } from './MensagemErro'
 // campos atrás do "ver mais". `mobileLayout="table"` mantém a grade com rolagem lateral e o nome
 // fixo à esquerda (justificado no PRD, como a exceção que o SDK prevê).
 
-const REFERENCIAS: SegmentedControlOption<Referencia>[] = [
-  { value: 'media', label: 'Média' },
-  { value: 'melhor', label: 'Melhor' },
-  { value: 'pior', label: 'Pior' },
+interface OpcaoComDica<T> {
+  value: T
+  label: string
+  dica: string
+}
+const REFERENCIAS: OpcaoComDica<Referencia>[] = [
+  {
+    value: 'media',
+    label: 'Média',
+    dica: 'O preço médio das lojas escolhidas: o pago somado dividido pela quantidade somada',
+  },
+  { value: 'melhor', label: 'Melhor', dica: 'O menor preço do item entre as lojas escolhidas' },
+  { value: 'pior', label: 'Pior', dica: 'O maior preço do item entre as lojas escolhidas' },
 ]
-const MOSTRAR: SegmentedControlOption<Mostrar>[] = [
-  { value: 'preco', label: 'Preço' },
-  { value: 'delta', label: 'Δ' },
-  { value: 'ganho', label: 'Ganho R$' },
-  { value: 'tudo', label: 'Tudo' },
+const MOSTRAR: OpcaoComDica<Mostrar>[] = [
+  { value: 'preco', label: 'Preço', dica: 'O preço médio da loja: pago ÷ quantidade' },
+  { value: 'delta', label: 'Δ', dica: 'Quanto o preço está acima (+) ou abaixo (−) da referência' },
+  {
+    value: 'ganho',
+    label: 'Ganho R$',
+    dica: 'Quanto a loja economizaria pagando o preço da referência',
+  },
+  { value: 'tudo', label: 'Tudo', dica: 'Preço, Δ e Ganho R$, em três colunas' },
 ]
 const COLUNAS: SegmentedControlOption<ColunasPor>[] = [
   { value: 'operacao', label: 'Operação' },
@@ -586,14 +598,14 @@ export function AbaComparativos({ consulta, operacoes, compacto, comTour }: Prop
   const carregando = q.isFetching && !q.data
   const umaLoja = !carregando && lojas.length < 2
 
+  // O botão do resumo e os controles na mesma fileira, como no modelo: o botão à esquerda
+  // (`mr-auto`), os controles à direita; o que não couber desce sozinho. Em área estreita
+  // (`@3xl` do contêiner), dois a dois em seletores.
   const botaoDoResumo = !carregando && !umaLoja && colunas.length > 0 && (
     <Button
       variant="ghost"
       size="sm"
-      className={cn(
-        'h-9 w-fit shrink-0 gap-1.5 px-2 text-xs [@media(hover:none)]:h-11',
-        compacto && 'col-span-2'
-      )}
+      className="col-span-2 w-fit shrink-0 gap-1.5 px-2 text-xs @3xl:mr-auto"
       onClick={() => setResumoEscolhido(!resumoAberto)}
       aria-expanded={resumoAberto}
     >
@@ -608,71 +620,67 @@ export function AbaComparativos({ consulta, operacoes, compacto, comTour }: Prop
     </Button>
   )
 
-  const controles = compacto ? (
-    <div ref={setTopoDaAba} className="grid shrink-0 grid-cols-2 gap-2">
-      {botaoDoResumo}
-      <SeletorCompacto
-        rotulo="Comparar"
-        valor={referencia}
-        opcoes={REFERENCIAS}
-        onChange={setReferencia}
-      />
-      <SeletorCompacto rotulo="Mostrar" valor={mostrar} opcoes={MOSTRAR} onChange={setMostrar} />
-      <SeletorCompacto
-        className="col-span-2"
-        rotulo="Colunas"
-        valor={por}
-        opcoes={COLUNAS}
-        onChange={setPor}
-      />
-    </div>
-  ) : (
-    <div ref={setTopoDaAba} className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2">
-      {botaoDoResumo}
-      <Rotulado rotulo="Comparar com">
-        <SegmentedControl<Referencia>
+  // As explicações das opções aparecem como dica só com mouse (padrão 2).
+  const comDica = <T extends string>(opcoes: OpcaoComDica<T>[]): SegmentedControlOption<T>[] =>
+    opcoes.map(({ value, label, dica }) =>
+      comHover ? { value, label, tooltip: dica } : { value, label }
+    )
+
+  const controles = (
+    <div ref={setTopoDaAba} className="@container shrink-0">
+      <div
+        className="grid w-full grid-cols-2 gap-2 @3xl:flex @3xl:flex-wrap @3xl:items-center @3xl:justify-end"
+        data-tour="plano-preco-comparativos-controles"
+      >
+        {botaoDoResumo}
+        <Escolha<Referencia>
           value={referencia}
           onChange={setReferencia}
           ariaLabel="Comparar com"
-          options={REFERENCIAS}
+          rotulo="Comparar com"
+          rotuloVisivel
+          options={comDica(REFERENCIAS)}
         />
-      </Rotulado>
-      <Rotulado rotulo="Mostrar">
-        <SegmentedControl<Mostrar>
+        <Escolha<Mostrar>
           value={mostrar}
           onChange={setMostrar}
-          ariaLabel="Mostrar"
-          options={MOSTRAR}
+          ariaLabel="O que cada coluna de loja mostra"
+          rotulo="Mostrar"
+          forma="select"
+          options={comDica(MOSTRAR)}
         />
-      </Rotulado>
-      <Rotulado rotulo="Colunas">
-        <SegmentedControl<ColunasPor>
+        <Escolha<ColunasPor>
           value={por}
           onChange={setPor}
           ariaLabel="Colunas por"
+          rotulo="Colunas"
+          forma="select"
           options={COLUNAS}
         />
-      </Rotulado>
-      <Dica
-        content={
-          <span className="block max-w-xs text-left">
-            Cada coluna é uma loja (ou região, estado), medida contra{' '}
-            {NOME_DA_REFERENCIA[referencia]} das escolhidas. <b>Verde</b> = mais barato que a
-            referência, <b>vermelho</b> = mais caro; mais forte quanto mais longe (2%, 5%, 10%,
-            20%). <b>Ganho R$</b> = quanto a coluna economizaria pagando a referência. Passe o mouse
-            numa célula para ver todos os números.
-          </span>
-        }
-      >
-        <button
-          type="button"
-          aria-label="Como ler a grade"
-          className="rounded-full text-muted-foreground transition-colors duration-fast ease-default hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <Info className="h-4 w-4" aria-hidden />
-        </button>
-      </Dica>
+      </div>
     </div>
+  )
+
+  // A explicação da grade, ao lado do título (o lugar da legenda no modelo).
+  const legenda = (
+    <Dica
+      content={
+        <span className="block max-w-xs text-left">
+          Cada coluna é uma loja (ou região, estado), medida contra {NOME_DA_REFERENCIA[referencia]}{' '}
+          das escolhidas. <b>Verde</b> = mais barato que a referência, <b>vermelho</b> = mais caro;
+          mais forte quanto mais longe (2%, 5%, 10%, 20%). <b>Ganho R$</b> = quanto a coluna
+          economizaria pagando a referência. Passe o mouse numa célula para ver todos os números.
+        </span>
+      }
+    >
+      <button
+        type="button"
+        aria-label="Como ler a grade"
+        className="rounded-full text-muted-foreground transition-colors duration-fast ease-default hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <Info className="h-4 w-4" aria-hidden />
+      </button>
+    </Dica>
   )
 
   const linhaDoResumo = !carregando && !umaLoja && (
@@ -707,6 +715,7 @@ export function AbaComparativos({ consulta, operacoes, compacto, comTour }: Prop
   const grade = (
     <DataReport<Linha>
       title="Comparativo"
+      titleExtra={comHover ? legenda : undefined}
       columns={columns}
       data={linhas}
       loading={carregando}
@@ -804,48 +813,5 @@ export function AbaComparativos({ consulta, operacoes, compacto, comTour }: Prop
         </div>
       )}
     </div>
-  )
-}
-
-function Rotulado({ rotulo, children }: { rotulo: string; children: ReactNode }) {
-  return (
-    <span className="flex items-center gap-2">
-      <span className="text-xs text-muted-foreground">{rotulo}</span>
-      {children}
-    </span>
-  )
-}
-
-/** No celular, cada controle vira um seletor compacto (como no modelo). */
-function SeletorCompacto<T extends string>({
-  className,
-  rotulo,
-  valor,
-  opcoes,
-  onChange,
-}: {
-  className?: string
-  rotulo: string
-  valor: T
-  opcoes: SegmentedControlOption<T>[]
-  onChange: (v: T) => void
-}) {
-  const atual = opcoes.find((o) => o.value === valor)
-  return (
-    <Select value={valor} onValueChange={(v) => onChange(v as T)}>
-      <Select.Trigger className={cn('h-11 w-full min-w-0', className)} aria-label={rotulo}>
-        <span className="truncate">
-          <span className="text-muted-foreground">{rotulo}: </span>
-          {atual?.label}
-        </span>
-      </Select.Trigger>
-      <Select.Content>
-        {opcoes.map((o) => (
-          <Select.Item key={o.value} value={o.value}>
-            {o.label}
-          </Select.Item>
-        ))}
-      </Select.Content>
-    </Select>
   )
 }

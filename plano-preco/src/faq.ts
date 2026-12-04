@@ -317,7 +317,8 @@ para ver todos os números dela juntos.
 
 ## Controles
 
-Ficam acima da grade:
+Ficam acima da grade, numa linha só: o **Resumo das N colunas** à esquerda e, à direita, o
+**Comparar com** (botões) e as listas **Mostrar** e **Colunas**:
 
 - **Comparar com** — a referência: **Média** (o pago somado ÷ a quantidade somada das lojas que
   compraram o item; loja que compra mais pesa mais), **Melhor** (o menor preço entre as lojas) ou
@@ -424,7 +425,7 @@ título.
 
 ## A aba Comparativos no celular
 
-Os controles viram seletores (**Comparar**, **Mostrar** e **Colunas**), o **Resumo das colunas**
+Os controles viram listas, dois a dois (**Comparar com**, **Mostrar** e **Colunas**), o **Resumo das colunas**
 fica acima deles (os cartões rolam para o lado com o dedo) e a grade continua uma tabela: o nome da categoria ou do item fica fixo à esquerda e as lojas rolam para o lado. Não há
 dica ao tocar numa célula — o que cada número quer dizer está nesta página, na seção **Aba
 Comparativos**.

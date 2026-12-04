@@ -12,6 +12,10 @@ Primeira versão, a partir do painel **Plano de Preços** do Superset sobre
   Preço · Δ · Ganho R$ contra a média, a melhor ou a pior loja da seleção (conceito §23). Sem
   handler novo (usa o `grafico-lojas`). Cópias do `dashboard-contas`: `DicaDaGrade` e a janela de
   colunas (só as colunas à vista são desenhadas). FAQ, tour e guia do módulo atualizados.
+- **Controles da aba Comparativos como no Dashboard de Contas (04/12/2026)**: pedido do
+  usuário. Uma fileira só: **Resumo das N colunas** à esquerda; à direita, **Comparar com** em
+  botões e **Mostrar** e **Colunas** em listas. Em área estreita, listas dois a dois. Cópia do
+  `Escolha` do `dashboard-contas`; a explicação da grade foi para o lado do título.
 - **Resumo das colunas na aba Comparativos (04/12/2026)**: pedido do usuário, no modelo do
   Dashboard de Contas. O botão **Resumo das N colunas** abre uma faixa de cartões que rola de
   lado, um por coluna: o pago (selos Maior pago / Menor pago), o Δ de todos os itens contra a

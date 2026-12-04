@@ -352,7 +352,8 @@ e 20%).
 **Pergunta que responde**: "Neste item, **quais das minhas lojas pagam mais caro que as outras**,
 e quanto dinheiro isso dá?" e "Qual **região** compra mais caro?"
 
-**Os três botões de cima**:
+**Os três controles de cima** (à direita, na linha do **Resumo das N colunas**; **Comparar com** em
+botões, **Mostrar** e **Colunas** em listas):
 
 | Botão            | Opções                      | O que muda                                                                                                                          |
 | ---------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
