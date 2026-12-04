@@ -1,0 +1,2406 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Por índice — propostas</title>
+    <style>
+      :root {
+        --page: oklch(0.945 0.006 250);
+        --card: oklch(1 0 0);
+        --ink: oklch(0.18 0.02 250);
+        --ink2: oklch(0.45 0.02 250);
+        --rule: oklch(0.89 0.008 250);
+        --pri: oklch(0.5 0.21 261);
+        --ok: oklch(0.48 0.13 150);
+        --no: oklch(0.52 0.2 25);
+        --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        color-scheme: light;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme='light']) {
+          --page: oklch(0.1 0.015 250);
+          --card: oklch(0.16 0.02 250);
+          --ink: oklch(0.97 0.005 250);
+          --ink2: oklch(0.74 0.02 250);
+          --rule: oklch(0.28 0.02 250);
+          --pri: oklch(0.74 0.15 260);
+          --ok: oklch(0.76 0.14 150);
+          --no: oklch(0.75 0.16 25);
+          color-scheme: dark;
+        }
+      }
+      :root[data-theme='dark'] {
+        --page: oklch(0.1 0.015 250);
+        --card: oklch(0.16 0.02 250);
+        --ink: oklch(0.97 0.005 250);
+        --ink2: oklch(0.74 0.02 250);
+        --rule: oklch(0.28 0.02 250);
+        --pri: oklch(0.74 0.15 260);
+        --ok: oklch(0.76 0.14 150);
+        --no: oklch(0.75 0.16 25);
+        color-scheme: dark;
+      }
+      /* Tokens do tema do portal nas amostras (claro / escuro). */
+      .tl {
+        --bg: oklch(0.965 0.005 250);
+        --sf: oklch(1 0 0);
+        --fg: oklch(0.18 0.02 250);
+        --mu: oklch(0.955 0.006 250);
+        --mf: oklch(0.535 0.02 250);
+        --bd: oklch(0.925 0.008 250);
+        --p: oklch(0.55 0.21 261);
+        --pf: oklch(0.99 0 0);
+        --su: oklch(0.6 0.15 150);
+        --de: oklch(0.58 0.21 25);
+        --wa: oklch(0.66 0.16 60);
+        color-scheme: light;
+      }
+      .td {
+        --bg: oklch(0.13 0.015 250);
+        --sf: oklch(0.175 0.02 250);
+        --fg: oklch(0.96 0.005 250);
+        --mu: oklch(0.23 0.02 250);
+        --mf: oklch(0.665 0.02 250);
+        --bd: oklch(0.29 0.02 250);
+        --p: oklch(0.68 0.18 260);
+        --pf: oklch(0.15 0.02 250);
+        --su: oklch(0.72 0.16 150);
+        --de: oklch(0.7 0.18 25);
+        --wa: oklch(0.8 0.15 70);
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--page);
+        color: var(--ink);
+        font: 15px/1.5 var(--font);
+      }
+      .w {
+        max-width: 1360px;
+        margin: 0 auto;
+        padding: 32px 16px 64px;
+      }
+      h1 {
+        font-size: 26px;
+        line-height: 1.2;
+        margin: 0 0 6px;
+      }
+      .lead {
+        color: var(--ink2);
+        margin: 0 0 14px;
+        max-width: 100ch;
+      }
+      .regua {
+        background: var(--card);
+        border: 1px solid var(--rule);
+        border-radius: 14px;
+        padding: 16px 20px;
+        margin: 0 0 24px;
+        font-size: 14px;
+      }
+      .regua h2 {
+        margin: 0 0 6px;
+        font-size: 16px;
+      }
+      .regua ul {
+        margin: 0;
+        padding-left: 18px;
+      }
+      .prop {
+        background: var(--card);
+        border: 1px solid var(--rule);
+        border-radius: 14px;
+        padding: 20px;
+        margin: 0 0 24px;
+      }
+      .prop.rec {
+        border: 2px solid var(--pri);
+      }
+      .prop h2 {
+        margin: 0;
+        font-size: 18px;
+      }
+      .what {
+        color: var(--ink2);
+        margin: 4px 0 14px;
+        max-width: 110ch;
+      }
+      .tag {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 1px 8px;
+        border-radius: 999px;
+        background: color-mix(in oklab, var(--pri) 14%, transparent);
+        color: var(--pri);
+        margin-left: 8px;
+        vertical-align: 2px;
+      }
+      .meta {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 8px 20px;
+        margin-top: 14px;
+        font-size: 14px;
+      }
+      .meta b {
+        display: block;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--ink2);
+      }
+      .pro {
+        color: var(--ok);
+      }
+      .con {
+        color: var(--no);
+      }
+      .temas {
+        display: grid;
+        gap: 10px;
+      }
+      .linha-temas {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(0, 390px));
+        gap: 10px;
+        align-items: start;
+      }
+      .amostra {
+        border-radius: 10px;
+        padding: 12px;
+        background: var(--bg);
+        color: var(--fg);
+        overflow: hidden;
+        min-width: 0;
+        font-size: 13px;
+      }
+      .rot {
+        font-size: 11px;
+        color: var(--mf);
+        margin: 0 0 6px;
+      }
+      /* Abas do painel (Tabs do SDK). */
+      .abas {
+        display: inline-flex;
+        gap: 2px;
+        padding: 3px;
+        border-radius: 8px;
+        background: var(--mu);
+        margin: 0 0 10px;
+      }
+      .abas span {
+        padding: 4px 12px;
+        border-radius: 6px;
+        font-size: 12px;
+        color: var(--mf);
+        white-space: nowrap;
+      }
+      .abas span.on {
+        background: var(--sf);
+        color: var(--fg);
+        font-weight: 600;
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+      }
+      .ctl {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 14px;
+        margin: 0 0 8px;
+        font-size: 12px;
+      }
+      .ctl .grp {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--mf);
+      }
+      .pills {
+        display: inline-flex;
+        border: 1px solid var(--bd);
+        border-radius: 8px;
+        padding: 2px;
+        gap: 2px;
+        background: var(--sf);
+      }
+      .pills span {
+        padding: 2px 9px;
+        border-radius: 6px;
+        color: var(--mf);
+        white-space: nowrap;
+      }
+      .pills span.on {
+        background: var(--p);
+        color: var(--pf);
+        font-weight: 600;
+      }
+      .sel {
+        border: 1px solid var(--bd);
+        border-radius: 8px;
+        padding: 4px 10px;
+        background: var(--sf);
+        color: var(--fg);
+        font-size: 12px;
+        white-space: nowrap;
+      }
+      .sel::after {
+        content: ' ⌄';
+        color: var(--mf);
+      }
+      .resumo {
+        margin-left: auto;
+        color: var(--mf);
+      }
+      .resumo b {
+        color: var(--fg);
+      }
+      .rep {
+        border: 1px solid var(--bd);
+        background: var(--sf);
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      .rep-bar {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        padding: 8px 10px;
+        border-bottom: 1px solid var(--bd);
+        font-size: 12px;
+      }
+      .rep-bar .tt {
+        font-weight: 600;
+        font-size: 13px;
+      }
+      .rep-bar .sp {
+        margin-left: auto;
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .ico {
+        border: 1px solid var(--bd);
+        border-radius: 6px;
+        padding: 1px 7px;
+        color: var(--mf);
+      }
+      .rol {
+        overflow-x: auto;
+      }
+      table {
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: 12px;
+        width: max-content;
+        min-width: 100%;
+      }
+      th,
+      td {
+        padding: 4px 8px;
+        text-align: left;
+        white-space: nowrap;
+        border-bottom: 1px solid var(--bd);
+      }
+      th {
+        font-weight: 600;
+        color: var(--mf);
+        font-size: 11px;
+        background: var(--sf);
+      }
+      thead tr:first-child th {
+        color: var(--fg);
+        border-bottom: 0;
+        padding-bottom: 0;
+      }
+      th.g {
+        border-left: 1px solid var(--bd);
+      }
+      td.g {
+        border-left: 1px solid var(--bd);
+      }
+      .ref {
+        color: var(--p) !important;
+      }
+      .fix {
+        position: sticky;
+        left: 0;
+        background: var(--sf);
+        z-index: 1;
+        min-width: 210px;
+        max-width: 230px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      tr.cat td {
+        background: color-mix(in oklab, var(--mu) 70%, var(--sf));
+        font-weight: 600;
+      }
+      tr.cat td.fix {
+        background: color-mix(in oklab, var(--mu) 70%, var(--sf));
+      }
+      tr.tot td {
+        background: color-mix(in oklab, var(--p) 7%, var(--sf));
+        font-weight: 600;
+      }
+      tr.tot td.fix {
+        background: color-mix(in oklab, var(--p) 7%, var(--sf));
+      }
+      .it {
+        padding-left: 26px;
+      }
+      .n {
+        font-variant-numeric: tabular-nums;
+      }
+      .mf {
+        color: var(--mf);
+        font-weight: 400;
+      }
+      .q {
+        color: var(--mf);
+        font-size: 11px;
+      }
+      /* Tons da distância: a favor (abaixo da referência) e contra (acima). */
+      .f1 {
+        background: color-mix(in oklab, var(--su) 10%, transparent);
+        color: var(--su);
+      }
+      .f2 {
+        background: color-mix(in oklab, var(--su) 20%, transparent);
+        color: var(--su);
+      }
+      .f3 {
+        background: color-mix(in oklab, var(--su) 32%, transparent);
+        color: var(--su);
+      }
+      .f4 {
+        background: var(--su);
+        color: var(--pf);
+        font-weight: 600;
+      }
+      .c1 {
+        background: color-mix(in oklab, var(--de) 10%, transparent);
+        color: var(--de);
+      }
+      .c2 {
+        background: color-mix(in oklab, var(--de) 20%, transparent);
+        color: var(--de);
+      }
+      .c3 {
+        background: color-mix(in oklab, var(--de) 32%, transparent);
+        color: var(--de);
+      }
+      .c4 {
+        background: var(--de);
+        color: var(--pf);
+        font-weight: 600;
+      }
+      .neu {
+        color: var(--mf);
+      }
+      .leg {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+        font-size: 11px;
+        color: var(--mf);
+        padding: 6px 10px;
+        border-top: 1px solid var(--bd);
+      }
+      .leg i {
+        display: inline-block;
+        width: 22px;
+        height: 12px;
+        border-radius: 3px;
+        vertical-align: -2px;
+        margin-right: 2px;
+      }
+      .cel .ctl {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+      }
+      .cel .ctl .sel {
+        display: block;
+      }
+      .cel .resumo {
+        grid-column: 1 / -1;
+        margin: 0;
+      }
+      .cel .rep-bar > .mf,
+      .cel .rep-bar .ico {
+        display: none;
+      }
+      .cel .fix {
+        min-width: 140px;
+        max-width: 140px;
+      }
+      .mini {
+        font-size: 11px;
+        color: var(--mf);
+        margin-top: 6px;
+      }
+      .cards {
+        display: grid;
+        gap: 8px;
+      }
+      .card {
+        border: 1px solid var(--bd);
+        background: var(--sf);
+        border-radius: 10px;
+        padding: 8px 10px;
+      }
+      .card h4 {
+        margin: 0 0 4px;
+        font-size: 12px;
+      }
+      .card .row {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 12px;
+        padding: 2px 0;
+      }
+      .lado {
+        display: grid;
+        grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+        gap: 10px;
+        align-items: start;
+      }
+      .cel .lado {
+        grid-template-columns: 1fr;
+      }
+      .graf {
+        border: 1px solid var(--bd);
+        background: var(--sf);
+        border-radius: 10px;
+        padding: 10px 12px;
+      }
+      .graf h4 {
+        margin: 0;
+        font-size: 13px;
+      }
+      .graf .sub {
+        font-size: 11px;
+        color: var(--mf);
+        margin: 2px 0 8px;
+      }
+      .barra {
+        display: grid;
+        grid-template-columns: 150px 1fr;
+        gap: 8px;
+        align-items: center;
+        font-size: 11px;
+        margin: 3px 0;
+      }
+      .cel .barra {
+        grid-template-columns: 110px 1fr;
+      }
+      .barra .nm {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .trilho {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .trilho i {
+        display: block;
+        height: 12px;
+        border-radius: 3px;
+        background: var(--p);
+      }
+      .trilho i.ruim {
+        background: var(--de);
+      }
+      .trilho i.bom {
+        background: var(--su);
+      }
+      .trilho .vm {
+        position: absolute;
+        top: -3px;
+        bottom: -3px;
+        border-left: 1px dashed var(--mf);
+      }
+      .trilho span {
+        font-variant-numeric: tabular-nums;
+        color: var(--mf);
+        white-space: nowrap;
+      }
+      .rmed {
+        font-size: 10px;
+        color: var(--mf);
+        text-align: right;
+        margin-bottom: 2px;
+      }
+      tr.med td {
+        font-weight: 600;
+        background: color-mix(in oklab, var(--mu) 70%, var(--sf));
+      }
+      th.on {
+        color: var(--fg);
+      }
+      .pior {
+        color: var(--de);
+        font-weight: 600;
+      }
+      .melhor {
+        color: var(--su);
+        font-weight: 600;
+      }
+      .pos {
+        color: var(--mf);
+        width: 30px;
+      }
+      .mb {
+        display: inline-block;
+        height: 6px;
+        border-radius: 3px;
+        background: color-mix(in oklab, var(--p) 55%, transparent);
+        margin-left: 6px;
+        vertical-align: 1px;
+      }
+      .pag {
+        display: flex;
+        justify-content: space-between;
+        font-size: 11px;
+        color: var(--mf);
+        border-top: 1px solid var(--bd);
+        margin-top: 8px;
+        padding-top: 6px;
+      }
+      .det {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 6px;
+        margin: 0 0 8px;
+      }
+      .cel .det {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .det div {
+        border: 1px solid var(--bd);
+        background: var(--sf);
+        border-radius: 8px;
+        padding: 6px 8px;
+        font-size: 11px;
+        color: var(--mf);
+      }
+      .det b {
+        display: block;
+        font-size: 14px;
+        color: var(--fg);
+        font-variant-numeric: tabular-nums;
+      }
+      .aviso {
+        font-size: 11px;
+        color: var(--wa);
+        margin: 6px 0 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="w">
+      <h1>Dashboard de Preços — aba Por índice: 5 propostas</h1>
+      <p class="lead">
+        O ranking das lojas no modelo da aba <b>Por índice</b> do Dashboard de Contas: as
+        <b>lojas nas linhas</b>, alguns <b>índices do plano</b> nas colunas, e um clique no
+        cabeçalho ordena do maior para o menor. Aqui o índice é uma <b>categoria</b> do plano (1
+        Camarão, 2 Peixes… 7 Bebidas) ou um <b>item</b> (1.1, 1.2…). Dados reais de jan–dez/2026, 93
+        lojas com faturamento; as amostras mostram as 10 primeiras de cada ranking (6 no celular).
+      </p>
+      <div class="regua">
+        <h2>O que vale nas 5 propostas</h2>
+        <ul>
+          <li>
+            <b>Índices</b>: escolhidos numa lista (o <code>MultiSelect</code> do SDK, como no
+            modelo), com as categorias e os itens do plano. A aba abre com as <b>7 categorias</b> e
+            o <b>Total do plano</b>.
+          </li>
+          <li>
+            <b>% fat.</b> = o pago no índice ÷ o faturamento da loja, só nos meses em que ela tem
+            faturamento (a mesma regra do cartão Consumo). É o “% sobre o faturamento” do modelo.
+          </li>
+          <li>
+            <b>R$</b> = o pago. <b>A mais</b> = o pago − o que a loja pagaria no melhor preço da
+            rede (o “gasto a mais” da Visão geral).
+          </li>
+          <li>
+            <b>Δ média</b> = o % da loja − a média das linhas, em pontos (p.p.). <b>Δ preço</b> = o
+            preço que a loja pagou nos itens do índice contra a média das lojas (o Δ da aba
+            Comparativos).
+          </li>
+          <li>
+            <b>Média das linhas</b> (a linha fixa no alto da tabela e o tracejado do gráfico) = a
+            soma do pago ÷ a soma do faturamento das lojas da tabela — como no modelo, a régua é a
+            própria tabela. <b>Vermelho</b> = o maior da coluna (mais caro), <b>verde</b> = o menor.
+          </li>
+          <li>
+            <b>Linhas</b>: Operação, Região ou Estado. No celular e abaixo de 1280 px, como no
+            modelo, os ajustes recolhem num botão e a tela mostra a tabela <b>ou</b> o gráfico.
+          </li>
+        </ul>
+      </div>
+      <div id="props"></div>
+    </div>
+    <script>
+      const D = {
+        cats: {
+          1: 'CAMARÃO',
+          2: 'PEIXES E FRUTOS DO MAR',
+          3: 'CARNES',
+          4: 'HORTIFRUTI',
+          5: 'LEITES E DERIVADOS',
+          6: 'SECOS E CONGELADOS',
+          7: 'BEBIDAS',
+          T: 'TOTAL DO PLANO',
+        },
+        ordem: ['1', '2', '3', '4', '5', '6', '7', 'T'],
+        linhas: [
+          {
+            n: '17.VST RECIFE',
+            r: 'NE',
+            fat: 4109537,
+            v: {
+              1: [7680, 0.18, 0, 62.5],
+              2: [5805824, 139.43, 4353796, 28.7],
+              3: [1470215, 35.31, 8075, -7.6],
+              4: [366303, 8.8, 318229, 112.3],
+              5: [24917, 0.6, 2291, -65.7],
+              6: [3725, 0.09, 538, -36.5],
+              7: [6704, 0.16, 645, -77.8],
+              T: [7685369, 184.57, 4683573, 19.7],
+            },
+            ant: { 1: 0.0, 2: 2.06, 3: 4.31, 4: 0.82, 5: 0.28, 6: 0.04, 7: 0.14, T: 7.64 },
+          },
+          {
+            n: '18.VASTO BSB',
+            r: 'NCO',
+            fat: 21869487,
+            v: {
+              1: [57961, 0.27, 336, 0.3],
+              2: [182001, 0.83, 15185, -61.3],
+              3: [479530, 2.19, 58466, 12.4],
+              4: [43729, 0.2, 13248, -55.5],
+              5: [22242, 0.1, 12258, 210.1],
+              6: [4928, 0.02, 914, 31.3],
+              7: [8867, 0.04, 635, 72.6],
+              T: [799258, 3.65, 101042, -25.3],
+            },
+            ant: { 1: 0.61, 2: 2.03, 3: 5.1, 4: 0.48, 5: 0.3, 6: 0.04, 7: 0.15, T: 8.72 },
+          },
+          {
+            n: '48.CB VASTO SUL',
+            r: 'NCO',
+            fat: 38710067,
+            v: {
+              1: [54355, 0.14, 883, -4.9],
+              2: [160270, 0.41, 13541, -72.1],
+              3: [445271, 1.15, 54132, 11.5],
+              4: [71113, 0.18, 17190, -59.8],
+              5: [55171, 0.14, 18194, 7.0],
+              6: [9591, 0.02, 648, -12.9],
+              7: [26902, 0.07, 3285, 57.2],
+              T: [822673, 2.13, 107871, -36.1],
+            },
+            ant: { 1: 0.45, 2: 1.05, 3: 3.84, 4: 0.39, 5: 0.36, 6: 0.05, 7: 0.15, T: 6.3 },
+          },
+          {
+            n: '60.CB VASTO FORTALEZA',
+            r: 'NE',
+            fat: 23694607,
+            v: {
+              1: [17962, 0.08, 0, 2.9],
+              2: [88338, 0.37, 6653, -74.8],
+              3: [157990, 0.67, 20542, 5.1],
+              4: [23446, 0.1, 8724, -30.0],
+              5: [19265, 0.08, 10992, 253.3],
+              6: [993, 0.0, 250, 81.2],
+              7: [20823, 0.09, 2055, 45.5],
+              T: [328817, 1.39, 49216, -42.5],
+            },
+            ant: { 1: 0.42, 2: 0.8, 3: 1.69, 4: 0.27, 5: 0.19, 6: 0.02, 7: 0.15, T: 3.53 },
+          },
+          {
+            n: '69.VST SÃO JOSE DOS CAMPOS',
+            r: 'SPISE',
+            fat: 3497487,
+            v: {
+              1: [17826, 0.33, 146, -4.3],
+              2: [65540, 1.21, 7607, -64.0],
+              3: [82403, 1.53, 3010, 5.1],
+              4: [25910, 0.48, 8794, -48.9],
+              5: [14158, 0.26, 7594, 171.4],
+              6: [1361, 0.03, 372, 57.6],
+              7: [5993, 0.11, 872, 33.9],
+              T: [213190, 3.95, 28395, -37.4],
+            },
+            ant: { 1: 0.48, 2: 1.21, 3: 5.25, 4: 0.56, 5: 0.29, 6: 0.07, 7: 0.17, T: 8.05 },
+          },
+          {
+            n: '26.CB UBERLANDIA',
+            r: 'SPISE',
+            fat: 43094723,
+            v: {
+              1: [979498, 2.27, 183117, 15.0],
+              2: [227315, 0.53, 66178, -15.1],
+              3: [391609, 0.91, 145530, 5.9],
+              4: [216912, 0.5, 66376, -49.1],
+              5: [591255, 1.37, 217002, -28.6],
+              6: [394870, 0.92, 131330, -61.4],
+              7: [162486, 0.38, 112720, 71.4],
+              T: [2963945, 6.88, 922252, -23.2],
+            },
+            ant: { 1: 4.56, 2: 0.99, 3: 2.03, 4: 1.47, 5: 3.65, 6: 2.68, 7: 0.8, T: 16.17 },
+          },
+          {
+            n: '79.CB TUCURUVI',
+            r: 'SPC',
+            fat: 21163882,
+            v: {
+              1: [23206, 0.11, 11599, 54.5],
+              2: [0, 0.0, 0, null],
+              3: [2776, 0.01, 700, -4.9],
+              4: [187197, 0.88, 81362, -39.8],
+              5: [121020, 0.57, 29817, -5.4],
+              6: [40958, 0.19, 18908, 1.7],
+              7: [49585, 0.23, 24290, 30.1],
+              T: [424743, 2.01, 166676, -20.6],
+            },
+            ant: { 1: 0.0, 2: 0.0, 3: 0.0, 4: 1.95, 5: 1.09, 6: 0.13, 7: 0.62, T: 3.8 },
+          },
+          {
+            n: '38.CB BARIGUI',
+            r: 'SUL',
+            fat: 33658136,
+            v: {
+              1: [836674, 2.49, 47753, 0.6],
+              2: [396434, 1.18, 67652, -7.8],
+              3: [165705, 0.49, 51004, 3.3],
+              4: [217092, 0.64, 109574, -4.0],
+              5: [423338, 1.26, 140090, -8.6],
+              6: [330043, 0.98, 166811, -1.8],
+              7: [80123, 0.24, 25465, -21.8],
+              T: [2449408, 7.28, 608349, -3.9],
+            },
+            ant: { 1: 5.6, 2: 2.08, 3: 1.13, 4: 1.45, 5: 3.23, 6: 2.47, 7: 0.6, T: 16.55 },
+          },
+          {
+            n: '90.CB BOA VISTA',
+            r: 'NCO',
+            fat: 22649951,
+            v: {
+              1: [739226, 3.26, 53305, 2.0],
+              2: [248956, 1.1, 70223, 5.1],
+              3: [422169, 1.86, 152238, 4.7],
+              4: [485752, 2.14, 362064, 97.7],
+              5: [465924, 2.06, 203701, 15.2],
+              6: [397670, 1.76, 266203, 32.3],
+              7: [114600, 0.51, 76469, 42.6],
+              T: [2874297, 12.69, 1184203, 20.0],
+            },
+            ant: { 1: 0.0, 2: 1.54, 3: 2.07, 4: 2.46, 5: 2.53, 6: 2.72, 7: 0.73, T: 12.05 },
+          },
+          {
+            n: '27.CB SP MARKET',
+            r: 'SPC',
+            fat: 40875121,
+            v: {
+              1: [1664622, 4.07, 147301, 1.7],
+              2: [315280, 0.77, 75686, -2.4],
+              3: [525449, 1.29, 152547, -5.5],
+              4: [472838, 1.16, 243642, -5.8],
+              5: [1145386, 2.8, 406604, -4.9],
+              6: [779818, 1.91, 421880, 6.7],
+              7: [140609, 0.34, 52613, -29.7],
+              T: [5044002, 12.34, 1500274, -2.1],
+            },
+            ant: { 1: 4.34, 2: 0.86, 3: 1.79, 4: 1.32, 5: 4.39, 6: 2.9, 7: 0.5, T: 16.1 },
+          },
+          {
+            n: '22.CB SUL',
+            r: 'NE',
+            fat: 23973921,
+            v: {
+              1: [221040, 0.92, 55952, 0.4],
+              2: [259883, 1.08, 60678, -1.4],
+              3: [302597, 1.26, 93547, 3.2],
+              4: [298898, 1.25, 168777, 12.9],
+              5: [668686, 2.79, 228719, 4.6],
+              6: [475574, 1.98, 260823, 11.9],
+              7: [88173, 0.37, 35532, -1.0],
+              T: [2314851, 9.66, 904028, 5.4],
+            },
+            ant: { 1: 0.03, 2: 1.74, 3: 1.96, 4: 1.21, 5: 3.69, 6: 2.7, 7: 0.91, T: 12.25 },
+          },
+          {
+            n: '98. CB JOINVILLE',
+            r: 'SUL',
+            fat: 6773258,
+            v: {
+              1: [411049, 6.07, 13505, 1.4],
+              2: [217819, 3.22, 76859, 2.5],
+              3: [164483, 2.43, 66756, 10.4],
+              4: [154926, 2.29, 96672, 47.5],
+              5: [267888, 3.96, 115358, 6.5],
+              6: [196052, 2.89, 108989, 14.8],
+              7: [44702, 0.66, 19010, -1.6],
+              T: [1456917, 21.51, 497149, 8.8],
+            },
+            ant: {},
+          },
+          {
+            n: '71.CB DERBY',
+            r: 'NE',
+            fat: 42124690,
+            v: {
+              1: [719483, 1.71, 40997, -0.2],
+              2: [291811, 0.69, 41767, -7.8],
+              3: [355079, 0.84, 98641, 0.8],
+              4: [374290, 0.89, 212225, 18.3],
+              5: [608005, 1.44, 238927, 2.0],
+              6: [415366, 0.99, 178297, -24.6],
+              7: [122869, 0.29, 54471, 6.2],
+              T: [2886902, 6.85, 865326, -2.7],
+            },
+            ant: { 1: 4.62, 2: 1.22, 3: 1.83, 4: 1.82, 5: 3.02, 6: 2.03, 7: 0.95, T: 15.49 },
+          },
+          {
+            n: '04.CB SAO LUIS',
+            r: 'NE',
+            fat: 54096991,
+            v: {
+              1: [790055, 1.46, 53630, 0.3],
+              2: [412806, 0.76, 121550, 5.6],
+              3: [903326, 1.67, 321989, 7.6],
+              4: [536145, 0.99, 322065, 30.9],
+              5: [915526, 1.69, 374411, 9.2],
+              6: [545541, 1.01, 302621, 14.8],
+              7: [222697, 0.41, 88697, 1.6],
+              T: [4326097, 8.0, 1584963, 9.2],
+            },
+            ant: { 1: 3.87, 2: 1.61, 3: 3.33, 4: 2.21, 5: 4.07, 6: 2.64, 7: 1.04, T: 18.77 },
+          },
+          {
+            n: '46.CB SÃO JOSE DO RIO PRETO',
+            r: 'SPISE',
+            fat: 49291962,
+            v: {
+              1: [936357, 1.9, 58825, 0.5],
+              2: [480489, 0.97, 139960, 2.0],
+              3: [398081, 0.81, 114920, -4.1],
+              4: [297270, 0.6, 164021, -0.4],
+              5: [661830, 1.34, 222544, -7.7],
+              6: [454277, 0.92, 207859, -12.8],
+              7: [144962, 0.29, 54260, -4.9],
+              T: [3373266, 6.84, 962390, -3.8],
+            },
+            ant: { 1: 4.52, 2: 1.17, 3: 1.65, 4: 1.09, 5: 2.95, 6: 2.04, 7: 0.67, T: 14.1 },
+          },
+          {
+            n: '65.CB BELEM',
+            r: 'NCO',
+            fat: 46039386,
+            v: {
+              1: [891781, 1.94, 86105, 0.8],
+              2: [247318, 0.54, 90785, 15.6],
+              3: [461358, 1.0, 137206, 2.0],
+              4: [455890, 0.99, 263492, -27.1],
+              5: [811035, 1.76, 308892, -24.0],
+              6: [563920, 1.22, 215300, -60.9],
+              7: [183759, 0.4, 72611, -62.9],
+              T: [3615062, 7.85, 1174390, -30.2],
+            },
+            ant: { 1: 4.46, 2: 1.68, 3: 1.88, 4: 2.11, 5: 3.8, 6: 2.68, 7: 0.87, T: 17.49 },
+          },
+          {
+            n: '20.CB ANHEMBI',
+            r: 'SPC',
+            fat: 86332296,
+            v: {
+              1: [2523570, 2.92, 181737, 0.2],
+              2: [619926, 0.72, 209420, 12.6],
+              3: [840393, 0.97, 263842, 0.9],
+              4: [587446, 0.68, 285334, 0.4],
+              5: [1750514, 2.03, 589773, -3.1],
+              6: [1282885, 1.49, 621858, -6.7],
+              7: [259090, 0.3, 118086, 3.3],
+              T: [7863825, 9.11, 2270050, -0.7],
+            },
+            ant: { 1: 5.8, 2: 1.54, 3: 1.95, 4: 1.48, 5: 4.95, 6: 3.2, 7: 0.57, T: 19.49 },
+          },
+          {
+            n: '50.CB JUNDIAI',
+            r: 'SPISE',
+            fat: 42461952,
+            v: {
+              1: [1326245, 3.12, 132469, 0.8],
+              2: [353679, 0.83, 119103, 7.3],
+              3: [391912, 0.92, 124005, 1.6],
+              4: [271881, 0.64, 130289, -8.6],
+              5: [677269, 1.6, 232141, -23.5],
+              6: [460233, 1.08, 240681, 1.9],
+              7: [92925, 0.22, 41183, 4.7],
+              T: [3574143, 8.42, 1019870, -4.8],
+            },
+            ant: { 1: 5.27, 2: 1.06, 3: 1.48, 4: 1.47, 5: 3.92, 6: 2.43, 7: 0.33, T: 15.96 },
+          },
+          {
+            n: '31.CB OSASCO',
+            r: 'SPC',
+            fat: 39881730,
+            v: {
+              1: [382904, 0.91, 13540, 0.6],
+              2: [218826, 0.52, 49993, -1.6],
+              3: [422251, 1.0, 153929, 19.6],
+              4: [318942, 0.76, 157494, 4.2],
+              5: [777470, 1.84, 262808, -0.2],
+              6: [497760, 1.18, 283322, 11.4],
+              7: [107456, 0.25, 39626, 1.5],
+              T: [2725609, 6.46, 960711, 5.1],
+            },
+            ant: { 1: 5.94, 2: 1.66, 3: 1.72, 4: 1.57, 5: 4.71, 6: 2.35, 7: 0.46, T: 18.41 },
+          },
+          {
+            n: '28.CB S.ANDRE',
+            r: 'SPC',
+            fat: 52155058,
+            v: {
+              1: [2053849, 3.94, 232347, 0.4],
+              2: [557903, 1.07, 151368, -0.3],
+              3: [584850, 1.12, 166399, -1.9],
+              4: [326582, 0.63, 152993, -17.0],
+              5: [1063150, 2.04, 348534, -11.5],
+              6: [777232, 1.49, 381464, -8.8],
+              7: [103917, 0.2, 41725, 0.2],
+              T: [5467484, 10.48, 1474830, -4.9],
+            },
+            ant: { 1: 8.19, 2: 1.67, 3: 2.33, 4: 1.47, 5: 5.28, 6: 3.76, 7: 0.53, T: 23.24 },
+          },
+          {
+            n: '40.CB IGUAT.FORTALEZA',
+            r: 'NE',
+            fat: 61495424,
+            v: {
+              1: [745704, 1.21, 66547, -0.5],
+              2: [417821, 0.68, 96235, -3.5],
+              3: [949958, 1.54, 308700, 1.4],
+              4: [440740, 0.72, 241590, 14.1],
+              5: [884362, 1.44, 328107, 0.6],
+              6: [586148, 0.95, 322135, 16.4],
+              7: [216476, 0.35, 82712, 3.4],
+              T: [4241210, 6.9, 1446025, 3.5],
+            },
+            ant: { 1: 2.5, 2: 1.3, 3: 3.19, 4: 1.56, 5: 3.32, 6: 2.32, 7: 0.76, T: 14.96 },
+          },
+          {
+            n: '12.CB BEIRA MAR',
+            r: 'NE',
+            fat: 59810332,
+            v: {
+              1: [778992, 1.3, 63449, -0.6],
+              2: [553057, 0.92, 134847, -1.0],
+              3: [775278, 1.3, 249744, -3.3],
+              4: [441404, 0.74, 238636, 13.3],
+              5: [802578, 1.34, 310206, 2.4],
+              6: [620000, 1.04, 343897, 12.9],
+              7: [222135, 0.37, 90693, 6.7],
+              T: [4193445, 7.01, 1431471, 2.9],
+            },
+            ant: { 1: 3.17, 2: 2.23, 3: 2.59, 4: 1.67, 5: 3.34, 6: 2.49, 7: 0.97, T: 16.45 },
+          },
+          {
+            n: '10.CB MEIRELES',
+            r: 'NE',
+            fat: 35157975,
+            v: {
+              1: [672120, 1.91, 52126, -0.2],
+              2: [249163, 0.71, 48786, -3.7],
+              3: [464503, 1.32, 123345, 3.4],
+              4: [300446, 0.85, 147058, -19.0],
+              5: [698155, 1.99, 227735, -8.3],
+              6: [382143, 1.09, 176285, -34.3],
+              7: [103004, 0.29, 33062, 4.2],
+              T: [2869533, 8.16, 808398, -10.2],
+            },
+            ant: { 1: 3.13, 2: 1.3, 3: 3.27, 4: 1.83, 5: 4.58, 6: 2.73, 7: 0.71, T: 17.55 },
+          },
+          {
+            n: '95.CB MACEIO',
+            r: 'NE',
+            fat: 18635252,
+            v: {
+              1: [552793, 2.97, 55974, 0.3],
+              2: [242686, 1.3, 69042, -2.5],
+              3: [403566, 2.17, 127089, 0.5],
+              4: [260442, 1.4, 141734, 11.7],
+              5: [502242, 2.7, 219059, 10.6],
+              6: [429751, 2.31, 246821, 20.6],
+              7: [143671, 0.77, 60282, 8.5],
+              T: [2535150, 13.6, 920001, 6.6],
+            },
+            ant: { 1: 8.38, 2: 3.88, 3: 3.88, 4: 1.63, 5: 4.24, 6: 3.84, 7: 1.43, T: 27.28 },
+          },
+          {
+            n: '02.CB ANALIA FRANCO',
+            r: 'SPC',
+            fat: 56476608,
+            v: {
+              1: [2921673, 5.17, 265765, 0.1],
+              2: [572048, 1.01, 148688, -4.3],
+              3: [377767, 0.67, 106456, -1.2],
+              4: [332642, 0.59, 154397, -6.8],
+              5: [929988, 1.65, 324491, -1.7],
+              6: [652192, 1.15, 428422, 36.2],
+              7: [106463, 0.19, 48277, 3.4],
+              T: [5892771, 10.43, 1476497, 1.9],
+            },
+            ant: { 1: 7.49, 2: 1.75, 3: 2.07, 4: 1.34, 5: 4.23, 6: 2.64, 7: 0.43, T: 19.96 },
+          },
+          {
+            n: '16.CB VILA VELHA',
+            r: 'SPISE',
+            fat: 41637306,
+            v: {
+              1: [923418, 2.22, 117602, 0.4],
+              2: [281277, 0.68, 81657, 3.0],
+              3: [404359, 0.97, 111611, 5.2],
+              4: [327486, 0.79, 171908, 11.9],
+              5: [816562, 1.96, 286668, 4.5],
+              6: [429142, 1.03, 189913, -3.7],
+              7: [141680, 0.34, 49155, -3.5],
+              T: [3323923, 7.98, 1008512, 2.5],
+            },
+            ant: { 1: 5.6, 2: 1.12, 3: 1.87, 4: 1.63, 5: 4.42, 6: 2.44, 7: 0.74, T: 17.83 },
+          },
+          {
+            n: '17.CB RECIFE',
+            r: 'NE',
+            fat: 29248252,
+            v: {
+              1: [1136052, 3.88, 102339, -0.1],
+              2: [278755, 0.95, 43134, -11.3],
+              3: [471224, 1.61, 144438, -0.3],
+              4: [483412, 1.65, 239688, -31.8],
+              5: [882297, 3.02, 305481, -23.0],
+              6: [571668, 1.95, 195645, -56.2],
+              7: [184050, 0.63, 69388, -26.9],
+              T: [4007457, 13.7, 1100113, -24.9],
+            },
+            ant: { 1: 4.14, 2: 1.61, 3: 1.97, 4: 1.7, 5: 3.57, 6: 1.77, 7: 0.85, T: 15.62 },
+          },
+          {
+            n: '01.CB GOIANIA',
+            r: 'NCO',
+            fat: 76496217,
+            v: {
+              1: [2195636, 2.73, 121220, 0.4],
+              2: [926855, 1.15, 286342, 3.6],
+              3: [1157031, 1.44, 336682, -2.6],
+              4: [729268, 0.91, 421451, 28.2],
+              5: [1370502, 1.71, 498836, 3.5],
+              6: [905343, 1.13, 496093, 15.3],
+              7: [288075, 0.36, 141072, 32.6],
+              T: [7572712, 9.42, 2301696, 5.7],
+            },
+            ant: { 1: 6.02, 2: 1.71, 3: 2.7, 4: 1.34, 5: 3.79, 6: 2.55, 7: 0.76, T: 18.87 },
+          },
+          {
+            n: '07.CB BAHIA',
+            r: 'NE',
+            fat: 60836537,
+            v: {
+              1: [1754839, 2.77, 181086, 1.6],
+              2: [880959, 1.39, 283046, 3.9],
+              3: [823321, 1.3, 253451, -1.0],
+              4: [408852, 0.65, 211501, 12.1],
+              5: [1755433, 2.77, 934911, 21.8],
+              6: [2308696, 3.65, 1851671, 45.0],
+              7: [217130, 0.34, 82851, 0.2],
+              T: [8149229, 12.88, 3798518, 16.1],
+            },
+            ant: { 1: 6.52, 2: 1.73, 3: 2.31, 4: 1.37, 5: 7.01, 6: 7.46, 7: 0.83, T: 27.22 },
+          },
+          {
+            n: '09.CB RP',
+            r: 'SPISE',
+            fat: 57445914,
+            v: {
+              1: [1855667, 3.23, 179610, -0.3],
+              2: [737409, 1.28, 198196, 0.3],
+              3: [557904, 0.97, 146469, -3.4],
+              4: [404612, 0.7, 209972, 4.9],
+              5: [1048826, 1.83, 382906, 0.2],
+              6: [889209, 1.55, 490513, 12.7],
+              7: [191475, 0.33, 69581, -5.3],
+              T: [5685103, 9.9, 1677247, 1.6],
+            },
+            ant: { 1: 7.27, 2: 2.21, 3: 2.16, 4: 1.64, 5: 3.57, 6: 2.77, 7: 0.77, T: 20.4 },
+          },
+          {
+            n: '32.CB LONDRINA',
+            r: 'SUL',
+            fat: 40034147,
+            v: {
+              1: [817682, 2.04, 79284, 0.2],
+              2: [344904, 0.86, 116053, 4.9],
+              3: [350297, 0.87, 90976, -4.1],
+              4: [265852, 0.66, 139162, 5.4],
+              5: [667287, 1.67, 233840, 1.6],
+              6: [408082, 1.02, 209218, 10.4],
+              7: [139677, 0.35, 53473, -4.2],
+              T: [2993780, 7.48, 922006, 2.0],
+            },
+            ant: { 1: 4.99, 2: 1.28, 3: 1.92, 4: 1.52, 5: 4.06, 6: 2.3, 7: 0.79, T: 16.86 },
+          },
+          {
+            n: '47.CB SOROCABA',
+            r: 'SPISE',
+            fat: 51664624,
+            v: {
+              1: [1111804, 2.15, 125385, 0.7],
+              2: [344796, 0.67, 88153, -2.8],
+              3: [483609, 0.94, 155428, 2.5],
+              4: [374775, 0.73, 212845, 19.4],
+              5: [744821, 1.44, 269606, 2.7],
+              6: [445759, 0.86, 226720, 6.6],
+              7: [169878, 0.33, 75924, 7.8],
+              T: [3675441, 7.11, 1154060, 3.7],
+            },
+            ant: { 1: 4.39, 2: 1.22, 3: 1.67, 4: 1.5, 5: 3.33, 6: 2.03, 7: 0.75, T: 14.88 },
+          },
+          {
+            n: '69.CB SÃO JOSÉ DOS CAMPOS',
+            r: 'SPISE',
+            fat: 40136042,
+            v: {
+              1: [733486, 1.83, 66301, 0.6],
+              2: [328285, 0.82, 92702, -0.7],
+              3: [350940, 0.87, 96900, -2.4],
+              4: [294097, 0.73, 135468, -26.5],
+              5: [680727, 1.7, 249520, -11.0],
+              6: [401418, 1.0, 189328, 4.2],
+              7: [137141, 0.34, 60006, 6.3],
+              T: [2926095, 7.29, 890224, -5.6],
+            },
+            ant: { 1: 3.92, 2: 1.42, 3: 1.9, 4: 1.79, 5: 3.84, 6: 2.0, 7: 0.91, T: 15.78 },
+          },
+          {
+            n: '35.CB PARKSHOPPING',
+            r: 'NCO',
+            fat: 64415226,
+            v: {
+              1: [1246961, 1.83, 46237, 0.2],
+              2: [382576, 0.56, 83112, -2.2],
+              3: [811133, 1.19, 222240, -1.3],
+              4: [472224, 0.69, 214203, -3.3],
+              5: [1214039, 1.79, 430704, 4.8],
+              6: [819954, 1.21, 422632, 8.2],
+              7: [180996, 0.27, 56398, 3.4],
+              T: [5127884, 7.54, 1475527, 1.8],
+            },
+            ant: { 1: 4.7, 2: 1.17, 3: 2.1, 4: 1.34, 5: 3.59, 6: 2.56, 7: 0.65, T: 16.11 },
+          },
+          {
+            n: '51.CB CAMPO GRANDE',
+            r: 'NCO',
+            fat: 43365447,
+            v: {
+              1: [804087, 1.85, 65334, 0.2],
+              2: [231772, 0.53, 57568, -4.1],
+              3: [429051, 0.99, 111879, -5.8],
+              4: [267983, 0.62, 136641, 1.4],
+              5: [621104, 1.43, 236192, 1.9],
+              6: [442424, 1.02, 211025, 7.1],
+              7: [194617, 0.45, 119559, 52.6],
+              T: [2991038, 6.9, 938197, 2.6],
+            },
+            ant: { 1: 4.93, 2: 1.88, 3: 1.95, 4: 1.49, 5: 3.31, 6: 2.13, 7: 0.93, T: 16.62 },
+          },
+          {
+            n: '24.CB ALPHAVILLE',
+            r: 'SPC',
+            fat: 50267850,
+            v: {
+              1: [1775138, 3.53, 206003, -0.0],
+              2: [490539, 0.98, 101829, -5.4],
+              3: [685749, 1.36, 223407, 0.6],
+              4: [321951, 0.64, 149940, -26.3],
+              5: [1166376, 2.32, 493023, -4.4],
+              6: [794256, 1.58, 302663, -50.4],
+              7: [226880, 0.45, 87981, -2.1],
+              T: [5460889, 10.86, 1564846, -15.5],
+            },
+            ant: { 1: 7.44, 2: 2.11, 3: 2.71, 4: 1.51, 5: 7.67, 6: 3.62, 7: 0.89, T: 25.96 },
+          },
+          {
+            n: '29.CB CUIABA',
+            r: 'NCO',
+            fat: 45124503,
+            v: {
+              1: [967139, 2.14, 90097, 0.3],
+              2: [242152, 0.54, 55131, 0.8],
+              3: [528159, 1.17, 151798, -1.8],
+              4: [525570, 1.16, 353073, 57.8],
+              5: [741076, 1.64, 342607, 16.5],
+              6: [481186, 1.07, 269714, 18.2],
+              7: [171784, 0.38, 72638, 11.9],
+              T: [3657066, 8.1, 1335059, 11.7],
+            },
+            ant: { 1: 4.29, 2: 0.83, 3: 1.68, 4: 2.11, 5: 3.2, 6: 1.85, 7: 0.78, T: 14.75 },
+          },
+          {
+            n: '34.CB GRU',
+            r: 'SPC',
+            fat: 50240602,
+            v: {
+              1: [1143750, 2.28, 129262, 0.3],
+              2: [261885, 0.52, 69561, 7.1],
+              3: [424011, 0.84, 125944, -2.7],
+              4: [340650, 0.68, 158353, -5.0],
+              5: [848692, 1.69, 289645, -1.0],
+              6: [548929, 1.09, 274143, 6.3],
+              7: [119774, 0.24, 48396, 2.4],
+              T: [3687691, 7.34, 1095305, 0.5],
+            },
+            ant: { 1: 5.67, 2: 1.38, 3: 1.67, 4: 1.63, 5: 4.19, 6: 2.83, 7: 0.55, T: 17.93 },
+          },
+          {
+            n: '55.CB CANOAS',
+            r: 'SUL',
+            fat: 11199172,
+            v: {
+              1: [540057, 4.82, 48163, 0.7],
+              2: [86980, 0.78, 15672, -2.3],
+              3: [173447, 1.55, 53032, 8.7],
+              4: [188581, 1.68, 123135, 44.5],
+              5: [258058, 2.3, 91605, 1.7],
+              6: [119171, 1.06, 59350, -14.0],
+              7: [32045, 0.29, 17501, 3.8],
+              T: [1398340, 12.49, 408457, 4.5],
+            },
+            ant: { 1: 6.03, 2: 0.93, 3: 1.64, 4: 1.99, 5: 2.43, 6: 0.86, 7: 0.49, T: 14.36 },
+          },
+          {
+            n: '61.CB TAGUATINGA SHOPPING',
+            r: 'NCO',
+            fat: 22754329,
+            v: {
+              1: [515900, 2.27, 27538, 0.5],
+              2: [0, 0.0, 0, null],
+              3: [33332, 0.15, 5294, -8.7],
+              4: [175561, 0.77, 69784, -13.6],
+              5: [379311, 1.67, 143976, 2.9],
+              6: [223790, 0.98, 123928, 8.4],
+              7: [65857, 0.29, 19177, -2.4],
+              T: [1393750, 6.13, 389697, -0.1],
+            },
+            ant: { 1: 5.04, 2: 0.0, 3: 0.5, 4: 1.91, 5: 3.73, 6: 2.74, 7: 0.77, T: 14.68 },
+          },
+          {
+            n: '63.CB MARINGA',
+            r: 'SUL',
+            fat: 37558239,
+            v: {
+              1: [1017405, 2.71, 154158, 0.5],
+              2: [371296, 0.99, 90047, -2.6],
+              3: [337945, 0.9, 105196, -0.5],
+              4: [267315, 0.71, 134599, -12.7],
+              5: [566301, 1.51, 192482, -8.3],
+              6: [427691, 1.14, 197711, -30.9],
+              7: [129688, 0.35, 46969, -0.6],
+              T: [3117643, 8.3, 921162, -8.5],
+            },
+            ant: { 1: 5.4, 2: 1.08, 3: 1.8, 4: 1.46, 5: 3.73, 6: 2.5, 7: 0.77, T: 16.75 },
+          },
+          {
+            n: '06.CB BSB SHOPPING',
+            r: 'NCO',
+            fat: 57424702,
+            v: {
+              1: [1203469, 2.1, 116150, -0.4],
+              2: [757685, 1.32, 210001, -4.3],
+              3: [927429, 1.62, 262027, -2.6],
+              4: [396826, 0.69, 172361, -12.1],
+              5: [1060089, 1.85, 404760, 3.8],
+              6: [713281, 1.24, 399334, 3.0],
+              7: [187589, 0.33, 71554, 6.0],
+              T: [5246368, 9.14, 1636186, -0.9],
+            },
+            ant: { 1: 4.91, 2: 2.93, 3: 3.0, 4: 1.69, 5: 4.21, 6: 2.66, 7: 0.81, T: 20.22 },
+          },
+          {
+            n: '14.CB CAMPINAS',
+            r: 'SPISE',
+            fat: 73021968,
+            v: {
+              1: [2238935, 3.07, 174477, 0.1],
+              2: [1070577, 1.47, 388233, 6.7],
+              3: [855856, 1.17, 275233, -1.3],
+              4: [507603, 0.7, 286392, 13.9],
+              5: [1113374, 1.52, 413967, -0.9],
+              6: [774128, 1.06, 365859, 8.9],
+              7: [203030, 0.28, 79160, 0.4],
+              T: [6763503, 9.26, 1983321, 2.6],
+            },
+            ant: { 1: 5.94, 2: 2.56, 3: 1.79, 4: 1.7, 5: 3.62, 6: 2.52, 7: 0.57, T: 18.71 },
+          },
+          {
+            n: '19.CB PORTO ALEGRE',
+            r: 'SUL',
+            fat: 62983501,
+            v: {
+              1: [1689137, 2.68, 161264, -0.4],
+              2: [630374, 1.0, 204819, 1.0],
+              3: [618940, 0.98, 211519, 8.5],
+              4: [567318, 0.9, 346355, 29.6],
+              5: [1028868, 1.63, 410409, 6.2],
+              6: [679929, 1.08, 303908, -36.8],
+              7: [267138, 0.42, 115578, 2.7],
+              T: [5481702, 8.7, 1753853, -2.7],
+            },
+            ant: { 1: 4.4, 2: 1.59, 3: 1.73, 4: 1.78, 5: 3.79, 6: 2.91, 7: 0.82, T: 17.02 },
+          },
+          {
+            n: '11.CB DOM PASTEL',
+            r: 'NE',
+            fat: 31824969,
+            v: {
+              1: [323693, 1.02, 29009, -1.3],
+              2: [201358, 0.63, 53243, -0.6],
+              3: [398742, 1.25, 116404, 3.8],
+              4: [275287, 0.87, 148275, 8.5],
+              5: [542234, 1.7, 173443, -13.1],
+              6: [352475, 1.11, 197731, 6.4],
+              7: [95830, 0.3, 37790, -0.9],
+              T: [2189619, 6.88, 755894, -1.4],
+            },
+            ant: { 1: 2.7, 2: 1.35, 3: 2.97, 4: 1.94, 5: 4.05, 6: 2.81, 7: 0.79, T: 16.61 },
+          },
+          {
+            n: '39.CB BOTAFOGO',
+            r: 'SPISE',
+            fat: 30162806,
+            v: {
+              1: [1309004, 3.95, 164333, -10.9],
+              2: [519550, 1.57, 134906, -3.9],
+              3: [575213, 1.74, 174752, 1.1],
+              4: [356525, 1.08, 188774, 11.5],
+              5: [897857, 2.71, 304550, -0.7],
+              6: [720484, 2.17, 403065, -11.5],
+              7: [162123, 0.49, 56542, -5.3],
+              T: [4540755, 13.7, 1426923, -5.2],
+            },
+            ant: { 1: 3.92, 2: 0.87, 3: 1.59, 4: 1.02, 5: 2.91, 6: 2.27, 7: 0.61, T: 13.19 },
+          },
+          {
+            n: '44.CB IGUAT BSB',
+            r: 'NCO',
+            fat: 24440306,
+            v: {
+              1: [824623, 3.37, 45689, 0.1],
+              2: [377809, 1.55, 101882, -2.1],
+              3: [480579, 1.97, 149109, -0.6],
+              4: [330354, 1.35, 164520, 0.3],
+              5: [655766, 2.68, 253238, 4.5],
+              6: [434225, 1.78, 240394, 11.2],
+              7: [167615, 0.69, 85247, 28.7],
+              T: [3270971, 13.38, 1040078, 3.1],
+            },
+            ant: { 1: 1.53, 2: 2.89, 3: 2.23, 4: 1.39, 5: 3.49, 6: 2.09, 7: 0.65, T: 14.26 },
+          },
+          {
+            n: '05.CB LAGO SUL',
+            r: 'NCO',
+            fat: 73882025,
+            v: {
+              1: [1304232, 1.77, 95345, -0.0],
+              2: [617817, 0.84, 125949, -4.5],
+              3: [959879, 1.3, 333331, -0.5],
+              4: [417375, 0.56, 191718, -6.5],
+              5: [1159939, 1.57, 442927, 3.0],
+              6: [885919, 1.2, 493072, -9.6],
+              7: [177334, 0.24, 61468, -0.4],
+              T: [5522495, 7.47, 1743811, -2.2],
+            },
+            ant: { 1: 3.93, 2: 2.58, 3: 2.01, 4: 1.24, 5: 3.4, 6: 2.41, 7: 0.59, T: 16.15 },
+          },
+          {
+            n: '15.CB CRYSTAL',
+            r: 'SUL',
+            fat: 45456303,
+            v: {
+              1: [1217046, 2.68, 115092, -0.0],
+              2: [510712, 1.12, 100464, -2.6],
+              3: [308817, 0.68, 94710, 2.7],
+              4: [312234, 0.69, 158127, 0.5],
+              5: [613815, 1.35, 224008, -1.1],
+              6: [481187, 1.06, 248128, 7.0],
+              7: [132628, 0.29, 47356, -7.0],
+              T: [3576439, 7.87, 987885, 0.3],
+            },
+            ant: { 1: 5.0, 2: 1.87, 3: 1.3, 4: 1.37, 5: 3.16, 6: 2.3, 7: 0.65, T: 15.65 },
+          },
+          {
+            n: '37.CB FLORIPA',
+            r: 'SUL',
+            fat: 36982752,
+            v: {
+              1: [1436218, 3.88, 168176, -0.3],
+              2: [611045, 1.65, 184621, -1.1],
+              3: [519139, 1.4, 156957, 2.3],
+              4: [281214, 0.76, 154446, 10.6],
+              5: [565530, 1.53, 215636, 4.6],
+              6: [418408, 1.13, 231375, 10.5],
+              7: [126960, 0.34, 48453, -4.6],
+              T: [3958514, 10.7, 1159664, 2.2],
+            },
+            ant: { 1: 7.57, 2: 1.91, 3: 2.5, 4: 1.66, 5: 3.56, 6: 2.48, 7: 0.7, T: 20.38 },
+          },
+          {
+            n: '41.CB NORTESHOPPING',
+            r: 'SPISE',
+            fat: 48627167,
+            v: {
+              1: [1420646, 2.92, 136943, -0.6],
+              2: [301003, 0.62, 75451, -2.1],
+              3: [534815, 1.1, 144854, -2.8],
+              4: [334425, 0.69, 188165, 14.9],
+              5: [1088156, 2.24, 377053, -1.5],
+              6: [738927, 1.52, 382220, 10.1],
+              7: [209415, 0.43, 70449, -6.4],
+              T: [4627387, 9.52, 1375136, 1.1],
+            },
+            ant: { 1: 7.25, 2: 1.13, 3: 2.22, 4: 1.55, 5: 4.35, 6: 2.96, 7: 1.18, T: 20.64 },
+          },
+          {
+            n: '59.CB VITÓRIA',
+            r: 'SPISE',
+            fat: 37504452,
+            v: {
+              1: [916989, 2.45, 128805, 0.0],
+              2: [445352, 1.19, 111292, -1.1],
+              3: [344053, 0.92, 107454, -1.0],
+              4: [281783, 0.75, 145619, -2.1],
+              5: [652693, 1.74, 232916, 4.0],
+              6: [358375, 0.96, 177446, -15.9],
+              7: [124630, 0.33, 47137, -2.9],
+              T: [3123875, 8.33, 950671, -1.9],
+            },
+            ant: { 1: 5.7, 2: 1.3, 3: 1.76, 4: 1.53, 5: 3.7, 6: 1.94, 7: 0.7, T: 16.62 },
+          },
+          {
+            n: '91.CB GRANDE RIO',
+            r: 'SPISE',
+            fat: 16392043,
+            v: {
+              1: [1127625, 6.88, 103308, -0.5],
+              2: [282253, 1.72, 79567, 0.5],
+              3: [202009, 1.23, 57990, -1.6],
+              4: [215819, 1.32, 117774, 10.7],
+              5: [426177, 2.6, 150553, 0.0],
+              6: [344955, 2.1, 183261, 10.1],
+              7: [90038, 0.55, 24732, -10.8],
+              T: [2688876, 16.4, 717185, 1.3],
+            },
+            ant: { 1: 0.03, 2: 1.35, 3: 2.03, 4: 1.3, 5: 3.53, 6: 3.15, 7: 0.37, T: 11.77 },
+          },
+          {
+            n: '21.CB AGUAS CLARAS',
+            r: 'NCO',
+            fat: 53545768,
+            v: {
+              1: [1122064, 2.1, 66754, -0.3],
+              2: [528594, 0.99, 121487, -3.6],
+              3: [775514, 1.45, 223794, -2.8],
+              4: [333217, 0.62, 95136, -49.2],
+              5: [939109, 1.75, 326111, -27.8],
+              6: [529070, 0.99, 122361, -70.2],
+              7: [130375, 0.24, 47087, 3.8],
+              T: [4357943, 8.14, 1002731, -31.1],
+            },
+            ant: { 1: 4.66, 2: 1.84, 3: 3.09, 4: 1.5, 5: 3.68, 6: 2.29, 7: 0.64, T: 17.7 },
+          },
+          {
+            n: '49.CB DEL REY',
+            r: 'SPISE',
+            fat: 33614628,
+            v: {
+              1: [1356388, 4.04, 143957, -0.4],
+              2: [373036, 1.11, 84542, -9.9],
+              3: [586150, 1.74, 195781, 0.4],
+              4: [256131, 0.76, 139661, 9.2],
+              5: [770096, 2.29, 263170, -1.3],
+              6: [568957, 1.69, 280935, 6.7],
+              7: [56696, 0.17, 31208, 6.9],
+              T: [3967454, 11.8, 1139253, 0.2],
+            },
+            ant: { 1: 9.59, 2: 1.86, 3: 3.53, 4: 1.59, 5: 5.4, 6: 3.33, 7: 0.42, T: 25.72 },
+          },
+          {
+            n: '54.CB MINAS SHOPPING',
+            r: 'SPISE',
+            fat: 30575013,
+            v: {
+              1: [1511664, 4.94, 148608, -0.7],
+              2: [265533, 0.87, 49448, -15.9],
+              3: [335812, 1.1, 95046, -0.4],
+              4: [234260, 0.77, 124750, 10.4],
+              5: [572488, 1.87, 198079, -1.3],
+              6: [340743, 1.11, 198372, 12.6],
+              7: [100766, 0.33, 43547, 6.8],
+              T: [3361267, 10.99, 857850, -0.1],
+            },
+            ant: { 1: 8.25, 2: 1.25, 3: 2.29, 4: 1.7, 5: 4.29, 6: 2.46, 7: 0.86, T: 21.09 },
+          },
+          {
+            n: '89.CB RECREIO',
+            r: 'SPISE',
+            fat: 16732027,
+            v: {
+              1: [1306348, 7.81, 94141, -1.0],
+              2: [90305, 0.54, 24942, 2.4],
+              3: [194425, 1.16, 60167, 0.6],
+              4: [214325, 1.28, 132507, 28.8],
+              5: [360779, 2.16, 126260, 1.0],
+              6: [247959, 1.48, 130760, 12.3],
+              7: [62955, 0.38, 19238, -7.7],
+              T: [2477095, 14.8, 588015, 2.6],
+            },
+            ant: { 1: 1.67, 2: 0.35, 3: 1.16, 4: 1.4, 5: 3.41, 6: 2.27, 7: 0.82, T: 11.08 },
+          },
+          {
+            n: '25.CB BH',
+            r: 'SPISE',
+            fat: 21931673,
+            v: {
+              1: [464975, 2.12, 63252, -0.1],
+              2: [389767, 1.78, 99625, -5.3],
+              3: [513295, 2.34, 161764, -2.6],
+              4: [348148, 1.59, 180535, 3.8],
+              5: [1017656, 4.64, 418561, 4.6],
+              6: [546778, 2.49, 314800, 14.9],
+              7: [97124, 0.44, 47985, 7.8],
+              T: [3377743, 15.4, 1286521, 3.0],
+            },
+            ant: { 1: 10.64, 2: 2.41, 3: 2.42, 4: 1.76, 5: 4.73, 6: 2.98, 7: 0.86, T: 25.79 },
+          },
+          {
+            n: '03.CB JK',
+            r: 'SPC',
+            fat: 46573784,
+            v: {
+              1: [2225421, 4.77, 138735, -0.2],
+              2: [1342770, 2.88, 451563, 8.1],
+              3: [1242762, 2.66, 313469, -7.8],
+              4: [502309, 1.08, 199874, -39.7],
+              5: [3651001, 7.82, 2352385, 20.4],
+              6: [8472484, 18.15, 7280402, 40.0],
+              7: [139191, 0.3, 55988, -1.4],
+              T: [17575939, 37.65, 10792417, 18.1],
+            },
+            ant: { 1: 3.64, 2: 7.76, 3: 6.24, 4: 2.11, 5: 16.01, 6: 27.78, 7: 0.67, T: 64.21 },
+          },
+          {
+            n: '62.CB ANAPOLIS',
+            r: 'NCO',
+            fat: 23247736,
+            v: {
+              1: [417692, 1.8, 25370, -0.2],
+              2: [163646, 0.7, 44336, -0.1],
+              3: [282355, 1.21, 84835, -2.7],
+              4: [169418, 0.73, 79143, -5.5],
+              5: [376679, 1.62, 151528, 4.7],
+              6: [215678, 0.93, 111867, 9.0],
+              7: [83560, 0.36, 41735, 28.1],
+              T: [1709027, 7.35, 538815, 2.1],
+            },
+            ant: { 1: 3.81, 2: 1.15, 3: 2.46, 4: 1.53, 5: 3.84, 6: 2.42, 7: 0.89, T: 16.11 },
+          },
+          {
+            n: '13.CB MARKET PLACE',
+            r: 'SPC',
+            fat: 48443740,
+            v: {
+              1: [1347103, 2.78, 159977, 0.5],
+              2: [392769, 0.81, 98878, -0.1],
+              3: [412158, 0.85, 107374, -2.6],
+              4: [310705, 0.64, 156148, -1.0],
+              5: [834060, 1.72, 282764, -1.1],
+              6: [606480, 1.25, 335367, 10.8],
+              7: [97625, 0.2, 35453, -4.1],
+              T: [4000900, 8.26, 1175960, 1.0],
+            },
+            ant: { 1: 9.01, 2: 2.45, 3: 2.09, 4: 1.56, 5: 4.38, 6: 3.16, 7: 0.44, T: 23.09 },
+          },
+          {
+            n: '08.CB TERESINA',
+            r: 'NE',
+            fat: 73326978,
+            v: {
+              1: [1451608, 1.92, 79248, -0.5],
+              2: [749392, 0.99, 258767, 11.7],
+              3: [1769479, 2.34, 550469, 6.7],
+              4: [757460, 1.0, 402415, 15.8],
+              5: [1307791, 1.73, 488109, 5.3],
+              6: [1062625, 1.41, 669517, 21.7],
+              7: [428929, 0.57, 212368, 25.0],
+              T: [7527285, 9.97, 2660894, 9.1],
+            },
+            ant: { 1: 4.62, 2: 2.2, 3: 4.4, 4: 2.16, 5: 4.3, 6: 3.05, 7: 1.38, T: 22.11 },
+          },
+          {
+            n: '23.CB MANAUS',
+            r: 'NCO',
+            fat: 52037716,
+            v: {
+              1: [1712487, 3.29, 66539, -3.2],
+              2: [533264, 1.02, 187479, 6.2],
+              3: [995573, 1.91, 380592, 0.8],
+              4: [587290, 1.13, 426370, 85.9],
+              5: [940715, 1.81, 424672, 16.8],
+              6: [658856, 1.27, 361892, 1.0],
+              7: [121120, 0.23, 36606, -20.4],
+              T: [5549305, 10.66, 1884151, 7.0],
+            },
+            ant: { 1: 6.58, 2: 1.56, 3: 3.12, 4: 2.43, 5: 4.02, 6: 3.03, 7: 0.67, T: 21.42 },
+          },
+          {
+            n: '86.CB BARRA',
+            r: 'SPISE',
+            fat: 34502435,
+            v: {
+              1: [18123, 0.05, 5004, -4.1],
+              2: [257782, 0.75, 72735, 3.7],
+              3: [235507, 0.68, 64330, -3.4],
+              4: [279020, 0.81, 182823, 34.6],
+              5: [445547, 1.29, 156726, 0.3],
+              6: [389636, 1.13, 223730, 14.9],
+              7: [112971, 0.33, 35923, -7.6],
+              T: [1738586, 5.04, 741272, 7.0],
+            },
+            ant: { 1: 7.15, 2: 1.93, 3: 1.47, 4: 1.59, 5: 3.98, 6: 2.83, 7: 0.71, T: 19.67 },
+          },
+          {
+            n: '84.CB LIMEIRA',
+            r: 'SPISE',
+            fat: 21393497,
+            v: {
+              1: [250646, 1.17, 120, -2.9],
+              2: [318706, 1.49, 85179, 3.9],
+              3: [155824, 0.73, 44961, -8.0],
+              4: [181039, 0.85, 98103, 7.1],
+              5: [345934, 1.62, 126197, -0.2],
+              6: [248831, 1.16, 146916, 27.0],
+              7: [50837, 0.24, 22625, 4.4],
+              T: [1551817, 7.25, 524102, 3.8],
+            },
+            ant: { 1: 3.51, 2: 1.81, 3: 1.87, 4: 1.86, 5: 4.48, 6: 2.28, 7: 0.34, T: 16.15 },
+          },
+          {
+            n: '73.PLUS CE',
+            r: 'NE',
+            fat: 29776394,
+            v: {
+              1: [31069, 0.1, 6377, 18.1],
+              2: [0, 0.0, 0, null],
+              3: [27368, 0.09, 9800, -2.4],
+              4: [12460, 0.04, 7798, 24.1],
+              5: [210493, 0.71, 74725, 0.8],
+              6: [55892, 0.19, 30280, 8.3],
+              7: [1910, 0.01, 1490, 68.9],
+              T: [339193, 1.14, 130471, 4.1],
+            },
+            ant: { 1: 0.24, 2: 0.0, 3: 0.2, 4: 0.12, 5: 2.19, 6: 0.57, 7: 0.02, T: 3.33 },
+          },
+          {
+            n: '66.CB ITAGUAÇU',
+            r: 'SUL',
+            fat: 25826613,
+            v: {
+              1: [1512, 0.01, 93, 2.2],
+              2: [0, 0.0, 0, null],
+              3: [30064, 0.12, 7264, 1.4],
+              4: [195843, 0.76, 110778, 12.7],
+              5: [456280, 1.77, 158558, 2.3],
+              6: [308395, 1.19, 157808, 7.8],
+              7: [109224, 0.42, 38685, -2.9],
+              T: [1101319, 4.26, 473187, 4.9],
+            },
+            ant: { 1: 0.0, 2: 0.11, 3: 0.29, 4: 1.66, 5: 3.9, 6: 2.73, 7: 0.67, T: 9.35 },
+          },
+          {
+            n: '67.CB NITEROI',
+            r: 'SPISE',
+            fat: 28521608,
+            v: {
+              1: [5678, 0.02, 98, -0.1],
+              2: [288847, 1.01, 98137, 4.0],
+              3: [363507, 1.27, 102322, -4.4],
+              4: [316477, 1.11, 179701, 13.7],
+              5: [653449, 2.29, 230609, -1.0],
+              6: [474071, 1.66, 254452, 11.7],
+              7: [132007, 0.46, 37043, -6.1],
+              T: [2234036, 7.83, 902362, 3.1],
+            },
+            ant: { 1: 0.01, 2: 0.59, 3: 1.46, 4: 1.12, 5: 3.06, 6: 2.19, 7: 0.56, T: 8.98 },
+          },
+          {
+            n: '33.CB ELDORADO',
+            r: 'SPC',
+            fat: 30016685,
+            v: {
+              1: [141, 0.0, 6, -0.8],
+              2: [209258, 0.67, 32065, -12.9],
+              3: [81024, 0.26, 22423, 14.2],
+              4: [277058, 0.89, 138480, -39.2],
+              5: [482333, 1.55, 235987, 21.7],
+              6: [279198, 0.9, 157721, 11.5],
+              7: [39312, 0.13, 22976, 10.2],
+              T: [1368324, 4.41, 609659, -5.6],
+            },
+            ant: { 1: 1.9, 2: 1.89, 3: 0.4, 4: 1.67, 5: 3.87, 6: 2.58, 7: 0.3, T: 12.62 },
+          },
+          {
+            n: '78.CB BOURBON',
+            r: 'SPC',
+            fat: 25292331,
+            v: {
+              1: [-282, -0.0, -11, null],
+              2: [0, 0.0, 0, null],
+              3: [38875, 0.15, 5972, -23.5],
+              4: [157038, 0.62, 57081, -48.9],
+              5: [331776, 1.31, 119696, -1.7],
+              6: [272672, 1.08, 174854, 13.6],
+              7: [41046, 0.16, 17153, -3.3],
+              T: [841127, 3.33, 374744, -14.0],
+            },
+            ant: { 1: 2.58, 2: 0.0, 3: 0.48, 4: 1.38, 5: 5.77, 6: 5.52, 7: 0.2, T: 15.93 },
+          },
+          {
+            n: '96.CB CAMPINAS SHOP',
+            r: 'SPISE',
+            fat: 8714542,
+            v: {
+              1: [846, 0.01, 0, -0.8],
+              2: [0, 0.0, 0, null],
+              3: [51135, 0.53, 21325, -0.5],
+              4: [190535, 1.99, 104272, 21.6],
+              5: [333992, 3.48, 113499, 2.8],
+              6: [235881, 2.46, 117781, 14.1],
+              7: [29197, 0.3, 15343, 9.5],
+              T: [841586, 8.77, 372220, 9.7],
+            },
+            ant: {},
+          },
+          {
+            n: '74.CB PARALELA',
+            r: 'NE',
+            fat: 29670966,
+            v: {
+              1: [0, 0.0, 0, null],
+              2: [2603, 0.01, 895, 1.2],
+              3: [295729, 1.0, 76308, -4.9],
+              4: [223744, 0.75, 117677, 8.4],
+              5: [493240, 1.66, 191895, 5.1],
+              6: [334066, 1.13, 160021, 8.2],
+              7: [71293, 0.24, 26015, 4.0],
+              T: [1420675, 4.79, 572811, 4.0],
+            },
+            ant: { 1: 0.0, 2: 0.06, 3: 2.28, 4: 1.49, 5: 3.68, 6: 2.37, 7: 0.65, T: 10.53 },
+          },
+          {
+            n: '88.CB TATUAPE',
+            r: 'SPC',
+            fat: 13894639,
+            v: {
+              1: [0, 0.0, 0, null],
+              2: [91753, 0.62, 16409, -7.8],
+              3: [220048, 1.49, 67433, 0.1],
+              4: [203042, 1.37, 88984, -3.8],
+              5: [419707, 2.83, 142389, -2.9],
+              6: [281738, 1.9, 172561, 26.0],
+              7: [63620, 0.43, 29825, 17.5],
+              T: [1279909, 8.64, 517599, 3.2],
+            },
+            ant: { 1: 0.0, 2: 0.0, 3: 1.67, 4: 1.42, 5: 4.14, 6: 3.26, 7: 0.61, T: 11.11 },
+          },
+          {
+            n: '93.CB ITAQUERA',
+            r: 'SPC',
+            fat: 19390359,
+            v: {
+              1: [0, 0.0, 0, null],
+              2: [140603, 0.69, 29310, -6.4],
+              3: [321457, 1.59, 93836, 1.3],
+              4: [210868, 1.04, 92674, -5.3],
+              5: [455123, 2.25, 159866, -1.6],
+              6: [300673, 1.49, 199434, 44.5],
+              7: [37821, 0.19, 20084, 22.1],
+              T: [1466544, 7.25, 595204, 5.4],
+            },
+            ant: { 1: 0.0, 2: 0.0, 3: 1.49, 4: 1.3, 5: 3.89, 6: 2.93, 7: 0.22, T: 9.84 },
+          },
+          {
+            n: '92.CB VOLTA REDONDA',
+            r: 'SPISE',
+            fat: 15968084,
+            v: {
+              1: [0, 0.0, 0, null],
+              2: [121480, 0.76, 26141, -6.2],
+              3: [170458, 1.07, 46441, -3.6],
+              4: [183502, 1.15, 105606, 18.4],
+              5: [357444, 2.24, 132043, 4.3],
+              6: [261531, 1.64, 150237, 14.8],
+              7: [70217, 0.44, 26747, -2.9],
+              T: [1164631, 7.29, 487216, 5.5],
+            },
+            ant: { 1: 0.02, 2: 0.94, 3: 1.67, 4: 1.45, 5: 3.54, 6: 2.5, 7: 0.51, T: 10.62 },
+          },
+          {
+            n: '94.CB JUIZ DE FORA',
+            r: 'SPISE',
+            fat: 15684733,
+            v: {
+              1: [0, 0.0, 0, null],
+              2: [219118, 1.4, 46697, -9.7],
+              3: [198325, 1.26, 60999, 0.1],
+              4: [180283, 1.15, 103926, 17.2],
+              5: [363587, 2.32, 144841, 3.7],
+              6: [302657, 1.93, 160445, 14.3],
+              7: [94972, 0.61, 36211, -2.9],
+              T: [1358942, 8.66, 553120, 3.9],
+            },
+            ant: { 1: 0.0, 2: 1.27, 3: 1.23, 4: 1.36, 5: 3.83, 6: 2.71, 7: 0.84, T: 11.23 },
+          },
+          {
+            n: '77.CB CARIOCA SHOPPING',
+            r: 'SPISE',
+            fat: 19452458,
+            v: {
+              1: [0, 0.0, 0, null],
+              2: [224717, 1.16, 49106, -2.0],
+              3: [276, 0.0, 217, -27.7],
+              4: [137315, 0.71, 76598, 9.6],
+              5: [56590, 0.29, 16636, -2.7],
+              6: [158594, 0.82, 123792, 42.3],
+              7: [45540, 0.23, 13647, -18.0],
+              T: [623033, 3.2, 279996, 7.4],
+            },
+            ant: { 1: 0.0, 2: 0.17, 3: 0.21, 4: 1.79, 5: 2.86, 6: 2.52, 7: 0.39, T: 7.92 },
+          },
+          {
+            n: '25.VST BH',
+            r: 'SPISE',
+            fat: 3360327,
+            v: {
+              1: [0, 0.0, 0, null],
+              2: [33064, 0.94, 3489, -74.9],
+              3: [39076, 1.11, 7405, 19.9],
+              4: [7107, 0.2, 4089, -43.3],
+              5: [8516, 0.24, 6789, 208.6],
+              6: [1973, 0.06, 618, 94.6],
+              7: [2603, 0.07, 1814, 185.5],
+              T: [92339, 2.61, 24203, -49.2],
+            },
+            ant: { 1: 1.18, 2: 1.07, 3: 3.77, 4: 0.6, 5: 0.41, 6: 0.05, 7: 0.06, T: 7.16 },
+          },
+          {
+            n: '81.CB TERESINA SHOPPING',
+            r: 'NE',
+            fat: 28902015,
+            v: {
+              1: [0, 0.0, 0, null],
+              2: [73874, 0.26, 33874, 37.1],
+              3: [86869, 0.3, 39159, 7.0],
+              4: [257606, 0.89, 139388, 15.1],
+              5: [340316, 1.18, 144273, 10.1],
+              6: [214021, 0.74, 93421, 14.0],
+              7: [172410, 0.6, 94396, 39.2],
+              T: [1145096, 3.96, 544509, 16.9],
+            },
+            ant: { 1: 0.0, 2: 0.49, 3: 0.31, 4: 2.01, 5: 2.69, 6: 1.63, 7: 1.47, T: 8.6 },
+          },
+          {
+            n: '87.CB ARARAQUARA',
+            r: 'SPISE',
+            fat: 20090816,
+            v: {
+              1: [0, 0.0, 0, null],
+              2: [2321, 0.01, 769, 11.6],
+              3: [3914, 0.02, 1215, 14.4],
+              4: [210889, 1.05, 138869, 45.6],
+              5: [96471, 0.48, 38724, 16.1],
+              6: [49625, 0.25, 30445, 33.6],
+              7: [55460, 0.28, 18470, -7.8],
+              T: [418681, 2.08, 228492, 26.6],
+            },
+            ant: { 1: 0.0, 2: 0.0, 3: 0.43, 4: 2.04, 5: 3.68, 6: 2.26, 7: 0.59, T: 9.0 },
+          },
+          {
+            n: '43.CB SBC',
+            r: 'SPC',
+            fat: 18129306,
+            v: {
+              1: [0, 0.0, 0, null],
+              2: [0, 0.0, 0, null],
+              3: [1333, 0.01, 433, 10.2],
+              4: [274235, 1.4, 122449, -5.8],
+              5: [391164, 2.0, 93275, -10.3],
+              6: [145511, 0.74, 49907, -20.7],
+              7: [23367, 0.12, 10921, -2.2],
+              T: [835609, 4.28, 276985, -10.7],
+            },
+            ant: { 1: 0.0, 2: 0.0, 3: 0.17, 4: 1.26, 5: 3.51, 6: 0.97, 7: 0.11, T: 6.02 },
+          },
+          {
+            n: '83.CB AMAZONAS',
+            r: 'NCO',
+            fat: 35703606,
+            v: {
+              1: [0, 0.0, 0, null],
+              2: [0, 0.0, 0, null],
+              3: [349745, 0.98, 107343, 3.2],
+              4: [466719, 1.31, 337532, 84.3],
+              5: [714966, 2.0, 337466, 12.9],
+              6: [407237, 1.14, 221400, -5.6],
+              7: [65480, 0.18, 23857, -19.5],
+              T: [2004147, 5.61, 1027599, 15.3],
+            },
+            ant: { 1: 0.0, 2: 0.0, 3: 1.65, 4: 2.69, 5: 4.41, 6: 3.07, 7: 0.56, T: 12.38 },
+          },
+          {
+            n: '36.CB BH SHOPPING',
+            r: 'SPISE',
+            fat: 35013760,
+            v: {
+              1: [0, 0.0, 0, null],
+              2: [0, 0.0, 0, null],
+              3: [36386, 0.1, 10555, 8.9],
+              4: [205993, 0.59, 105910, 1.4],
+              5: [143846, 0.41, 44852, -18.3],
+              6: [184017, 0.53, 100884, 11.5],
+              7: [39425, 0.11, 22385, 8.8],
+              T: [609666, 1.74, 284586, -0.7],
+            },
+            ant: { 1: 0.0, 2: 0.0, 3: 0.3, 4: 1.45, 5: 1.02, 6: 1.07, 7: 0.4, T: 4.23 },
+          },
+          {
+            n: '58.CB TIVOLI',
+            r: 'SPISE',
+            fat: 20600120,
+            v: {
+              1: [0, 0.0, 0, null],
+              2: [0, 0.0, 0, null],
+              3: [42490, 0.2, 11305, 0.3],
+              4: [212130, 0.99, 112770, 8.3],
+              5: [339514, 1.59, 115228, 2.5],
+              6: [233737, 1.1, 129922, 16.0],
+              7: [33156, 0.16, 17992, 8.9],
+              T: [861028, 4.04, 387217, 7.5],
+            },
+            ant: { 1: 0.0, 2: 0.0, 3: 0.34, 4: 1.87, 5: 3.74, 6: 2.08, 7: 0.36, T: 8.39 },
+          },
+          {
+            n: '76.CB PASSEIO DAS AGUAS',
+            r: 'NCO',
+            fat: 13680067,
+            v: {
+              1: [0, 0.0, 0, null],
+              2: [0, 0.0, 0, null],
+              3: [25423, 0.19, 6703, 4.4],
+              4: [213854, 1.56, 125530, 23.3],
+              5: [374968, 2.74, 143955, 3.3],
+              6: [276195, 2.02, 170200, 22.1],
+              7: [110814, 0.81, 55067, 20.0],
+              T: [1001255, 7.32, 501455, 13.9],
+            },
+            ant: { 1: 0.0, 2: 0.0, 3: 0.29, 4: 1.53, 5: 3.91, 6: 2.65, 7: 1.21, T: 9.59 },
+          },
+          {
+            n: '82.CB MORUMBI',
+            r: 'SPC',
+            fat: 22225325,
+            v: {
+              1: [0, 0.0, 0, null],
+              2: [0, 0.0, 0, null],
+              3: [52666, 0.24, 7599, -4.0],
+              4: [157394, 0.71, 81467, 2.5],
+              5: [322289, 1.45, 115123, 1.2],
+              6: [198154, 0.89, 117876, 18.4],
+              7: [23554, 0.11, 11555, -4.2],
+              T: [754057, 3.39, 333619, 4.9],
+            },
+            ant: { 1: 0.0, 2: 0.0, 3: 0.31, 4: 1.63, 5: 4.7, 6: 1.99, 7: 0.28, T: 8.91 },
+          },
+          {
+            n: '80.CB TIETE PLAZA',
+            r: 'SPC',
+            fat: 23325800,
+            v: {
+              1: [0, 0.0, 0, null],
+              2: [0, 0.0, 0, null],
+              3: [44663, 0.19, 8399, -12.7],
+              4: [149155, 0.64, 53349, -44.5],
+              5: [307691, 1.32, 102816, -0.8],
+              6: [121234, 0.52, 44518, 1.8],
+              7: [23903, 0.1, 11970, -3.9],
+              T: [646645, 2.77, 221052, -16.4],
+            },
+            ant: { 1: 1.56, 2: 0.0, 3: 0.43, 4: 1.45, 5: 6.51, 6: 8.29, 7: 0.25, T: 18.5 },
+          },
+          {
+            n: '75.CB PLAZA SUL',
+            r: 'SPC',
+            fat: 38636551,
+            v: {
+              1: [0, 0.0, 0, null],
+              2: [0, 0.0, 0, null],
+              3: [49657, 0.13, 7883, -5.8],
+              4: [258815, 0.67, 109459, -29.6],
+              5: [619075, 1.6, 239734, 1.6],
+              6: [418383, 1.08, 250685, 14.8],
+              7: [81010, 0.21, 37445, 13.4],
+              T: [1426941, 3.69, 645206, -2.7],
+            },
+            ant: { 1: 1.3, 2: 0.0, 3: 0.26, 4: 1.29, 5: 4.5, 6: 4.09, 7: 0.47, T: 11.91 },
+          },
+          {
+            n: '97.CB TIJUCA SHOP',
+            r: 'SPISE',
+            fat: 7366461,
+            v: {
+              1: [0, 0.0, 0, null],
+              2: [0, 0.0, 0, null],
+              3: [26123, 0.35, 7242, -7.1],
+              4: [107385, 1.46, 55589, -2.0],
+              5: [209126, 2.84, 59694, -9.4],
+              6: [159992, 2.17, 73965, -45.4],
+              7: [66865, 0.91, 20270, -6.6],
+              T: [569491, 7.73, 216760, -22.4],
+            },
+            ant: {},
+          },
+          {
+            n: '42.CB PATIO PAULISTA',
+            r: 'SPC',
+            fat: 45507145,
+            v: {
+              1: [0, 0.0, 0, null],
+              2: [0, 0.0, 0, null],
+              3: [46445, 0.1, 9680, -12.6],
+              4: [369949, 0.79, 194277, -19.7],
+              5: [443415, 0.94, 113298, -6.0],
+              6: [224769, 0.48, 91292, 3.4],
+              7: [69984, 0.15, 23381, -1.0],
+              T: [1154562, 2.45, 431928, -9.3],
+            },
+            ant: { 1: 1.88, 2: 0.0, 3: 0.24, 4: 1.12, 5: 2.63, 6: 2.93, 7: 0.39, T: 9.18 },
+          },
+          {
+            n: '56.CB CONTAGEM',
+            r: 'SPISE',
+            fat: 24787456,
+            v: {
+              1: [0, 0.0, 0, null],
+              2: [0, 0.0, 0, null],
+              3: [28141, 0.11, 4365, -9.2],
+              4: [178670, 0.72, 91626, 5.9],
+              5: [121157, 0.49, 33184, -11.1],
+              6: [77758, 0.31, 50902, 31.4],
+              7: [28331, 0.11, 15446, 8.8],
+              T: [434058, 1.75, 195523, 3.1],
+            },
+            ant: { 1: 0.0, 2: 0.0, 3: 0.29, 4: 1.7, 5: 1.77, 6: 1.39, 7: 0.32, T: 5.46 },
+          },
+          {
+            n: '72.CB GRANJA VIANA',
+            r: 'SPC',
+            fat: 20458109,
+            v: {
+              1: [0, 0.0, 0, null],
+              2: [0, 0.0, 0, null],
+              3: [204, 0.0, 85, 45.0],
+              4: [165767, 0.77, 81549, -3.1],
+              5: [72715, 0.34, 21998, 4.4],
+              6: [5007, 0.02, 813, 3.2],
+              7: [487, 0.0, 278, 44.7],
+              T: [244179, 1.14, 104724, -0.7],
+            },
+            ant: { 1: 0.0, 2: 0.0, 3: 0.01, 4: 1.54, 5: 0.75, 6: 0.1, 7: 0.0, T: 2.4 },
+          },
+          {
+            n: '85.CB ESTACAO BH',
+            r: 'SPISE',
+            fat: 7367217,
+            v: {
+              1: [0, 0.0, 0, null],
+              2: [0, 0.0, 0, null],
+              3: [6302, 0.09, 849, -7.8],
+              4: [110756, 1.5, 57245, 3.9],
+              5: [105068, 1.43, 25083, -14.0],
+              6: [38489, 0.52, 16692, -54.9],
+              7: [16886, 0.23, 10264, 21.2],
+              T: [277501, 3.77, 110132, -17.1],
+            },
+            ant: { 1: 0.0, 2: 0.2, 3: 0.28, 4: 1.74, 5: 2.28, 6: 0.91, 7: 0.51, T: 5.92 },
+          },
+        ],
+        media: {
+          1: [721513, 2.04, 64450, 1.9],
+          2: [349617, 0.98, 124560, -4.5],
+          3: [395936, 1.11, 113431, 0.5],
+          4: [295066, 0.83, 157660, 3.3],
+          5: [637134, 1.79, 247704, 8.2],
+          6: [508942, 1.43, 302608, 5.7],
+          7: [111249, 0.31, 46079, 7.7],
+          T: [3019456, 8.51, 1056492, -1.7],
+        },
+      }
+
+      const K = D.ordem
+      const nome = (k) => D.cats[k]
+      const curto = (k) =>
+        ({
+          1: 'CAMARÃO',
+          2: 'PEIXES',
+          3: 'CARNES',
+          4: 'HORTIFRUTI',
+          5: 'LEITES',
+          6: 'SECOS',
+          7: 'BEBIDAS',
+          T: 'TOTAL',
+        })[k]
+      const br = (x, c) =>
+        x
+          .toFixed(c)
+          .replace('.', ',')
+          .replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+      const sinal = (x) => (x > 0.0005 ? '+' : x < -0.0005 ? '−' : '')
+      const moeda = (v) => {
+        const a = Math.abs(v)
+        const t =
+          a >= 1e6
+            ? `R$ ${br(a / 1e6, 1)} mi`
+            : a >= 1e3
+              ? `R$ ${br(a / 1e3, 0)} mil`
+              : `R$ ${br(a, 0)}`
+        return (v < 0 ? '−' : '') + t
+      }
+      const comprou = (l, k) => l.v[k][0] > 0
+      function val(l, k, m) {
+        if (!comprou(l, k)) return null
+        const v = l.v[k]
+        if (m === 'pct') return v[1]
+        if (m === 'reais') return v[0]
+        if (m === 'amais') return v[2]
+        if (m === 'dpreco') return v[3]
+        if (m === 'dpp') return v[1] === null ? null : v[1] - D.media[k][1]
+        if (m === 'dant')
+          return l.ant && l.ant[k] !== undefined && l.ant[k] > 0 ? v[1] - l.ant[k] : null
+        return null
+      }
+      function fmt(x, m) {
+        if (x === null || x === undefined) return '—'
+        if (m === 'pct') return br(x, 2) + '%'
+        if (m === 'reais' || m === 'amais') return moeda(x)
+        if (m === 'dpreco') return sinal(x) + br(Math.abs(x), 1) + '%'
+        return sinal(x) + br(Math.abs(x), 2) + ' p.p.'
+      }
+      const sinalado = (m) => m === 'dpp' || m === 'dant' || m === 'dpreco'
+      function tom(x, m) {
+        if (x === null) return 'neu'
+        const lim = m === 'dpreco' ? [2, 5, 10, 20] : [0.2, 0.5, 1, 2]
+        const a = Math.abs(x)
+        const n = a < lim[0] ? 0 : a < lim[1] ? 1 : a < lim[2] ? 2 : a < lim[3] ? 3 : 4
+        if (!n) return 'neu'
+        return (x > 0 ? 'c' : 'f') + n
+      }
+      // A média das linhas de cada medida.
+      function media(k, m) {
+        if (m === 'pct') return D.media[k][1]
+        if (m === 'reais') return D.media[k][0]
+        if (m === 'amais') return D.media[k][2]
+        if (m === 'dpreco') return D.media[k][3]
+        if (m === 'dpp') return 0
+        const xs = D.linhas.map((l) => val(l, k, 'dant')).filter((x) => x !== null)
+        return xs.reduce((a, b) => a + b, 0) / xs.length
+      }
+      const ordenar = (k, m) =>
+        D.linhas.filter((l) => val(l, k, m) !== null).sort((a, b) => val(b, k, m) - val(a, k, m))
+      // O maior e o menor de cada coluna (entre todas as lojas da tabela).
+      function extremos(k, m) {
+        const xs = D.linhas.map((l) => val(l, k, m)).filter((x) => x !== null)
+        return [Math.max(...xs), Math.min(...xs)]
+      }
+
+      const sel = (t) => `<span class="sel">${t}</span>`
+      const pills = (ops, on) =>
+        `<span class="pills">${ops.map((o) => `<span${o === on ? ' class="on"' : ''}>${o}</span>`).join('')}</span>`
+
+      function controles(o, cel) {
+        if (cel)
+          return `<div class="ctl"><span class="sel">⚙ Ajustes · ${o.qtd ?? 8} índices</span>${pills(['Tabela', 'Gráfico'], 'Tabela')}</div>`
+        return `<div class="ctl" style="justify-content:flex-end">${o.indice ?? sel(`☰ Índices: ${o.qtd ?? 8} selecionados`)}${pills(o.ops, o.on)}${sel('Linhas: Operação')}${o.semGrafico ? '' : pills(['Com gráfico', 'Só a tabela'], 'Com gráfico')}</div>`
+      }
+
+      function tabela(o, cel) {
+        const m = o.m
+        const cols = cel ? [o.ordem, ...K.filter((k) => k !== o.ordem)].slice(0, 2) : (o.cols ?? K)
+        const linhas = ordenar(o.ordem, m).slice(0, cel ? 6 : (o.n ?? 10))
+        const ext = Object.fromEntries(cols.map((k) => [k, extremos(k, m)]))
+        const maxDaCol = Object.fromEntries(
+          cols.map((k) => [k, Math.max(...linhas.map((l) => val(l, k, m) ?? 0))])
+        )
+        const cab = cols
+          .map(
+            (k) =>
+              `<th class="${k === o.ordem ? 'on' : ''}">${curto(k)} ${k === o.ordem ? '↓' : '<span class="mf">↕</span>'}</th>`
+          )
+          .join('')
+        const celula = (l, k) => {
+          const x = val(l, k, m)
+          let cls = 'n'
+          if (sinalado(m)) cls += ' ' + tom(x, m)
+          else if (x !== null && x === ext[k][0]) cls += ' pior'
+          else if (x !== null && x === ext[k][1]) cls += ' melhor'
+          const barra =
+            o.barrinha && x !== null && maxDaCol[k] > 0
+              ? `<i class="mb" style="width:${Math.max(2, Math.round((Math.min(x, maxDaCol[k]) / maxDaCol[k]) * 40))}px"></i>`
+              : ''
+          return `<td class="${cls}">${fmt(x, m)}${barra}</td>`
+        }
+        const med = cols
+          .map(
+            (k) => `<td class="n">${m === 'dpp' || m === 'dpreco' ? '—' : fmt(media(k, m), m)}</td>`
+          )
+          .join('')
+        const corpo = linhas
+          .map(
+            (l, i) =>
+              `<tr><td class="pos n">${i + 1}</td><td class="fix" style="min-width:${cel ? 120 : 170}px;max-width:${cel ? 120 : 190}px">${l.n}</td>${cols.map((k) => celula(l, k)).join('')}</tr>`
+          )
+          .join('')
+        const titulo = o.titulo ?? 'Lojas por índice'
+        return `<div class="rep"><div class="rep-bar"><span class="tt">${titulo}</span><span class="mf">${D.linhas.length} operações · ${o.qtd ?? 8} índices · jan–dez/2026 · ordenado por ${curto(o.ordem)}${o.contra ? ' · contra jan–dez/2025' : ''}</span><span class="sp"><span class="ico">Filtro</span><span class="ico">⤓ Exportar</span><span class="ico">⤢</span></span></div><div class="rol"><table><thead><tr><th class="pos">#</th><th class="fix">OPERAÇÃO</th>${cab}</tr></thead><tbody><tr class="med"><td></td><td class="fix">Média das linhas</td>${med}</tr>${corpo}</tbody></table></div><div class="leg">Exibindo 1–${linhas.length} de ${ordenar(o.ordem, m).length} operações${cel ? ' · as outras colunas rolam para o lado' : ''}</div></div>`
+      }
+
+      function grafico(o, cel) {
+        const m = o.m
+        const k = o.ordem
+        const linhas = ordenar(k, m).slice(0, cel ? 6 : (o.nGraf ?? 10))
+        const md = media(k, m)
+        let barras
+        if (sinalado(m)) {
+          const max = Math.max(...linhas.map((l) => Math.abs(val(l, k, m))))
+          barras = linhas
+            .map((l) => {
+              const x = val(l, k, m)
+              const w = Math.round((Math.abs(x) / max) * 46)
+              const barra =
+                x >= 0
+                  ? `<span style="width:50%"></span><i class="ruim" style="width:${w}%"></i>`
+                  : `<span style="width:${50 - w}%"></span><i class="bom" style="width:${w}%"></i><span style="width:${50}%"></span>`
+              return `<div class="barra"><span class="nm">${l.n}</span><div class="trilho" style="gap:0">${barra}<span style="margin-left:6px">${fmt(x, m)}</span></div></div>`
+            })
+            .join('')
+          barras =
+            `<div class="rmed">${m === 'dant' ? `centro = sem mudança · média das linhas ${fmt(md, m)}` : 'centro = a média das lojas'}</div>` +
+            barras
+        } else {
+          const max = Math.max(...linhas.map((l) => val(l, k, m)))
+          const pm = Math.round((md / max) * 78)
+          barras =
+            `<div class="rmed" style="margin-left:150px;text-align:left;padding-left:${pm}%">Média ${fmt(md, m)}</div>` +
+            linhas
+              .map((l) => {
+                const x = val(l, k, m)
+                return `<div class="barra"><span class="nm">${l.n}</span><div class="trilho"><i style="width:${Math.max(1, Math.round((x / max) * 78))}%"></i><span>${fmt(x, m)}</span><b class="vm" style="left:${pm}%"></b></div></div>`
+              })
+              .join('')
+        }
+        const n = ordenar(k, m).length
+        return `<div class="graf"><h4>${nome(k)}</h4><p class="sub">${n} operações na ordem da tabela. ${sinalado(m) ? 'Vermelho acima da média, verde abaixo.' : 'O tracejado é a média das linhas.'}</p>${barras}<div class="pag"><span>1–${linhas.length} de ${n}</span><span>‹ 1/${Math.ceil(n / linhas.length)} ›</span></div></div>`
+      }
+
+      const abas = `<div class="abas"><span>Visão geral</span><span>Comparativos</span><span class="on">Por índice</span></div>`
+
+      // ── As cinco ──────────────────────────────────────────────────────────
+      const P = [
+        {
+          t: 'A — Igual ao modelo, em % do faturamento',
+          rec: true,
+          what: 'A aba do Dashboard de Contas como ela é: tabela à esquerda, gráfico de ranking à direita do índice que ordena, controles na mesma linha (Índices, Mostrar, Linhas, Com gráfico / Só a tabela). O número de cada célula abre em <b>% do faturamento</b> — o “% sobre o faturamento” do modelo —, e o Mostrar troca por R$, Δ média (p.p.) ou A mais. Abre ordenada pela primeira coluna, Camarão.',
+          html: (cel) =>
+            `${abas}${controles({ ops: ['% fat.', 'R$', 'Δ média', 'A mais'], on: '% fat.' }, cel)}${cel ? tabela({ m: 'pct', ordem: '1' }, cel) : `<div class="lado">${tabela({ m: 'pct', ordem: '1' }, cel)}${grafico({ m: 'pct', ordem: '1' }, cel)}</div>`}<p class="aviso">⚠ Ordenando pelo Total, 17.VST RECIFE aparece com 184,57%: o faturamento dela no DW é menor que o pago no plano. A tela avisaria a linha com faturamento duvidoso em vez de esconder.</p>`,
+          alt: 'Igual à Comparativos: controles (1 linha), tabela e gráfico lado a lado ocupando o resto da altura; ~12 linhas à vista em 1440×900.',
+          pro: 'Quem usa o Dashboard de Contas já sabe usar. O % do faturamento compara loja grande com pequena. Mesmos componentes da Comparativos (Escolha, DataReport, janela de colunas) e o MultiSelect do SDK.',
+          con: 'O % depende do faturamento do DW: loja com faturamento faltando aparece no topo (o caso da VST Recife). O % mede consumo + preço juntos, não só preço.',
+        },
+        {
+          t: 'B — Igual ao modelo, em Δ preço',
+          what: 'O mesmo desenho, mas o número que abre é o <b>Δ preço</b>: quanto a loja pagou acima (+) ou abaixo (−) da média das lojas nos itens do índice — a pergunta central do Dashboard de Preços. O gráfico vira de barras divergentes (vermelho acima da média, verde abaixo). Mostrar: Δ preço | % fat. | R$ | A mais. Abre ordenada pelo Total do plano.',
+          html: (cel) =>
+            `${abas}${controles({ ops: ['Δ preço', '% fat.', 'R$', 'A mais'], on: 'Δ preço' }, cel)}${cel ? tabela({ m: 'dpreco', ordem: 'T' }, cel) : `<div class="lado">${tabela({ m: 'dpreco', ordem: 'T' }, cel)}${grafico({ m: 'dpreco', ordem: 'T' }, cel)}</div>`}`,
+          alt: 'A mesma da A.',
+          pro: 'Mede só o preço: não depende do faturamento nem de quanto a loja consome. Responde direto “quem compra mais caro”. As cores são as mesmas da Comparativos.',
+          con: 'Repete a pergunta da Comparativos com outro desenho. Loja que comprou poucos itens da categoria fica com Δ instável (uma compra cara pesa muito).',
+        },
+        {
+          t: 'C — A + Δ anterior',
+          what: 'A proposta A com a opção que o modelo tem e as outras não: <b>Δ anterior</b>, o % da loja agora menos o % dela no mesmo período do ano anterior (jan–dez/2025). Mostra quem piorou e quem melhorou. Pede uma segunda consulta (o período anterior), feita só quando o usuário escolhe essa opção. Na amostra, o Δ anterior ordenado pelo Total.',
+          html: (cel) =>
+            `${abas}${controles({ ops: ['% fat.', 'R$', 'Δ média', 'Δ anterior', 'A mais'], on: 'Δ anterior' }, cel)}${cel ? tabela({ m: 'dant', ordem: 'T', contra: true }, cel) : `<div class="lado">${tabela({ m: 'dant', ordem: 'T', contra: true }, cel)}${grafico({ m: 'dant', ordem: 'T' }, cel)}</div>`}`,
+          alt: 'A mesma da A.',
+          pro: 'Fica igual ao modelo em todas as opções. Mostra tendência, não só a foto do período.',
+          con: 'Mais uma consulta ao DW (o dobro do tempo nessa opção). Só entram lojas com plano nos dois períodos (90 de 93 aqui).',
+        },
+        {
+          t: 'D — Só a tabela, com barrinha na célula',
+          what: 'Sem o cartão do gráfico: a tabela ocupa a largura toda e cada célula ganha uma <b>barrinha</b> proporcional ao maior da coluna, para ver o ranking de todos os índices de uma vez. Mostrar igual à A. Mais linhas à vista.',
+          html: (cel) =>
+            `${abas}${controles({ ops: ['% fat.', 'R$', 'Δ média', 'A mais'], on: '% fat.', semGrafico: true }, cel)}${tabela({ m: 'pct', ordem: '1', barrinha: true, n: 12 }, cel)}`,
+          alt: 'Controles (1 linha) e a tabela no resto; ~14 linhas à vista em 1440×900, todas as 8 colunas sem rolar.',
+          pro: 'Vê o ranking de todas as colunas juntas, não só da que ordena. Mais simples de manter (sem o gráfico).',
+          con: 'Diferente do modelo. Barrinha de 40 px é menos legível que o gráfico de barras com a média.',
+        },
+        {
+          t: 'E — Um índice por vez, com todas as medidas',
+          what: 'Escolhe-se <b>um</b> índice (Índice: Camarão). No alto, cinco números da rede nele; à esquerda o ranking em barras; à direita a tabela com <b>todas as medidas</b> lado a lado (% fat., Δ média, Δ preço, R$, A mais) — clicar no cabeçalho ordena.',
+          html: (cel) => {
+            const k = '1'
+            const ls = D.linhas.filter((l) => comprou(l, k))
+            const det = `<div class="det"><div>Média das linhas<b>${fmt(D.media[k][1], 'pct')}</b></div><div>Pago<b>${moeda(ls.reduce((a, l) => a + l.v[k][0], 0))}</b></div><div>A mais<b>${moeda(ls.reduce((a, l) => a + l.v[k][2], 0))}</b></div><div>Menor % fat.<b>${fmt(Math.min(...ls.map((l) => l.v[k][1]).filter((x) => x > 0)), 'pct')}</b></div><div>Lojas que compraram<b>${ls.length}</b></div></div>`
+            const linhas = ordenar(k, 'pct').slice(0, cel ? 6 : 10)
+            const ms = [
+              ['% FAT.', 'pct'],
+              ['Δ MÉDIA', 'dpp'],
+              ['Δ PREÇO', 'dpreco'],
+              ['R$', 'reais'],
+              ['A MAIS', 'amais'],
+            ].slice(0, cel ? 2 : 5)
+            const tab = `<div class="rep"><div class="rep-bar"><span class="tt">Camarão por loja</span><span class="sp"><span class="ico">⤓ Exportar</span></span></div><div class="rol"><table><thead><tr><th class="pos">#</th><th class="fix">OPERAÇÃO</th>${ms.map(([t], i) => `<th class="${i ? '' : 'on'}">${t} ${i ? '<span class="mf">↕</span>' : '↓'}</th>`).join('')}</tr></thead><tbody>${linhas.map((l, i) => `<tr><td class="pos n">${i + 1}</td><td class="fix" style="min-width:${cel ? 120 : 170}px">${l.n}</td>${ms.map(([, m]) => `<td class="n ${sinalado(m) ? tom(val(l, k, m), m) : ''}">${fmt(val(l, k, m), m)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`
+            return `${abas}${controles({ indice: sel('Índice: CAMARÃO'), ops: ['% fat.', 'R$', 'Δ preço', 'A mais'], on: '% fat.', qtd: 1 }, cel)}${det}${cel ? tab : `<div class="lado" style="grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)">${grafico({ m: 'pct', ordem: k }, cel)}${tab}</div>`}`
+          },
+          alt: 'Controles, os 5 números (~60 px) e gráfico + tabela; ~10 linhas à vista em 1440×900.',
+          pro: 'Responde tudo sobre um índice numa tela só. Não precisa escolher o que mostrar.',
+          con: 'Não compara índices entre si (Camarão e Carnes lado a lado). Longe do modelo.',
+        },
+      ]
+      const am = (t, rot, cel, html) =>
+        `<div class="amostra ${t}${cel ? ' cel' : ''}"${cel ? ' style="width:390px"' : ''}><p class="rot">${rot}</p>${html(cel)}</div>`
+      document.getElementById('props').innerHTML = P.map(
+        (p) =>
+          `<section class="prop${p.rec ? ' rec' : ''}"><h2>${p.t}${p.rec ? '<span class="tag">Recomendada</span>' : ''}</h2><p class="what">${p.what}</p><div class="temas">${am('tl', 'Claro · computador', false, p.html)}${am('td', 'Escuro · computador', false, p.html)}<div class="linha-temas">${am('tl', 'Claro · celular', true, p.html)}${am('td', 'Escuro · celular', true, p.html)}</div></div><div class="meta"><div><b>Altura</b>${p.alt}</div><div><b>Prós</b><span class="pro">${p.pro}</span></div><div><b>Contras</b><span class="con">${p.con}</span></div></div></section>`
+      ).join('')
+    </script>
+  </body>
+</html>
