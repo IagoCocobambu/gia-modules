@@ -68,6 +68,8 @@ interface Props<T> {
   /** Cabeçalho da 1ª coluna (ex.: "Categoria / item"). */
   tituloNome: string
   nomeDoItem: (item: T) => string
+  /** Um sinal antes do nome do item (ex.: o ⚠ de preço fora do padrão). */
+  antesDoNome?: (item: T) => ReactNode
   /** O nome de cada nível de grupo, para as colunas do Excel (ex.: `['Loja', 'Categoria']`). */
   niveis: string[]
   /** Grupos que começam abertos (ex.: a categoria escolhida no seletor). */
@@ -92,6 +94,7 @@ export function TabelaEmArvore<T>({
   campos,
   tituloNome,
   nomeDoItem,
+  antesDoNome,
   niveis,
   abertosDeInicio,
   nome,
@@ -204,7 +207,14 @@ export function TabelaEmArvore<T>({
           const l = row.original
           if (l.tipo === 'item')
             return (
-              <span className={cn('block whitespace-nowrap', RECUO[l.nivel - 1], 'ml-7')}>
+              <span
+                className={cn(
+                  'flex items-center gap-1.5 whitespace-nowrap',
+                  RECUO[l.nivel - 1],
+                  'ml-7'
+                )}
+              >
+                {antesDoNome?.(l.item)}
                 {nomeDoItem(l.item)}
               </span>
             )
@@ -256,7 +266,7 @@ export function TabelaEmArvore<T>({
         },
       })),
     ],
-    [campos, tituloNome, nomeDoItem, alternar, largura, contagem, filtroDaArvore]
+    [campos, tituloNome, nomeDoItem, antesDoNome, alternar, largura, contagem, filtroDaArvore]
   )
 
   const visibilidade = useMemo(

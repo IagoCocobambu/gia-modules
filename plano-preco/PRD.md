@@ -77,7 +77,8 @@ do painel de origem saíram e o conteúdo delas está nos cartões): 4 números 
 % acima do melhor preço da rede, gasto a mais ÷ faturamento) com a variação contra o **ano
 anterior** ou o **período anterior** (Comparar com), nas mesmas lojas; evolução mês a mês (pago ×
 melhor preço; % acima com a comparação); gasto por categoria (barras com o pago dividido em pelo
-melhor preço + gasto a mais, e o % acima — proposta B de `docs/artefatos/gasto-categoria-propostas.html`)
+melhor preço + gasto a mais, e o % acima — proposta B de `docs/artefatos/gasto-categoria-propostas.html`;
+expandido, a árvore categoria → item na ordem do plano, com menor e maior preço e a loja de cada um)
 e itens com mais gasto a mais (com
 seletor de categoria: o ranking e a tabela só da categoria escolhida); preço
 do item nas lojas; preço do item mês a mês; consumo; desempenho das lojas e regiões pelo gasto a

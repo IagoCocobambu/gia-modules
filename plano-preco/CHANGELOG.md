@@ -50,6 +50,12 @@ Primeira versão, a partir do painel **Plano de Preços** do Superset sobre
   `docs/artefatos/pago-por-loja-propostas.html`): uma linha por loja com o período, pelo número
   da loja (01.CB GOIANIA primeiro), e os meses dela ao abrir. Componente novo `TabelaMesAMes`; o
   `TabelaEmArvore` ganhou `contagem` e `colunaDoItem`. Sem mudança no servidor.
+- **Gasto por categoria expandido em árvore (04/12/2026)**: pedido do usuário ("onde encontro o
+  plano consolidado?"). A tabela do cartão expandido virou a árvore categoria → item
+  (`TabelaEmArvore`), na ordem do plano, como o Plano Consolidado: a linha da categoria soma o
+  gasto a mais, o % acima, o pago (e o da comparação), a variação do pago e os preços fora do
+  padrão; a coluna Categoria saiu (é o grupo). O ⚠ de preço fora do padrão continua antes do nome
+  (prop nova `antesDoNome` da `TabelaEmArvore`). Excel: uma linha por item, com a categoria.
 - **Gasto por categoria em barras (03/12/2026)**: pedido do usuário. A tabela pequena do cartão
   virou barras (proposta B de `docs/artefatos/gasto-categoria-propostas.html`): uma por categoria,
   o pago dividido em pelo melhor preço (verde) + gasto a mais (laranja), com o pago e o % acima à

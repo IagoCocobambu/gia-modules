@@ -531,7 +531,9 @@ de Contas" (`dashboard-contas`, 0.1.5). Desenho escolhido: **proposta B** de
    preço com a comparação tracejada (`LinhasNoTempo`).
 3. **Composição**: gasto por categoria (`BarrasEmpilhadas`: o pago de cada categoria dividido em
    pelo melhor preço + gasto a mais, com o % acima — **proposta B** de
-   `artefatos/gasto-categoria-propostas.html`, escolha do usuário em 03/12/2026; era uma tabela) e
+   `artefatos/gasto-categoria-propostas.html`, escolha do usuário em 03/12/2026; era uma tabela;
+   expandido, a árvore categoria → item na ordem do plano — o lugar do Plano Consolidado, pedido
+   do usuário em 04/12/2026) e
    itens com mais gasto a mais (`BarrasRanking`, ⚠ no item com preço fora do padrão).
 4. **Desempenho das lojas**: Lojas | Regiões; ranking pelo gasto a mais ÷ faturamento com a régua
    das escolhidas e a tabela (`DataReport`, 10 por página).
@@ -602,15 +604,16 @@ as abas")**: a tela é só o painel; saíram as 9 abas antigas, os 8 handlers qu
 que dependia deles. **Cartões cobrem as tabelas das abas (03/12/2026, "Sim, cobrir todas")**:
 o que só as abas mostravam virou coluna ou cartão —
 
-| Aba antiga                              | Onde ficou                                                                                                                                           |
-| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Plano Individual (item × mês)           | cartão novo **Preço do item mês a mês** (`CartaoItemMesAMes`): em Todos os itens, item × mês (`visao-geral`); com um item, loja × mês (`item-meses`) |
-| Gasto vs. Faturamento                   | Desempenho das lojas: botão **Período / Mês a mês** na tabela e a coluna **Gasto total ÷ faturamento** (também no mês a mês do painel)               |
-| Plano Comparativo (por item)            | Itens: pago, quantidade e preço médio da comparação e a variação de cada um                                                                          |
-| Gráfico Meses                           | Preço do item mês a mês: preço médio pago × menor preço da rede no mês                                                                               |
-| Tabela Comparativa                      | Preço do item nas lojas: preço atual (último mês com compra), variação do 1º ao último mês, preço médio da rede e Vs. média da rede                  |
-| Gráficos Comparativos                   | Preço do item nas lojas: Vs. média e **Faixa ±40%**                                                                                                  |
-| Marca, Nº, loja/mês do melhor e do pior | Itens: Marca, Nº no plano (coluna escondida, sempre no Excel), loja e mês do menor e do maior preço                                                  |
+| Aba antiga                              | Onde ficou                                                                                                                                                            |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Plano Consolidado (categoria → item)    | **Gasto por categoria** expandido: árvore categoria → item na ordem do plano, com menor e maior preço, a loja de cada um, preço médio, quantidade e pago (04/12/2026) |
+| Plano Individual (item × mês)           | cartão novo **Preço do item mês a mês** (`CartaoItemMesAMes`): em Todos os itens, item × mês (`visao-geral`); com um item, loja × mês (`item-meses`)                  |
+| Gasto vs. Faturamento                   | Desempenho das lojas: botão **Período / Mês a mês** na tabela e a coluna **Gasto total ÷ faturamento** (também no mês a mês do painel)                                |
+| Plano Comparativo (por item)            | Itens: pago, quantidade e preço médio da comparação e a variação de cada um                                                                                           |
+| Gráfico Meses                           | Preço do item mês a mês: preço médio pago × menor preço da rede no mês                                                                                                |
+| Tabela Comparativa                      | Preço do item nas lojas: preço atual (último mês com compra), variação do 1º ao último mês, preço médio da rede e Vs. média da rede                                   |
+| Gráficos Comparativos                   | Preço do item nas lojas: Vs. média e **Faixa ±40%**                                                                                                                   |
+| Marca, Nº, loja/mês do melhor e do pior | Itens: Marca, Nº no plano (coluna escondida, sempre no Excel), loja e mês do menor e do maior preço                                                                   |
 
 Duas contas mudaram em relação às abas: a comparação **por item** usa todas as operações escolhidas
 nos dois períodos (os 4 números do alto seguem só as mesmas lojas), e a

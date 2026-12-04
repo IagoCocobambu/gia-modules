@@ -65,7 +65,10 @@ expandido:
   **árvore loja → mês**: uma linha por loja com o período, pelo **número da loja** (01, 02, …;
   clique no cabeçalho para ordenar por outra coluna); abrindo a loja, os meses dela com as mesmas colunas (a comparação é a do mês da própria
   loja);
-- **Gasto por categoria**: **todos os itens**, da categoria que mais pagou para a que menos pagou;
+- **Gasto por categoria**: a **árvore categoria → item**, na ordem do plano (CAMARÃO, PEIXES E
+  FRUTOS DO MAR…): cada categoria numa linha, com o gasto a mais, o % acima, o pago e a variação
+  do pago somados, e os itens dela ao abrir (a seta ou **Abrir todos**); as colunas abaixo valem
+  para cada item;
 - **Itens com mais gasto a mais**: **todos os itens** (ou só os da categoria escolhida no seletor
   do cartão), do maior gasto a mais para o menor, com
   o pago, a quantidade e o preço médio **do período e da comparação** e a variação de cada um,
@@ -404,7 +407,7 @@ título.
         },
         {
           q: 'Como vejo só o gasto de cada categoria?',
-          a: 'O cartão **Gasto por categoria** tem uma barra por categoria: a barra inteira é o pago, a parte verde é o que custaria pelo melhor preço da rede e a laranja é o gasto a mais; à direita, o pago e o % acima. Expandido, ele traz todos os itens, da categoria que mais pagou para a que menos pagou.',
+          a: 'O cartão **Gasto por categoria** tem uma barra por categoria: a barra inteira é o pago, a parte verde é o que custaria pelo melhor preço da rede e a laranja é o gasto a mais; à direita, o pago e o % acima. Expandido, ele traz a árvore categoria → item, na ordem do plano: cada categoria com os totais dela e, ao abrir, os itens com menor e maior preço (e a loja de cada um), preço médio, quantidade e pago.',
         },
         {
           q: 'O que é a parte laranja das barras do Gasto por categoria?',

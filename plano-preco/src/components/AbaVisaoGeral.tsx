@@ -11,6 +11,7 @@ import {
   type ItemDoPainel,
   type MesDoPainel,
 } from '../colunas-do-painel'
+import { porCategoria } from '../arvore'
 import { exportarVisaoGeral } from '../exportar'
 import { COR } from '../graficos'
 import { formatMoeda, formatMoedaCurta, formatPeriodo, formatPercentual } from '../helpers'
@@ -31,6 +32,7 @@ import { CartaoItemMesAMes } from './CartaoItemMesAMes'
 import { CartaoPainel } from './CartaoPainel'
 import { CartaoPrecoNasLojas } from './CartaoPrecoNasLojas'
 import { TabelaDoCartao } from './TabelaDoCartao'
+import { TabelaEmArvore } from './TabelaEmArvore'
 import { TabelaMesAMes } from './TabelaMesAMes'
 import { BarrasEmpilhadas, type ItemEmpilhado } from './graficos/BarrasEmpilhadas'
 import { BarrasRanking, type ItemRanking } from './graficos/BarrasRanking'
@@ -272,14 +274,22 @@ export function AbaVisaoGeral({
         : itensDoPainel.filter((i) => i.categoria === categoriaItens),
     [itensDoPainel, categoriaItens]
   )
-  // Itens por categoria (a tabela do cartão Gasto por categoria): a categoria que mais pagou
-  // primeiro e, dentro dela, o item que mais pagou.
-  const itensPorCategoria = useMemo(() => {
-    const ordem = new Map((dados?.categorias ?? []).map((c, k) => [c.nome, k]))
-    return [...itensDoPainel].sort(
-      (a, b) => (ordem.get(a.categoria) ?? 999) - (ordem.get(b.categoria) ?? 999) || b.pago - a.pago
-    )
-  }, [dados, itensDoPainel])
+  // A tabela do Gasto por categoria: a árvore categoria → item, na ordem do plano, como o
+  // Plano Consolidado (pedido do usuário, 04/12/2026). A categoria vira o grupo, então a coluna
+  // Categoria sai; o nome do item é a 1ª coluna da árvore (com o ⚠ antes).
+  const arvoreDasCategorias = useMemo(
+    () =>
+      porCategoria(
+        itensDoPainel,
+        (i) => i.categoria,
+        (i) => i.indice
+      ),
+    [itensDoPainel]
+  )
+  const camposDaArvoreDeItens = useMemo(
+    () => camposDosItens.filter((c) => c.id !== 'nome' && c.id !== 'categoria'),
+    [camposDosItens]
+  )
   const totalPagoCategorias = useMemo(
     () => (dados?.categorias ?? []).reduce((s, c) => s + c.pago, 0),
     [dados]
@@ -651,7 +661,7 @@ export function AbaVisaoGeral({
           <div className="grid grid-cols-1 gap-3 @4xl:grid-cols-2">
             <CartaoPainel
               titulo="Gasto por categoria"
-              descricao="O que cada categoria custou no período: a barra inteira é o pago, a parte verde é o que custaria pelo melhor preço da rede e a laranja é o que se pagou a mais. À direita, o pago e o % acima do melhor preço. Expandido: cada item, por categoria."
+              descricao="O que cada categoria custou no período: a barra inteira é o pago, a parte verde é o que custaria pelo melhor preço da rede e a laranja é o que se pagou a mais. À direita, o pago e o % acima do melhor preço. Expandido: a árvore categoria → item, na ordem do plano."
               compacto={compacto}
               grafico={() => (
                 <div className="flex flex-col gap-2">
@@ -665,13 +675,23 @@ export function AbaVisaoGeral({
                 </div>
               )}
               tabela={({ preencher }) => (
-                <TabelaDoCartao
-                  campos={camposDosItens}
-                  dados={itensPorCategoria}
+                <TabelaEmArvore<ItemDoPainel>
+                  grupos={arvoreDasCategorias}
+                  campos={camposDaArvoreDeItens}
+                  tituloNome="Categoria / item"
+                  nomeDoItem={(i) => i.nome}
+                  antesDoNome={(i) =>
+                    i.foraDoPadrao > 0 ? (
+                      <TriangleAlert
+                        className="h-3.5 w-3.5 shrink-0 text-warning"
+                        aria-label="Tem preço fora do padrão"
+                      />
+                    ) : null
+                  }
+                  niveis={['Categoria']}
                   nome="Itens por categoria"
                   contexto={`menor e maior preço = lançados nas lojas escolhidas no período · comparação ${nomeComparacao} = todas as operações escolhidas`}
-                  countNoun="itens"
-                  busca="Buscar item ou categoria…"
+                  busca="Buscar categoria ou item…"
                   preencher={preencher}
                   consulta={consulta}
                 />

@@ -134,6 +134,14 @@ const variacaoDe = (atual: number | null, anterior: number | null): number | nul
   atual === null || anterior === null || anterior <= 0 ? null : atual / anterior - 1
 const precoMedio = (pago: number, quantidade: number) => (quantidade > 0 ? pago / quantidade : null)
 const mesesPorExtenso = (meses: string[]) => meses.map(formatMes).join(', ') || null
+// A linha da categoria na árvore do Gasto por categoria: só o que se soma entre itens (a
+// quantidade e os preços não — a categoria mistura unidades).
+const somaDosItens = (itens: ItemDoPainel[]) => ({
+  pago: itens.reduce((s, i) => s + i.pago, 0),
+  pelo: itens.reduce((s, i) => s + i.pelo, 0),
+})
+const pagoComparado = (itens: ItemDoPainel[]) =>
+  itens.some((i) => i.comp) ? itens.reduce((s, i) => s + (i.comp?.pago ?? 0), 0) : null
 
 /** Os itens (cartões Gasto por categoria e Itens com mais gasto a mais). */
 export function camposItens(nomeComparacao: string): Campo<ItemDoPainel>[] {
@@ -162,6 +170,7 @@ export function camposItens(nomeComparacao: string): Campo<ItemDoPainel>[] {
       titulo: 'Gasto a mais',
       tipo: 'moeda',
       valor: aMais,
+      noGrupo: (is) => aMais(somaDosItens(is)),
       mobile: 'primary',
       largura: 18,
       destaque: true,
@@ -171,6 +180,7 @@ export function camposItens(nomeComparacao: string): Campo<ItemDoPainel>[] {
       titulo: 'Acima do melhor preço',
       tipo: 'pct',
       valor: acima,
+      noGrupo: (is) => acima(somaDosItens(is)),
       mobile: 'detail',
       largura: 14,
     },
@@ -179,6 +189,7 @@ export function camposItens(nomeComparacao: string): Campo<ItemDoPainel>[] {
       titulo: 'Pago',
       tipo: 'moeda',
       valor: (i) => i.pago,
+      noGrupo: (is) => somaDosItens(is).pago,
       mobile: 'detail',
       largura: 18,
     },
@@ -187,6 +198,7 @@ export function camposItens(nomeComparacao: string): Campo<ItemDoPainel>[] {
       titulo: `Pago ${nomeComparacao}`,
       tipo: 'moeda',
       valor: (i) => i.comp?.pago ?? null,
+      noGrupo: pagoComparado,
       mobile: 'detail',
       largura: 18,
     },
@@ -195,6 +207,7 @@ export function camposItens(nomeComparacao: string): Campo<ItemDoPainel>[] {
       titulo: 'Variação do pago',
       tipo: 'variacao',
       valor: (i) => variacaoDe(i.pago, i.comp?.pago ?? null),
+      noGrupo: (is) => variacaoDe(somaDosItens(is).pago, pagoComparado(is)),
       mobile: 'detail',
       largura: 12,
     },
@@ -327,6 +340,7 @@ export function camposItens(nomeComparacao: string): Campo<ItemDoPainel>[] {
       titulo: 'Preços fora do padrão',
       tipo: 'numero',
       valor: (i) => i.foraDoPadrao || null,
+      noGrupo: (is) => is.reduce((s, i) => s + i.foraDoPadrao, 0) || null,
       mobile: 'detail',
       largura: 14,
     },
