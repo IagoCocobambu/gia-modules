@@ -1,0 +1,278 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Resumo das colunas — propostas</title>
+<style>      :root {
+        --page: oklch(0.945 0.006 250);
+        --card: oklch(1 0 0);
+        --ink: oklch(0.18 0.02 250);
+        --ink2: oklch(0.45 0.02 250);
+        --rule: oklch(0.89 0.008 250);
+        --pri: oklch(0.5 0.21 261);
+        --ok: oklch(0.48 0.13 150);
+        --no: oklch(0.52 0.2 25);
+        --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        color-scheme: light;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme='light']) {
+          --page: oklch(0.1 0.015 250);
+          --card: oklch(0.16 0.02 250);
+          --ink: oklch(0.97 0.005 250);
+          --ink2: oklch(0.74 0.02 250);
+          --rule: oklch(0.28 0.02 250);
+          --pri: oklch(0.74 0.15 260);
+          --ok: oklch(0.76 0.14 150);
+          --no: oklch(0.75 0.16 25);
+          color-scheme: dark;
+        }
+      }
+      :root[data-theme='dark'] {
+        --page: oklch(0.1 0.015 250);
+        --card: oklch(0.16 0.02 250);
+        --ink: oklch(0.97 0.005 250);
+        --ink2: oklch(0.74 0.02 250);
+        --rule: oklch(0.28 0.02 250);
+        --pri: oklch(0.74 0.15 260);
+        --ok: oklch(0.76 0.14 150);
+        --no: oklch(0.75 0.16 25);
+        color-scheme: dark;
+      }
+      /* Tokens do tema do portal nas amostras (claro / escuro). */
+      .tl {
+        --bg: oklch(0.965 0.005 250);
+        --sf: oklch(1 0 0);
+        --fg: oklch(0.18 0.02 250);
+        --mu: oklch(0.955 0.006 250);
+        --mf: oklch(0.535 0.02 250);
+        --bd: oklch(0.925 0.008 250);
+        --p: oklch(0.55 0.21 261);
+        --pf: oklch(0.99 0 0);
+        --su: oklch(0.6 0.15 150);
+        --de: oklch(0.58 0.21 25);
+        --wa: oklch(0.66 0.16 60);
+        color-scheme: light;
+      }
+      .td {
+        --bg: oklch(0.13 0.015 250);
+        --sf: oklch(0.175 0.02 250);
+        --fg: oklch(0.96 0.005 250);
+        --mu: oklch(0.23 0.02 250);
+        --mf: oklch(0.665 0.02 250);
+        --bd: oklch(0.29 0.02 250);
+        --p: oklch(0.68 0.18 260);
+        --pf: oklch(0.15 0.02 250);
+        --su: oklch(0.72 0.16 150);
+        --de: oklch(0.7 0.18 25);
+        --wa: oklch(0.8 0.15 70);
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--page);
+        color: var(--ink);
+        font: 15px/1.5 var(--font);
+      }
+      .w {
+        max-width: 1360px;
+        margin: 0 auto;
+        padding: 32px 16px 64px;
+      }
+      h1 {
+        font-size: 26px;
+        line-height: 1.2;
+        margin: 0 0 6px;
+      }
+      .lead {
+        color: var(--ink2);
+        margin: 0 0 14px;
+        max-width: 100ch;
+      }
+      .regua {
+        background: var(--card);
+        border: 1px solid var(--rule);
+        border-radius: 14px;
+        padding: 16px 20px;
+        margin: 0 0 24px;
+        font-size: 14px;
+      }
+      .regua h2 {
+        margin: 0 0 6px;
+        font-size: 16px;
+      }
+      .regua ul {
+        margin: 0;
+        padding-left: 18px;
+      }
+.prop{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:20px;margin:0 0 24px}
+.prop.rec{border:2px solid var(--pri)}
+.ph{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:6px}
+.ph h2{font-size:18px;margin:0}
+.tag{background:var(--pri);color:var(--card);border-radius:999px;padding:1px 10px;font-size:12px;font-weight:600}
+.alt{margin-left:auto;color:var(--ink2);font-size:13px}
+.desc{color:var(--ink2);margin:0 0 12px;max-width:110ch}
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px;font-size:14px}
+.pc h3{font-size:14px;margin:0 0 4px}.pc ul{margin:0;padding-left:18px}
+@media (max-width:700px){.pc{grid-template-columns:1fr}}
+/* amostra no tema do portal */
+.am{background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:12px;padding:10px;margin:0 0 10px;overflow:hidden}
+.amr{overflow-x:auto;padding-bottom:4px}
+.am .faixa{display:flex;gap:8px;width:max-content}
+.am .cc{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:8px 12px;width:300px;font-size:12px;line-height:1.35}
+.am .ch{display:flex;align-items:center;gap:8px;margin-bottom:2px}
+.am .ch b{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.am .ch>span{margin-left:auto;white-space:nowrap}
+.am .bd{background:var(--mu);color:var(--fg);border-radius:6px;padding:0 6px;font-size:11px;font-weight:600}
+.am .rk{background:var(--mu);color:var(--mf);border-radius:999px;padding:0 7px;font-size:11px;font-weight:600}
+.am .cv{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;margin-bottom:4px}
+.am .cv small{font-size:11.5px;font-weight:500}
+.am .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.am .g3 i{display:block;font-style:normal;font-size:10px;letter-spacing:.03em;text-transform:uppercase;color:var(--mf)}
+.am .g3 b{font-size:14px;font-variant-numeric:tabular-nums}.am .g3 small{font-size:11px;color:var(--mf);font-weight:500}
+.am .l1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.am .mf{color:var(--mf)}.am .fg{color:var(--fg)}.am .de{color:var(--de)}.am .su{color:var(--su)}.am .wa{color:var(--wa)}
+.am .sm{font-size:11.5px}.am .num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.am .duas{display:grid;grid-template-columns:1fr 1fr;gap:8px;min-width:900px}
+.am .duas .cc{width:auto}
+.am .lr{display:grid;grid-template-columns:170px 1fr 84px 52px;gap:8px;align-items:center;height:22px}
+.am .ln{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.am .bar{height:8px;background:var(--mu);border-radius:4px;overflow:hidden}
+.am .bar span{display:block;height:100%;border-radius:4px}
+.am .bde{background:var(--de)}.am .bsu{background:var(--su)}.am .bwa{background:var(--wa)}.am .bmu{background:var(--mf)}
+.am .mais{margin-top:6px;font-size:12px;color:var(--p);font-weight:600}
+.am .barra{display:grid;grid-template-columns:repeat(5,minmax(200px,1fr));gap:4px;background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:6px;min-width:1100px}
+.am .ind{display:flex;gap:8px;align-items:center;padding:4px 6px;font-size:12px}
+.am .ind b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px}
+.am .ind i{display:block;font-style:normal;font-size:11px;color:var(--mf)}
+.am .ic{flex:none;width:32px;height:32px;border-radius:8px;background:var(--mu);display:grid;place-items:center;font-weight:700;font-size:12px}
+.am .pilha{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--mu);margin:4px 0}
+.am .pilha span{display:block;height:100%}
+.am .dot{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.am .cc{width:320px}.am .g3 b{white-space:nowrap}
+.am .lr{grid-template-columns:160px 1fr 100px 52px}
+</style></head><body><div class="w">
+<h1>Resumo das colunas (aba Comparativos) — 5 propostas</h1>
+<p class="lead">Pedido do usuário (04/12/2026): os cartões acima da grade repetem as medidas dela. Dados reais: 94 lojas, 01/2026 a 12/2026, Comparar com = <b>Média</b>. Cada proposta aparece no tema claro e no escuro, na largura de um monitor de 1440 px (a faixa rola de lado).</p>
+<div class="regua"><h2>O que só o cartão pode mostrar (a grade não tem)</h2><ul>
+<li><b>Total da loja</b> somando todas as categorias (a grade só tem categoria e item; total dentro da grade é proibido pelo padrão 3).</li>
+<li><b>Item onde a loja mais perde</b> e quanto ele pesa no Ganho R$ da loja.</li>
+<li><b>Ganho ÷ faturamento</b> (o faturamento já vem na consulta da Visão geral).</li>
+<li><b>Posição</b> entre as lojas e <b>preços fora do padrão</b> da loja.</li></ul>
+<p class="mf sm" style="margin:8px 0 0">Nenhuma proposta pede consulta nova ao banco: tudo sai das consultas que a tela já faz.</p></div>
+<section class="prop"><div class="ph"><h2>A · Como está hoje</h2><span class="alt">Altura: a de hoje (≈ 120 px na tela)</span></div>
+<p class="desc">Um cartão por loja, na ordem do número (01, 02, 03…): pago, Δ vs média, Ganho R$ e itens acima.</p><div class="tl am"><div class="amr"><div class="faixa"><div class="cc"><div class="ch"><b>01.CB GOIANIA</b></div>
+<div class="cv">R$ 7,6 mi <small>pago</small></div>
+<div class="g3"><div><i>Δ vs média</i><b class="de">+5,7%</b></div><div><i>Ganho R$</i><b class="de">+R$ 408,6 mil</b></div><div><i>Itens acima</i><b>42<small>/78 · 54%</small></b></div></div></div><div class="cc"><div class="ch"><b>02.CB ANALIA FRANCO</b></div>
+<div class="cv">R$ 5,9 mi <small>pago</small></div>
+<div class="g3"><div><i>Δ vs média</i><b class="mf">+1,9%</b></div><div><i>Ganho R$</i><b class="mf">+R$ 108,1 mil</b></div><div><i>Itens acima</i><b>28<small>/78 · 36%</small></b></div></div></div><div class="cc"><div class="ch"><b>03.CB JK</b><span class="bd">Maior pago</span></div>
+<div class="cv">R$ 17,6 mi <small>pago</small></div>
+<div class="g3"><div><i>Δ vs média</i><b class="de">+18,1%</b></div><div><i>Ganho R$</i><b class="de">+R$ 2,7 mi</b></div><div><i>Itens acima</i><b>20<small>/76 · 26%</small></b></div></div></div><div class="cc"><div class="ch"><b>04.CB SAO LUIS</b></div>
+<div class="cv">R$ 4,3 mi <small>pago</small></div>
+<div class="g3"><div><i>Δ vs média</i><b class="de">+9,2%</b></div><div><i>Ganho R$</i><b class="de">+R$ 365,8 mil</b></div><div><i>Itens acima</i><b>44<small>/81 · 54%</small></b></div></div></div><div class="cc"><div class="ch"><b>05.CB LAGO SUL</b></div>
+<div class="cv">R$ 5,5 mi <small>pago</small></div>
+<div class="g3"><div><i>Δ vs média</i><b class="su">−2,2%</b></div><div><i>Ganho R$</i><b class="su">−R$ 124,0 mil</b></div><div><i>Itens acima</i><b>23<small>/80 · 29%</small></b></div></div></div><div class="cc"><div class="ch"><b>06.CB BSB SHOPPING</b></div>
+<div class="cv">R$ 5,2 mi <small>pago</small></div>
+<div class="g3"><div><i>Δ vs média</i><b class="mf">−0,9%</b></div><div><i>Ganho R$</i><b class="mf">−R$ 48,0 mil</b></div><div><i>Itens acima</i><b>27<small>/82 · 33%</small></b></div></div></div></div></div></div><div class="td am"><div class="amr"><div class="faixa"><div class="cc"><div class="ch"><b>01.CB GOIANIA</b></div>
+<div class="cv">R$ 7,6 mi <small>pago</small></div>
+<div class="g3"><div><i>Δ vs média</i><b class="de">+5,7%</b></div><div><i>Ganho R$</i><b class="de">+R$ 408,6 mil</b></div><div><i>Itens acima</i><b>42<small>/78 · 54%</small></b></div></div></div><div class="cc"><div class="ch"><b>02.CB ANALIA FRANCO</b></div>
+<div class="cv">R$ 5,9 mi <small>pago</small></div>
+<div class="g3"><div><i>Δ vs média</i><b class="mf">+1,9%</b></div><div><i>Ganho R$</i><b class="mf">+R$ 108,1 mil</b></div><div><i>Itens acima</i><b>28<small>/78 · 36%</small></b></div></div></div><div class="cc"><div class="ch"><b>03.CB JK</b><span class="bd">Maior pago</span></div>
+<div class="cv">R$ 17,6 mi <small>pago</small></div>
+<div class="g3"><div><i>Δ vs média</i><b class="de">+18,1%</b></div><div><i>Ganho R$</i><b class="de">+R$ 2,7 mi</b></div><div><i>Itens acima</i><b>20<small>/76 · 26%</small></b></div></div></div><div class="cc"><div class="ch"><b>04.CB SAO LUIS</b></div>
+<div class="cv">R$ 4,3 mi <small>pago</small></div>
+<div class="g3"><div><i>Δ vs média</i><b class="de">+9,2%</b></div><div><i>Ganho R$</i><b class="de">+R$ 365,8 mil</b></div><div><i>Itens acima</i><b>44<small>/81 · 54%</small></b></div></div></div><div class="cc"><div class="ch"><b>05.CB LAGO SUL</b></div>
+<div class="cv">R$ 5,5 mi <small>pago</small></div>
+<div class="g3"><div><i>Δ vs média</i><b class="su">−2,2%</b></div><div><i>Ganho R$</i><b class="su">−R$ 124,0 mil</b></div><div><i>Itens acima</i><b>23<small>/80 · 29%</small></b></div></div></div><div class="cc"><div class="ch"><b>06.CB BSB SHOPPING</b></div>
+<div class="cv">R$ 5,2 mi <small>pago</small></div>
+<div class="g3"><div><i>Δ vs média</i><b class="mf">−0,9%</b></div><div><i>Ganho R$</i><b class="mf">−R$ 48,0 mil</b></div><div><i>Itens acima</i><b>27<small>/82 · 33%</small></b></div></div></div></div></div></div>
+<div class="pc"><div><h3>Prós</h3><ul><li>Já existe; ninguém precisa reaprender.</li><li>Dá o total da loja, que a grade não tem.</li></ul></div><div><h3>Contras</h3><ul><li>Repete as medidas da grade (pago, Δ, Ganho), só somadas: parece redundante.</li><li>Com 94 lojas na ordem do número, quem importa (03.CB JK, a mais cara) está misturado; para achar as piores, é preciso rolar a faixa inteira.</li><li>Não diz por onde começar a negociar dentro da loja.</li></ul></div></div></section><section class="prop rec"><div class="ph"><h2>B · Mesmo cartão, dados novos, das mais caras para as mais baratas</h2><span class="tag">Recomendada</span><span class="alt">Altura: ≈ 30 px a mais que hoje</span></div>
+<p class="desc">O cartão ganha uma linha. Ganho R$ vira o número grande (com o Δ ao lado); entram a <b>posição</b> (“1ª de 94”), o <b>item onde a loja mais perde</b>, o <b>ganho ÷ faturamento</b> e o <b>⚠ preços fora do padrão</b>. A faixa passa a vir ordenada pelo Ganho R$: as mais caras primeiro.</p><div class="tl am"><div class="amr"><div class="faixa"><div class="cc"><div class="ch"><b>03.CB JK</b><span class="rk">1ª de 94</span></div>
+<div class="cv de">+R$ 2,7 mi <small class="de">+18,1% vs média</small></div>
+<div class="mf l1">Mais perde em <b class="fg">GORDURA VEGETAL / ÓLEO DE ALG…</b> <span class="de">+R$ 2,1 mi</span></div>
+<div class="g3"><div><i>Ganho ÷ fat.</i><b>+12,84%</b></div><div><i>Pago</i><b>R$ 17,6 mi</b></div><div><i>Fora padrão</i><b class="wa">⚠ 10</b></div></div></div><div class="cc"><div class="ch"><b>17.VST RECIFE</b><span class="rk">2ª de 94</span></div>
+<div class="cv de">+R$ 1,2 mi <small class="de">+20,5% vs média</small></div>
+<div class="mf l1">Mais perde em <b class="fg">SALMAO INTEIRO</b> <span class="de">+R$ 1,2 mi</span></div>
+<div class="g3"><div><i>Ganho ÷ fat.</i><b>+46,45%</b></div><div><i>Pago</i><b>R$ 7,7 mi</b></div><div><i>Fora padrão</i><b class="wa">⚠ 11</b></div></div></div><div class="cc"><div class="ch"><b>07.CB BAHIA</b><span class="rk">3ª de 94</span></div>
+<div class="cv de">+R$ 1,1 mi <small class="de">+16,0% vs média</small></div>
+<div class="mf l1">Mais perde em <b class="fg">GORDURA VEGETAL / ÓLEO DE ALG…</b> <span class="de">+R$ 714,1 mil</span></div>
+<div class="g3"><div><i>Ganho ÷ fat.</i><b>+4,22%</b></div><div><i>Pago</i><b>R$ 8,1 mi</b></div><div><i>Fora padrão</i><b class="mf">0</b></div></div></div><div class="cc"><div class="ch"><b>08.CB TERESINA</b><span class="rk">4ª de 94</span></div>
+<div class="cv de">+R$ 625,2 mil <small class="de">+9,1% vs média</small></div>
+<div class="mf l1">Mais perde em <b class="fg">GORDURA VEGETAL / ÓLEO DE ALG…</b> <span class="de">+R$ 114,1 mil</span></div>
+<div class="g3"><div><i>Ganho ÷ fat.</i><b>+1,87%</b></div><div><i>Pago</i><b>R$ 7,5 mi</b></div><div><i>Fora padrão</i><b class="mf">0</b></div></div></div><div class="cc"><div class="ch"><b>90.CB BOA VISTA</b><span class="rk">5ª de 94</span></div>
+<div class="cv de">+R$ 478,4 mil <small class="de">+20,0% vs média</small></div>
+<div class="mf l1">Mais perde em <b class="fg">GORDURA VEGETAL / ÓLEO DE ALG…</b> <span class="de">+R$ 69,2 mil</span></div>
+<div class="g3"><div><i>Ganho ÷ fat.</i><b>+2,85%</b></div><div><i>Pago</i><b>R$ 2,9 mi</b></div><div><i>Fora padrão</i><b class="wa">⚠ 1</b></div></div></div><div class="cc"><div class="ch"><b>01.CB GOIANIA</b><span class="rk">6ª de 94</span></div>
+<div class="cv de">+R$ 408,6 mil <small class="de">+5,7% vs média</small></div>
+<div class="mf l1">Mais perde em <b class="fg">OVO DE GALINHA (30UN)</b> <span class="de">+R$ 78,5 mil</span></div>
+<div class="g3"><div><i>Ganho ÷ fat.</i><b>+1,22%</b></div><div><i>Pago</i><b>R$ 7,6 mi</b></div><div><i>Fora padrão</i><b class="mf">0</b></div></div></div></div></div></div><div class="td am"><div class="amr"><div class="faixa"><div class="cc"><div class="ch"><b>03.CB JK</b><span class="rk">1ª de 94</span></div>
+<div class="cv de">+R$ 2,7 mi <small class="de">+18,1% vs média</small></div>
+<div class="mf l1">Mais perde em <b class="fg">GORDURA VEGETAL / ÓLEO DE ALG…</b> <span class="de">+R$ 2,1 mi</span></div>
+<div class="g3"><div><i>Ganho ÷ fat.</i><b>+12,84%</b></div><div><i>Pago</i><b>R$ 17,6 mi</b></div><div><i>Fora padrão</i><b class="wa">⚠ 10</b></div></div></div><div class="cc"><div class="ch"><b>17.VST RECIFE</b><span class="rk">2ª de 94</span></div>
+<div class="cv de">+R$ 1,2 mi <small class="de">+20,5% vs média</small></div>
+<div class="mf l1">Mais perde em <b class="fg">SALMAO INTEIRO</b> <span class="de">+R$ 1,2 mi</span></div>
+<div class="g3"><div><i>Ganho ÷ fat.</i><b>+46,45%</b></div><div><i>Pago</i><b>R$ 7,7 mi</b></div><div><i>Fora padrão</i><b class="wa">⚠ 11</b></div></div></div><div class="cc"><div class="ch"><b>07.CB BAHIA</b><span class="rk">3ª de 94</span></div>
+<div class="cv de">+R$ 1,1 mi <small class="de">+16,0% vs média</small></div>
+<div class="mf l1">Mais perde em <b class="fg">GORDURA VEGETAL / ÓLEO DE ALG…</b> <span class="de">+R$ 714,1 mil</span></div>
+<div class="g3"><div><i>Ganho ÷ fat.</i><b>+4,22%</b></div><div><i>Pago</i><b>R$ 8,1 mi</b></div><div><i>Fora padrão</i><b class="mf">0</b></div></div></div><div class="cc"><div class="ch"><b>08.CB TERESINA</b><span class="rk">4ª de 94</span></div>
+<div class="cv de">+R$ 625,2 mil <small class="de">+9,1% vs média</small></div>
+<div class="mf l1">Mais perde em <b class="fg">GORDURA VEGETAL / ÓLEO DE ALG…</b> <span class="de">+R$ 114,1 mil</span></div>
+<div class="g3"><div><i>Ganho ÷ fat.</i><b>+1,87%</b></div><div><i>Pago</i><b>R$ 7,5 mi</b></div><div><i>Fora padrão</i><b class="mf">0</b></div></div></div><div class="cc"><div class="ch"><b>90.CB BOA VISTA</b><span class="rk">5ª de 94</span></div>
+<div class="cv de">+R$ 478,4 mil <small class="de">+20,0% vs média</small></div>
+<div class="mf l1">Mais perde em <b class="fg">GORDURA VEGETAL / ÓLEO DE ALG…</b> <span class="de">+R$ 69,2 mil</span></div>
+<div class="g3"><div><i>Ganho ÷ fat.</i><b>+2,85%</b></div><div><i>Pago</i><b>R$ 2,9 mi</b></div><div><i>Fora padrão</i><b class="wa">⚠ 1</b></div></div></div><div class="cc"><div class="ch"><b>01.CB GOIANIA</b><span class="rk">6ª de 94</span></div>
+<div class="cv de">+R$ 408,6 mil <small class="de">+5,7% vs média</small></div>
+<div class="mf l1">Mais perde em <b class="fg">OVO DE GALINHA (30UN)</b> <span class="de">+R$ 78,5 mil</span></div>
+<div class="g3"><div><i>Ganho ÷ fat.</i><b>+1,22%</b></div><div><i>Pago</i><b>R$ 7,6 mi</b></div><div><i>Fora padrão</i><b class="mf">0</b></div></div></div></div></div></div>
+<div class="pc"><div><h3>Prós</h3><ul><li>Cada cartão responde algo que a grade não responde: “por onde começo nesta loja?” e “quanto isso pesa no resultado dela?”.</li><li>A ordem pelo ganho põe as lojas que importam à vista sem rolar.</li><li>O ⚠ avisa quando o Δ pode estar inflado por preço em unidade errada (a 03.CB JK tem 10).</li><li>Só uma linha a mais no cartão (≈ 30 px): a grade perde menos de 1 linha.</li></ul></div><div><h3>Contras</h3><ul><li>Cartão mais denso: 4 informações novas no mesmo espaço.</li><li>O ganho ÷ faturamento exagera em loja que compra para outras ou com faturamento faltando em algum mês (ex.: 17.VST RECIFE: +46,45%).</li></ul></div></div></section><section class="prop"><div class="ph"><h2>C · Ranking: as 5 mais acima e as 5 mais abaixo da média</h2><span class="alt">Altura: ≈ 70 px a mais que hoje</span></div>
+<p class="desc">Sem cartão por loja: duas listas lado a lado com barra do Ganho R$ — as 5 que mais pagam acima da média (onde agir) e as 5 que mais pagam abaixo (quem serve de referência). “Ver todas” abre a lista inteira.</p><div class="tl am"><div class="amr"><div class="duas"><div class="cc"><div class="ch"><b>Mais acima da média</b><span class="mf sm">46 de 94 lojas acima</span></div><div class="lr"><span class="ln">03.CB JK</span><span class="bar"><span class="bde" style="width:100%"></span></span><b class="de num">+R$ 2,7 mi</b><span class="de num sm">+18,1%</span></div><div class="lr"><span class="ln">17.VST RECIFE</span><span class="bar"><span class="bde" style="width:45.227249310145986%"></span></span><b class="de num">+R$ 1,2 mi</b><span class="de num sm">+20,5%</span></div><div class="lr"><span class="ln">07.CB BAHIA</span><span class="bar"><span class="bde" style="width:41.799369212314836%"></span></span><b class="de num">+R$ 1,1 mi</b><span class="de num sm">+16,0%</span></div><div class="lr"><span class="ln">08.CB TERESINA</span><span class="bar"><span class="bde" style="width:23.188216202269786%"></span></span><b class="de num">+R$ 625,2 mil</b><span class="de num sm">+9,1%</span></div><div class="lr"><span class="ln">90.CB BOA VISTA</span><span class="bar"><span class="bde" style="width:17.744026115736016%"></span></span><b class="de num">+R$ 478,4 mil</b><span class="de num sm">+20,0%</span></div></div>
+<div class="cc"><div class="ch"><b>Mais abaixo da média</b><span class="mf sm">a referência a seguir</span></div><div class="lr"><span class="ln">21.CB AGUAS CLARAS</span><span class="bar"><span class="bsu" style="width:73.12172700507821%"></span></span><b class="su num">−R$ 2,0 mi</b><span class="su num sm">−31,1%</span></div><div class="lr"><span class="ln">65.CB BELEM</span><span class="bar"><span class="bsu" style="width:58.12874708039084%"></span></span><b class="su num">−R$ 1,6 mi</b><span class="su num sm">−30,2%</span></div><div class="lr"><span class="ln">17.CB RECIFE</span><span class="bar"><span class="bsu" style="width:49.2974594055197%"></span></span><b class="su num">−R$ 1,3 mi</b><span class="su num sm">−24,9%</span></div><div class="lr"><span class="ln">24.CB ALPHAVILLE</span><span class="bar"><span class="bsu" style="width:37.27904755045694%"></span></span><b class="su num">−R$ 1,0 mi</b><span class="su num sm">−15,5%</span></div><div class="lr"><span class="ln">26.CB UBERLANDIA</span><span class="bar"><span class="bsu" style="width:33.24756855657384%"></span></span><b class="su num">−R$ 896,4 mil</b><span class="su num sm">−23,2%</span></div></div></div>
+<div class="mais">Ver todas as 94 lojas ▾</div></div></div><div class="td am"><div class="amr"><div class="duas"><div class="cc"><div class="ch"><b>Mais acima da média</b><span class="mf sm">46 de 94 lojas acima</span></div><div class="lr"><span class="ln">03.CB JK</span><span class="bar"><span class="bde" style="width:100%"></span></span><b class="de num">+R$ 2,7 mi</b><span class="de num sm">+18,1%</span></div><div class="lr"><span class="ln">17.VST RECIFE</span><span class="bar"><span class="bde" style="width:45.227249310145986%"></span></span><b class="de num">+R$ 1,2 mi</b><span class="de num sm">+20,5%</span></div><div class="lr"><span class="ln">07.CB BAHIA</span><span class="bar"><span class="bde" style="width:41.799369212314836%"></span></span><b class="de num">+R$ 1,1 mi</b><span class="de num sm">+16,0%</span></div><div class="lr"><span class="ln">08.CB TERESINA</span><span class="bar"><span class="bde" style="width:23.188216202269786%"></span></span><b class="de num">+R$ 625,2 mil</b><span class="de num sm">+9,1%</span></div><div class="lr"><span class="ln">90.CB BOA VISTA</span><span class="bar"><span class="bde" style="width:17.744026115736016%"></span></span><b class="de num">+R$ 478,4 mil</b><span class="de num sm">+20,0%</span></div></div>
+<div class="cc"><div class="ch"><b>Mais abaixo da média</b><span class="mf sm">a referência a seguir</span></div><div class="lr"><span class="ln">21.CB AGUAS CLARAS</span><span class="bar"><span class="bsu" style="width:73.12172700507821%"></span></span><b class="su num">−R$ 2,0 mi</b><span class="su num sm">−31,1%</span></div><div class="lr"><span class="ln">65.CB BELEM</span><span class="bar"><span class="bsu" style="width:58.12874708039084%"></span></span><b class="su num">−R$ 1,6 mi</b><span class="su num sm">−30,2%</span></div><div class="lr"><span class="ln">17.CB RECIFE</span><span class="bar"><span class="bsu" style="width:49.2974594055197%"></span></span><b class="su num">−R$ 1,3 mi</b><span class="su num sm">−24,9%</span></div><div class="lr"><span class="ln">24.CB ALPHAVILLE</span><span class="bar"><span class="bsu" style="width:37.27904755045694%"></span></span><b class="su num">−R$ 1,0 mi</b><span class="su num sm">−15,5%</span></div><div class="lr"><span class="ln">26.CB UBERLANDIA</span><span class="bar"><span class="bsu" style="width:33.24756855657384%"></span></span><b class="su num">−R$ 896,4 mil</b><span class="su num sm">−23,2%</span></div></div></div>
+<div class="mais">Ver todas as 94 lojas ▾</div></div></div>
+<div class="pc"><div><h3>Prós</h3><ul><li>Responde direto “quem está pior e quem está melhor”, sem rolar 94 cartões.</li><li>As que pagam abaixo mostram com quem conversar para negociar.</li><li>Barra deixa ver o tamanho da diferença de relance.</li></ul></div><div><h3>Contras</h3><ul><li>Mais alta que a faixa (≈ 70 px a mais): tira 2 linhas da grade em monitor pequeno.</li><li>Perde o resumo de cada loja fora do top 5 (fica no “Ver todas”).</li><li>Com Região/Estado nas colunas (5 colunas), as duas listas quase repetem as mesmas linhas.</li></ul></div></div></section><section class="prop"><div class="ph"><h2>D · Barra de indicadores da seleção (padrão 3 do workspace)</h2><span class="alt">Altura: ≈ 20 px a menos que hoje</span></div>
+<p class="desc">Troca os cartões por loja por 5 indicadores da seleção inteira: quanto se pagou acima da média, quantas lojas estão acima, a loja mais cara, o item que mais pesa e os preços fora do padrão. O resumo de cada loja fica na dica do cabeçalho da coluna dela.</p><div class="tl am"><div class="amr"><div class="barra"><div class="ind"><span class="ic de">R$</span><div><b class="de">R$ 11,3 mi</b><i>pagos acima da média das lojas</i></div></div><div class="ind"><span class="ic wa">▲</span><div><b class="wa">46 de 94</b><i>lojas 2% ou mais acima da média</i></div></div><div class="ind"><span class="ic de">★</span><div><b class="de">03.CB JK</b><i>mais cara: +R$ 2,7 mi (+18,1%)</i></div></div><div class="ind"><span class="ic de">◆</span><div><b class="de">GORDURA VEGETAL / ÓLE…</b><i>item com mais gasto acima: R$ 4,8 mi</i></div></div><div class="ind"><span class="ic wa">⚠</span><div><b class="wa">555</b><i>preços fora do padrão no período</i></div></div></div></div></div><div class="td am"><div class="amr"><div class="barra"><div class="ind"><span class="ic de">R$</span><div><b class="de">R$ 11,3 mi</b><i>pagos acima da média das lojas</i></div></div><div class="ind"><span class="ic wa">▲</span><div><b class="wa">46 de 94</b><i>lojas 2% ou mais acima da média</i></div></div><div class="ind"><span class="ic de">★</span><div><b class="de">03.CB JK</b><i>mais cara: +R$ 2,7 mi (+18,1%)</i></div></div><div class="ind"><span class="ic de">◆</span><div><b class="de">GORDURA VEGETAL / ÓLE…</b><i>item com mais gasto acima: R$ 4,8 mi</i></div></div><div class="ind"><span class="ic wa">⚠</span><div><b class="wa">555</b><i>preços fora do padrão no período</i></div></div></div></div></div>
+<div class="pc"><div><h3>Prós</h3><ul><li>A menor altura: a grade ganha ≈ 20 px.</li><li>Segue o padrão de totais dos outros módulos.</li><li>Nenhum número repete a grade.</li></ul></div><div><h3>Contras</h3><ul><li>Some o resumo por loja à vista (só na dica, e no celular não há dica).</li><li>A linha de texto acima da grade (“R$ 11,3 mi pagos acima… mais cara…”) já diz parte disso: teria que sair para não repetir.</li></ul></div></div></section><section class="prop"><div class="ph"><h2>E · De onde vem o gasto acima de cada loja</h2><span class="alt">Altura: ≈ 50 px a mais que hoje</span></div>
+<p class="desc">Cartão por loja (ordem pelo ganho) que mostra a <b>concentração</b>: uma barra com o que a loja pagou acima da média nos itens em que está acima, e quanto os 3 maiores respondem por isso (ex.: na 03.CB JK, 63% vem da gordura vegetal). O número grande é o líquido (já descontado o que ela economiza nos outros itens).</p><div class="tl am"><div class="amr"><div class="faixa"><div class="cc"><div class="ch"><b>03.CB JK</b><span class="de sm">+18,1% vs média</span></div>
+<div class="cv de">+R$ 2,7 mi <small class="mf">líquido</small></div>
+<div class="pilha"><span class="bde" style="width:62.50749862261028%"></span><span class="bwa" style="width:21.246851133834106%"></span><span class="bmu" style="width:12.061053178231603%"></span></div>
+<div class="mf sm l1"><b class="fg">63%</b> vem de GORDURA VEGETAL / ÓLEO DE ALG…</div>
+<div class="mf sm l1"><span class="dot bwa"></span>21% MARGARINA SOFITELI 15KG (BALD…</div><div class="mf sm l1"><span class="dot bmu"></span>12% ARROZ BRANCO TIPO 1 (5kg)</div></div><div class="cc"><div class="ch"><b>17.VST RECIFE</b><span class="de sm">+20,5% vs média</span></div>
+<div class="cv de">+R$ 1,2 mi <small class="mf">líquido</small></div>
+<div class="pilha"><span class="bde" style="width:84.32810441691132%"></span><span class="bwa" style="width:8.966212639041665%"></span><span class="bmu" style="width:4.105762628265337%"></span></div>
+<div class="mf sm l1"><b class="fg">84%</b> vem de SALMAO INTEIRO</div>
+<div class="mf sm l1"><span class="dot bwa"></span>9% RUCULA BABY</div><div class="mf sm l1"><span class="dot bmu"></span>4% CEBOLINHA FRANCESA</div></div><div class="cc"><div class="ch"><b>07.CB BAHIA</b><span class="de sm">+16,0% vs média</span></div>
+<div class="cv de">+R$ 1,1 mi <small class="mf">líquido</small></div>
+<div class="pilha"><span class="bde" style="width:56.01846520031899%"></span><span class="bwa" style="width:23.147175469417245%"></span><span class="bmu" style="width:4.265159459014762%"></span></div>
+<div class="mf sm l1"><b class="fg">56%</b> vem de GORDURA VEGETAL / ÓLEO DE ALG…</div>
+<div class="mf sm l1"><span class="dot bwa"></span>23% MARGARINA SOFITELI 15KG (BALD…</div><div class="mf sm l1"><span class="dot bmu"></span>4% OVO DE GALINHA (30UN)</div></div><div class="cc"><div class="ch"><b>08.CB TERESINA</b><span class="de sm">+9,1% vs média</span></div>
+<div class="cv de">+R$ 625,2 mil <small class="mf">líquido</small></div>
+<div class="pilha"><span class="bde" style="width:16.090256992697462%"></span><span class="bwa" style="width:10.553809668542897%"></span><span class="bmu" style="width:9.816198086649088%"></span></div>
+<div class="mf sm l1"><b class="fg">16%</b> vem de GORDURA VEGETAL / ÓLEO DE ALG…</div>
+<div class="mf sm l1"><span class="dot bwa"></span>11% FILÉ MIGNON SEM CORDÃO</div><div class="mf sm l1"><span class="dot bmu"></span>10% OVO DE GALINHA (30UN)</div></div><div class="cc"><div class="ch"><b>90.CB BOA VISTA</b><span class="de sm">+20,0% vs média</span></div>
+<div class="cv de">+R$ 478,4 mil <small class="mf">líquido</small></div>
+<div class="pilha"><span class="bde" style="width:12.965122514306978%"></span><span class="bwa" style="width:8.434322676779853%"></span><span class="bmu" style="width:8.27377385813057%"></span></div>
+<div class="mf sm l1"><b class="fg">13%</b> vem de GORDURA VEGETAL / ÓLEO DE ALG…</div>
+<div class="mf sm l1"><span class="dot bwa"></span>8% BATATA INGLESA</div><div class="mf sm l1"><span class="dot bmu"></span>8% LARANJA</div></div></div></div></div><div class="td am"><div class="amr"><div class="faixa"><div class="cc"><div class="ch"><b>03.CB JK</b><span class="de sm">+18,1% vs média</span></div>
+<div class="cv de">+R$ 2,7 mi <small class="mf">líquido</small></div>
+<div class="pilha"><span class="bde" style="width:62.50749862261028%"></span><span class="bwa" style="width:21.246851133834106%"></span><span class="bmu" style="width:12.061053178231603%"></span></div>
+<div class="mf sm l1"><b class="fg">63%</b> vem de GORDURA VEGETAL / ÓLEO DE ALG…</div>
+<div class="mf sm l1"><span class="dot bwa"></span>21% MARGARINA SOFITELI 15KG (BALD…</div><div class="mf sm l1"><span class="dot bmu"></span>12% ARROZ BRANCO TIPO 1 (5kg)</div></div><div class="cc"><div class="ch"><b>17.VST RECIFE</b><span class="de sm">+20,5% vs média</span></div>
+<div class="cv de">+R$ 1,2 mi <small class="mf">líquido</small></div>
+<div class="pilha"><span class="bde" style="width:84.32810441691132%"></span><span class="bwa" style="width:8.966212639041665%"></span><span class="bmu" style="width:4.105762628265337%"></span></div>
+<div class="mf sm l1"><b class="fg">84%</b> vem de SALMAO INTEIRO</div>
+<div class="mf sm l1"><span class="dot bwa"></span>9% RUCULA BABY</div><div class="mf sm l1"><span class="dot bmu"></span>4% CEBOLINHA FRANCESA</div></div><div class="cc"><div class="ch"><b>07.CB BAHIA</b><span class="de sm">+16,0% vs média</span></div>
+<div class="cv de">+R$ 1,1 mi <small class="mf">líquido</small></div>
+<div class="pilha"><span class="bde" style="width:56.01846520031899%"></span><span class="bwa" style="width:23.147175469417245%"></span><span class="bmu" style="width:4.265159459014762%"></span></div>
+<div class="mf sm l1"><b class="fg">56%</b> vem de GORDURA VEGETAL / ÓLEO DE ALG…</div>
+<div class="mf sm l1"><span class="dot bwa"></span>23% MARGARINA SOFITELI 15KG (BALD…</div><div class="mf sm l1"><span class="dot bmu"></span>4% OVO DE GALINHA (30UN)</div></div><div class="cc"><div class="ch"><b>08.CB TERESINA</b><span class="de sm">+9,1% vs média</span></div>
+<div class="cv de">+R$ 625,2 mil <small class="mf">líquido</small></div>
+<div class="pilha"><span class="bde" style="width:16.090256992697462%"></span><span class="bwa" style="width:10.553809668542897%"></span><span class="bmu" style="width:9.816198086649088%"></span></div>
+<div class="mf sm l1"><b class="fg">16%</b> vem de GORDURA VEGETAL / ÓLEO DE ALG…</div>
+<div class="mf sm l1"><span class="dot bwa"></span>11% FILÉ MIGNON SEM CORDÃO</div><div class="mf sm l1"><span class="dot bmu"></span>10% OVO DE GALINHA (30UN)</div></div><div class="cc"><div class="ch"><b>90.CB BOA VISTA</b><span class="de sm">+20,0% vs média</span></div>
+<div class="cv de">+R$ 478,4 mil <small class="mf">líquido</small></div>
+<div class="pilha"><span class="bde" style="width:12.965122514306978%"></span><span class="bwa" style="width:8.434322676779853%"></span><span class="bmu" style="width:8.27377385813057%"></span></div>
+<div class="mf sm l1"><b class="fg">13%</b> vem de GORDURA VEGETAL / ÓLEO DE ALG…</div>
+<div class="mf sm l1"><span class="dot bwa"></span>8% BATATA INGLESA</div><div class="mf sm l1"><span class="dot bmu"></span>8% LARANJA</div></div></div></div></div>
+<div class="pc"><div><h3>Prós</h3><ul><li>Mostra se o problema da loja é um item só (negociação pontual) ou espalhado (processo de compra).</li><li>É a informação mais difícil de tirar da grade: exigiria abrir as 7 categorias e somar.</li></ul></div><div><h3>Contras</h3><ul><li>Mais alto que hoje (≈ 50 px a mais): tira 1,5 linha da grade.</li><li>Em loja abaixo da média, a barra perde o sentido (mostra só onde ela paga acima).</li><li>Mais um gráfico para aprender a ler.</li></ul></div></div></section>
+<p class="mf sm">Gerado com os dados de 01/2026 a 12/2026 e o próprio cálculo da aba (src/comparativos.ts). Valores de exemplo; mudam com a pesquisa.</p>
+</div></body></html>
