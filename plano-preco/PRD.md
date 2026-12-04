@@ -111,6 +111,10 @@ categoria, com os números que o Mostrar escolheu). No celular, `mobileLayout="t
 uma matriz itens × lojas, e o cartão por linha do `DataReport` teria centenas de campos — exceção
 prevista pelo SDK, justificada aqui.
 
+**Resumo das colunas** (conceito §23.4): botão **Resumo das N colunas** que abre uma faixa de
+cartões, um por coluna — pago (selo Maior/Menor pago), Δ contra a referência, Ganho R$ e Itens
+acima. Abre sozinho com até 8 colunas e só se a grade ainda mostrar 5 linhas (padrão 10).
+
 ### RF-5: Celular e telas estreitas
 
 Filtros recolhem ao pesquisar (padrão 1); barra enxuta depois da pesquisa a partir de 900 px de
@@ -273,6 +277,11 @@ As regras completas, com exemplos, estão no `docs/conceito.md` §5 e §21.2. Em
       avisadas), Média do CAMARAO 08/10 INTEIRO R$ 73,85; Colunas: Região = 5 colunas (NE +40,8%
       no item); Abrir todos com 94 lojas em Tudo em 0,9 s (janela de colunas); dica com todos os
       números; Excel baixado; sem rolagem lateral nem erros em 1440 claro, 1024 escuro e 390.
+- [x] Resumo das colunas (04/12/2026): 94 colunas = fechado; Colunas: Região = 5 cartões (NCO
+      R$ 57,5 mi, Δ −3,6%, Ganho −2,1 mi, 61/117 · 52%; SPISE Maior pago, SUL Menor pago);
+      abre sozinho em 1440×900 (grade com 5,5 linhas), fica fechado em 1440×680 e 1024×768;
+      aberto pelo botão, a escolha manda; nenhum número cortado; sem rolagem lateral nem erros em
+      1440 claro/escuro, 1024 escuro e 390 escuro.
 
 ## 8. Fora de escopo
 

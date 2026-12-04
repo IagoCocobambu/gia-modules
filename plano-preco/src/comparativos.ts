@@ -288,3 +288,40 @@ export function resumoDasColunas(
   }
   return { acima, maisCara }
 }
+
+/** O cartão de uma coluna no "Resumo das N colunas" (conceito §23.4, CP8). */
+export interface ResumoDaColuna {
+  coluna: ColunaDaComparacao
+  pago: number
+  d: number | null
+  ganho: number | null
+  acima: number
+  comprados: number
+}
+
+/** O resumo de cada coluna, na ordem da grade. */
+export function resumosDasColunas(
+  itens: ItemComparado[],
+  colunas: ColunaDaComparacao[],
+  referencia: Referencia
+): ResumoDaColuna[] {
+  return colunas.map((coluna) => {
+    const total = celulaDosItens(itens, coluna.id, referencia)
+    let acima = 0
+    let comprados = 0
+    for (const i of itens) {
+      const c = celulaDoItem(i, coluna.id, referencia)
+      if (!c) continue
+      comprados++
+      if (c.d !== null && c.d > 0 && intensidade(c.d) > 0) acima++
+    }
+    return {
+      coluna,
+      pago: total?.pago ?? 0,
+      d: total?.d ?? null,
+      ganho: total?.ganho ?? null,
+      acima,
+      comprados,
+    }
+  })
+}

@@ -370,6 +370,13 @@ e quanto dinheiro isso dá?" e "Qual **região** compra mais caro?"
 | **Δ** (por loja)                  | Quanto o preço da loja está acima (+) ou abaixo (−) da régua.                                              | Compara lojas de tamanhos diferentes.                                      |
 | **Ganho R$** (por loja)           | (preço da loja − régua) × quantidade da loja. **+** = economia possível; **−** = o que ela já economiza.   | Mostra **onde está o dinheiro**: o mesmo % pesa mais em quem compra muito. |
 
+**Resumo das colunas**: o botão **Resumo das N colunas** abre uma faixa com um cartão por coluna
+(rola para o lado). Cada cartão diz o **pago** da coluna (selo **Maior pago** / **Menor pago**), o
+**Δ** de todos os itens juntos contra a régua, o **Ganho R$** somado e os **Itens acima** — quantos
+itens ela pagou 2% ou mais acima da régua (**61/117 · 52%**). Abre sozinho com até 8 colunas (por
+região ou estado, por exemplo) e só se a grade ainda mostrar umas 5 linhas; o botão abre e fecha
+quando quiser.
+
 **Exemplo**: a régua é a média, R$ 79,47 o kg de filé mignon. A loja pagou R$ 81,99 e comprou
 3.500 kg: **Δ +3,2%** e **Ganho +R$ 8,8 mil** — o que ela economizaria pagando a média.
 

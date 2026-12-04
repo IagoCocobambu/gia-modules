@@ -1,5 +1,12 @@
 import { useCallback, useDeferredValue, useMemo, useState, type ReactNode } from 'react'
-import { ChevronRight, ChevronsDownUp, ChevronsUpDown, Info, Search } from 'lucide-react'
+import {
+  ChevronDown,
+  ChevronRight,
+  ChevronsDownUp,
+  ChevronsUpDown,
+  Info,
+  Search,
+} from 'lucide-react'
 import {
   Button,
   DataReport,
@@ -32,6 +39,7 @@ import {
   lojasComPlano,
   NOME_DA_REFERENCIA,
   resumoDasColunas,
+  resumosDasColunas,
   tomDaDistancia,
   type Celula,
   type ColunaDaComparacao,
@@ -43,10 +51,12 @@ import {
 import { exportarTabelaDoCartao, type ColunaDoExcel } from '../exportar'
 import { fmtVariacao, TRACO } from '../formato'
 import { formatMoeda, formatMoedaCurta, formatPeriodo, formatUnidade } from '../helpers'
+import { useCabeOResumo } from '../hooks/use-cabe-o-resumo'
 import { useComHover } from '../hooks/use-com-hover'
 import { useJanelaDeColunas } from '../hooks/use-janela-de-colunas'
 import { recortar, somaDeLarguras } from '../janela-de-colunas'
 import type { Consulta, OperacaoDoEscopo } from '../types'
+import { CartoesDoResumo } from './CartoesDoResumo'
 import { Dica } from './Dica'
 import { DicaDaGrade } from './DicaDaGrade'
 import { MensagemErro } from './MensagemErro'
@@ -245,6 +255,13 @@ export function AbaComparativos({ consulta, operacoes, compacto, comTour }: Prop
   const [por, setPor] = useState<ColunasPor>('operacao')
   const [abertos, setAbertos] = useState<ReadonlySet<string>>(() => new Set())
   const [termo, setTermo] = useState('')
+  // O resumo abre sozinho com até 8 colunas (como no modelo) e enquanto a grade, com ele aberto,
+  // ainda mostra 5 linhas (padrão 10); depois do botão, vale a escolha do usuário.
+  const [resumoEscolhido, setResumoEscolhido] = useState<boolean | null>(null)
+  const [areaDaAba, setAreaDaAba] = useState<HTMLDivElement | null>(null)
+  const [topoDaAba, setTopoDaAba] = useState<HTMLDivElement | null>(null)
+  const [faixa, setFaixa] = useState<HTMLDivElement | null>(null)
+  const cabeOResumo = useCabeOResumo(areaDaAba, topoDaAba, faixa, !compacto)
   const comHover = useComHover()
 
   const itensDoGrafico = useMemo(() => q.data?.itens ?? [], [q.data])
@@ -294,6 +311,11 @@ export function AbaComparativos({ consulta, operacoes, compacto, comTour }: Prop
   // hora e a grade acompanha logo depois.
   const referenciaExibida = useDeferredValue(referencia)
   const mostrarExibido = useDeferredValue(mostrar)
+  const resumos = useMemo(
+    () => resumosDasColunas(itens, colunas, referenciaExibida),
+    [itens, colunas, referenciaExibida]
+  )
+  const resumoAberto = resumoEscolhido ?? (colunas.length <= 8 && cabeOResumo)
   const subs = SUBS[mostrarExibido]
   const larguraNome = compacto ? LARGURA_NOME_COMPACTO : LARGURA_NOME
   const larguraBloco = Math.max(
@@ -564,8 +586,31 @@ export function AbaComparativos({ consulta, operacoes, compacto, comTour }: Prop
   const carregando = q.isFetching && !q.data
   const umaLoja = !carregando && lojas.length < 2
 
+  const botaoDoResumo = !carregando && !umaLoja && colunas.length > 0 && (
+    <Button
+      variant="ghost"
+      size="sm"
+      className={cn(
+        'h-9 w-fit shrink-0 gap-1.5 px-2 text-xs [@media(hover:none)]:h-11',
+        compacto && 'col-span-2'
+      )}
+      onClick={() => setResumoEscolhido(!resumoAberto)}
+      aria-expanded={resumoAberto}
+    >
+      <ChevronDown
+        className={cn(
+          'h-3.5 w-3.5 transition-transform duration-fast ease-default',
+          !resumoAberto && '-rotate-90'
+        )}
+        aria-hidden
+      />
+      {colunas.length === 1 ? 'Resumo da coluna' : `Resumo das ${colunas.length} colunas`}
+    </Button>
+  )
+
   const controles = compacto ? (
-    <div className="grid shrink-0 grid-cols-2 gap-2">
+    <div ref={setTopoDaAba} className="grid shrink-0 grid-cols-2 gap-2">
+      {botaoDoResumo}
       <SeletorCompacto
         rotulo="Comparar"
         valor={referencia}
@@ -582,7 +627,8 @@ export function AbaComparativos({ consulta, operacoes, compacto, comTour }: Prop
       />
     </div>
   ) : (
-    <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2">
+    <div ref={setTopoDaAba} className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2">
+      {botaoDoResumo}
       <Rotulado rotulo="Comparar com">
         <SegmentedControl<Referencia>
           value={referencia}
@@ -730,10 +776,16 @@ export function AbaComparativos({ consulta, operacoes, compacto, comTour }: Prop
 
   return (
     <div
+      ref={setAreaDaAba}
       className={cn('flex flex-col gap-2', compacto ? 'shrink-0' : 'min-h-0 flex-1')}
       data-tour={comTour ? 'plano-preco-comparativos' : undefined}
     >
       {controles}
+      {botaoDoResumo && resumoAberto && (
+        <div ref={setFaixa} className="shrink-0">
+          <CartoesDoResumo resumos={resumos} referencia={referenciaExibida} />
+        </div>
+      )}
       {linhaDoResumo}
       {umaLoja ? (
         <div className="flex min-h-0 flex-1 items-start justify-center rounded-lg border border-border bg-surface">

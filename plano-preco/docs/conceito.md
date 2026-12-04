@@ -683,3 +683,24 @@ grade inteira, só com mouse — padrão 2), `janela-de-colunas.ts` e `use-janel
 colunas à vista são desenhadas: com as 94 lojas em Tudo e todas as categorias abertas, 36 mil
 células e 3,4 s para abrir; com a janela, ~4,8 mil células e 0,9 s, medido em 04/12/2026).
 Controles: `SegmentedControl` do SDK; no celular, `Select` do SDK.
+
+### 23.4 Resumo das colunas (04/12/2026)
+
+Pedido do usuário ("Preciso do resumo das colunas"), apontando os cartões **Resumo das N colunas**
+do modelo. Um cartão por coluna da grade, numa **faixa que rola de lado** (com as 94 lojas, uma
+grade de cartões empurraria a tabela para fora da tela): nome (e "· N lojas" em região/estado,
+com os nomes na dica), selo **Maior pago**/**Menor pago**, o **pago** grande e três indicadores.
+O componente do modelo lê o plano de contas: este é outro, `CartoesDoResumo` (outro nome, padrão
+16), com `Badge` do SDK — o SDK não tem cartão de resumo.
+
+| Nº  | Regra                                                                                                                                                                                                         | Fonte              |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| CP8 | **Δ vs referência** = o Δ ponderado de todos os itens da coluna (CP5 somando as categorias); **Ganho R$** = a soma do Ganho; **Itens acima** = itens comprados com Δ ≥ 2% (degrau 1 de CP6).                  | modelo, adaptado   |
+| CP9 | Abre sozinho com **até 8 colunas** (como no modelo) e só se a grade, com ele aberto, mostrar o cabeçalho e **5 linhas** (padrão 10, `useCabeOResumo`); o botão manda depois de usado. No celular, só o botão. | modelo + padrão 10 |
+
+O `useCabeOResumo` segue a ideia do `useCabemTotais` do `fechamento-maestro` (referência do padrão
+10): mede a tela com `ResizeObserver`, a conta não depende de a faixa estar aberta (desconta a
+última altura medida dela) e a trava contra o pisca-pisca guarda o espaço abaixo dos controles
+ao fechar, só reabrindo com 24 px a mais. Não é cópia: o de lá lê a estrutura do `Recolhivel`.
+Medido em 04/12/2026 (Colunas: Região, 5 cartões): 1440×900 abre e a grade mostra 5,5 linhas;
+1440×680 e 1024×768 ficam fechados (a grade teria 1 e 2 linhas).

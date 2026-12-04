@@ -331,6 +331,31 @@ Ficam acima da grade:
 Na grade: a **busca** acha a categoria ou o item, **Abrir todos** / **Fechar todos** abrem as
 categorias, **tela cheia** amplia a grade e **Exportar** baixa o Excel.
 
+## Resumo das colunas
+
+O botão **Resumo das N colunas**, à esquerda dos controles, abre uma faixa com **um cartão por
+coluna** da grade (loja, região ou estado), que rola para o lado. Cada cartão traz:
+
+- o **pago** da coluna no período (o número grande). Os selos **Maior pago** e **Menor pago**
+  marcam as colunas que mais e que menos pagaram;
+- **Δ vs média** (ou **vs melhor**, **vs pior**, conforme o **Comparar com**) — o preço de **todos
+  os itens juntos** contra a referência: o pago ÷ o que as mesmas quantidades custariam na
+  referência − 1, como na linha da categoria, só que somando todas. Verde abaixo, vermelho acima;
+- **Ganho R$** — quanto a coluna economizaria pagando a referência em **todos** os itens (o valor
+  vem sem o "R$": **+2,1 mi** = R$ 2,1 milhões). **+** é economia possível; **−** é o que ela já
+  economiza;
+- **Itens acima** — em quantos dos itens que a coluna comprou o preço ficou **2% ou mais acima** da
+  referência (o degrau em que a grade começa a pintar de vermelho): **61/117 · 52%** = 61 dos 117
+  itens, 52% deles.
+
+Em região e estado, o cartão diz quantas lojas a coluna soma (**· 17 lojas**); com o mouse em
+cima, aparecem os nomes.
+
+**Quando a faixa abre sozinha:** com até **8 colunas** e só enquanto a grade, com ela aberta,
+ainda mostra **umas 5 linhas** — em tela baixa ela fica fechada para sobrar espaço à grade. Com
+mais de 8 colunas (as lojas uma a uma), começa fechada. O botão abre ou fecha a qualquer momento,
+e a sua escolha vale até recarregar a página.
+
 A linha acima da grade diz quantas colunas e lojas entraram, quanto as lojas pagaram **acima da
 referência** (a soma do Ganho R$ de quem está acima), a coluna **mais cara** no total e as
 operações escolhidas **sem plano** no período, que ficam de fora.
@@ -399,8 +424,8 @@ título.
 
 ## A aba Comparativos no celular
 
-Os controles viram seletores (**Comparar**, **Mostrar** e **Colunas**) e a grade continua uma
-tabela: o nome da categoria ou do item fica fixo à esquerda e as lojas rolam para o lado. Não há
+Os controles viram seletores (**Comparar**, **Mostrar** e **Colunas**), o **Resumo das colunas**
+fica acima deles (os cartões rolam para o lado com o dedo) e a grade continua uma tabela: o nome da categoria ou do item fica fixo à esquerda e as lojas rolam para o lado. Não há
 dica ao tocar numa célula — o que cada número quer dizer está nesta página, na seção **Aba
 Comparativos**.
       `,
@@ -458,6 +483,14 @@ Comparativos**.
         {
           q: 'Por que um item mostra “—” na Média, no Δ e no Ganho?',
           a: 'Porque só uma das lojas escolhidas comprou o item no período: não há com quem comparar. Escolha mais operações ou um período maior.',
+        },
+        {
+          q: 'Por que o Resumo das colunas fechou (ou não abriu) sozinho?',
+          a: 'Ele abre sozinho só com até **8 colunas** e enquanto a grade, com os cartões abertos, ainda mostra umas **5 linhas**. Em tela baixa, ou com as lojas uma a uma (mais de 8 colunas), ele fica fechado para sobrar espaço à grade. Clique em **Resumo das N colunas** para abrir ou fechar quando quiser: a sua escolha vale até recarregar a página.',
+        },
+        {
+          q: 'O que é o “Itens acima” do Resumo das colunas?',
+          a: 'Em quantos dos itens que a coluna comprou o preço ficou **2% ou mais acima** da referência do **Comparar com** — o mesmo degrau em que a grade começa a pintar de vermelho. **61/117 · 52%** = 61 dos 117 itens que a coluna comprou, 52% deles.',
         },
         {
           q: 'Como vejo qual região compra mais caro?',
