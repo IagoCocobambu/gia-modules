@@ -932,7 +932,7 @@ export function AbaPorIndice({
       fullscreenToggle={false}
       columnPinning={FIXAS}
       // A régua de cada coluna no alto (proposta A, como no modelo): é uma MÉDIA, não um total —
-      // nenhum número da aba se soma (padrão 3).
+      // nenhum número da aba se soma (padrão 3). Mantida aqui por decisão do usuário (04/12/2026).
       summaryRow={() => {
         const saida: Partial<Record<string, ReactNode>> = {
           unidade: <span className="text-xs font-semibold">Média das linhas</span>,

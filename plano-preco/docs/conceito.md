@@ -760,7 +760,8 @@ escolhe em **Ordenar por** / **Primeiro**, dentro dos Ajustes (os cartões não 
 clicar). As abas do topo perdem os ícones abaixo de 640 px para caberem as três.
 
 A linha **Média das linhas** é uma média (a régua), não um total: nenhum número da aba se soma
-(padrão 3).
+(padrão 3). Perguntado sobre o padrão 3 (nada de linha de totais na grade), o usuário decidiu
+**manter a média fixa no alto da tabela**, como no modelo (04/12/2026).
 
 Medido em 04/12/2026 (todas as operações, 01–12/2026): `por-indice` em ~2,9 s e 227 KB (94 lojas,
 119 itens, 6.561 pares loja × item); Camarão: média 5,08%, 89.CB RECREIO no topo com 13,68% (70
