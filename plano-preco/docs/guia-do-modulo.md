@@ -53,6 +53,36 @@ Naquele mês, o **menor preço pago por alguma loja da rede** pelo mesmo camarã
 | **Comparar com**               | Contra qual período a variação é feita: o **ano anterior** (mesmos meses) ou o **período anterior** (os meses logo antes).                    | jan–nov/2026 × jan–nov/2025                  | Responde "estamos melhorando?".                                                                                      |
 | **p.p. (pontos percentuais)**  | Diferença entre duas porcentagens. De 20% para 25% = **+5 p.p.**                                                                              | —                                            | Evita confusão com "aumentou 25%".                                                                                   |
 
+### Como o melhor preço é definido quando há vários itens
+
+O melhor preço **não é um número só para tudo**. Ele é calculado **para cada item, em cada mês**:
+é o **menor preço maior que zero** que alguma loja da **rede inteira** pagou por **aquele mesmo
+produto naquele mês**. Depois, cada compra é comparada com o melhor preço do seu item e do seu mês,
+e o gasto a mais de cada compra é somado.
+
+Exemplo de março, com dois itens:
+
+| Item              | Loja   | Preço pago | Quantidade | Melhor preço da rede no mês | Gasto a mais                   |
+| ----------------- | ------ | ---------- | ---------- | --------------------------- | ------------------------------ |
+| Camarão MIX 26-50 | Loja A | R$ 50/kg   | 100 kg     | R$ 40/kg (pago pela Loja C) | (50 − 40) × 100 = **R$ 1.000** |
+| Camarão MIX 26-50 | Loja B | R$ 45/kg   | 200 kg     | R$ 40/kg                    | (45 − 40) × 200 = **R$ 1.000** |
+| Camarão MIX 26-50 | Loja C | R$ 40/kg   | 150 kg     | R$ 40/kg                    | **R$ 0** (ela é a referência)  |
+| Filé de salmão    | Loja A | R$ 70/kg   | 50 kg      | R$ 60/kg (pago pela Loja B) | (70 − 60) × 50 = **R$ 500**    |
+| **Total**         |        |            |            |                             | **R$ 2.500**                   |
+
+Regras que valem sempre:
+
+- **Mês a mês**: em abril, o camarão terá outro melhor preço, o menor de abril.
+- **Rede inteira**: o melhor preço olha todas as lojas, mesmo as que você não marcou em
+  Operações. Assim a referência não muda com o filtro.
+- **Mesmo produto**: o item é identificado pelo número e pelo nome no plano. Produtos diferentes
+  (ex.: bacalhau e bijupirá, que têm o mesmo número no Coco Bambu e na Vasto) nunca são
+  comparados entre si.
+- **Preço zero ou vazio não conta** como melhor preço (é compra que não houve).
+- **Preço fora do padrão conta como foi lançado.** Se uma loja digitou o preço do kg num item
+  comprado por balde, esse preço baixo vira o "melhor preço" do mês e aumenta o gasto a mais de
+  todas as outras. Por isso vale corrigir a lista de preços fora do padrão (ver 5.10).
+
 **Cores e setas**: nas variações, **seta para cima em vermelho = piorou** (pagou mais) e **seta
 para baixo em verde = melhorou**. Nos gráficos, **verde** é o que custaria pelo melhor preço e
 **laranja** é o gasto a mais.
