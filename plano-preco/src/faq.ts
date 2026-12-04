@@ -335,19 +335,26 @@ categorias, **tela cheia** amplia a grade e **Exportar** baixa o Excel.
 ## Resumo das colunas
 
 O botão **Resumo das N colunas**, à esquerda dos controles, abre uma faixa com **um cartão por
-coluna** da grade (loja, região ou estado), que rola para o lado. Cada cartão traz:
+coluna** da grade (loja, região ou estado), que rola para o lado. Os cartões vêm **do maior Ganho
+R$ para o menor**: primeiro as colunas que mais pagam acima da referência. Cada cartão traz só o
+que a grade não mostra:
 
-- o **pago** da coluna no período (o número grande). Os selos **Maior pago** e **Menor pago**
-  marcam as colunas que mais e que menos pagaram;
-- **Δ vs média** (ou **vs melhor**, **vs pior**, conforme o **Comparar com**) — o preço de **todos
-  os itens juntos** contra a referência: o pago ÷ o que as mesmas quantidades custariam na
-  referência − 1, como na linha da categoria, só que somando todas. Verde abaixo, vermelho acima;
-- **Ganho R$** — quanto a coluna economizaria pagando a referência em **todos** os itens (o valor
-  vem sem o "R$": **+2,1 mi** = R$ 2,1 milhões). **+** é economia possível; **−** é o que ela já
-  economiza;
-- **Itens acima** — em quantos dos itens que a coluna comprou o preço ficou **2% ou mais acima** da
-  referência (o degrau em que a grade começa a pintar de vermelho): **61/117 · 52%** = 61 dos 117
-  itens, 52% deles.
+- a **posição** (**1ª de 94**) pelo Ganho R$;
+- o **Ganho R$** da coluna (o número grande): quanto ela economizaria pagando a referência em
+  **todos** os itens. **+** é economia possível; **−** é o que ela já economiza. Ao lado, o **Δ vs
+  média** (ou **vs melhor**, **vs pior**, conforme o **Comparar com**): o preço de **todos os itens
+  juntos** contra a referência — o pago ÷ o que as mesmas quantidades custariam na referência − 1.
+  Verde abaixo, vermelho acima;
+- **Mais perde em** — o item com o maior Ganho R$ da coluna: por onde começar a negociar. Quando
+  a coluna está abaixo da referência, vira **Mais economiza em** (o item em que ela mais
+  economiza: a referência para as outras);
+- **Ganho ÷ fat.** — o Ganho R$ dividido pelo **faturamento** das lojas da coluna no período:
+  quanto da receita vai no que se paga acima. Loja que compra para outras, ou com faturamento
+  faltando em algum mês, fica com esse número alto;
+- **Pago** — o que a coluna pagou no período;
+- **Fora padrão** — quantos **preços fora do padrão** as lojas da coluna lançaram no período
+  (**⚠** quando há algum). Muitos deles querem dizer que o Δ e o Ganho podem estar distorcidos por
+  preço lançado em outra unidade: confira no cartão **Preços fora do padrão** da Visão geral.
 
 Em região e estado, o cartão diz quantas lojas a coluna soma (**· 17 lojas**); com o mouse em
 cima, aparecem os nomes.
@@ -549,8 +556,12 @@ ordem se escolhe em **Ordenar por** (e **Primeiro: o maior / o menor**). **Ver**
           a: 'Ele abre sozinho só com até **8 colunas** e enquanto a grade, com os cartões abertos, ainda mostra umas **5 linhas**. Em tela baixa, ou com as lojas uma a uma (mais de 8 colunas), ele fica fechado para sobrar espaço à grade. Clique em **Resumo das N colunas** para abrir ou fechar quando quiser: a sua escolha vale até recarregar a página.',
         },
         {
-          q: 'O que é o “Itens acima” do Resumo das colunas?',
-          a: 'Em quantos dos itens que a coluna comprou o preço ficou **2% ou mais acima** da referência do **Comparar com** — o mesmo degrau em que a grade começa a pintar de vermelho. **61/117 · 52%** = 61 dos 117 itens que a coluna comprou, 52% deles.',
+          q: 'Em que ordem vêm os cartões do Resumo das colunas?',
+          a: 'Do **maior Ganho R$ para o menor**: primeiro as colunas que mais pagam acima da referência do **Comparar com** (a posição aparece no canto, **1ª de 94**). O fim da faixa são as que mais economizam — as que servem de referência para as outras.',
+        },
+        {
+          q: 'O que é o “Ganho ÷ fat.” do Resumo das colunas?',
+          a: 'O **Ganho R$** da coluna dividido pelo **faturamento** das lojas dela no período: quanto da receita vai no que se paga acima da referência. Ex.: **+1,87%** = de cada R$ 100 faturados, R$ 1,87 foram pagos acima da média. Fica alto (às vezes acima de 10%) em loja que **compra para outras** (o gasto é dela, o faturamento das outras) ou que tem **faturamento faltando** em algum mês do período.',
         },
         {
           q: 'Como vejo qual região compra mais caro?',

@@ -112,8 +112,10 @@ uma matriz itens × lojas, e o cartão por linha do `DataReport` teria centenas 
 prevista pelo SDK, justificada aqui.
 
 **Resumo das colunas** (conceito §23.4): botão **Resumo das N colunas** que abre uma faixa de
-cartões, um por coluna — pago (selo Maior/Menor pago), Δ contra a referência, Ganho R$ e Itens
-acima. Abre sozinho com até 8 colunas e só se a grade ainda mostrar 5 linhas (padrão 10).
+cartões, um por coluna, do maior Ganho R$ para o menor (proposta B de
+`docs/artefatos/resumo-colunas-propostas.html`) — a posição, o Ganho R$ com o Δ contra a
+referência, o item onde a coluna mais perde (ou mais economiza), o Ganho ÷ faturamento, o pago e os
+preços fora do padrão das lojas dela. Abre sozinho com até 8 colunas e só se a grade ainda mostrar 5 linhas (padrão 10).
 
 ### RF-4b: Aba Por índice
 
@@ -293,6 +295,10 @@ As regras completas, com exemplos, estão no `docs/conceito.md` §5 e §21.2. Em
       abre sozinho em 1440×900 (grade com 5,5 linhas), fica fechado em 1440×680 e 1024×768;
       aberto pelo botão, a escolha manda; nenhum número cortado; sem rolagem lateral nem erros em
       1440 claro/escuro, 1024 escuro e 390 escuro.
+- [x] Resumo das colunas, proposta B (04/12/2026, todas as operações, 01–12/2026): 1ª 03.CB JK
+      +R$ 2,7 mi (+18,1%), mais perde em gordura vegetal +2,1 mi, ganho ÷ fat. +12,84%, ⚠ 10;
+      Colunas: Região = NE 1ª de 5 (+R$ 2,1 mi) … NCO 5ª (−R$ 2,2 mi); sem rolagem lateral nem
+      erros em 1440 claro/escuro, 1024 escuro e 390 claro.
 
 - [x] Por índice (04/12/2026, todas as operações, 01–12/2026): 94 operações × 8 índices; Camarão
       média 5,08% com 89.CB RECREIO no topo (13,68%); Total média 17,70%; ordem maior → menor →

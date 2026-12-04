@@ -28,6 +28,12 @@ Primeira versão, a partir do painel **Plano de Preços** do Superset sobre
   usuário. Uma fileira só: **Resumo das N colunas** à esquerda; à direita, **Comparar com** em
   botões e **Mostrar** e **Colunas** em listas. Em área estreita, listas dois a dois. Cópia do
   `Escolha` do `dashboard-contas`; a explicação da grade foi para o lado do título.
+- **Resumo das colunas sem repetir a grade (04/12/2026)**: pedido do usuário ("os cartões estão
+  redundantes com a tabela"), proposta B de `docs/artefatos/resumo-colunas-propostas.html`. Os
+  cartões vêm do maior Ganho R$ para o menor e trazem a posição ("1ª de 94"), o Ganho R$ com o Δ,
+  o item onde a coluna mais perde (ou mais economiza), o Ganho ÷ faturamento (faturamento da
+  Visão geral, já em cache — sem consulta nova), o pago e os preços fora do padrão das lojas dela.
+  Saíram os selos Maior/Menor pago e os Itens acima.
 - **Resumo das colunas na aba Comparativos (04/12/2026)**: pedido do usuário, no modelo do
   Dashboard de Contas. O botão **Resumo das N colunas** abre uma faixa de cartões que rola de
   lado, um por coluna: o pago (selos Maior pago / Menor pago), o Δ de todos os itens contra a

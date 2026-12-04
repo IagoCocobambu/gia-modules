@@ -289,7 +289,42 @@ export function resumoDasColunas(
   return { acima, maisCara }
 }
 
-/** O cartão de uma coluna no "Resumo das N colunas" (conceito §23.4, CP8). */
+/** O que a Visão geral sabe de cada loja no período (para o resumo das colunas). */
+export interface DaLojaNoPeriodo {
+  /** Faturamento somado dos meses do período (só os meses com faturamento). */
+  faturamento: number
+  /** Quantos preços fora do padrão a loja lançou no período. */
+  fora: number
+}
+
+/** Faturamento e preços fora do padrão de cada loja no período, pela resposta da Visão geral. */
+export function daLojaNoPeriodo(vg: {
+  de: string
+  ate: string
+  lojas: { mes: string; loja: string; faturamento: number | null }[]
+  foraDoPadrao: { mes: string; loja: string }[]
+}): Map<string, DaLojaNoPeriodo> {
+  const m = new Map<string, DaLojaNoPeriodo>()
+  const pegar = (loja: string) => {
+    const k = loja.trim()
+    let v = m.get(k)
+    if (!v) {
+      v = { faturamento: 0, fora: 0 }
+      m.set(k, v)
+    }
+    return v
+  }
+  for (const l of vg.lojas)
+    if (l.mes >= vg.de && l.mes <= vg.ate && (l.faturamento ?? 0) > 0)
+      pegar(l.loja).faturamento += l.faturamento ?? 0
+  for (const f of vg.foraDoPadrao) if (f.mes >= vg.de && f.mes <= vg.ate) pegar(f.loja).fora++
+  return m
+}
+
+/**
+ * O cartão de uma coluna no "Resumo das N colunas" (conceito §23.4, CP8; desenho = proposta B
+ * de docs/artefatos/resumo-colunas-propostas.html, escolha do usuário em 04/12/2026).
+ */
 export interface ResumoDaColuna {
   coluna: ColunaDaComparacao
   pago: number
@@ -297,31 +332,69 @@ export interface ResumoDaColuna {
   ganho: number | null
   acima: number
   comprados: number
+  /** Posição pelo Ganho R$ (1 = o maior); `null` sem Ganho. */
+  posicao: number | null
+  /**
+   * O item que mais pesa no Ganho: com Ganho positivo, o de maior Ganho (onde a coluna mais
+   * perde); com Ganho negativo ou zero, o de menor (onde ela mais economiza).
+   */
+  destaque: { nome: string; ganho: number } | null
+  /** Faturamento das lojas da coluna no período; `null` sem o dado. */
+  faturamento: number | null
+  /** Preços fora do padrão das lojas da coluna no período. */
+  fora: number
 }
 
-/** O resumo de cada coluna, na ordem da grade. */
+/**
+ * O resumo de cada coluna, do maior Ganho R$ para o menor (as colunas mais caras primeiro; sem
+ * Ganho, no fim, na ordem da grade).
+ */
 export function resumosDasColunas(
   itens: ItemComparado[],
   colunas: ColunaDaComparacao[],
-  referencia: Referencia
+  referencia: Referencia,
+  porLoja?: ReadonlyMap<string, DaLojaNoPeriodo>
 ): ResumoDaColuna[] {
-  return colunas.map((coluna) => {
+  const resumos = colunas.map<ResumoDaColuna>((coluna) => {
     const total = celulaDosItens(itens, coluna.id, referencia)
     let acima = 0
     let comprados = 0
+    let maior: { nome: string; ganho: number } | null = null
+    let menor: { nome: string; ganho: number } | null = null
     for (const i of itens) {
       const c = celulaDoItem(i, coluna.id, referencia)
       if (!c) continue
       comprados++
       if (c.d !== null && c.d > 0 && intensidade(c.d) > 0) acima++
+      if (c.ganho === null) continue
+      if (!maior || c.ganho > maior.ganho) maior = { nome: i.nome, ganho: c.ganho }
+      if (!menor || c.ganho < menor.ganho) menor = { nome: i.nome, ganho: c.ganho }
+    }
+    const ganho = total?.ganho ?? null
+    const destaque =
+      ganho === null ? null : ganho > 0 ? maior : menor && menor.ganho < 0 ? menor : null
+    let faturamento = 0
+    let fora = 0
+    for (const l of coluna.lojas) {
+      const v = porLoja?.get(l.trim())
+      if (!v) continue
+      faturamento += v.faturamento
+      fora += v.fora
     }
     return {
       coluna,
       pago: total?.pago ?? 0,
       d: total?.d ?? null,
-      ganho: total?.ganho ?? null,
+      ganho,
       acima,
       comprados,
+      posicao: null,
+      destaque,
+      faturamento: faturamento > 0 ? faturamento : null,
+      fora,
     }
   })
+  const comGanho = resumos.filter((r) => r.ganho !== null).sort((a, b) => b.ganho! - a.ganho!)
+  comGanho.forEach((r, k) => (r.posicao = k + 1))
+  return [...comGanho, ...resumos.filter((r) => r.ganho === null)]
 }

@@ -372,9 +372,11 @@ botões, **Mostrar** e **Colunas** em listas):
 | **Ganho R$** (por loja)           | (preço da loja − régua) × quantidade da loja. **+** = economia possível; **−** = o que ela já economiza.   | Mostra **onde está o dinheiro**: o mesmo % pesa mais em quem compra muito. |
 
 **Resumo das colunas**: o botão **Resumo das N colunas** abre uma faixa com um cartão por coluna
-(rola para o lado). Cada cartão diz o **pago** da coluna (selo **Maior pago** / **Menor pago**), o
-**Δ** de todos os itens juntos contra a régua, o **Ganho R$** somado e os **Itens acima** — quantos
-itens ela pagou 2% ou mais acima da régua (**61/117 · 52%**). Abre sozinho com até 8 colunas (por
+(rola para o lado), **do maior Ganho R$ para o menor**. Cada cartão traz só o que a grade não
+mostra: a **posição** (**1ª de 94**), o **Ganho R$** da coluna inteira com o **Δ** ao lado, o
+**item onde ela mais perde** (por onde começar a negociar; abaixo da régua, onde mais economiza),
+o **Ganho ÷ faturamento** (quanto da receita vai no que se paga acima), o **pago** e os **preços
+fora do padrão** das lojas dela (⚠: o Δ pode estar distorcido por preço em outra unidade). Abre sozinho com até 8 colunas (por
 região ou estado, por exemplo) e só se a grade ainda mostrar umas 5 linhas; o botão abre e fecha
 quando quiser.
 

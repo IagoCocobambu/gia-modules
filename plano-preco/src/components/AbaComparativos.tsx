@@ -17,7 +17,7 @@ import {
   type SegmentedControlOption,
 } from '@gia-cb/ui'
 import { cn } from '@gia-cb/ui/cn'
-import { useGraficoLojas } from '../api/plano-preco'
+import { useGraficoLojas, useVisaoGeral } from '../api/plano-preco'
 import {
   achatarArvore,
   filtrarArvore,
@@ -37,6 +37,7 @@ import {
   lojasComPlano,
   NOME_DA_REFERENCIA,
   resumoDasColunas,
+  daLojaNoPeriodo,
   resumosDasColunas,
   tomDaDistancia,
   type Celula,
@@ -262,6 +263,10 @@ interface Props {
 
 export function AbaComparativos({ consulta, operacoes, compacto, comTour }: Props) {
   const q = useGraficoLojas(consulta)
+  // A mesma consulta da Visão geral (já em cache): o faturamento e os preços fora do padrão de
+  // cada loja, para o resumo das colunas.
+  const vg = useVisaoGeral(consulta)
+  const porLoja = useMemo(() => (vg.data ? daLojaNoPeriodo(vg.data) : undefined), [vg.data])
   const [referencia, setReferencia] = useState<Referencia>('media')
   const [mostrar, setMostrar] = useState<Mostrar>('tudo')
   const [por, setPor] = useState<ColunasPor>('operacao')
@@ -324,8 +329,8 @@ export function AbaComparativos({ consulta, operacoes, compacto, comTour }: Prop
   const referenciaExibida = useDeferredValue(referencia)
   const mostrarExibido = useDeferredValue(mostrar)
   const resumos = useMemo(
-    () => resumosDasColunas(itens, colunas, referenciaExibida),
-    [itens, colunas, referenciaExibida]
+    () => resumosDasColunas(itens, colunas, referenciaExibida, porLoja),
+    [itens, colunas, referenciaExibida, porLoja]
   )
   const resumoAberto = resumoEscolhido ?? (colunas.length <= 8 && cabeOResumo)
   const subs = SUBS[mostrarExibido]
@@ -792,7 +797,7 @@ export function AbaComparativos({ consulta, operacoes, compacto, comTour }: Prop
       {controles}
       {botaoDoResumo && resumoAberto && (
         <div ref={setFaixa} className="shrink-0">
-          <CartoesDoResumo resumos={resumos} referencia={referenciaExibida} />
+          <CartoesDoResumo resumos={resumos} referencia={referenciaExibida} colunasPor={por} />
         </div>
       )}
       {linhaDoResumo}
