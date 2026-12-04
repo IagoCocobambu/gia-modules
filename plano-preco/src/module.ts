@@ -4,13 +4,13 @@ import { planoPrecoRoutes } from './routes'
 
 export const planoPrecoModule = defineModule({
   id: 'plano-preco',
-  label: 'Plano de Preço',
+  label: 'Dashboard de Preços',
   version: '0.1.0',
   description:
     'Os preços de compra dos itens do plano em toda a rede, num painel de cartões: o pago e o gasto a mais acima do melhor preço da rede, mês a mês, por categoria, item e loja, o consumo por faturamento e os preços fora do padrão.',
   icon: 'tags',
   defaultNavPath: '/plano-preco',
-  // Menu: Dashboards › Planos › Plano de Preço, ao lado do Plano de Adega. O grupo
+  // Menu: Dashboards › Planos › Dashboard de Preços, ao lado do Plano de Adega. O grupo
   // `dashboards` e o sub-grupo Planos são montados pelo host (NAV_TREE).
   navGroup: 'dashboards',
   permissions: planoPrecoPermissions,

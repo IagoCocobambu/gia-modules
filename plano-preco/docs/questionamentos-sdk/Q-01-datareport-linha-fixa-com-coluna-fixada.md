@@ -2,7 +2,7 @@
 
 |                    |                                               |
 | ------------------ | --------------------------------------------- |
-| Módulo             | `plano-preco` — Plano de Preço                |
+| Módulo             | `plano-preco` — Dashboard de Preços           |
 | SDK usado          | `@gia-cb/*` `0.1.0-alpha.72`                  |
 | Data               | 30/11/2026                                    |
 | Para               | Equipe de desenvolvimento do SDK / Portal GIA |

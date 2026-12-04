@@ -1,17 +1,17 @@
-# PRD — Plano de Preço (`plano-preco`)
+# PRD — Dashboard de Preços (`plano-preco`)
 
 ## Metadata (obrigatório)
 
-| Campo                  | Valor                                                      |
-| ---------------------- | ---------------------------------------------------------- |
-| **module_id**          | `plano-preco`                                              |
-| **Label visível**      | Plano de Preço (menu Dashboards › Planos › Plano de Preço) |
-| **Categoria**          | outros                                                     |
-| **Autor**              | Iago Pereira                                               |
-| **Versão do PRD**      | 1.0                                                        |
-| **Status**             | em-review                                                  |
-| **Última atualização** | 2026-12-03                                                 |
-| **SDK version mínima** | `@gia-cb/*` `0.1.0-alpha.72` (fixada)                      |
+| Campo                  | Valor                                                                |
+| ---------------------- | -------------------------------------------------------------------- |
+| **module_id**          | `plano-preco`                                                        |
+| **Label visível**      | Dashboard de Preços (menu Dashboards › Planos › Dashboard de Preços) |
+| **Categoria**          | outros                                                               |
+| **Autor**              | Iago Pereira                                                         |
+| **Versão do PRD**      | 1.0                                                                  |
+| **Status**             | em-review                                                            |
+| **Última atualização** | 2026-12-03                                                           |
+| **SDK version mínima** | `@gia-cb/*` `0.1.0-alpha.72` (fixada)                                |
 
 > As decisões com data ficam em `docs/conceito.md`, no repositório do módulo (não vai no pacote).
 

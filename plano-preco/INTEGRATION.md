@@ -1,8 +1,8 @@
-# INTEGRATION.md — handoff de `Plano de Preço` (`plano-preco`)
+# INTEGRATION.md — handoff de `Dashboard de Preços` (`plano-preco`)
 
 ## 1. Identificação
 
-- **Módulo**: `plano-preco` — Plano de Preço
+- **Módulo**: `plano-preco` — Dashboard de Preços
 - **Versão do pacote**: 0.1.0
 - **Autor / contato**: Iago Pereira
 - **Versão do SDK usada**: `@gia-cb/*` 0.1.0-alpha.72 (fixada)
@@ -53,12 +53,12 @@ Módulo **só leitura** — não cria tabela nem migration no portal e não grav
 
 ## 3. Posição no menu
 
-- **Grupo**: `dashboards` → sub-grupo **Planos** → **Plano de Preço** (ao lado do Plano de
+- **Grupo**: `dashboards` → sub-grupo **Planos** → **Dashboard de Preços** (ao lado do Plano de
   Adega). O grupo e o sub-grupo são montados na `NAV_TREE` do host.
 
-| Tela      | path           | label          | ícone (lucide) | permissão         | faqId         |
-| --------- | -------------- | -------------- | -------------- | ----------------- | ------------- |
-| Principal | `/plano-preco` | Plano de Preço | `tags`         | `plano-preco.ler` | `plano-preco` |
+| Tela      | path           | label               | ícone (lucide) | permissão         | faqId         |
+| --------- | -------------- | ------------------- | -------------- | ----------------- | ------------- |
+| Principal | `/plano-preco` | Dashboard de Preços | `tags`         | `plano-preco.ler` | `plano-preco` |
 
 ## 4. Permissões e erros
 
@@ -66,7 +66,8 @@ Módulo **só leitura** — não cria tabela nem migration no portal e não grav
 - `plano-preco.exportar` — **reservada**: não libera nada (não precisa atribuir). Só existe
   porque o `gia validate` exige uma chave de ação.
 
-Grupo na árvore de Grupos e Papéis: Planos › Plano de Preço.
+Grupo na árvore de Grupos e Papéis: Planos › Dashboard de Preços (até 04/12/2026 o nome era
+Plano de Preço; o id, a rota e as chaves continuam `plano-preco`).
 
 **Erros do handler**: 422 (período ausente ou inválido; nenhuma operação; item vazio ou com mais
 de 200 caracteres no `item-meses`), 403 (sem permissão;

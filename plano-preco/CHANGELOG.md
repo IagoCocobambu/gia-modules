@@ -1,10 +1,14 @@
-# Changelog — Plano de Preço (`plano-preco`)
+# Changelog — Dashboard de Preços (`plano-preco`)
 
 ## 0.1.0 — 30/11/2026
 
 Primeira versão, a partir do painel **Plano de Preços** do Superset sobre
 `planos_superset.fato_plano_precos_mat`.
 
+- **Nome do módulo: Dashboard de Preços (04/12/2026)**: pedido do usuário. Muda o que aparece no
+  menu (Dashboards › Planos › Dashboard de Preços), no título da tela, no grupo das permissões
+  (Planos › Dashboard de Preços) e no nome dos arquivos do Exportar. O id (`plano-preco`), a rota
+  (`/plano-preco`) e as chaves das permissões (`plano-preco.ler`…) continuam os mesmos.
 - **Cartões que expandem com a tabela completa (03/12/2026)**: ideia do usuário — no lugar das
   abas, um painel de cartões em que cada um abre em tela cheia com o gráfico no alto e o
   `DataReport` embaixo (proposta B de `docs/artefatos/painel-cartoes-propostas.html`, conceito

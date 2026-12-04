@@ -1,4 +1,4 @@
-# Plano de Preço — conceito
+# Dashboard de Preços — conceito
 
 > Módulo `plano-preco` · SDK `0.1.0-alpha.72` · template `rich-api` (leitura do DW por handler)
 > Situação: **confirmado em 30/11/2026** (ok para implementar); Plano Consolidado implementado na 0.1.0.
@@ -21,7 +21,7 @@ aconteceu, o preço médio, a quantidade comprada e o total gasto.
 
 ## 3. Fluxo de uso
 
-1. Abre o módulo em **Dashboards › Planos › Plano de Preço** (ao lado do Plano de Adega).
+1. Abre o módulo em **Dashboards › Planos › Dashboard de Preços** (ao lado do Plano de Adega).
 2. As **abas** ficam **em cima, abaixo da barra de filtros** (decisão do usuário,
    30/11/2026: igual ao Plano de Adega; exceção ao padrão 7). Abre na **Plano
    Consolidado**.

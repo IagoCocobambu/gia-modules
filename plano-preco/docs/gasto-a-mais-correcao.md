@@ -1,6 +1,6 @@
 # Gasto a mais sobre faturamento — o que estava errado e como ficou
 
-> Aba **Plano Individual** do Plano de Preço. Explicação para quem usa o número, sem
+> Aba **Plano Individual** do Dashboard de Preços. Explicação para quem usa o número, sem
 > termos técnicos. Conferido no DW em 30/11/2026, com 2026 de janeiro a outubro.
 
 ## O que o número quer dizer

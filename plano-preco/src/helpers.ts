@@ -1,5 +1,5 @@
 /** Mesmo `label` do `module.ts`: vai no título e no nome do arquivo exportado. */
-export const NOME_MODULO = 'Plano de Preço'
+export const NOME_MODULO = 'Dashboard de Preços'
 
 const FUSO_SP = 'America/Sao_Paulo'
 

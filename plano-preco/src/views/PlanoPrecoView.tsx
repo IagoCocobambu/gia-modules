@@ -18,7 +18,7 @@ import {
 import { useLarguraArea } from '../hooks/use-largura-area'
 import type { Consulta } from '../types'
 
-// Plano de Preço — o plano de preços da rede no portal (docs/conceito.md). Uma página só, o
+// Dashboard de Preços — o plano de preços da rede no portal (docs/conceito.md). Uma página só, o
 // painel de cartões (§22.1): cada cartão mostra o resumo e expande em tela cheia com o gráfico no
 // alto e a tabela completa (`DataReport`) embaixo. As 9 abas do painel de origem saíram em
 // 03/12/2026 (decisão do usuário): o que elas mostravam está nos cartões.

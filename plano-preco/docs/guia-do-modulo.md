@@ -1,9 +1,9 @@
-# Plano de Preço — guia do módulo
+# Dashboard de Preços — guia do módulo
 
 > Para quem vai usar a tela, sem precisar saber de sistema. Cada parte responde três perguntas:
 > **o que é**, **o que mostra** e **para que serve** (qual problema resolve).
 >
-> Onde fica no portal: **Dashboards › Planos › Plano de Preço**.
+> Onde fica no portal: **Dashboards › Planos › Dashboard de Preços**.
 
 ---
 

@@ -1,4 +1,4 @@
-# Plano de Preço — instruções pra IA (módulo do portal GIA)
+# Dashboard de Preços — instruções pra IA (módulo do portal GIA)
 
 > Este arquivo é lido automaticamente por assistentes de IA (Cursor, GitHub
 > Copilot, Claude Code, etc.). Se você é uma IA ajudando a desenvolver este

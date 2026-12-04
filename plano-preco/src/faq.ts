@@ -2,7 +2,7 @@ import type { ModuleFaq } from '@gia-cb/sdk/modules'
 
 export const faq: ModuleFaq = {
   summary:
-    'O **Plano de Preço** mostra os preços de compra dos itens do plano (camarão, peixes, carnes, hortifrúti, laticínios, secos e bebidas) nas **operações do seu acesso** escolhidas na barra de filtros, num **painel de cartões**: o pago e o **gasto a mais** sobre o melhor preço da rede, a evolução mês a mês, as categorias, os itens, o preço de cada item nas lojas, o desempenho das lojas, o **consumo** por faturamento e os **preços fora do padrão**. Cada cartão **expande** em tela cheia com a **tabela completa** (busca, filtros e Exportar). É só consulta: nada é gravado.',
+    'O **Dashboard de Preços** mostra os preços de compra dos itens do plano (camarão, peixes, carnes, hortifrúti, laticínios, secos e bebidas) nas **operações do seu acesso** escolhidas na barra de filtros, num **painel de cartões**: o pago e o **gasto a mais** sobre o melhor preço da rede, a evolução mês a mês, as categorias, os itens, o preço de cada item nas lojas, o desempenho das lojas, o **consumo** por faturamento e os **preços fora do padrão**. Cada cartão **expande** em tela cheia com a **tabela completa** (busca, filtros e Exportar). É só consulta: nada é gravado.',
   sections: [
     {
       id: 'primeiros-passos',

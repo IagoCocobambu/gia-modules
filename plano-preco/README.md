@@ -1,6 +1,6 @@
-# Plano de Preço
+# Dashboard de Preços
 
-Módulo do portal GIA (`plano-preco`, menu **Dashboards › Planos › Plano de Preço**): os preços de
+Módulo do portal GIA (`plano-preco`, menu **Dashboards › Planos › Dashboard de Preços**): os preços de
 compra dos itens do plano nas operações do acesso de cada pessoa (campo **Operações**, ao lado do
 período). Uma página só, o **painel de cartões** no modelo do Dashboard de Contas: cada cartão
 mostra o resumo e expande em tela cheia com o gráfico e a tabela completa (`DataReport`). Só

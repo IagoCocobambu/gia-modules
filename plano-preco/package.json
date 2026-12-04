@@ -1,7 +1,7 @@
 {
   "name": "@modules/plano-preco",
   "version": "0.1.0",
-  "description": "Plano de Preço — módulo GIA: plano de preço no DW (só leitura)",
+  "description": "Dashboard de Preços — módulo GIA: plano de preço no DW (só leitura)",
   "private": true,
   "type": "module",
   "author": "Iago Pereira <iago.pereira@cocobambu.com>",
