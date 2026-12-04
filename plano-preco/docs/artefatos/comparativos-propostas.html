@@ -1,0 +1,1293 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Comparativos — propostas</title>
+    <style>
+      :root {
+        --page: oklch(0.945 0.006 250);
+        --card: oklch(1 0 0);
+        --ink: oklch(0.18 0.02 250);
+        --ink2: oklch(0.45 0.02 250);
+        --rule: oklch(0.89 0.008 250);
+        --pri: oklch(0.5 0.21 261);
+        --ok: oklch(0.48 0.13 150);
+        --no: oklch(0.52 0.2 25);
+        --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        color-scheme: light;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme='light']) {
+          --page: oklch(0.1 0.015 250);
+          --card: oklch(0.16 0.02 250);
+          --ink: oklch(0.97 0.005 250);
+          --ink2: oklch(0.74 0.02 250);
+          --rule: oklch(0.28 0.02 250);
+          --pri: oklch(0.74 0.15 260);
+          --ok: oklch(0.76 0.14 150);
+          --no: oklch(0.75 0.16 25);
+          color-scheme: dark;
+        }
+      }
+      :root[data-theme='dark'] {
+        --page: oklch(0.1 0.015 250);
+        --card: oklch(0.16 0.02 250);
+        --ink: oklch(0.97 0.005 250);
+        --ink2: oklch(0.74 0.02 250);
+        --rule: oklch(0.28 0.02 250);
+        --pri: oklch(0.74 0.15 260);
+        --ok: oklch(0.76 0.14 150);
+        --no: oklch(0.75 0.16 25);
+        color-scheme: dark;
+      }
+      /* Tokens do tema do portal nas amostras (claro / escuro). */
+      .tl {
+        --bg: oklch(0.965 0.005 250);
+        --sf: oklch(1 0 0);
+        --fg: oklch(0.18 0.02 250);
+        --mu: oklch(0.955 0.006 250);
+        --mf: oklch(0.535 0.02 250);
+        --bd: oklch(0.925 0.008 250);
+        --p: oklch(0.55 0.21 261);
+        --pf: oklch(0.99 0 0);
+        --su: oklch(0.6 0.15 150);
+        --de: oklch(0.58 0.21 25);
+        --wa: oklch(0.66 0.16 60);
+        color-scheme: light;
+      }
+      .td {
+        --bg: oklch(0.13 0.015 250);
+        --sf: oklch(0.175 0.02 250);
+        --fg: oklch(0.96 0.005 250);
+        --mu: oklch(0.23 0.02 250);
+        --mf: oklch(0.665 0.02 250);
+        --bd: oklch(0.29 0.02 250);
+        --p: oklch(0.68 0.18 260);
+        --pf: oklch(0.15 0.02 250);
+        --su: oklch(0.72 0.16 150);
+        --de: oklch(0.7 0.18 25);
+        --wa: oklch(0.8 0.15 70);
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--page);
+        color: var(--ink);
+        font: 15px/1.5 var(--font);
+      }
+      .w {
+        max-width: 1360px;
+        margin: 0 auto;
+        padding: 32px 16px 64px;
+      }
+      h1 {
+        font-size: 26px;
+        line-height: 1.2;
+        margin: 0 0 6px;
+      }
+      .lead {
+        color: var(--ink2);
+        margin: 0 0 14px;
+        max-width: 100ch;
+      }
+      .regua {
+        background: var(--card);
+        border: 1px solid var(--rule);
+        border-radius: 14px;
+        padding: 16px 20px;
+        margin: 0 0 24px;
+        font-size: 14px;
+      }
+      .regua h2 {
+        margin: 0 0 6px;
+        font-size: 16px;
+      }
+      .regua ul {
+        margin: 0;
+        padding-left: 18px;
+      }
+      .prop {
+        background: var(--card);
+        border: 1px solid var(--rule);
+        border-radius: 14px;
+        padding: 20px;
+        margin: 0 0 24px;
+      }
+      .prop.rec {
+        border: 2px solid var(--pri);
+      }
+      .prop h2 {
+        margin: 0;
+        font-size: 18px;
+      }
+      .what {
+        color: var(--ink2);
+        margin: 4px 0 14px;
+        max-width: 110ch;
+      }
+      .tag {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 1px 8px;
+        border-radius: 999px;
+        background: color-mix(in oklab, var(--pri) 14%, transparent);
+        color: var(--pri);
+        margin-left: 8px;
+        vertical-align: 2px;
+      }
+      .meta {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 8px 20px;
+        margin-top: 14px;
+        font-size: 14px;
+      }
+      .meta b {
+        display: block;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--ink2);
+      }
+      .pro {
+        color: var(--ok);
+      }
+      .con {
+        color: var(--no);
+      }
+      .temas {
+        display: grid;
+        gap: 10px;
+      }
+      .linha-temas {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(0, 390px));
+        gap: 10px;
+        align-items: start;
+      }
+      .amostra {
+        border-radius: 10px;
+        padding: 12px;
+        background: var(--bg);
+        color: var(--fg);
+        overflow: hidden;
+        min-width: 0;
+        font-size: 13px;
+      }
+      .rot {
+        font-size: 11px;
+        color: var(--mf);
+        margin: 0 0 6px;
+      }
+      /* Abas do painel (Tabs do SDK). */
+      .abas {
+        display: inline-flex;
+        gap: 2px;
+        padding: 3px;
+        border-radius: 8px;
+        background: var(--mu);
+        margin: 0 0 10px;
+      }
+      .abas span {
+        padding: 4px 12px;
+        border-radius: 6px;
+        font-size: 12px;
+        color: var(--mf);
+        white-space: nowrap;
+      }
+      .abas span.on {
+        background: var(--sf);
+        color: var(--fg);
+        font-weight: 600;
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+      }
+      .ctl {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 14px;
+        margin: 0 0 8px;
+        font-size: 12px;
+      }
+      .ctl .grp {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--mf);
+      }
+      .pills {
+        display: inline-flex;
+        border: 1px solid var(--bd);
+        border-radius: 8px;
+        padding: 2px;
+        gap: 2px;
+        background: var(--sf);
+      }
+      .pills span {
+        padding: 2px 9px;
+        border-radius: 6px;
+        color: var(--mf);
+        white-space: nowrap;
+      }
+      .pills span.on {
+        background: var(--p);
+        color: var(--pf);
+        font-weight: 600;
+      }
+      .sel {
+        border: 1px solid var(--bd);
+        border-radius: 8px;
+        padding: 4px 10px;
+        background: var(--sf);
+        color: var(--fg);
+        font-size: 12px;
+        white-space: nowrap;
+      }
+      .sel::after {
+        content: ' ⌄';
+        color: var(--mf);
+      }
+      .resumo {
+        margin-left: auto;
+        color: var(--mf);
+      }
+      .resumo b {
+        color: var(--fg);
+      }
+      .rep {
+        border: 1px solid var(--bd);
+        background: var(--sf);
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      .rep-bar {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        padding: 8px 10px;
+        border-bottom: 1px solid var(--bd);
+        font-size: 12px;
+      }
+      .rep-bar .tt {
+        font-weight: 600;
+        font-size: 13px;
+      }
+      .rep-bar .sp {
+        margin-left: auto;
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .ico {
+        border: 1px solid var(--bd);
+        border-radius: 6px;
+        padding: 1px 7px;
+        color: var(--mf);
+      }
+      .rol {
+        overflow-x: auto;
+      }
+      table {
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: 12px;
+        width: max-content;
+        min-width: 100%;
+      }
+      th,
+      td {
+        padding: 4px 8px;
+        text-align: left;
+        white-space: nowrap;
+        border-bottom: 1px solid var(--bd);
+      }
+      th {
+        font-weight: 600;
+        color: var(--mf);
+        font-size: 11px;
+        background: var(--sf);
+      }
+      thead tr:first-child th {
+        color: var(--fg);
+        border-bottom: 0;
+        padding-bottom: 0;
+      }
+      th.g {
+        border-left: 1px solid var(--bd);
+      }
+      td.g {
+        border-left: 1px solid var(--bd);
+      }
+      .ref {
+        color: var(--p) !important;
+      }
+      .fix {
+        position: sticky;
+        left: 0;
+        background: var(--sf);
+        z-index: 1;
+        min-width: 210px;
+        max-width: 230px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      tr.cat td {
+        background: color-mix(in oklab, var(--mu) 70%, var(--sf));
+        font-weight: 600;
+      }
+      tr.cat td.fix {
+        background: color-mix(in oklab, var(--mu) 70%, var(--sf));
+      }
+      tr.tot td {
+        background: color-mix(in oklab, var(--p) 7%, var(--sf));
+        font-weight: 600;
+      }
+      tr.tot td.fix {
+        background: color-mix(in oklab, var(--p) 7%, var(--sf));
+      }
+      .it {
+        padding-left: 26px;
+      }
+      .n {
+        font-variant-numeric: tabular-nums;
+      }
+      .mf {
+        color: var(--mf);
+        font-weight: 400;
+      }
+      .q {
+        color: var(--mf);
+        font-size: 11px;
+      }
+      /* Tons da distância: a favor (abaixo da referência) e contra (acima). */
+      .f1 {
+        background: color-mix(in oklab, var(--su) 10%, transparent);
+        color: var(--su);
+      }
+      .f2 {
+        background: color-mix(in oklab, var(--su) 20%, transparent);
+        color: var(--su);
+      }
+      .f3 {
+        background: color-mix(in oklab, var(--su) 32%, transparent);
+        color: var(--su);
+      }
+      .f4 {
+        background: var(--su);
+        color: var(--pf);
+        font-weight: 600;
+      }
+      .c1 {
+        background: color-mix(in oklab, var(--de) 10%, transparent);
+        color: var(--de);
+      }
+      .c2 {
+        background: color-mix(in oklab, var(--de) 20%, transparent);
+        color: var(--de);
+      }
+      .c3 {
+        background: color-mix(in oklab, var(--de) 32%, transparent);
+        color: var(--de);
+      }
+      .c4 {
+        background: var(--de);
+        color: var(--pf);
+        font-weight: 600;
+      }
+      .neu {
+        color: var(--mf);
+      }
+      .leg {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+        font-size: 11px;
+        color: var(--mf);
+        padding: 6px 10px;
+        border-top: 1px solid var(--bd);
+      }
+      .leg i {
+        display: inline-block;
+        width: 22px;
+        height: 12px;
+        border-radius: 3px;
+        vertical-align: -2px;
+        margin-right: 2px;
+      }
+      .cel .ctl {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+      }
+      .cel .ctl .sel {
+        display: block;
+      }
+      .cel .resumo {
+        grid-column: 1 / -1;
+        margin: 0;
+      }
+      .cel .rep-bar > .mf,
+      .cel .rep-bar .ico {
+        display: none;
+      }
+      .cel .fix {
+        min-width: 140px;
+        max-width: 140px;
+      }
+      .mini {
+        font-size: 11px;
+        color: var(--mf);
+        margin-top: 6px;
+      }
+      .cards {
+        display: grid;
+        gap: 8px;
+      }
+      .card {
+        border: 1px solid var(--bd);
+        background: var(--sf);
+        border-radius: 10px;
+        padding: 8px 10px;
+      }
+      .card h4 {
+        margin: 0 0 4px;
+        font-size: 12px;
+      }
+      .card .row {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 12px;
+        padding: 2px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="w">
+      <h1>Plano de Preço — aba Comparativos: 5 propostas</h1>
+      <p class="lead">
+        A aba nova no modelo da <b>Comparativos</b> do Dashboard de Contas: a comparação
+        <b>entre as lojas escolhidas</b> na barra. O plano (categoria → item) nas linhas e
+        <b>uma coluna por loja</b> (ou região, estado), cada uma medida contra a média, a melhor ou
+        a pior <b>dessas lojas</b>. A tela passa a ter duas abas: <b>Visão geral</b> (o painel de
+        cartões de hoje) e <b>Comparativos</b>. Dados reais de jan–nov/2026, todas as 94 lojas
+        escolhidas; as amostras mostram 8 lojas e 3 categorias para caber na página.
+      </p>
+      <div class="regua">
+        <h2>As contas (iguais nas 5 propostas)</h2>
+        <ul>
+          <li>
+            <b>Preço</b> da loja no item = pago ÷ quantidade no período (o mesmo preço médio dos
+            cartões).
+          </li>
+          <li>
+            <b>Referência</b> (Comparar com) — sempre entre as <b>lojas escolhidas</b> na barra:
+            <b>Média</b> = pago somado ÷ quantidade somada dessas lojas (loja que compra mais pesa
+            mais, como a Média do Dashboard de Contas); <b>Melhor</b> e <b>Pior</b> = o menor e o
+            maior preço entre elas. Nada de fora da seleção entra na régua.
+          </li>
+          <li>
+            <b>Δ</b> = preço da loja ÷ referência − 1. <b>Ganho R$</b> = (preço da loja −
+            referência) × quantidade da loja: quanto ela economizaria pagando a referência (+) ou já
+            economiza (−).
+          </li>
+          <li>
+            <b>Linha da categoria</b>: preço não se soma entre itens (kg, litro, unidade), então ela
+            mostra o pago, o <b>Δ</b> ponderado (pago ÷ o que custaria na referência − 1) e o
+            <b>Ganho R$</b> somado.
+          </li>
+          <li>
+            <b>Cor</b> = a distância para a referência: verde abaixo (a favor), vermelho acima
+            (contra), mais forte quanto mais longe — degraus em 2%, 5%, 10% e 20%; abaixo de 2%,
+            cinza.
+          </li>
+        </ul>
+      </div>
+      <div id="props"></div>
+    </div>
+    <script>
+      const D = {
+        lojas: [
+          { nome: '01.CB GOIANIA', regiao: 'NCO', estado: 'GO' },
+          { nome: '06.CB BSB SHOPPING', regiao: 'NCO', estado: 'DF' },
+          { nome: '10.CB MEIRELES', regiao: 'NE', estado: 'CE' },
+          { nome: '17.CB RECIFE', regiao: 'NE', estado: 'PE' },
+          { nome: '25.CB BH', regiao: 'SPISE', estado: 'MG' },
+          { nome: '27.CB SP MARKET', regiao: 'SPC', estado: 'SP' },
+          { nome: '37.CB FLORIPA', regiao: 'SUL', estado: 'SC' },
+          { nome: '38.CB BARIGUI', regiao: 'SUL', estado: 'PR' },
+        ],
+        cats: [
+          {
+            nome: 'CAMARÃO',
+            itens: [
+              {
+                nome: 'MIX 26-50',
+                medida: 'KG',
+                media: 59.6958,
+                melhor: 54.8788,
+                pior: 121.43,
+                nlojas: 61,
+                pelo: 34315610.0929,
+                pago: 37005262.8107,
+                lojas: {
+                  '01.CB GOIANIA': { preco: 59.754, qtd: 23360, pago: 1395853.6, pelo: 1319891.2 },
+                  '06.CB BSB SHOPPING': {
+                    preco: 59.3688,
+                    qtd: 9360,
+                    pago: 555691.72,
+                    pelo: 512572.62,
+                  },
+                  '10.CB MEIRELES': { preco: 59.3032, qtd: 5140, pago: 304818.2, pelo: 283917.4 },
+                  '17.CB RECIFE': { preco: 59.2214, qtd: 8792, pago: 520674.44, pelo: 479249.24 },
+                  '25.CB BH': { preco: 58.7736, qtd: 2200, pago: 129302, pelo: 129302 },
+                  '27.CB SP MARKET': { preco: 61.1719, qtd: 14720, pago: 900450.4, pelo: 792970.0 },
+                  '37.CB FLORIPA': { preco: 59.1787, qtd: 8740, pago: 517221.8, pelo: 470641.4 },
+                  '38.CB BARIGUI': { preco: 60.1482, qtd: 4740, pago: 285102.6, pelo: 272249 },
+                },
+              },
+              {
+                nome: 'MIX 16-25',
+                medida: 'KG',
+                media: 81.4365,
+                melhor: 63.4353,
+                pior: 90.7716,
+                nlojas: 57,
+                pelo: 13689316.6428,
+                pago: 14967451.2299,
+                lojas: {
+                  '01.CB GOIANIA': { preco: 82.3656, qtd: 5040, pago: 415122.4, pelo: 402684.4 },
+                  '06.CB BSB SHOPPING': {
+                    preco: 82.3163,
+                    qtd: 2338,
+                    pago: 192455.5,
+                    pelo: 186950.1,
+                  },
+                  '10.CB MEIRELES': {
+                    preco: 82.3626,
+                    qtd: 923.4,
+                    pago: 76053.666,
+                    pelo: 70141.632,
+                  },
+                  '17.CB RECIFE': { preco: 83.2066, qtd: 2532, pago: 210679.08, pelo: 195486.6 },
+                  '25.CB BH': { preco: 82.2705, qtd: 2500, pago: 205676.2, pelo: 185788 },
+                  '27.CB SP MARKET': { preco: 81.959, qtd: 4668, pago: 382584.4, pelo: 367974.4 },
+                  '37.CB FLORIPA': { preco: 82.1222, qtd: 3624, pago: 297610.96, pelo: 281014.6 },
+                  '38.CB BARIGUI': { preco: 82.2928, qtd: 1640, pago: 134960.2, pelo: 124258 },
+                },
+              },
+              {
+                nome: '51/60',
+                medida: 'KG',
+                media: 51.6391,
+                melhor: 50.001,
+                pior: 75.4188,
+                nlojas: 58,
+                pelo: 10149781.583,
+                pago: 12050058.56,
+                lojas: {
+                  '01.CB GOIANIA': { preco: 52.343, qtd: 6460, pago: 338136, pelo: 306674 },
+                  '06.CB BSB SHOPPING': { preco: 51.244, qtd: 8360, pago: 428400, pelo: 362871.6 },
+                  '10.CB MEIRELES': { preco: 51.9698, qtd: 4100, pago: 213076, pelo: 189196 },
+                  '17.CB RECIFE': { preco: 51.5872, qtd: 6880, pago: 354920, pelo: 310304 },
+                  '25.CB BH': { preco: 52.0, qtd: 1740, pago: 90480, pelo: 47550 },
+                  '27.CB SP MARKET': { preco: 51.3139, qtd: 6392, pago: 327998.4, pelo: 308582.6 },
+                  '37.CB FLORIPA': { preco: 51.6317, qtd: 10100, pago: 521480, pelo: 418568.4 },
+                  '38.CB BARIGUI': { preco: 51.3218, qtd: 6172, pago: 316758.4, pelo: 298934.4 },
+                },
+              },
+            ],
+          },
+          {
+            nome: 'CARNES',
+            itens: [
+              {
+                nome: 'FILÉ MIGNON SEM CORDÃO',
+                medida: 'KG',
+                media: 79.4689,
+                melhor: 32.9,
+                pior: 129.9,
+                nlojas: 68,
+                pelo: 15459484.7993,
+                pago: 22771550.9914,
+                lojas: {
+                  '01.CB GOIANIA': {
+                    preco: 75.3349,
+                    qtd: 10968.59,
+                    pago: 826318.0302,
+                    pelo: 611671.5942,
+                  },
+                  '06.CB BSB SHOPPING': {
+                    preco: 75.8419,
+                    qtd: 7914.43,
+                    pago: 600245.5234,
+                    pelo: 415508.1991,
+                  },
+                  '10.CB MEIRELES': {
+                    preco: 81.9464,
+                    qtd: 3580.65,
+                    pago: 293421.4013,
+                    pelo: 208296.9529,
+                  },
+                  '17.CB RECIFE': {
+                    preco: 79.5849,
+                    qtd: 3320.95,
+                    pago: 264297.3138,
+                    pelo: 170688.1855,
+                  },
+                  '25.CB BH': { preco: 76.4133, qtd: 4604.06, pago: 351811.284, pelo: 225718.1392 },
+                  '27.CB SP MARKET': {
+                    preco: 73.2826,
+                    qtd: 4294.71,
+                    pago: 314727.576,
+                    pelo: 227164.3773,
+                  },
+                  '37.CB FLORIPA': {
+                    preco: 81.9878,
+                    qtd: 4209.8,
+                    pago: 345152.3055,
+                    pelo: 231148.651,
+                  },
+                  '38.CB BARIGUI': {
+                    preco: 79.2582,
+                    qtd: 1177.77,
+                    pago: 93347.9337,
+                    pelo: 67617.2491,
+                  },
+                },
+              },
+              {
+                nome: 'PATINHO',
+                medida: 'KG',
+                media: 36.2139,
+                melhor: 34.0542,
+                pior: 52.3978,
+                nlojas: 72,
+                pelo: 3898720.3345,
+                pago: 4634882.219,
+                lojas: {
+                  '01.CB GOIANIA': {
+                    preco: 34.8302,
+                    qtd: 2884.31,
+                    pago: 100461.0247,
+                    pelo: 86530.2404,
+                  },
+                  '06.CB BSB SHOPPING': {
+                    preco: 34.6098,
+                    qtd: 3884.31,
+                    pago: 134435.2671,
+                    pelo: 122149.0032,
+                  },
+                  '10.CB MEIRELES': {
+                    preco: 37.6416,
+                    qtd: 3462.74,
+                    pago: 130343.0026,
+                    pelo: 102617.5666,
+                  },
+                  '17.CB RECIFE': {
+                    preco: 36.355,
+                    qtd: 2141.08,
+                    pago: 77838.9824,
+                    pelo: 67029.6117,
+                  },
+                  '25.CB BH': { preco: 34.3175, qtd: 2479.71, pago: 85097.3826, pelo: 76217.5244 },
+                  '27.CB SP MARKET': {
+                    preco: 34.5654,
+                    qtd: 1890.29,
+                    pago: 65338.6053,
+                    pelo: 57872.7392,
+                  },
+                  '37.CB FLORIPA': {
+                    preco: 35.5629,
+                    qtd: 2707.03,
+                    pago: 96269.7889,
+                    pelo: 83331.2641,
+                  },
+                  '38.CB BARIGUI': {
+                    preco: 40.5931,
+                    qtd: 613.67,
+                    pago: 24910.7566,
+                    pelo: 17209.2446,
+                  },
+                },
+              },
+              {
+                nome: 'BACON FATIADO',
+                medida: 'KG',
+                media: 37.7257,
+                melhor: 31.7829,
+                pior: 87.6,
+                nlojas: 83,
+                pelo: 2098413.6424,
+                pago: 2771430.6118,
+                lojas: {
+                  '01.CB GOIANIA': {
+                    preco: 36.408,
+                    qtd: 1798.09,
+                    pago: 65464.8853,
+                    pelo: 50880.3949,
+                  },
+                  '06.CB BSB SHOPPING': {
+                    preco: 35.3899,
+                    qtd: 993,
+                    pago: 35142.125,
+                    pelo: 28602.71,
+                  },
+                  '10.CB MEIRELES': {
+                    preco: 40.9653,
+                    qtd: 578.9,
+                    pago: 23714.841,
+                    pelo: 16553.7325,
+                  },
+                  '17.CB RECIFE': { preco: 35.6726, qtd: 882, pago: 31463.236, pelo: 25613.241 },
+                  '25.CB BH': { preco: 41.4525, qtd: 765.35, pago: 31725.6845, pelo: 21779.3645 },
+                  '27.CB SP MARKET': {
+                    preco: 49.4191,
+                    qtd: 1564.03,
+                    pago: 77292.9641,
+                    pelo: 44258.3525,
+                  },
+                  '37.CB FLORIPA': { preco: 36.9874, qtd: 815, pago: 30144.725, pelo: 23220.72 },
+                  '38.CB BARIGUI': {
+                    preco: 55.2733,
+                    qtd: 507.91,
+                    pago: 28073.8423,
+                    pelo: 14560.9543,
+                  },
+                },
+              },
+            ],
+          },
+          {
+            nome: 'LEITES E DERIVADOS',
+            itens: [
+              {
+                nome: 'LEITE PASTEURIZADO TIPO C (SACO)',
+                medida: 'L',
+                media: 3.9364,
+                melhor: 2.879,
+                pior: 6.0484,
+                nlojas: 86,
+                pelo: 7013745.531,
+                pago: 9582746.6051,
+                lojas: {
+                  '01.CB GOIANIA': { preco: 2.9494, qtd: 62736, pago: 185031.27, pelo: 181491.11 },
+                  '06.CB BSB SHOPPING': {
+                    preco: 3.576,
+                    qtd: 38535,
+                    pago: 137800.75,
+                    pelo: 110898.19,
+                  },
+                  '10.CB MEIRELES': { preco: 4.1171, qtd: 25710, pago: 105850.2, pelo: 74191.45 },
+                  '17.CB RECIFE': { preco: 4.19, qtd: 34390, pago: 144094.1, pelo: 98906.24 },
+                  '25.CB BH': { preco: 3.4367, qtd: 33842, pago: 116303.9, pelo: 97051.05 },
+                  '27.CB SP MARKET': {
+                    preco: 3.7641,
+                    qtd: 57290.5,
+                    pago: 215647.945,
+                    pelo: 164408.5,
+                  },
+                  '37.CB FLORIPA': { preco: 4.2618, qtd: 26402, pago: 112520.83, pelo: 75926.12 },
+                  '38.CB BARIGUI': { preco: 3.7536, qtd: 21588, pago: 81032.28, pelo: 61493.4 },
+                },
+              },
+              {
+                nome: 'QUEIJO CATUPIRY 1,5kg (BISNAGA)',
+                medida: 'Unidade',
+                media: 44.5362,
+                melhor: 31.3207,
+                pior: 80.0195,
+                nlojas: 83,
+                pelo: 5368649.5666,
+                pago: 8531102.5716,
+                lojas: {
+                  '01.CB GOIANIA': { preco: 50.4831, qtd: 3840, pago: 193855.22, pelo: 113152.94 },
+                  '06.CB BSB SHOPPING': {
+                    preco: 49.4077,
+                    qtd: 1473,
+                    pago: 72777.58,
+                    pelo: 39081.22,
+                  },
+                  '10.CB MEIRELES': {
+                    preco: 41.6789,
+                    qtd: 1364.5,
+                    pago: 56870.85,
+                    pelo: 38088.145,
+                  },
+                  '17.CB RECIFE': {
+                    preco: 33.1097,
+                    qtd: 4142.97,
+                    pago: 137172.4946,
+                    pelo: 115390.5021,
+                  },
+                  '25.CB BH': { preco: 44.0911, qtd: 3805, pago: 167766.5, pelo: 104816.81 },
+                  '27.CB SP MARKET': {
+                    preco: 42.0495,
+                    qtd: 4160.4,
+                    pago: 174942.545,
+                    pelo: 112465.917,
+                  },
+                  '37.CB FLORIPA': { preco: 48.6048, qtd: 1859, pago: 90356.32, pelo: 51037.52 },
+                  '38.CB BARIGUI': {
+                    preco: 46.8691,
+                    qtd: 1345.83,
+                    pago: 63077.841,
+                    pelo: 37885.7034,
+                  },
+                },
+              },
+              {
+                nome: 'QUEIJO MUSSARELA',
+                medida: 'KG',
+                media: 33.6829,
+                melhor: 27.4936,
+                pior: 52.9,
+                nlojas: 85,
+                pelo: 6221790.539,
+                pago: 7334294.9971,
+                lojas: {
+                  '01.CB GOIANIA': {
+                    preco: 34.5288,
+                    qtd: 3921.6,
+                    pago: 135407.9565,
+                    pelo: 110723.7555,
+                  },
+                  '06.CB BSB SHOPPING': {
+                    preco: 33.7234,
+                    qtd: 3915.85,
+                    pago: 132055.8923,
+                    pelo: 112922.4047,
+                  },
+                  '10.CB MEIRELES': {
+                    preco: 34.3567,
+                    qtd: 5296.35,
+                    pago: 181964.9048,
+                    pelo: 151555.3652,
+                  },
+                  '17.CB RECIFE': {
+                    preco: 34.6533,
+                    qtd: 4227.14,
+                    pago: 146484.3312,
+                    pelo: 118462.4026,
+                  },
+                  '25.CB BH': {
+                    preco: 31.7429,
+                    qtd: 3689.79,
+                    pago: 117124.4753,
+                    pelo: 101899.2006,
+                  },
+                  '27.CB SP MARKET': {
+                    preco: 32.1819,
+                    qtd: 3487.43,
+                    pago: 112232.2718,
+                    pelo: 97909.8624,
+                  },
+                  '37.CB FLORIPA': { preco: 35.0822, qtd: 1722.7, pago: 60436.15, pelo: 47743.115 },
+                  '38.CB BARIGUI': {
+                    preco: 36.0566,
+                    qtd: 1025.7,
+                    pago: 36983.214,
+                    pelo: 28647.903,
+                  },
+                },
+              },
+            ],
+          },
+        ],
+      }
+      const NOMES = {
+        '01.CB GOIANIA': 'GOIANIA',
+        '06.CB BSB SHOPPING': 'BSB SHOPPING',
+        '10.CB MEIRELES': 'MEIRELES',
+        '17.CB RECIFE': 'RECIFE',
+        '25.CB BH': 'BH',
+        '27.CB SP MARKET': 'SP MARKET',
+        '37.CB FLORIPA': 'FLORIPA',
+        '38.CB BARIGUI': 'BARIGUI',
+      }
+      const nf = (d) =>
+        new Intl.NumberFormat('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d })
+      const brl = (v) => 'R$ ' + nf(2).format(v)
+      const mil = (v) => {
+        const a = Math.abs(v)
+        const s = v < 0 ? '−' : v > 0 ? '+' : ''
+        if (a >= 1e6) return s + 'R$ ' + nf(1).format(a / 1e6) + ' mi'
+        if (a >= 1e3) return s + 'R$ ' + nf(1).format(a / 1e3) + ' mil'
+        return s + 'R$ ' + nf(0).format(a)
+      }
+      const milSem = (v) => mil(v).replace(/^[+−]/, '')
+      const pct = (v) => {
+        const r = Math.round(v * 1000) / 10
+        return (r > 0 ? '+' : r < 0 ? '−' : '') + nf(1).format(Math.abs(r)) + '%'
+      }
+      const tom = (d) => {
+        const a = Math.abs(d) * 100
+        const n = a < 2 ? 0 : a < 5 ? 1 : a < 10 ? 2 : a < 20 ? 3 : 4
+        return n === 0 ? 'neu' : (d < 0 ? 'f' : 'c') + n
+      }
+      const nomeCurto = (n) => NOMES[n] ?? n
+      const lojas = D.lojas.map((l) => l.nome)
+
+      // Referência do item para a loja.
+      function refDo(item, tipo, loja) {
+        if (tipo === 'media') return item.media
+        if (tipo === 'melhor') return item.melhor
+        if (tipo === 'pior') return item.pior
+        const l = item.lojas[loja]
+        return l ? l.pelo / l.qtd : null
+      }
+      function celula(item, tipo, loja) {
+        const l = item.lojas[loja]
+        if (!l) return null
+        const r = refDo(item, tipo, loja)
+        return {
+          preco: l.preco,
+          qtd: l.qtd,
+          pago: l.pago,
+          d: l.preco / r - 1,
+          ganho: (l.preco - r) * l.qtd,
+        }
+      }
+      function celulaCat(cat, tipo, loja) {
+        let pago = 0,
+          naRef = 0
+        for (const it of cat.itens) {
+          const l = it.lojas[loja]
+          if (!l) continue
+          pago += l.pago
+          naRef += refDo(it, tipo, loja) * l.qtd
+        }
+        if (!naRef) return null
+        return { pago, d: pago / naRef - 1, ganho: pago - naRef }
+      }
+      function totalLoja(tipo, loja) {
+        let pago = 0,
+          naRef = 0
+        for (const c of D.cats)
+          for (const it of c.itens) {
+            const l = it.lojas[loja]
+            if (!l) continue
+            pago += l.pago
+            naRef += refDo(it, tipo, loja) * l.qtd
+          }
+        return { pago, d: pago / naRef - 1, ganho: pago - naRef }
+      }
+      // Colunas por região: soma pago e quantidade das lojas da região.
+      function porRegiao() {
+        const g = new Map()
+        for (const l of D.lojas) {
+          if (!g.has(l.regiao)) g.set(l.regiao, [])
+          g.get(l.regiao).push(l.nome)
+        }
+        return [...g]
+      }
+
+      const span = (c, t) => `<span class="${c}">${t}</span>`
+      const td = (cls, t, g) => `<td class="n ${cls}${g ? ' g' : ''}">${t}</td>`
+      const vazio = (g) => `<td class="neu${g ? ' g' : ''}">—</td>`
+
+      // ── A grade no modelo do Dashboard de Contas ─────────────────────────────
+      function grade(o) {
+        const {
+          tipo = 'media',
+          mostrar = 'tudo',
+          cel = false,
+          total = false,
+          ordem = null,
+          abertas = 2,
+        } = o
+        const cols = ordem ?? lojas
+        const sub =
+          mostrar === 'tudo'
+            ? ['Preço', 'Δ', 'Ganho R$']
+            : mostrar === 'delta'
+              ? ['Δ']
+              : mostrar === 'ganho'
+                ? ['Ganho R$']
+                : ['Preço']
+        const nomeRef = { media: 'Média', melhor: 'Melhor', pior: 'Pior' }[tipo]
+        let h1 = `<tr><th class="fix">Categoria / item</th><th class="g ref" colspan="3">Lojas selecionadas · 94</th>`
+        let h2 = `<tr><th class="fix"></th><th class="g">Média</th><th>Melhor</th><th>Pior</th>`
+        for (const n of cols) {
+          h1 += `<th class="g" colspan="${sub.length}">${nomeCurto(n)}</th>`
+          h2 += sub.map((s, i) => `<th class="${i === 0 ? 'g' : ''}">${s}</th>`).join('')
+        }
+        h1 += '</tr>'
+        h2 += '</tr>'
+        const cellsLoja = (c, g, ehCat) => {
+          if (!c) return sub.map((_, i) => vazio(i === 0)).join('')
+          return sub
+            .map((s, i) => {
+              const gg = i === 0
+              if (s === 'Preço')
+                return ehCat ? td('mf', milSem(c.pago), gg) : td('', nf(2).format(c.preco), gg)
+              if (s === 'Δ') return td(tom(c.d), pct(c.d), gg)
+              return td(
+                Math.abs(c.ganho) < 100 ? 'neu' : tom(c.d),
+                Math.abs(c.ganho) < 100 ? '' : mil(c.ganho),
+                gg
+              )
+            })
+            .join('')
+        }
+        let body = ''
+        if (total) {
+          body += `<tr class="tot"><td class="fix">Total da loja</td><td class="g mf" colspan="3">contra ${nomeRef.toLowerCase()} das lojas · 3 categorias</td>`
+          for (const n of cols) body += cellsLoja(totalLoja(tipo, n), true, true)
+          body += '</tr>'
+        }
+        D.cats.forEach((c, ci) => {
+          const pagoCat = c.itens.reduce((s, i) => s + i.pago, 0)
+          const aberta = ci < abertas
+          body += `<tr class="cat"><td class="fix">${aberta ? '⌄' : '›'} ${c.nome}</td><td class="g mf" colspan="3">${milSem(pagoCat)} pago</td>`
+          for (const n of cols) body += cellsLoja(celulaCat(c, tipo, n), true, true)
+          body += '</tr>'
+          if (!aberta) return
+          for (const it of c.itens) {
+            const nome = it.nome.length > 26 && cel ? it.nome.slice(0, 24) + '…' : it.nome
+            body += `<tr><td class="fix it">${nome} <span class="q">${it.medida}</span></td>${td('', nf(2).format(it.media), true)}${td('', nf(2).format(it.melhor))}${td('', nf(2).format(it.pior))}`
+            for (const n of cols) body += cellsLoja(celula(it, tipo, n), true, false)
+            body += '</tr>'
+          }
+        })
+        return `<div class="rol"><table><thead>${h1}${h2}</thead><tbody>${body}</tbody></table></div>`
+      }
+
+      const legenda = (ref) =>
+        `<div class="leg"><span>Contra ${ref}:</span><span><i class="f4"></i><i class="f3"></i><i class="f2"></i><i class="f1"></i> abaixo (a favor)</span><span><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i> acima (contra)</span><span>cinza = menos de 2%</span></div>`
+
+      const controles = (o) => {
+        const p = (rot, ops, on) =>
+          `<span class="grp">${rot} <span class="pills">${ops.map((x) => `<span class="${x === on ? 'on' : ''}">${x}</span>`).join('')}</span></span>`
+        const sel = (rot, v) => `<span class="sel">${rot}: ${v}</span>`
+        if (o.cel)
+          return `<div class="ctl">${sel('Comparar', o.ref)}${o.mostrarOps ? sel('Mostrar', o.mostrar) : ''}${sel('Colunas', 'Operação')}<span class="resumo">${o.resumo}</span></div>`
+        return `<div class="ctl">${p('Comparar com', o.refs, o.ref)}${o.mostrarOps ? p('Mostrar', o.mostrarOps, o.mostrar) : ''}${p('Colunas', ['Operação', 'Região', 'Estado'], 'Operação')}<span class="resumo">${o.resumo}</span></div>`
+      }
+      const REFS = ['Média', 'Melhor', 'Pior']
+
+      const tela = (corpo, cel) =>
+        `<div class="${cel ? 'cel' : ''}"><div class="abas"><span>Visão geral</span><span class="on">Comparativos</span></div>${corpo}</div>`
+
+      const repo = (tit, sub, miolo, leg) =>
+        `<div class="rep"><div class="rep-bar"><span class="tt">${tit}</span><span class="mf">${sub}</span><span class="sp"><span class="sel">Abrir até: Item</span><span class="ico">⇩ Exportar</span><span class="ico">⛶</span></span></div>${miolo}${leg ?? ''}</div>`
+
+      // Resumo das colunas (como o "Resumo das N colunas" do modelo): quem mais paga acima.
+      function resumo(tipo) {
+        const t = lojas.map((n) => [n, totalLoja(tipo, n)]).sort((a, b) => b[1].ganho - a[1].ganho)
+        const soma = t.reduce((s, [, x]) => s + Math.max(0, x.ganho), 0)
+        return `Resumo das 94 colunas · <b>${mil(soma).replace('+', '')}</b> acima da referência · mais cara: <b>${nomeCurto(t[0][0])}</b> (${pct(t[0][1].d)})`
+      }
+
+      // ── Proposta E: virada — lojas nas linhas, categorias nas colunas ───────
+      function virada(cel) {
+        const tipo = 'media'
+        const regs = porRegiao()
+        let h1 = `<tr><th class="fix">Região / loja</th><th class="g">Pago</th><th>Δ total</th><th>Ganho R$</th>`
+        for (const c of D.cats) h1 += `<th class="g" colspan="2">${c.nome} ›</th>`
+        h1 += '</tr>'
+        let h2 = `<tr><th class="fix"></th><th class="g"></th><th></th><th></th>${D.cats.map(() => `<th class="g">Δ</th><th>Ganho R$</th>`).join('')}</tr>`
+        let body = ''
+        regs.forEach(([r, ns], ri) => {
+          const agreg = (fn) => {
+            let pago = 0,
+              naRef = 0
+            for (const n of ns) {
+              const x = fn(n)
+              if (!x) continue
+              pago += x.pago
+              naRef += x.pago / (1 + x.d)
+            }
+            return naRef ? { pago, d: pago / naRef - 1, ganho: pago - naRef } : null
+          }
+          const linha = (rot, fnTot, fnCat, cls) => {
+            const t = fnTot()
+            let s = `<tr class="${cls}"><td class="fix${cls ? '' : ' it'}">${rot}</td>${td('', milSem(t.pago), true)}${td(tom(t.d), pct(t.d))}${td(tom(t.d), mil(t.ganho))}`
+            for (const c of D.cats) {
+              const x = fnCat(c)
+              s += x
+                ? td(tom(x.d), pct(x.d), true) +
+                  td(tom(x.d), Math.abs(x.ganho) < 100 ? '' : mil(x.ganho))
+                : vazio(true) + vazio()
+            }
+            return s + '</tr>'
+          }
+          body += linha(
+            `⌄ ${r} · ${ns.length}`,
+            () => agreg((n) => totalLoja(tipo, n)),
+            (c) => agreg((n) => celulaCat(c, tipo, n)),
+            'cat'
+          )
+          for (const n of ns)
+            body += linha(
+              nomeCurto(n),
+              () => totalLoja(tipo, n),
+              (c) => celulaCat(c, tipo, n),
+              ''
+            )
+        })
+        return `<div class="rol"><table><thead>${h1}${h2}</thead><tbody>${body}</tbody></table></div>`
+      }
+
+      // ── Proposta C: gráfico da linha em foco (barras por loja) ───────────────
+      function foco(cel) {
+        const it = D.cats[1].itens[0]
+        const ls = lojas
+          .filter((n) => it.lojas[n])
+          .map((n) => [n, it.lojas[n].preco])
+          .sort((a, b) => b[1] - a[1])
+        const max = Math.max(...ls.map((x) => x[1])) * 1.05
+        const w = (v) => ((v / max) * 100).toFixed(1) + '%'
+        const linhas = ls
+          .slice(0, cel ? 5 : 8)
+          .map(([n, v]) => {
+            const d = v / it.media - 1
+            return `<div style="display:grid;grid-template-columns:${cel ? '90px' : '120px'} 1fr 110px;gap:8px;align-items:center;font-size:11px"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${nomeCurto(n)}</span><span style="position:relative;height:10px"><span style="position:absolute;inset:0 auto 0 0;width:${w(v)};background:var(--p);border-radius:3px"></span><span style="position:absolute;top:-3px;bottom:-3px;left:${w(it.media)};border-left:2px dashed var(--fg)"></span></span><span class="n">R$ ${nf(2).format(v)} <span class="${tom(d)}" style="padding:0 3px;border-radius:3px">${pct(d)}</span></span></div>`
+          })
+          .join('')
+        return `<div class="rep" style="padding:8px 10px;margin:0 0 8px"><div style="font-size:12px;font-weight:600;margin:0 0 6px">${it.nome} <span class="q">${it.medida}</span> <span class="mf" style="font-weight:400">— preço por loja · tracejado = média R$ ${nf(2).format(it.media)}</span></div><div style="display:grid;gap:4px">${linhas}</div></div>`
+      }
+
+      const P = [
+        {
+          t: 'A — Igual ao Dashboard de Contas',
+          rec: true,
+          what: 'A Comparativos do modelo, com os itens: a árvore categoria → item à esquerda, o bloco <b>Lojas selecionadas</b> (média, melhor e pior preço entre elas) e, por loja, <b>Preço · Δ · Ganho R$</b>. Na barra de cima, <b>Comparar com</b> (Média | Melhor | Pior das lojas escolhidas), <b>Mostrar</b> (Preço | Δ | Ganho R$ | Tudo — abre em Tudo) e <b>Colunas</b> (Operação | Região | Estado), mais o resumo das colunas. A dica de cada célula traz os números juntos.',
+          html: (cel) =>
+            tela(
+              controles({
+                cel,
+                refs: REFS,
+                ref: 'Média',
+                mostrarOps: ['Preço', 'Δ', 'Ganho R$', 'Tudo'],
+                mostrar: 'Tudo',
+                resumo: resumo('media'),
+              }) +
+                repo(
+                  'Comparativo',
+                  '94 lojas · jan–nov/26',
+                  grade({ tipo: 'media', mostrar: 'tudo', cel }),
+                  legenda('a média das lojas')
+                ),
+              cel
+            ),
+          alt: 'Toda a área abaixo da barra de filtros (a grade preenche a altura, como no modelo). ~3 colunas por loja: com 94 lojas, rola bastante para o lado.',
+          pro: 'Quem já usa o Dashboard de Contas reconhece na hora — mesmos controles, mesmas cores, mesma árvore. Preço, distância e dinheiro lado a lado. Região e Estado somam as lojas e respondem “qual região compra mais caro”.',
+          con: 'Com as 94 lojas escolhidas, Tudo deixa a grade 3× mais larga (282 colunas de loja); quem quer percorrer todas troca para um número só em Mostrar (é o que o modelo também faz).',
+        },
+        {
+          t: 'B — Igual ao modelo, abrindo em um número por loja (Δ)',
+          what: 'A mesma grade e os mesmos controles da A, mas abre em <b>Mostrar: Δ</b>: uma coluna estreita por loja, só com a distância colorida — vira um mapa de calor das lojas escolhidas. Preço e Ganho R$ continuam na dica e em Mostrar.',
+          html: (cel) =>
+            tela(
+              controles({
+                cel,
+                refs: REFS,
+                ref: 'Média',
+                mostrarOps: ['Preço', 'Δ', 'Ganho R$', 'Tudo'],
+                mostrar: 'Δ',
+                resumo: resumo('media'),
+              }) +
+                repo(
+                  'Comparativo',
+                  '94 lojas · jan–nov/26',
+                  grade({ tipo: 'media', mostrar: 'delta', cel }),
+                  legenda('a média das lojas')
+                ),
+              cel
+            ),
+          alt: 'A mesma da A; a grade fica ~3× mais estreita (cabem ~12 lojas em 1440 px).',
+          pro: 'Todas as lojas escolhidas se leem de uma vez: as manchas vermelhas mostram onde cada loja paga acima. Grade leve para rolar.',
+          con: 'O preço em reais não aparece de cara (só na dica ou trocando o Mostrar). Muda o jeito que a aba abre em relação ao modelo.',
+        },
+        {
+          t: 'C — Igual ao modelo + gráfico da linha em foco',
+          what: 'A grade da A com um gráfico em cima: clicar numa linha (categoria ou item) mostra as lojas escolhidas em barras, da mais cara para a mais barata, com a linha da referência. É o “gráfico do índice em foco” da aba Por índice do Dashboard de Contas trazido para cá.',
+          html: (cel) =>
+            tela(
+              controles({
+                cel,
+                refs: REFS,
+                ref: 'Média',
+                mostrarOps: ['Preço', 'Δ', 'Ganho R$', 'Tudo'],
+                mostrar: 'Tudo',
+                resumo: resumo('media'),
+              }) +
+                foco(cel) +
+                repo(
+                  'Comparativo',
+                  '94 lojas · jan–nov/26',
+                  grade({ tipo: 'media', mostrar: 'tudo', cel }),
+                  legenda('a média das lojas')
+                ),
+              cel
+            ),
+          alt: 'A da A menos ~170 px do gráfico (no celular ele fica acima da grade e a aba rola inteira).',
+          pro: 'Responde “quem paga mais caro neste item” num relance, sem rolar a grade para o lado procurando a loja.',
+          con: 'Rouba altura da grade; um componente a mais que o modelo não tem nesta aba (o gráfico é a cópia do BarrasRanking, que o módulo já usa).',
+        },
+        {
+          t: 'D — Igual ao modelo + linha “Total da loja” e lojas mais caras primeiro',
+          what: 'A grade da A com uma linha fixa no topo, <b>Total da loja</b> (o Δ e o Ganho R$ de todas as categorias juntas), e as colunas em ordem do <b>Ganho R$</b> total — a loja que mais pagaria a menos na referência vem primeiro. Um seletor <b>Ordenar colunas</b> volta para o número da loja.',
+          html: (cel) => {
+            const ordem = [...lojas].sort(
+              (a, b) => totalLoja('media', b).ganho - totalLoja('media', a).ganho
+            )
+            return tela(
+              controles({
+                cel,
+                refs: REFS,
+                ref: 'Média',
+                mostrarOps: ['Preço', 'Δ', 'Ganho R$', 'Tudo'],
+                mostrar: 'Tudo',
+                resumo: 'Ordenar colunas: <b>Ganho R$ ⌄</b>',
+              }) +
+                repo(
+                  'Comparativo',
+                  '94 lojas · jan–nov/26',
+                  grade({ tipo: 'media', mostrar: 'tudo', cel, total: true, ordem }),
+                  legenda('a média das lojas')
+                ),
+              cel
+            )
+          },
+          alt: 'A da A + uma linha (~28 px) fixa no topo da grade.',
+          pro: 'A pergunta “qual loja compra mais caro, no geral?” fica na primeira linha e na primeira coluna, sem precisar do resumo.',
+          con: 'A ordem das colunas muda a cada referência e período — a loja não fica no mesmo lugar. Um controle a mais que o modelo não tem.',
+        },
+        {
+          t: 'E — Virada: lojas nas linhas, categorias nas colunas',
+          what: 'A comparação de lado: uma linha por loja, agrupada por região, e uma coluna por categoria (Δ · Ganho R$) contra a média; a seta da categoria abre os itens dela em colunas. Total da loja nas primeiras colunas.',
+          html: (cel) =>
+            tela(
+              controles({ cel, refs: REFS, ref: 'Média', mostrarOps: null, resumo: '' }) +
+                repo(
+                  'Comparativo',
+                  '94 lojas · 6 regiões · jan–nov/26',
+                  virada(cel),
+                  legenda('a média das lojas')
+                ),
+              cel
+            ),
+          alt: 'A da A; com 94 lojas a grade rola para baixo, não para o lado.',
+          pro: 'Lojas rolam na vertical (natural no celular e com muitas lojas escolhidas); as categorias cabem na largura. Região já agrupa as lojas.',
+          con: 'Não é o modelo do Dashboard de Contas — lá as lojas são colunas. Item a item fica largo (119 itens viram colunas ao abrir as categorias).',
+        },
+      ]
+
+      const am = (t, rot, cel, html) =>
+        `<div class="amostra ${t}"${cel ? ' style="width:390px"' : ''}><p class="rot">${rot}</p>${html(cel)}</div>`
+
+      document.getElementById('props').innerHTML = P.map(
+        (p) =>
+          `<section class="prop${p.rec ? ' rec' : ''}"><h2>${p.t}${p.rec ? '<span class="tag">Recomendada</span>' : ''}</h2><p class="what">${p.what}</p><div class="temas">${am('tl', 'Claro · computador', false, p.html)}${am('td', 'Escuro · computador', false, p.html)}<div class="linha-temas">${am('tl', 'Claro · celular', true, p.html)}${am('td', 'Escuro · celular', true, p.html)}</div></div><div class="meta"><div><b>Altura</b>${p.alt}</div><div><b>Prós</b><span class="pro">${p.pro}</span></div><div><b>Contras</b><span class="con">${p.con}</span></div></div></section>`
+      ).join('')
+    </script>
+  </body>
+</html>
