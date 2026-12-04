@@ -86,12 +86,12 @@ que responde e o que é cada coluna da tabela completa.
 
 **Pergunta que responde**: "Como foi o período, em resumo?"
 
-| Número                         | O que é                                                    | Para que serve                                                    |
-| ------------------------------ | ---------------------------------------------------------- | ----------------------------------------------------------------- |
-| **Pago no período**            | Tudo o que as lojas escolhidas pagaram nos itens do plano. | Tamanho do gasto.                                                 |
-| **Gasto a mais**               | Quanto se pagou acima do melhor preço da rede.             | O tamanho da oportunidade de economia, em reais.                  |
-| **Acima do melhor preço**      | O gasto a mais em %.                                       | Mostra se a rede compra bem ou mal, independente do tamanho.      |
-| **Gasto a mais ÷ faturamento** | O gasto a mais como parte da receita.                      | Traduz o problema para a linguagem do resultado: "x% da receita". |
+| Número                         | O que é                                                                                                                                                    | Para que serve                                                    |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| **Pago no período**            | A soma de preço × quantidade de **todos os itens, de todas as categorias, de todas as lojas escolhidas** no campo Operações, em todos os meses do período. | Tamanho do gasto.                                                 |
+| **Gasto a mais**               | Quanto se pagou acima do melhor preço da rede.                                                                                                             | O tamanho da oportunidade de economia, em reais.                  |
+| **Acima do melhor preço**      | O gasto a mais em %.                                                                                                                                       | Mostra se a rede compra bem ou mal, independente do tamanho.      |
+| **Gasto a mais ÷ faturamento** | O gasto a mais como parte da receita.                                                                                                                      | Traduz o problema para a linguagem do resultado: "x% da receita". |
 
 Cada número vem com a **variação** contra o período de **Comparar com**. A variação compara
 **só as lojas que existem nos dois períodos**, para uma loja nova não distorcer. A linha do título
