@@ -3,7 +3,7 @@ Dashboard de Preço 0.1.0 - revisão SDK, Consumo por item, lojas da rede e prim
 Entrega
 - Módulo: dashboard-preco ("Dashboard de Preço")
 - Versão: 0.1.0 (primeira entrega, mantida a pedido do usuário; nunca empacotada antes)
-- Pacote: modules-dashboard-preco-0.1.0.tgz (217,2 kB, 69 arquivos, sem .env nem segredos; gerado de novo depois do Consumo por item e de novo depois da chave dashboard-preco.ler-rede, a pedido do usuário mantendo a 0.1.0)
+- Pacote: modules-dashboard-preco-0.1.0.tgz (217,5 kB, 69 arquivos, sem .env nem segredos; gerado de novo, a pedido do usuário mantendo a 0.1.0, depois do Consumo por item, da chave dashboard-preco.ler-rede e da lista de operações que acompanha o acesso)
 - Menu: Dashboards › Planos › Dashboard de Preço
 - Permissões: dashboard-preco.ler (consultar e exportar), dashboard-preco.ler-rede (consultar todas as lojas da rede, junto com a .ler) e dashboard-preco.exportar (reservada, não libera nada)
 - Validação SDK: gia validate 56/56, 0 erros, 0 avisos (ESLint do host e tsc sem erros)
@@ -43,6 +43,7 @@ Testes
 - gia validate: 52/52 na revisão e 56/56 no pacote final, 0 erros, 0 avisos.
 - gia dev: as dicas dos cartões e cabeçalhos e as cores do Gasto por categoria foram conferidas hoje antes da revisão (Playwright, 1440 claro e escuro, e celular 390). A revisão só mudou textos (FAQ, descrição, documentos). O cartão Consumo foi testado depois da mudança em 1440 px escuro (seletor, busca "camar", troca de item, tela cheia) e 390 px claro: sem rolagem lateral nem erros na página.
 - Lojas da rede (gia dev, com as funções do portal simuladas no gia.config.ts): com a chave, os 5 handlers responderam 200 para uma loja de fora do escopo e o nome e a região da loja do escopo ficaram os do cadastro; sem a chave, 403 nos 5. Na tela (1440 px), uma loja que só existe na lista da rede apareceu no campo Operações e foi na pesquisa para a persona com a chave, e não apareceu para a persona só com a .ler; sem erros na página.
+- Lojas de teste no gia dev (LOJAS_DE_TESTE no gia.config.ts, com "Todas as empresas" desmarcado): só com a .ler, 3 lojas no campo Operações; com a .ler-rede, 104. Trocando a chave com a tela aberta, a lista acompanhou (104 → 3 → 104) — antes ficava a lista do primeiro acesso, corrigido pondo o escopo na chave da consulta.
 - Falta conferir: a lista da rede em homologação (depende das funções do portal); a categoria Permissões no painel da FAQ, no navegador; o 403/422 do escopo em homologação (conferido no código).
 
 Arquivos alterados
