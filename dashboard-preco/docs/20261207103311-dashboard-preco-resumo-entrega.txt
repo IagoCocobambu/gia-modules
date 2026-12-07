@@ -1,17 +1,18 @@
-Dashboard de Preço 0.1.0 - revisão SDK, Consumo por item e primeira entrega - 07/12/2026
+Dashboard de Preço 0.1.0 - revisão SDK, Consumo por item, lojas da rede e primeira entrega - 07/12/2026
 
 Entrega
 - Módulo: dashboard-preco ("Dashboard de Preço")
 - Versão: 0.1.0 (primeira entrega, mantida a pedido do usuário; nunca empacotada antes)
 - Pacote: modules-dashboard-preco-0.1.0.tgz (210,2 kB, 69 arquivos, sem .env nem segredos; gerado de novo depois da mudança no Consumo)
 - Menu: Dashboards › Planos › Dashboard de Preço
-- Permissões: dashboard-preco.ler (consultar e exportar) e dashboard-preco.exportar (reservada, não libera nada)
+- Permissões: dashboard-preco.ler (consultar e exportar), dashboard-preco.ler-rede (consultar todas as lojas da rede, junto com a .ler) e dashboard-preco.exportar (reservada, não libera nada)
 - Validação SDK: gia validate 56/56, 0 erros, 0 avisos (ESLint do host e tsc sem erros)
 - SDK: @gia-cb 0.1.0-alpha.72, fixada nos quatro pacotes (a mesma dos módulos mais novos do workspace)
 - Tipo: só leitura do DW (schemas plano_preco e plano_conta), sem migration nem trava de teste
 
-Mudança pedida depois da revisão
+Mudanças pedidas depois da revisão
 1. Cartão Consumo sempre por item: o seletor lista só os itens (com a categoria embaixo do nome; a busca acha pelos dois), sem "Todos os itens" nem categorias, e abre no item que mais lojas consumiram (hoje, AÇUCAR REFINADO, 87 lojas). A tabela expandida tem uma linha por loja; a árvore loja → categoria → item saiu do Consumo e continua no Preço do item nas lojas. FAQ, tour, PRD (RF-6b e RF-7), guia e CHANGELOG atualizados.
+2. Lojas da rede para a diretoria: os diretores consultam todas as lojas e a auditoria só as do seu acesso. Chave nova dashboard-preco.ler-rede, no modelo do Dashboard de Contas: com ela, o campo Operações lista a rede inteira (funções do portal operacoes_da_rede e empresas_da_rede) e os cinco handlers aceitam as lojas de fora do escopo; sem ela, nada muda (fora do escopo → 403). O nome e a região de uma loja do escopo são sempre os do cadastro. Fonte do modelo: dashboard-contas (universoDeLojas); a SDK não tem como listar a rede no servidor (ctx.operacoes() só devolve o escopo). FAQ (nova pergunta "Como vejo todas as lojas da rede?"), tour, PRD (RF-1, §5.2, critérios, riscos, histórico), INTEGRATION §2 e §4, README, CHANGELOG e o aviso de entrega atualizados.
 
 Incongruências encontradas e corrigidas
 1. A FAQ não tinha perguntas sobre permissão → nova categoria Permissões no Q&A: por que o módulo não aparece no menu, por que faltam lojas no campo Operações e se é preciso outra permissão para exportar. A FAQ tem de cobrir permissões ("por que o botão X sumiu?"). Fonte: conventions.md §14; AGENTS.md padrão 20.
@@ -41,14 +42,15 @@ Não corrigido (decisão ou fora do escopo)
 Testes
 - gia validate: 52/52 na revisão e 56/56 no pacote final, 0 erros, 0 avisos.
 - gia dev: as dicas dos cartões e cabeçalhos e as cores do Gasto por categoria foram conferidas hoje antes da revisão (Playwright, 1440 claro e escuro, e celular 390). A revisão só mudou textos (FAQ, descrição, documentos). O cartão Consumo foi testado depois da mudança em 1440 px escuro (seletor, busca "camar", troca de item, tela cheia) e 390 px claro: sem rolagem lateral nem erros na página.
-- Falta conferir: a categoria Permissões no painel da FAQ, no navegador; o 403/422 do escopo em homologação (conferido no código).
+- Lojas da rede (gia dev, com as funções do portal simuladas no gia.config.ts): com a chave, os 5 handlers responderam 200 para uma loja de fora do escopo e o nome e a região da loja do escopo ficaram os do cadastro; sem a chave, 403 nos 5. Na tela (1440 px), uma loja que só existe na lista da rede apareceu no campo Operações e foi na pesquisa para a persona com a chave, e não apareceu para a persona só com a .ler; sem erros na página.
+- Falta conferir: a lista da rede em homologação (depende das funções do portal); a categoria Permissões no painel da FAQ, no navegador; o 403/422 do escopo em homologação (conferido no código).
 
 Arquivos alterados
-- src/faq.ts, src/tour.ts, src/module.ts, src/components/CartaoConsumo.tsx, src/seletor-por-categoria.tsx
+- src/faq.ts, src/tour.ts, src/module.ts, src/permissions.ts, src/types.ts, src/api/dashboard-preco.ts, src/views/DashboardPrecoView.tsx, src/server/ (os 5 handlers de consulta), src/components/CartaoConsumo.tsx, src/seletor-por-categoria.tsx, gia.config.ts
 - PRD.md, README.md, INTEGRATION.md, CHANGELOG.md, docs/conceito.md, docs/guia-do-modulo.md
 - edge-functions/dashboard-preco/ (gerada pelo gia pack)
 
 Pendências com outros times
-- Time GIA: montar Dashboards › Planos › Dashboard de Preço na NAV_TREE e configurar o segredo GIA_SERVER_DATABASE_URL na instalação. A leitura do DW já está liberada em produção (o usuário do banco lê todas as tabelas de todos os schemas, informado em 07/12/2026). O público da dashboard-preco.ler está no aviso de entrega: Diretores, Diretor de TI, Auditoria e Administração/GIA.
+- Time GIA: montar Dashboards › Planos › Dashboard de Preço na NAV_TREE e configurar o segredo GIA_SERVER_DATABASE_URL na instalação. A leitura do DW já está liberada em produção (o usuário do banco lê todas as tabelas de todos os schemas, informado em 07/12/2026). Conferir que o ambiente tem as funções operacoes_da_rede e empresas_da_rede (as do Dashboard de Contas); sem elas, quem tem a dashboard-preco.ler-rede vê só as lojas do seu acesso. Públicos no aviso de entrega: dashboard-preco.ler para Diretores, Diretor de TI, Auditoria e Administração/GIA; dashboard-preco.ler-rede para Diretores, Diretor de TI e Administração/GIA.
 - Time do SDK: Q-01 e Q-02 do módulo (DataReport: célula fixada na linha fixa e barras de rolagem), Q-05 do dashboard-plano-adega (Checkbox com "−") e Q-03 do couvert (chave de ação em módulo só de leitura), todos em aberto com contorno no módulo.
 - Enviar modules-dashboard-preco-0.1.0.tgz ao time do Portal GIA pelo canal combinado.

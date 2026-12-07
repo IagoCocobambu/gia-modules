@@ -9,7 +9,7 @@
 // dashboard-contas — o seletor de operações agrupa por elas. Em produção a lista vem do cadastro, pelo
 // escopo do usuário.
 
-export default {
+const config = {
   moduleId: 'dashboard-preco',
 
   users: [
@@ -808,5 +808,26 @@ export default {
   ],
 
   fixtures: {},
-  rpcs: {},
+  // As RPCs do portal que dão a lista da REDE para quem tem `dashboard-preco.ler-rede` (o
+  // mesmo caminho do Dashboard de Contas): aqui, todas as operações e Empresas deste arquivo. Para
+  // ver a diferença no `gia dev`, desmarque "Todas as empresas" no painel e dê a chave à persona.
+  rpcs: {
+    operacoes_da_rede: () =>
+      config.operacoes.map((o) => ({
+        operacao_ref: o.operacao_ref,
+        nome_operacao: o.label,
+        empresa_id: o.empresaId,
+      })),
+    empresas_da_rede: () =>
+      config.empresas.map((e) => ({
+        empresa_id: e.id,
+        nome_fantasia: e.label,
+        estado: e.endereco?.uf ?? null,
+        regiao_cb: e.regiaoCb ?? null,
+        is_matriz: true,
+        empresa_matriz_id: null,
+      })),
+  },
 }
+
+export default config

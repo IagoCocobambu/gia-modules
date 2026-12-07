@@ -24,7 +24,8 @@ espaço para o painel; para pesquisar outro período ou outras operações, troq
 ## Escolhendo as operações
 
 O campo **Operações**, o primeiro da barra (antes do período), vale para **todo o painel**. Ele lista as
-operações do **seu acesso** e abre com todas marcadas.
+operações do **seu acesso** e abre com todas marcadas. Quem tem a permissão de **consultar todas
+as lojas da rede** vê no campo **todas as lojas da rede**, e não só as do seu acesso.
 
 - Clique no campo para abrir a lista. **Selecionar todas** marca ou desmarca todas de uma vez
   (a loja de teste da tecnologia não entra no “todas”).
@@ -528,7 +529,7 @@ ordem se escolhe em **Ordenar por** (e **Primeiro: o maior / o menor**). **Ver**
         },
         {
           q: 'Quais lojas aparecem?',
-          a: 'As **operações do seu acesso**, escolhidas no campo **Operações** (abre com todas marcadas). A única conta que olha a **rede inteira** é o **menor preço** usado no gasto a mais: ele é sempre o da rede, para a referência não mudar com a escolha.',
+          a: 'As **operações do seu acesso** (ou todas as lojas da rede, para quem tem a permissão de **consultar todas as lojas da rede**), escolhidas no campo **Operações** (abre com todas marcadas). A única conta que olha a **rede inteira** é o **menor preço** usado no gasto a mais: ele é sempre o da rede, para a referência não mudar com a escolha.',
         },
         {
           q: 'Por que o Pesquisar ficou desativado?',
@@ -552,8 +553,12 @@ ordem se escolhe em **Ordenar por** (e **Primeiro: o maior / o menor**). **Ver**
           a: 'O campo mostra só as **operações do seu acesso**. Se falta uma loja que você acompanha, peça ao seu gestor para incluí-la no seu acesso.',
         },
         {
+          q: 'Como vejo todas as lojas da rede?',
+          a: 'Com a permissão **consultar todas as lojas da rede** do Dashboard de Preço, junto com a de consultar. Com ela, o campo **Operações** lista todas as lojas da rede e o painel, as abas e o Excel valem para todas as que você escolher. Sem ela, valem só as lojas do seu acesso. É só consulta: a permissão não libera nenhuma alteração.',
+        },
+        {
           q: 'Preciso de outra permissão para exportar para o Excel?',
-          a: 'Não. Quem consulta o Dashboard de Preço também pode usar o **Exportar** do painel, das abas e de cada cartão expandido. O Excel leva só as operações que você escolheu, do seu acesso.',
+          a: 'Não. Quem consulta o Dashboard de Preço também pode usar o **Exportar** do painel, das abas e de cada cartão expandido. O Excel leva só as operações que você escolheu.',
         },
       ],
     },

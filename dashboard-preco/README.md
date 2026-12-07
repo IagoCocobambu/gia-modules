@@ -2,7 +2,7 @@
 
 Módulo do portal GIA (`dashboard-preco`, menu **Dashboards › Planos › Dashboard de Preço**): os preços de
 compra dos itens do plano nas operações do acesso de cada pessoa (campo **Operações**, ao lado do
-período). Três abas no modelo do Dashboard de Contas: **Visão geral**, o painel de cartões (cada
+período) — ou de toda a rede, com a chave `dashboard-preco.ler-rede`. Três abas no modelo do Dashboard de Contas: **Visão geral**, o painel de cartões (cada
 cartão mostra o resumo e expande em tela cheia com o gráfico e a tabela completa, `DataReport`);
 **Comparativos**, as lojas escolhidas lado a lado contra a média, a melhor ou a pior; e **Por
 índice**, o ranking das lojas em cada categoria, item ou no total, em % do faturamento. Só

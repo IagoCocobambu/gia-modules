@@ -107,6 +107,7 @@ export function DashboardPrecoView() {
       ate: periodo.ate,
       operacoes: refsMarcadas,
       rotuloOperacoes: descreverOperacoes(escolhidasAgora, todasDeVerdade),
+      lojas: escolhidasAgora.map((o) => ({ ref: o.ref, nome: o.nome, regiao: o.regiao })),
     })
     return true
   }

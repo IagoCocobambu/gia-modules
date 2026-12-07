@@ -830,7 +830,9 @@ async function __giaPerfilUsuario(user: GiaUser): Promise<GiaPerfilUsuario> {
   }
 }
 function __giaNormRef(ref: unknown): string {
-  return String(ref ?? '').trim().toLowerCase()
+  return String(ref ?? '')
+    .trim()
+    .toLowerCase()
 }
 function __giaBuildContext(body: unknown, req: Request, user: GiaUser): ServerContext<unknown> {
   let row: Promise<__GiaCacheRow> | null = null
@@ -864,7 +866,8 @@ function __giaBuildContext(body: unknown, req: Request, user: GiaUser): ServerCo
     const achado = Number.isFinite(id)
       ? (await armazens()).find((a) => a.localEstoque.id === id)
       : undefined
-    if (!achado) throw new HttpError(403, `destino "${localEstoqueId}" fora do seu escopo de acesso`)
+    if (!achado)
+      throw new HttpError(403, `destino "${localEstoqueId}" fora do seu escopo de acesso`)
     return achado
   }
   let perfil: Promise<GiaPerfilUsuario> | null = null
@@ -940,15 +943,16 @@ function __getClient() {
 function sql<T = unknown[]>(strings: TemplateStringsArray, ...params: unknown[]): Promise<T> {
   return Promise.resolve(__getClient()(strings, ...params) as unknown as Promise<T>)
 }
-function getDbClient() { return Promise.resolve(__getClient()) }
+function getDbClient() {
+  return Promise.resolve(__getClient())
+}
 
 const __giaHandlers: Record<string, ServerHandler<unknown, unknown>> = {}
 const __giaPublicHandlers: Record<string, PublicServerHandler> = {}
 const __giaPublicRotas: { handler: string; segmentos: string[]; methods: string[] }[] = []
 
 // ─── src/server/consumo.ts ──────────────────────────────────────────────
-__giaHandlers["consumo"] = (() => {
-
+__giaHandlers['consumo'] = (() => {
   // Análise de Consumo (docs/conceito.md §15): por LOJA (operação escolhida) e item, no período
   // da barra, a quantidade consumida e o faturamento da loja; a tela divide um pelo outro
   // (consumo por R$ 1 mi faturado, A2).
@@ -1030,7 +1034,9 @@ __giaHandlers["consumo"] = (() => {
     const limite = new Promise<never>((_, rejeitar) => {
       timer = setTimeout(
         () =>
-          rejeitar(new HttpError(504, 'O banco do DW demorou demais para responder. Tente de novo.')),
+          rejeitar(
+            new HttpError(504, 'O banco do DW demorou demais para responder. Tente de novo.')
+          ),
         TIMEOUT_MS
       )
     })
@@ -1187,13 +1193,11 @@ __giaHandlers["consumo"] = (() => {
     return { de, ate, lojas }
   })
 
-
   return __giaHandler
 })() as ServerHandler<unknown, unknown>
 
 // ─── src/server/grafico-lojas.ts ────────────────────────────────────────
-__giaHandlers["grafico-lojas"] = (() => {
-
+__giaHandlers['grafico-lojas'] = (() => {
   // Gráfico Comparativo (Lojas) (docs/conceito.md §17): POR ITEM (GL1 — o painel tirava uma
   // média só de todos os itens e unidades), para cada loja escolhida: o preço médio pago (média
   // dos preços > 0, só os meses com compra), o mínimo, o máximo e os meses com compra; a média
@@ -1308,7 +1312,9 @@ __giaHandlers["grafico-lojas"] = (() => {
     const limite = new Promise<never>((_, rejeitar) => {
       timer = setTimeout(
         () =>
-          rejeitar(new HttpError(504, 'O banco do DW demorou demais para responder. Tente de novo.')),
+          rejeitar(
+            new HttpError(504, 'O banco do DW demorou demais para responder. Tente de novo.')
+          ),
         TIMEOUT_MS
       )
     })
@@ -1661,13 +1667,11 @@ __giaHandlers["grafico-lojas"] = (() => {
     return { de, ate, itens: lista }
   })
 
-
   return __giaHandler
 })() as ServerHandler<unknown, unknown>
 
 // ─── src/server/item-meses.ts ───────────────────────────────────────────
-__giaHandlers["item-meses"] = (() => {
-
+__giaHandlers['item-meses'] = (() => {
   // Preço do item mês a mês (docs/conceito.md §22.1, 03/12/2026): UM item, cada loja escolhida em
   // cada mês do período — o preço médio pago (Σ preço × quantidade ÷ Σ quantidade; sem
   // quantidade, a média dos preços), a quantidade, o pago e o "pelo melhor preço da rede" (menor
@@ -1741,7 +1745,9 @@ __giaHandlers["item-meses"] = (() => {
     const limite = new Promise<never>((_, rejeitar) => {
       timer = setTimeout(
         () =>
-          rejeitar(new HttpError(504, 'O banco do DW demorou demais para responder. Tente de novo.')),
+          rejeitar(
+            new HttpError(504, 'O banco do DW demorou demais para responder. Tente de novo.')
+          ),
         TIMEOUT_MS
       )
     })
@@ -1843,18 +1849,17 @@ __giaHandlers["item-meses"] = (() => {
       }
     })
     lojas.sort(
-      (a, b) => a.loja.localeCompare(b.loja, 'pt-BR', { numeric: true }) || a.mes.localeCompare(b.mes)
+      (a, b) =>
+        a.loja.localeCompare(b.loja, 'pt-BR', { numeric: true }) || a.mes.localeCompare(b.mes)
     )
     return { de, ate, item, lojas }
   })
-
 
   return __giaHandler
 })() as ServerHandler<unknown, unknown>
 
 // ─── src/server/operacoes.ts ────────────────────────────────────────────
-__giaHandlers["operacoes"] = (() => {
-
+__giaHandlers['operacoes'] = (() => {
   // As operações do escopo do usuário, para a escolha de operações da barra de filtros
   // (docs/conceito.md §14). Sem consulta ao DW: a lista é o `ctx.operacoes()` — o mesmo
   // escopo que os outros handlers conferem —, com o estado e a região da rede da Empresa de
@@ -1888,8 +1893,7 @@ __giaHandlers["operacoes"] = (() => {
 })() as ServerHandler<unknown, unknown>
 
 // ─── src/server/por-indice.ts ───────────────────────────────────────────
-__giaHandlers["por-indice"] = (() => {
-
+__giaHandlers['por-indice'] = (() => {
   // Aba Por índice (docs/conceito.md §24): o ranking das lojas escolhidas em cada índice do plano
   // (categoria, item ou o total). Devolve, para cada loja escolhida e cada item que ela comprou no
   // período:
@@ -1970,7 +1974,9 @@ __giaHandlers["por-indice"] = (() => {
     const limite = new Promise<never>((_, rejeitar) => {
       timer = setTimeout(
         () =>
-          rejeitar(new HttpError(504, 'O banco do DW demorou demais para responder. Tente de novo.')),
+          rejeitar(
+            new HttpError(504, 'O banco do DW demorou demais para responder. Tente de novo.')
+          ),
         TIMEOUT_MS
       )
     })
@@ -2158,19 +2164,18 @@ __giaHandlers["por-indice"] = (() => {
     const lojas = [...porLoja.values()]
       .filter((l) => l.valores.length > 0)
       .sort(
-        (a, b) => numeroDaLoja(a.loja) - numeroDaLoja(b.loja) || a.loja.localeCompare(b.loja, 'pt-BR')
+        (a, b) =>
+          numeroDaLoja(a.loja) - numeroDaLoja(b.loja) || a.loja.localeCompare(b.loja, 'pt-BR')
       )
     for (const l of lojas) l.valores.sort((a, b) => a[0] - b[0])
     return { de, ate, itens, lojas }
   })
 
-
   return __giaHandler
 })() as ServerHandler<unknown, unknown>
 
 // ─── src/server/visao-geral.ts ──────────────────────────────────────────
-__giaHandlers["visao-geral"] = (() => {
-
+__giaHandlers['visao-geral'] = (() => {
   // Visão geral (docs/conceito.md §21): o desempenho das operações escolhidas no período, no
   // desenho da Visão geral do Dashboard de Contas (proposta B de
   // docs/artefatos/visao-geral-propostas.html, 03/12/2026).
@@ -2319,7 +2324,9 @@ __giaHandlers["visao-geral"] = (() => {
     const limite = new Promise<never>((_, rejeitar) => {
       timer = setTimeout(
         () =>
-          rejeitar(new HttpError(504, 'O banco do DW demorou demais para responder. Tente de novo.')),
+          rejeitar(
+            new HttpError(504, 'O banco do DW demorou demais para responder. Tente de novo.')
+          ),
         TIMEOUT_MS
       )
     })
@@ -2554,11 +2561,10 @@ __giaHandlers["visao-geral"] = (() => {
     return { de, ate, lojas, categorias, itens, foraDoPadrao, itensNoMes, itensNaRede }
   })
 
-
   return __giaHandler
 })() as ServerHandler<unknown, unknown>
 
-const __MODULE_ID = "dashboard-preco"
+const __MODULE_ID = 'dashboard-preco'
 const __CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -2574,10 +2580,7 @@ const __CORS = {
 const __PUBLIC_PREFIX = '__public'
 
 /** Casa `:nome` do path declarado contra os segmentos da URL. */
-function __giaCasaRota(
-  segmentos: string[],
-  alvo: string[]
-): Record<string, string> | null {
+function __giaCasaRota(segmentos: string[], alvo: string[]): Record<string, string> | null {
   if (segmentos.length !== alvo.length) return null
   const params: Record<string, string> = {}
   for (let i = 0; i < segmentos.length; i++) {
@@ -2639,7 +2642,8 @@ function __giaPublicCtx(req: Request, params: Record<string, string>): PublicSer
         'Cache-Control': 'no-store',
       }),
     noContent: () => new Response(null, { status: 204 }),
-    redirect: (destino, status) => new Response(null, { status: status ?? 302, headers: { Location: destino } }),
+    redirect: (destino, status) =>
+      new Response(null, { status: status ?? 302, headers: { Location: destino } }),
   }
 }
 
@@ -2725,7 +2729,9 @@ Deno.serve(async (req: Request) => {
     // Sai 503, que é o mesmo "dependência fora", e o status original vai no header e no corpo.
     const naBorda = status === 502 || status === 504 ? 503 : status
     return new Response(
-      JSON.stringify(naBorda === status ? { error: message, callId } : { error: message, callId, status }),
+      JSON.stringify(
+        naBorda === status ? { error: message, callId } : { error: message, callId, status }
+      ),
       {
         status: naBorda,
         headers: naBorda === status ? comId : { ...comId, 'x-gia-status-original': String(status) },

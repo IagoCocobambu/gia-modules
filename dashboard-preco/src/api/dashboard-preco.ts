@@ -1,5 +1,8 @@
+import { useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { useCanAccess, useUserEmpresaScope } from '@gia-cb/sdk/permissions'
 import { createServerClient } from '@gia-cb/sdk/server-client'
+import { supabase } from '@gia-cb/sdk/supabase'
 import type {
   ConsumoResposta,
   Consulta,
@@ -14,8 +17,8 @@ import type {
 // (src/server/*.ts no Node); em prod, na Edge Function gerada pelo `gia pack`.
 const server = createServerClient('dashboard-preco')
 
-/** As operações do escopo do usuário, para a escolha de operações da barra de filtros. */
-export function useOperacoes() {
+/** As operações do escopo do usuário, pelo handler — a base da lista e a resposta com autoridade. */
+function useOperacoesDoEscopo() {
   return useQuery({
     queryKey: ['dashboard-preco', 'operacoes'],
     queryFn: () => server.call<OperacaoDoEscopo[]>('operacoes', {}),
@@ -25,6 +28,88 @@ export function useOperacoes() {
     refetchOnReconnect: false,
     retry: 1,
   })
+}
+
+// ── A REDE INTEIRA, PARA QUEM TEM `dashboard-preco.ler-rede` ─────────────────
+//
+// Pedido do usuário (07/12/2026): os Diretores comparam todas as lojas; a Auditoria fica nas do
+// próprio acesso. `ctx.operacoes()` é sempre o escopo de Empresa e a SDK não tem modo amplo para
+// LISTAR, então a rede vem das RPCs do portal `operacoes_da_rede` e `empresas_da_rede` — as
+// mesmas do Dashboard de Contas, criadas pelo time da GIA. Elas são `security definer`, só
+// aceitam chave terminada em `.ler-rede` e conferem que QUEM CHAMA a tem; sem ela, vazio.
+// (Não a tabela `gia.operacoes`: ela tem RLS por escopo e devolveria só as lojas do acesso.)
+//
+// ⚠️ Isto não é o gate: quem decide o que se lê é o servidor, que só aceita loja de fora do
+// escopo para quem tem a mesma chave. Se as RPCs falharem ou não existirem no ambiente, sobra o
+// escopo — a tela se comporta como antes.
+
+const LER_REDE = 'dashboard-preco.ler-rede'
+
+interface LinhaDeOperacao {
+  operacao_ref: string
+  nome_operacao: string | null
+  empresa_id: number
+}
+
+interface LinhaDeEmpresa {
+  empresa_id: number
+  estado: string | null
+  regiao_cb: string | null
+}
+
+function useOperacoesDaRede() {
+  const { all } = useUserEmpresaScope()
+  const lerRede = useCanAccess(LER_REDE)
+  return useQuery({
+    queryKey: ['dashboard-preco', 'operacoes', 'rede'],
+    // Escopo total já vem inteiro do handler; sem a chave não há o que acrescentar.
+    enabled: lerRede && !all,
+    staleTime: 30 * 60_000,
+    retry: 1,
+    queryFn: async (): Promise<OperacaoDoEscopo[]> => {
+      const [ops, emps] = await Promise.all([
+        supabase.rpc('operacoes_da_rede', { p_permissao: LER_REDE }),
+        supabase.rpc('empresas_da_rede', { p_permissao: LER_REDE }),
+      ])
+      if (ops.error) throw ops.error
+      // Sem o cadastro, a loja entra sem estado nem região (cai em "Sem estado"/"Sem região").
+      const porEmpresa = new Map(
+        (((emps.error ? [] : emps.data) as unknown as LinhaDeEmpresa[] | null) ?? []).map((e) => [
+          e.empresa_id,
+          e,
+        ])
+      )
+      return ((ops.data as unknown as LinhaDeOperacao[] | null) ?? []).map((o) => ({
+        ref: o.operacao_ref,
+        nome: o.nome_operacao ?? o.operacao_ref,
+        estado: (porEmpresa.get(o.empresa_id)?.estado ?? '').trim().toUpperCase(),
+        regiao: (porEmpresa.get(o.empresa_id)?.regiao_cb ?? '').trim(),
+      }))
+    },
+  })
+}
+
+/**
+ * As operações da barra de filtros: o escopo do usuário, mais a rede inteira para quem tem
+ * `dashboard-preco.ler-rede`. A soma é pela ref normalizada, e a versão do ESCOPO ganha (é a que
+ * o servidor confirma).
+ */
+export function useOperacoes() {
+  const escopo = useOperacoesDoEscopo()
+  const rede = useOperacoesDaRede()
+  const data = useMemo<OperacaoDoEscopo[] | undefined>(() => {
+    if (!escopo.data) return undefined
+    const porRef = new Map<string, OperacaoDoEscopo>()
+    for (const o of rede.data ?? []) porRef.set(o.ref.trim().toLowerCase(), o)
+    for (const o of escopo.data) porRef.set(o.ref.trim().toLowerCase(), o)
+    return [...porRef.values()]
+  }, [escopo.data, rede.data])
+  return {
+    data,
+    isLoading: escopo.isLoading || rede.isLoading,
+    error: escopo.error,
+    refetch: escopo.refetch,
+  }
 }
 
 /**
@@ -46,6 +131,7 @@ function useAba<T>(handler: string, consulta: Consulta | null) {
         de: consulta!.de,
         ate: consulta!.ate,
         operacoes: consulta!.operacoes,
+        lojas: consulta!.lojas,
       }),
     enabled: consulta !== null,
     staleTime: Infinity,
@@ -91,6 +177,7 @@ export function useItemMeses(consulta: Consulta | null, item: string | null) {
         de: consulta!.de,
         ate: consulta!.ate,
         operacoes: consulta!.operacoes,
+        lojas: consulta!.lojas,
         item: item!,
       }),
     enabled: consulta !== null && item !== null,

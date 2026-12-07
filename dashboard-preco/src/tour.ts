@@ -8,7 +8,7 @@ export const tour = defineTour({
       screen: '/dashboard-preco',
       target: '[data-tour="dashboard-preco-operacoes"]',
       title: 'Operações',
-      body: 'Escolha as **operações** que entram no **painel**. Abre com todas as do seu acesso marcadas; dá para buscar e marcar por **estado** ou por **região**. A escolha vale no próximo **Pesquisar**.',
+      body: 'Escolha as **operações** que entram no **painel**. Abre com todas as do seu acesso marcadas (com a permissão de consultar todas as lojas da rede, a lista traz a rede inteira); dá para buscar e marcar por **estado** ou por **região**. A escolha vale no próximo **Pesquisar**.',
       placement: 'bottom',
     },
     {

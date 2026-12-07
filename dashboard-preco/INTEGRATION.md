@@ -31,7 +31,11 @@ Módulo **só leitura** — não cria tabela nem migration no portal e não grav
 - **Por operação**: os handlers recebem `operacoes` (as refs escolhidas no campo Operações),
   conferem contra o `ctx.operacoes()` (fora do escopo → 403; nenhuma → 422) e filtram os
   planos pela **`loc_ref`, que é a própria ref da operação** (`01 cb`, `36 conc`, `17 vst`).
-  O nome da loja na tela é o do cadastro do portal. O **menor preço** do gasto a mais e a
+  O nome da loja na tela é o do cadastro do portal. Com `dashboard-preco.ler-rede`
+  (`ctx.hasPermission`), aceitam também as refs de fora do escopo que vierem em `lojas` (ref,
+  nome e região, mandados pela tela a partir das RPCs do portal) — o escopo ganha quando a ref
+  está nos dois. O `leitura_ampla` do `_meta.json` fica vazio: o módulo não usa o
+  `requireOperacao(…, { modo: 'leitura' })` (cada chamada buscaria todas as operações). O **menor preço** do gasto a mais e a
   média da rede continuam os da rede inteira.
 - Ficam fora a loja de teste (`999 …`), as linhas de categoria e de total (`is_group`) e, nos
   planos das lojas Coco Bambu, os itens do cardápio Vasto (zerados).
@@ -65,6 +69,12 @@ Módulo **só leitura** — não cria tabela nem migration no portal e não grav
 ## 4. Permissões e erros
 
 - `dashboard-preco.ler` — abrir a tela, consultar as **operações do escopo** do usuário e **exportar** em Excel.
+- `dashboard-preco.ler-rede` — consultar **todas as lojas da rede**, e não só as do escopo. Só
+  funciona **junto com a `.ler`**. Depende das RPCs do portal **`public.operacoes_da_rede`** e
+  **`public.empresas_da_rede`** (as mesmas do Dashboard de Contas; aceitam só chaves terminadas em
+  `.ler-rede` e conferem que quem chama tem a chave). Sem elas no ambiente, o campo Operações
+  mostra só o escopo — a tela não quebra. Público (aviso de 07/12/2026): diretores; a auditoria fica
+  só com a `.ler` (as lojas do seu acesso).
 - `dashboard-preco.exportar` — **reservada**: não libera nada (não precisa atribuir). Só existe
   porque o `gia validate` exige uma chave de ação.
 

@@ -12,6 +12,18 @@ export interface Consulta {
   operacoes: string[]
   /** As operações por extenso, para o Excel (“todas as operações (104)”, “01.CB GOIANIA”…). */
   rotuloOperacoes: string
+  /**
+   * As operações escolhidas com nome e região, como o servidor as recebe. Ele usa estes dados só
+   * para as lojas de FORA do escopo, e só para quem tem `dashboard-preco.ler-rede`.
+   */
+  lojas: LojaDoPedido[]
+}
+
+/** Uma operação escolhida, como vai no corpo do pedido (`lojas`). */
+export interface LojaDoPedido {
+  ref: string
+  nome: string
+  regiao: string
 }
 
 /** Uma operação do escopo do usuário (handler `operacoes`). */

@@ -5,6 +5,14 @@
 Primeira versão, a partir do painel **Plano de Preços** do Superset sobre
 `planos_superset.fato_plano_precos_mat`.
 
+- **Todas as lojas da rede (07/12/2026)**: pedido do usuário — os diretores consultam todas as
+  lojas e a auditoria só as do seu acesso. Chave nova **`dashboard-preco.ler-rede`** (só com a
+  `.ler`): o campo **Operações** lista a rede inteira (RPCs do portal `operacoes_da_rede` e
+  `empresas_da_rede`, como no Dashboard de Contas) e os cinco handlers aceitam as lojas de fora do
+  escopo, com o nome e a região que a tela manda (as do escopo seguem com os do cadastro). Sem a
+  chave, nada muda (fora do escopo → 403). Mocks das duas RPCs no `gia.config.ts`. FAQ, tour, PRD
+  e INTEGRATION atualizados.
+
 - **Consumo por item (07/12/2026)**: pedido do usuário. O cartão **Consumo** mostra sempre um
   item: o seletor lista só os itens (categoria embaixo do nome; a busca acha pelos dois), sem
   “Todos os itens” nem categorias, e abre no item que mais lojas consumiram. A árvore loja →

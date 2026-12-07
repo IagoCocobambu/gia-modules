@@ -24,6 +24,13 @@ import { defineHandler, HttpError, sql } from '@gia-cb/sdk/server'
 // REGRA: handler auto-contido — só importa de @gia-cb/sdk/server. `consultar` é o mesmo do
 // grafico-lojas.ts e do consumo.ts.
 
+/** Uma operação escolhida, como a tela a manda em `lojas` (nome e região para as de fora do escopo). */
+interface LojaDoPedido {
+  ref: string
+  nome: string
+  regiao: string
+}
+
 interface Body {
   /** `AAAA-MM`, o primeiro mês do período. */
   de: string
@@ -31,6 +38,8 @@ interface Body {
   ate: string
   /** As refs das operações escolhidas (`ctx.operacoes()`). */
   operacoes: string[]
+  /** As escolhidas com nome e região (só valem fora do escopo, com `.ler-rede`). */
+  lojas?: LojaDoPedido[]
 }
 
 interface LojaNoMes {
@@ -119,13 +128,20 @@ const TIMEOUT_MS = 30_000
 const FORA_DO_PADRAO = 0.4
 
 /**
- * As operações pedidas, conferidas contra o escopo do usuário (`ctx.operacoes()`): as refs (a
- * `loc_ref` dos planos — docs/conceito.md §20) e o nome de cada uma no cadastro. Nenhuma → 422;
- * alguma fora do escopo → 403.
+ * As operações pedidas: as refs (a `loc_ref` dos planos — docs/conceito.md §20) e o nome de cada
+ * uma. Valem as do escopo do usuário (`ctx.operacoes()`, com o nome do cadastro) e, só para quem
+ * tem `dashboard-preco.ler-rede` (`rede` não nulo), as de fora dele, com o nome que a tela mandou
+ * em `lojas` — a lista da rede vem das RPCs do portal, porque a SDK não tem modo amplo para
+ * LISTAR (o mesmo caminho do Dashboard de Contas). Ref inventada não abre nada: é só chave de
+ * busca no DW, que não acha plano. Nenhuma → 422; alguma fora do alcance → 403.
+ *
+ * ⚠️ DUPLICADA nos cinco handlers de propósito (cada um é empacotado sozinho): mudou aqui, muda
+ * nos cinco.
  */
 function operacoesEscolhidas(
   pedidas: unknown,
-  escopo: Array<{ ref: string; nome: string }>
+  escopo: Array<{ ref: string; nome: string }>,
+  rede: Map<string, LojaDoPedido> | null
 ): { refs: string[]; nomes: string[] } {
   if (!Array.isArray(pedidas) || pedidas.length === 0)
     throw new HttpError(422, 'Escolha ao menos uma operação.')
@@ -133,13 +149,42 @@ function operacoesEscolhidas(
   const refs: string[] = []
   const nomes: string[] = []
   for (const ref of new Set(pedidas.map((p) => String(p).trim().toLowerCase()))) {
-    const nome = porRef.get(ref)
-    if (nome === undefined)
+    const nome = porRef.get(ref) ?? rede?.get(ref)?.nome
+    if (nome === undefined || !ref)
       throw new HttpError(403, 'Uma das operações escolhidas não está no seu acesso.')
     refs.push(ref)
     nomes.push(nome || ref)
   }
   return { refs, nomes }
+}
+
+/**
+ * As lojas que a tela mandou (`lojas`), pela ref normalizada — só para quem tem
+ * `dashboard-preco.ler-rede`; sem a chave, `null`, e a consulta fica no escopo.
+ */
+async function lojasDaRede(ctx: {
+  body: { lojas?: unknown } | undefined
+  hasPermission: (permission: string) => Promise<boolean>
+}): Promise<Map<string, LojaDoPedido> | null> {
+  if (!(await ctx.hasPermission('dashboard-preco.ler-rede'))) return null
+  const out = new Map<string, LojaDoPedido>()
+  for (const l of Array.isArray(ctx.body?.lojas) ? ctx.body.lojas : []) {
+    const ref = String((l as { ref?: unknown })?.ref ?? '')
+      .trim()
+      .toLowerCase()
+    if (!ref || ref.length > 40) continue
+    out.set(ref, {
+      ref,
+      nome:
+        String((l as { nome?: unknown }).nome ?? '')
+          .trim()
+          .slice(0, 120) || ref,
+      regiao: String((l as { regiao?: unknown }).regiao ?? '')
+        .trim()
+        .slice(0, 20),
+    })
+  }
+  return out
 }
 
 /** Consulta ao DW com tempo limite; erro técnico só no log (padrão 14). */
@@ -188,14 +233,20 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
   const indiceDesde = anoDe * 12 + (mesDe - 1) - Math.max(12, tamanho)
   const desde = Math.floor(indiceDesde / 12) * 100 + (indiceDesde % 12) + 1
 
-  const [escopo, empresas] = await Promise.all([ctx.operacoes(), ctx.empresas()])
-  const escolha = operacoesEscolhidas(ctx.body?.operacoes, escopo)
+  const [escopo, empresas, rede] = await Promise.all([
+    ctx.operacoes(),
+    ctx.empresas(),
+    lojasDaRede(ctx),
+  ])
+  const escolha = operacoesEscolhidas(ctx.body?.operacoes, escopo, rede)
   // A região da rede de cada operação escolhida: a da Empresa dela no cadastro do portal.
   const regiaoDaEmpresa = new Map(empresas.map((e) => [e.id, e.regiaoCb ?? '']))
   const regiaoDaRef = new Map(
     escopo.map((o) => [o.ref.trim().toLowerCase(), regiaoDaEmpresa.get(o.empresaId) ?? ''])
   )
-  const regioes = escolha.refs.map((r) => regiaoDaRef.get(r) ?? '')
+  // Loja de fora do escopo (só com `.ler-rede`): a região que a tela mandou — é só o rótulo do
+  // agrupamento por região, não entra em nenhuma conta nem em nenhum acesso.
+  const regioes = escolha.refs.map((r) => regiaoDaRef.get(r) ?? rede?.get(r)?.regiao ?? '')
 
   const linhas = await consultar(
     'visão geral',

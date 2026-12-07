@@ -67,8 +67,10 @@ com a tabela completa.
 
 Mês inicial e final (`SeletorDeCompetencia` do SDK); abre de janeiro do ano corrente até o
 mês corrente. Antes dele, o primeiro campo da barra, **Operações** (docs/conceito.md §14): as
-operações do escopo do usuário, todas marcadas ao abrir; vale para todo o painel. Nada é
-consultado antes do Pesquisar.
+operações do escopo do usuário, todas marcadas ao abrir; vale para todo o painel. Com a chave
+`dashboard-preco.ler-rede` (§5.2), o campo lista **todas as lojas da rede** (RPCs do portal
+`operacoes_da_rede` e `empresas_da_rede`, o mesmo caminho do Dashboard de Contas) e os handlers
+aceitam as de fora do escopo. Nada é consultado antes do Pesquisar.
 
 ### RF-2: Painel de cartões
 
@@ -220,6 +222,10 @@ Nenhum no portal (só leitura do DW).
 ### 5.2 Permissões (obrigatório)
 
 - `dashboard-preco.ler` — abrir, consultar as operações do seu escopo e exportar.
+- `dashboard-preco.ler-rede` — consultar **todas as lojas da rede**, e não só as do escopo
+  (pedido do usuário, 07/12/2026: os diretores veem a rede inteira; a auditoria, só as lojas do
+  seu acesso). Só funciona junto com a `.ler`. O nome termina em `.ler-rede` porque é a única
+  forma que as RPCs do portal aceitam.
 - `dashboard-preco.exportar` — reservada (o `gia validate` exige uma chave de ação).
 
 ### 5.3 Integrações externas
@@ -263,6 +269,11 @@ As regras completas, com exemplos, estão no `docs/conceito.md` §5 e §21.2. Em
 - [x] Fonte oficial (`plano_preco` + faturamento do `plano_conta`), 01/12/2026.
 - [ ] Operação fora do escopo no corpo do pedido → 403; nenhuma → 422 (conferido no código,
       não na homologação).
+- [x] Com `dashboard-preco.ler-rede`: o campo Operações lista as lojas da rede e os 5 handlers
+      aceitam as de fora do escopo (200); sem ela, as mesmas → 403. Nome e região de uma loja do
+      escopo são sempre os do cadastro (conferido no `gia dev` em 07/12/2026, com as RPCs
+      simuladas).
+- [ ] Com `.ler-rede` na homologação: o campo lista a rede inteira (depende das RPCs do portal).
 - [x] Painel, todas as operações, 01–11/2026 × 01–11/2025: pago R$ 278,5 mi (+6,5% nas
       mesmas lojas), gasto a mais R$ 97,5 mi, 53,9% acima do melhor preço, 6,22% do faturamento;
       Período anterior compara com 02–12/2025.
@@ -346,8 +357,15 @@ Sem telemetria própria (o portal registra o acesso à tela).
   das operações — conferir ao subir o SDK.
 - **Q-03 do `couvert` aberto** (SDK): módulo só de leitura precisa declarar uma chave de ação;
   `dashboard-preco.exportar` fica reservada (não libera nada) até a resposta.
-- **Escopo por operação**: cada pessoa vê só as operações do seu acesso; o **menor preço** do
-  gasto a mais continua o da rede inteira (o valor aparece só dentro da conta, não por loja).
+- **Escopo por operação**: cada pessoa vê só as operações do seu acesso, ou a rede inteira com
+  a `dashboard-preco.ler-rede`; o **menor preço** do gasto a mais continua o da rede inteira (o
+  valor aparece só dentro da conta, não por loja).
+- **Lista da rede depende do portal** (`.ler-rede`): as RPCs `operacoes_da_rede` e
+  `empresas_da_rede` precisam existir no ambiente. Sem elas, o campo Operações mostra só o
+  escopo (a tela segue funcionando). Mitigação: INTEGRATION §4 e o aviso de entrega.
+- **Nome e região da loja de fora do escopo vêm da tela** (`.ler-rede`): o servidor não tem como
+  listar a rede pela SDK (`ctx.operacoes()` devolve só o escopo); usa o nome e a região que a
+  tela mandou, só como rótulo. Quem não tem a chave não consegue pedir loja de fora (403).
 - **Operação × plano**: pela `loc_ref` do plano, igual à ref da operação (docs/conceito.md §20).
   Um plano com `loc_ref` que não exista no cadastro só entra nas referências da rede.
 
@@ -364,7 +382,7 @@ DW (Postgres), leitura dos schemas `plano_preco` (planos, resumo, indices) e `pl
 
 ### Decisões pendentes
 
-- Público das permissões (quem usa).
+- Nenhuma (públicos das permissões definidos no aviso de entrega de 07/12/2026).
 
 ## 12. Insumo pra FAQ (obrigatório)
 
@@ -429,3 +447,10 @@ FAQ alinhados à tela atual.
 
 Pedido do usuário: o cartão Consumo mostra sempre um item; o seletor lista só os itens (sem Todos
 os itens nem categorias) e a árvore loja → categoria → item saiu do cartão. RF-6b e RF-7 ajustados.
+
+### 2026-12-07 — lojas da rede para a diretoria
+
+Pedido do usuário: os diretores consultam todas as lojas; a auditoria, só as do seu acesso.
+Chave nova `dashboard-preco.ler-rede` (§5.2), no modelo do Dashboard de Contas: a lista da rede
+vem das RPCs do portal e os handlers aceitam as lojas de fora do escopo só com a chave. RF-1,
+critérios de aceite e riscos ajustados.
