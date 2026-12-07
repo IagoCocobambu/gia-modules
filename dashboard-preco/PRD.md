@@ -72,8 +72,9 @@ consultado antes do Pesquisar.
 
 ### RF-2: Painel de cartões
 
-Uma página só, sem abas (decisão do usuário, 03/12/2026 — docs/conceito.md §21 e §22.1; as 9 abas
-do painel de origem saíram e o conteúdo delas está nos cartões): 4 números (pago, gasto a mais,
+A aba **Visão geral** (as 9 abas do painel de origem saíram em 03/12/2026 e o conteúdo delas está
+nos cartões — docs/conceito.md §21 e §22.1; as abas Comparativos e Por índice vieram em 04/12/2026,
+RF-4a e RF-4b): 4 números (pago, gasto a mais,
 % acima do melhor preço da rede, gasto a mais ÷ faturamento) com a variação contra o **ano
 anterior** ou o **período anterior** (Comparar com), nas mesmas lojas; evolução mês a mês (pago ×
 melhor preço; % acima com a comparação); gasto por categoria (barras com o pago dividido em pelo
