@@ -1,14 +1,17 @@
-Dashboard de Preço 0.1.0 - revisão SDK e primeira entrega - 07/12/2026
+Dashboard de Preço 0.1.0 - revisão SDK, Consumo por item e primeira entrega - 07/12/2026
 
 Entrega
 - Módulo: dashboard-preco ("Dashboard de Preço")
 - Versão: 0.1.0 (primeira entrega, mantida a pedido do usuário; nunca empacotada antes)
-- Pacote: modules-dashboard-preco-0.1.0.tgz (210,1 kB, 69 arquivos, sem .env nem segredos)
+- Pacote: modules-dashboard-preco-0.1.0.tgz (210,2 kB, 69 arquivos, sem .env nem segredos; gerado de novo depois da mudança no Consumo)
 - Menu: Dashboards › Planos › Dashboard de Preço
 - Permissões: dashboard-preco.ler (consultar e exportar) e dashboard-preco.exportar (reservada, não libera nada)
-- Validação SDK: gia validate 52/52, 0 erros, 0 avisos (ESLint do host e tsc sem erros)
+- Validação SDK: gia validate 56/56, 0 erros, 0 avisos (ESLint do host e tsc sem erros)
 - SDK: @gia-cb 0.1.0-alpha.72, fixada nos quatro pacotes (a mesma dos módulos mais novos do workspace)
 - Tipo: só leitura do DW (schemas plano_preco e plano_conta), sem migration nem trava de teste
+
+Mudança pedida depois da revisão
+1. Cartão Consumo sempre por item: o seletor lista só os itens (com a categoria embaixo do nome; a busca acha pelos dois), sem "Todos os itens" nem categorias, e abre no item que mais lojas consumiram (hoje, AÇUCAR REFINADO, 87 lojas). A tabela expandida tem uma linha por loja; a árvore loja → categoria → item saiu do Consumo e continua no Preço do item nas lojas. FAQ, tour, PRD (RF-6b e RF-7), guia e CHANGELOG atualizados.
 
 Incongruências encontradas e corrigidas
 1. A FAQ não tinha perguntas sobre permissão → nova categoria Permissões no Q&A: por que o módulo não aparece no menu, por que faltam lojas no campo Operações e se é preciso outra permissão para exportar. A FAQ tem de cobrir permissões ("por que o botão X sumiu?"). Fonte: conventions.md §14; AGENTS.md padrão 20.
@@ -36,13 +39,13 @@ Não corrigido (decisão ou fora do escopo)
 - Marcar a linha da tabela ao clicar na barra do gráfico - o BarrasRanking é cópia; a melhoria vai antes na referência (dashboard-contas). Está no PRD §8.
 
 Testes
-- gia validate: 52/52, 0 erros, 0 avisos, antes e depois das correções.
-- gia dev: as dicas dos cartões e cabeçalhos e as cores do Gasto por categoria foram conferidas hoje antes da revisão (Playwright, 1440 claro e escuro, e celular 390). A revisão só mudou textos (FAQ, descrição, documentos).
+- gia validate: 52/52 na revisão e 56/56 no pacote final, 0 erros, 0 avisos.
+- gia dev: as dicas dos cartões e cabeçalhos e as cores do Gasto por categoria foram conferidas hoje antes da revisão (Playwright, 1440 claro e escuro, e celular 390). A revisão só mudou textos (FAQ, descrição, documentos). O cartão Consumo foi testado depois da mudança em 1440 px escuro (seletor, busca "camar", troca de item, tela cheia) e 390 px claro: sem rolagem lateral nem erros na página.
 - Falta conferir: a categoria Permissões no painel da FAQ, no navegador; o 403/422 do escopo em homologação (conferido no código).
 
 Arquivos alterados
-- src/faq.ts, src/module.ts
-- PRD.md, README.md, INTEGRATION.md, CHANGELOG.md
+- src/faq.ts, src/tour.ts, src/module.ts, src/components/CartaoConsumo.tsx, src/seletor-por-categoria.tsx
+- PRD.md, README.md, INTEGRATION.md, CHANGELOG.md, docs/conceito.md, docs/guia-do-modulo.md
 - edge-functions/dashboard-preco/ (gerada pelo gia pack)
 
 Pendências com outros times
