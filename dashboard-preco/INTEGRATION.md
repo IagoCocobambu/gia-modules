@@ -67,8 +67,9 @@ Módulo **só leitura** — não cria tabela nem migration no portal e não grav
 - `dashboard-preco.exportar` — **reservada**: não libera nada (não precisa atribuir). Só existe
   porque o `gia validate` exige uma chave de ação.
 
-Grupo na árvore de Grupos e Papéis: Planos › Dashboard de Preço (até 04/12/2026 o nome era
-Plano de Preço; o id, a rota e as chaves continuam `dashboard-preco`).
+Grupo na árvore de Grupos e Papéis: Planos › Dashboard de Preço. Durante o desenvolvimento o
+módulo se chamou `plano-preco`; o id, a rota e as chaves mudaram para `dashboard-preco` em
+07/12/2026, antes da primeira entrega — não há permissão antiga instalada a migrar.
 
 **Erros do handler**: 422 (período ausente ou inválido; nenhuma operação; item vazio ou com mais
 de 200 caracteres no `item-meses`), 403 (sem permissão;

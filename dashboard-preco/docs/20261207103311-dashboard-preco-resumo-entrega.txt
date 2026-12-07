@@ -1,0 +1,51 @@
+Dashboard de Preço 0.1.0 - revisão SDK e primeira entrega - 07/12/2026
+
+Entrega
+- Módulo: dashboard-preco ("Dashboard de Preço")
+- Versão: 0.1.0 (primeira entrega, mantida a pedido do usuário; nunca empacotada antes)
+- Pacote: modules-dashboard-preco-0.1.0.tgz (210,1 kB, 69 arquivos, sem .env nem segredos)
+- Menu: Dashboards › Planos › Dashboard de Preço
+- Permissões: dashboard-preco.ler (consultar e exportar) e dashboard-preco.exportar (reservada, não libera nada)
+- Validação SDK: gia validate 52/52, 0 erros, 0 avisos (ESLint do host e tsc sem erros)
+- SDK: @gia-cb 0.1.0-alpha.72, fixada nos quatro pacotes (a mesma dos módulos mais novos do workspace)
+- Tipo: só leitura do DW (schemas plano_preco e plano_conta), sem migration nem trava de teste
+
+Incongruências encontradas e corrigidas
+1. A FAQ não tinha perguntas sobre permissão → nova categoria Permissões no Q&A: por que o módulo não aparece no menu, por que faltam lojas no campo Operações e se é preciso outra permissão para exportar. A FAQ tem de cobrir permissões ("por que o botão X sumiu?"). Fonte: conventions.md §14; AGENTS.md padrão 20.
+2. A descrição do módulo dizia "em toda a rede" → "nas operações do seu acesso", como a tela funciona desde o campo Operações. Fonte: conventions.md §14 (atualizar junto com o código).
+3. O PRD descrevia uma tela só, sem abas → mapa de telas, fluxos e mockups com as abas Visão geral, Comparativos e Por índice; insumos de FAQ e tour com as abas, as dicas e as permissões; "Última atualização" 07/12/2026; histórico de 04/12 e 07/12; critério "Sem abas" reescrito. Fonte: delivery-checklists.md A e R.1 (PRD alinhado à entrega real).
+4. O Q-03 do couvert (chave de ação em módulo só de leitura) estava só no INTEGRATION → entrou nos riscos do PRD. Fonte: AGENTS.md, regra geral (questionamentos em aberto entram nos riscos do PRD).
+5. O README dizia "uma página só" e não listava as abas Comparativos e Por índice nem as cópias DicaDaGrade, Escolha e janela de colunas → atualizado. Fonte: delivery-checklists.md P.
+6. O INTEGRATION dizia que o id "continua dashboard-preco" desde 04/12 → explica que o módulo se chamou plano-preco no desenvolvimento e mudou em 07/12, antes da primeira entrega, sem permissão antiga a migrar. Fonte: packaging.md Parte 2 (identidade do pacote).
+
+Conferido e já de acordo
+- Estrutura, manifesto, permissões com um groupPath só (Planos › Dashboard de Preço): conventions.md §1 e §18.
+- Handlers: requirePermission em todos e escopo das operações nos 5 que recebem loja; erro técnico só no log com o prefixo [dashboard-preco]; tempo limite de 30 s: dados-externos.md; AGENTS.md padrão 14.
+- Cópias (Dica, MensagemErro, gráficos, DicaDaGrade, Escolha, janela de colunas) iguais às referências, só com o comentário de origem: AGENTS.md padrão 16.
+- Tooltip só pelo Dica (o CartaoKpi é usado sem a dica própria): AGENTS.md padrão 2.
+- FAQ e tour sem citar o sistema antigo nem o Superset: AGENTS.md padrão 4.
+- Tabelas alinhadas à esquerda (o Excel segue a regra dele): AGENTS.md padrão 21.
+- Sem cor nem duração soltas, sem title= nativo, sem localStorage: conventions.md §7, §8 e §13.
+- SDK fixada sem ^ nos quatro pacotes, lock junto: AGENTS.md padrão 15.
+- Exportar pela .ler, com a .exportar reservada: AGENTS.md padrão 20.
+- Fontes lidas: docs do @gia-cb 0.1.0-alpha.72 (delivery-checklists.md e conventions.md inteiros; packaging.md e dados-externos.md nas partes usadas), AGENTS.md da raiz e do módulo.
+
+Não corrigido (decisão ou fora do escopo)
+- Linha "Média das linhas" (summaryRow) na tabela da aba Por índice, contra o padrão 3 do AGENTS.md - decisão do usuário em 04/12/2026, registrada no conceito.
+- Abas em cima (Tabs do SDK), fora do padrão 7 - decisão do usuário, como no Plano de Adega.
+- Marcar a linha da tabela ao clicar na barra do gráfico - o BarrasRanking é cópia; a melhoria vai antes na referência (dashboard-contas). Está no PRD §8.
+
+Testes
+- gia validate: 52/52, 0 erros, 0 avisos, antes e depois das correções.
+- gia dev: as dicas dos cartões e cabeçalhos e as cores do Gasto por categoria foram conferidas hoje antes da revisão (Playwright, 1440 claro e escuro, e celular 390). A revisão só mudou textos (FAQ, descrição, documentos).
+- Falta conferir: a categoria Permissões no painel da FAQ, no navegador; o 403/422 do escopo em homologação (conferido no código).
+
+Arquivos alterados
+- src/faq.ts, src/module.ts
+- PRD.md, README.md, INTEGRATION.md, CHANGELOG.md
+- edge-functions/dashboard-preco/ (gerada pelo gia pack)
+
+Pendências com outros times
+- Time GIA: GRANT SELECT do usuário do DW em produção nas tabelas plano_preco.planos, resumo e indices e plano_conta.planos e resumo (INTEGRATION §2.1); montar Dashboards › Planos › Dashboard de Preço na NAV_TREE; definir o público da permissão dashboard-preco.ler.
+- Time do SDK: Q-01 e Q-02 do módulo (DataReport: célula fixada na linha fixa e barras de rolagem), Q-05 do dashboard-plano-adega (Checkbox com "−") e Q-03 do couvert (chave de ação em módulo só de leitura), todos em aberto com contorno no módulo.
+- Enviar modules-dashboard-preco-0.1.0.tgz ao time do Portal GIA pelo canal combinado.

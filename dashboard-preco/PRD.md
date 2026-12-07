@@ -10,7 +10,7 @@
 | **Autor**              | Iago Pereira                                                       |
 | **Versão do PRD**      | 1.0                                                                |
 | **Status**             | em-review                                                          |
-| **Última atualização** | 2026-12-03                                                         |
+| **Última atualização** | 2026-12-07                                                         |
 | **SDK version mínima** | `@gia-cb/*` `0.1.0-alpha.72` (fixada)                              |
 
 > As decisões com data ficam em `docs/conceito.md`, no repositório do módulo (não vai no pacote).
@@ -197,15 +197,17 @@ cartão expandido. ⚠ no item com preço fora do padrão.
 
 ### 4.1 Mapa de telas
 
-Uma tela (`/dashboard-preco`): barra de filtros → painel de cartões (cada um expande em tela cheia com a tabela).
+Uma tela (`/dashboard-preco`): barra de filtros → abas **Visão geral** (painel de cartões; cada um expande em tela cheia com a tabela), **Comparativos** (RF-4a) e **Por índice** (RF-4b).
 
 ### 4.2 Fluxos principais
 
 Operações e período → Pesquisar → painel → escolher o item (Preço nas lojas, Consumo) → expandir um cartão → buscar, filtrar, ordenar → Exportar.
 
+Operações e período → Pesquisar → aba Comparativos (Comparar com, Mostrar, Colunas, Resumo das colunas) ou aba Por índice (Índices, Mostrar, Linhas, ordenar pelo cabeçalho) → Exportar.
+
 ### 4.3 Wireframes / Mockups
 
-`docs/artefatos/visao-geral-propostas.html` (proposta B) e `docs/artefatos/painel-cartoes-propostas.html` (proposta B), escolhidas em 03/12/2026.
+`docs/artefatos/visao-geral-propostas.html` (proposta B) e `docs/artefatos/painel-cartoes-propostas.html` (proposta B), escolhidas em 03/12/2026; `docs/artefatos/comparativos-propostas.html` (A), `por-indice-propostas.html` (A) e `resumo-colunas-propostas.html` (B), em 04/12/2026; `gasto-categoria-cores-propostas.html` (cores do Gasto por categoria), em 07/12/2026.
 
 ## 5. Requisitos técnicos
 
@@ -268,7 +270,7 @@ As regras completas, com exemplos, estão no `docs/conceito.md` §5 e §21.2. Em
       6.564 linhas.
 - [x] Preços fora do padrão, 2026: 554 no aviso; o aviso abre o cartão em tela cheia com os 554;
       Exportar do cartão baixa a lista.
-- [x] Sem abas: depois do Pesquisar só são chamados `visao-geral`, `grafico-lojas` e `consumo`
+- [x] Na Visão geral, depois do Pesquisar só são chamados `visao-geral`, `grafico-lojas` e `consumo`
       (`item-meses` só ao expandir o cartão do mês a mês com um item).
 - [x] Cartões cobrem as tabelas das abas antigas (03/12/2026, 01–11/2026): gordura vegetal mês a
       mês com 605 linhas (loja × mês), a soma dos meses = o pago do item (R$ 14.823.104); Todos os
@@ -339,6 +341,8 @@ Sem telemetria própria (o portal registra o acesso à tela).
 - **Checkbox do SDK com "−" desfaz o próprio clique** (Selecionar todas, grupos por estado e
   região): questionamento Q-05 do módulo `dashboard-plano-adega`, aberto; contornado no painel
   das operações — conferir ao subir o SDK.
+- **Q-03 do `couvert` aberto** (SDK): módulo só de leitura precisa declarar uma chave de ação;
+  `dashboard-preco.exportar` fica reservada (não libera nada) até a resposta.
 - **Escopo por operação**: cada pessoa vê só as operações do seu acesso; o **menor preço** do
   gasto a mais continua o da rede inteira (o valor aparece só dentro da conta, não por loja).
 - **Operação × plano**: pela `loc_ref` do plano, igual à ref da operação (docs/conceito.md §20).
@@ -364,11 +368,11 @@ DW (Postgres), leitura dos schemas `plano_preco` (planos, resumo, indices) e `pl
 Período, operações e Pesquisar; o painel (os 4 números, Comparar com, preços fora do padrão,
 evolução, composição com a comparação por item, preço do item nas lojas com a média da rede e a
 faixa ±40%, preço do item mês a mês, consumo, desempenho das lojas no período ou mês a mês, gasto
-total ÷ faturamento); expandir um cartão (tabela completa, busca, filtros, colunas, Exportar); itens das lojas Vasto; os dois Exportar; celular.
+total ÷ faturamento); expandir um cartão (tabela completa, busca, filtros, colunas, Exportar); itens das lojas Vasto; os dois Exportar; celular. Aba Comparativos (Comparar com, Mostrar, Colunas, Ganho R$, Resumo das colunas) e aba Por índice (% fat., ⚠ de faturamento, Média das linhas, Linhas por região/estado); as dicas com a conta (só com mouse); permissões.
 
 ## 13. Insumo pra Tour (obrigatório)
 
-Operações → período → Pesquisar → os 4 números → mês a mês (e o botão Expandir) → composição → preço do item nas lojas → preço do item mês a mês → consumo → desempenho das lojas.
+Operações → período → Pesquisar → abas (Visão geral, Comparativos, Por índice) → os 4 números → mês a mês (e o botão Expandir) → composição → preço do item nas lojas → preço do item mês a mês → consumo → desempenho das lojas.
 
 ## 14. Histórico
 
@@ -404,3 +408,16 @@ Preço nas lojas e Consumo também abram em Todos os itens. RF-6b novo.
 
 Botão Geral | Por loja na tabela dos cartões da Evolução; Por loja = árvore loja → mês (proposta A,
 escolha do usuário). RF-6c novo.
+
+### 2026-12-04 — abas Comparativos e Por índice
+
+Pedido do usuário: a tela volta a ter abas — Visão geral (o painel), **Comparativos** (RF-4a,
+proposta A) e **Por índice** (RF-4b, proposta A, handler novo `por-indice`). A linha Média das
+linhas da Por índice fica na tabela por decisão do usuário.
+
+### 2026-12-07 — nome, cores e dicas
+
+Id e nome novos (`dashboard-preco`, “Dashboard de Preço”); Gasto por categoria em azul (pelo
+melhor preço) e amarelo de alerta (gasto a mais); dicas com a conta nos quatro números e nos
+cabeçalhos das tabelas (só com mouse). Revisão de entrega: textos do PRD, README, INTEGRATION e
+FAQ alinhados à tela atual.

@@ -541,6 +541,23 @@ ordem se escolhe em **Ordenar por** (e **Primeiro: o maior / o menor**). **Ver**
       ],
     },
     {
+      category: 'Permissões',
+      items: [
+        {
+          q: 'Por que o Dashboard de Preço não aparece no meu menu?',
+          a: 'Porque o seu acesso ainda não tem a permissão de **consultar o Dashboard de Preço**. Peça ao seu gestor para incluí-la no seu grupo; depois de liberada, o módulo aparece em **Dashboards › Planos**.',
+        },
+        {
+          q: 'Por que algumas lojas não aparecem no campo Operações?',
+          a: 'O campo mostra só as **operações do seu acesso**. Se falta uma loja que você acompanha, peça ao seu gestor para incluí-la no seu acesso.',
+        },
+        {
+          q: 'Preciso de outra permissão para exportar para o Excel?',
+          a: 'Não. Quem consulta o Dashboard de Preço também pode usar o **Exportar** do painel, das abas e de cada cartão expandido. O Excel leva só as operações que você escolheu, do seu acesso.',
+        },
+      ],
+    },
+    {
       category: 'Uso',
       items: [
         {

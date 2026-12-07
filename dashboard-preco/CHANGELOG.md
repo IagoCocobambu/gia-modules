@@ -5,6 +5,11 @@
 Primeira versão, a partir do painel **Plano de Preços** do Superset sobre
 `planos_superset.fato_plano_precos_mat`.
 
+- **Revisão de entrega (07/12/2026)**: conferência contra as docs do SDK alpha.72 e os padrões do
+  workspace. A FAQ ganhou a categoria **Permissões** (menu, operações do acesso e Exportar —
+  `conventions.md` §14); a descrição do módulo diz “nas operações do seu acesso” (não mais “em toda
+  a rede”); PRD (telas, fluxos, insumos de FAQ e tour, riscos com o Q-03 do `couvert`, histórico),
+  README (as três abas) e INTEGRATION (o id antigo `plano-preco`) alinhados à tela atual.
 - **Nome e id novos (07/12/2026)**: pedido do usuário. O módulo passou de `plano-preco`
   (“Dashboard de Preços”) para **`dashboard-preco`** (“**Dashboard de Preço**”), como o
   `dashboard-plano-adega`. Mudam as permissões (`dashboard-preco.ler` e `dashboard-preco.exportar`),
