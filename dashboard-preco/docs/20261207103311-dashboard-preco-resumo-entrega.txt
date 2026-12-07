@@ -3,7 +3,7 @@ Dashboard de Preço 0.1.0 - revisão SDK, Consumo por item, lojas da rede e prim
 Entrega
 - Módulo: dashboard-preco ("Dashboard de Preço")
 - Versão: 0.1.0 (primeira entrega, mantida a pedido do usuário; nunca empacotada antes)
-- Pacote: modules-dashboard-preco-0.1.0.tgz (210,2 kB, 69 arquivos, sem .env nem segredos; gerado de novo depois da mudança no Consumo)
+- Pacote: modules-dashboard-preco-0.1.0.tgz (217,2 kB, 69 arquivos, sem .env nem segredos; gerado de novo depois do Consumo por item e de novo depois da chave dashboard-preco.ler-rede, a pedido do usuário mantendo a 0.1.0)
 - Menu: Dashboards › Planos › Dashboard de Preço
 - Permissões: dashboard-preco.ler (consultar e exportar), dashboard-preco.ler-rede (consultar todas as lojas da rede, junto com a .ler) e dashboard-preco.exportar (reservada, não libera nada)
 - Validação SDK: gia validate 56/56, 0 erros, 0 avisos (ESLint do host e tsc sem erros)

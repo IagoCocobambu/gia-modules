@@ -830,9 +830,7 @@ async function __giaPerfilUsuario(user: GiaUser): Promise<GiaPerfilUsuario> {
   }
 }
 function __giaNormRef(ref: unknown): string {
-  return String(ref ?? '')
-    .trim()
-    .toLowerCase()
+  return String(ref ?? '').trim().toLowerCase()
 }
 function __giaBuildContext(body: unknown, req: Request, user: GiaUser): ServerContext<unknown> {
   let row: Promise<__GiaCacheRow> | null = null
@@ -866,8 +864,7 @@ function __giaBuildContext(body: unknown, req: Request, user: GiaUser): ServerCo
     const achado = Number.isFinite(id)
       ? (await armazens()).find((a) => a.localEstoque.id === id)
       : undefined
-    if (!achado)
-      throw new HttpError(403, `destino "${localEstoqueId}" fora do seu escopo de acesso`)
+    if (!achado) throw new HttpError(403, `destino "${localEstoqueId}" fora do seu escopo de acesso`)
     return achado
   }
   let perfil: Promise<GiaPerfilUsuario> | null = null
@@ -943,16 +940,15 @@ function __getClient() {
 function sql<T = unknown[]>(strings: TemplateStringsArray, ...params: unknown[]): Promise<T> {
   return Promise.resolve(__getClient()(strings, ...params) as unknown as Promise<T>)
 }
-function getDbClient() {
-  return Promise.resolve(__getClient())
-}
+function getDbClient() { return Promise.resolve(__getClient()) }
 
 const __giaHandlers: Record<string, ServerHandler<unknown, unknown>> = {}
 const __giaPublicHandlers: Record<string, PublicServerHandler> = {}
 const __giaPublicRotas: { handler: string; segmentos: string[]; methods: string[] }[] = []
 
 // ─── src/server/consumo.ts ──────────────────────────────────────────────
-__giaHandlers['consumo'] = (() => {
+__giaHandlers["consumo"] = (() => {
+
   // Análise de Consumo (docs/conceito.md §15): por LOJA (operação escolhida) e item, no período
   // da barra, a quantidade consumida e o faturamento da loja; a tela divide um pelo outro
   // (consumo por R$ 1 mi faturado, A2).
@@ -967,11 +963,20 @@ __giaHandlers['consumo'] = (() => {
   //
   // REGRA: handler auto-contido — só importa de @gia-cb/sdk/server.
 
+  /** Uma operação escolhida, como a tela a manda em `lojas` (nome e região para as de fora do escopo). */
+  interface LojaDoPedido {
+    ref: string
+    nome: string
+    regiao: string
+  }
+
   interface Body {
     de: string
     ate: string
     /** As refs das operações escolhidas (`ctx.operacoes()`). */
     operacoes: string[]
+    /** As escolhidas com nome e região (só valem fora do escopo, com `.ler-rede`). */
+    lojas?: LojaDoPedido[]
   }
 
   type Marca = 'CB' | 'Vasto' | 'CB e Vasto'
@@ -1005,13 +1010,20 @@ __giaHandlers['consumo'] = (() => {
   const TIMEOUT_MS = 30_000
 
   /**
-   * As operações pedidas, conferidas contra o escopo do usuário (`ctx.operacoes()`): as refs (a
-   * `loc_ref` dos planos — docs/conceito.md §20) e o nome de cada uma no cadastro. Nenhuma → 422;
-   * alguma fora do escopo → 403.
+   * As operações pedidas: as refs (a `loc_ref` dos planos — docs/conceito.md §20) e o nome de cada
+   * uma. Valem as do escopo do usuário (`ctx.operacoes()`, com o nome do cadastro) e, só para quem
+   * tem `dashboard-preco.ler-rede` (`rede` não nulo), as de fora dele, com o nome que a tela mandou
+   * em `lojas` — a lista da rede vem das RPCs do portal, porque a SDK não tem modo amplo para
+   * LISTAR (o mesmo caminho do Dashboard de Contas). Ref inventada não abre nada: é só chave de
+   * busca no DW, que não acha plano. Nenhuma → 422; alguma fora do alcance → 403.
+   *
+   * ⚠️ DUPLICADA nos cinco handlers de propósito (cada um é empacotado sozinho): mudou aqui, muda
+   * nos cinco.
    */
   function operacoesEscolhidas(
     pedidas: unknown,
-    escopo: Array<{ ref: string; nome: string }>
+    escopo: Array<{ ref: string; nome: string }>,
+    rede: Map<string, LojaDoPedido> | null
   ): { refs: string[]; nomes: string[] } {
     if (!Array.isArray(pedidas) || pedidas.length === 0)
       throw new HttpError(422, 'Escolha ao menos uma operação.')
@@ -1019,13 +1031,42 @@ __giaHandlers['consumo'] = (() => {
     const refs: string[] = []
     const nomes: string[] = []
     for (const ref of new Set(pedidas.map((p) => String(p).trim().toLowerCase()))) {
-      const nome = porRef.get(ref)
-      if (nome === undefined)
+      const nome = porRef.get(ref) ?? rede?.get(ref)?.nome
+      if (nome === undefined || !ref)
         throw new HttpError(403, 'Uma das operações escolhidas não está no seu acesso.')
       refs.push(ref)
       nomes.push(nome || ref)
     }
     return { refs, nomes }
+  }
+
+  /**
+   * As lojas que a tela mandou (`lojas`), pela ref normalizada — só para quem tem
+   * `dashboard-preco.ler-rede`; sem a chave, `null`, e a consulta fica no escopo.
+   */
+  async function lojasDaRede(ctx: {
+    body: { lojas?: unknown } | undefined
+    hasPermission: (permission: string) => Promise<boolean>
+  }): Promise<Map<string, LojaDoPedido> | null> {
+    if (!(await ctx.hasPermission('dashboard-preco.ler-rede'))) return null
+    const out = new Map<string, LojaDoPedido>()
+    for (const l of Array.isArray(ctx.body?.lojas) ? ctx.body.lojas : []) {
+      const ref = String((l as { ref?: unknown })?.ref ?? '')
+        .trim()
+        .toLowerCase()
+      if (!ref || ref.length > 40) continue
+      out.set(ref, {
+        ref,
+        nome:
+          String((l as { nome?: unknown }).nome ?? '')
+            .trim()
+            .slice(0, 120) || ref,
+        regiao: String((l as { regiao?: unknown }).regiao ?? '')
+          .trim()
+          .slice(0, 20),
+      })
+    }
+    return out
   }
 
   /** Consulta ao DW com tempo limite; erro técnico só no log (padrão 14). */
@@ -1034,9 +1075,7 @@ __giaHandlers['consumo'] = (() => {
     const limite = new Promise<never>((_, rejeitar) => {
       timer = setTimeout(
         () =>
-          rejeitar(
-            new HttpError(504, 'O banco do DW demorou demais para responder. Tente de novo.')
-          ),
+          rejeitar(new HttpError(504, 'O banco do DW demorou demais para responder. Tente de novo.')),
         TIMEOUT_MS
       )
     })
@@ -1091,7 +1130,11 @@ __giaHandlers['consumo'] = (() => {
     if (de > ate) throw new HttpError(422, 'O mês inicial vem depois do mês final.')
     const inicio = Number(mDe[1]) * 100 + Number(mDe[2])
     const fim = Number(mAte[1]) * 100 + Number(mAte[2])
-    const escolha = operacoesEscolhidas(ctx.body?.operacoes, await ctx.operacoes())
+    const escolha = operacoesEscolhidas(
+      ctx.body?.operacoes,
+      await ctx.operacoes(),
+      await lojasDaRede(ctx)
+    )
 
     const linhas = await consultar(
       'análise de consumo',
@@ -1193,11 +1236,13 @@ __giaHandlers['consumo'] = (() => {
     return { de, ate, lojas }
   })
 
+
   return __giaHandler
 })() as ServerHandler<unknown, unknown>
 
 // ─── src/server/grafico-lojas.ts ────────────────────────────────────────
-__giaHandlers['grafico-lojas'] = (() => {
+__giaHandlers["grafico-lojas"] = (() => {
+
   // Gráfico Comparativo (Lojas) (docs/conceito.md §17): POR ITEM (GL1 — o painel tirava uma
   // média só de todos os itens e unidades), para cada loja escolhida: o preço médio pago (média
   // dos preços > 0, só os meses com compra), o mínimo, o máximo e os meses com compra; a média
@@ -1212,11 +1257,20 @@ __giaHandlers['grafico-lojas'] = (() => {
   //
   // REGRA: handler auto-contido — só importa de @gia-cb/sdk/server.
 
+  /** Uma operação escolhida, como a tela a manda em `lojas` (nome e região para as de fora do escopo). */
+  interface LojaDoPedido {
+    ref: string
+    nome: string
+    regiao: string
+  }
+
   interface Body {
     de: string
     ate: string
     /** As refs das operações escolhidas (`ctx.operacoes()`). */
     operacoes: string[]
+    /** As escolhidas com nome e região (só valem fora do escopo, com `.ler-rede`). */
+    lojas?: LojaDoPedido[]
   }
 
   type Marca = 'CB' | 'Vasto' | 'CB e Vasto'
@@ -1283,13 +1337,20 @@ __giaHandlers['grafico-lojas'] = (() => {
   const TIMEOUT_MS = 30_000
 
   /**
-   * As operações pedidas, conferidas contra o escopo do usuário (`ctx.operacoes()`): as refs (a
-   * `loc_ref` dos planos — docs/conceito.md §20) e o nome de cada uma no cadastro. Nenhuma → 422;
-   * alguma fora do escopo → 403.
+   * As operações pedidas: as refs (a `loc_ref` dos planos — docs/conceito.md §20) e o nome de cada
+   * uma. Valem as do escopo do usuário (`ctx.operacoes()`, com o nome do cadastro) e, só para quem
+   * tem `dashboard-preco.ler-rede` (`rede` não nulo), as de fora dele, com o nome que a tela mandou
+   * em `lojas` — a lista da rede vem das RPCs do portal, porque a SDK não tem modo amplo para
+   * LISTAR (o mesmo caminho do Dashboard de Contas). Ref inventada não abre nada: é só chave de
+   * busca no DW, que não acha plano. Nenhuma → 422; alguma fora do alcance → 403.
+   *
+   * ⚠️ DUPLICADA nos cinco handlers de propósito (cada um é empacotado sozinho): mudou aqui, muda
+   * nos cinco.
    */
   function operacoesEscolhidas(
     pedidas: unknown,
-    escopo: Array<{ ref: string; nome: string }>
+    escopo: Array<{ ref: string; nome: string }>,
+    rede: Map<string, LojaDoPedido> | null
   ): { refs: string[]; nomes: string[] } {
     if (!Array.isArray(pedidas) || pedidas.length === 0)
       throw new HttpError(422, 'Escolha ao menos uma operação.')
@@ -1297,13 +1358,42 @@ __giaHandlers['grafico-lojas'] = (() => {
     const refs: string[] = []
     const nomes: string[] = []
     for (const ref of new Set(pedidas.map((p) => String(p).trim().toLowerCase()))) {
-      const nome = porRef.get(ref)
-      if (nome === undefined)
+      const nome = porRef.get(ref) ?? rede?.get(ref)?.nome
+      if (nome === undefined || !ref)
         throw new HttpError(403, 'Uma das operações escolhidas não está no seu acesso.')
       refs.push(ref)
       nomes.push(nome || ref)
     }
     return { refs, nomes }
+  }
+
+  /**
+   * As lojas que a tela mandou (`lojas`), pela ref normalizada — só para quem tem
+   * `dashboard-preco.ler-rede`; sem a chave, `null`, e a consulta fica no escopo.
+   */
+  async function lojasDaRede(ctx: {
+    body: { lojas?: unknown } | undefined
+    hasPermission: (permission: string) => Promise<boolean>
+  }): Promise<Map<string, LojaDoPedido> | null> {
+    if (!(await ctx.hasPermission('dashboard-preco.ler-rede'))) return null
+    const out = new Map<string, LojaDoPedido>()
+    for (const l of Array.isArray(ctx.body?.lojas) ? ctx.body.lojas : []) {
+      const ref = String((l as { ref?: unknown })?.ref ?? '')
+        .trim()
+        .toLowerCase()
+      if (!ref || ref.length > 40) continue
+      out.set(ref, {
+        ref,
+        nome:
+          String((l as { nome?: unknown }).nome ?? '')
+            .trim()
+            .slice(0, 120) || ref,
+        regiao: String((l as { regiao?: unknown }).regiao ?? '')
+          .trim()
+          .slice(0, 20),
+      })
+    }
+    return out
   }
 
   /** Consulta ao DW com tempo limite; erro técnico só no log (padrão 14). */
@@ -1312,9 +1402,7 @@ __giaHandlers['grafico-lojas'] = (() => {
     const limite = new Promise<never>((_, rejeitar) => {
       timer = setTimeout(
         () =>
-          rejeitar(
-            new HttpError(504, 'O banco do DW demorou demais para responder. Tente de novo.')
-          ),
+          rejeitar(new HttpError(504, 'O banco do DW demorou demais para responder. Tente de novo.')),
         TIMEOUT_MS
       )
     })
@@ -1376,7 +1464,11 @@ __giaHandlers['grafico-lojas'] = (() => {
     if (de > ate) throw new HttpError(422, 'O mês inicial vem depois do mês final.')
     const inicio = Number(mDe[1]) * 100 + Number(mDe[2])
     const fim = Number(mAte[1]) * 100 + Number(mAte[2])
-    const escolha = operacoesEscolhidas(ctx.body?.operacoes, await ctx.operacoes())
+    const escolha = operacoesEscolhidas(
+      ctx.body?.operacoes,
+      await ctx.operacoes(),
+      await lojasDaRede(ctx)
+    )
 
     const [porLojaEMes, extremos, redeInteira] = await Promise.all([
       consultar(
@@ -1667,11 +1759,13 @@ __giaHandlers['grafico-lojas'] = (() => {
     return { de, ate, itens: lista }
   })
 
+
   return __giaHandler
 })() as ServerHandler<unknown, unknown>
 
 // ─── src/server/item-meses.ts ───────────────────────────────────────────
-__giaHandlers['item-meses'] = (() => {
+__giaHandlers["item-meses"] = (() => {
+
   // Preço do item mês a mês (docs/conceito.md §22.1, 03/12/2026): UM item, cada loja escolhida em
   // cada mês do período — o preço médio pago (Σ preço × quantidade ÷ Σ quantidade; sem
   // quantidade, a média dos preços), a quantidade, o pago e o "pelo melhor preço da rede" (menor
@@ -1682,11 +1776,20 @@ __giaHandlers['item-meses'] = (() => {
   //
   // REGRA: handler auto-contido — só importa de @gia-cb/sdk/server.
 
+  /** Uma operação escolhida, como a tela a manda em `lojas` (nome e região para as de fora do escopo). */
+  interface LojaDoPedido {
+    ref: string
+    nome: string
+    regiao: string
+  }
+
   interface Body {
     de: string
     ate: string
     /** As refs das operações escolhidas (`ctx.operacoes()`). */
     operacoes: string[]
+    /** As escolhidas com nome e região (só valem fora do escopo, com `.ler-rede`). */
+    lojas?: LojaDoPedido[]
     /** A descrição do item (única no plano). */
     item: string
   }
@@ -1716,13 +1819,20 @@ __giaHandlers['item-meses'] = (() => {
   const TIMEOUT_MS = 30_000
 
   /**
-   * As operações pedidas, conferidas contra o escopo do usuário (`ctx.operacoes()`): as refs (a
-   * `loc_ref` dos planos — docs/conceito.md §20) e o nome de cada uma no cadastro. Nenhuma → 422;
-   * alguma fora do escopo → 403.
+   * As operações pedidas: as refs (a `loc_ref` dos planos — docs/conceito.md §20) e o nome de cada
+   * uma. Valem as do escopo do usuário (`ctx.operacoes()`, com o nome do cadastro) e, só para quem
+   * tem `dashboard-preco.ler-rede` (`rede` não nulo), as de fora dele, com o nome que a tela mandou
+   * em `lojas` — a lista da rede vem das RPCs do portal, porque a SDK não tem modo amplo para
+   * LISTAR (o mesmo caminho do Dashboard de Contas). Ref inventada não abre nada: é só chave de
+   * busca no DW, que não acha plano. Nenhuma → 422; alguma fora do alcance → 403.
+   *
+   * ⚠️ DUPLICADA nos cinco handlers de propósito (cada um é empacotado sozinho): mudou aqui, muda
+   * nos cinco.
    */
   function operacoesEscolhidas(
     pedidas: unknown,
-    escopo: Array<{ ref: string; nome: string }>
+    escopo: Array<{ ref: string; nome: string }>,
+    rede: Map<string, LojaDoPedido> | null
   ): { refs: string[]; nomes: string[] } {
     if (!Array.isArray(pedidas) || pedidas.length === 0)
       throw new HttpError(422, 'Escolha ao menos uma operação.')
@@ -1730,13 +1840,42 @@ __giaHandlers['item-meses'] = (() => {
     const refs: string[] = []
     const nomes: string[] = []
     for (const ref of new Set(pedidas.map((p) => String(p).trim().toLowerCase()))) {
-      const nome = porRef.get(ref)
-      if (nome === undefined)
+      const nome = porRef.get(ref) ?? rede?.get(ref)?.nome
+      if (nome === undefined || !ref)
         throw new HttpError(403, 'Uma das operações escolhidas não está no seu acesso.')
       refs.push(ref)
       nomes.push(nome || ref)
     }
     return { refs, nomes }
+  }
+
+  /**
+   * As lojas que a tela mandou (`lojas`), pela ref normalizada — só para quem tem
+   * `dashboard-preco.ler-rede`; sem a chave, `null`, e a consulta fica no escopo.
+   */
+  async function lojasDaRede(ctx: {
+    body: { lojas?: unknown } | undefined
+    hasPermission: (permission: string) => Promise<boolean>
+  }): Promise<Map<string, LojaDoPedido> | null> {
+    if (!(await ctx.hasPermission('dashboard-preco.ler-rede'))) return null
+    const out = new Map<string, LojaDoPedido>()
+    for (const l of Array.isArray(ctx.body?.lojas) ? ctx.body.lojas : []) {
+      const ref = String((l as { ref?: unknown })?.ref ?? '')
+        .trim()
+        .toLowerCase()
+      if (!ref || ref.length > 40) continue
+      out.set(ref, {
+        ref,
+        nome:
+          String((l as { nome?: unknown }).nome ?? '')
+            .trim()
+            .slice(0, 120) || ref,
+        regiao: String((l as { regiao?: unknown }).regiao ?? '')
+          .trim()
+          .slice(0, 20),
+      })
+    }
+    return out
   }
 
   /** Consulta ao DW com tempo limite; erro técnico só no log (padrão 14). */
@@ -1745,9 +1884,7 @@ __giaHandlers['item-meses'] = (() => {
     const limite = new Promise<never>((_, rejeitar) => {
       timer = setTimeout(
         () =>
-          rejeitar(
-            new HttpError(504, 'O banco do DW demorou demais para responder. Tente de novo.')
-          ),
+          rejeitar(new HttpError(504, 'O banco do DW demorou demais para responder. Tente de novo.')),
         TIMEOUT_MS
       )
     })
@@ -1780,7 +1917,11 @@ __giaHandlers['item-meses'] = (() => {
     if (!item || item.length > 200) throw new HttpError(422, 'Escolha um item.')
     const inicio = Number(mDe[1]) * 100 + Number(mDe[2])
     const fim = Number(mAte[1]) * 100 + Number(mAte[2])
-    const escolha = operacoesEscolhidas(ctx.body?.operacoes, await ctx.operacoes())
+    const escolha = operacoesEscolhidas(
+      ctx.body?.operacoes,
+      await ctx.operacoes(),
+      await lojasDaRede(ctx)
+    )
 
     const linhas = await consultar(
       'item mês a mês',
@@ -1849,17 +1990,18 @@ __giaHandlers['item-meses'] = (() => {
       }
     })
     lojas.sort(
-      (a, b) =>
-        a.loja.localeCompare(b.loja, 'pt-BR', { numeric: true }) || a.mes.localeCompare(b.mes)
+      (a, b) => a.loja.localeCompare(b.loja, 'pt-BR', { numeric: true }) || a.mes.localeCompare(b.mes)
     )
     return { de, ate, item, lojas }
   })
+
 
   return __giaHandler
 })() as ServerHandler<unknown, unknown>
 
 // ─── src/server/operacoes.ts ────────────────────────────────────────────
-__giaHandlers['operacoes'] = (() => {
+__giaHandlers["operacoes"] = (() => {
+
   // As operações do escopo do usuário, para a escolha de operações da barra de filtros
   // (docs/conceito.md §14). Sem consulta ao DW: a lista é o `ctx.operacoes()` — o mesmo
   // escopo que os outros handlers conferem —, com o estado e a região da rede da Empresa de
@@ -1893,7 +2035,8 @@ __giaHandlers['operacoes'] = (() => {
 })() as ServerHandler<unknown, unknown>
 
 // ─── src/server/por-indice.ts ───────────────────────────────────────────
-__giaHandlers['por-indice'] = (() => {
+__giaHandlers["por-indice"] = (() => {
+
   // Aba Por índice (docs/conceito.md §24): o ranking das lojas escolhidas em cada índice do plano
   // (categoria, item ou o total). Devolve, para cada loja escolhida e cada item que ela comprou no
   // período:
@@ -1911,11 +2054,20 @@ __giaHandlers['por-indice'] = (() => {
   // REGRA: handler auto-contido — só importa de @gia-cb/sdk/server. `consultar`,
   // `operacoesEscolhidas` e `compararItens` são os mesmos do grafico-lojas.ts.
 
+  /** Uma operação escolhida, como a tela a manda em `lojas` (nome e região para as de fora do escopo). */
+  interface LojaDoPedido {
+    ref: string
+    nome: string
+    regiao: string
+  }
+
   interface Body {
     de: string
     ate: string
     /** As refs das operações escolhidas (`ctx.operacoes()`). */
     operacoes: string[]
+    /** As escolhidas com nome e região (só valem fora do escopo, com `.ler-rede`). */
+    lojas?: LojaDoPedido[]
   }
 
   interface ItemDoPlano {
@@ -1945,13 +2097,20 @@ __giaHandlers['por-indice'] = (() => {
   const TIMEOUT_MS = 30_000
 
   /**
-   * As operações pedidas, conferidas contra o escopo do usuário (`ctx.operacoes()`): as refs (a
-   * `loc_ref` dos planos — docs/conceito.md §20) e o nome de cada uma no cadastro. Nenhuma → 422;
-   * alguma fora do escopo → 403.
+   * As operações pedidas: as refs (a `loc_ref` dos planos — docs/conceito.md §20) e o nome de cada
+   * uma. Valem as do escopo do usuário (`ctx.operacoes()`, com o nome do cadastro) e, só para quem
+   * tem `dashboard-preco.ler-rede` (`rede` não nulo), as de fora dele, com o nome que a tela mandou
+   * em `lojas` — a lista da rede vem das RPCs do portal, porque a SDK não tem modo amplo para
+   * LISTAR (o mesmo caminho do Dashboard de Contas). Ref inventada não abre nada: é só chave de
+   * busca no DW, que não acha plano. Nenhuma → 422; alguma fora do alcance → 403.
+   *
+   * ⚠️ DUPLICADA nos cinco handlers de propósito (cada um é empacotado sozinho): mudou aqui, muda
+   * nos cinco.
    */
   function operacoesEscolhidas(
     pedidas: unknown,
-    escopo: Array<{ ref: string; nome: string }>
+    escopo: Array<{ ref: string; nome: string }>,
+    rede: Map<string, LojaDoPedido> | null
   ): { refs: string[]; nomes: string[] } {
     if (!Array.isArray(pedidas) || pedidas.length === 0)
       throw new HttpError(422, 'Escolha ao menos uma operação.')
@@ -1959,13 +2118,42 @@ __giaHandlers['por-indice'] = (() => {
     const refs: string[] = []
     const nomes: string[] = []
     for (const ref of new Set(pedidas.map((p) => String(p).trim().toLowerCase()))) {
-      const nome = porRef.get(ref)
-      if (nome === undefined)
+      const nome = porRef.get(ref) ?? rede?.get(ref)?.nome
+      if (nome === undefined || !ref)
         throw new HttpError(403, 'Uma das operações escolhidas não está no seu acesso.')
       refs.push(ref)
       nomes.push(nome || ref)
     }
     return { refs, nomes }
+  }
+
+  /**
+   * As lojas que a tela mandou (`lojas`), pela ref normalizada — só para quem tem
+   * `dashboard-preco.ler-rede`; sem a chave, `null`, e a consulta fica no escopo.
+   */
+  async function lojasDaRede(ctx: {
+    body: { lojas?: unknown } | undefined
+    hasPermission: (permission: string) => Promise<boolean>
+  }): Promise<Map<string, LojaDoPedido> | null> {
+    if (!(await ctx.hasPermission('dashboard-preco.ler-rede'))) return null
+    const out = new Map<string, LojaDoPedido>()
+    for (const l of Array.isArray(ctx.body?.lojas) ? ctx.body.lojas : []) {
+      const ref = String((l as { ref?: unknown })?.ref ?? '')
+        .trim()
+        .toLowerCase()
+      if (!ref || ref.length > 40) continue
+      out.set(ref, {
+        ref,
+        nome:
+          String((l as { nome?: unknown }).nome ?? '')
+            .trim()
+            .slice(0, 120) || ref,
+        regiao: String((l as { regiao?: unknown }).regiao ?? '')
+          .trim()
+          .slice(0, 20),
+      })
+    }
+    return out
   }
 
   /** Consulta ao DW com tempo limite; erro técnico só no log (padrão 14). */
@@ -1974,9 +2162,7 @@ __giaHandlers['por-indice'] = (() => {
     const limite = new Promise<never>((_, rejeitar) => {
       timer = setTimeout(
         () =>
-          rejeitar(
-            new HttpError(504, 'O banco do DW demorou demais para responder. Tente de novo.')
-          ),
+          rejeitar(new HttpError(504, 'O banco do DW demorou demais para responder. Tente de novo.')),
         TIMEOUT_MS
       )
     })
@@ -2031,7 +2217,11 @@ __giaHandlers['por-indice'] = (() => {
     if (de > ate) throw new HttpError(422, 'O mês inicial vem depois do mês final.')
     const inicio = Number(mDe[1]) * 100 + Number(mDe[2])
     const fim = Number(mAte[1]) * 100 + Number(mAte[2])
-    const escolha = operacoesEscolhidas(ctx.body?.operacoes, await ctx.operacoes())
+    const escolha = operacoesEscolhidas(
+      ctx.body?.operacoes,
+      await ctx.operacoes(),
+      await lojasDaRede(ctx)
+    )
 
     const linhas = await consultar(
       'por índice',
@@ -2164,18 +2354,19 @@ __giaHandlers['por-indice'] = (() => {
     const lojas = [...porLoja.values()]
       .filter((l) => l.valores.length > 0)
       .sort(
-        (a, b) =>
-          numeroDaLoja(a.loja) - numeroDaLoja(b.loja) || a.loja.localeCompare(b.loja, 'pt-BR')
+        (a, b) => numeroDaLoja(a.loja) - numeroDaLoja(b.loja) || a.loja.localeCompare(b.loja, 'pt-BR')
       )
     for (const l of lojas) l.valores.sort((a, b) => a[0] - b[0])
     return { de, ate, itens, lojas }
   })
 
+
   return __giaHandler
 })() as ServerHandler<unknown, unknown>
 
 // ─── src/server/visao-geral.ts ──────────────────────────────────────────
-__giaHandlers['visao-geral'] = (() => {
+__giaHandlers["visao-geral"] = (() => {
+
   // Visão geral (docs/conceito.md §21): o desempenho das operações escolhidas no período, no
   // desenho da Visão geral do Dashboard de Contas (proposta B de
   // docs/artefatos/visao-geral-propostas.html, 03/12/2026).
@@ -2200,6 +2391,13 @@ __giaHandlers['visao-geral'] = (() => {
   // REGRA: handler auto-contido — só importa de @gia-cb/sdk/server. `consultar` é o mesmo do
   // grafico-lojas.ts e do consumo.ts.
 
+  /** Uma operação escolhida, como a tela a manda em `lojas` (nome e região para as de fora do escopo). */
+  interface LojaDoPedido {
+    ref: string
+    nome: string
+    regiao: string
+  }
+
   interface Body {
     /** `AAAA-MM`, o primeiro mês do período. */
     de: string
@@ -2207,6 +2405,8 @@ __giaHandlers['visao-geral'] = (() => {
     ate: string
     /** As refs das operações escolhidas (`ctx.operacoes()`). */
     operacoes: string[]
+    /** As escolhidas com nome e região (só valem fora do escopo, com `.ler-rede`). */
+    lojas?: LojaDoPedido[]
   }
 
   interface LojaNoMes {
@@ -2295,13 +2495,20 @@ __giaHandlers['visao-geral'] = (() => {
   const FORA_DO_PADRAO = 0.4
 
   /**
-   * As operações pedidas, conferidas contra o escopo do usuário (`ctx.operacoes()`): as refs (a
-   * `loc_ref` dos planos — docs/conceito.md §20) e o nome de cada uma no cadastro. Nenhuma → 422;
-   * alguma fora do escopo → 403.
+   * As operações pedidas: as refs (a `loc_ref` dos planos — docs/conceito.md §20) e o nome de cada
+   * uma. Valem as do escopo do usuário (`ctx.operacoes()`, com o nome do cadastro) e, só para quem
+   * tem `dashboard-preco.ler-rede` (`rede` não nulo), as de fora dele, com o nome que a tela mandou
+   * em `lojas` — a lista da rede vem das RPCs do portal, porque a SDK não tem modo amplo para
+   * LISTAR (o mesmo caminho do Dashboard de Contas). Ref inventada não abre nada: é só chave de
+   * busca no DW, que não acha plano. Nenhuma → 422; alguma fora do alcance → 403.
+   *
+   * ⚠️ DUPLICADA nos cinco handlers de propósito (cada um é empacotado sozinho): mudou aqui, muda
+   * nos cinco.
    */
   function operacoesEscolhidas(
     pedidas: unknown,
-    escopo: Array<{ ref: string; nome: string }>
+    escopo: Array<{ ref: string; nome: string }>,
+    rede: Map<string, LojaDoPedido> | null
   ): { refs: string[]; nomes: string[] } {
     if (!Array.isArray(pedidas) || pedidas.length === 0)
       throw new HttpError(422, 'Escolha ao menos uma operação.')
@@ -2309,13 +2516,42 @@ __giaHandlers['visao-geral'] = (() => {
     const refs: string[] = []
     const nomes: string[] = []
     for (const ref of new Set(pedidas.map((p) => String(p).trim().toLowerCase()))) {
-      const nome = porRef.get(ref)
-      if (nome === undefined)
+      const nome = porRef.get(ref) ?? rede?.get(ref)?.nome
+      if (nome === undefined || !ref)
         throw new HttpError(403, 'Uma das operações escolhidas não está no seu acesso.')
       refs.push(ref)
       nomes.push(nome || ref)
     }
     return { refs, nomes }
+  }
+
+  /**
+   * As lojas que a tela mandou (`lojas`), pela ref normalizada — só para quem tem
+   * `dashboard-preco.ler-rede`; sem a chave, `null`, e a consulta fica no escopo.
+   */
+  async function lojasDaRede(ctx: {
+    body: { lojas?: unknown } | undefined
+    hasPermission: (permission: string) => Promise<boolean>
+  }): Promise<Map<string, LojaDoPedido> | null> {
+    if (!(await ctx.hasPermission('dashboard-preco.ler-rede'))) return null
+    const out = new Map<string, LojaDoPedido>()
+    for (const l of Array.isArray(ctx.body?.lojas) ? ctx.body.lojas : []) {
+      const ref = String((l as { ref?: unknown })?.ref ?? '')
+        .trim()
+        .toLowerCase()
+      if (!ref || ref.length > 40) continue
+      out.set(ref, {
+        ref,
+        nome:
+          String((l as { nome?: unknown }).nome ?? '')
+            .trim()
+            .slice(0, 120) || ref,
+        regiao: String((l as { regiao?: unknown }).regiao ?? '')
+          .trim()
+          .slice(0, 20),
+      })
+    }
+    return out
   }
 
   /** Consulta ao DW com tempo limite; erro técnico só no log (padrão 14). */
@@ -2324,9 +2560,7 @@ __giaHandlers['visao-geral'] = (() => {
     const limite = new Promise<never>((_, rejeitar) => {
       timer = setTimeout(
         () =>
-          rejeitar(
-            new HttpError(504, 'O banco do DW demorou demais para responder. Tente de novo.')
-          ),
+          rejeitar(new HttpError(504, 'O banco do DW demorou demais para responder. Tente de novo.')),
         TIMEOUT_MS
       )
     })
@@ -2366,14 +2600,20 @@ __giaHandlers['visao-geral'] = (() => {
     const indiceDesde = anoDe * 12 + (mesDe - 1) - Math.max(12, tamanho)
     const desde = Math.floor(indiceDesde / 12) * 100 + (indiceDesde % 12) + 1
 
-    const [escopo, empresas] = await Promise.all([ctx.operacoes(), ctx.empresas()])
-    const escolha = operacoesEscolhidas(ctx.body?.operacoes, escopo)
+    const [escopo, empresas, rede] = await Promise.all([
+      ctx.operacoes(),
+      ctx.empresas(),
+      lojasDaRede(ctx),
+    ])
+    const escolha = operacoesEscolhidas(ctx.body?.operacoes, escopo, rede)
     // A região da rede de cada operação escolhida: a da Empresa dela no cadastro do portal.
     const regiaoDaEmpresa = new Map(empresas.map((e) => [e.id, e.regiaoCb ?? '']))
     const regiaoDaRef = new Map(
       escopo.map((o) => [o.ref.trim().toLowerCase(), regiaoDaEmpresa.get(o.empresaId) ?? ''])
     )
-    const regioes = escolha.refs.map((r) => regiaoDaRef.get(r) ?? '')
+    // Loja de fora do escopo (só com `.ler-rede`): a região que a tela mandou — é só o rótulo do
+    // agrupamento por região, não entra em nenhuma conta nem em nenhum acesso.
+    const regioes = escolha.refs.map((r) => regiaoDaRef.get(r) ?? rede?.get(r)?.regiao ?? '')
 
     const linhas = await consultar(
       'visão geral',
@@ -2561,10 +2801,11 @@ __giaHandlers['visao-geral'] = (() => {
     return { de, ate, lojas, categorias, itens, foraDoPadrao, itensNoMes, itensNaRede }
   })
 
+
   return __giaHandler
 })() as ServerHandler<unknown, unknown>
 
-const __MODULE_ID = 'dashboard-preco'
+const __MODULE_ID = "dashboard-preco"
 const __CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -2580,7 +2821,10 @@ const __CORS = {
 const __PUBLIC_PREFIX = '__public'
 
 /** Casa `:nome` do path declarado contra os segmentos da URL. */
-function __giaCasaRota(segmentos: string[], alvo: string[]): Record<string, string> | null {
+function __giaCasaRota(
+  segmentos: string[],
+  alvo: string[]
+): Record<string, string> | null {
   if (segmentos.length !== alvo.length) return null
   const params: Record<string, string> = {}
   for (let i = 0; i < segmentos.length; i++) {
@@ -2642,8 +2886,7 @@ function __giaPublicCtx(req: Request, params: Record<string, string>): PublicSer
         'Cache-Control': 'no-store',
       }),
     noContent: () => new Response(null, { status: 204 }),
-    redirect: (destino, status) =>
-      new Response(null, { status: status ?? 302, headers: { Location: destino } }),
+    redirect: (destino, status) => new Response(null, { status: status ?? 302, headers: { Location: destino } }),
   }
 }
 
@@ -2729,9 +2972,7 @@ Deno.serve(async (req: Request) => {
     // Sai 503, que é o mesmo "dependência fora", e o status original vai no header e no corpo.
     const naBorda = status === 502 || status === 504 ? 503 : status
     return new Response(
-      JSON.stringify(
-        naBorda === status ? { error: message, callId } : { error: message, callId, status }
-      ),
+      JSON.stringify(naBorda === status ? { error: message, callId } : { error: message, callId, status }),
       {
         status: naBorda,
         headers: naBorda === status ? comId : { ...comId, 'x-gia-status-original': String(status) },
