@@ -84,8 +84,8 @@ Regras que valem sempre:
   todas as outras. Por isso vale corrigir a lista de preços fora do padrão (ver 5.10).
 
 **Cores e setas**: nas variações, **seta para cima em vermelho = piorou** (pagou mais) e **seta
-para baixo em verde = melhorou**. Nos gráficos, **verde** é o que custaria pelo melhor preço e
-**laranja** é o gasto a mais.
+para baixo em verde = melhorou**. No Gasto por categoria, **verde** é o que custaria pelo melhor preço e
+**azul** é o gasto a mais (o mesmo azul do ranking de itens ao lado).
 
 ## 4. Como usar a tela, em 4 passos
 
@@ -168,12 +168,12 @@ troca entre a rede somada e uma árvore **loja → mês** (as lojas em ordem de 
 ### 5.4 Composição — "Gasto por categoria"
 
 **O que mostra**: uma barra por categoria, da que mais pagou para a que menos pagou. A **barra
-inteira é o pago**; a parte **verde** é o que custaria pelo melhor preço e a **laranja** é o
+inteira é o pago**; a parte **verde** é o que custaria pelo melhor preço e a **azul** é o
 gasto a mais. À direita, o valor pago e o **% acima**.
 
 **Pergunta que responde**: "Onde está o dinheiro e onde está o desperdício?" Uma categoria pode
 ser a que mais custa e mesmo assim estar quase toda verde (compra bem). Outra pode ser menor, mas
-com mais laranja que verde, ou seja, pagou-se mais que o dobro do melhor preço.
+com mais azul que verde, ou seja, pagou-se mais que o dobro do melhor preço.
 
 Passando o mouse, a dica mostra quantos itens a categoria tem, quantos preços fora do padrão e
 **qual item tem o maior gasto a mais** dentro dela.

@@ -343,7 +343,7 @@ export function AbaVisaoGeral({
           {
             rotulo: 'Gasto a mais',
             valor: aMais,
-            cor: COR.despesas,
+            cor: COR.faturamento,
             formatado: formatMoedaCurta(aMais),
           },
         ],
@@ -695,17 +695,21 @@ export function AbaVisaoGeral({
           <div className="grid grid-cols-1 gap-3 @4xl:grid-cols-2">
             <CartaoPainel
               titulo="Gasto por categoria"
-              descricao="O que cada categoria custou no período: a barra inteira é o pago, a parte verde é o que custaria pelo melhor preço da rede e a laranja é o que se pagou a mais. À direita, o pago e o % acima do melhor preço. Expandido: a árvore categoria → item, na ordem do plano."
+              descricao="O que cada categoria custou no período: a barra inteira é o pago, a parte verde é o que custaria pelo melhor preço da rede e a azul é o que se pagou a mais. À direita, o pago e o % acima do melhor preço. Expandido: a árvore categoria → item, na ordem do plano."
               compacto={compacto}
               grafico={() => (
                 <div className="flex flex-col gap-2">
                   <LegendaDeSeries
                     series={[
                       { id: 'pelo', nome: 'Pelo melhor preço', cor: COR.lucro },
-                      { id: 'aMais', nome: 'Gasto a mais', cor: COR.despesas },
+                      { id: 'aMais', nome: 'Gasto a mais', cor: COR.faturamento },
                     ]}
                   />
-                  <BarrasEmpilhadas itens={barrasDasCategorias} substantivoPlural="categorias" />
+                  <BarrasEmpilhadas
+                    itens={barrasDasCategorias}
+                    substantivoPlural="categorias"
+                    classeDestaque="fill-primary"
+                  />
                 </div>
               )}
               tabela={({ preencher }) => (

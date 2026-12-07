@@ -12,6 +12,11 @@ Primeira versão, a partir do painel **Plano de Preços** do Superset sobre
   Preço · Δ · Ganho R$ contra a média, a melhor ou a pior loja da seleção (conceito §23). Sem
   handler novo (usa o `grafico-lojas`). Cópias do `dashboard-contas`: `DicaDaGrade` e a janela de
   colunas (só as colunas à vista são desenhadas). FAQ, tour e guia do módulo atualizados.
+- **Cores do Gasto por categoria (07/12/2026)**: pedido do usuário, para seguir as cores da
+  Visão geral. A parte do gasto a mais passou de laranja para o azul (o mesmo do ranking de itens
+  ao lado e do Pago na Evolução), e o "% acima" à direita também ficou azul; o pelo melhor preço
+  continua verde-azulado, como na Evolução. O par azul × verde-azulado é o da paleta validada
+  (`graficos.ts`). O aviso laranja dos preços fora do padrão não mudou.
 - **Dicas com a conta nos cartões e nos cabeçalhos (07/12/2026)**: pedido do usuário. Com o
   mouse, os quatro cartões do alto da Visão geral e os cabeçalhos das tabelas (cartões
   expandidos, Comparativos e Por índice) mostram uma frase sobre o número e a conta usada; nos
