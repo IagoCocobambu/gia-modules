@@ -1,0 +1,55 @@
+Dashboard de Preço 0.1.0 - resumo do trabalho de 07/12/2026
+
+Módulo: dashboard-preco ("Dashboard de Preço"), menu Dashboards › Planos › Dashboard de Preço
+Versão: 0.1.0 (primeira entrega; pacote gerado de novo a cada mudança, sem subir a versão)
+SDK: @gia-cb 0.1.0-alpha.72
+Tipo: só leitura do DW (plano de preço e faturamento); não grava nada
+
+1. Revisão de entrega
+- Módulo conferido contra as regras do SDK e os padrões do workspace; textos da FAQ, do PRD, do
+  README e do INTEGRATION alinhados à tela atual (FAQ ganhou a categoria Permissões).
+- Validação: 56/56, 0 erros, 0 avisos.
+
+2. Cartão Consumo por item
+- O cartão Consumo mostra sempre um item; o seletor lista só os itens (sem "Todos os itens" nem
+  categorias) e abre no item que mais lojas consumiram.
+
+3. Aviso de entrega
+- Gerado em HTML e PDF (4 páginas), "Ainda não instalado", entrega em 07/12/2026.
+- Retirada a pendência de liberação do banco: em produção o usuário do DW já lê todas as tabelas.
+
+4. Acesso às lojas: diretoria vê a rede inteira, auditoria só as suas lojas
+- Conferido que o campo Operações lista só as lojas do acesso de cada pessoa e que loja fora do
+  acesso é recusada pelo servidor.
+- Permissão nova dashboard-preco.ler-rede: quem a tem consulta todas as lojas da rede; quem tem
+  só a de consultar continua vendo apenas as lojas do seu acesso.
+- A lista de lojas é pedida de novo quando o acesso da pessoa muda.
+- No ambiente de desenvolvimento, uma lista de lojas de teste permite simular um usuário com
+  poucas lojas.
+
+5. Permissões (públicos confirmados)
+- dashboard-preco.ler (consultar e exportar): Diretores, Diretor de TI, Auditoria e
+  Administração/GIA.
+- dashboard-preco.ler-rede (todas as lojas da rede): Diretores, Diretor de TI e
+  Administração/GIA.
+- dashboard-preco.exportar: não atribuir (só existe porque o portal exige uma chave de ação).
+
+6. Testes
+- Servidor: com a permissão da rede, as 5 consultas aceitam loja de fora do acesso; sem ela,
+  recusam.
+- Tela (1440 px): só com a de consultar, 3 lojas no campo Operações; com a da rede, 104. Trocar a
+  permissão com a tela aberta atualiza a lista. Sem erros na página.
+- Falta conferir na homologação: a lista da rede (depende das funções do portal).
+
+7. Entregáveis
+- Pacote modules-dashboard-preco-0.1.0.tgz (217,5 kB, 69 arquivos), validação sem erros.
+- Aviso de entrega (HTML e PDF) em entregas/2026-12-07/.
+- Resumo da entrega em docs/20261207103311-dashboard-preco-resumo-entrega.txt.
+
+Pendências
+- Enviar o pacote e o aviso ao time do Portal GIA.
+- Time do Portal GIA: montar Dashboards › Planos › Dashboard de Preço no menu, configurar a
+  conexão com o DW e conferir que o ambiente tem as funções operacoes_da_rede e
+  empresas_da_rede (sem elas, quem tem a permissão da rede vê só as lojas do seu acesso).
+- Time do SDK: questionamentos em aberto sobre a tabela (célula fixada e barras de rolagem), a
+  caixa de seleção com "−" e a chave de ação em módulo só de leitura — todos contornados no módulo.
