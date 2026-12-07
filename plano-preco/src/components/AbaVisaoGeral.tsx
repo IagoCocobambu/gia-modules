@@ -8,6 +8,7 @@ import {
   camposLojas,
   camposMeses,
   CAMPOS_FORA,
+  DICA,
   type ItemDoPainel,
   type MesDoPainel,
 } from '../colunas-do-painel'
@@ -28,6 +29,7 @@ import {
   type DesempenhoDaUnidade,
 } from '../visao-geral'
 import { CartaoConsumo } from './CartaoConsumo'
+import { Dica } from './Dica'
 import { CartaoItemMesAMes } from './CartaoItemMesAMes'
 import { CartaoPainel } from './CartaoPainel'
 import { CartaoPrecoNasLojas } from './CartaoPrecoNasLojas'
@@ -59,8 +61,9 @@ import { LinhasNoTempo } from './graficos/LinhasNoTempo'
 // (`DataReport`) embaixo — mês a mês, itens por categoria, itens, lojas ou regiões.
 //
 // A página rola; os gráficos não (decisão do modelo). No celular, quem rola é a tela.
-// Os cartões não levam a dica do `CartaoKpi` (`ajuda`): o tooltip só pelo `Dica`, com mouse
-// (padrão 2) — a conta de cada número está no subtítulo do bloco e na FAQ.
+// Os cartões não levam a dica do `CartaoKpi` (`ajuda`, uma `Tooltip` que abriria no toque): a dica
+// vai por fora, pelo `Dica`, só com mouse (padrão 2). No celular, a conta de cada número está na
+// FAQ.
 
 const TODAS = '__todas'
 
@@ -169,6 +172,21 @@ export function AbaVisaoGeral({
     resumo && resumo.mesesComparacao.length > 0
       ? formatPeriodo(resumo.mesesComparacao[0], resumo.mesesComparacao.at(-1)!)
       : ''
+
+  // A dica de cada cartão do alto (pedido do usuário, 07/12/2026): o que o número é, a conta
+  // (`DICA`, a mesma dos cabeçalhos das tabelas) e o que a seta compara. Só com mouse (padrão 2):
+  // no celular, a FAQ explica os quatro números.
+  const comDica = (texto: string, pontos: boolean, cartao: ReactNode) => (
+    <Dica
+      content={
+        <span className="block max-w-[20rem] whitespace-pre-line text-left">
+          {`${texto}\nSeta: a variação ${rotuloVariacao}${periodoComparacao ? ` (${periodoComparacao})` : ''}${pontos ? ', em pontos percentuais' : ''}, só com as lojas que têm plano nos dois períodos. Vermelho = piorou; verde = melhorou.`}
+        </span>
+      }
+    >
+      <div className="h-full min-w-0 [@media(hover:hover)]:cursor-help">{cartao}</div>
+    </Dica>
+  )
 
   // Categoria do cartão "Itens com mais gasto a mais": recorta o ranking e a tabela. Categoria
   // que não existe na pesquisa nova volta para todas.
@@ -496,51 +514,67 @@ export function AbaVisaoGeral({
           }
         >
           <div className="grid grid-cols-1 gap-2 @sm:grid-cols-2 @4xl:grid-cols-4">
-            <CartaoKpi
-              rotulo="Pago no período"
-              valor={formatMoedaCurta(periodo.pago)}
-              variacao={variacao(mesmasAtual.pago, mesmasAnterior.pago)}
-              melhorQuando="menor"
-              rotuloVariacao={rotuloVariacao}
-              semVariacao="sem plano na comparação"
-              serie={compacto ? undefined : porMes.map((t) => t.pago)}
-              atraso={0}
-            />
-            <CartaoKpi
-              rotulo="Gasto a mais"
-              valor={formatMoedaCurta(periodo.aMais)}
-              variacao={variacao(mesmasAtual.aMais, mesmasAnterior.aMais)}
-              melhorQuando="menor"
-              rotuloVariacao={rotuloVariacao}
-              semVariacao="sem plano na comparação"
-              serie={compacto ? undefined : porMes.map((t) => t.aMais)}
-              atraso={40}
-            />
-            <CartaoKpi
-              rotulo="Acima do melhor preço"
-              valor={pct1(acimaDoMelhor(periodo))}
-              variacao={diferenca(acimaDoMelhor(mesmasAtual), acimaDoMelhor(mesmasAnterior))}
-              tipoVariacao="pontos"
-              melhorQuando="menor"
-              rotuloVariacao={rotuloVariacao}
-              semVariacao="sem plano na comparação"
-              serie={compacto ? undefined : porMes.map((t) => acimaDoMelhor(t))}
-              atraso={80}
-            />
-            <CartaoKpi
-              rotulo="Gasto a mais ÷ faturamento"
-              valor={formatPercentual(rede)}
-              variacao={diferenca(
-                aMaisSobreFaturamento(mesmasAtual),
-                aMaisSobreFaturamento(mesmasAnterior)
-              )}
-              tipoVariacao="pontos"
-              melhorQuando="menor"
-              rotuloVariacao={rotuloVariacao}
-              semVariacao="sem faturamento na comparação"
-              serie={compacto ? undefined : porMes.map((t) => aMaisSobreFaturamento(t))}
-              atraso={120}
-            />
+            {comDica(
+              DICA.pago,
+              false,
+              <CartaoKpi
+                rotulo="Pago no período"
+                valor={formatMoedaCurta(periodo.pago)}
+                variacao={variacao(mesmasAtual.pago, mesmasAnterior.pago)}
+                melhorQuando="menor"
+                rotuloVariacao={rotuloVariacao}
+                semVariacao="sem plano na comparação"
+                serie={compacto ? undefined : porMes.map((t) => t.pago)}
+                atraso={0}
+              />
+            )}
+            {comDica(
+              DICA.aMais,
+              false,
+              <CartaoKpi
+                rotulo="Gasto a mais"
+                valor={formatMoedaCurta(periodo.aMais)}
+                variacao={variacao(mesmasAtual.aMais, mesmasAnterior.aMais)}
+                melhorQuando="menor"
+                rotuloVariacao={rotuloVariacao}
+                semVariacao="sem plano na comparação"
+                serie={compacto ? undefined : porMes.map((t) => t.aMais)}
+                atraso={40}
+              />
+            )}
+            {comDica(
+              DICA.acima,
+              true,
+              <CartaoKpi
+                rotulo="Acima do melhor preço"
+                valor={pct1(acimaDoMelhor(periodo))}
+                variacao={diferenca(acimaDoMelhor(mesmasAtual), acimaDoMelhor(mesmasAnterior))}
+                tipoVariacao="pontos"
+                melhorQuando="menor"
+                rotuloVariacao={rotuloVariacao}
+                semVariacao="sem plano na comparação"
+                serie={compacto ? undefined : porMes.map((t) => acimaDoMelhor(t))}
+                atraso={80}
+              />
+            )}
+            {comDica(
+              DICA.sobreFat,
+              true,
+              <CartaoKpi
+                rotulo="Gasto a mais ÷ faturamento"
+                valor={formatPercentual(rede)}
+                variacao={diferenca(
+                  aMaisSobreFaturamento(mesmasAtual),
+                  aMaisSobreFaturamento(mesmasAnterior)
+                )}
+                tipoVariacao="pontos"
+                melhorQuando="menor"
+                rotuloVariacao={rotuloVariacao}
+                semVariacao="sem faturamento na comparação"
+                serie={compacto ? undefined : porMes.map((t) => aMaisSobreFaturamento(t))}
+                atraso={120}
+              />
+            )}
           </div>
         </Secao>
 

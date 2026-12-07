@@ -135,6 +135,31 @@ const SUBS: Record<Mostrar, Sub[]> = {
 }
 const TITULO_SUB: Record<Sub, string> = { preco: 'Preço', delta: 'Δ', ganho: 'Ganho R$' }
 const LARGURA_SUB: Record<Sub, number> = { preco: 104, delta: 88, ganho: 124 }
+
+// As dicas dos cabeçalhos (pedido do usuário, 07/12/2026): o que a coluna é e a conta, pela
+// `DicaDaGrade` (`data-dica`, só com mouse). No celular, a FAQ explica as mesmas contas.
+function dicaDoSub(sub: Sub, referencia: Referencia): string {
+  const ref = NOME_DA_REFERENCIA[referencia]
+  if (sub === 'preco')
+    return 'O preço médio que a coluna pagou no item, no período. Na linha da categoria, o pago.\nConta: pago ÷ quantidade (sem quantidade, a média dos preços lançados).'
+  if (sub === 'delta')
+    return `Quanto o preço está acima (+) ou abaixo (−) de ${ref}.\nConta: preço ÷ referência − 1. Na categoria: pago ÷ o que as mesmas quantidades custariam na referência − 1.`
+  return `Quanto a coluna economizaria pagando o preço de referência (${ref}): + é economia possível; − é o que ela já economiza. Abaixo de R$ 100, fica em branco.\nConta: (preço − referência) × quantidade.`
+}
+
+const DICA_DA_REF: Record<Referencia, string> = {
+  media:
+    'O preço médio das lojas escolhidas que compraram o item; quem compra mais pesa mais.\nConta: pago somado ÷ quantidade somada.',
+  melhor: 'O menor preço médio do item entre as lojas escolhidas.',
+  pior: 'O maior preço médio do item entre as lojas escolhidas.',
+}
+
+/** O título com a dica, para a `DicaDaGrade`. */
+const tituloComDica = (titulo: string, dica: string) => () => (
+  <span className="[@media(hover:hover)]:cursor-help" data-dica={dica}>
+    {titulo}
+  </span>
+)
 /** Coluna de região ou estado com um número só: largura para o nome e a contagem. */
 const LARGURA_MIN_GRUPO = 112
 
@@ -402,8 +427,8 @@ export function AbaComparativos({ consulta, operacoes, compacto, comTour }: Prop
 
     const refDe = (k: Referencia, titulo: string): ColumnDef<Linha, unknown> => ({
       id: `ref:${k}`,
-      header: titulo,
-      meta: { width: LARGURA_REF, calculadora: false },
+      header: tituloComDica(titulo, DICA_DA_REF[k]),
+      meta: { width: LARGURA_REF, calculadora: false, label: titulo },
       accessorFn: (l) => (l.tipo === 'item' ? l.item.ref[k] : null),
       cell: ({ row }) => {
         const l = row.original
@@ -469,10 +494,11 @@ export function AbaComparativos({ consulta, operacoes, compacto, comTour }: Prop
       ),
       columns: subs.map<ColumnDef<Linha, unknown>>((sub) => ({
         id: `${col.id}:${sub}`,
-        header: TITULO_SUB[sub],
+        header: tituloComDica(TITULO_SUB[sub], dicaDoSub(sub, referenciaExibida)),
         meta: {
           width: subs.length === 1 ? larguraBloco : LARGURA_SUB[sub],
           calculadora: false,
+          label: TITULO_SUB[sub],
         },
         accessorFn: (l) => {
           const c =

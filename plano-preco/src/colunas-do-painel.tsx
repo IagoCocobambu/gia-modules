@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { TriangleAlert } from 'lucide-react'
 import type { ColumnDef } from '@gia-cb/ui'
 import { cn } from '@gia-cb/ui/cn'
+import { Dica } from './components/Dica'
 import type { ColunaDoExcel } from './exportar'
 import {
   formatConsumo,
@@ -44,6 +45,8 @@ export interface Campo<T> {
   celula?: (linha: T) => ReactNode
   /** Começa escondida na tela (o botão de colunas a mostra); vai sempre no Excel. */
   oculta?: boolean
+  /** A dica do cabeçalho: o que a coluna é e a conta (`DICA`). Só com mouse (padrão 2). */
+  dica?: string
   /**
    * O valor na linha de um GRUPO da árvore (`TabelaEmArvore`), a partir dos itens dele (ex.: a
    * soma do pago). Sem ele, a linha do grupo fica vazia na coluna — preço e quantidade não se
@@ -93,12 +96,118 @@ export function valorDoCampo<T>(campo: Campo<T>, v: string | number | null, grup
 
 export const calculadoraDoTipo = (tipo: Tipo) => CALCULADORA[tipo]
 
+// ── AS DICAS (pedido do usuário, 07/12/2026) ────────────────────────────────
+//
+// O que cada número é, numa frase, e a conta — nos cabeçalhos das tabelas e nos quatro cartões
+// do alto da Visão geral. Uma parte por linha (`\n`: a dica quebra nelas). As mesmas contas da
+// FAQ ("Os quatro números" e as seções de cada cartão), que é onde o celular as encontra: no toque
+// não há dica (padrão 2).
+
+const CONTA_ACIMA =
+  'Conta: pago ÷ pelo melhor preço − 1. Ex.: 50% = R$ 1,50 pagos para cada R$ 1,00.'
+
+export const DICA = {
+  pago: 'O que as lojas pagaram nas compras do plano.\nConta: Σ preço × quantidade.',
+  pelo: 'Quanto as mesmas compras custariam pelo menor preço pago na rede pelo mesmo produto, no mês.\nConta: Σ menor preço da rede no mês × quantidade.',
+  aMais:
+    'O que se pagou acima do menor preço da rede.\nConta: pago − pelo melhor preço = Σ (preço pago − menor preço da rede no mês) × quantidade. O menor preço é sempre o da rede inteira, mesmo com poucas operações escolhidas.',
+  acima: `Quanto o pago ficou acima do que as mesmas compras custariam pelo melhor preço da rede.\n${CONTA_ACIMA}`,
+  faturamento:
+    'O faturamento das lojas, só nos meses em que a loja tem faturamento (os mesmos meses das divisões por faturamento).',
+  sobreFat:
+    'Quanto da receita foi no que se pagou acima do melhor preço.\nConta: gasto a mais ÷ faturamento, só nos meses em que a loja tem faturamento.',
+  pagoSobreFat:
+    'Quanto da receita foi para as compras do plano. Loja que compra para outras fica alta.\nConta: pago ÷ faturamento, só nos meses em que a loja tem faturamento.',
+  quantidade: 'Quanto foi comprado, na unidade do item.\nConta: Σ quantidade.',
+  unidade: 'A unidade do item no plano (kg, litro, unidade…). Preço e quantidade valem nela.',
+  medio:
+    'O preço médio pago no período.\nConta: pago ÷ quantidade (sem quantidade, a média dos preços lançados).',
+  pagoComp:
+    'O pago no item no período do Comparar com, por todas as operações escolhidas (não só as mesmas lojas).',
+  varPago: 'Quanto o pago mudou contra o Comparar com.\nConta: pago ÷ pago da comparação − 1.',
+  quantidadeComp: 'A quantidade comprada no período do Comparar com.',
+  medioComp:
+    'O preço médio no período do Comparar com.\nConta: pago da comparação ÷ quantidade da comparação.',
+  varMedio:
+    'Quanto o preço médio mudou contra o Comparar com.\nConta: preço médio ÷ preço médio da comparação − 1.',
+  menorDoItem: 'O menor preço lançado no item pelas lojas escolhidas, no período.',
+  maiorDoItem: 'O maior preço lançado no item pelas lojas escolhidas, no período.',
+  lojaMenor: 'A loja que lançou o menor preço.',
+  mesMenor: 'O mês (ou os meses) do menor preço.',
+  lojaMaior: 'A loja que lançou o maior preço.',
+  mesMaior: 'O mês (ou os meses) do maior preço.',
+  marca: 'De que marca são as lojas que compraram o item: Coco Bambu, Vasto ou as duas.',
+  lojasDoItem: 'Quantas lojas escolhidas compraram o item no período.',
+  fora: 'Quantos preços do item foram lançados abaixo de 40% da mediana da rede no mesmo mês — em geral, preço de outra unidade. Eles entram nas contas como foram lançados.',
+  indice: 'O número do item no plano (1.1, 1.2…).',
+  lojasDoMes: 'Quantas lojas escolhidas têm plano no mês.',
+  mesComp: 'O mês com que esta linha é comparada (Comparar com).',
+  acimaComp: `O acima do melhor preço no mês da comparação.\n${CONTA_ACIMA}`,
+  difAcima:
+    'Quanto o acima do melhor preço mudou contra o mês da comparação, em pontos percentuais.\nConta: acima do mês − acima do mês da comparação.',
+  regiao: 'A região da loja no cadastro do portal.',
+  lojasDaRegiao: 'Quantas lojas escolhidas a região soma.',
+  menorDaLoja: 'O menor preço que a loja lançou no item, no período.',
+  maiorDaLoja: 'O maior preço que a loja lançou no item, no período.',
+  mesesComCompra: 'Em quantos meses do período a loja comprou o item.',
+  medioRede:
+    'O preço médio do item na rede inteira (todas as lojas, não só as escolhidas), no período.\nConta: pago da rede ÷ quantidade da rede.',
+  vsRede:
+    'Quanto o preço médio da loja ficou acima (+) ou abaixo (−) do preço médio da rede.\nConta: preço médio ÷ preço médio da rede − 1.',
+  faixa:
+    'Acima da faixa: mais de 40% acima do preço médio da rede. Abaixo da faixa: mais de 40% abaixo (em geral, preço de outra unidade). Entre os dois: Dentro.',
+  atual:
+    'O preço médio do último mês em que a loja comprou o item.\nConta: pago ÷ quantidade, nesse mês.',
+  mesAtual: 'O último mês em que a loja comprou o item.',
+  varPeriodo:
+    'Quanto o preço mudou do primeiro ao último mês em que a loja comprou.\nConta: preço do último mês ÷ preço do primeiro mês − 1.',
+  medioNoMes: 'O preço médio que a loja pagou no mês.\nConta: pago ÷ quantidade, no mês.',
+  menorRede: 'O menor preço pago pelo item na rede inteira, no mês. É o melhor preço das contas.',
+  medioRedeNoMes:
+    'O preço médio do item na rede inteira, no mês.\nConta: pago da rede ÷ quantidade da rede, no mês.',
+  porMilhao:
+    'Quanto a loja consumiu do item para cada R$ 1 milhão faturado: compara lojas de tamanhos diferentes.\nConta: quantidade ÷ faturamento da loja × 1.000.000.',
+  faturamentoDaLoja: 'O faturamento da loja no período.',
+  precoLancado: 'O preço que a loja lançou no plano, na unidade do item.',
+  mediana: 'A mediana dos preços do mesmo item no mesmo mês, na rede inteira.',
+  proporcao:
+    'Quanto o preço lançado é da mediana da rede. Abaixo de 40%, é fora do padrão.\nConta: preço lançado ÷ mediana.',
+} satisfies Record<string, string>
+
+/** As colunas dos meses (e do Período) da árvore do mês a mês, conforme o que mostram. */
+const DICA_DO_MES: Record<MedidaDoMes, string> = {
+  preco: 'O preço médio pago pelas lojas escolhidas.\nConta: pago ÷ quantidade.',
+  acima: `Quanto o pago ficou acima do que as mesmas compras custariam pelo melhor preço da rede.\n${CONTA_ACIMA}`,
+  pago: DICA.pago,
+  quantidade: DICA.quantidade,
+}
+
+/**
+ * O cabeçalho da coluna: o título e, com mouse, a dica do campo (`Dica`, padrão 2). O
+ * `meta.label` (em quem chama) mantém o nome da coluna no menu de colunas e no cartão do
+ * celular, que leem o `header` só quando ele é texto.
+ */
+export function cabecalhoDoCampo<R>(c: {
+  titulo: string
+  dica?: string
+}): ColumnDef<R, unknown>['header'] {
+  const { dica, titulo } = c
+  if (!dica) return titulo
+  return () => (
+    <Dica
+      content={<span className="block max-w-[20rem] whitespace-pre-line text-left">{dica}</span>}
+    >
+      <span className="[@media(hover:hover)]:cursor-help">{titulo}</span>
+    </Dica>
+  )
+}
+
 export function colunasDosCampos<T>(campos: Campo<T>[]): ColumnDef<T, unknown>[] {
   return campos.map((c) => ({
     id: c.id,
-    header: c.titulo,
+    header: cabecalhoDoCampo<T>(c),
     accessorFn: c.valor,
-    meta: { mobile: c.mobile, calculadora: CALCULADORA[c.tipo] },
+    meta: { mobile: c.mobile, calculadora: CALCULADORA[c.tipo], label: c.titulo },
     cell: ({ row }) => (c.celula ? c.celula(row.original) : valorDoCampo(c, c.valor(row.original))),
   }))
 }
@@ -169,6 +278,7 @@ export function camposItens(nomeComparacao: string): Campo<ItemDoPainel>[] {
     {
       id: 'aMais',
       titulo: 'Gasto a mais',
+      dica: DICA.aMais,
       tipo: 'moeda',
       valor: aMais,
       noGrupo: (is) => aMais(somaDosItens(is)),
@@ -179,6 +289,7 @@ export function camposItens(nomeComparacao: string): Campo<ItemDoPainel>[] {
     {
       id: 'acima',
       titulo: 'Acima do melhor preço',
+      dica: DICA.acima,
       tipo: 'pct',
       valor: acima,
       noGrupo: (is) => acima(somaDosItens(is)),
@@ -188,6 +299,7 @@ export function camposItens(nomeComparacao: string): Campo<ItemDoPainel>[] {
     {
       id: 'pago',
       titulo: 'Pago',
+      dica: DICA.pago,
       tipo: 'moeda',
       valor: (i) => i.pago,
       noGrupo: (is) => somaDosItens(is).pago,
@@ -197,6 +309,7 @@ export function camposItens(nomeComparacao: string): Campo<ItemDoPainel>[] {
     {
       id: 'pagoComp',
       titulo: `Pago ${nomeComparacao}`,
+      dica: DICA.pagoComp,
       tipo: 'moeda',
       valor: (i) => i.comp?.pago ?? null,
       noGrupo: pagoComparado,
@@ -206,6 +319,7 @@ export function camposItens(nomeComparacao: string): Campo<ItemDoPainel>[] {
     {
       id: 'varPago',
       titulo: 'Variação do pago',
+      dica: DICA.varPago,
       tipo: 'variacao',
       valor: (i) => variacaoDe(i.pago, i.comp?.pago ?? null),
       noGrupo: (is) => variacaoDe(somaDosItens(is).pago, pagoComparado(is)),
@@ -215,6 +329,7 @@ export function camposItens(nomeComparacao: string): Campo<ItemDoPainel>[] {
     {
       id: 'quantidade',
       titulo: 'Quantidade',
+      dica: DICA.quantidade,
       tipo: 'numero',
       valor: (i) => i.quantidade,
       mobile: 'detail',
@@ -223,6 +338,7 @@ export function camposItens(nomeComparacao: string): Campo<ItemDoPainel>[] {
     {
       id: 'quantidadeComp',
       titulo: `Quantidade ${nomeComparacao}`,
+      dica: DICA.quantidadeComp,
       tipo: 'numero',
       valor: (i) => i.comp?.quantidade ?? null,
       mobile: 'detail',
@@ -231,6 +347,7 @@ export function camposItens(nomeComparacao: string): Campo<ItemDoPainel>[] {
     {
       id: 'unidade',
       titulo: 'Unidade',
+      dica: DICA.unidade,
       tipo: 'texto',
       valor: (i) => formatUnidade(i.medida) || null,
       mobile: 'detail',
@@ -239,6 +356,7 @@ export function camposItens(nomeComparacao: string): Campo<ItemDoPainel>[] {
     {
       id: 'medio',
       titulo: 'Preço médio',
+      dica: DICA.medio,
       tipo: 'moeda',
       valor: (i) => precoMedio(i.pago, i.quantidade),
       mobile: 'detail',
@@ -247,6 +365,7 @@ export function camposItens(nomeComparacao: string): Campo<ItemDoPainel>[] {
     {
       id: 'medioComp',
       titulo: `Preço médio ${nomeComparacao}`,
+      dica: DICA.medioComp,
       tipo: 'moeda',
       valor: (i) => (i.comp ? precoMedio(i.comp.pago, i.comp.quantidade) : null),
       mobile: 'detail',
@@ -255,6 +374,7 @@ export function camposItens(nomeComparacao: string): Campo<ItemDoPainel>[] {
     {
       id: 'varMedio',
       titulo: 'Variação do preço',
+      dica: DICA.varMedio,
       tipo: 'variacao',
       valor: (i) =>
         variacaoDe(
@@ -267,6 +387,7 @@ export function camposItens(nomeComparacao: string): Campo<ItemDoPainel>[] {
     {
       id: 'menor',
       titulo: 'Menor preço',
+      dica: DICA.menorDoItem,
       tipo: 'moeda',
       valor: (i) => i.menor,
       mobile: 'detail',
@@ -275,6 +396,7 @@ export function camposItens(nomeComparacao: string): Campo<ItemDoPainel>[] {
     {
       id: 'lojaMenor',
       titulo: 'Loja do menor preço',
+      dica: DICA.lojaMenor,
       tipo: 'texto',
       valor: (i) => i.menorEm?.loja ?? null,
       mobile: 'detail',
@@ -283,6 +405,7 @@ export function camposItens(nomeComparacao: string): Campo<ItemDoPainel>[] {
     {
       id: 'mesMenor',
       titulo: 'Mês do menor preço',
+      dica: DICA.mesMenor,
       tipo: 'texto',
       valor: (i) => (i.menorEm ? mesesPorExtenso(i.menorEm.meses) : null),
       mobile: 'detail',
@@ -291,6 +414,7 @@ export function camposItens(nomeComparacao: string): Campo<ItemDoPainel>[] {
     {
       id: 'maior',
       titulo: 'Maior preço',
+      dica: DICA.maiorDoItem,
       tipo: 'moeda',
       valor: (i) => i.maior,
       mobile: 'detail',
@@ -299,6 +423,7 @@ export function camposItens(nomeComparacao: string): Campo<ItemDoPainel>[] {
     {
       id: 'lojaMaior',
       titulo: 'Loja do maior preço',
+      dica: DICA.lojaMaior,
       tipo: 'texto',
       valor: (i) => i.maiorEm?.loja ?? null,
       mobile: 'detail',
@@ -307,6 +432,7 @@ export function camposItens(nomeComparacao: string): Campo<ItemDoPainel>[] {
     {
       id: 'mesMaior',
       titulo: 'Mês do maior preço',
+      dica: DICA.mesMaior,
       tipo: 'texto',
       valor: (i) => (i.maiorEm ? mesesPorExtenso(i.maiorEm.meses) : null),
       mobile: 'detail',
@@ -323,6 +449,7 @@ export function camposItens(nomeComparacao: string): Campo<ItemDoPainel>[] {
     {
       id: 'marca',
       titulo: 'Marca',
+      dica: DICA.marca,
       tipo: 'texto',
       valor: (i) => i.marca,
       mobile: 'detail',
@@ -331,6 +458,7 @@ export function camposItens(nomeComparacao: string): Campo<ItemDoPainel>[] {
     {
       id: 'lojas',
       titulo: 'Lojas',
+      dica: DICA.lojasDoItem,
       tipo: 'numero',
       valor: (i) => i.lojas,
       mobile: 'detail',
@@ -339,6 +467,7 @@ export function camposItens(nomeComparacao: string): Campo<ItemDoPainel>[] {
     {
       id: 'fora',
       titulo: 'Preços fora do padrão',
+      dica: DICA.fora,
       tipo: 'numero',
       valor: (i) => i.foraDoPadrao || null,
       noGrupo: (is) => is.reduce((s, i) => s + i.foraDoPadrao, 0) || null,
@@ -349,6 +478,7 @@ export function camposItens(nomeComparacao: string): Campo<ItemDoPainel>[] {
       // O número no plano só no Excel por padrão (R13: na tela, o item sem o número).
       id: 'indice',
       titulo: 'Nº no plano',
+      dica: DICA.indice,
       tipo: 'texto',
       valor: (i) => i.indice || null,
       mobile: 'detail',
@@ -385,6 +515,7 @@ export function camposMeses(nomeComparacao: string): Campo<MesDoPainel>[] {
     {
       id: 'lojas',
       titulo: 'Lojas',
+      dica: DICA.lojasDoMes,
       tipo: 'numero',
       valor: (m) => m.totais.lojas,
       mobile: 'detail',
@@ -393,6 +524,7 @@ export function camposMeses(nomeComparacao: string): Campo<MesDoPainel>[] {
     {
       id: 'pago',
       titulo: 'Pago',
+      dica: DICA.pago,
       tipo: 'moeda',
       valor: (m) => m.totais.pago,
       noGrupo: (ms) => soma(ms).pago,
@@ -402,6 +534,7 @@ export function camposMeses(nomeComparacao: string): Campo<MesDoPainel>[] {
     {
       id: 'pelo',
       titulo: 'Pelo melhor preço',
+      dica: DICA.pelo,
       tipo: 'moeda',
       valor: (m) => m.totais.pelo,
       noGrupo: (ms) => soma(ms).pelo,
@@ -411,6 +544,7 @@ export function camposMeses(nomeComparacao: string): Campo<MesDoPainel>[] {
     {
       id: 'aMais',
       titulo: 'Gasto a mais',
+      dica: DICA.aMais,
       tipo: 'moeda',
       valor: (m) => m.totais.aMais,
       noGrupo: (ms) => soma(ms).aMais,
@@ -421,6 +555,7 @@ export function camposMeses(nomeComparacao: string): Campo<MesDoPainel>[] {
     {
       id: 'acima',
       titulo: 'Acima do melhor preço',
+      dica: DICA.acima,
       tipo: 'pct',
       valor: (m) => acimaDoMelhor(m.totais),
       noGrupo: (ms) => acimaDoMelhor(soma(ms)),
@@ -430,6 +565,7 @@ export function camposMeses(nomeComparacao: string): Campo<MesDoPainel>[] {
     {
       id: 'faturamento',
       titulo: 'Faturamento',
+      dica: DICA.faturamento,
       tipo: 'moeda',
       valor: (m) => m.totais.faturamento || null,
       noGrupo: (ms) => soma(ms).faturamento || null,
@@ -439,6 +575,7 @@ export function camposMeses(nomeComparacao: string): Campo<MesDoPainel>[] {
     {
       id: 'sobreFat',
       titulo: 'Gasto a mais ÷ faturamento',
+      dica: DICA.sobreFat,
       tipo: 'pct',
       valor: (m) => aMaisSobreFaturamento(m.totais),
       noGrupo: (ms) => aMaisSobreFaturamento(soma(ms)),
@@ -448,6 +585,7 @@ export function camposMeses(nomeComparacao: string): Campo<MesDoPainel>[] {
     {
       id: 'pagoSobreFat',
       titulo: 'Gasto total ÷ faturamento',
+      dica: DICA.pagoSobreFat,
       tipo: 'pct',
       valor: (m) => pagoSobreFaturamento(m.totais),
       noGrupo: (ms) => pagoSobreFaturamento(soma(ms)),
@@ -457,6 +595,7 @@ export function camposMeses(nomeComparacao: string): Campo<MesDoPainel>[] {
     {
       id: 'mesComp',
       titulo: `Mês ${nomeComparacao}`,
+      dica: DICA.mesComp,
       tipo: 'texto',
       valor: (m) => (m.mesComparacao ? formatMes(m.mesComparacao) : null),
       mobile: 'detail',
@@ -465,6 +604,7 @@ export function camposMeses(nomeComparacao: string): Campo<MesDoPainel>[] {
     {
       id: 'acimaComp',
       titulo: `Acima do melhor preço ${nomeComparacao}`,
+      dica: DICA.acimaComp,
       tipo: 'pct',
       valor: (m) => (m.comparacao ? acimaDoMelhor(m.comparacao) : null),
       noGrupo: (ms) => {
@@ -477,6 +617,7 @@ export function camposMeses(nomeComparacao: string): Campo<MesDoPainel>[] {
     {
       id: 'difAcima',
       titulo: 'Diferença do acima',
+      dica: DICA.difAcima,
       tipo: 'pct',
       valor: (m) =>
         m.comparacao ? diferenca(acimaDoMelhor(m.totais), acimaDoMelhor(m.comparacao)) : null,
@@ -525,6 +666,7 @@ export function camposLojas(por: 'loja' | 'regiao', comMes = false): Campo<Unida
       ? {
           id: 'regiao',
           titulo: 'Região',
+          dica: DICA.regiao,
           tipo: 'texto',
           valor: (u) => u.regiao || null,
           mobile: 'detail',
@@ -533,6 +675,7 @@ export function camposLojas(por: 'loja' | 'regiao', comMes = false): Campo<Unida
       : {
           id: 'lojas',
           titulo: 'Lojas',
+          dica: DICA.lojasDaRegiao,
           tipo: 'numero',
           valor: (u) => u.lojas,
           mobile: 'detail',
@@ -541,6 +684,7 @@ export function camposLojas(por: 'loja' | 'regiao', comMes = false): Campo<Unida
     {
       id: 'pago',
       titulo: 'Pago',
+      dica: DICA.pago,
       tipo: 'moeda',
       valor: (u) => u.totais.pago,
       mobile: 'detail',
@@ -549,6 +693,7 @@ export function camposLojas(por: 'loja' | 'regiao', comMes = false): Campo<Unida
     {
       id: 'aMais',
       titulo: 'Gasto a mais',
+      dica: DICA.aMais,
       tipo: 'moeda',
       valor: (u) => u.totais.aMais,
       mobile: 'primary',
@@ -558,6 +703,7 @@ export function camposLojas(por: 'loja' | 'regiao', comMes = false): Campo<Unida
     {
       id: 'acima',
       titulo: 'Acima do melhor preço',
+      dica: DICA.acima,
       tipo: 'pct',
       valor: (u) => acimaDoMelhor(u.totais),
       mobile: 'detail',
@@ -566,6 +712,7 @@ export function camposLojas(por: 'loja' | 'regiao', comMes = false): Campo<Unida
     {
       id: 'faturamento',
       titulo: 'Faturamento',
+      dica: DICA.faturamento,
       tipo: 'moeda',
       valor: (u) => u.totais.faturamento || null,
       mobile: 'detail',
@@ -574,6 +721,7 @@ export function camposLojas(por: 'loja' | 'regiao', comMes = false): Campo<Unida
     {
       id: 'sobreFat',
       titulo: 'Gasto a mais ÷ faturamento',
+      dica: DICA.sobreFat,
       tipo: 'pct',
       valor: (u) => aMaisSobreFaturamento(u.totais),
       mobile: 'primary',
@@ -582,6 +730,7 @@ export function camposLojas(por: 'loja' | 'regiao', comMes = false): Campo<Unida
     {
       id: 'pagoSobreFat',
       titulo: 'Gasto total ÷ faturamento',
+      dica: DICA.pagoSobreFat,
       tipo: 'pct',
       valor: (u) => pagoSobreFaturamento(u.totais),
       mobile: 'detail',
@@ -647,6 +796,7 @@ export function camposLojaItem(comItem: boolean): Campo<LinhaLojaItem>[] {
     {
       id: 'medio',
       titulo: 'Preço médio',
+      dica: DICA.medio,
       tipo: 'moeda',
       valor: (l) => l.medio,
       mobile: 'primary',
@@ -655,6 +805,7 @@ export function camposLojaItem(comItem: boolean): Campo<LinhaLojaItem>[] {
     {
       id: 'aMais',
       titulo: 'Gasto a mais',
+      dica: DICA.aMais,
       tipo: 'moeda',
       valor: (l) => l.pago - l.pelo,
       mobile: comItem ? 'detail' : 'primary',
@@ -665,6 +816,7 @@ export function camposLojaItem(comItem: boolean): Campo<LinhaLojaItem>[] {
     {
       id: 'acima',
       titulo: 'Acima do melhor preço',
+      dica: DICA.acima,
       tipo: 'pct',
       valor: (l) => (l.pelo > 0 ? l.pago / l.pelo - 1 : null),
       mobile: 'detail',
@@ -677,6 +829,7 @@ export function camposLojaItem(comItem: boolean): Campo<LinhaLojaItem>[] {
     {
       id: 'pago',
       titulo: 'Pago',
+      dica: DICA.pago,
       tipo: 'moeda',
       valor: (l) => l.pago,
       mobile: 'detail',
@@ -686,6 +839,7 @@ export function camposLojaItem(comItem: boolean): Campo<LinhaLojaItem>[] {
     {
       id: 'quantidade',
       titulo: 'Quantidade',
+      dica: DICA.quantidade,
       tipo: 'numero',
       valor: (l) => l.quantidade,
       mobile: 'detail',
@@ -694,6 +848,7 @@ export function camposLojaItem(comItem: boolean): Campo<LinhaLojaItem>[] {
     {
       id: 'unidade',
       titulo: 'Unidade',
+      dica: DICA.unidade,
       tipo: 'texto',
       valor: (l) => formatUnidade(l.medida) || null,
       mobile: 'detail',
@@ -702,6 +857,7 @@ export function camposLojaItem(comItem: boolean): Campo<LinhaLojaItem>[] {
     {
       id: 'minimo',
       titulo: 'Menor preço',
+      dica: DICA.menorDaLoja,
       tipo: 'moeda',
       valor: (l) => l.minimo,
       mobile: 'detail',
@@ -710,6 +866,7 @@ export function camposLojaItem(comItem: boolean): Campo<LinhaLojaItem>[] {
     {
       id: 'maximo',
       titulo: 'Maior preço',
+      dica: DICA.maiorDaLoja,
       tipo: 'moeda',
       valor: (l) => l.maximo,
       mobile: 'detail',
@@ -718,6 +875,7 @@ export function camposLojaItem(comItem: boolean): Campo<LinhaLojaItem>[] {
     {
       id: 'meses',
       titulo: 'Meses com compra',
+      dica: DICA.mesesComCompra,
       tipo: 'numero',
       valor: (l) => l.meses,
       mobile: 'detail',
@@ -726,6 +884,7 @@ export function camposLojaItem(comItem: boolean): Campo<LinhaLojaItem>[] {
     {
       id: 'mediaRede',
       titulo: 'Preço médio da rede',
+      dica: DICA.medioRede,
       tipo: 'moeda',
       valor: (l) => l.mediaRede || null,
       mobile: 'detail',
@@ -734,6 +893,7 @@ export function camposLojaItem(comItem: boolean): Campo<LinhaLojaItem>[] {
     {
       id: 'vsRede',
       titulo: 'Vs. média da rede',
+      dica: DICA.vsRede,
       tipo: 'variacao',
       valor: vsRede,
       mobile: 'detail',
@@ -742,6 +902,7 @@ export function camposLojaItem(comItem: boolean): Campo<LinhaLojaItem>[] {
     {
       id: 'faixa',
       titulo: 'Faixa ±40%',
+      dica: DICA.faixa,
       tipo: 'texto',
       valor: (l) => {
         const v = vsRede(l)
@@ -770,6 +931,7 @@ export function camposLojaItem(comItem: boolean): Campo<LinhaLojaItem>[] {
     {
       id: 'atual',
       titulo: 'Preço atual',
+      dica: DICA.atual,
       tipo: 'moeda',
       valor: (l) => l.ultimo.preco || null,
       mobile: 'detail',
@@ -778,6 +940,7 @@ export function camposLojaItem(comItem: boolean): Campo<LinhaLojaItem>[] {
     {
       id: 'mesAtual',
       titulo: 'Mês do preço atual',
+      dica: DICA.mesAtual,
       tipo: 'texto',
       valor: (l) => (l.ultimo.mes ? formatMes(l.ultimo.mes) : null),
       mobile: 'detail',
@@ -786,6 +949,7 @@ export function camposLojaItem(comItem: boolean): Campo<LinhaLojaItem>[] {
     {
       id: 'varPeriodo',
       titulo: 'Variação no período',
+      dica: DICA.varPeriodo,
       tipo: 'variacao',
       valor: (l) =>
         l.ultimo.mes > l.primeiro.mes && l.primeiro.preco > 0
@@ -807,6 +971,7 @@ export function camposLojaItem(comItem: boolean): Campo<LinhaLojaItem>[] {
           {
             id: 'marca',
             titulo: 'Marca',
+            dica: DICA.marca,
             tipo: 'texto',
             valor: (l) => l.marca || null,
             mobile: 'detail',
@@ -815,6 +980,7 @@ export function camposLojaItem(comItem: boolean): Campo<LinhaLojaItem>[] {
           {
             id: 'indice',
             titulo: 'Nº no plano',
+            dica: DICA.indice,
             tipo: 'texto',
             valor: (l) => l.indice || null,
             mobile: 'detail',
@@ -855,6 +1021,7 @@ export function camposMesAMes(): Campo<LinhaLojaMes>[] {
     {
       id: 'medio',
       titulo: 'Preço médio',
+      dica: DICA.medioNoMes,
       tipo: 'moeda',
       valor: medio,
       mobile: 'primary',
@@ -863,6 +1030,7 @@ export function camposMesAMes(): Campo<LinhaLojaMes>[] {
     {
       id: 'menorRede',
       titulo: 'Menor preço da rede',
+      dica: DICA.menorRede,
       tipo: 'moeda',
       valor: (l) => l.menorRede || null,
       mobile: 'detail',
@@ -871,6 +1039,7 @@ export function camposMesAMes(): Campo<LinhaLojaMes>[] {
     {
       id: 'acima',
       titulo: 'Acima do melhor preço',
+      dica: DICA.acima,
       tipo: 'pct',
       valor: (l) => (l.pelo > 0 ? l.pago / l.pelo - 1 : null),
       mobile: 'detail',
@@ -879,6 +1048,7 @@ export function camposMesAMes(): Campo<LinhaLojaMes>[] {
     {
       id: 'medioRede',
       titulo: 'Preço médio da rede',
+      dica: DICA.medioRedeNoMes,
       tipo: 'moeda',
       valor: medioRede,
       mobile: 'detail',
@@ -887,6 +1057,7 @@ export function camposMesAMes(): Campo<LinhaLojaMes>[] {
     {
       id: 'vsRede',
       titulo: 'Vs. média da rede',
+      dica: DICA.vsRede,
       tipo: 'variacao',
       valor: (l) => {
         const m = medio(l)
@@ -899,6 +1070,7 @@ export function camposMesAMes(): Campo<LinhaLojaMes>[] {
     {
       id: 'quantidade',
       titulo: 'Quantidade',
+      dica: DICA.quantidade,
       tipo: 'numero',
       valor: (l) => l.quantidade,
       mobile: 'detail',
@@ -907,6 +1079,7 @@ export function camposMesAMes(): Campo<LinhaLojaMes>[] {
     {
       id: 'pago',
       titulo: 'Pago',
+      dica: DICA.pago,
       tipo: 'moeda',
       valor: (l) => l.pago,
       mobile: 'detail',
@@ -915,6 +1088,7 @@ export function camposMesAMes(): Campo<LinhaLojaMes>[] {
     {
       id: 'aMais',
       titulo: 'Gasto a mais',
+      dica: DICA.aMais,
       tipo: 'moeda',
       valor: (l) => l.pago - l.pelo,
       mobile: 'detail',
@@ -967,6 +1141,7 @@ export function camposConsumo(comItem: boolean): Campo<LinhaConsumo>[] {
     {
       id: 'porMilhao',
       titulo: 'Consumo por R$ 1 mi faturado',
+      dica: DICA.porMilhao,
       tipo: 'numero',
       valor: (l) => l.porMilhao,
       mobile: 'primary',
@@ -982,6 +1157,7 @@ export function camposConsumo(comItem: boolean): Campo<LinhaConsumo>[] {
     {
       id: 'quantidade',
       titulo: 'Quantidade',
+      dica: DICA.quantidade,
       tipo: 'numero',
       valor: (l) => l.quantidade,
       mobile: 'detail',
@@ -990,6 +1166,7 @@ export function camposConsumo(comItem: boolean): Campo<LinhaConsumo>[] {
     {
       id: 'unidade',
       titulo: 'Unidade',
+      dica: DICA.unidade,
       tipo: 'texto',
       valor: (l) => formatUnidade(l.medida) || null,
       mobile: 'detail',
@@ -998,6 +1175,7 @@ export function camposConsumo(comItem: boolean): Campo<LinhaConsumo>[] {
     {
       id: 'faturamento',
       titulo: 'Faturamento da loja',
+      dica: DICA.faturamentoDaLoja,
       tipo: 'moeda',
       valor: (l) => l.faturamento,
       mobile: 'detail',
@@ -1051,6 +1229,7 @@ export const CAMPOS_FORA: Campo<PrecoForaDoPadrao>[] = [
   {
     id: 'preco',
     titulo: 'Preço lançado',
+    dica: DICA.precoLancado,
     tipo: 'moeda',
     valor: (f) => f.preco,
     mobile: 'primary',
@@ -1067,6 +1246,7 @@ export const CAMPOS_FORA: Campo<PrecoForaDoPadrao>[] = [
   {
     id: 'mediana',
     titulo: 'Mediana da rede',
+    dica: DICA.mediana,
     tipo: 'moeda',
     valor: (f) => f.mediana,
     mobile: 'primary',
@@ -1075,6 +1255,7 @@ export const CAMPOS_FORA: Campo<PrecoForaDoPadrao>[] = [
   {
     id: 'proporcao',
     titulo: 'Preço ÷ mediana',
+    dica: DICA.proporcao,
     tipo: 'pct',
     valor: (f) => (f.mediana > 0 ? f.preco / f.mediana : null),
     mobile: 'detail',
@@ -1083,6 +1264,7 @@ export const CAMPOS_FORA: Campo<PrecoForaDoPadrao>[] = [
   {
     id: 'quantidade',
     titulo: 'Quantidade',
+    dica: DICA.quantidade,
     tipo: 'numero',
     valor: (f) => f.quantidade,
     mobile: 'detail',
@@ -1091,6 +1273,7 @@ export const CAMPOS_FORA: Campo<PrecoForaDoPadrao>[] = [
   {
     id: 'unidade',
     titulo: 'Unidade',
+    dica: DICA.unidade,
     tipo: 'texto',
     valor: (f) => formatUnidade(f.medida) || null,
     mobile: 'detail',
@@ -1154,11 +1337,13 @@ export function camposMesesDoItem(meses: string[], medida: MedidaDoMes): Campo<I
     mobile,
     largura: 14,
     noGrupo: noGrupo?.(soma),
+    dica: DICA_DO_MES[medida],
   })
   return [
     {
       id: 'unidade',
       titulo: 'Unidade',
+      dica: DICA.unidade,
       tipo: 'texto',
       valor: (i) => formatUnidade(i.medida) || null,
       mobile: 'detail',
@@ -1169,6 +1354,7 @@ export function camposMesesDoItem(meses: string[], medida: MedidaDoMes): Campo<I
     {
       id: 'indice',
       titulo: 'Nº no plano',
+      dica: DICA.indice,
       tipo: 'texto',
       valor: (i) => i.indice || null,
       mobile: 'detail',

@@ -12,6 +12,10 @@ Primeira versão, a partir do painel **Plano de Preços** do Superset sobre
   Preço · Δ · Ganho R$ contra a média, a melhor ou a pior loja da seleção (conceito §23). Sem
   handler novo (usa o `grafico-lojas`). Cópias do `dashboard-contas`: `DicaDaGrade` e a janela de
   colunas (só as colunas à vista são desenhadas). FAQ, tour e guia do módulo atualizados.
+- **Dicas com a conta nos cartões e nos cabeçalhos (07/12/2026)**: pedido do usuário. Com o
+  mouse, os quatro cartões do alto da Visão geral e os cabeçalhos das tabelas (cartões
+  expandidos, Comparativos e Por índice) mostram uma frase sobre o número e a conta usada; nos
+  cartões, também o que a seta compara. Só com mouse (padrão 2): no celular, a FAQ explica.
 - **Aba Por índice (04/12/2026)**: pedido do usuário, proposta A de
   `docs/artefatos/por-indice-propostas.html` (igual ao modelo do Dashboard de Contas, em % do
   faturamento). O ranking das lojas escolhidas: uma linha por operação, região ou estado e uma

@@ -20,7 +20,13 @@ import {
   type GrupoDaArvore,
   type LinhaDaArvore,
 } from '../arvore'
-import { calculadoraDoTipo, excelDosCampos, valorDoCampo, type Campo } from '../colunas-do-painel'
+import {
+  cabecalhoDoCampo,
+  calculadoraDoTipo,
+  excelDosCampos,
+  valorDoCampo,
+  type Campo,
+} from '../colunas-do-painel'
 import { exportarTabelaDoCartao, type ColunaDoExcel } from '../exportar'
 import type { Consulta } from '../types'
 
@@ -254,10 +260,10 @@ export function TabelaEmArvore<T>({
       },
       ...campos.map<ColumnDef<LinhaDaArvore<T>, unknown>>((c) => ({
         id: c.id,
-        header: c.titulo,
+        header: cabecalhoDoCampo<LinhaDaArvore<T>>(c),
         accessorFn: (l) => (l.tipo === 'item' ? c.valor(l.item) : (c.noGrupo?.(l.todos) ?? null)),
         filterFn: filtroDaArvore,
-        meta: { mobile: c.mobile, calculadora: calculadoraDoTipo(c.tipo) },
+        meta: { mobile: c.mobile, calculadora: calculadoraDoTipo(c.tipo), label: c.titulo },
         cell: ({ row }) => {
           const l = row.original
           if (l.tipo === 'grupo')

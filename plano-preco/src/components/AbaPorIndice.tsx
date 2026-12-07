@@ -138,6 +138,14 @@ const NOME_DO_MOSTRAR: Record<Mostrar, string> = {
   amais: 'A mais (acima do melhor preço)',
 }
 
+// A conta da coluna de cada índice, para a dica do cabeçalho (pedido do usuário, 07/12/2026).
+const CONTA_DO_MOSTRAR: Record<Mostrar, string> = {
+  pct: 'Conta: pago no índice nos meses com faturamento ÷ faturamento desses meses.',
+  reais: 'Conta: Σ preço × quantidade dos itens do índice.',
+  delta: 'Conta: % do faturamento da linha − média das linhas (pago somado ÷ faturamento somado).',
+  amais: 'Conta: pago − o que as mesmas compras custariam pelo menor preço da rede no mês.',
+}
+
 const LINHAS: OpcaoComDica<ColunasPor>[] = [
   { value: 'operacao', label: 'Operação' },
   { value: 'regiao', label: 'Região' },
@@ -481,11 +489,18 @@ export function AbaPorIndice({
   const colunas = useMemo<ColumnDef<LinhaPorIndice, unknown>[]>(() => {
     const posicao: ColumnDef<LinhaPorIndice, unknown> = {
       id: 'posicao',
-      header: '#',
+      header: () => (
+        <span
+          className="[@media(hover:hover)]:cursor-help"
+          data-dica="A posição da linha na ordem da tabela (a coluna ordenada)."
+        >
+          #
+        </span>
+      ),
       accessorFn: (l) => l.posicao,
       size: LARGURA_DA_POSICAO,
       // A posição no ranking não é valor: sem calculadora.
-      meta: { width: LARGURA_DA_POSICAO, mobile: 'hidden', calculadora: false },
+      meta: { width: LARGURA_DA_POSICAO, mobile: 'hidden', calculadora: false, label: '#' },
       cell: ({ row }) => (
         <span className="tabular-nums text-xs text-muted-foreground">{row.original.posicao}</span>
       ),
@@ -529,7 +544,7 @@ export function AbaPorIndice({
             type="button"
             onClick={() => alternarOrdem(e.chave)}
             aria-label={`Ordenar por ${e.rotulo}`}
-            data-dica={`${e.grupo === 'Plano' ? '' : `${e.codigo} `}${e.rotulo} — clique para ordenar`}
+            data-dica={`${e.grupo === 'Plano' ? '' : `${e.codigo} `}${e.rotulo}: ${NOME_DO_MOSTRAR[mostrarExibido]}.\n${CONTA_DO_MOSTRAR[mostrarExibido]}\nClique para ordenar.`}
             className={cn(
               'group/ordem flex w-full items-center gap-1 text-left transition-colors duration-fast ease-default hover:text-foreground',
               ativa && 'text-foreground'

@@ -127,6 +127,10 @@ nos filtros).
 
 ## Os quatro números
 
+Com o mouse, passe sobre um cartão para ver o que o número é e a conta dele. O mesmo vale para os
+**cabeçalhos das tabelas**, nas três abas: o título da coluna mostra a explicação e a conta. No
+celular não há essa dica — as contas estão aqui, na ajuda.
+
 - **Pago no período**: a soma de **preço × quantidade** de tudo o que as lojas compraram.
 - **Gasto a mais**: o que se pagou acima do **menor preço da rede**. Para cada item e mês, o
   preço que a loja pagou menos o menor preço pago pelo mesmo produto na rede, vezes a quantidade.
