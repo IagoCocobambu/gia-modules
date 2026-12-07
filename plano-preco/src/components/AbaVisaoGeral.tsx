@@ -67,6 +67,16 @@ import { LinhasNoTempo } from './graficos/LinhasNoTempo'
 
 const TODAS = '__todas'
 
+// As cores do Gasto por categoria: proposta G de docs/artefatos/gasto-categoria-cores-propostas.html
+// (escolha do usuário em 07/12/2026). Pelo tema, para claro e escuro trocarem sozinhos: o azul do
+// tema a 35% sobre o fundo do cartão (o contexto, recuado) e o vermelho do tema no gasto a mais (o
+// que chama o olho, o mesmo das setas). Contraste entre as partes 2,72 (claro) e 3,33 (escuro);
+// azul × vermelho se distingue em todo tipo de daltonismo. Hoje (verde-azulado × azul) eram 1,03.
+// A mistura é em `oklab`, não em `oklch`: o branco do tema tem matiz 0, e em `oklch` o azul
+// passava pelo matiz até o vermelho e saía rosa no tema claro (visto em 07/12/2026).
+const COR_PELO_MELHOR = 'color-mix(in oklab, var(--color-primary) 35%, var(--color-surface))'
+const COR_GASTO_A_MAIS = 'var(--color-destructive)'
+
 const COMPARACOES: { value: ModoDeComparacao; label: string }[] = [
   { value: 'ano', label: 'Ano anterior' },
   { value: 'anterior', label: 'Período anterior' },
@@ -337,13 +347,13 @@ export function AbaVisaoGeral({
           {
             rotulo: 'Pelo melhor preço',
             valor: c.pelo,
-            cor: COR.lucro,
+            cor: COR_PELO_MELHOR,
             formatado: formatMoedaCurta(c.pelo),
           },
           {
             rotulo: 'Gasto a mais',
             valor: aMais,
-            cor: COR.faturamento,
+            cor: COR_GASTO_A_MAIS,
             formatado: formatMoedaCurta(aMais),
           },
         ],
@@ -695,20 +705,20 @@ export function AbaVisaoGeral({
           <div className="grid grid-cols-1 gap-3 @4xl:grid-cols-2">
             <CartaoPainel
               titulo="Gasto por categoria"
-              descricao="O que cada categoria custou no período: a barra inteira é o pago, a parte verde é o que custaria pelo melhor preço da rede e a azul é o que se pagou a mais. À direita, o pago e o % acima do melhor preço. Expandido: a árvore categoria → item, na ordem do plano."
+              descricao="O que cada categoria custou no período: a barra inteira é o pago, a parte azul-clara é o que custaria pelo melhor preço da rede e a vermelha é o que se pagou a mais. À direita, o pago e o % acima do melhor preço. Expandido: a árvore categoria → item, na ordem do plano."
               compacto={compacto}
               grafico={() => (
                 <div className="flex flex-col gap-2">
                   <LegendaDeSeries
                     series={[
-                      { id: 'pelo', nome: 'Pelo melhor preço', cor: COR.lucro },
-                      { id: 'aMais', nome: 'Gasto a mais', cor: COR.faturamento },
+                      { id: 'pelo', nome: 'Pelo melhor preço', cor: COR_PELO_MELHOR },
+                      { id: 'aMais', nome: 'Gasto a mais', cor: COR_GASTO_A_MAIS },
                     ]}
                   />
                   <BarrasEmpilhadas
                     itens={barrasDasCategorias}
                     substantivoPlural="categorias"
-                    classeDestaque="fill-primary"
+                    classeDestaque="fill-destructive"
                   />
                 </div>
               )}
