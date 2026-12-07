@@ -471,6 +471,8 @@
   .perfil-chaves code { font-size: 9.4pt; }
   .perfil-nenhuma { color: var(--muted); }
   /* ── fim das permissões por perfil ── */
+  .perfil-nenhuma { color: var(--muted); }
+  /* ── fim das permissões por perfil ── */
       .perfil-nenhuma {
         color: var(--muted);
       }
@@ -677,11 +679,7 @@
           </tr>
           <tr>
             <td><code>dashboard-preco.ler-rede</code></td>
-            <td>
-              Consultar todas as lojas da rede, e não só as do próprio acesso: o campo Operações
-              passa a listar a rede inteira, e as três abas e o Excel valem para as lojas
-              escolhidas. Só funciona junto com a <code>dashboard-preco.ler</code>
-            </td>
+            <td>Consultar todas as lojas da rede, e não só as do próprio acesso, nas três abas e no Excel. Só funciona junto com a <code>dashboard-preco.ler</code></td>
             <td>
               <span class="chip p-diretores">Diretores</span
               ><span class="chip p-diretorti">Diretor de TI</span
@@ -690,11 +688,21 @@
           </tr>
           <tr>
             <td><code>dashboard-preco.exportar</code></td>
-            <td>Nada: chave reservada, sem uso na tela</td>
+            <td>Nada: só existe porque o portal pede uma chave de ação em todo módulo. Quem a recebe não ganha nada, nem o Exportar</td>
             <td>Não atribuir</td>
           </tr>
         </tbody>
       </table>
+
+  <div class="atencao">
+    <p>
+      <b>A <code>dashboard-preco.ler-rede</code> vai sempre junto com a
+      <code>dashboard-preco.ler</code></b>; sozinha, não abre a tela. Quem tem só a de consultar
+      (a Auditoria) vê apenas as lojas do seu acesso. A lista da rede vem das funções
+      <code>operacoes_da_rede</code> e <code>empresas_da_rede</code> do portal, as mesmas do
+      Dashboard de Contas: sem elas, a chave não amplia a lista.
+    </p>
+  </div>
     </section>
 
     <!-- PERFIS:INICIO — gerado pelo perfis.mjs a partir da tabela de permissões; não edite à mão -->
@@ -764,17 +772,6 @@
         </li>
         <li>Salve. Quem já estiver logado enxerga a mudança sem precisar sair e entrar.</li>
       </ol>
-      <div class="atencao">
-        <p>
-          <b>A <code>dashboard-preco.ler-rede</code> vai sempre junto com a de consultar</b>;
-          sozinha, não abre a tela. Quem tem só a <code>dashboard-preco.ler</code> (a Auditoria) vê
-          apenas as lojas do seu acesso. A lista da rede vem das funções
-          <code>operacoes_da_rede</code> e <code>empresas_da_rede</code> do portal (as do Dashboard
-          de Contas); sem elas, o campo Operações mostra só as lojas do acesso.
-          <b>Não atribua a <code>dashboard-preco.exportar</code></b
-          >: ela só existe porque o portal pede uma chave de ação em todo módulo, e não libera nada.
-        </p>
-      </div>
       <p>
         Sem a <code>dashboard-preco.ler-rede</code>, o acesso continua limitado às lojas que a
         pessoa já enxerga no portal: a chave de consultar não amplia esse limite. As referências da
