@@ -334,8 +334,9 @@ Sem telemetria própria (o portal registra o acesso à tela).
   números), e a Faixa ±40% passou a ser medida contra a média da **rede inteira**. Mitigação: FAQ
   explica as duas contas.
 - **Fonte oficial** (desde 01/12/2026): o módulo lê o schema `plano_preco` e o faturamento do
-  `plano_conta` (não mais a auxiliar do Superset). O usuário do banco em produção precisa de
-  `SELECT` nessas tabelas (INTEGRATION §2.1) — sem ele, o painel responde com erro do banco.
+  `plano_conta` (não mais a auxiliar do Superset). O usuário do banco precisa de `SELECT` nessas
+  tabelas (INTEGRATION §2.1) — sem ele, o painel responde com erro do banco. Já liberado em
+  homologação e em produção (informado em 07/12/2026).
 - **Q-01 aberto** (SDK): célula fixada da `linhaFixa` por baixo das outras ao rolar para o
   lado — contornado no módulo.
 - **Q-02 aberto** (SDK): barras de rolagem do `DataReport` sem o estilo do SDK — contornado com

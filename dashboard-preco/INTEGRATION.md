@@ -40,9 +40,10 @@ Módulo **só leitura** — não cria tabela nem migration no portal e não grav
 ### 2.1 Secrets / credenciais
 
 - [ ] **`GIA_SERVER_DATABASE_URL`** — conexão com o **DW** (Postgres), com um usuário que tenha
-      **só** `SELECT` nas tabelas do plano de preço e do faturamento (o usuário de homologação já
-      lê, conferido em 01/12/2026). **Confira em produção antes de instalar**: até a 0.1.0 de
-      30/11 o módulo lia só a `planos_superset.fato_plano_precos_mat`.
+      `SELECT` nas tabelas do plano de preço e do faturamento. Leitura já liberada: em
+      homologação, conferida em 01/12/2026; em produção, o usuário do DW lê todas as tabelas de
+      todos os schemas (informado pelo responsável em 07/12/2026). Os GRANTs abaixo ficam só como
+      referência, se o módulo passar a usar um usuário próprio.
 
   ```sql
   GRANT USAGE ON SCHEMA plano_preco, plano_conta TO <usuario_do_modulo>;

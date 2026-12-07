@@ -49,6 +49,6 @@ Arquivos alterados
 - edge-functions/dashboard-preco/ (gerada pelo gia pack)
 
 Pendências com outros times
-- Time GIA: GRANT SELECT do usuário do DW em produção nas tabelas plano_preco.planos, resumo e indices e plano_conta.planos e resumo (INTEGRATION §2.1); montar Dashboards › Planos › Dashboard de Preço na NAV_TREE; definir o público da permissão dashboard-preco.ler.
+- Time GIA: montar Dashboards › Planos › Dashboard de Preço na NAV_TREE e configurar o segredo GIA_SERVER_DATABASE_URL na instalação. A leitura do DW já está liberada em produção (o usuário do banco lê todas as tabelas de todos os schemas, informado em 07/12/2026). O público da dashboard-preco.ler está no aviso de entrega: Diretores, Diretor de TI, Auditoria e Administração/GIA.
 - Time do SDK: Q-01 e Q-02 do módulo (DataReport: célula fixada na linha fixa e barras de rolagem), Q-05 do dashboard-plano-adega (Checkbox com "−") e Q-03 do couvert (chave de ação em módulo só de leitura), todos em aberto com contorno no módulo.
 - Enviar modules-dashboard-preco-0.1.0.tgz ao time do Portal GIA pelo canal combinado.
