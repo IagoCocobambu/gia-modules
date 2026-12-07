@@ -67,15 +67,17 @@ import { LinhasNoTempo } from './graficos/LinhasNoTempo'
 
 const TODAS = '__todas'
 
-// As cores do Gasto por categoria: proposta G de docs/artefatos/gasto-categoria-cores-propostas.html
-// (escolha do usuário em 07/12/2026). Pelo tema, para claro e escuro trocarem sozinhos: o azul do
-// tema a 35% sobre o fundo do cartão (o contexto, recuado) e o vermelho do tema no gasto a mais (o
-// que chama o olho, o mesmo das setas). Contraste entre as partes 2,72 (claro) e 3,33 (escuro);
-// azul × vermelho se distingue em todo tipo de daltonismo. Hoje (verde-azulado × azul) eram 1,03.
-// A mistura é em `oklab`, não em `oklch`: o branco do tema tem matiz 0, e em `oklch` o azul
-// passava pelo matiz até o vermelho e saía rosa no tema claro (visto em 07/12/2026).
-const COR_PELO_MELHOR = 'color-mix(in oklab, var(--color-primary) 35%, var(--color-surface))'
-const COR_GASTO_A_MAIS = 'var(--color-destructive)'
+// As cores do Gasto por categoria (escolha do usuário em 07/12/2026, depois das propostas de
+// docs/artefatos/gasto-categoria-cores-propostas.html): o pelo melhor preço no AZUL do tema,
+// chapado (o mesmo do ranking de itens ao lado), e o gasto a mais em AMARELO. Contraste entre as
+// partes 3,21 (claro) e 2,28 (escuro), com brilho e matiz diferentes; azul × amarelo é o par que se
+// distingue em todo tipo de daltonismo (diferença 38 a 50). Antes: laranja (saturado), verde-
+// azulado × azul (1,03 : 1, sem contraste) e azul suave × vermelho.
+const COR_PELO_MELHOR = COR.serie
+const COR_GASTO_A_MAIS = 'var(--color-yellow-400, #fdc700)'
+// O "% acima" à direita: amarelo sobre branco não se lê (1,57 : 1), então no tema claro ele vai no
+// amarelo escuro (#a65f00, o yellow-700) e no escuro no mesmo amarelo da barra.
+const CLASSE_DO_ACIMA = 'fill-[#a65f00] dark:fill-[#fdc700]'
 
 const COMPARACOES: { value: ModoDeComparacao; label: string }[] = [
   { value: 'ano', label: 'Ano anterior' },
@@ -705,7 +707,7 @@ export function AbaVisaoGeral({
           <div className="grid grid-cols-1 gap-3 @4xl:grid-cols-2">
             <CartaoPainel
               titulo="Gasto por categoria"
-              descricao="O que cada categoria custou no período: a barra inteira é o pago, a parte azul-clara é o que custaria pelo melhor preço da rede e a vermelha é o que se pagou a mais. À direita, o pago e o % acima do melhor preço. Expandido: a árvore categoria → item, na ordem do plano."
+              descricao="O que cada categoria custou no período: a barra inteira é o pago, a parte azul é o que custaria pelo melhor preço da rede e a amarela é o que se pagou a mais. À direita, o pago e o % acima do melhor preço. Expandido: a árvore categoria → item, na ordem do plano."
               compacto={compacto}
               grafico={() => (
                 <div className="flex flex-col gap-2">
@@ -718,7 +720,7 @@ export function AbaVisaoGeral({
                   <BarrasEmpilhadas
                     itens={barrasDasCategorias}
                     substantivoPlural="categorias"
-                    classeDestaque="fill-destructive"
+                    classeDestaque={CLASSE_DO_ACIMA}
                   />
                 </div>
               )}
