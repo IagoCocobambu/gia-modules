@@ -439,63 +439,38 @@
       }
 
       /* ── permissões por perfil (gerado pelo perfis.mjs) ────────────────── */
-      /* O título, a abertura e o primeiro perfil ficam juntos: sem isso, o título caía
+  /* O título, a abertura e o primeiro perfil ficam juntos: sem isso, o título caía
      sozinho no pé da página (aviso do App CB, 23/10/2026). */
-      .perfis-abertura {
-        break-inside: avoid;
-      }
-      .perfil {
-        border-top: 0.75pt solid var(--rule);
-        padding: 10pt 0 4pt;
-        break-inside: avoid;
-      }
-      .perfil:first-of-type {
-        border-top: 0;
-        padding-top: 2pt;
-      }
-      .perfil-cab {
-        display: flex;
-        align-items: center;
-        gap: 8pt;
-        margin: 0 0 7pt;
-      }
-      .perfil-cab .chip {
-        font-size: 10pt;
-        padding: 2pt 8pt;
-        margin: 0;
-      }
-      .perfil-conta {
-        font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
-        font-size: 9.2pt;
-        color: var(--muted);
-      }
-      /* Uma coluna por módulo, a mesma em todos os perfis: o módulo sem chave fica "—". */
-      .perfil-modulos {
-        display: grid;
-        grid-template-columns: repeat(var(--colunas, 3), minmax(0, 1fr));
-        gap: 2pt 20pt;
-      }
-      .perfil-rotulo {
-        font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
-        font-weight: 600;
-        font-size: 8.2pt;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-        color: var(--roxo);
-        margin: 0 0 3pt;
-      }
-      .perfil-chaves {
-        list-style: none;
-        margin: 0 0 6pt;
-        padding: 0;
-      }
-      .perfil-chaves li {
-        margin: 0 0 2pt;
-        line-height: 1.35;
-      }
-      .perfil-chaves code {
-        font-size: 9.4pt;
-      }
+  .perfis-abertura { break-inside: avoid; }
+  .perfil { border-top: 0.75pt solid var(--rule); padding: 10pt 0 4pt; break-inside: avoid; }
+  .perfil:first-of-type { border-top: 0; padding-top: 2pt; }
+  .perfil-cab { display: flex; align-items: center; gap: 8pt; margin: 0 0 7pt; }
+  .perfil-cab .chip { font-size: 10pt; padding: 2pt 8pt; margin: 0; }
+  .perfil-conta {
+    font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
+    font-size: 9.2pt;
+    color: var(--muted);
+  }
+  /* Uma coluna por módulo, a mesma em todos os perfis: o módulo sem chave fica "—". */
+  .perfil-modulos {
+    display: grid;
+    grid-template-columns: repeat(var(--colunas, 3), minmax(0, 1fr));
+    gap: 2pt 20pt;
+  }
+  .perfil-rotulo {
+    font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
+    font-weight: 600;
+    font-size: 8.2pt;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--roxo);
+    margin: 0 0 3pt;
+  }
+  .perfil-chaves { list-style: none; margin: 0 0 6pt; padding: 0; }
+  .perfil-chaves li { margin: 0 0 2pt; line-height: 1.35; }
+  .perfil-chaves code { font-size: 9.4pt; }
+  .perfil-nenhuma { color: var(--muted); }
+  /* ── fim das permissões por perfil ── */
       .perfil-nenhuma {
         color: var(--muted);
       }
@@ -723,70 +698,56 @@
     </section>
 
     <!-- PERFIS:INICIO — gerado pelo perfis.mjs a partir da tabela de permissões; não edite à mão -->
-    <section class="perfis" style="--colunas: 1">
-      <div class="perfis-abertura">
-        <h2>Permissões por perfil</h2>
-        <p>
-          A mesma tabela, vista ao contrário: cada perfil com todas as chaves que deve receber. É a
-          lista para marcar no grupo de cada um no portal.
-        </p>
-        <div class="perfil">
-          <p class="perfil-cab">
-            <span class="chip p-diretores">Diretores</span
-            ><span class="perfil-conta">2 chaves</span>
-          </p>
-          <div class="perfil-modulos">
-            <div class="perfil-modulo">
-              <ul class="perfil-chaves">
-                <li><code>dashboard-preco.ler</code></li>
-                <li><code>dashboard-preco.ler-rede</code></li>
-              </ul>
-            </div>
-          </div>
+<section class="perfis" style="--colunas: 1">
+  <div class="perfis-abertura">
+  <h2>Permissões por perfil</h2>
+  <p>A mesma tabela, vista ao contrário: cada perfil com todas as chaves que deve receber. É a lista para marcar no grupo de cada um no portal.</p>
+    <div class="perfil">
+      <p class="perfil-cab"><span class="chip p-diretores">Diretores</span><span class="perfil-conta">2 chaves</span></p>
+      <div class="perfil-modulos">
+        <div class="perfil-modulo">
+          <ul class="perfil-chaves">
+            <li><code>dashboard-preco.ler</code></li>
+            <li><code>dashboard-preco.ler-rede</code></li>
+          </ul>
         </div>
       </div>
-      <div class="perfil">
-        <p class="perfil-cab">
-          <span class="chip p-diretorti">Diretor de TI</span
-          ><span class="perfil-conta">2 chaves</span>
-        </p>
-        <div class="perfil-modulos">
-          <div class="perfil-modulo">
-            <ul class="perfil-chaves">
-              <li><code>dashboard-preco.ler</code></li>
-              <li><code>dashboard-preco.ler-rede</code></li>
-            </ul>
-          </div>
+    </div>
+  </div>
+    <div class="perfil">
+      <p class="perfil-cab"><span class="chip p-diretorti">Diretor de TI</span><span class="perfil-conta">2 chaves</span></p>
+      <div class="perfil-modulos">
+        <div class="perfil-modulo">
+          <ul class="perfil-chaves">
+            <li><code>dashboard-preco.ler</code></li>
+            <li><code>dashboard-preco.ler-rede</code></li>
+          </ul>
         </div>
       </div>
-      <div class="perfil">
-        <p class="perfil-cab">
-          <span class="chip p-auditoria">Auditoria</span><span class="perfil-conta">1 chave</span>
-        </p>
-        <div class="perfil-modulos">
-          <div class="perfil-modulo">
-            <ul class="perfil-chaves">
-              <li><code>dashboard-preco.ler</code></li>
-            </ul>
-          </div>
+    </div>
+    <div class="perfil">
+      <p class="perfil-cab"><span class="chip p-auditoria">Auditoria</span><span class="perfil-conta">1 chave</span></p>
+      <div class="perfil-modulos">
+        <div class="perfil-modulo">
+          <ul class="perfil-chaves">
+            <li><code>dashboard-preco.ler</code></li>
+          </ul>
         </div>
       </div>
-      <div class="perfil">
-        <p class="perfil-cab">
-          <span class="chip p-admin">Administração/GIA</span
-          ><span class="perfil-conta">2 chaves</span>
-        </p>
-        <div class="perfil-modulos">
-          <div class="perfil-modulo">
-            <ul class="perfil-chaves">
-              <li><code>dashboard-preco.ler</code></li>
-              <li><code>dashboard-preco.ler-rede</code></li>
-            </ul>
-          </div>
+    </div>
+    <div class="perfil">
+      <p class="perfil-cab"><span class="chip p-admin">Administração/GIA</span><span class="perfil-conta">2 chaves</span></p>
+      <div class="perfil-modulos">
+        <div class="perfil-modulo">
+          <ul class="perfil-chaves">
+            <li><code>dashboard-preco.ler</code></li>
+            <li><code>dashboard-preco.ler-rede</code></li>
+          </ul>
         </div>
       </div>
-    </section>
-    <!-- PERFIS:FIM -->
+    </div>
+</section>
+<!-- PERFIS:FIM -->
 
     <section class="junta">
       <h2>Como atribuir</h2>
