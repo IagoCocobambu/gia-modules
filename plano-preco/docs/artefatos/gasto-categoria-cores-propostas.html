@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cores do Gasto por categoria</title>
+    <style>
+      :root {
+        --page: oklch(0.945 0.006 250);
+        --card: oklch(1 0 0);
+        --ink: oklch(0.18 0.02 250);
+        --ink2: oklch(0.45 0.02 250);
+        --rule: oklch(0.89 0.008 250);
+        --pri: oklch(0.5 0.21 261);
+        --ok: oklch(0.48 0.13 150);
+        --no: oklch(0.52 0.2 25);
+        --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        color-scheme: light;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme='light']) {
+          --page: oklch(0.1 0.015 250);
+          --card: oklch(0.16 0.02 250);
+          --ink: oklch(0.97 0.005 250);
+          --ink2: oklch(0.74 0.02 250);
+          --rule: oklch(0.28 0.02 250);
+          --pri: oklch(0.74 0.15 260);
+          --ok: oklch(0.76 0.14 150);
+          --no: oklch(0.75 0.16 25);
+          color-scheme: dark;
+        }
+      }
+      :root[data-theme='dark'] {
+        --page: oklch(0.1 0.015 250);
+        --card: oklch(0.16 0.02 250);
+        --ink: oklch(0.97 0.005 250);
+        --ink2: oklch(0.74 0.02 250);
+        --rule: oklch(0.28 0.02 250);
+        --pri: oklch(0.74 0.15 260);
+        --ok: oklch(0.76 0.14 150);
+        --no: oklch(0.75 0.16 25);
+        color-scheme: dark;
+      }
+      /* Tokens do tema do portal (@gia-cb/ui alpha.72) nas amostras. */
+      .tl {
+        --sf: oklch(1 0 0);
+        --fg: oklch(0.18 0.02 250);
+        --mf: oklch(0.535 0.02 250);
+        --bd: oklch(0.925 0.008 250);
+        color-scheme: light;
+      }
+      .td {
+        --sf: oklch(0.18 0.02 250);
+        --fg: oklch(0.97 0.005 250);
+        --mf: oklch(0.665 0.02 250);
+        --bd: oklch(0.245 0.02 250);
+        color-scheme: dark;
+      }
+      /* As cores de cada proposta, por tema: --pelo, --gasto e --txt (o "% acima"). */
+      .hoje.tl,
+      .hoje.td {
+        --pelo: #009689;
+        --gasto: #2b7fff;
+        --txt: #2b7fff;
+      }
+      .a.tl {
+        --pelo: oklch(0.8 0.012 250);
+        --gasto: oklch(0.55 0.21 261);
+        --txt: oklch(0.55 0.21 261);
+      }
+      .a.td {
+        --pelo: oklch(0.42 0.015 250);
+        --gasto: oklch(0.72 0.16 260);
+        --txt: oklch(0.72 0.16 260);
+      }
+      .b.tl {
+        --pelo: oklch(0.83 0.07 260);
+        --gasto: oklch(0.55 0.21 261);
+        --txt: oklch(0.55 0.21 261);
+      }
+      .b.td {
+        --pelo: oklch(0.4 0.09 260);
+        --gasto: oklch(0.72 0.16 260);
+        --txt: oklch(0.72 0.16 260);
+      }
+      .c.tl {
+        --pelo: oklch(0.86 0.01 250);
+        --gasto: oklch(0.64 0.15 60);
+        --txt: oklch(0.52 0.13 60);
+      }
+      .c.td {
+        --pelo: oklch(0.42 0.015 250);
+        --gasto: oklch(0.78 0.16 70);
+        --txt: oklch(0.78 0.16 70);
+      }
+      .d.tl {
+        --pelo: oklch(0.8 0.065 185);
+        --gasto: oklch(0.55 0.21 261);
+        --txt: oklch(0.55 0.21 261);
+      }
+      .d.td {
+        --pelo: oklch(0.45 0.075 185);
+        --gasto: oklch(0.72 0.16 260);
+        --txt: oklch(0.72 0.16 260);
+      }
+      .e.tl {
+        --pelo: oklch(0.93 0.008 250);
+        --gasto: oklch(0.55 0.21 261);
+        --txt: oklch(0.55 0.21 261);
+      }
+      .e.td {
+        --pelo: oklch(0.27 0.02 250);
+        --gasto: oklch(0.72 0.16 260);
+        --txt: oklch(0.72 0.16 260);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--page);
+        color: var(--ink);
+        font: 15px/1.5 var(--font);
+      }
+      main {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 32px 16px 64px;
+      }
+      h1 {
+        font-size: 26px;
+        line-height: 1.2;
+        margin: 0 0 8px;
+        text-wrap: balance;
+      }
+      h2 {
+        font-size: 19px;
+        margin: 0;
+      }
+      p {
+        margin: 0 0 8px;
+        max-width: 72ch;
+      }
+      .lead {
+        color: var(--ink2);
+      }
+      .proposta {
+        margin-top: 28px;
+        padding: 20px;
+        background: var(--card);
+        border: 1px solid var(--rule);
+        border-radius: 12px;
+      }
+      .proposta.rec {
+        border-color: var(--pri);
+        box-shadow: 0 0 0 1px var(--pri);
+      }
+      .cab {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 8px 12px;
+        margin-bottom: 8px;
+      }
+      .selo {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--pri);
+        border: 1px solid var(--pri);
+        border-radius: 999px;
+        padding: 0 8px;
+      }
+      .amostras {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
+        gap: 12px;
+        margin: 12px 0;
+      }
+      .cartao {
+        background: var(--sf);
+        color: var(--fg);
+        border: 1px solid var(--bd);
+        border-radius: 8px;
+        padding: 14px 16px;
+        min-width: 0;
+      }
+      .cartao h3 {
+        font-size: 14px;
+        margin: 0 0 6px;
+      }
+      .legenda {
+        display: flex;
+        gap: 14px;
+        font-size: 12px;
+        color: var(--mf);
+        margin-bottom: 8px;
+      }
+      .legenda i {
+        display: inline-block;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        margin-right: 5px;
+        vertical-align: -1px;
+      }
+      .linha {
+        display: grid;
+        grid-template-columns: minmax(0, 9.5rem) minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 10px;
+        height: 32px;
+      }
+      .nome {
+        font-size: 11px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .barra {
+        display: flex;
+        height: 14px;
+      }
+      .barra span:first-child {
+        background: var(--pelo);
+      }
+      .barra span:last-child {
+        background: var(--gasto);
+      }
+      .e .barra span:first-child {
+        box-shadow: inset 0 0 0 1px var(--bd);
+      }
+      .tot {
+        text-align: left;
+        font-size: 11px;
+        line-height: 1.2;
+        font-variant-numeric: tabular-nums;
+        min-width: 4.6rem;
+      }
+      .tot b {
+        display: block;
+      }
+      .tot small {
+        color: var(--txt);
+        font-weight: 600;
+        font-size: 10.5px;
+      }
+      .tema {
+        font-size: 11px;
+        color: var(--mf);
+        margin: 10px 0 0;
+      }
+      .pc {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+        gap: 12px 24px;
+        font-size: 14px;
+      }
+      .pc h4 {
+        font-size: 13px;
+        margin: 0 0 4px;
+      }
+      .pc ul {
+        margin: 0;
+        padding-left: 18px;
+      }
+      .pc .pro h4 {
+        color: var(--ok);
+      }
+      .pc .con h4 {
+        color: var(--no);
+      }
+      .medidas {
+        font-size: 13px;
+        color: var(--ink2);
+        margin-top: 10px;
+        font-variant-numeric: tabular-nums;
+      }
+      code {
+        font-size: 12.5px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Cores do Gasto por categoria — 5 propostas</h1>
+      <p class="lead">
+        Pedido de 07/12/2026: o laranja de antes era saturado demais e destoava dos outros
+        dashboards; o azul de agora não tem contraste com o verde-azulado. A medida explica: hoje as
+        duas partes da barra têm a <b>mesma luminosidade</b> (contraste <b>1,03 : 1</b> entre elas) e
+        só se distinguem pelo matiz. Todas as propostas abaixo separam as partes por
+        <b>claro × escuro</b>, com uma cor para cada tema.
+      </p>
+      <p class="lead">
+        O padrão dos outros dashboards do workspace (Dashboard de Contas, Plano de Adega) é
+        <b>uma cor de destaque</b> — o azul do tema — para o número que importa e <b>cinza</b> para o
+        contexto (ex.: Realizado em azul × Orçado em cinza). Dados reais: todas as operações, 01 a
+        12/2026. A altura do cartão não muda em nenhuma proposta (~330 px).
+      </p>
+
+      <section class="proposta" data-p="hoje">
+        <div class="cab"><h2>Hoje — verde-azulado + azul</h2></div>
+        <div class="amostras"></div>
+        <p class="medidas"></p>
+      </section>
+
+      <section class="proposta rec" data-p="a">
+        <div class="cab">
+          <h2>A — Cinza + azul (o padrão dos dashboards)</h2>
+          <span class="selo">recomendada</span>
+        </div>
+        <div class="amostras"></div>
+        <div class="pc">
+          <div class="pro">
+            <h4>Prós</h4>
+            <ul>
+              <li>É o desenho dos outros dashboards: o azul do tema no que importa, cinza no contexto.</li>
+              <li>O olho vai direto ao gasto a mais, que é o recado do cartão.</li>
+              <li>Combina com o ranking “Itens com mais gasto a mais” ao lado, também em azul.</li>
+            </ul>
+          </div>
+          <div class="con">
+            <h4>Contras</h4>
+            <ul>
+              <li>O “pelo melhor preço” deixa de ter o verde-azulado do gráfico da Evolução.</li>
+              <li>No escuro, a parte cinza fica discreta (é de propósito: é o contexto).</li>
+            </ul>
+          </div>
+        </div>
+        <p class="medidas"></p>
+      </section>
+
+      <section class="proposta" data-p="b">
+        <div class="cab"><h2>B — Azul claro + azul (uma cor só)</h2></div>
+        <div class="amostras"></div>
+        <div class="pc">
+          <div class="pro">
+            <h4>Prós</h4>
+            <ul>
+              <li>Uma cor só, a do tema: a barra inteira se lê como “o pago”, e o tom forte é o gasto a mais.</li>
+              <li>Maior contraste entre as partes no escuro (3,65 : 1).</li>
+            </ul>
+          </div>
+          <div class="con">
+            <h4>Contras</h4>
+            <ul>
+              <li>Dois tons da mesma cor dependem mais da legenda para se entender.</li>
+              <li>Foge do par azul × cinza dos outros dashboards.</li>
+            </ul>
+          </div>
+        </div>
+        <p class="medidas"></p>
+      </section>
+
+      <section class="proposta" data-p="c">
+        <div class="cab"><h2>C — Cinza + âmbar (o tom do “Gasto a mais” das tabelas)</h2></div>
+        <div class="amostras"></div>
+        <div class="pc">
+          <div class="pro">
+            <h4>Prós</h4>
+            <ul>
+              <li>Mesma cor do valor do gasto a mais nas tabelas dos cartões expandidos.</li>
+              <li>Âmbar do tema: bem menos saturado que o laranja de antes.</li>
+            </ul>
+          </div>
+          <div class="con">
+            <h4>Contras</h4>
+            <ul>
+              <li>No tema claro, o contraste entre as partes é o mais baixo (2,30 : 1).</li>
+              <li>Cor quente de alerta num painel em que o resto é azul — o motivo da reclamação de antes.</li>
+            </ul>
+          </div>
+        </div>
+        <p class="medidas"></p>
+      </section>
+
+      <section class="proposta" data-p="d">
+        <div class="cab"><h2>D — Verde-azulado suave + azul</h2></div>
+        <div class="amostras"></div>
+        <div class="pc">
+          <div class="pro">
+            <h4>Prós</h4>
+            <ul>
+              <li>Mantém o sentido do gráfico da Evolução: verde-azulado = pelo melhor preço.</li>
+              <li>Corrige o contraste só clareando (ou escurecendo) o verde-azulado.</li>
+            </ul>
+          </div>
+          <div class="con">
+            <h4>Contras</h4>
+            <ul>
+              <li>Continua com dois matizes: mais “colorido” que o padrão azul × cinza.</li>
+              <li>O verde-azulado suave fica diferente do verde-azulado cheio da Evolução.</li>
+            </ul>
+          </div>
+        </div>
+        <p class="medidas"></p>
+      </section>
+
+      <section class="proposta" data-p="e">
+        <div class="cab"><h2>E — Trilho + azul (só o gasto a mais pintado)</h2></div>
+        <div class="amostras"></div>
+        <div class="pc">
+          <div class="pro">
+            <h4>Prós</h4>
+            <ul>
+              <li>O mais limpo: só o gasto a mais tem cor; o pelo melhor preço vira um trilho quase do fundo.</li>
+              <li>Maior contraste entre as partes (4,1 a 5,9 : 1).</li>
+            </ul>
+          </div>
+          <div class="con">
+            <h4>Contras</h4>
+            <ul>
+              <li>O tamanho do “pelo melhor preço” quase some: a barra parece só o gasto a mais.</li>
+              <li>A ideia “a barra inteira é o pago” fica menos óbvia.</li>
+            </ul>
+          </div>
+        </div>
+        <p class="medidas"></p>
+      </section>
+
+      <p class="lead" style="margin-top: 28px">
+        Em todas: a legenda, a dica do mouse e o “% acima” à direita seguem as cores da proposta; o
+        aviso laranja dos preços fora do padrão continua como está. Contraste medido em WCAG (cores do
+        tema alpha.72, fundo do cartão).
+      </p>
+    </main>
+    <script>
+      const DADOS = [
+        ['CAMARÃO', 67.8, 0.097],
+        ['LEITES E DERIVADOS', 60.4, 0.648],
+        ['SECOS E CONGELADOS', 48.1, 1.464],
+        ['CARNES', 37.7, 0.427],
+        ['PEIXES E FRUTOS DO MAR', 33.0, 0.555],
+        ['HORTIFRUTI', 28.1, 1.15],
+        ['BEBIDAS', 10.6, 0.71],
+      ]
+      const MEDIDAS = {
+        hoje: 'Contraste entre as partes: claro 1,03 · escuro 1,03 (só o matiz separa).',
+        a: 'Contraste entre as partes: claro 2,71 · escuro 3,32. Gasto a mais × fundo: 5,05 · 7,39.',
+        b: 'Contraste entre as partes: claro 2,99 · escuro 3,65. Gasto a mais × fundo: 5,05 · 7,39.',
+        c: 'Contraste entre as partes: claro 2,30 · escuro 4,10. Gasto a mais × fundo: 3,51 · 9,12.',
+        d: 'Contraste entre as partes: claro 2,78 · escuro 2,81. Gasto a mais × fundo: 5,05 · 7,39.',
+        e: 'Contraste entre as partes: claro 4,11 · escuro 5,92. Gasto a mais × fundo: 5,05 · 7,39.',
+      }
+      const fmt = (v) => `R$ ${v.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mi`
+      const pct = (v) =>
+        `${(v * 100).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}% acima`
+      const maior = Math.max(...DADOS.map((d) => d[1]))
+      function cartao(p, tema) {
+        const el = document.createElement('div')
+        el.className = `cartao ${p} ${tema}`
+        const linhas = DADOS.map(([nome, pago, acima]) => {
+          const pelo = pago / (1 + acima)
+          const w = (pago / maior) * 100
+          return `<div class="linha"><span class="nome">${nome}</span>
+            <span class="barra" style="width:${w}%"><span style="flex:${pelo}"></span><span style="flex:${pago - pelo}"></span></span>
+            <span class="tot"><b>${fmt(pago)}</b><small>${pct(acima)}</small></span></div>`
+        }).join('')
+        el.innerHTML = `<h3>Gasto por categoria</h3>
+          <div class="legenda"><span><i style="background:var(--pelo)"></i>Pelo melhor preço</span><span><i style="background:var(--gasto)"></i>Gasto a mais</span></div>
+          ${linhas}<p class="tema">Tema ${tema === 'tl' ? 'claro' : 'escuro'}</p>`
+        return el
+      }
+      document.querySelectorAll('.proposta').forEach((s) => {
+        const p = s.dataset.p
+        const am = s.querySelector('.amostras')
+        am.append(cartao(p, 'tl'), cartao(p, 'td'))
+        s.querySelector('.medidas').textContent = MEDIDAS[p]
+      })
+    </script>
+  </body>
+</html>
