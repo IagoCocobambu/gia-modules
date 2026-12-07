@@ -80,7 +80,7 @@ export const tour = defineTour({
       screen: '/dashboard-preco',
       target: '[data-tour="dashboard-preco-visao-consumo"]',
       title: 'Consumo',
-      body: 'Abre em **Todos os itens**: expandido, a árvore loja → categoria → item. Escolha um **item** para ver quanto cada loja consumiu dele para cada **R$ 1 milhão faturado** — para comparar lojas de tamanhos diferentes —, com a régua das operações escolhidas.',
+      body: 'Quanto cada loja consumiu de um **item** para cada **R$ 1 milhão faturado** — para comparar lojas de tamanhos diferentes —, com a régua das operações escolhidas. Abre no item que mais lojas consumiram; o seletor lista só os itens.',
       placement: 'top',
     },
     {

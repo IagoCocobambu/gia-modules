@@ -642,6 +642,11 @@ mais, % acima, faturamento da loja). Componente: o SDK não tem árvore pronta n
 `arvore` do `@gia-cb/ui` é `LinhaExpansivel`/`PainelExpansivel`, para listas); a doc do SDK manda
 achatar grupo + filhas no `data` com `sorting` controlado — é o `TabelaEmArvore` do módulo.
 
+**Consumo por item (07/12/2026, pedido do usuário)**: o cartão Consumo mostra sempre **um item**. O
+seletor lista só os itens (ordem do plano, categoria embaixo do nome — a busca do `SearchableSelect`
+olha o nome e a descrição), sem Todos os itens nem categorias, e abre no item que mais lojas
+consumiram. A árvore loja → categoria → item saiu do Consumo; continua no Preço do item nas lojas.
+
 **Mês a mês Geral | Por loja (03/12/2026)**: na tabela dos cartões da Evolução, o botão Geral |
 Por loja. Cinco propostas para o Por loja em `docs/artefatos/pago-por-loja-propostas.html` (loja →
 mês, mês → loja, matriz loja × mês, região → loja → mês, lista plana); **escolha do usuário: A,

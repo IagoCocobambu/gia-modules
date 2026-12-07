@@ -5,6 +5,11 @@
 Primeira versão, a partir do painel **Plano de Preços** do Superset sobre
 `planos_superset.fato_plano_precos_mat`.
 
+- **Consumo por item (07/12/2026)**: pedido do usuário. O cartão **Consumo** mostra sempre um
+  item: o seletor lista só os itens (categoria embaixo do nome; a busca acha pelos dois), sem
+  “Todos os itens” nem categorias, e abre no item que mais lojas consumiram. A árvore loja →
+  categoria → item saiu do cartão (segue no Preço do item nas lojas). FAQ, tour, PRD e guia
+  atualizados.
 - **Revisão de entrega (07/12/2026)**: conferência contra as docs do SDK alpha.72 e os padrões do
   workspace. A FAQ ganhou a categoria **Permissões** (menu, operações do acesso e Exportar —
   `conventions.md` §14); a descrição do módulo diz “nas operações do seu acesso” (não mais “em toda

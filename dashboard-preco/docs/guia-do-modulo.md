@@ -275,9 +275,10 @@ colunas dos meses mostram. Também tem a **Unidade** e o **Nº no plano** (escon
 
 ### 5.8 Consumo — "Consumo"
 
-**O que mostra**: escolhendo um item, quanto cada loja **consumiu para cada R$ 1 milhão
+**O que mostra**: de **um item** por vez, quanto cada loja **consumiu para cada R$ 1 milhão
 faturado** (quantidade ÷ faturamento × 1.000.000). A linha tracejada é o consumo das lojas
-escolhidas juntas. Em Todos os itens não há gráfico, porque somar kg com litro não faz sentido.
+escolhidas juntas. O cartão abre no item que mais lojas consumiram, e o seletor lista só os itens
+(sem Todos os itens nem categorias), porque somar kg com litro não faz sentido.
 
 **Pergunta que responde**: "**Esta loja usa mais (ou menos) do item do que as outras**, para o
 tamanho dela?" Consumo muito acima pode indicar desperdício, porção diferente ou erro de lançamento.
@@ -285,11 +286,10 @@ Muito abaixo pode indicar compra fora do plano.
 
 | Coluna                           | O que é                                 | Para que serve                                          |
 | -------------------------------- | --------------------------------------- | ------------------------------------------------------- |
-| **Loja** (e **Item** na árvore)  | A loja (e o item).                      | Identifica a linha.                                     |
+| **Loja**                         | A loja.                                 | Identifica a linha.                                     |
 | **Consumo por R$ 1 mi faturado** | Quantidade ÷ faturamento × 1 milhão.    | Compara o uso do item entre lojas de portes diferentes. |
 | **Quantidade** / **Unidade**     | Quanto a loja comprou e em que unidade. | Volume.                                                 |
 | **Faturamento da loja**          | O que a loja vendeu no período.         | A régua da conta.                                       |
-| **Categoria**                    | Na árvore: a categoria do item.         | Agrupar.                                                |
 
 Loja **sem faturamento** no período fica com o consumo vazio e fora do gráfico.
 

@@ -165,12 +165,12 @@ no servidor).
 
 ### RF-6b: Seletor por categoria e tabela em árvore
 
-Nos cartões Preço do item nas lojas, Preço do item mês a mês e Consumo, o seletor lista Todos os
+Nos cartões Preço do item nas lojas e Preço do item mês a mês, o seletor lista Todos os
 itens, cada categoria (ordem do plano) e, abaixo dela, os itens. Em Todos os itens ou numa
 categoria, a tabela expandida é uma árvore em acordeão (linhas de grupo e de item no `data` do
 `DataReport`, como a doc do SDK indica para árvores): categoria → item no mês a mês; loja →
-categoria → item nos outros dois, começando com uma linha por loja. A linha do grupo mostra só o
-que se soma (pago, gasto a mais, % acima; no Consumo, o faturamento da loja). Busca própria da
+categoria → item no Preço do item nas lojas, começando com uma linha por loja. A linha do grupo
+mostra só o que se soma (pago, gasto a mais, % acima). Busca própria da
 tabela (mantém o caminho e abre os grupos com resultado), filtro por coluna do `DataReport` sobre a
 árvore inteira (o item fica se casa, o grupo se ele ou algum item dele casa, mesmo fechado; cada
 grupo fica aberto ou fechado como o usuário deixou, e Abrir/Fechar todos seguem livres), ordenação dentro de cada grupo, Abrir
@@ -179,12 +179,13 @@ filtros (do grupo fechado, os itens que passam nos filtros).
 
 ### RF-7: Cartão Consumo
 
-No lugar da Análise de Consumo; abre em Todos os itens (pedido do usuário, 03/12/2026): com um
-item, o ranking das lojas pelo consumo por R$ 1 mi
+No lugar da Análise de Consumo; sempre **um item** (pedido do usuário, 07/12/2026): o seletor
+lista só os itens, na ordem do plano, com a categoria embaixo do nome (a busca acha pelos dois),
+sem Todos os itens nem categorias — o consumo de itens diferentes não se soma (kg, litro,
+unidade). Abre no item que mais lojas consumiram. O ranking das lojas pelo consumo por R$ 1 mi
 faturado (quantidade ÷ faturamento × 1 milhão), com a régua das operações escolhidas (Σ
-quantidade ÷ Σ faturamento); em Todos os itens ou numa categoria, sem gráfico (unidades
-diferentes) e a árvore loja → categoria → item (RF-6b). Loja sem faturamento fica com o consumo vazio e fora do gráfico. Dados
-do `consumo`.
+quantidade ÷ Σ faturamento); expandido, uma linha por loja. Loja sem faturamento fica com o
+consumo vazio e fora do gráfico. Dados do `consumo`.
 
 ### RF-8: Preços fora do padrão
 
@@ -421,3 +422,8 @@ Id e nome novos (`dashboard-preco`, “Dashboard de Preço”); Gasto por catego
 melhor preço) e amarelo de alerta (gasto a mais); dicas com a conta nos quatro números e nos
 cabeçalhos das tabelas (só com mouse). Revisão de entrega: textos do PRD, README, INTEGRATION e
 FAQ alinhados à tela atual.
+
+### 2026-12-07 — Consumo por item
+
+Pedido do usuário: o cartão Consumo mostra sempre um item; o seletor lista só os itens (sem Todos
+os itens nem categorias) e a árvore loja → categoria → item saiu do cartão. RF-6b e RF-7 ajustados.

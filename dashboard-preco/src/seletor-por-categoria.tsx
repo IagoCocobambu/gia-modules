@@ -54,3 +54,13 @@ export function opcoesPorCategoria(itens: ItemDoSeletor[]): SearchableOption<str
   }
   return out
 }
+
+/**
+ * Só os itens, na ordem do plano, com a categoria embaixo do nome — para o cartão que mostra
+ * sempre um item (Consumo: pedido do usuário, 07/12/2026).
+ */
+export function opcoesDosItens(itens: ItemDoSeletor[]): SearchableOption<string>[] {
+  return [...itens]
+    .sort((a, b) => compararIndice(a.indice, b.indice))
+    .map((i) => ({ value: i.valor, label: i.nome, description: i.categoria || 'Sem categoria' }))
+}
