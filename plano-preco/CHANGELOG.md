@@ -14,12 +14,12 @@ Primeira versão, a partir do painel **Plano de Preços** do Superset sobre
   colunas (só as colunas à vista são desenhadas). FAQ, tour e guia do módulo atualizados.
 - **Cores do Gasto por categoria (07/12/2026)**: pedido do usuário, para seguir as cores da
   Visão geral. O pelo melhor preço no **azul do tema, chapado** (o do ranking de itens ao lado), e o
-  gasto a mais em **amarelo**; o "% acima" à direita em amarelo escuro no tema claro (amarelo sobre
-  branco não se lê) e no amarelo da barra no escuro. Contraste entre as partes 3,21 (claro) e 2,28
-  (escuro); azul × amarelo se distingue em todo tipo de daltonismo. Antes vieram o laranja
-  (saturado), o verde-azulado × azul (sem contraste, 1,03 : 1) e o azul suave × vermelho (proposta
-  G de `docs/artefatos/gasto-categoria-cores-propostas.html`). O aviso laranja dos preços fora do
-  padrão não mudou.
+  gasto a mais e o "% acima" no **amarelo de alerta do tema** (`--color-warning`, o mesmo tom do
+  aviso "operações sem plano" da aba Comparativos), que troca sozinho entre claro e escuro. Azul ×
+  amarelo se distingue em todo tipo de daltonismo. Antes vieram o laranja (saturado), o
+  verde-azulado × azul (sem contraste, 1,03 : 1), o azul suave × vermelho (proposta G de
+  `docs/artefatos/gasto-categoria-cores-propostas.html`), o amarelo-claro (#fdc700) e o cobre
+  (#e7963d). O aviso laranja dos preços fora do padrão não mudou.
 - **Dicas com a conta nos cartões e nos cabeçalhos (07/12/2026)**: pedido do usuário. Com o
   mouse, os quatro cartões do alto da Visão geral e os cabeçalhos das tabelas (cartões
   expandidos, Comparativos e Por índice) mostram uma frase sobre o número e a conta usada; nos

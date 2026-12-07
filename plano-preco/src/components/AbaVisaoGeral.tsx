@@ -69,15 +69,16 @@ const TODAS = '__todas'
 
 // As cores do Gasto por categoria (escolha do usuário em 07/12/2026, depois das propostas de
 // docs/artefatos/gasto-categoria-cores-propostas.html): o pelo melhor preço no AZUL do tema,
-// chapado (o mesmo do ranking de itens ao lado), e o gasto a mais em AMARELO. Contraste entre as
-// partes 3,21 (claro) e 2,28 (escuro), com brilho e matiz diferentes; azul × amarelo é o par que se
-// distingue em todo tipo de daltonismo (diferença 38 a 50). Antes: laranja (saturado), verde-
-// azulado × azul (1,03 : 1, sem contraste) e azul suave × vermelho.
+// chapado (o mesmo do ranking de itens ao lado), e o gasto a mais no AMARELO de alerta do tema
+// (`--color-warning`, o mesmo tom do aviso "operações sem plano" da aba Comparativos — o tom que o
+// usuário apontou). Pelo token, claro e escuro trocam sozinhos. Contraste entre as partes 1,83
+// (claro) e 1,74 (escuro): o que as separa é o matiz — azul × amarelo são opostos e se distinguem
+// em todo tipo de daltonismo (diferença 33 a 44). Antes: laranja (saturado), verde-azulado × azul
+// (1,03 : 1, mesmo brilho e matizes vizinhos), azul suave × vermelho, amarelo-claro e cobre.
 const COR_PELO_MELHOR = COR.serie
-const COR_GASTO_A_MAIS = 'var(--color-yellow-400, #fdc700)'
-// O "% acima" à direita: amarelo sobre branco não se lê (1,57 : 1), então no tema claro ele vai no
-// amarelo escuro (#a65f00, o yellow-700) e no escuro no mesmo amarelo da barra.
-const CLASSE_DO_ACIMA = 'fill-[#a65f00] dark:fill-[#fdc700]'
+const COR_GASTO_A_MAIS = 'var(--color-warning)'
+// O "% acima" à direita no mesmo amarelo, como o texto do aviso.
+const CLASSE_DO_ACIMA = 'fill-warning'
 
 const COMPARACOES: { value: ModoDeComparacao; label: string }[] = [
   { value: 'ano', label: 'Ano anterior' },

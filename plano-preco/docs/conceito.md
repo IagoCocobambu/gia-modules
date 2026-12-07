@@ -532,11 +532,12 @@ de Contas" (`dashboard-contas`, 0.1.5). Desenho escolhido: **proposta B** de
 3. **Composição**: gasto por categoria (`BarrasEmpilhadas`: o pago de cada categoria dividido em
    pelo melhor preço + gasto a mais, com o % acima — **proposta B** de
    `artefatos/gasto-categoria-propostas.html`, escolha do usuário em 03/12/2026; era uma tabela;
-   cores: **azul do tema chapado** no pelo melhor preço e **amarelo** (yellow-400) no gasto a mais,
+   cores: **azul do tema chapado** no pelo melhor preço e o **amarelo de alerta do tema** (`--color-warning`, o tom do aviso "operações sem plano") no
+   gasto a mais e no % acima,
    escolha do usuário em 07/12/2026, depois das propostas de
    `artefatos/gasto-categoria-cores-propostas.html` (laranja saturado; azul × verde-azulado sem
-   contraste, 1,03 : 1; azul suave × vermelho, a G, trocada no mesmo dia); o % acima em amarelo
-   escuro no tema claro (amarelo sobre branco não se lê);
+   contraste, 1,03 : 1; azul suave × vermelho, a G, trocada no mesmo dia; o amarelo-claro #fdc700 e o cobre
+   #e7963d, trocados a pedido);
    expandido, a árvore categoria → item na ordem do plano — o lugar do Plano Consolidado, pedido
    do usuário em 04/12/2026) e
    itens com mais gasto a mais (`BarrasRanking`, ⚠ no item com preço fora do padrão).
