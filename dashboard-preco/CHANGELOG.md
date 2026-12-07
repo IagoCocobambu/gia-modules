@@ -10,7 +10,9 @@ Primeira versão, a partir do painel **Plano de Preços** do Superset sobre
   `.ler`): o campo **Operações** lista a rede inteira (RPCs do portal `operacoes_da_rede` e
   `empresas_da_rede`, como no Dashboard de Contas) e os cinco handlers aceitam as lojas de fora do
   escopo, com o nome e a região que a tela manda (as do escopo seguem com os do cadastro). Sem a
-  chave, nada muda (fora do escopo → 403). Mocks das duas RPCs no `gia.config.ts`. FAQ, tour, PRD
+  chave, nada muda (fora do escopo → 403). Mocks das duas RPCs no `gia.config.ts`, com uma lista de lojas de teste
+  (`LOJAS_DE_TESTE`) para o acesso da persona no `gia dev`. A lista de operações é pedida de
+  novo quando o acesso da pessoa muda (o escopo entra na chave da consulta). FAQ, tour, PRD
   e INTEGRATION atualizados.
 
 - **Consumo por item (07/12/2026)**: pedido do usuário. O cartão **Consumo** mostra sempre um

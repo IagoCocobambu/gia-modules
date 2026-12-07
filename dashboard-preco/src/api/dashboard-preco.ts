@@ -17,10 +17,15 @@ import type {
 // (src/server/*.ts no Node); em prod, na Edge Function gerada pelo `gia pack`.
 const server = createServerClient('dashboard-preco')
 
-/** As operações do escopo do usuário, pelo handler — a base da lista e a resposta com autoridade. */
+/**
+ * As operações do escopo do usuário, pelo handler — a base da lista e a resposta com autoridade.
+ * O escopo vai na chave (como no Dashboard de Contas): mudou o acesso da pessoa, a lista é pedida
+ * de novo, e não fica a do acesso anterior.
+ */
 function useOperacoesDoEscopo() {
+  const { all, empresaIds } = useUserEmpresaScope()
   return useQuery({
-    queryKey: ['dashboard-preco', 'operacoes'],
+    queryKey: ['dashboard-preco', 'operacoes', all, empresaIds],
     queryFn: () => server.call<OperacaoDoEscopo[]>('operacoes', {}),
     staleTime: Infinity,
     gcTime: Infinity,
@@ -61,7 +66,7 @@ function useOperacoesDaRede() {
   const { all } = useUserEmpresaScope()
   const lerRede = useCanAccess(LER_REDE)
   return useQuery({
-    queryKey: ['dashboard-preco', 'operacoes', 'rede'],
+    queryKey: ['dashboard-preco', 'operacoes', 'rede', lerRede, all],
     // Escopo total já vem inteiro do handler; sem a chave não há o que acrescentar.
     enabled: lerRede && !all,
     staleTime: 30 * 60_000,

@@ -1,16 +1,7 @@
 {
   "name": "dashboard-preco",
-  "handlers": [
-    "consumo",
-    "grafico-lojas",
-    "item-meses",
-    "operacoes",
-    "por-indice",
-    "visao-geral"
-  ],
-  "secrets_required": [
-    "GIA_SERVER_DATABASE_URL"
-  ],
+  "handlers": ["consumo", "grafico-lojas", "item-meses", "operacoes", "por-indice", "visao-geral"],
+  "secrets_required": ["GIA_SERVER_DATABASE_URL"],
   "integracoes": [],
   "public_routes": [],
   "leitura_ampla": {
