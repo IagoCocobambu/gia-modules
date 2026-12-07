@@ -128,6 +128,26 @@
         --gasto: oklch(0.65 0.22 25);
         --txt: oklch(0.65 0.22 25);
       }
+      .g.tl {
+        --pelo: oklch(0.83 0.07 260);
+        --gasto: oklch(0.58 0.19 25);
+        --txt: oklch(0.55 0.19 25);
+      }
+      .g.td {
+        --pelo: oklch(0.42 0.09 260);
+        --gasto: oklch(0.68 0.17 25);
+        --txt: oklch(0.72 0.15 25);
+      }
+      .gc.tl {
+        --pelo: oklch(0.55 0.21 261);
+        --gasto: oklch(0.58 0.19 25);
+        --txt: oklch(0.55 0.19 25);
+      }
+      .gc.td {
+        --pelo: oklch(0.72 0.16 260);
+        --gasto: oklch(0.68 0.17 25);
+        --txt: oklch(0.72 0.15 25);
+      }
       .e.td {
         --pelo: oklch(0.27 0.02 250);
         --gasto: oklch(0.72 0.16 260);
@@ -474,6 +494,45 @@
         <p class="medidas"></p>
       </section>
 
+      <section class="proposta" data-p="g">
+        <div class="cab">
+          <h2>G — Azul suave + vermelho (sugestão do usuário, 07/12/2026)</h2>
+        </div>
+        <div class="amostras"></div>
+        <div class="pc">
+          <div class="pro">
+            <h4>Prós</h4>
+            <ul>
+              <li>
+                Azul e vermelho são o par mais seguro para daltonismo: as partes se distinguem com
+                folga em todos os tipos (diferença 21 a 38).
+              </li>
+              <li>
+                O azul é a cor do tema e dos outros gráficos do painel; o vermelho marca o que se pagou
+                a mais, como as setas e a aba Comparativos.
+              </li>
+            </ul>
+          </div>
+          <div class="con">
+            <h4>Contras</h4>
+            <ul>
+              <li>
+                O azul <b>precisa</b> ser o suave: com o azul cheio do tema (amostra abaixo), as duas
+                partes têm o mesmo brilho — o mesmo problema de hoje, e mais cor saturada no painel.
+              </li>
+              <li>Duas cores fortes de sentido diferente (tema × alerta) na mesma barra.</li>
+            </ul>
+          </div>
+        </div>
+        <p class="medidas"></p>
+      </section>
+
+      <section class="proposta" data-p="gc">
+        <div class="cab"><h2>G (só para comparar) — azul cheio do tema + vermelho</h2></div>
+        <div class="amostras"></div>
+        <p class="medidas"></p>
+      </section>
+
       <p class="lead" style="margin-top: 28px">
         Em todas: a legenda, a dica do mouse e o “% acima” à direita seguem as cores da proposta; o
         aviso laranja dos preços fora do padrão continua como está. Contraste medido em WCAG (cores do
@@ -498,6 +557,8 @@
         d: 'Contraste entre as partes: claro 2,78 · escuro 2,81. Gasto a mais × fundo: 5,05 · 7,39.',
         e: 'Contraste entre as partes: claro 4,11 · escuro 5,92. Gasto a mais × fundo: 5,05 · 7,39.',
         f: 'Contraste entre as partes: claro 2,79 · escuro 2,30. Diferença no daltonismo vermelho-verde (deuteranopia): 23,2 · 24,7 — distinguível.',
+        g: 'Contraste entre as partes: claro 2,79 · escuro 2,74. Diferença no daltonismo: deuteranopia 28,2 · 33,3; protanopia 38,1 · 20,9 — distinguível.',
+        gc: 'Contraste entre as partes: claro 1,07 · escuro 1,22 (mesmo brilho: só o matiz separa). Diferença no daltonismo: 23 a 31.',
         fc: 'Contraste entre as partes: claro 1,45 · escuro 1,42. Diferença no daltonismo vermelho-verde (deuteranopia): 5,5 · 5,9 — se confundem. Não usar.',
       }
       const fmt = (v) => `R$ ${v.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mi`
