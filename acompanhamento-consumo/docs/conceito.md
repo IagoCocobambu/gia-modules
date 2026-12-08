@@ -290,6 +290,12 @@ Do registro, ainda sem resposta:
       homologação (104 refs, lista do `dashboard-preco/gia.config.ts`): o DW usa o código TS2
       (`35 cb pa`, `27 cb ma`, `lab cb`) e a operação, `35 cb`, `27 cb`, `999 cb`. Falta rodar
       a parte 2 no banco do portal para confirmar loja a loja.
+- [x] **Unidade do gás nas faturas (08/12/2026, decisão do usuário):** o consumo fica **como
+      vem na fatura** (m³ de gás natural, kg de GLP), igual ao que o DW já guarda — sem
+      conversão para kWh PCS. O prompt de conversão (`docs/prompt-modelo/`) fica como
+      referência. Teste com 9 faturas de gás reais (`docs/faturas-modelo/`, fora do git): a IA
+      (`gemini-3.1-flash-lite`) leu a quantidade certa nas 9, em 1–3 s; nota de GLP a granel
+      vem sem período (preenchido à mão).
 - [ ] **P5** — de que tabela/visão do DW a API tira o `Total_Pagamento` (pré-requisito da D09).
 - [ ] **P6** — quem tem a permissão do legado hoje.
 - [ ] **P7** — prazo da entrega ou da saída do legado.

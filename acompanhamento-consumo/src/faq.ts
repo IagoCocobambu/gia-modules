@@ -210,6 +210,12 @@ Os arquivos não ficam guardados.
 Se chegar uma segunda fatura da mesma utilidade, ela **substitui** o consumo e o valor
 preenchidos (com aviso), para um arquivo enviado duas vezes não contar em dobro.
 
+**Consumo como vem na fatura**: a IA copia o consumo na unidade impressa — kWh na energia, m³
+na água e no gás encanado, e **kg** na nota de GLP vendido por peso. Não há conversão.
+**Nota de GLP a granel** (entrega no tanque) não tem período de leitura: a IA deixa o
+**início e o fim** em branco, e você preenche (por exemplo, as datas entre uma entrega e a
+seguinte).
+
 ## Desvios
 
 Compara cada **mês de referência** do período com o **mesmo mês do ano anterior**:
