@@ -13,8 +13,11 @@ do DW (`acompanhamento_consumos`).
   e trocas de medidor, e trava de teste `ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE`.
 - Datas conferidas no servidor (sem data futura; dia já lançado pede confirmação); exclusão
   confere a loja e apaga as leituras dos medidores internos do dia.
-- Faturas lidas por IA (Gemini, Google AI Studio, chave no hub de Credenciais), com revisão e
-  aprovação antes de gravar.
+- Faturas lidas por IA (Gemini, Google AI Studio, chave no hub de Credenciais) num
+  **assistente passo a passo** (proposta B): uma fatura por passo, ao lado dos campos; bolinhas
+  com o estado de cada uma; **Revisar e enviar** por mês de pagamento, com repetidas e contas
+  já gravadas avisadas; tudo gravado no fim, numa transação (handler `gravar-faturas`), cada
+  fatura trocando só a sua utilidade. O formulário da conta ficou só para o lançamento à mão.
 - Faturamento ausente é avisado, não mostrado como zero.
 - A loja é a **Empresa**: o módulo busca no cadastro o código TS2 dela, a mesma chave com que
   o DW guarda o histórico (conferido no dump do DW de 08/12/2026). A Análise de Água com a

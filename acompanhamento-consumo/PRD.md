@@ -71,8 +71,11 @@ e o evento da auditoria (padrão 13). Homologação e produção usam o mesmo DW
    lançado; dia já lançado num lançamento novo pede confirmação para substituir).
 3. **Importar planilha**: arquivo do formato da loja → prévia → confirma o ano → grava tudo ou
    nada.
-4. **Cadastrar contas por IA**: Valores de conta → Enviar faturas → a IA lê cada arquivo →
-   formulário preenchido, com o que ela não leu destacado → a pessoa confere e **aprova**.
+4. **Cadastrar contas por IA**: Valores de conta → Enviar faturas (um ou vários arquivos) →
+   abre o **assistente** (proposta B): uma fatura por passo, a fatura ao lado dos campos que a
+   IA preencheu, o que ela não leu destacado → **Confirmar e próxima** → **Revisar e enviar**
+   (por mês de pagamento, com repetidas e contas já gravadas avisadas) → **Enviar** grava
+   todos os meses numa transação só (handler `gravar-faturas`).
 5. **Acompanhar a meta**: Painel → cartões e grade do período.
 6. **Comparar a água da rede**: Análise de Água → escolhe as lojas → Variação ou Redução.
 7. **Ver quem alterou**: Auditoria → filtra por tela e ação → abre o antes e o depois.
@@ -84,7 +87,7 @@ e o evento da auditoria (padrão 13). Homologação e produção usam o mesmo DW
 | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
 | `acompanhamento-consumo.ler`        | abrir a tela: Painel, Diário, Valores de conta, Análise de Água (lojas do escopo) e Auditoria; **Exportar** e **PDF** (padrão 20) | todos que usam a tela                |
 | `acompanhamento-consumo.lancar`     | novo lançamento, editar e excluir um dia, importar planilha, trocas de medidor                                                    | gerentes e equipe das lojas          |
-| `acompanhamento-consumo.aprovar`    | enviar faturas para a leitura por IA, revisar, aprovar e editar as contas                                                         | contas a pagar / financeiro          |
+| `acompanhamento-consumo.aprovar`    | enviar faturas (assistente com leitura por IA), conferir, gravar e editar as contas                                                | contas a pagar / financeiro          |
 | `acompanhamento-consumo.configurar` | configurações da loja: modo leitura × consumo, relógios, medidores internos, referências, limites de cor e metas                  | Controle de Qualidade (time central) |
 | `acompanhamento-consumo.ler-rede`   | Análise de Água com todas as lojas da rede, além das do escopo (só leitura; nome imposto pela SDK)                                | Controle de Qualidade e diretoria    |
 
@@ -119,7 +122,7 @@ Fonte: **DW**, schema `acompanhamento_consumos` (as mesmas tabelas do GIA antigo
 
 - Handlers (`src/server/`): `lojas`, `lojas-rede`, `painel`, `diario`, `contas`, `analise-agua`, `auditoria`,
   `configuracoes` (leitura); `gravar-diario`, `gravar-troca`, `gravar-conta`,
-  `gravar-configuracoes` (gravação, com trava de teste); `ler-fatura` (IA).
+  `gravar-configuracoes`, `gravar-faturas` (gravação, com trava de teste); `ler-fatura` (IA).
 - Secret: `GIA_SERVER_DATABASE_URL`. Opcional: `ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE` (só em
   homologação).
 - Hub de Credenciais: integração `gemini` (chave de API do Google AI Studio; parâmetro
@@ -141,8 +144,12 @@ Fonte: **DW**, schema `acompanhamento_consumos` (as mesmas tabelas do GIA antigo
   faturamento.
 - **Leitura por IA**: depende da integração `gemini` no hub (nível pago — as faturas têm dado
   de cliente/fornecedor) e do modelo escolhido; sem ela, o cadastro manual continua.
-- **Questionamentos ao SDK em aberto**: Q-03 (leitura da rede por Empresa), Q-01 (histórico em banco externo) e Q-02 (leitura de
-  arquivo por IA) — `docs/questionamentos-sdk/`.
+- **Questionamentos ao SDK em aberto**: Q-03 (leitura da rede por Empresa), Q-01 (histórico em banco externo), Q-02 (leitura de
+  arquivo por IA) e Q-04 (assistente passo a passo e prévia do arquivo) — `docs/questionamentos-sdk/`.
+- **Prévia da fatura no portal**: o assistente mostra o arquivo escolhido por `blob:` (PDF em
+  `<iframe>`, foto em `<img>`). Se a CSP do portal em produção não permitir `blob:` em
+  `frame-src`/`img-src`, a prévia fica em branco — o **Abrir em outra aba** continua (Q-04).
+  No celular sem visualizador de PDF, a tela mostra **Abrir a fatura**.
 - **Estrutura do DW**: quatro tabelas e várias colunas não têm script no repositório do GIA
   antigo (P3); o módulo segue o contrato levantado do código.
 
@@ -190,8 +197,16 @@ conta (enviar faturas) → Análise de Água → Auditoria. Ver `src/tour.ts`.
       já lançado pede confirmação; data futura é recusada (R13).
 - [ ] Importação: prévia, confirmação do ano, tudo ou nada (R23).
 - [ ] Contas: tarifa calculada; Desvios com a variação sobre o período anterior (R21).
-- [ ] Leitura por IA: preenche o formulário, destaca o que não leu, nada grava sem aprovar;
-      falha da IA mostra a mensagem e o formulário segue manual (R20).
+- [ ] Assistente de faturas (proposta B, R20): um passo por fatura sem rolar (1280, 820 e
+      390 px), a fatura ao lado dos campos (no celular, **Campos | Fatura**); bolinhas no
+      rodapé com o estado (conferida, pronta, falta campo, a IA não leu, lendo); o que a IA
+      não leu fica destacado e o **Confirmar** só liga com tudo certo; falha da leitura mostra
+      **Ler de novo** e **Ver o motivo** e o passo segue manual.
+- [ ] Revisar e enviar: agrupa por mês de pagamento; fatura repetida (mesma utilidade no mesmo
+      mês) trava o envio; mês com conta gravada mostra hoje → depois; arquivo recusado (tipo ou
+      tamanho) listado. **Enviar** grava todos os meses numa transação, cada fatura troca só a
+      sua utilidade (a do mercado livre sozinha não muda o período da energia) e a Auditoria
+      registra um evento por mês com origem IA. Fechar antes de enviar pede **Descartar**.
 - [ ] Auditoria registra diário, contas, configurações e trocas, com antes → depois.
 - [ ] **Trava de teste**: com `ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE=93`, gravar em outra loja
       responde 403 "Este ambiente é de teste…" e a tela mostra "Ambiente de teste"; valor

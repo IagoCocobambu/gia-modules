@@ -1,18 +1,13 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { AlertTriangle, Sparkles } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
+import { AlertTriangle } from 'lucide-react'
 import { DatePicker, Field, FormModal, FormSection, Input, Modal, toast } from '@gia-cb/ui'
-import { cn } from '@gia-cb/ui/cn'
 import { logAudit } from '@gia-cb/sdk/audit'
-import { useGravarConta, useLerFatura } from '../api/acompanhamento-consumo'
+import { useGravarConta } from '../api/acompanhamento-consumo'
 import {
-  aplicarLeitura,
-  arquivoEmBase64,
   comCampo,
   paresDe,
   formDaConta,
   formVazio,
-  MAX_MB_FATURA,
-  tipoDaFatura,
   validarConta,
   valorDoCampo,
   type ChaveCampo,
@@ -35,7 +30,6 @@ import {
 import { lerNumero } from '../numero-digitado'
 import { tarifa } from '../regras'
 import type { ContaMes } from '../types'
-import { EnviarFaturas, type ArquivoNaFila } from './EnviarFaturas'
 import { MensagemErro } from './MensagemErro'
 
 interface Props {
@@ -45,8 +39,6 @@ interface Props {
   conta: ContaMes | null
   /** Mês de pagamento já escolhido no cadastro (linha pendente). */
   mesSugerido?: string | null
-  /** Faturas escolhidas pelo botão "Enviar faturas" da aba — lidas assim que abre. */
-  arquivosIniciais?: File[]
   /** Sem `.aprovar`: só mostra. */
   somenteLeitura: boolean
   /** Meses de pagamento que já têm conta (o cadastro recusa). */
@@ -54,165 +46,30 @@ interface Props {
   onClose: () => void
 }
 
-interface EstadoForm {
-  form: FormConta
-  /** Campos que a IA preencheu (mostram "lido pela IA"). */
-  lidos: Set<ChaveCampo>
-  /** Campos que a IA não leu (destacados enquanto vazios). */
-  faltando: Set<ChaveCampo>
-  avisos: string[]
-  /** Alguma leitura por IA entrou no formulário: grava com `origem: 'ia'`. */
-  origemIa: boolean
-}
-
-/** Arquivos escolhidos → itens da fila (os que não servem já entram recusados). */
-function paraFila(arquivos: File[], primeiroId: number): ArquivoNaFila[] {
-  return arquivos.map((arquivo, i) => {
-    const id = primeiroId + i + 1
-    if (!tipoDaFatura(arquivo))
-      return {
-        id,
-        arquivo,
-        situacao: 'recusado',
-        texto: 'Tipo não aceito: envie PDF, JPG, PNG ou WEBP.',
-      }
-    if (arquivo.size > MAX_MB_FATURA * 1024 * 1024)
-      return {
-        id,
-        arquivo,
-        situacao: 'recusado',
-        texto: `Maior que ${MAX_MB_FATURA} MB. Envie um arquivo menor (ou uma foto da fatura).`,
-      }
-    return { id, arquivo, situacao: 'aguardando' }
-  })
-}
-
 /**
- * Cadastro, edição e revisão da conta do mês (R19, R20): o mesmo formulário serve ao
- * preenchimento à mão e ao da leitura por IA. Só "Salvar" / "Aprovar e salvar" grava.
+ * Cadastro, edição e consulta da conta do mês (R19), preenchida à mão. As faturas lidas por IA
+ * entram pelo assistente de faturas (`AssistenteFaturas`, R20). Só "Salvar" grava.
  */
 export function ContaDialog({
   empresaId,
   nomeLoja,
   conta,
   mesSugerido,
-  arquivosIniciais,
   somenteLeitura,
   mesesComConta,
   onClose,
 }: Props) {
   const novo = conta === null
   const gravar = useGravarConta()
-  const lerFatura = useLerFatura()
-
-  const [estado, setEstadoState] = useState<EstadoForm>(() => ({
-    form: conta ? formDaConta(conta) : formVazio(mesSugerido ?? ''),
-    lidos: new Set(),
-    faltando: new Set(),
-    avisos: [],
-    origemIa: false,
-  }))
-  // Espelho do estado para a leitura em sequência (async) decidir sobre o formulário atual.
-  const estadoRef = useRef(estado)
-  const mudar = (f: (e: EstadoForm) => EstadoForm) => {
-    estadoRef.current = f(estadoRef.current)
-    setEstadoState(estadoRef.current)
-  }
+  const [form, setForm] = useState<FormConta>(() =>
+    conta ? formDaConta(conta) : formVazio(mesSugerido ?? '')
+  )
 
   const [tentou, setTentou] = useState(false)
   const [erroSalvar, setErroSalvar] = useState<unknown>(null)
   const recusaDeTeste = ehRecusaDeAmbienteDeTeste(erroSalvar)
 
-  // ── Fila de leitura por IA: um arquivo por chamada, em sequência ────────────
-  // As faturas escolhidas na aba entram na fila já ao abrir e são lidas logo em seguida.
-  const [fila, setFilaState] = useState<ArquivoNaFila[]>(() =>
-    somenteLeitura ? [] : paraFila(arquivosIniciais ?? [], 0)
-  )
-  const filaRef = useRef(fila)
-  const proximoId = useRef(arquivosIniciais?.length ?? 0)
-  const rodando = useRef(false)
-  const vivo = useRef(true)
-  const setFila = (f: (l: ArquivoNaFila[]) => ArquivoNaFila[]) => {
-    filaRef.current = f(filaRef.current)
-    setFilaState(filaRef.current)
-  }
-  const atualizar = (id: number, patch: Partial<ArquivoNaFila>) =>
-    setFila((l) => l.map((a) => (a.id === id ? { ...a, ...patch } : a)))
-
-  const rodar = async () => {
-    if (rodando.current) return
-    rodando.current = true
-    try {
-      for (;;) {
-        if (!vivo.current) break
-        const prox = filaRef.current.find((a) => a.situacao === 'aguardando')
-        if (!prox) break
-        atualizar(prox.id, { situacao: 'lendo', texto: undefined, erro: undefined })
-        try {
-          const tipo = tipoDaFatura(prox.arquivo) ?? prox.arquivo.type
-          const base64 = await arquivoEmBase64(prox.arquivo)
-          const leitura = await lerFatura.mutateAsync({
-            empresaId,
-            arquivo: { nome: prox.arquivo.name, tipo, base64 },
-          })
-          if (!vivo.current) break
-          const e = estadoRef.current
-          const r = aplicarLeitura(e.form, { ...leitura, arquivo: prox.arquivo.name }, e.lidos)
-          const lidos = new Set(e.lidos)
-          const faltando = new Set(e.faltando)
-          for (const k of r.preenchidos) {
-            lidos.add(k)
-            faltando.delete(k)
-          }
-          for (const k of r.faltando) {
-            faltando.add(k)
-            lidos.delete(k)
-          }
-          mudar(() => ({
-            form: r.form,
-            lidos,
-            faltando,
-            avisos: [...e.avisos, ...r.avisos],
-            origemIa: true,
-          }))
-          atualizar(prox.id, { situacao: 'lido', texto: r.resumo })
-        } catch (erro) {
-          if (!vivo.current) break
-          atualizar(prox.id, {
-            situacao: 'erro',
-            erro,
-            texto: 'Preencha os campos desta fatura à mão ou use “Ler de novo”.',
-          })
-        }
-      }
-    } finally {
-      rodando.current = false
-    }
-  }
-
-  const adicionar = (arquivos: File[]) => {
-    const novos = paraFila(arquivos, proximoId.current)
-    proximoId.current += arquivos.length
-    setFila((l) => [...l, ...novos])
-    void rodar()
-  }
-
-  // Lê a fila que veio da aba. Ao fechar, a leitura para (a chamada em curso termina, mas o
-  // resultado é descartado). O `setTimeout` deixa o StrictMode do dev montar duas vezes sem
-  // ler em dobro.
-  useEffect(() => {
-    vivo.current = true
-    const t = setTimeout(() => void rodar(), 0)
-    return () => {
-      clearTimeout(t)
-      vivo.current = false
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- só ao abrir
-  }, [])
-
-  const lendo = fila.some((a) => a.situacao === 'lendo' || a.situacao === 'aguardando')
-  const { form, lidos, faltando, avisos, origemIa } = estado
-  const origem = origemIa ? 'ia' : 'manual'
+  const origem = 'manual' as const
   const { erros } = validarConta(form, { novo, origem, mesesComConta })
   // O servidor não apaga a fatura de uma utilidade que deixou de vir (como o legado): na
   // edição, esvaziar uma utilidade que tinha fatura deixaria a fatura antiga gravada.
@@ -234,8 +91,7 @@ export function ContaDialog({
   if (!tentou && erros.mes && novo && form.mes && mesesComConta.includes(form.mes))
     errosVisiveis.mes = erros.mes
 
-  const setCampo = (k: ChaveCampo, v: string) =>
-    mudar((e) => ({ ...e, form: comCampo(e.form, k, v) }))
+  const setCampo = (k: ChaveCampo, v: string) => setForm((f) => comCampo(f, k, v))
 
   const salvar = async () => {
     setTentou(true)
@@ -246,7 +102,7 @@ export function ContaDialog({
     }
     try {
       const r = await gravar.mutateAsync({ empresaId, conta: entrada })
-      toast.success(origemIa ? 'Conta aprovada e salva.' : 'Conta salva.')
+      toast.success('Conta salva.')
       void logAudit({
         evento: `${MODULE_ID}.conta.salva`,
         targetType: MODULE_ID,
@@ -272,25 +128,13 @@ export function ContaDialog({
       ? 'Nova conta do mês'
       : `Editar conta de ${fmtMes(form.mes)}`
 
-  /** Props do campo: erro, destaque "a IA não leu" e o aviso "lido pela IA". */
-  const estadoCampo = (k: ChaveCampo) => {
-    const vazio = valorDoCampo(form, k).trim() === ''
-    const destacar = faltando.has(k) && vazio
-    return {
-      erro: errosVisiveis[k],
-      destacar,
-      help: destacar
-        ? 'A IA não leu este campo — preencha.'
-        : lidos.has(k)
-          ? 'Lido pela IA — confira.'
-          : undefined,
-    }
-  }
+  /** Props do campo: o erro, depois do primeiro Salvar. */
+  const estadoCampo = (k: ChaveCampo) => ({ erro: errosVisiveis[k], help: undefined })
 
   const campoNumero = (k: ChaveCampo, rotulo: string) => {
     const s = estadoCampo(k)
     return (
-      <CampoDestacado destacar={s.destacar}>
+      <div>
         <Field label={rotulo} error={s.erro} help={s.help}>
           {(p) => (
             <Input
@@ -303,14 +147,14 @@ export function ContaDialog({
             />
           )}
         </Field>
-      </CampoDestacado>
+      </div>
     )
   }
 
   const campoData = (k: ChaveCampo, rotulo: string, modo: 'date' | 'month') => {
     const s = estadoCampo(k)
     return (
-      <CampoDestacado destacar={s.destacar}>
+      <div>
         <Field label={rotulo} error={s.erro} help={s.help}>
           {(p) =>
             modo === 'month' ? (
@@ -334,7 +178,7 @@ export function ContaDialog({
             )
           }
         </Field>
-      </CampoDestacado>
+      </div>
     )
   }
 
@@ -402,8 +246,6 @@ export function ContaDialog({
       return s + (typeof v === 'number' ? v : 0)
     }, 0) + (typeof lerNumero(form.valorML) === 'number' ? (lerNumero(form.valorML) as number) : 0)
 
-  const sMes = estadoCampo('mes')
-
   return (
     <>
       <FormModal
@@ -416,8 +258,7 @@ export function ContaDialog({
           void salvar()
         }}
         saving={gravar.isPending}
-        saveDisabled={lendo}
-        saveLabel={origemIa ? 'Aprovar e salvar' : 'Salvar'}
+        saveLabel="Salvar"
         readOnly={somenteLeitura}
       >
         <p className="text-sm text-muted-foreground">
@@ -425,54 +266,14 @@ export function ContaDialog({
           tarifa é o valor ÷ o consumo de cada fatura (na energia, de cada parcela).
         </p>
 
-        {!somenteLeitura && (
-          <FormSection
-            title="Leitura por IA"
-            help="Envie as faturas pagas e confira o que a IA preencher. Também dá para preencher tudo à mão."
-          >
-            <EnviarFaturas
-              fila={fila}
-              onEscolher={adicionar}
-              onTentarDeNovo={(id) => {
-                atualizar(id, { situacao: 'aguardando', erro: undefined, texto: undefined })
-                void rodar()
-              }}
-              disabled={gravar.isPending}
-            />
-          </FormSection>
-        )}
-
-        {origemIa && (
-          <div
-            role="status"
-            className="flex items-start gap-2 rounded-lg border border-warning-soft-border bg-warning-soft px-3 py-2 text-sm text-warning-soft-foreground"
-          >
-            <Sparkles className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-            <div className="flex flex-col gap-1">
-              <p className="font-semibold">Confira antes de aprovar.</p>
-              <p>
-                Os campos foram preenchidos pela leitura por IA e podem ter erros. Os que ela não
-                leu estão destacados. Nada foi gravado ainda: só “Aprovar e salvar” grava.
-              </p>
-              {avisos.length > 0 && (
-                <ul className="mt-1 list-disc space-y-0.5 pl-4">
-                  {avisos.map((a, i) => (
-                    <li key={i}>{a}</li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          </div>
-        )}
-
         <FormSection title="Pagamento">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <CampoDestacado destacar={sMes.destacar}>
+            <div>
               <Field
                 label="Mês de pagamento"
                 required
                 error={errosVisiveis.mes}
-                help={sMes.help ?? (novo ? undefined : 'O mês de pagamento não muda na edição.')}
+                help={novo ? undefined : 'O mês de pagamento não muda na edição.'}
               >
                 {(p) => (
                   <DatePicker
@@ -487,7 +288,7 @@ export function ContaDialog({
                   />
                 )}
               </Field>
-            </CampoDestacado>
+            </div>
             <div className="flex flex-col justify-end gap-1 text-sm">
               <span className="text-xs text-muted-foreground">Total das faturas</span>
               <span className="font-semibold tabular-nums text-foreground">
@@ -533,20 +334,6 @@ export function ContaDialog({
         </Modal.Content>
       </Modal>
     </>
-  )
-}
-
-/** Destaque do campo que a IA não leu (some quando a pessoa preenche). */
-function CampoDestacado({ destacar, children }: { destacar: boolean; children: ReactNode }) {
-  return (
-    <div
-      className={cn(
-        'rounded-lg transition-[box-shadow,background-color] duration-fast',
-        destacar && 'bg-warning-soft ring-2 ring-warning ring-offset-2 ring-offset-surface'
-      )}
-    >
-      {children}
-    </div>
   )
 }
 

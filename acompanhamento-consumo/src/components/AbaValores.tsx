@@ -18,6 +18,7 @@ import {
 import { baixarPlanilha, type ColunaPlanilha } from '../planilha-tabela'
 import { tarifa } from '../regras'
 import type { ContaMes, PropsAba } from '../types'
+import { AssistenteFaturas } from './AssistenteFaturas'
 import { ContaDialog } from './ContaDialog'
 import { MensagemErro } from './MensagemErro'
 import { TabelaDesvios } from './TabelaDesvios'
@@ -33,7 +34,6 @@ interface LinhaConta {
 interface Dialogo {
   conta: ContaMes | null
   mes: string | null
-  arquivos: File[]
   somenteLeitura: boolean
 }
 
@@ -163,7 +163,8 @@ const INICIAIS_OCULTAS = { usuario: false, alteradoEm: false }
 /**
  * Aba Valores de conta: as contas pagas por mês de pagamento (Contas) e a comparação de cada
  * mês de referência com o mesmo mês do ano anterior (Desvios — R21). Cadastro e edição com
- * `.aprovar`, à mão ou pela leitura das faturas por IA (R19, R20).
+ * `.aprovar`: à mão (Nova conta, Editar) ou pelo assistente de faturas com leitura por IA
+ * (Enviar faturas — R19, R20).
  */
 export function AbaValores({ consulta, onTotalRegistros }: PropsAba) {
   const podeEditar = useCanAccess('acompanhamento-consumo.aprovar')
@@ -172,6 +173,8 @@ export function AbaValores({ consulta, onTotalRegistros }: PropsAba) {
   const [utilidade, setUtilidade] = useState<Utilidade>('energia')
   const [dialogo, setDialogo] = useState<Dialogo | null>(null)
   const [chaveDialogo, setChaveDialogo] = useState(0)
+  /** Faturas escolhidas em "Enviar faturas": abre o assistente. */
+  const [assistente, setAssistente] = useState<File[] | null>(null)
   const inputFaturas = useRef<HTMLInputElement>(null)
 
   const linhas = useMemo<LinhaConta[]>(() => {
@@ -196,8 +199,8 @@ export function AbaValores({ consulta, onTotalRegistros }: PropsAba) {
   }, [])
   const abrirLinha = useCallback(
     (l: LinhaConta) => {
-      if (l.conta) abrir({ conta: l.conta, mes: l.mes, arquivos: [], somenteLeitura: !podeEditar })
-      else if (podeEditar) abrir({ conta: null, mes: l.mes, arquivos: [], somenteLeitura: false })
+      if (l.conta) abrir({ conta: l.conta, mes: l.mes, somenteLeitura: !podeEditar })
+      else if (podeEditar) abrir({ conta: null, mes: l.mes, somenteLeitura: false })
     },
     [abrir, podeEditar]
   )
@@ -374,7 +377,7 @@ export function AbaValores({ consulta, onTotalRegistros }: PropsAba) {
         variant="secondary"
         className="h-11 sm:h-9"
         data-tour="acompanhamento-consumo-nova-conta"
-        onClick={() => abrir({ conta: null, mes: null, arquivos: [], somenteLeitura: false })}
+        onClick={() => abrir({ conta: null, mes: null, somenteLeitura: false })}
       >
         <Plus className="h-4 w-4" aria-hidden />
         Nova conta
@@ -389,8 +392,7 @@ export function AbaValores({ consulta, onTotalRegistros }: PropsAba) {
         onChange={(e) => {
           const arquivos = e.target.files ? Array.from(e.target.files) : []
           e.target.value = ''
-          if (arquivos.length > 0)
-            abrir({ conta: null, mes: null, arquivos, somenteLeitura: false })
+          if (arquivos.length > 0) setAssistente(arquivos)
         }}
       />
     </>
@@ -478,10 +480,17 @@ export function AbaValores({ consulta, onTotalRegistros }: PropsAba) {
           nomeLoja={consulta.nomeLoja}
           conta={dialogo.conta}
           mesSugerido={dialogo.mes}
-          arquivosIniciais={dialogo.arquivos}
           somenteLeitura={dialogo.somenteLeitura}
           mesesComConta={mesesComConta}
           onClose={() => setDialogo(null)}
+        />
+      )}
+      {assistente && (
+        <AssistenteFaturas
+          empresaId={consulta.empresaId}
+          nomeLoja={consulta.nomeLoja}
+          arquivos={assistente}
+          onClose={() => setAssistente(null)}
         />
       )}
     </>

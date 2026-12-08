@@ -247,6 +247,27 @@ export interface RespostaGravarConta {
 }
 
 /** O que a IA leu de uma fatura. Campo que ela não leu vem `null` (a tela destaca). */
+/** Corpo do `gravar-faturas` (assistente de faturas): as faturas conferidas, por mês de pagamento. */
+export interface CorpoGravarFaturas {
+  empresaId: number
+  meses: {
+    mes: string
+    faturas: {
+      utilidade: Utilidade
+      mercadoLivre: boolean
+      mesReferencia: string
+      inicio: string
+      fim: string
+      consumo: number
+      valor: number
+    }[]
+  }[]
+}
+
+export interface RespostaGravarFaturas {
+  meses: { mes: string; id: number; novo: boolean }[]
+}
+
 export interface LeituraFatura {
   arquivo: string
   utilidade: Utilidade | null

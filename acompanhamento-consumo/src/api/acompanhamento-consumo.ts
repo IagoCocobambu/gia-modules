@@ -5,6 +5,7 @@ import { useCanAccess } from '@gia-cb/sdk/permissions'
 import type {
   ArquivoFatura,
   CorpoGravarDiario,
+  CorpoGravarFaturas,
   CorpoGravarTroca,
   EntradaConfiguracoes,
   EntradaConta,
@@ -18,6 +19,7 @@ import type {
   RespostaDiario,
   RespostaGravarConta,
   RespostaGravarDiario,
+  RespostaGravarFaturas,
   RespostaPainel,
   TrocaMedidor,
 } from '../types'
@@ -130,6 +132,16 @@ export function useGravarConta() {
   return useMutation({
     mutationFn: (corpo: { empresaId: number; conta: EntradaConta }) =>
       server.call<RespostaGravarConta>('gravar-conta', corpo),
+    onSuccess: invalidar,
+  })
+}
+
+/** As faturas conferidas no assistente, de um ou mais meses, numa transação só. */
+export function useGravarFaturas() {
+  const invalidar = useInvalidarLoja()
+  return useMutation({
+    mutationFn: (corpo: CorpoGravarFaturas) =>
+      server.call<RespostaGravarFaturas>('gravar-faturas', corpo),
     onSuccess: invalidar,
   })
 }

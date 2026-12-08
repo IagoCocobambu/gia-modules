@@ -51,7 +51,9 @@ Nenhuma no Postgres do portal. O módulo não cria tabela.
 
 - `edge-functions/acompanhamento-consumo/` — gerada pelo `gia pack` a partir de `src/server/`
   (`lojas`, `lojas-rede`, `painel`, `diario`, `contas`, `analise-agua`, `auditoria`, `configuracoes`,
-  `gravar-diario`, `gravar-troca`, `gravar-conta`, `gravar-configuracoes`, `ler-fatura`).
+  `gravar-diario`, `gravar-troca`, `gravar-conta`, `gravar-configuracoes`, `gravar-faturas`,
+  `ler-fatura`). O `gravar-faturas` (assistente de faturas) pede `.aprovar`, passa pela trava
+  de teste e grava todos os meses enviados numa transação só (até 36 meses e 120 faturas).
 - Secret: `GIA_SERVER_DATABASE_URL`. Integração do hub: `gemini`.
 - **Trava de teste — `ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE`** (opcional, id numérico da
   Empresa no portal). Homologação e produção gravam no **mesmo DW**:
@@ -74,7 +76,7 @@ Nenhuma no Postgres do portal. O módulo não cria tabela.
 
 - `acompanhamento-consumo.ler` — consultar todas as abas; Exportar e PDF.
 - `acompanhamento-consumo.lancar` — lançar, editar, excluir, importar, trocas de medidor.
-- `acompanhamento-consumo.aprovar` — enviar e aprovar faturas (IA) e editar contas.
+- `acompanhamento-consumo.aprovar` — enviar faturas pelo assistente (IA), gravar e editar contas.
 - `acompanhamento-consumo.configurar` — configurações da loja.
 - `acompanhamento-consumo.ler-rede` — Análise de Água com a rede inteira (só leitura). **Amplia a
   leitura além do escopo de lojas** (handlers `lojas-rede` e `analise-agua`): quem a tiver
@@ -102,5 +104,7 @@ Não usa.
 - [ ] **Ordem da instalação**: (1) instalar em homologação com
       `ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE` definida; (2) só então dar os GRANTs de escrita
       ao usuário do módulo no DW; (3) testar a gravação só na 999.
-- [ ] Questionamentos ao SDK Q-01, Q-02 e Q-03 (`docs/questionamentos-sdk/`).
+- [ ] Questionamentos ao SDK Q-01, Q-02, Q-03 e Q-04 (`docs/questionamentos-sdk/`).
+- [ ] **CSP do portal**: a prévia da fatura no assistente usa `blob:` (`frame-src` e `img-src`).
+      Conferir em homologação que o PDF e a foto aparecem ao lado dos campos (Q-04).
 - [ ] Perguntas em aberto do conceito (§10), D24, D26–D36, P1–P7.

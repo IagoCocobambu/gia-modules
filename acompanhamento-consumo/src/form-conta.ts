@@ -1,9 +1,9 @@
 // Formulário da conta do mês (aba Valores de conta): estado, validação na tela (espelha o
-// servidor — R17, R19) e o preenchimento pela leitura por IA (R20). Funções puras.
+// servidor — R17, R19) e os arquivos de fatura do assistente (R20). Funções puras.
 
-import { fmtMes, ROTULO_UTILIDADE, UTILIDADES, type Utilidade } from './helpers'
+import { fmtMes, UTILIDADES, type Utilidade } from './helpers'
 import { lerNumero, numeroParaTexto } from './numero-digitado'
-import type { ContaMes, EntradaConta, LeituraFatura, PorUtilidade } from './types'
+import type { ContaMes, EntradaConta, PorUtilidade } from './types'
 
 export interface CamposFatura {
   /** `AAAA-MM`. */
@@ -188,104 +188,7 @@ export function validarConta(
   }
 }
 
-// ── Leitura por IA (R20) ─────────────────────────────────────────────────────
-
-export interface ResultadoLeitura {
-  form: FormConta
-  /** Campos que a IA preencheu nesta leitura. */
-  preenchidos: ChaveCampo[]
-  /** Campos que ela deveria ter lido e não leu (a tela destaca enquanto vazios). */
-  faltando: ChaveCampo[]
-  /** O que a pessoa precisa saber (utilidade não identificada, mês diferente…). */
-  avisos: string[]
-  /** Resumo curto do que foi lido, para a lista de arquivos. */
-  resumo: string
-}
-
-/**
- * Põe o que a IA leu de uma fatura no formulário. A energia do mercado livre vai no par ML.
- * Datas e mês de referência só entram onde o campo está vazio (a 1ª fatura da utilidade manda;
- * se a 2ª diz outra coisa, avisa). Consumo e valor: a fatura mais nova substitui, com aviso.
- */
-export function aplicarLeitura(
-  f: FormConta,
-  l: LeituraFatura,
-  jaLidos: ReadonlySet<ChaveCampo>
-): ResultadoLeitura {
-  const avisos: string[] = []
-  const preenchidos: ChaveCampo[] = []
-  const faltando: ChaveCampo[] = []
-  let form = f
-
-  if (l.mesPagamento && RE_MES.test(l.mesPagamento)) {
-    if (!form.mes) {
-      form = comCampo(form, 'mes', l.mesPagamento)
-      preenchidos.push('mes')
-    } else if (form.mes !== l.mesPagamento)
-      avisos.push(
-        `${l.arquivo}: a fatura diz pagamento em ${fmtMes(l.mesPagamento)}, e a conta é de ${fmtMes(form.mes)}. Confira o mês de pagamento.`
-      )
-  } else if (!form.mes) faltando.push('mes')
-
-  if (!l.utilidade) {
-    avisos.push(
-      `${l.arquivo}: a IA não identificou se a fatura é de energia, água ou gás. Preencha essa fatura à mão.`
-    )
-    if (l.observacao) avisos.push(`${l.arquivo}: ${l.observacao}`)
-    return { form, preenchidos, faltando, avisos, resumo: 'utilidade não identificada' }
-  }
-  const u = l.utilidade
-  const ml = u === 'energia' && l.mercadoLivre
-  const rotulo = `${ROTULO_UTILIDADE[u]}${u === 'energia' ? (ml ? ' (mercado livre)' : ' (concessionária)') : ''}`
-
-  const datas: [CampoFatura, string | null][] = [
-    ['mesReferencia', l.mesReferencia && RE_MES.test(l.mesReferencia) ? l.mesReferencia : null],
-    ['inicio', l.inicio && RE_DATA.test(l.inicio) ? l.inicio : null],
-    ['fim', l.fim && RE_DATA.test(l.fim) ? l.fim : null],
-  ]
-  for (const [campo, v] of datas) {
-    const k = `${u}.${campo}` as ChaveCampo
-    const atual = valorDoCampo(form, k)
-    if (v === null) {
-      if (!atual) faltando.push(k)
-    } else if (!atual) {
-      form = comCampo(form, k, v)
-      preenchidos.push(k)
-    } else if (atual !== v)
-      avisos.push(
-        `${l.arquivo}: o ${campo === 'mesReferencia' ? 'mês de referência' : campo === 'inicio' ? 'início da leitura' : 'fim da leitura'} de ${ROTULO_UTILIDADE[u]} é diferente do já preenchido; ficou o que estava.`
-      )
-  }
-
-  const par = ml
-    ? ({ consumo: 'energiaML.consumo', valor: 'energiaML.valor' } as const)
-    : ({ consumo: `${u}.consumo`, valor: `${u}.valor` } as const)
-  if (jaLidos.has(par.consumo) || jaLidos.has(par.valor))
-    avisos.push(
-      `${l.arquivo}: já havia uma fatura de ${rotulo}. O consumo e o valor agora são os desta fatura — confira.`
-    )
-  for (const [k, v] of [
-    [par.consumo, l.consumo],
-    [par.valor, l.valor],
-  ] as const) {
-    if (v === null || !Number.isFinite(v)) {
-      form = comCampo(form, k, '')
-      faltando.push(k)
-    } else {
-      form = comCampo(form, k, numeroParaTexto(v))
-      preenchidos.push(k)
-    }
-  }
-  if (l.observacao) avisos.push(`${l.arquivo}: ${l.observacao}`)
-
-  const partes = [
-    rotulo,
-    l.mesReferencia ? `ref. ${fmtMes(l.mesReferencia)}` : null,
-    l.consumo !== null ? `consumo ${numeroParaTexto(l.consumo)}` : null,
-    l.valor !== null ? `R$ ${numeroParaTexto(l.valor)}` : null,
-  ].filter(Boolean)
-  return { form, preenchidos, faltando, avisos, resumo: partes.join(' · ') }
-}
+// ── Arquivos de fatura (assistente de faturas, R20) ──────────────────────────
 
 /** Tipos aceitos no envio de faturas. */
 export const TIPOS_FATURA: Record<string, string> = {

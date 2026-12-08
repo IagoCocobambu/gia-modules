@@ -198,20 +198,53 @@ conta é aberto para **editar** (clique na linha); o mês de pagamento não muda
 - Numa conta já gravada, não dá para apagar a fatura de uma utilidade pela edição.
 - Números negativos não são aceitos. O mês de pagamento não pode passar do mês atual.
 
-## Enviar faturas (leitura por IA)
+## Enviar faturas (assistente com leitura por IA)
 
-1. Clique em **Enviar faturas** e escolha um ou mais arquivos (PDF ou foto: JPG, PNG, WEBP).
-   Cada arquivo pode ter até 7 MB; a IA lê um por vez, e a tela mostra a situação de cada um.
-2. A IA lê cada fatura e **preenche** o formulário: utilidade, mês de referência, período de
-   leitura, consumo e valor.
-3. O que ela **não conseguiu ler** fica em branco e destacado. **Confira tudo** com a fatura.
-4. Clique em **Aprovar e salvar**. Nada é gravado antes da sua aprovação.
+1. Clique em **Enviar faturas** e escolha um ou mais arquivos: PDF ou foto (JPG, PNG, WEBP),
+   até 7 MB cada. Arquivo de outro tipo ou maior fica de fora, e o último passo diz qual foi.
+2. Abre o **assistente de faturas**, já no passo 1. A IA lê **três faturas ao mesmo tempo** e
+   preenche os campos: utilidade (e se a energia é do **mercado livre**), mês de pagamento,
+   mês de referência, início e fim da leitura, consumo e valor. Enquanto lê uma, dá para
+   conferir outra.
+3. **Um passo por fatura**: a fatura fica à esquerda e os campos à direita. No celular, o
+   botão **Campos | Fatura** troca as duas. O que a IA leu tem o ícone ✦; o que ela **não
+   leu** fica em branco e destacado em amarelo. **Confira tudo** com a fatura.
+4. Clique em **Confirmar e próxima**. O botão só liga com todos os campos preenchidos e
+   certos. Ele leva à próxima fatura ainda não conferida; a seta **‹** volta.
+5. No último passo, **Revisar e enviar**, as faturas aparecem por **mês de pagamento** (cada
+   mês é uma conta), com o total. Clique em **Enviar** para gravar tudo de uma vez. Nada é
+   gravado antes disso.
 
-A Auditoria registra que os dados vieram da leitura por IA e quem aprovou. Se a IA falhar ou
-não conseguir ler, a tela mostra a mensagem e o formulário continua para você preencher à mão.
-Os arquivos não ficam guardados.
-Se chegar uma segunda fatura da mesma utilidade, ela **substitui** o consumo e o valor
-preenchidos (com aviso), para um arquivo enviado duas vezes não contar em dobro.
+**As bolinhas do rodapé** são os passos, uma por fatura, e a última é o **Revisar e
+enviar**. Clique numa delas para ir àquele passo. A cor diz o estado:
+
+- **verde com ✓**: conferida;
+- **contorno azul**: pronta para conferir;
+- **amarela**: falta campo;
+- **vermelha**: a IA não conseguiu ler — preencha olhando a fatura ou clique em **Ler de
+  novo**;
+- **girando**: a IA ainda está lendo.
+
+**No Revisar e enviar** aparecem também:
+
+- **o que falta conferir**, com o atalho para cada fatura;
+- **fatura repetida**: duas da mesma utilidade no mesmo mês de pagamento. O envio fica
+  parado até você corrigir o mês de uma delas ou clicar em **Tirar do envio** (lixeira);
+- **mês que já tem conta gravada**: mostra o valor de hoje e o novo de cada fatura.
+
+**Cada fatura troca só a sua utilidade.** Exemplo: enviar só a fatura de água de nov/2026
+muda a água desse mês. A energia e o gás que já estavam gravados continuam como estavam. Na
+energia, a fatura da concessionária e a do **mercado livre** são partes separadas. A do
+mercado livre sozinha não muda o período de leitura que a energia do mês já tem.
+
+**Enviar** grava tudo ou nada: se der erro, nada é gravado, e o que você conferiu continua no
+assistente. Fechar o assistente antes de enviar pergunta se você quer **descartar** as
+faturas. Os arquivos não ficam guardados.
+
+A Auditoria registra cada mês gravado, que os dados vieram da leitura por IA e quem conferiu.
+
+**A fatura não aparece ao lado dos campos?** Alguns celulares não mostram PDF dentro da tela:
+clique em **Abrir a fatura** (ou em **Abrir em outra aba**, no alto da fatura).
 
 **Consumo como vem na fatura**: a IA copia o consumo na unidade impressa — kWh na energia, m³
 na água e no gás encanado, e **kg** na nota de GLP vendido por peso. Não há conversão.
@@ -329,7 +362,7 @@ leitura na frente do relógio.
 | --- | --- |
 | Consultar | todas as abas das lojas do seu acesso, **Exportar** e **PDF** |
 | Lançar | novo lançamento, editar, excluir, importar planilha, trocas de medidor |
-| Contas | enviar faturas (IA), aprovar e editar as contas |
+| Contas | enviar faturas (assistente com IA), conferir, gravar e editar as contas |
 | Configurar | configurações da loja |
 | Ver a rede | Análise de Água com todas as lojas da rede (somente leitura) |
 
@@ -385,11 +418,23 @@ Sem a permissão, o botão não aparece. Peça ao seu gestor a permissão que fa
       items: [
         {
           q: 'A IA leu a fatura errado. E agora?',
-          a: 'Corrija o campo no formulário antes de aprovar. Nada é gravado sem a sua aprovação, e o que a IA não leu fica em branco e destacado.',
+          a: 'Corrija o campo no passo da fatura antes de confirmar. Nada é gravado antes do Enviar, no último passo, e o que a IA não leu fica em branco e destacado.',
         },
         {
           q: 'A leitura por IA falhou. Perdi o que já tinha?',
-          a: 'Não. A tela mostra o motivo e o formulário continua aberto para você preencher à mão.',
+          a: 'Não. O passo daquela fatura fica vermelho, com Ler de novo e Ver o motivo, e você pode preencher os campos à mão olhando a fatura. As outras faturas seguem normalmente.',
+        },
+        {
+          q: 'Mandei duas faturas do mesmo mês e da mesma utilidade. O que acontece?',
+          a: 'O Revisar e enviar avisa a repetida e não deixa enviar. Corrija o mês de pagamento de uma delas ou clique em Tirar do envio (lixeira).',
+        },
+        {
+          q: 'O mês já tinha conta. Enviar a fatura apaga o resto?',
+          a: 'Não. Cada fatura troca só a sua utilidade naquele mês; o Revisar e enviar mostra o valor de hoje e o novo. As outras utilidades ficam como estavam.',
+        },
+        {
+          q: 'Posso enviar faturas de vários meses de uma vez?',
+          a: 'Sim. O assistente separa por mês de pagamento, e o Enviar grava todos os meses juntos (tudo ou nada).',
         },
       ],
     },
