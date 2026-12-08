@@ -62,6 +62,10 @@ de cada passo:
 - Não sabemos se a política de segurança (CSP) do portal em produção permite `blob:` em
   `frame-src` e `img-src`. Se não permitir, a prévia fica em branco (o botão **Abrir em outra
   aba** continua funcionando).
+- O `Modal` é sempre de vidro (`glass-modal`, fundo de 18–20% de opacidade). Uma janela de erro
+  aberta por cima do assistente deixava a fatura (PDF) de trás aparecer através da mensagem, e
+  o usuário pediu fundo sólido. O `ConfirmDialog` não recebe `className`, então o "Descartar as
+  faturas?" continua de vidro.
 
 ## 5. Propostas
 
@@ -71,6 +75,8 @@ de cada passo:
 2. Um `WizardModal` (ou um exemplo na doc) que componha `Modal` + `Stepper` + rodapé padrão.
 3. Um `PreviaDeArquivo` (PDF e imagem) com o plano B do celular, e a confirmação da CSP do
    portal para `blob:`.
+4. Uma variante sólida no `Modal` e no `ConfirmDialog` (ex.: `surface="solida"`), para janela
+   aberta por cima de outra com conteúdo carregado (PDF, imagem, grade).
 
 ## 6. Solução provisória no módulo
 
@@ -80,6 +86,9 @@ de cada passo:
   outra aba** sempre à vista e **Abrir a fatura** quando o navegador não mostra PDF.
 - `src/components/AssistenteFaturas.tsx`: `Modal size="2xl"` do SDK, com `Field`, `Input`,
   `DatePicker`, `Select`, `Checkbox`, `SegmentedControl`, `ConfirmDialog` e `MensagemErro`.
+- Janelas de erro do assistente sólidas pela `className` do `Modal.Content`
+  (`bg-surface backdrop-blur-none` — a camada de utilitários vence o `glass-modal`, que fica na
+  `@layer base`).
 
 Se o SDK passar a ter as peças, o módulo troca as suas pelas do SDK na versão seguinte.
 
@@ -89,6 +98,8 @@ Se o SDK passar a ter as peças, o módulo troca as suas pelas do SDK na versão
 2. A CSP do portal em produção permite `blob:` em `frame-src` e `img-src` (prévia de um
    arquivo que o usuário escolheu e que ainda não foi enviado)?
 3. Existe orientação para mostrar PDF no celular (onde o navegador não o mostra embutido)?
+4. Janela sólida é aceita no padrão visual do portal? Se sim, o SDK pode dar a variante (proposta
+   4) no `Modal` e no `ConfirmDialog`, para os módulos não sobrescreverem o vidro por classe?
 
 ## 8. Resposta
 

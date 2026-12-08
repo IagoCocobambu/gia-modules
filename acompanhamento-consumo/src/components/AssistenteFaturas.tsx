@@ -75,6 +75,12 @@ interface Props {
 /** Leituras ao mesmo tempo (cada uma é uma chamada ao `ler-fatura`). */
 const LEITURAS_JUNTAS = 3
 const ACCEPT = [...new Set(Object.values(TIPOS_FATURA))].join(',')
+/**
+ * Janela de erro aberta por cima do assistente: fundo sólido. O vidro padrão do `Modal` deixava
+ * a fatura (PDF) de trás aparecer através da mensagem. Ajuste pela `className` do SDK (a camada
+ * de utilitários vence o `glass-modal`), sem mexer no componente.
+ */
+const JANELA_SOLIDA = 'bg-surface backdrop-blur-none'
 
 interface Recusado {
   nome: string
@@ -528,7 +534,7 @@ export function AssistenteFaturas({ empresaId, nomeLoja, arquivos, onClose }: Pr
       />
 
       <Modal open={erroEnvio !== null} onOpenChange={(o) => !o && setErroEnvio(null)}>
-        <Modal.Content size="md">
+        <Modal.Content size="md" className={JANELA_SOLIDA}>
           <Modal.Header>
             <Modal.Title>As faturas não foram gravadas</Modal.Title>
             <Modal.Description>
@@ -550,7 +556,7 @@ export function AssistenteFaturas({ empresaId, nomeLoja, arquivos, onClose }: Pr
       </Modal>
 
       <Modal open={erroLeitura !== null} onOpenChange={(o) => !o && setErroLeitura(null)}>
-        <Modal.Content size="md">
+        <Modal.Content size="md" className={JANELA_SOLIDA}>
           <Modal.Header>
             <Modal.Title>A IA não leu esta fatura</Modal.Title>
             <Modal.Description>
