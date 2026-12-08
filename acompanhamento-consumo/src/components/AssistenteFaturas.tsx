@@ -77,11 +77,15 @@ interface Props {
 const LEITURAS_JUNTAS = 3
 const ACCEPT = [...new Set(Object.values(TIPOS_FATURA))].join(',')
 /**
- * Janela de erro aberta por cima do assistente: fundo sólido. O vidro padrão do `Modal` deixava
- * a fatura (PDF) de trás aparecer através da mensagem. Ajuste pela `className` do SDK (a camada
- * de utilitários vence o `glass-modal`), sem mexer no componente.
+ * Janelas abertas **por cima** do assistente (erro, motivo da leitura, detalhes técnicos,
+ * "Descartar as faturas?") ficam com fundo sólido: o vidro padrão deixava a fatura (PDF) de trás
+ * aparecer através do texto. O `ConfirmDialog` e o `Modal` da `MensagemErro` (cópia, padrão 16)
+ * não recebem classe, então a regra vale para toda janela de vidro **que não seja o próprio
+ * assistente** (o cabeçalho do portal, que também usa o vidro, fica de fora), só enquanto ele
+ * está aberto. Provisório até o SDK ter a variante sólida (Q-04).
  */
-const JANELA_SOLIDA = 'bg-surface backdrop-blur-none'
+const MARCA_ASSISTENTE = 'data-assistente-faturas'
+const CSS_JANELAS_SOLIDAS = `.glass-modal:is([role="dialog"],[role="alertdialog"]):not([${MARCA_ASSISTENTE}]){background-color:var(--color-surface);-webkit-backdrop-filter:none;backdrop-filter:none}`
 
 interface Recusado {
   nome: string
@@ -483,8 +487,10 @@ export function AssistenteFaturas({ empresaId, nomeLoja, arquivos, onClose }: Pr
 
   return (
     <>
+      <style>{CSS_JANELAS_SOLIDAS}</style>
       <Modal open onOpenChange={(o) => !o && fechar()}>
         <Modal.Content
+          {...{ [MARCA_ASSISTENTE]: '' }}
           size="2xl"
           className="md:h-[min(46rem,90vh)]"
           onEscapeKeyDown={(e) => {
@@ -535,7 +541,7 @@ export function AssistenteFaturas({ empresaId, nomeLoja, arquivos, onClose }: Pr
       />
 
       <Modal open={erroEnvio !== null} onOpenChange={(o) => !o && setErroEnvio(null)}>
-        <Modal.Content size="md" className={JANELA_SOLIDA}>
+        <Modal.Content size="md">
           <Modal.Header>
             <Modal.Title>As faturas não foram gravadas</Modal.Title>
             <Modal.Description>
@@ -557,7 +563,7 @@ export function AssistenteFaturas({ empresaId, nomeLoja, arquivos, onClose }: Pr
       </Modal>
 
       <Modal open={erroLeitura !== null} onOpenChange={(o) => !o && setErroLeitura(null)}>
-        <Modal.Content size="md" className={JANELA_SOLIDA}>
+        <Modal.Content size="md">
           <Modal.Header>
             <Modal.Title>A IA não leu esta fatura</Modal.Title>
             <Modal.Description>

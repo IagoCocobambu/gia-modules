@@ -64,8 +64,9 @@ de cada passo:
   aba** continua funcionando).
 - O `Modal` é sempre de vidro (`glass-modal`, fundo de 18–20% de opacidade). Uma janela de erro
   aberta por cima do assistente deixava a fatura (PDF) de trás aparecer através da mensagem, e
-  o usuário pediu fundo sólido. O `ConfirmDialog` não recebe `className`, então o "Descartar as
-  faturas?" continua de vidro.
+  o usuário pediu fundo sólido para toda janela de alerta aberta por cima da fatura. O
+  `ConfirmDialog` não recebe `className`, e o `Modal` dos detalhes técnicos fica dentro de um
+  componente copiado entre módulos (que não pode ser alterado).
 
 ## 5. Propostas
 
@@ -86,9 +87,12 @@ de cada passo:
   outra aba** sempre à vista e **Abrir a fatura** quando o navegador não mostra PDF.
 - `src/components/AssistenteFaturas.tsx`: `Modal size="2xl"` do SDK, com `Field`, `Input`,
   `DatePicker`, `Select`, `Checkbox`, `SegmentedControl`, `ConfirmDialog` e `MensagemErro`.
-- Janelas de erro do assistente sólidas pela `className` do `Modal.Content`
-  (`bg-surface backdrop-blur-none` — a camada de utilitários vence o `glass-modal`, que fica na
-  `@layer base`).
+- Janelas abertas por cima do assistente sólidas: enquanto ele está aberto, o módulo põe um
+  `<style>` com `.glass-modal:is([role="dialog"],[role="alertdialog"]):not([data-assistente-faturas])`
+  → `background-color: var(--color-surface)` e sem `backdrop-filter`. O próprio assistente leva a
+  marca `data-assistente-faturas` e continua de vidro; o cabeçalho do portal (também
+  `glass-modal`) fica de fora. Contraria o “use `glass-modal`” do `conventions.md` §7 de
+  propósito, por pedido do usuário. Depende de a CSP do portal aceitar `<style>` (`style-src`).
 
 Se o SDK passar a ter as peças, o módulo troca as suas pelas do SDK na versão seguinte.
 
@@ -98,8 +102,9 @@ Se o SDK passar a ter as peças, o módulo troca as suas pelas do SDK na versão
 2. A CSP do portal em produção permite `blob:` em `frame-src` e `img-src` (prévia de um
    arquivo que o usuário escolheu e que ainda não foi enviado)?
 3. Existe orientação para mostrar PDF no celular (onde o navegador não o mostra embutido)?
-4. Janela sólida é aceita no padrão visual do portal? Se sim, o SDK pode dar a variante (proposta
-   4) no `Modal` e no `ConfirmDialog`, para os módulos não sobrescreverem o vidro por classe?
+4. Janela sólida é aceita no padrão visual do portal quando ela abre por cima de um PDF ou de
+   uma imagem? Se sim, o SDK pode dar a variante (proposta 4) no `Modal` e no `ConfirmDialog`,
+   para o módulo tirar o `<style>`? A CSP do portal aceita `<style>` vindo do módulo?
 
 ## 8. Resposta
 
