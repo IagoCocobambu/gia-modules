@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { ColumnDef } from '@tanstack/react-table'
-import { ArrowLeftRight, CalendarDays, FileText, Pencil, Plus, Trash2, Upload } from 'lucide-react'
+import { ArrowLeftRight, FileText, Pencil, Plus, Trash2, Upload } from 'lucide-react'
 import {
   Button,
   ConfirmDialog,
@@ -386,10 +386,10 @@ export function AbaDiario({ consulta, compacto, onTotalRegistros }: PropsAba) {
     </div>
   ) : (
     <EmptyState
-      // Sem o respiro próprio do EmptyState: a célula vazia do DataReport já tem `py-12`, e
-      // os dois juntos passavam da altura da tabela (barra de rolagem com a tabela vazia).
+      // Sem ícone e sem o respiro próprio do EmptyState: a célula vazia do DataReport já tem
+      // `py-12`, e os dois juntos passavam da altura da tabela (barra de rolagem com a tabela
+      // vazia). O padrão do SDK para tabela vazia também é só texto.
       className="py-0"
-      icon={CalendarDays}
       title={`Nenhum lançamento em ${fmtMes(mes)}`}
       description={
         podeLancar

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { History, ListChecks, Search, Sparkles } from 'lucide-react'
+import { ListChecks, Search, Sparkles } from 'lucide-react'
 import {
   AuditDiff,
   Badge,
@@ -311,14 +311,14 @@ export function AbaAuditoria({ consulta, onTotalRegistros }: PropsAba) {
           onExport={exportar}
           emptyState={
             <EmptyState
-              // Sem o respiro próprio: a célula vazia do DataReport já tem `py-12` (evita a barra de rolagem).
+              // Sem ícone e sem o respiro próprio (a célula vazia do DataReport já tem `py-12`): cabe na
+              // tabela sem barra de rolagem mesmo com pouca altura. O padrão do SDK também é só texto.
               className="py-0"
-              icon={History}
               title={filtrando ? 'Nenhum evento com estes filtros' : 'Nenhuma alteração no período'}
               description={
                 filtrando
                   ? 'Mude ou limpe os filtros para ver os outros eventos.'
-                  : 'Quando alguém lançar, editar ou excluir um dia, gravar uma conta, mudar as configurações ou registrar uma troca de medidor, o evento aparece aqui.'
+                  : 'Toda gravação no módulo (dia, conta, configuração, troca de medidor) aparece aqui.'
               }
             />
           }

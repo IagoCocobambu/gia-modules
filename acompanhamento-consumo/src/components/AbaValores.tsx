@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Eye, Pencil, Plus, Receipt, Upload } from 'lucide-react'
+import { Eye, Pencil, Plus, Upload } from 'lucide-react'
 import { Badge, Button, DataReport, EmptyState, SegmentedControl, type ColumnDef } from '@gia-cb/ui'
 import { useCanAccess } from '@gia-cb/sdk/permissions'
 import { useContas } from '../api/acompanhamento-consumo'
@@ -400,9 +400,9 @@ export function AbaValores({ consulta, onTotalRegistros }: PropsAba) {
 
   const vazio = (
     <EmptyState
-      // Sem o respiro próprio: a célula vazia do DataReport já tem `py-12` (evita a barra de rolagem).
+      // Sem ícone e sem o respiro próprio (a célula vazia do DataReport já tem `py-12`): cabe na
+      // tabela sem barra de rolagem mesmo com pouca altura. O padrão do SDK também é só texto.
       className="py-0"
-      icon={Receipt}
       title="Nenhum mês no período"
       description="Escolha outro período na barra de filtros."
     />
