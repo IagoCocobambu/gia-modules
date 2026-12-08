@@ -495,6 +495,8 @@ export function AssistenteFaturas({ empresaId, nomeLoja, arquivos, onClose }: Pr
           className="md:h-[min(46rem,90vh)]"
           onEscapeKeyDown={(e) => {
             e.preventDefault()
+            // Esc com a fatura em tela cheia só sai da tela cheia.
+            if (document.fullscreenElement) return
             fechar()
           }}
         >

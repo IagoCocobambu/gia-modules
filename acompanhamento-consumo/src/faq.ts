@@ -244,6 +244,10 @@ faturas. Os arquivos não ficam guardados.
 
 A Auditoria registra cada mês gravado, que os dados vieram da leitura por IA e quem conferiu.
 
+**A fatura está pequena para ler?** Clique em **Tela cheia**, no alto da fatura: ela ocupa a tela
+toda, ajustada à largura. **Esc** ou **Sair da tela cheia** voltam para o passo, sem perder nada.
+Onde o aparelho não tem tela cheia (iPhone), use **Abrir em outra aba**.
+
 **A fatura não aparece ao lado dos campos?** Alguns celulares não mostram PDF dentro da tela:
 clique em **Abrir a fatura** (ou em **Abrir em outra aba**, no alto da fatura).
 

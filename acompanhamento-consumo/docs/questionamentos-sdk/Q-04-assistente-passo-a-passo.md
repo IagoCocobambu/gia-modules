@@ -83,8 +83,11 @@ de cada passo:
 
 - `src/components/EtapasFaturas.tsx`: bolinhas numeradas, cor do estado por token, `Dica`
   só com mouse (padrão 2), `aria-label` com o nome e o estado de cada passo.
-- `src/components/PreviaFatura.tsx`: `<iframe>` para PDF, `<img>` para foto, **Abrir em
-  outra aba** sempre à vista e **Abrir a fatura** quando o navegador não mostra PDF.
+- `src/components/PreviaFatura.tsx`: `<iframe>` para PDF (aberto com `#navpanes=0&view=FitH`),
+  `<img>` para foto, **Tela cheia** (Fullscreen API na prévia, só onde
+  `document.fullscreenEnabled`), **Abrir em outra aba** sempre à vista e **Abrir a fatura** quando
+  o navegador não mostra PDF. A tela cheia depende de o portal não carregar o módulo num
+  `<iframe>` sem `allow="fullscreen"`.
 - `src/components/AssistenteFaturas.tsx`: `Modal size="2xl"` do SDK, com `Field`, `Input`,
   `DatePicker`, `Select`, `Checkbox`, `SegmentedControl`, `ConfirmDialog` e `MensagemErro`.
 - Janelas abertas por cima do assistente sólidas: enquanto ele está aberto, o módulo põe um
