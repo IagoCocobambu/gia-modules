@@ -386,6 +386,9 @@ export function AbaDiario({ consulta, compacto, onTotalRegistros }: PropsAba) {
     </div>
   ) : (
     <EmptyState
+      // Sem o respiro próprio do EmptyState: a célula vazia do DataReport já tem `py-12`, e
+      // os dois juntos passavam da altura da tabela (barra de rolagem com a tabela vazia).
+      className="py-0"
       icon={CalendarDays}
       title={`Nenhum lançamento em ${fmtMes(mes)}`}
       description={
@@ -396,6 +399,11 @@ export function AbaDiario({ consulta, compacto, onTotalRegistros }: PropsAba) {
     />
   )
 
+  // Tabela vazia: só a coluna Data. Com todas as colunas, o cabeçalho passa da largura da
+  // tela (barra de rolagem lateral) e a mensagem fica centrada na tabela inteira, fora do meio.
+  const vazia = !q.isLoading && linhas.length === 0
+  const colunasVazia = colunasTabela.filter((c) => c.id === 'data')
+
   return (
     <>
       <div
@@ -405,10 +413,10 @@ export function AbaDiario({ consulta, compacto, onTotalRegistros }: PropsAba) {
         <DataReport
           // Remonta quando as colunas mudam (configuração da loja): a visibilidade inicial
           // (evolução dos relógios escondida) só vale na montagem.
-          key={colunas.map((c) => c.id).join('|')}
+          key={(vazia ? 'vazia|' : '') + colunas.map((c) => c.id).join('|')}
           title="Diário"
           subtitle={`${consulta.nomeLoja} · ${fmtMes(mes)}`}
-          columns={colunasTabela}
+          columns={vazia ? colunasVazia : colunasTabela}
           data={linhas}
           loading={q.isLoading}
           filters={seletorMes}

@@ -398,6 +398,8 @@ export function AbaValores({ consulta, onTotalRegistros }: PropsAba) {
 
   const vazio = (
     <EmptyState
+      // Sem o respiro próprio: a célula vazia do DataReport já tem `py-12` (evita a barra de rolagem).
+      className="py-0"
       icon={Receipt}
       title="Nenhum mês no período"
       description="Escolha outro período na barra de filtros."

@@ -311,6 +311,8 @@ export function AbaAuditoria({ consulta, onTotalRegistros }: PropsAba) {
           onExport={exportar}
           emptyState={
             <EmptyState
+              // Sem o respiro próprio: a célula vazia do DataReport já tem `py-12` (evita a barra de rolagem).
+              className="py-0"
               icon={History}
               title={filtrando ? 'Nenhum evento com estes filtros' : 'Nenhuma alteração no período'}
               description={

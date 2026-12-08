@@ -328,7 +328,7 @@ export function TrocasDialog({
               countNoun="trocas"
               pageSize={50}
               emptyState={
-                <p className="px-4 py-12 text-center text-sm text-muted-foreground">
+                <p className="text-sm text-muted-foreground">
                   Nenhuma troca de medidor registrada nesta loja.
                 </p>
               }

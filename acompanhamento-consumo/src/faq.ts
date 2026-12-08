@@ -38,6 +38,9 @@ aparece para quem pode configurar (time central).
       id: 'painel',
       title: 'Painel: cartões, gráfico e mapa de calor',
       content: `
+Período sem nenhuma leitura nem faturamento: o Painel mostra só o aviso **Nenhuma leitura**,
+sem cartões, gráfico nem grade. As leituras do dia são lançadas na aba **Diário**.
+
 ## Consumo por R$ 1.000 vendidos (razão)
 
 **Razão do mês = consumo do mês ÷ faturamento do mês × 1.000.** É quanto a loja gastou de

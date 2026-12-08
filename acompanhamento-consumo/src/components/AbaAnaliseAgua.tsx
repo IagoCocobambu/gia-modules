@@ -424,6 +424,8 @@ export function AbaAnaliseAgua({ consulta, compacto, onTotalRegistros }: PropsAb
             onExport={exportar}
             emptyState={
               <EmptyState
+                // Sem o respiro próprio: a célula vazia do DataReport já tem `py-12` (evita a barra de rolagem).
+                className="py-0"
                 icon={Droplet}
                 title="Nenhum dado para as lojas escolhidas"
                 description="As lojas escolhidas não têm consumo, conta nem faturamento no período."

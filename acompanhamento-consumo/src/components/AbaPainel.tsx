@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ChartPie, TriangleAlert } from 'lucide-react'
-import { Button, CardsSkeleton, Skeleton, TableSkeleton } from '@gia-cb/ui'
+import { ChartPie, Gauge, TriangleAlert } from 'lucide-react'
+import { Button, CardsSkeleton, EmptyState, Skeleton, TableSkeleton } from '@gia-cb/ui'
 import { usePainel } from '../api/acompanhamento-consumo'
 import { fmtMes, mesesDoPeriodo, UTILIDADES } from '../helpers'
 import { indicadores } from '../regras'
@@ -71,9 +71,17 @@ export function AbaPainel({ consulta, compacto, onTotalRegistros }: PropsAba) {
     [meses]
   )
 
+  // Período sem nenhuma leitura nem faturamento: no lugar de cartões, gráfico e grade vazios
+  // (que passavam da altura da tela e rolavam), só o aviso.
+  const semDados = useMemo(
+    () =>
+      meses.every((m) => m.faturamento === null && UTILIDADES.every((u) => m.consumo[u] === null)),
+    [meses]
+  )
+
   useEffect(() => {
-    onTotalRegistros(meses.length)
-  }, [meses.length, onTotalRegistros])
+    onTotalRegistros(semDados ? 0 : meses.length)
+  }, [semDados, meses.length, onTotalRegistros])
 
   if (q.error) {
     return (
@@ -94,6 +102,20 @@ export function AbaPainel({ consulta, compacto, onTotalRegistros }: PropsAba) {
         <Skeleton className="h-64 w-full shrink-0 rounded-xl" />
         <TableSkeleton rows={6} columns={6} />
       </div>
+    )
+  }
+
+  if (semDados) {
+    return (
+      <EmptyState
+        icon={Gauge}
+        title={
+          de === ate
+            ? `Nenhuma leitura em ${fmtMes(de)}`
+            : `Nenhuma leitura de ${fmtMes(de)} a ${fmtMes(ate)}`
+        }
+        description="A loja não tem leituras de consumo nem faturamento no período. As leituras do dia são lançadas na aba Diário."
+      />
     )
   }
 
