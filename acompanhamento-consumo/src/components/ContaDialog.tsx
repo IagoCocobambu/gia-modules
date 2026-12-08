@@ -30,6 +30,7 @@ import {
 import { lerNumero } from '../numero-digitado'
 import { tarifa } from '../regras'
 import type { ContaMes } from '../types'
+import { SeletorMes } from './SeletorMes'
 import { MensagemErro } from './MensagemErro'
 
 interface Props {
@@ -158,9 +159,8 @@ export function ContaDialog({
         <Field label={rotulo} error={s.erro} help={s.help}>
           {(p) =>
             modo === 'month' ? (
-              <DatePicker
+              <SeletorMes
                 {...p}
-                mode="month"
                 size="md"
                 value={valorDoCampo(form, k)}
                 invalid={!!s.erro}
@@ -276,9 +276,8 @@ export function ContaDialog({
                 help={novo ? undefined : 'O mês de pagamento não muda na edição.'}
               >
                 {(p) => (
-                  <DatePicker
+                  <SeletorMes
                     {...p}
-                    mode="month"
                     size="md"
                     max={mesAtualSP()}
                     disabled={!novo}

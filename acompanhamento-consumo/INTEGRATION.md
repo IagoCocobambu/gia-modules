@@ -104,7 +104,7 @@ Não usa.
 - [ ] **Ordem da instalação**: (1) instalar em homologação com
       `ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE` definida; (2) só então dar os GRANTs de escrita
       ao usuário do módulo no DW; (3) testar a gravação só na 999.
-- [ ] Questionamentos ao SDK Q-01, Q-02, Q-03 e Q-04 (`docs/questionamentos-sdk/`).
+- [ ] Questionamentos ao SDK Q-01 a Q-05 (`docs/questionamentos-sdk/`).
 - [ ] **CSP do portal**: a prévia da fatura no assistente usa `blob:` (`frame-src` e `img-src`).
       Conferir em homologação que o PDF e a foto aparecem ao lado dos campos (Q-04).
 - [ ] Perguntas em aberto do conceito (§10), D24, D26–D36, P1–P7.

@@ -208,7 +208,8 @@ conta é aberto para **editar** (clique na linha); o mês de pagamento não muda
    conferir outra.
 3. **Um passo por fatura**: a fatura fica à esquerda e os campos à direita. No celular, o
    botão **Campos | Fatura** troca as duas. O que a IA leu tem o ícone ✦; o que ela **não
-   leu** fica em branco e destacado em amarelo. **Confira tudo** com a fatura.
+   leu** fica em branco e destacado em amarelo — no mês, aparece **Escolher o mês**: clique e
+   escolha na grade. **Confira tudo** com a fatura.
 4. Clique em **Confirmar e próxima**. O botão só liga com todos os campos preenchidos e
    certos. Ele leva à próxima fatura ainda não conferida; a seta **‹** volta.
 5. No último passo, **Revisar e enviar**, as faturas aparecem por **mês de pagamento** (cada

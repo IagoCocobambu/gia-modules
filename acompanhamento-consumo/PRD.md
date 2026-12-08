@@ -145,7 +145,7 @@ Fonte: **DW**, schema `acompanhamento_consumos` (as mesmas tabelas do GIA antigo
 - **Leitura por IA**: depende da integração `gemini` no hub (nível pago — as faturas têm dado
   de cliente/fornecedor) e do modelo escolhido; sem ela, o cadastro manual continua.
 - **Questionamentos ao SDK em aberto**: Q-03 (leitura da rede por Empresa), Q-01 (histórico em banco externo), Q-02 (leitura de
-  arquivo por IA) e Q-04 (assistente passo a passo e prévia do arquivo) — `docs/questionamentos-sdk/`.
+  arquivo por IA), Q-04 (assistente passo a passo e prévia do arquivo) e Q-05 (mês vazio no `DatePicker`) — `docs/questionamentos-sdk/`.
 - **Prévia da fatura no portal**: o assistente mostra o arquivo escolhido por `blob:` (PDF em
   `<iframe>`, foto em `<img>`). Se a CSP do portal em produção não permitir `blob:` em
   `frame-src`/`img-src`, a prévia fica em branco — o **Abrir em outra aba** continua (Q-04).

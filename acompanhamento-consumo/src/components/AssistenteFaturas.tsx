@@ -61,6 +61,7 @@ import { lerNumero } from '../numero-digitado'
 import { tarifa } from '../regras'
 import type { ContaMes } from '../types'
 import { EtapasFaturas } from './EtapasFaturas'
+import { SeletorMes } from './SeletorMes'
 import { MensagemErro } from './MensagemErro'
 import { PreviaFatura } from './PreviaFatura'
 
@@ -680,9 +681,8 @@ function CamposDaFatura({
         <Field label={rotulo(k, ROTULO_CAMPO[k])} error={s.erro} help={s.help} required>
           {(p) =>
             mes ? (
-              <DatePicker
+              <SeletorMes
                 {...p}
-                mode="month"
                 size="md"
                 max={k === 'mesPagamento' ? mesAtual : undefined}
                 value={c[k]}
