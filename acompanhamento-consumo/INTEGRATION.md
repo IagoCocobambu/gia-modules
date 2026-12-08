@@ -28,8 +28,10 @@ Nenhuma no Postgres do portal. O módulo não cria tabela.
     Postgres local do `gia dev` — não rodar no DW.
 - **Hub de Credenciais**: integração **`gemini`** (chave de API do Google AI Studio, no
   **nível pago** — as faturas têm dado de terceiros e o nível gratuito pode usar o conteúdo
-  para treino). Parâmetro opcional `modelo` (padrão `gemini-2.5-flash`). No `gia dev`:
-  `GIA_DEV_CRED_GEMINI_TOKEN` (e, se quiser, `GIA_DEV_CRED_GEMINI_PARAM_MODELO`) no `.env`.
+  para treino). Parâmetro opcional `modelo` (padrão `gemini-3.1-flash-lite` — o `gemini-2.5-flash` não
+  atende chave nova, e os flash 3.x passaram de 100 s por fatura em 08/12/2026). No
+  `gia dev`: `GIA_DEV_CRED_GEMINI_BASE_URL` e `GIA_DEV_CRED_GEMINI_TOKEN` (e, se quiser,
+  `GIA_DEV_CRED_GEMINI_PARAM_MODELO`) no `.env`.
   Sem a integração, a leitura por IA responde 503 e o cadastro manual continua.
 - **Cadastro de Empresas do portal**: cada loja precisa do vínculo **TS2**
   (`gia.empresas_integracoes`) — é o `loc_ref` com que o DW guarda a loja (o mesmo que a tela

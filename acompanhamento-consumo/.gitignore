@@ -11,3 +11,6 @@ validation-report.json
 
 # Dump do DW para o banco local (dado real de loja — nunca no git)
 dev/dump/
+
+# Faturas reais usadas para testar a leitura por IA (dado de loja — nunca no git)
+docs/faturas-modelo/

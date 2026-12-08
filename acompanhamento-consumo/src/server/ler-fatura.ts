@@ -47,7 +47,9 @@ const MODULO = '[acompanhamento-consumo/ler-fatura]'
 const TIMEOUT_MS = 30_000
 const TIPOS = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp']
 const MAX_BYTES = 7 * 1024 * 1024
-const MODELO_PADRAO = 'gemini-2.5-flash'
+// gemini-2.5-flash não atende chave nova (404 desde 2026); os flash 3.x levaram 110–120 s numa
+// fatura (08/12/2026), acima do limite. O flash-lite leu as 9 faturas-modelo em ~2 s, certo.
+const MODELO_PADRAO = 'gemini-3.1-flash-lite'
 const BASE_PADRAO = 'https://generativelanguage.googleapis.com'
 const DO_MODELO: Record<string, Utilidade> = {
   energia: 'energia',
