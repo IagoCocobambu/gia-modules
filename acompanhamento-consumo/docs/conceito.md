@@ -278,7 +278,12 @@ Do registro, ainda sem resposta:
 - [ ] **P2** — volume e qualidade do dado (consulta de contagens no DW).
 - [ ] **P3** — estrutura real do schema (`pg_dump --schema-only -n acompanhamento_consumos`).
 - [ ] **P4** — **a ref da operação é o `loc_ref` TS2 em cada loja?** Pré-requisito da D05 (ver
-      o risco no §4).
+      o risco no §4). Consulta pronta: `docs/consultas/p4-loc-ref-x-operacao.sql` (parte 1 no
+      DW, parte 2 no banco do portal). **Primeiro sinal (08/12/2026):** na cópia do DW do
+      Postgres local, **nenhum** dos 89 `loc_ref` do diário é ref de operação do cadastro de
+      homologação (104 refs, lista do `dashboard-preco/gia.config.ts`): o DW usa o código TS2
+      (`35 cb pa`, `27 cb ma`, `lab cb`) e a operação, `35 cb`, `27 cb`, `999 cb`. Falta rodar
+      a parte 2 no banco do portal para confirmar loja a loja.
 - [ ] **P5** — de que tabela/visão do DW a API tira o `Total_Pagamento` (pré-requisito da D09).
 - [ ] **P6** — quem tem a permissão do legado hoje.
 - [ ] **P7** — prazo da entrega ou da saída do legado.
