@@ -28,6 +28,10 @@ import type { AbaId, Consulta, PropsAba } from '../types'
 const LARGURA_COMPACTA = 768
 /** Abaixo desta largura (px), a barra de filtros fica sem o subtítulo (padrão 19). */
 const LARGURA_ESTREITA = 900
+/** Abaixo desta largura (px), depois da pesquisa, a linha enxuta (padrão 8) não cabe. */
+const LARGURA_ENXUTA = 940
+/** Abaixo desta largura (px), o título da barra completa fica em cima dos campos. */
+const LARGURA_EMPILHADA = 1400
 
 /** `true` quando a ÁREA do módulo é menor que `limite` (mede o elemento, não a janela). */
 function useMenorQue(el: HTMLElement | null, limite: number): boolean {
@@ -79,6 +83,8 @@ export function AcompanhamentoConsumoView() {
   const [area, setArea] = useState<HTMLDivElement | null>(null)
   const compacto = useMenorQue(area, LARGURA_COMPACTA)
   const estreito = useMenorQue(area, LARGURA_ESTREITA)
+  const empilhado = useMenorQue(area, LARGURA_EMPILHADA)
+  const semLinhaEnxuta = useMenorQue(area, LARGURA_ENXUTA)
 
   const consultando = useIsFetching({ queryKey: [MODULE_ID] }) > 0
   const mesmaPesquisa =
@@ -200,7 +206,8 @@ export function AcompanhamentoConsumoView() {
         onConfiguracoes={podeConfigurar ? () => setConfigAberta(true) : undefined}
         compacto={compacto}
         estreito={estreito}
-        enxuto={consulta !== null}
+        empilhado={empilhado}
+        enxuto={consulta !== null && !semLinhaEnxuta}
         tituloExtra={<TourReplayButton onClick={replayTour} />}
       />
       <div

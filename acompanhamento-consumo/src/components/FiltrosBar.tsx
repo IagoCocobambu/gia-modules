@@ -35,6 +35,11 @@ interface FiltrosBarProps {
   compacto: boolean
   /** Área estreita: sem subtítulo, para os campos caberem numa linha (padrão 19). */
   estreito: boolean
+  /**
+   * Área sem largura para título e campos lado a lado (o período em intervalo do SDK ocupa
+   * ~435 px): o título fica em cima e os campos numa linha embaixo, a Loja cedendo o espaço.
+   */
+  empilhado: boolean
   /** Com resultado na tela, fora do celular: uma linha só (padrão 8). */
   enxuto: boolean
   tituloExtra?: ReactNode
@@ -51,6 +56,7 @@ export function FiltrosBar({
   onConfiguracoes,
   compacto,
   estreito,
+  empilhado,
   enxuto,
   tituloExtra,
 }: FiltrosBarProps) {
@@ -113,6 +119,7 @@ export function FiltrosBar({
     <Dica content="Configurações da loja">
       <Button
         variant="ghost"
+        aria-label="Configurações"
         className={compacto ? 'h-11 w-full' : 'shrink-0'}
         onClick={onConfiguracoes}
         disabled={value.empresaId === null}
@@ -130,13 +137,14 @@ export function FiltrosBar({
         className="flex shrink-0 items-center gap-3 rounded-lg border border-border bg-surface px-3 py-2"
         data-tour="acompanhamento-consumo-filtros"
       >
-        <div className="flex min-w-0 shrink items-center gap-1">
+        {/* O título fica com a sobra: os campos têm a largura que precisam. */}
+        <div className="flex min-w-8 flex-1 basis-0 items-center gap-1">
           <h1 className="truncate text-sm font-semibold text-foreground">{NOME_MODULO}</h1>
-          {tituloExtra}
+          <span className="shrink-0">{tituloExtra}</span>
         </div>
         <div className="ml-auto flex min-w-0 items-center gap-2">
-          <div className="w-64 min-w-36 shrink">{seletorLoja({ 'aria-label': 'Loja' })}</div>
-          <div className="w-56 shrink-0">{seletorPeriodo()}</div>
+          <div className="w-64 min-w-28 shrink">{seletorLoja({ 'aria-label': 'Loja' })}</div>
+          <div className="shrink-0">{seletorPeriodo()}</div>
           <div className="shrink-0">{pesquisar}</div>
           {configuracoes}
         </div>
@@ -157,23 +165,32 @@ export function FiltrosBar({
         controlsTourId="acompanhamento-consumo-filtros"
         className={cn(
           'shrink-0 rounded-lg border border-border bg-surface',
-          compacto && 'sm:flex-col sm:items-stretch'
+          (compacto || empilhado) && 'sm:flex-col sm:items-stretch'
         )}
       >
         <div
           className={
             compacto
-              ? 'flex w-full flex-col gap-3 sm:flex-row sm:items-end'
-              : 'flex items-end gap-3'
+              ? 'flex w-full flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end'
+              : empilhado
+                ? // Sem espaço para tudo numa linha: os botões descem, nada transborda.
+                  'flex w-full flex-wrap items-end gap-3'
+                : 'flex items-end gap-3'
           }
         >
           <Field
             label="Loja"
-            className={compacto ? 'w-full min-w-0 sm:w-0 sm:flex-1' : 'w-64 shrink-0'}
+            className={
+              compacto
+                ? 'w-full min-w-0 sm:w-auto sm:min-w-36 sm:flex-1 sm:basis-36'
+                : empilhado
+                  ? 'min-w-36 flex-1 basis-36'
+                  : 'w-64 shrink-0'
+            }
           >
             {(controle) => seletorLoja(controle)}
           </Field>
-          <div className={compacto ? 'w-full shrink-0 sm:w-56' : 'w-56 shrink-0'}>
+          <div className={compacto ? 'w-full shrink-0 sm:w-auto' : 'shrink-0'}>
             {seletorPeriodo('Período')}
           </div>
           <div className={compacto ? 'w-full shrink-0 sm:w-auto' : 'shrink-0'}>{pesquisar}</div>
