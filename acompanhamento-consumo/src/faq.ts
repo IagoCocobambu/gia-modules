@@ -254,7 +254,7 @@ sem o número em um deles fica fora do total daquela série.
 O filtro de lojas da aba começa com a loja da pesquisa. Você pode escolher outras lojas do seu
 acesso; quem tem a permissão de ver a rede pode comparar **todas as lojas da rede** (somente
 leitura).
-As lojas de fora do seu acesso aparecem com o selo **rede**. A tabela é atualizada logo depois
+As lojas de fora do seu acesso aparecem com o selo **rede** e pelo código da loja (ex.: 35 cb pa). A tabela é atualizada logo depois
 que você termina de marcar as lojas.
       `,
     },

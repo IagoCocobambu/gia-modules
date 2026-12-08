@@ -1,4 +1,4 @@
-import { defineHandler, getDbClient, HttpError } from '@gia-cb/sdk/server'
+import { defineHandler, getDbClient, HttpError, type ServerContext } from '@gia-cb/sdk/server'
 
 // Auditoria da loja: os eventos de `consumo_auditoria_eventos` (contrato-dw §9) entre `de`
 // 00:00 e `ate` 23:59:59, os mais novos primeiro, no máximo 1.000 (`limitado` avisa quando
@@ -15,7 +15,7 @@ import { defineHandler, getDbClient, HttpError } from '@gia-cb/sdk/server'
 // REGRA: handler auto-contido — só importa de @gia-cb/sdk/server.
 
 interface Body {
-  locRef: string
+  empresaId: number
   de: string
   ate: string
 }
@@ -142,18 +142,39 @@ function erroDeBanco(e: unknown): never {
   )
 }
 
+// ── Loja ───────────────────────────────────────────────────────────────────
+
+/**
+ * A loja do pedido: confere o acesso à Empresa (`requireEmpresa`) e devolve o código dela
+ * no DW — o vínculo **TS2** do cadastro de Empresas (`locRefs.TS2`), a mesma chave que a
+ * tela antiga grava em `loc_ref`. O código sai do cadastro, nunca do corpo.
+ */
+async function lojaDaEmpresa(
+  ctx: ServerContext<unknown>,
+  valor: unknown
+): Promise<{ empresaId: number; loc: string }> {
+  const empresaId = typeof valor === 'number' ? valor : NaN
+  if (!Number.isInteger(empresaId) || empresaId <= 0) throw new HttpError(422, 'Escolha a loja.')
+  await ctx.requireEmpresa(empresaId)
+  const empresa = (await ctx.empresas()).find((e) => e.id === empresaId)
+  const loc = empresa?.locRefs?.TS2
+  if (!loc)
+    throw new HttpError(
+      422,
+      `A loja ${empresa?.nome ?? empresaId} não tem o código TS2 no cadastro de Empresas. Peça ao administrador do portal para cadastrar.`
+    )
+  return { empresaId, loc }
+}
+
 // ── Handler ────────────────────────────────────────────────────────────────
 
 export default defineHandler<Body, Resposta>(async (ctx) => {
   await ctx.requirePermission('acompanhamento-consumo.ler')
-  const locRef = ctx.body?.locRef
-  if (typeof locRef !== 'string' || !locRef.trim()) throw new HttpError(422, 'Escolha a loja.')
-  const op = await ctx.requireOperacao(locRef)
+  const { loc } = await lojaDaEmpresa(ctx, ctx.body?.empresaId)
   const de = dataDoPeriodo(ctx.body?.de, 'inicio')
   const ate = dataDoPeriodo(ctx.body?.ate, 'fim')
   if (!de || !ate || de > ate)
     throw new HttpError(422, 'Período inválido: escolha a data inicial e a final.')
-  const loc = op.ref
 
   try {
     return await comTempoLimite(async () => {

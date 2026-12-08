@@ -1,4 +1,10 @@
-import { defineHandler, envOptional, getDbClient, HttpError } from '@gia-cb/sdk/server'
+import {
+  defineHandler,
+  envOptional,
+  getDbClient,
+  HttpError,
+  type ServerContext,
+} from '@gia-cb/sdk/server'
 
 // Grava as configurações da loja no DW (`consumo_configuracoes`) e os medidores internos de
 // energia (`consumo_energia_medidores`), nas mesmas tabelas do GIA antigo (contrato-dw §11.5).
@@ -65,7 +71,7 @@ interface EntradaMedidor {
 }
 
 interface Body {
-  locRef: string
+  empresaId: number
   config: EntradaConfiguracoes
   medidores: EntradaMedidor[]
 }
@@ -463,17 +469,38 @@ function erroDeBanco(e: unknown): never {
   )
 }
 
+// ── Loja ───────────────────────────────────────────────────────────────────
+
+/**
+ * A loja do pedido: confere o acesso à Empresa (`requireEmpresa`) e devolve o código dela
+ * no DW — o vínculo **TS2** do cadastro de Empresas (`locRefs.TS2`), a mesma chave que a
+ * tela antiga grava em `loc_ref`. O código sai do cadastro, nunca do corpo.
+ */
+async function lojaDaEmpresa(
+  ctx: ServerContext<unknown>,
+  valor: unknown
+): Promise<{ empresaId: number; loc: string }> {
+  const empresaId = typeof valor === 'number' ? valor : NaN
+  if (!Number.isInteger(empresaId) || empresaId <= 0) throw new HttpError(422, 'Escolha a loja.')
+  await ctx.requireEmpresa(empresaId)
+  const empresa = (await ctx.empresas()).find((e) => e.id === empresaId)
+  const loc = empresa?.locRefs?.TS2
+  if (!loc)
+    throw new HttpError(
+      422,
+      `A loja ${empresa?.nome ?? empresaId} não tem o código TS2 no cadastro de Empresas. Peça ao administrador do portal para cadastrar.`
+    )
+  return { empresaId, loc }
+}
+
 // ── Handler ────────────────────────────────────────────────────────────────
 
 export default defineHandler<Body, Resposta>(async (ctx) => {
   await ctx.requirePermission('acompanhamento-consumo.configurar')
   const body = (ctx.body ?? {}) as unknown as Partial<Record<string, unknown>>
-  const ref = typeof body.locRef === 'string' ? body.locRef.trim() : ''
-  if (!ref) throw new HttpError(422, 'Escolha a loja.')
-  const op = await ctx.requireOperacao(ref)
+  const { empresaId, loc } = await lojaDaEmpresa(ctx, body.empresaId)
   // Antes de qualquer acesso ao banco.
-  travaDeTeste(op.empresaId)
-  const loc = op.ref
+  travaDeTeste(empresaId)
   const user = await ctx.user()
   const usuario = (user.email || user.id).slice(0, 60)
 

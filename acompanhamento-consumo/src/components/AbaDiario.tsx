@@ -110,13 +110,13 @@ export function AbaDiario({ consulta, compacto, onTotalRegistros }: PropsAba) {
     [consulta.de, consulta.ate]
   )
   // O mês vale para a pesquisa em que foi escolhido; pesquisa nova abre no último mês.
-  const chaveConsulta = `${consulta.locRef}|${consulta.de}|${consulta.ate}`
+  const chaveConsulta = `${consulta.empresaId}|${consulta.de}|${consulta.ate}`
   const [escolha, setEscolha] = useState<{ chave: string; mes: string } | null>(null)
   const ultimo = meses[meses.length - 1] ?? consulta.ate
   const mes =
     escolha && escolha.chave === chaveConsulta && meses.includes(escolha.mes) ? escolha.mes : ultimo
 
-  const q = useDiario(consulta.locRef, mes)
+  const q = useDiario(consulta.empresaId, mes)
   const dados = q.data
   const linhas = useMemo(() => (dados ? montarLinhas(dados) : []), [dados])
   const colunas = useMemo(() => (dados ? colunasDoDiario(dados) : []), [dados])
@@ -135,12 +135,16 @@ export function AbaDiario({ consulta, compacto, onTotalRegistros }: PropsAba) {
 
   async function confirmarExclusao(l: LinhaDiario) {
     try {
-      const res = await gravar.mutateAsync({ locRef: consulta.locRef, acao: 'excluir', id: l.id })
+      const res = await gravar.mutateAsync({
+        empresaId: consulta.empresaId,
+        acao: 'excluir',
+        id: l.id,
+      })
       toast.success(`Lançamento de ${fmtData(l.data)} excluído. O mês foi recalculado.`)
       void logAudit({
         evento: `${MODULE_ID}.diario.excluido`,
         targetType: 'loja',
-        targetId: consulta.locRef,
+        targetId: String(consulta.empresaId),
         metadata: { id: l.id, data: l.data, meses: res.meses },
       })
     } catch (e) {
@@ -433,7 +437,7 @@ export function AbaDiario({ consulta, compacto, onTotalRegistros }: PropsAba) {
 
       {lancamento && dados && (
         <LancamentoDialog
-          locRef={consulta.locRef}
+          empresaId={consulta.empresaId}
           config={dados.config}
           medidores={dados.medidores}
           inicial={lancamento.dia}
@@ -467,7 +471,7 @@ export function AbaDiario({ consulta, compacto, onTotalRegistros }: PropsAba) {
       {dados && (
         <>
           <ImportarPlanilha
-            locRef={consulta.locRef}
+            empresaId={consulta.empresaId}
             nomeLoja={consulta.nomeLoja}
             config={dados.config}
             medidores={dados.medidores}
@@ -477,7 +481,7 @@ export function AbaDiario({ consulta, compacto, onTotalRegistros }: PropsAba) {
             onOpenChange={setImportando}
           />
           <TrocasDialog
-            locRef={consulta.locRef}
+            empresaId={consulta.empresaId}
             nomeLoja={consulta.nomeLoja}
             trocas={dados.trocas}
             podeLancar={podeLancar}

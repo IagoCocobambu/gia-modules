@@ -2,7 +2,6 @@ import { useMemo } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createServerClient } from '@gia-cb/sdk/server-client'
 import { useCanAccess } from '@gia-cb/sdk/permissions'
-import { supabase } from '@gia-cb/sdk/supabase'
 import type {
   ArquivoFatura,
   CorpoGravarDiario,
@@ -33,29 +32,29 @@ const LEITURA = { refetchOnWindowFocus: false, retry: false, staleTime: 60_000 }
 
 // ── Consultas ──────────────────────────────────────────────────────────────
 
-export function usePainel(locRef: string | null, de: string, ate: string) {
+export function usePainel(empresaId: number | null, de: string, ate: string) {
   return useQuery({
-    queryKey: [CHAVE, 'painel', locRef, de, ate],
-    queryFn: () => server.call<RespostaPainel>('painel', { locRef, de, ate }),
-    enabled: locRef !== null,
+    queryKey: [CHAVE, 'painel', empresaId, de, ate],
+    queryFn: () => server.call<RespostaPainel>('painel', { empresaId, de, ate }),
+    enabled: empresaId !== null,
     ...LEITURA,
   })
 }
 
-export function useDiario(locRef: string | null, mes: string | null) {
+export function useDiario(empresaId: number | null, mes: string | null) {
   return useQuery({
-    queryKey: [CHAVE, 'diario', locRef, mes],
-    queryFn: () => server.call<RespostaDiario>('diario', { locRef, mes }),
-    enabled: locRef !== null && mes !== null,
+    queryKey: [CHAVE, 'diario', empresaId, mes],
+    queryFn: () => server.call<RespostaDiario>('diario', { empresaId, mes }),
+    enabled: empresaId !== null && mes !== null,
     ...LEITURA,
   })
 }
 
-export function useContas(locRef: string | null, de: string, ate: string) {
+export function useContas(empresaId: number | null, de: string, ate: string) {
   return useQuery({
-    queryKey: [CHAVE, 'contas', locRef, de, ate],
-    queryFn: () => server.call<RespostaContas>('contas', { locRef, de, ate }),
-    enabled: locRef !== null,
+    queryKey: [CHAVE, 'contas', empresaId, de, ate],
+    queryFn: () => server.call<RespostaContas>('contas', { empresaId, de, ate }),
+    enabled: empresaId !== null,
     ...LEITURA,
   })
 }
@@ -69,20 +68,20 @@ export function useAnaliseAgua(lojas: string[], de: string, ate: string, enabled
   })
 }
 
-export function useAuditoria(locRef: string | null, de: string, ate: string) {
+export function useAuditoria(empresaId: number | null, de: string, ate: string) {
   return useQuery({
-    queryKey: [CHAVE, 'auditoria', locRef, de, ate],
-    queryFn: () => server.call<RespostaAuditoria>('auditoria', { locRef, de, ate }),
-    enabled: locRef !== null,
+    queryKey: [CHAVE, 'auditoria', empresaId, de, ate],
+    queryFn: () => server.call<RespostaAuditoria>('auditoria', { empresaId, de, ate }),
+    enabled: empresaId !== null,
     ...LEITURA,
   })
 }
 
-export function useConfiguracoes(locRef: string | null, enabled = true) {
+export function useConfiguracoes(empresaId: number | null, enabled = true) {
   return useQuery({
-    queryKey: [CHAVE, 'configuracoes', locRef],
-    queryFn: () => server.call<RespostaConfiguracoes>('configuracoes', { locRef }),
-    enabled: enabled && locRef !== null,
+    queryKey: [CHAVE, 'configuracoes', empresaId],
+    queryFn: () => server.call<RespostaConfiguracoes>('configuracoes', { empresaId }),
+    enabled: enabled && empresaId !== null,
     ...LEITURA,
   })
 }
@@ -118,7 +117,7 @@ export function useGravarConfiguracoes() {
   const invalidar = useInvalidarLoja()
   return useMutation({
     mutationFn: (corpo: {
-      locRef: string
+      empresaId: number
       config: EntradaConfiguracoes
       medidores: EntradaMedidor[]
     }) => server.call<RespostaConfiguracoes>('gravar-configuracoes', corpo),
@@ -129,7 +128,7 @@ export function useGravarConfiguracoes() {
 export function useGravarConta() {
   const invalidar = useInvalidarLoja()
   return useMutation({
-    mutationFn: (corpo: { locRef: string; conta: EntradaConta }) =>
+    mutationFn: (corpo: { empresaId: number; conta: EntradaConta }) =>
       server.call<RespostaGravarConta>('gravar-conta', corpo),
     onSuccess: invalidar,
   })
@@ -138,7 +137,7 @@ export function useGravarConta() {
 /** Uma fatura por chamada (padrão 14): a tela manda os arquivos um a um. */
 export function useLerFatura() {
   return useMutation({
-    mutationFn: (corpo: { locRef: string; arquivo: ArquivoFatura }) =>
+    mutationFn: (corpo: { empresaId: number; arquivo: ArquivoFatura }) =>
       server.call<LeituraFatura>('ler-fatura', corpo),
   })
 }
@@ -147,21 +146,16 @@ export function useLerFatura() {
 
 const LER_REDE = 'acompanhamento-consumo.ler-rede'
 
-interface LinhaDeOperacao {
-  operacao_ref: string
-  nome_operacao: string | null
-}
-
 /**
- * As lojas do escopo (handler `lojas`, o `ctx.operacoes()`) e, para quem tem `.ler-rede`, as da rede
- * inteira (RPC `operacoes_da_rede` do portal — o mesmo caminho do `dashboard-preco`). A
- * rede só serve à Análise de Água; o servidor confere cada loja com
- * `requireOperacao(ref, { modo: 'leitura' })`. Se a RPC falhar, sobra o escopo.
+ * As lojas do escopo (handler `lojas`: as Empresas com o código TS2 no cadastro) e, para
+ * quem tem `.ler-rede`, os códigos de loja do DW (handler `lojas-rede`) — a rede só serve à
+ * Análise de Água. Loja da rede fora do escopo aparece pelo código (o SDK não dá o nome
+ * dela — Q-03). Se a lista da rede falhar, sobra o escopo.
  */
 export function useLojas() {
   const escopo = useQuery({
     queryKey: [CHAVE, 'lojas', 'escopo'],
-    queryFn: () => server.call<{ ref: string; nome: string }[]>('lojas'),
+    queryFn: () => server.call<{ empresaId: number; ref: string; nome: string }[]>('lojas'),
     staleTime: 10 * 60_000,
     refetchOnWindowFocus: false,
   })
@@ -171,26 +165,26 @@ export function useLojas() {
     enabled: lerRede,
     staleTime: 30 * 60_000,
     retry: 1,
-    queryFn: async () => {
-      const r = await supabase.rpc('operacoes_da_rede', { p_permissao: LER_REDE })
-      if (r.error) throw r.error
-      return (r.data as unknown as LinhaDeOperacao[] | null) ?? []
-    },
+    queryFn: () => server.call<string[]>('lojas-rede'),
   })
   const doEscopo = useMemo<LojaOpcao[]>(
-    () => (escopo.data ?? []).map((o) => ({ ref: o.ref, nome: o.nome || o.ref, daRede: false })),
+    () =>
+      (escopo.data ?? []).map((o) => ({
+        empresaId: o.empresaId,
+        ref: o.ref,
+        nome: o.nome || o.ref,
+        daRede: false,
+      })),
     [escopo.data]
   )
   const todas = useMemo<LojaOpcao[]>(() => {
     const porRef = new Map<string, LojaOpcao>()
-    for (const o of rede.data ?? [])
-      porRef.set(o.operacao_ref.trim().toLowerCase(), {
-        ref: o.operacao_ref,
-        nome: o.nome_operacao ?? o.operacao_ref,
-        daRede: true,
-      })
+    for (const ref of rede.data ?? [])
+      porRef.set(ref.trim().toLowerCase(), { empresaId: null, ref, nome: ref, daRede: true })
     for (const o of doEscopo) porRef.set(o.ref.trim().toLowerCase(), o)
-    return [...porRef.values()].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
+    return [...porRef.values()].sort((a, b) =>
+      a.nome.localeCompare(b.nome, 'pt-BR', { numeric: true })
+    )
   }, [doEscopo, rede.data])
   return {
     /** Lojas do escopo (todas as abas). */

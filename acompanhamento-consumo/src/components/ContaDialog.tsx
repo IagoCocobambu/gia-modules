@@ -39,7 +39,7 @@ import { EnviarFaturas, type ArquivoNaFila } from './EnviarFaturas'
 import { MensagemErro } from './MensagemErro'
 
 interface Props {
-  locRef: string
+  empresaId: number
   nomeLoja: string
   /** Conta existente (editar ou ver) ou `null` (cadastro). */
   conta: ContaMes | null
@@ -92,7 +92,7 @@ function paraFila(arquivos: File[], primeiroId: number): ArquivoNaFila[] {
  * preenchimento à mão e ao da leitura por IA. Só "Salvar" / "Aprovar e salvar" grava.
  */
 export function ContaDialog({
-  locRef,
+  empresaId,
   nomeLoja,
   conta,
   mesSugerido,
@@ -152,7 +152,7 @@ export function ContaDialog({
           const tipo = tipoDaFatura(prox.arquivo) ?? prox.arquivo.type
           const base64 = await arquivoEmBase64(prox.arquivo)
           const leitura = await lerFatura.mutateAsync({
-            locRef,
+            empresaId,
             arquivo: { nome: prox.arquivo.name, tipo, base64 },
           })
           if (!vivo.current) break
@@ -245,12 +245,12 @@ export function ContaDialog({
       return
     }
     try {
-      const r = await gravar.mutateAsync({ locRef, conta: entrada })
+      const r = await gravar.mutateAsync({ empresaId, conta: entrada })
       toast.success(origemIa ? 'Conta aprovada e salva.' : 'Conta salva.')
       void logAudit({
         evento: `${MODULE_ID}.conta.salva`,
         targetType: MODULE_ID,
-        targetId: `${locRef}:${r.mes}`,
+        targetId: `${empresaId}:${r.mes}`,
         metadata: {
           loja: nomeLoja,
           mesPagamento: r.mes,

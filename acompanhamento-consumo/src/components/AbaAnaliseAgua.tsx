@@ -165,7 +165,7 @@ interface Linha extends AnaliseAguaLoja {
 export function AbaAnaliseAgua({ consulta, compacto, onTotalRegistros }: PropsAba) {
   const { de, ate } = consulta
   const lojas = useLojas()
-  const [escolhidas, setEscolhidas] = useState<string[]>(() => [consulta.locRef])
+  const [escolhidas, setEscolhidas] = useState<string[]>(() => [consulta.ref])
   const [modo, setModo] = useState<ModoAnalise>('variacao')
   // Cada clique na lista não dispara uma consulta: espera a pessoa parar de marcar.
   const aplicadas = useDebouncedValue(escolhidas, 600)
@@ -182,13 +182,13 @@ export function AbaAnaliseAgua({ consulta, compacto, onTotalRegistros }: PropsAb
       group: l.daRede ? 'Outras lojas da rede' : 'Suas lojas',
     }))
     // A loja da pesquisa aparece mesmo antes da lista chegar.
-    if (!lista.some((o) => o.value === consulta.locRef))
-      lista.unshift({ value: consulta.locRef, label: consulta.nomeLoja, group: 'Suas lojas' })
+    if (!lista.some((o) => o.value === consulta.ref))
+      lista.unshift({ value: consulta.ref, label: consulta.nomeLoja, group: 'Suas lojas' })
     // Suas lojas primeiro (a ordem dos grupos segue a das opções).
     return [...lista].sort(
       (a, b) => Number(a.group !== 'Suas lojas') - Number(b.group !== 'Suas lojas')
     )
-  }, [lojas.todas, consulta.locRef, consulta.nomeLoja])
+  }, [lojas.todas, consulta.ref, consulta.nomeLoja])
 
   const linhas = useMemo<Linha[]>(
     () =>
@@ -196,11 +196,11 @@ export function AbaAnaliseAgua({ consulta, compacto, onTotalRegistros }: PropsAb
         const op = porRef.get(l.ref.trim().toLowerCase())
         return {
           ...l,
-          nome: op?.nome ?? (l.ref === consulta.locRef ? consulta.nomeLoja : l.ref),
+          nome: op?.nome ?? (l.ref === consulta.ref ? consulta.nomeLoja : l.ref),
           daRede: op?.daRede ?? false,
         }
       }),
-    [q.data, porRef, consulta.locRef, consulta.nomeLoja]
+    [q.data, porRef, consulta.ref, consulta.nomeLoja]
   )
 
   useEffect(() => {

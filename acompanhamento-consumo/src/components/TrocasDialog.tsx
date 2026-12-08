@@ -37,7 +37,7 @@ import { Dica } from './Dica'
 import { ErroAoGravar } from './ErroAoGravar'
 
 interface Props {
-  locRef: string
+  empresaId: number
   nomeLoja: string
   trocas: TrocaMedidor[]
   /** `.lancar`: registra, edita e exclui. Sem ela, só a lista. */
@@ -74,7 +74,7 @@ const VAZIO: Rascunho = {
  * negativo).
  */
 export function TrocasDialog({
-  locRef,
+  empresaId,
   nomeLoja,
   trocas,
   podeLancar,
@@ -255,12 +255,12 @@ export function TrocasDialog({
     }
     if (r.id) troca.id = r.id
     try {
-      await gravar.mutateAsync({ locRef, acao: 'salvar', troca })
+      await gravar.mutateAsync({ empresaId, acao: 'salvar', troca })
       toast.success(r.excluida ? 'Troca de medidor reativada.' : 'Troca de medidor registrada.')
       void logAudit({
         evento: `${MODULE_ID}.troca.salva`,
         targetType: 'loja',
-        targetId: locRef,
+        targetId: String(empresaId),
         metadata: { id: r.id ?? null, utilidade: troca.utilidade, data: troca.data },
       })
       setEditando(null)
@@ -271,12 +271,12 @@ export function TrocasDialog({
 
   async function confirmarExclusao(t: TrocaMedidor) {
     try {
-      await gravar.mutateAsync({ locRef, acao: 'excluir', id: t.id })
+      await gravar.mutateAsync({ empresaId, acao: 'excluir', id: t.id })
       toast.success(`Troca de ${fmtData(t.data)} excluída.`)
       void logAudit({
         evento: `${MODULE_ID}.troca.excluida`,
         targetType: 'loja',
-        targetId: locRef,
+        targetId: String(empresaId),
         metadata: { id: t.id, utilidade: t.utilidade, data: t.data },
       })
     } catch (e) {

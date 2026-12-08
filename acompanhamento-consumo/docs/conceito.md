@@ -52,7 +52,7 @@ Quem pediu o port e quem valida as regras: **P1, em aberto**.
 
 1. Abre o módulo em **Controle de Qualidade › Acompanhamento de Consumo** (D03; grupo novo
    `controle-de-qualidade`, mesmo lugar do legado).
-2. Escolhe a **loja** (operação do seu escopo — D05) e o **período** (mês inicial e final, até
+2. Escolhe a **loja** (Empresa do seu escopo com o código TS2 — D05, revista em 08/12/2026) e o **período** (mês inicial e final, até
    12 meses, sem passar do mês atual) e clica em **Pesquisar**.
 3. A tela é **uma só** (D01), com cinco **abas** e a barra de abas embaixo (padrão 7). A loja
    e o período valem para todas (D30, **suposição**):
@@ -80,35 +80,35 @@ grade de resumo e a Análise de Água viram cartões por linha.
 
 ## 4. Dados
 
-| Dado                                            | Fonte                                                                                                                                                                                                                         | Chave e período                                                                         | Lê ou grava                    |
-| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------ |
-| Lançamento do dia (leituras e consumos)         | DW `acompanhamento_consumos.consumo_diario`                                                                                                                                                                                   | loja, ano, mês, dia                                                                     | lê e grava                     |
-| Leitura dos medidores internos de energia       | DW `consumo_diario_energia_medidores` (cadastro em `consumo_energia_medidores`)                                                                                                                                               | dia e medidor                                                                           | lê e grava                     |
-| Resumo do mês (soma dos consumos e faturamento) | DW `consumo_resumo_mensal`                                                                                                                                                                                                    | loja, ano, mês                                                                          | lê e grava (recalculado — D17) |
-| Configurações da loja                           | DW `consumo_configuracoes`                                                                                                                                                                                                    | loja                                                                                    | lê e grava                     |
-| Trocas de medidor                               | DW `consumo_trocas_medidor`                                                                                                                                                                                                   | loja, utilidade, data                                                                   | lê e grava                     |
-| Contas pagas (faturas)                          | DW `consumo_valores_conta` + `consumo_valores_conta_fatura`                                                                                                                                                                   | loja, ano e mês **de pagamento**; uma fatura por utilidade, com o mês de **referência** | lê e grava                     |
-| Auditoria                                       | DW `consumo_auditoria_eventos` (`detalhes` em jsonb, antes e depois) — **a mesma trilha, completa** (D08)                                                                                                                     | id                                                                                      | lê e grava                     |
-| Faturamento por mês e por dia                   | **direto no DW**, na mesma tabela/visão de onde a API `total-monthly`/`total-daily` tira o `Total_Pagamento` (D09) — **qual tabela: P5, em aberto**                                                                           | `loc_ref`, datas                                                                        | lê                             |
-| Arquivo da fatura (PDF/foto)                    | enviado pela tela ao handler, que o manda a um **modelo Gemini do Google AI Studio** (decisão do usuário, 08/12/2026) e devolve os campos lidos — **limite de tamanho e se o arquivo é guardado: Q-02 e §10**                 | —                                                                                       | lê (não grava)                 |
-| Chave da API do Gemini                          | **hub de Credenciais** do portal, integração por chave de API (como a do Odoo): `ctx.credencial('<id da integração>')`, cadastrada pelo time do Portal GIA; no dev, `GIA_DEV_CRED_<ID>_TOKEN` **(suposição — id a combinar)** | —                                                                                       | lê                             |
-| Lojas da pessoa                                 | operações do escopo do portal; o servidor confere com `ctx.requireOperacao(ref)` e usa a **ref da operação** como `loc_ref` (D05)                                                                                             | operação                                                                                | lê                             |
+| Dado                                            | Fonte                                                                                                                                                                                                                                                                | Chave e período                                                                         | Lê ou grava                    |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------ |
+| Lançamento do dia (leituras e consumos)         | DW `acompanhamento_consumos.consumo_diario`                                                                                                                                                                                                                          | loja, ano, mês, dia                                                                     | lê e grava                     |
+| Leitura dos medidores internos de energia       | DW `consumo_diario_energia_medidores` (cadastro em `consumo_energia_medidores`)                                                                                                                                                                                      | dia e medidor                                                                           | lê e grava                     |
+| Resumo do mês (soma dos consumos e faturamento) | DW `consumo_resumo_mensal`                                                                                                                                                                                                                                           | loja, ano, mês                                                                          | lê e grava (recalculado — D17) |
+| Configurações da loja                           | DW `consumo_configuracoes`                                                                                                                                                                                                                                           | loja                                                                                    | lê e grava                     |
+| Trocas de medidor                               | DW `consumo_trocas_medidor`                                                                                                                                                                                                                                          | loja, utilidade, data                                                                   | lê e grava                     |
+| Contas pagas (faturas)                          | DW `consumo_valores_conta` + `consumo_valores_conta_fatura`                                                                                                                                                                                                          | loja, ano e mês **de pagamento**; uma fatura por utilidade, com o mês de **referência** | lê e grava                     |
+| Auditoria                                       | DW `consumo_auditoria_eventos` (`detalhes` em jsonb, antes e depois) — **a mesma trilha, completa** (D08)                                                                                                                                                            | id                                                                                      | lê e grava                     |
+| Faturamento por mês e por dia                   | **direto no DW**, na mesma tabela/visão de onde a API `total-monthly`/`total-daily` tira o `Total_Pagamento` (D09) — **qual tabela: P5, em aberto**                                                                                                                  | `loc_ref`, datas                                                                        | lê                             |
+| Arquivo da fatura (PDF/foto)                    | enviado pela tela ao handler, que o manda a um **modelo Gemini do Google AI Studio** (decisão do usuário, 08/12/2026) e devolve os campos lidos — **limite de tamanho e se o arquivo é guardado: Q-02 e §10**                                                        | —                                                                                       | lê (não grava)                 |
+| Chave da API do Gemini                          | **hub de Credenciais** do portal, integração por chave de API (como a do Odoo): `ctx.credencial('<id da integração>')`, cadastrada pelo time do Portal GIA; no dev, `GIA_DEV_CRED_<ID>_TOKEN` **(suposição — id a combinar)**                                        | —                                                                                       | lê                             |
+| Lojas da pessoa                                 | Empresas do escopo com o vínculo **TS2** no cadastro (`ctx.empresas()` → `locRefs.TS2`); o servidor confere com `ctx.requireEmpresa(id)` e usa o **TS2** como `loc_ref` (D05, revista em 08/12/2026). Rede da Análise de Água: códigos do DW, com `.ler-rede` (Q-03) | Empresa                                                                                 | lê                             |
 
 - Todo acesso ao DW é por handler em `src/server/`, com `GIA_SERVER_DATABASE_URL`.
 - **Grava**: sim. Homologação e produção usam **o mesmo DW** → **trava de teste**
   `ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE` (padrão 12), com a Empresa **999.CB TECH HOMOLOG
-  (id 93)**; a Empresa que vale é a da operação (`op.empresaId`). Testes de gravação só na 999
+  (id 93)**; a Empresa é a escolhida na tela (`empresaId`, conferida com `requireEmpresa`). Testes de gravação só na 999
   (padrão 5).
 - O schema já existe e é usado pelo GIA antigo. Mudança de estrutura só **aditiva** enquanto o
   legado existir, em `sql-dw/` (padrão 13), rodada pelo time do DW **(suposição — D26)**.
   Quatro tabelas e várias colunas não têm script no repositório do legado: a estrutura real
   precisa sair do banco (**P3**).
-- **Risco da D05** — o legado grava com o `loc_ref` **TS2** da Empresa
-  (`empresas_integracoes.locref`), e a busca pela operação usa a **ref da operação**. Se as
-  duas não forem iguais numa loja, o histórico dela não aparece no módulo novo, e o que ele
-  gravar fica com outra chave. Na loja de teste já diferem: a operação é `999 cb` e o
-  `loc_ref` TS2 citado no registro é `lab cb`. **P4** (conferir loja a loja) passa a ser
-  pré-requisito da virada.
+- **D05 revista (08/12/2026)** — o dump do schema do DW confirmou: os 85 `loc_ref` são o
+  código **TS2** da Empresa (`01 cb go`, `35 cb pa`, `lab cb`), e nenhum é ref de operação
+  (`01 cb`, `35 cb`, `999 cb`). O módulo passou a escolher a **Empresa** e a buscar o TS2 no
+  cadastro (`GiaEmpresa.locRefs.TS2`), a mesma chave que o legado grava — decisão do usuário.
+  Empresa sem TS2 cadastrado não aparece no seletor. Na Análise de Água, a rede fora do
+  escopo vem dos códigos do DW e aparece pelo código (Q-03).
 
 ## 5. Regras de negócio
 
@@ -185,7 +185,7 @@ com a leitura de faturas por IA.
 | Peça                                                                             | Onde existe                                                                                                                | Decisão                                                                                                                                                                | Artefato                        |
 | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
 | Barra de filtros (loja, período, Pesquisar)                                      | SDK — `ListHeader`; workspace — padrões 1, 8 e 19                                                                          | usar do SDK, como entregue                                                                                                                                             | —                               |
-| Seletor de loja (operação)                                                       | SDK — `SearchableSelect` + `useOperacoes`                                                                                  | usar do SDK                                                                                                                                                            | —                               |
+| Seletor de loja (Empresa)                                                        | SDK — `SearchableSelect` + handler `lojas` (`ctx.empresas()`, Empresas com TS2)                                            | usar do SDK                                                                                                                                                            |
 | Período (mês inicial e final)                                                    | SDK — `SeletorDeCompetencia` (`PeriodoDeMeses`)                                                                            | usar do SDK; o limite de 12 meses é conferido na tela e no handler                                                                                                     | —                               |
 | Abas Painel · Diário · Valores · Análise de Água · Auditoria                     | SDK — `GridTabsBar`; workspace — padrão 7                                                                                  | usar do SDK, embaixo da tabela                                                                                                                                         | —                               |
 | Cartões do Painel (4 utilidades × razão, média, trimestre, evolução, meta, selo) | SDK — `StatCard` (só valor + rótulo), `Badge`; workspace — `BarraIndicadores` (padrão 3), `CartaoKpi` (`dashboard-contas`) | **a decidir** (recomendada B)                                                                                                                                          | `cartoes-painel-propostas.html` |
@@ -275,9 +275,15 @@ Do registro, ainda sem resposta:
       recomendada como **(suposição)**. A **D28** do registro fala da loja `lab cb`; no
       workspace a trava usa a 999 (id 93), padrão 12.
 - [ ] **P1** — quem pediu o port, quem usa e quem valida as regras.
-- [ ] **P2** — volume e qualidade do dado (consulta de contagens no DW).
-- [ ] **P3** — estrutura real do schema (`pg_dump --schema-only -n acompanhamento_consumos`).
-- [ ] **P4** — **a ref da operação é o `loc_ref` TS2 em cada loja?** Pré-requisito da D05 (ver
+- [ ] **P2** — volume e qualidade do dado (consulta de contagens no DW). **Dump de 08/12/2026:**
+      58.454 dias de diário, 2.092 resumos, 52 configurações, 14.809 eventos de auditoria,
+      116 faturas, 85 lojas. Qualidade: há consumos **negativos** no resumo (ex.: água e gás
+      de cozinha em alguns meses da loja 01, leitura digitada abaixo da anterior) e uma data em
+      2041 numa loja — o módulo mostra como estão; corrigir é com quem lança.
+- [x] **P3** — estrutura real do schema. **Resolvida (08/12/2026):** dump restaurado no
+      Postgres local; os handlers foram conferidos e testados contra a estrutura real (as
+      diferenças eram só `NOT NULL` e valores padrão, todos atendidos).
+- [x] **P4** — **Resolvida (08/12/2026): não é** — o módulo passou a usar o TS2 da Empresa (D05 revista, §4). Histórico: **a ref da operação é o `loc_ref` TS2 em cada loja?** Pré-requisito da D05 (ver
       o risco no §4). Consulta pronta: `docs/consultas/p4-loc-ref-x-operacao.sql` (parte 1 no
       DW, parte 2 no banco do portal). **Primeiro sinal (08/12/2026):** na cópia do DW do
       Postgres local, **nenhum** dos 89 `loc_ref` do diário é ref de operação do cadastro de

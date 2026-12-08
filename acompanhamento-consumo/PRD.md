@@ -80,32 +80,33 @@ e o evento da auditoria (padrão 13). Homologação e produção usam o mesmo DW
 
 ## 6. Permissões
 
-| Chave                               | Libera                                                                                                                                  | Público sugerido                    |
-| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
-| `acompanhamento-consumo.ler`        | abrir a tela: Painel, Diário, Valores de conta, Análise de Água (lojas do escopo) e Auditoria; **Exportar** e **PDF** (padrão 20)       | todos que usam a tela               |
-| `acompanhamento-consumo.lancar`     | novo lançamento, editar e excluir um dia, importar planilha, trocas de medidor                                                          | gerentes e equipe das lojas         |
-| `acompanhamento-consumo.aprovar`    | enviar faturas para a leitura por IA, revisar, aprovar e editar as contas                                                               | contas a pagar / financeiro         |
-| `acompanhamento-consumo.configurar` | configurações da loja: modo leitura × consumo, relógios, medidores internos, referências, limites de cor e metas                        | Controle de Qualidade (time central) |
-| `acompanhamento-consumo.ler-rede`   | Análise de Água com todas as lojas da rede, além das do escopo (só leitura; nome imposto pela SDK)                                      | Controle de Qualidade e diretoria   |
+| Chave                               | Libera                                                                                                                            | Público sugerido                     |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| `acompanhamento-consumo.ler`        | abrir a tela: Painel, Diário, Valores de conta, Análise de Água (lojas do escopo) e Auditoria; **Exportar** e **PDF** (padrão 20) | todos que usam a tela                |
+| `acompanhamento-consumo.lancar`     | novo lançamento, editar e excluir um dia, importar planilha, trocas de medidor                                                    | gerentes e equipe das lojas          |
+| `acompanhamento-consumo.aprovar`    | enviar faturas para a leitura por IA, revisar, aprovar e editar as contas                                                         | contas a pagar / financeiro          |
+| `acompanhamento-consumo.configurar` | configurações da loja: modo leitura × consumo, relógios, medidores internos, referências, limites de cor e metas                  | Controle de Qualidade (time central) |
+| `acompanhamento-consumo.ler-rede`   | Análise de Água com todas as lojas da rede, além das do escopo (só leitura; nome imposto pela SDK)                                | Controle de Qualidade e diretoria    |
 
 ## 7. Dados
 
 Fonte: **DW**, schema `acompanhamento_consumos` (as mesmas tabelas do GIA antigo; detalhe em
 `docs/contrato-dw.md`):
 
-| Tabela                             | Uso                                                       | Lê / grava |
-| ---------------------------------- | --------------------------------------------------------- | ---------- |
-| `consumo_diario`                   | um lançamento por loja e dia (leituras, consumos, evolução) | lê e grava |
-| `consumo_diario_energia_medidores` | leituras dos medidores internos de energia                | lê e grava |
-| `consumo_resumo_mensal`            | total do mês por utilidade e faturamento guardado         | lê e grava |
-| `consumo_configuracoes`            | configuração da loja                                      | lê e grava |
-| `consumo_energia_medidores`        | cadastro dos medidores internos                           | lê e grava |
-| `consumo_trocas_medidor`           | trocas de medidor (só registro)                           | lê e grava |
-| `consumo_valores_conta` / `_fatura` | contas por mês de pagamento e fatura por utilidade        | lê e grava |
-| `consumo_auditoria_eventos`        | trilha de auditoria (antes → depois)                      | lê e grava |
+| Tabela                              | Uso                                                         | Lê / grava |
+| ----------------------------------- | ----------------------------------------------------------- | ---------- |
+| `consumo_diario`                    | um lançamento por loja e dia (leituras, consumos, evolução) | lê e grava |
+| `consumo_diario_energia_medidores`  | leituras dos medidores internos de energia                  | lê e grava |
+| `consumo_resumo_mensal`             | total do mês por utilidade e faturamento guardado           | lê e grava |
+| `consumo_configuracoes`             | configuração da loja                                        | lê e grava |
+| `consumo_energia_medidores`         | cadastro dos medidores internos                             | lê e grava |
+| `consumo_trocas_medidor`            | trocas de medidor (só registro)                             | lê e grava |
+| `consumo_valores_conta` / `_fatura` | contas por mês de pagamento e fatura por utilidade          | lê e grava |
+| `consumo_auditoria_eventos`         | trilha de auditoria (antes → depois)                        | lê e grava |
 
-- **Loja**: a ref da operação do portal (`operacao_ref`) é o `loc_ref` do DW (D05) — ver
-  riscos.
+- **Loja**: a **Empresa** do portal; o `loc_ref` do DW é o vínculo **TS2** dela no cadastro
+  (`locRefs.TS2`), buscado pelo servidor — a mesma chave que o GIA antigo grava (D05, revista
+  em 08/12/2026). Empresa sem TS2 não aparece no seletor.
 - **Faturamento** (provisório, até a P5): o guardado em `consumo_resumo_mensal.faturamento`,
   que o GIA antigo grava a cada lançamento. Faltou → a tela avisa e a razão fica vazia (R24).
 - **Faturas por IA**: o arquivo vai do navegador ao handler `ler-fatura`, que o manda ao Gemini
@@ -114,23 +115,22 @@ Fonte: **DW**, schema `acompanhamento_consumos` (as mesmas tabelas do GIA antigo
 
 ## 8. Integrações
 
-- Handlers (`src/server/`): `lojas`, `painel`, `diario`, `contas`, `analise-agua`, `auditoria`,
+- Handlers (`src/server/`): `lojas`, `lojas-rede`, `painel`, `diario`, `contas`, `analise-agua`, `auditoria`,
   `configuracoes` (leitura); `gravar-diario`, `gravar-troca`, `gravar-conta`,
   `gravar-configuracoes` (gravação, com trava de teste); `ler-fatura` (IA).
 - Secret: `GIA_SERVER_DATABASE_URL`. Opcional: `ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE` (só em
   homologação).
 - Hub de Credenciais: integração `gemini` (chave de API do Google AI Studio; parâmetro
   opcional `modelo`).
-- RPC do portal `operacoes_da_rede` (lista da rede para quem tem `.ler-rede`).
+- Cadastro de Empresas do portal: vínculo **TS2** de cada loja (`ctx.empresas()`).
 
 ## 9. Riscos / dependências
 
 - **Teste em homologação grava no banco real** (o DW é o mesmo): mitigado pela trava
   `ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE` (padrão 12) e pela regra de testar só na 999.
-- **Chave da loja (D05 / P4)**: o GIA antigo grava com o `loc_ref` TS2 da Empresa; o módulo usa
-  a ref da operação. Onde os dois diferirem (na loja de teste: `999 cb` × `lab cb`), o
-  histórico não aparece e o que o módulo gravar fica com outra chave. Conferir loja a loja
-  antes da virada (pré-requisito).
+- **Chave da loja (D05 / P4, resolvida em 08/12/2026)**: o módulo usa o TS2 da Empresa, como o
+  GIA antigo. Risco que fica: Empresa sem o TS2 no cadastro do portal não aparece no seletor —
+  conferir o cadastro antes da virada.
 - **Virada da tela antiga**: até a data combinada, se as duas telas gravarem o mesmo dia, vale
   a última gravação; gravação da tela antiga não entra na auditoria do módulo com o mesmo
   formato. Depois da virada, desligar a tela antiga (D25).
@@ -139,7 +139,7 @@ Fonte: **DW**, schema `acompanhamento_consumos` (as mesmas tabelas do GIA antigo
   faturamento.
 - **Leitura por IA**: depende da integração `gemini` no hub (nível pago — as faturas têm dado
   de cliente/fornecedor) e do modelo escolhido; sem ela, o cadastro manual continua.
-- **Questionamentos ao SDK em aberto**: Q-01 (histórico em banco externo) e Q-02 (leitura de
+- **Questionamentos ao SDK em aberto**: Q-03 (leitura da rede por Empresa), Q-01 (histórico em banco externo) e Q-02 (leitura de
   arquivo por IA) — `docs/questionamentos-sdk/`.
 - **Estrutura do DW**: quatro tabelas e várias colunas não têm script no repositório do GIA
   antigo (P3); o módulo segue o contrato levantado do código.

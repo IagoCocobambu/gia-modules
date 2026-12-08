@@ -147,9 +147,9 @@ export interface EntradaDia {
 }
 
 export type CorpoGravarDiario =
-  | { locRef: string; acao: 'salvar'; dia: EntradaDia; substituir?: boolean }
-  | { locRef: string; acao: 'importar'; dias: EntradaDia[] }
-  | { locRef: string; acao: 'excluir'; id: number }
+  | { empresaId: number; acao: 'salvar'; dia: EntradaDia; substituir?: boolean }
+  | { empresaId: number; acao: 'importar'; dias: EntradaDia[] }
+  | { empresaId: number; acao: 'excluir'; id: number }
 
 export interface RespostaGravarDiario {
   gravados: number
@@ -183,8 +183,8 @@ export interface EntradaTroca {
 }
 
 export type CorpoGravarTroca =
-  | { locRef: string; acao: 'salvar'; troca: EntradaTroca }
-  | { locRef: string; acao: 'excluir'; id: number }
+  | { empresaId: number; acao: 'salvar'; troca: EntradaTroca }
+  | { empresaId: number; acao: 'excluir'; id: number }
 
 // ── Valores de conta ────────────────────────────────────────────────────────
 
@@ -319,6 +319,9 @@ export interface RespostaAuditoria {
 // ── Lojas ──────────────────────────────────────────────────────────────────
 
 export interface LojaOpcao {
+  /** Empresa do cadastro; `null` = loja da rede fora do escopo (só o código). */
+  empresaId: number | null
+  /** Código da loja no DW (`loc_ref` = vínculo TS2 da Empresa). */
   ref: string
   nome: string
   /** Fora do escopo (só com `.ler-rede`, na Análise de Água). */
@@ -329,7 +332,10 @@ export interface LojaOpcao {
 
 /** A pesquisa na tela: loja e período valem para todas as abas (D30). */
 export interface Consulta {
-  locRef: string
+  /** A Empresa pesquisada (o servidor busca o código TS2 dela no cadastro). */
+  empresaId: number
+  /** Código da loja no DW (TS2) — a Análise de Água compara lojas por ele. */
+  ref: string
   nomeLoja: string
   /** Mês inicial e final, `AAAA-MM` (até 12 meses, sem passar do mês atual). */
   de: string

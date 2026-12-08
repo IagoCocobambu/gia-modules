@@ -1,4 +1,10 @@
-import { defineHandler, envOptional, getDbClient, HttpError } from '@gia-cb/sdk/server'
+import {
+  defineHandler,
+  envOptional,
+  getDbClient,
+  HttpError,
+  type ServerContext,
+} from '@gia-cb/sdk/server'
 
 // Grava o diário da loja no DW (`acompanhamento_consumos.consumo_diario`), nas mesmas
 // tabelas do GIA antigo (docs/contrato-dw.md §11):
@@ -40,9 +46,9 @@ interface EntradaDia {
 }
 
 type Body =
-  | { locRef: string; acao: 'salvar'; dia: EntradaDia; substituir?: boolean }
-  | { locRef: string; acao: 'importar'; dias: EntradaDia[] }
-  | { locRef: string; acao: 'excluir'; id: number }
+  | { empresaId: number; acao: 'salvar'; dia: EntradaDia; substituir?: boolean }
+  | { empresaId: number; acao: 'importar'; dias: EntradaDia[] }
+  | { empresaId: number; acao: 'excluir'; id: number }
 
 interface Resposta {
   gravados: number
@@ -627,17 +633,38 @@ function erroDeBanco(e: unknown): never {
   )
 }
 
+// ── Loja ───────────────────────────────────────────────────────────────────
+
+/**
+ * A loja do pedido: confere o acesso à Empresa (`requireEmpresa`) e devolve o código dela
+ * no DW — o vínculo **TS2** do cadastro de Empresas (`locRefs.TS2`), a mesma chave que a
+ * tela antiga grava em `loc_ref`. O código sai do cadastro, nunca do corpo.
+ */
+async function lojaDaEmpresa(
+  ctx: ServerContext<unknown>,
+  valor: unknown
+): Promise<{ empresaId: number; loc: string }> {
+  const empresaId = typeof valor === 'number' ? valor : NaN
+  if (!Number.isInteger(empresaId) || empresaId <= 0) throw new HttpError(422, 'Escolha a loja.')
+  await ctx.requireEmpresa(empresaId)
+  const empresa = (await ctx.empresas()).find((e) => e.id === empresaId)
+  const loc = empresa?.locRefs?.TS2
+  if (!loc)
+    throw new HttpError(
+      422,
+      `A loja ${empresa?.nome ?? empresaId} não tem o código TS2 no cadastro de Empresas. Peça ao administrador do portal para cadastrar.`
+    )
+  return { empresaId, loc }
+}
+
 // ── Handler ────────────────────────────────────────────────────────────────
 
 export default defineHandler<Body, Resposta>(async (ctx) => {
   await ctx.requirePermission('acompanhamento-consumo.lancar')
   const body = (ctx.body ?? {}) as Partial<Record<string, unknown>>
-  const ref = typeof body.locRef === 'string' ? body.locRef.trim() : ''
-  if (!ref) throw new HttpError(422, 'Escolha a loja.')
-  const op = await ctx.requireOperacao(ref)
+  const { empresaId, loc } = await lojaDaEmpresa(ctx, body.empresaId)
   // Antes de qualquer acesso ao banco.
-  travaDeTeste(op.empresaId)
-  const loc = op.ref
+  travaDeTeste(empresaId)
   const user = await ctx.user()
   const usuario = (user.email || user.id).slice(0, 60)
   const acao = body.acao

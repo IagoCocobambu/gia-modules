@@ -167,7 +167,7 @@ const INICIAIS_OCULTAS = { usuario: false, alteradoEm: false }
  */
 export function AbaValores({ consulta, onTotalRegistros }: PropsAba) {
   const podeEditar = useCanAccess('acompanhamento-consumo.aprovar')
-  const q = useContas(consulta.locRef, consulta.de, consulta.ate)
+  const q = useContas(consulta.empresaId, consulta.de, consulta.ate)
   const [visao, setVisao] = useState<Visao>('contas')
   const [utilidade, setUtilidade] = useState<Utilidade>('energia')
   const [dialogo, setDialogo] = useState<Dialogo | null>(null)
@@ -458,7 +458,7 @@ export function AbaValores({ consulta, onTotalRegistros }: PropsAba) {
             countNoun="meses"
             pageSize={50}
             onExport={exportarContas}
-            calculadora={{ contexto: `${consulta.locRef}|${consulta.de}|${consulta.ate}` }}
+            calculadora={{ contexto: `${consulta.empresaId}|${consulta.de}|${consulta.ate}` }}
             emptyState={vazio}
           />
         </div>
@@ -472,7 +472,7 @@ export function AbaValores({ consulta, onTotalRegistros }: PropsAba) {
       {dialogo && (
         <ContaDialog
           key={chaveDialogo}
-          locRef={consulta.locRef}
+          empresaId={consulta.empresaId}
           nomeLoja={consulta.nomeLoja}
           conta={dialogo.conta}
           mesSugerido={dialogo.mes}

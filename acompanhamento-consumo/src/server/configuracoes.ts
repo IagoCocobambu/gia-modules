@@ -1,4 +1,4 @@
-import { defineHandler, getDbClient, HttpError } from '@gia-cb/sdk/server'
+import { defineHandler, getDbClient, HttpError, type ServerContext } from '@gia-cb/sdk/server'
 
 // Configurações da loja (aba Configurações e o que as outras abas precisam saber do modo de
 // lançamento e dos relógios): a linha de `consumo_configuracoes` e os medidores internos de
@@ -14,7 +14,7 @@ type Utilidade = 'energia' | 'agua' | 'gasCozinha' | 'gasAr'
 type PorUtilidade<T = number | null> = Record<Utilidade, T>
 
 interface Body {
-  locRef: string
+  empresaId: number
 }
 
 interface Configuracoes {
@@ -173,14 +173,35 @@ function erroDeBanco(e: unknown): never {
   )
 }
 
+// ── Loja ───────────────────────────────────────────────────────────────────
+
+/**
+ * A loja do pedido: confere o acesso à Empresa (`requireEmpresa`) e devolve o código dela
+ * no DW — o vínculo **TS2** do cadastro de Empresas (`locRefs.TS2`), a mesma chave que a
+ * tela antiga grava em `loc_ref`. O código sai do cadastro, nunca do corpo.
+ */
+async function lojaDaEmpresa(
+  ctx: ServerContext<unknown>,
+  valor: unknown
+): Promise<{ empresaId: number; loc: string }> {
+  const empresaId = typeof valor === 'number' ? valor : NaN
+  if (!Number.isInteger(empresaId) || empresaId <= 0) throw new HttpError(422, 'Escolha a loja.')
+  await ctx.requireEmpresa(empresaId)
+  const empresa = (await ctx.empresas()).find((e) => e.id === empresaId)
+  const loc = empresa?.locRefs?.TS2
+  if (!loc)
+    throw new HttpError(
+      422,
+      `A loja ${empresa?.nome ?? empresaId} não tem o código TS2 no cadastro de Empresas. Peça ao administrador do portal para cadastrar.`
+    )
+  return { empresaId, loc }
+}
+
 // ── Handler ────────────────────────────────────────────────────────────────
 
 export default defineHandler<Body, Resposta>(async (ctx) => {
   await ctx.requirePermission('acompanhamento-consumo.ler')
-  const locRef = ctx.body?.locRef
-  if (typeof locRef !== 'string' || !locRef.trim()) throw new HttpError(422, 'Escolha a loja.')
-  const op = await ctx.requireOperacao(locRef)
-  const loc = op.ref
+  const { loc } = await lojaDaEmpresa(ctx, ctx.body?.empresaId)
 
   try {
     return await comTempoLimite(async () => {

@@ -24,15 +24,16 @@ Nenhuma no Postgres do portal. O módulo não cria tabela.
     `consumo_trocas_medidor`, `consumo_valores_conta`, `consumo_valores_conta_fatura`;
   - `SELECT, INSERT` em `consumo_auditoria_eventos`;
   - `USAGE` nas sequences dessas tabelas.
-  Nenhum SQL novo no DW nesta versão (sem `sql-dw/`). `dev/schema-local.sql` é **só** para o
-  Postgres local do `gia dev` — não rodar no DW.
+    Nenhum SQL novo no DW nesta versão (sem `sql-dw/`). `dev/schema-local.sql` é **só** para o
+    Postgres local do `gia dev` — não rodar no DW.
 - **Hub de Credenciais**: integração **`gemini`** (chave de API do Google AI Studio, no
   **nível pago** — as faturas têm dado de terceiros e o nível gratuito pode usar o conteúdo
   para treino). Parâmetro opcional `modelo` (padrão `gemini-2.5-flash`). No `gia dev`:
   `GIA_DEV_CRED_GEMINI_TOKEN` (e, se quiser, `GIA_DEV_CRED_GEMINI_PARAM_MODELO`) no `.env`.
   Sem a integração, a leitura por IA responde 503 e o cadastro manual continua.
-- **RPC do portal** `operacoes_da_rede` (a mesma do Dashboard de Contas e do Dashboard de
-  Preço): lista da rede para quem tem `acompanhamento-consumo.ler-rede`.
+- **Cadastro de Empresas do portal**: cada loja precisa do vínculo **TS2**
+  (`gia.empresas_integracoes`) — é o `loc_ref` com que o DW guarda a loja (o mesmo que a tela
+  antiga grava). Empresa sem TS2 não aparece no seletor.
 
 ## 3. Menu / navegação
 
@@ -47,7 +48,7 @@ Nenhuma no Postgres do portal. O módulo não cria tabela.
 ## 4. Edge functions & secrets
 
 - `edge-functions/acompanhamento-consumo/` — gerada pelo `gia pack` a partir de `src/server/`
-  (`lojas`, `painel`, `diario`, `contas`, `analise-agua`, `auditoria`, `configuracoes`,
+  (`lojas`, `lojas-rede`, `painel`, `diario`, `contas`, `analise-agua`, `auditoria`, `configuracoes`,
   `gravar-diario`, `gravar-troca`, `gravar-conta`, `gravar-configuracoes`, `ler-fatura`).
 - Secret: `GIA_SERVER_DATABASE_URL`. Integração do hub: `gemini`.
 - **Trava de teste — `ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE`** (opcional, id numérico da
@@ -73,7 +74,10 @@ Nenhuma no Postgres do portal. O módulo não cria tabela.
 - `acompanhamento-consumo.lancar` — lançar, editar, excluir, importar, trocas de medidor.
 - `acompanhamento-consumo.aprovar` — enviar e aprovar faturas (IA) e editar contas.
 - `acompanhamento-consumo.configurar` — configurações da loja.
-- `acompanhamento-consumo.ler-rede` — Análise de Água com a rede inteira (só leitura).
+- `acompanhamento-consumo.ler-rede` — Análise de Água com a rede inteira (só leitura). **Amplia a
+  leitura além do escopo de lojas** (handlers `lojas-rede` e `analise-agua`): quem a tiver
+  compara qualquer loja do DW. É conferida no módulo (`ctx.hasPermission`), não pelo
+  `modo: 'leitura'` do SDK, então o `gia install` não a lista (Q-03).
 
 Público sugerido: `PRD.md` §6.
 
@@ -83,9 +87,9 @@ Não usa.
 
 ## 7. Pendências / decisões abertas
 
-- [ ] **Chave da loja (P4)** — pré-requisito da virada: conferir loja a loja se a ref da
-      operação do portal é igual ao `loc_ref` que o legado grava (TS2 da Empresa). Onde não
-      for, o histórico não aparece no módulo.
+- [ ] **TS2 no cadastro**: conferir que toda Empresa que lança consumo tem o vínculo TS2 (a
+      chave do DW; P4 resolvida em 08/12/2026 — o módulo usa o TS2 da Empresa, não a ref da
+      operação).
 - [ ] **Faturamento (P5)**: tabela/visão do DW de onde sai o `Total_Pagamento`. Até lá, o
       módulo usa o faturamento guardado no resumo do mês pelo legado.
 - [ ] **Integração `gemini` no hub**: cadastrar a chave (nível pago) antes de liberar o envio
@@ -96,5 +100,5 @@ Não usa.
 - [ ] **Ordem da instalação**: (1) instalar em homologação com
       `ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE` definida; (2) só então dar os GRANTs de escrita
       ao usuário do módulo no DW; (3) testar a gravação só na 999.
-- [ ] Questionamentos ao SDK Q-01 e Q-02 (`docs/questionamentos-sdk/`).
+- [ ] Questionamentos ao SDK Q-01, Q-02 e Q-03 (`docs/questionamentos-sdk/`).
 - [ ] Perguntas em aberto do conceito (§10), D24, D26–D36, P1–P7.

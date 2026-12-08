@@ -16,4 +16,7 @@ do DW (`acompanhamento_consumos`).
 - Faturas lidas por IA (Gemini, Google AI Studio, chave no hub de Credenciais), com revisão e
   aprovação antes de gravar.
 - Faturamento ausente é avisado, não mostrado como zero.
+- A loja é a **Empresa**: o módulo busca no cadastro o código TS2 dela, a mesma chave com que
+  o DW guarda o histórico (conferido no dump do DW de 08/12/2026). A Análise de Água com a
+  rede lista os códigos de loja do DW (handler `lojas-rede`).
 - SDK `0.1.0-alpha.72` fixada.

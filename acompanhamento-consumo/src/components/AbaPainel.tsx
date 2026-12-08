@@ -53,8 +53,8 @@ function AvisoSemFaturamento({ meses, total }: { meses: string[]; total: number 
 }
 
 export function AbaPainel({ consulta, compacto, onTotalRegistros }: PropsAba) {
-  const { locRef, nomeLoja, de, ate } = consulta
-  const q = usePainel(locRef, de, ate)
+  const { empresaId, nomeLoja, de, ate } = consulta
+  const q = usePainel(empresaId, de, ate)
   // `null` = a pessoa ainda não mexeu: aberto fora do celular, fechado no celular (padrão 3).
   const [escolhaTotais, setEscolhaTotais] = useState<boolean | null>(null)
   const totaisAbertos = escolhaTotais ?? !compacto
@@ -138,7 +138,7 @@ export function AbaPainel({ consulta, compacto, onTotalRegistros }: PropsAba) {
         <GradeResumo
           meses={meses}
           config={dados.config}
-          locRef={locRef}
+          empresaId={empresaId}
           nomeLoja={nomeLoja}
           de={de}
           ate={ate}

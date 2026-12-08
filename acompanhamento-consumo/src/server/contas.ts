@@ -1,4 +1,4 @@
-import { defineHandler, getDbClient, HttpError } from '@gia-cb/sdk/server'
+import { defineHandler, getDbClient, HttpError, type ServerContext } from '@gia-cb/sdk/server'
 
 // Valores de conta da loja (aba Valores de conta e os Desvios), das mesmas tabelas do GIA
 // antigo (contrato-dw §6 e §7):
@@ -19,7 +19,7 @@ type Utilidade = 'energia' | 'agua' | 'gasCozinha' | 'gasAr'
 type PorUtilidade<T = number | null> = Record<Utilidade, T>
 
 interface Body {
-  locRef: string
+  empresaId: number
   de: string
   ate: string
 }
@@ -158,18 +158,40 @@ function erroDeBanco(e: unknown): never {
   )
 }
 
+// ── Loja ───────────────────────────────────────────────────────────────────
+
+/**
+ * A loja do pedido: confere o acesso à Empresa (`requireEmpresa`) e devolve o código dela
+ * no DW — o vínculo **TS2** do cadastro de Empresas (`locRefs.TS2`), a mesma chave que a
+ * tela antiga grava em `loc_ref`. O código sai do cadastro, nunca do corpo.
+ */
+async function lojaDaEmpresa(
+  ctx: ServerContext<unknown>,
+  valor: unknown
+): Promise<{ empresaId: number; loc: string }> {
+  const empresaId = typeof valor === 'number' ? valor : NaN
+  if (!Number.isInteger(empresaId) || empresaId <= 0) throw new HttpError(422, 'Escolha a loja.')
+  await ctx.requireEmpresa(empresaId)
+  const empresa = (await ctx.empresas()).find((e) => e.id === empresaId)
+  const loc = empresa?.locRefs?.TS2
+  if (!loc)
+    throw new HttpError(
+      422,
+      `A loja ${empresa?.nome ?? empresaId} não tem o código TS2 no cadastro de Empresas. Peça ao administrador do portal para cadastrar.`
+    )
+  return { empresaId, loc }
+}
+
 // ── Handler ────────────────────────────────────────────────────────────────
 
 export default defineHandler<Body, Resposta>(async (ctx) => {
   await ctx.requirePermission('acompanhamento-consumo.ler')
-  const { locRef, de, ate } = ctx.body ?? ({} as Body)
-  if (typeof locRef !== 'string' || !locRef.trim()) throw new HttpError(422, 'Escolha a loja.')
-  const op = await ctx.requireOperacao(locRef)
+  const { empresaId, de, ate } = ctx.body ?? ({} as Body)
+  const { loc } = await lojaDaEmpresa(ctx, empresaId)
   if (!mesValido(de) || !mesValido(ate) || de > ate)
     throw new HttpError(422, 'Período inválido: escolha o mês inicial e o final.')
   if (ate > mesAtualSP()) throw new HttpError(422, 'O período não pode passar do mês atual.')
   if (quantosMeses(de, ate) > 12) throw new HttpError(422, 'Escolha no máximo 12 meses.')
-  const loc = op.ref
   const inicio = chaveMes(de)
   const fim = chaveMes(ate)
   const inicioAnt = chaveMes(umAnoAntes(de))

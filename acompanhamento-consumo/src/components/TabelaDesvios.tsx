@@ -352,7 +352,7 @@ export function TabelaDesvios({
           countNoun="meses"
           pageSize={50}
           onExport={exportar}
-          calculadora={{ contexto: `${consulta.locRef}|${consulta.de}|${consulta.ate}|${u}` }}
+          calculadora={{ contexto: `${consulta.empresaId}|${consulta.de}|${consulta.ate}|${u}` }}
           emptyState={emptyState}
         />
       </div>

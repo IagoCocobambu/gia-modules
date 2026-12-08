@@ -40,7 +40,7 @@ import type {
 import { ErroAoGravar } from './ErroAoGravar'
 
 interface Props {
-  locRef: string
+  empresaId: number
   config: Configuracoes
   medidores: MedidorEnergia[]
   /** Dia a editar; `null` = novo lançamento. */
@@ -131,7 +131,7 @@ function soma(v: (number | null)[]): number | null {
  * reenvia com `substituir`.
  */
 export function LancamentoDialog({
-  locRef,
+  empresaId,
   config,
   medidores,
   inicial,
@@ -153,7 +153,7 @@ export function LancamentoDialog({
   // Diário do mês da data lançada: dia anterior (R14), leitura anterior e consumos recentes
   // (R11). No mês da tela vem do cache; em outro mês, busca.
   const mesDaData = /^\d{4}-\d{2}-\d{2}$/.test(r.data) ? r.data.slice(0, 7) : null
-  const contexto = useDiario(locRef, mesDaData)
+  const contexto = useDiario(empresaId, mesDaData)
   const verificando = mesDaData !== null && contexto.isFetching && !contexto.data
 
   // Medidores no formulário: os ativos e os que já têm valor neste dia (sem eles, a edição
@@ -236,12 +236,12 @@ export function LancamentoDialog({
   async function enviar(substituir: boolean) {
     const dia = montarDia()
     try {
-      const res = await gravar.mutateAsync({ locRef, acao: 'salvar', dia, substituir })
+      const res = await gravar.mutateAsync({ empresaId, acao: 'salvar', dia, substituir })
       toast.success(`Lançamento de ${fmtData(dia.data)} salvo.`)
       void logAudit({
         evento: `${MODULE_ID}.diario.salvo`,
         targetType: 'loja',
-        targetId: locRef,
+        targetId: String(empresaId),
         metadata: { data: dia.data, edicao: !!inicial, substituiu: substituir, meses: res.meses },
       })
       onClose()

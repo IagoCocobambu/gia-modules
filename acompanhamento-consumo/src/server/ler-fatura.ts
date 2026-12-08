@@ -1,4 +1,4 @@
-import { defineHandler, HttpError } from '@gia-cb/sdk/server'
+import { defineHandler, HttpError, type ServerContext } from '@gia-cb/sdk/server'
 
 // Leitura de UMA fatura paga (PDF ou foto) por IA, para pré-preencher o formulário da conta
 // (R20). A pessoa revisa, corrige e aprova na tela; só a aprovação grava (gravar-conta, com
@@ -26,7 +26,7 @@ interface ArquivoFatura {
 }
 
 interface Body {
-  locRef: string
+  empresaId: number
   arquivo: ArquivoFatura
 }
 
@@ -181,14 +181,36 @@ function validarArquivo(v: unknown): { nome: string; tipo: string; base64: strin
   return { nome, tipo, base64 }
 }
 
+// ── Loja ───────────────────────────────────────────────────────────────────
+
+/**
+ * A loja do pedido: confere o acesso à Empresa (`requireEmpresa`) e devolve o código dela
+ * no DW — o vínculo **TS2** do cadastro de Empresas (`locRefs.TS2`), a mesma chave que a
+ * tela antiga grava em `loc_ref`. O código sai do cadastro, nunca do corpo.
+ */
+async function lojaDaEmpresa(
+  ctx: ServerContext<unknown>,
+  valor: unknown
+): Promise<{ empresaId: number; loc: string }> {
+  const empresaId = typeof valor === 'number' ? valor : NaN
+  if (!Number.isInteger(empresaId) || empresaId <= 0) throw new HttpError(422, 'Escolha a loja.')
+  await ctx.requireEmpresa(empresaId)
+  const empresa = (await ctx.empresas()).find((e) => e.id === empresaId)
+  const loc = empresa?.locRefs?.TS2
+  if (!loc)
+    throw new HttpError(
+      422,
+      `A loja ${empresa?.nome ?? empresaId} não tem o código TS2 no cadastro de Empresas. Peça ao administrador do portal para cadastrar.`
+    )
+  return { empresaId, loc }
+}
+
 // ── Handler ────────────────────────────────────────────────────────────────
 
 export default defineHandler<Body, LeituraFatura>(async (ctx) => {
   await ctx.requirePermission('acompanhamento-consumo.aprovar')
   const body = (ctx.body ?? {}) as unknown as Partial<Record<string, unknown>>
-  const ref = typeof body.locRef === 'string' ? body.locRef.trim() : ''
-  if (!ref) throw new HttpError(422, 'Escolha a loja.')
-  await ctx.requireOperacao(ref)
+  await lojaDaEmpresa(ctx, body.empresaId)
   const arquivo = validarArquivo(body.arquivo)
 
   // Erros do hub (403 módulo não autorizado, 503 integração não cadastrada, 502) passam

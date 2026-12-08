@@ -4,12 +4,12 @@
 // GIA antigo), lidos e gravados pelos handlers de `src/server/` por
 // `GIA_SERVER_DATABASE_URL`. O DW é o mesmo em homologação e em produção.
 //
-// Testes de gravação: só na 999.CB TECH HOMOLOG e nas operações `999 cb` e
-// `999 vst` (padrão 5 do AGENTS.md do workspace). Com banco de verdade no
+// Testes de gravação: só na Empresa 999.CB TECH HOMOLOG (TS2 `lab cb`; padrão 5 do
+// AGENTS.md do workspace). Com banco de verdade no
 // `.env`, deixe ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE=93 (padrão 12).
 //
-// Banco local do dev: `dev/schema-local.sql` no Postgres do Docker (nunca o DW de
-// produção). A leitura de faturas por IA usa `GIA_DEV_CRED_GEMINI_TOKEN` no `.env`.
+// Banco local do dev: Postgres do Docker com o dump do schema do DW (`dev/dump/`, fora do
+// git) ou, sem ele, `dev/schema-local.sql` — nunca o DW de produção. A leitura de faturas por IA usa `GIA_DEV_CRED_GEMINI_TOKEN` no `.env`.
 
 export default {
   moduleId: 'acompanhamento-consumo',
@@ -39,13 +39,16 @@ export default {
     { id: 'sem-acesso', name: 'Sem acesso', permissions: [] },
   ],
 
+  // A loja é a EMPRESA: o DW guarda cada uma pelo vínculo TS2 do cadastro (`locRefs.TS2`,
+  // o `loc_ref` que a tela antiga grava). `lab cb` é o TS2 da 999 (teste de gravação);
+  // `01 cb go` tem histórico real no dump do DW usado no banco local.
   // prettier-ignore
   empresas: [
-    { id: 23, label: '01.CB GOIANIA' },
-    { id: 93, label: '999.CB TECH HOMOLOG' },
+    { id: 23, label: '01.CB GOIANIA', locRefs: { TS2: '01 cb go' } },
+    { id: 93, label: '999.CB TECH HOMOLOG', locRefs: { TS2: 'lab cb' } },
   ],
 
-  // `999 cb` e `999 vst` são as operações de teste de gravação.
+  // O módulo não usa operações (a chave é a Empresa); ficam as da Empresa de teste.
   // prettier-ignore
   operacoes: [
     { id: 373, empresaId: 23, label: '01.CB GOIANIA', operacao_ref: '01 cb' },
@@ -54,15 +57,4 @@ export default {
   ],
 
   fixtures: {},
-
-  // Lista da rede para quem tem `.ler-rede` (Análise de Água). Em produção é a RPC do portal
-  // `operacoes_da_rede` (a mesma do Dashboard de Contas); aqui, as operações acima.
-  rpcs: {
-    operacoes_da_rede: () =>
-      [
-        { operacao_ref: '01 cb', nome_operacao: '01.CB GOIANIA' },
-        { operacao_ref: '999 cb', nome_operacao: '999.CB TECH HOMOLOG' },
-        { operacao_ref: '999 vst', nome_operacao: '999.VST TECH HOMOLOG' },
-      ],
-  },
 }

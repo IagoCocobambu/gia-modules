@@ -11,9 +11,11 @@ import { defineHandler, getDbClient, HttpError } from '@gia-cb/sdk/server'
 // - `faturamento`: soma de `consumo_resumo_mensal.faturamento` dos meses com valor > 0.
 // Sem nenhuma linha → `null` (sem dado, nunca zero). As contas (variação, redução) são da tela.
 //
-// Lojas: as do escopo e, com `.ler-rede`, as da rede inteira — cada uma conferida com
-// `requireOperacao(ref, { modo: 'leitura' })` (só leitura: nenhum handler de gravação usa o
-// modo). Uma consulta por tabela para todas as lojas (`loc_ref = ANY(...)`).
+// Lojas: pelo código no DW (`loc_ref` = vínculo TS2 da Empresa). As do escopo são os TS2 das
+// Empresas do usuário (`ctx.empresas()`); com `.ler-rede`, qualquer código do DW (a lista vem
+// do handler `lojas-rede`) — o SDK não dá o TS2 das Empresas fora do escopo (Q-03), então a
+// permissão é conferida aqui com `hasPermission`. Só leitura. Uma consulta por tabela para
+// todas as lojas (`loc_ref = ANY(...)`).
 //
 // REGRA: handler auto-contido — só importa de @gia-cb/sdk/server.
 
@@ -136,9 +138,19 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
     throw new HttpError(422, 'Período inválido: escolha o mês inicial e o final.')
   if (ate > mesAtualSP()) throw new HttpError(422, 'O período não pode passar do mês atual.')
   if (quantosMeses(de, ate) > 12) throw new HttpError(422, 'Escolha no máximo 12 meses.')
-  // O ONDE: cada loja no escopo (ou na rede, com `.ler-rede`) — 403 fora.
-  const ops = await Promise.all(pedidas.map((r) => ctx.requireOperacao(r, { modo: 'leitura' })))
-  const refs = [...new Map(ops.map((o) => [chaveLoja(o.ref), o.ref])).values()]
+  // O ONDE: loja do escopo (TS2 das Empresas do usuário) ou, com `.ler-rede`, qualquer loja
+  // do DW — 403 fora.
+  const doEscopo = new Set(
+    (await ctx.empresas())
+      .map((e) => e.locRefs?.TS2)
+      .filter((r): r is string => !!r)
+      .map(chaveLoja)
+  )
+  const foraDoEscopo = pedidas.some((r) => !doEscopo.has(chaveLoja(r)))
+  const escopoTotal = (await ctx.empresaScope()).all
+  if (foraDoEscopo && !escopoTotal && !(await ctx.hasPermission('acompanhamento-consumo.ler-rede')))
+    throw new HttpError(403, 'Você não tem acesso a uma das lojas escolhidas.')
+  const refs = pedidas
   const arrayRefs = `{${refs.map((r) => `"${r.replace(/["\\]/g, '\\$&')}"`).join(',')}}`
   const faixas = [chaveMes(de), chaveMes(ate), chaveMes(umAnoAntes(de)), chaveMes(umAnoAntes(ate))]
 

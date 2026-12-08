@@ -68,7 +68,7 @@ export function AcompanhamentoConsumoView() {
 
   const lojas = useLojas()
   const [filtros, setFiltros] = useState<FiltrosValor>(() => ({
-    locRef: null,
+    empresaId: null,
     periodo: periodoPadrao(),
   }))
   const [consulta, setConsulta] = useState<Consulta | null>(null)
@@ -83,12 +83,12 @@ export function AcompanhamentoConsumoView() {
   const consultando = useIsFetching({ queryKey: [MODULE_ID] }) > 0
   const mesmaPesquisa =
     consulta !== null &&
-    consulta.locRef === filtros.locRef &&
+    consulta.empresaId === filtros.empresaId &&
     consulta.de === filtros.periodo.de &&
     consulta.ate === filtros.periodo.ate
 
   const pesquisar = (): boolean => {
-    const loja = lojas.escopo.find((l) => l.ref === filtros.locRef)
+    const loja = lojas.escopo.find((l) => l.empresaId === filtros.empresaId)
     if (!loja) {
       toast.error('Escolha a loja.')
       return false
@@ -107,7 +107,13 @@ export function AcompanhamentoConsumoView() {
       void qc.invalidateQueries({ queryKey: [MODULE_ID] })
       return true
     }
-    setConsulta({ locRef: loja.ref, nomeLoja: loja.nome, de, ate })
+    setConsulta({
+      empresaId: filtros.empresaId as number,
+      ref: loja.ref,
+      nomeLoja: loja.nome,
+      de,
+      ate,
+    })
     setTotais({})
     return true
   }
@@ -204,10 +210,13 @@ export function AcompanhamentoConsumoView() {
       >
         {conteudo}
       </div>
-      {podeConfigurar && filtros.locRef && (
+      {podeConfigurar && filtros.empresaId !== null && (
         <ConfiguracoesDialog
-          locRef={filtros.locRef}
-          nomeLoja={lojas.escopo.find((l) => l.ref === filtros.locRef)?.nome ?? filtros.locRef}
+          empresaId={filtros.empresaId}
+          nomeLoja={
+            lojas.escopo.find((l) => l.empresaId === filtros.empresaId)?.nome ??
+            String(filtros.empresaId)
+          }
           open={configAberta}
           onOpenChange={setConfigAberta}
         />

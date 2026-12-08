@@ -39,7 +39,7 @@ const PARALELO = 4
 const IDENTIDADE = { tipo: 'composta', colunas: ['data'] } as const
 
 interface Props {
-  locRef: string
+  empresaId: number
   nomeLoja: string
   config: Configuracoes
   medidores: MedidorEnergia[]
@@ -58,7 +58,7 @@ type Celulas = Awaited<ReturnType<typeof lerArquivo>>
  * de tudo de uma vez (`acao: 'importar'`), numa transação: ou grava tudo, ou nada.
  */
 export function ImportarPlanilha({
-  locRef,
+  empresaId,
   nomeLoja,
   config,
   medidores,
@@ -158,8 +158,8 @@ export function ImportarPlanilha({
       for (let m = fila.shift(); m; m = fila.shift()) {
         const mesAlvo = m
         const r = await qc.fetchQuery({
-          queryKey: [MODULE_ID, 'diario', locRef, mesAlvo],
-          queryFn: () => server.call<RespostaDiario>('diario', { locRef, mes: mesAlvo }),
+          queryKey: [MODULE_ID, 'diario', empresaId, mesAlvo],
+          queryFn: () => server.call<RespostaDiario>('diario', { empresaId, mes: mesAlvo }),
           staleTime: 60_000,
         })
         for (const d of r.dias) existentes.add(d.data)
@@ -191,7 +191,7 @@ export function ImportarPlanilha({
     ultimoEnvio.current = dias
     const id = toast.loading(`Importando ${dias.length} ${dias.length === 1 ? 'dia' : 'dias'}…`)
     try {
-      const res = await gravar.mutateAsync({ locRef, acao: 'importar', dias })
+      const res = await gravar.mutateAsync({ empresaId, acao: 'importar', dias })
       toast.dismiss(id)
       toast.success(
         `${res.gravados} ${res.gravados === 1 ? 'dia importado' : 'dias importados'}. Os meses tocados foram recalculados.`
@@ -199,7 +199,7 @@ export function ImportarPlanilha({
       void logAudit({
         evento: `${MODULE_ID}.diario.importado`,
         targetType: 'loja',
-        targetId: locRef,
+        targetId: String(empresaId),
         metadata: { arquivo, dias: res.gravados, meses: res.meses },
       })
       ultimoEnvio.current = null

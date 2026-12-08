@@ -1,4 +1,4 @@
-import { defineHandler, getDbClient, HttpError } from '@gia-cb/sdk/server'
+import { defineHandler, getDbClient, HttpError, type ServerContext } from '@gia-cb/sdk/server'
 
 // Diário de um mês: um lançamento por dia, com leitura, consumo em 24 h e evolução de cada
 // utilidade (e dos relógios e medidores internos), o último lançamento antes do mês (consumo
@@ -15,7 +15,7 @@ type Utilidade = 'energia' | 'agua' | 'gasCozinha' | 'gasAr'
 type PorUtilidade<T = number | null> = Record<Utilidade, T>
 
 interface Body {
-  locRef: string
+  empresaId: number
   mes: string
 }
 
@@ -249,15 +249,37 @@ function lancamento(l: Linha, medidores: LancamentoDia['medidores']): Lancamento
 const COLUNAS = `*, to_char(data_registro, 'YYYY-MM-DD') AS data, to_char(hora_registro, 'HH24:MI') AS hora,
   to_char(hora_alteracao, 'YYYY-MM-DD"T"HH24:MI:SS') AS alterado_em`
 
+// ── Loja ───────────────────────────────────────────────────────────────────
+
+/**
+ * A loja do pedido: confere o acesso à Empresa (`requireEmpresa`) e devolve o código dela
+ * no DW — o vínculo **TS2** do cadastro de Empresas (`locRefs.TS2`), a mesma chave que a
+ * tela antiga grava em `loc_ref`. O código sai do cadastro, nunca do corpo.
+ */
+async function lojaDaEmpresa(
+  ctx: ServerContext<unknown>,
+  valor: unknown
+): Promise<{ empresaId: number; loc: string }> {
+  const empresaId = typeof valor === 'number' ? valor : NaN
+  if (!Number.isInteger(empresaId) || empresaId <= 0) throw new HttpError(422, 'Escolha a loja.')
+  await ctx.requireEmpresa(empresaId)
+  const empresa = (await ctx.empresas()).find((e) => e.id === empresaId)
+  const loc = empresa?.locRefs?.TS2
+  if (!loc)
+    throw new HttpError(
+      422,
+      `A loja ${empresa?.nome ?? empresaId} não tem o código TS2 no cadastro de Empresas. Peça ao administrador do portal para cadastrar.`
+    )
+  return { empresaId, loc }
+}
+
 // ── Handler ────────────────────────────────────────────────────────────────
 
 export default defineHandler<Body, Resposta>(async (ctx) => {
   await ctx.requirePermission('acompanhamento-consumo.ler')
-  const { locRef, mes } = ctx.body ?? ({} as Body)
-  if (typeof locRef !== 'string' || !locRef.trim()) throw new HttpError(422, 'Escolha a loja.')
-  const op = await ctx.requireOperacao(locRef)
+  const { empresaId, mes } = ctx.body ?? ({} as Body)
+  const { loc } = await lojaDaEmpresa(ctx, empresaId)
   if (!mesValido(mes)) throw new HttpError(422, 'Mês inválido (AAAA-MM).')
-  const loc = op.ref
   const [ano, m] = mes.split('-').map(Number)
   const inicio = `${mes}-01`
   const fim = new Date(Date.UTC(ano, m, 0)).toISOString().slice(0, 10)

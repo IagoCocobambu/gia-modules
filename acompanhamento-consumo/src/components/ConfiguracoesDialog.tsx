@@ -34,7 +34,7 @@ import type {
 import { MensagemErro } from './MensagemErro'
 
 interface Props {
-  locRef: string
+  empresaId: number
   nomeLoja: string
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -193,8 +193,8 @@ function validar(f: FormConfig): {
   }
 }
 
-function Dialogo({ locRef, nomeLoja, onOpenChange }: Props) {
-  const q = useConfiguracoes(locRef, true)
+function Dialogo({ empresaId, nomeLoja, onOpenChange }: Props) {
+  const q = useConfiguracoes(empresaId, true)
   const fechar = () => onOpenChange(false)
   const titulo = `Configurações · ${nomeLoja}`
 
@@ -224,7 +224,7 @@ function Dialogo({ locRef, nomeLoja, onOpenChange }: Props) {
   return (
     <Formulario
       titulo={titulo}
-      locRef={locRef}
+      empresaId={empresaId}
       nomeLoja={nomeLoja}
       dados={q.data}
       onClose={fechar}
@@ -234,13 +234,13 @@ function Dialogo({ locRef, nomeLoja, onOpenChange }: Props) {
 
 function Formulario({
   titulo,
-  locRef,
+  empresaId,
   nomeLoja,
   dados,
   onClose,
 }: {
   titulo: string
-  locRef: string
+  empresaId: number
   nomeLoja: string
   dados: RespostaConfiguracoes
   onClose: () => void
@@ -264,12 +264,12 @@ function Formulario({
       return
     }
     try {
-      await gravar.mutateAsync({ locRef, config: v.config, medidores: v.medidores })
+      await gravar.mutateAsync({ empresaId, config: v.config, medidores: v.medidores })
       toast.success('Configurações salvas.')
       void logAudit({
         evento: `${MODULE_ID}.configuracoes.salvas`,
         targetType: MODULE_ID,
-        targetId: locRef,
+        targetId: String(empresaId),
         metadata: {
           loja: nomeLoja,
           modoConsumo: UTILIDADES.filter((u) => v.config?.lancarConsumo[u]),

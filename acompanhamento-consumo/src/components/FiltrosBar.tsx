@@ -14,7 +14,7 @@ import type { LojaOpcao } from '../types'
 import { Dica } from './Dica'
 
 export interface FiltrosValor {
-  locRef: string | null
+  empresaId: number | null
   periodo: PeriodoDeMeses
 }
 
@@ -66,12 +66,14 @@ export function FiltrosBar({
   }
 
   const seletorLoja = (controle: Record<string, unknown>) => (
-    <SearchableSelect<string>
+    <SearchableSelect<number>
       triggerProps={controle}
       className={compacto ? 'min-h-11' : undefined}
-      options={lojas.map((l) => ({ value: l.ref, label: l.nome }))}
-      value={value.locRef}
-      onChange={(locRef) => onValueChange({ ...value, locRef })}
+      options={lojas.flatMap((l) =>
+        l.empresaId === null ? [] : [{ value: l.empresaId, label: l.nome }]
+      )}
+      value={value.empresaId}
+      onChange={(empresaId) => onValueChange({ ...value, empresaId })}
       placeholder={lojasLoading ? 'Carregando lojas…' : 'Selecione a loja'}
       searchPlaceholder="Buscar loja…"
       emptyLabel="Nenhuma loja no seu acesso"
@@ -92,7 +94,7 @@ export function FiltrosBar({
       className={compacto ? 'h-11 w-full' : undefined}
       onClick={pesquisarERecolher}
       loading={consultando}
-      disabled={value.locRef === null}
+      disabled={value.empresaId === null}
       data-tour="acompanhamento-consumo-pesquisar"
     >
       {mesmaPesquisa ? (
@@ -113,7 +115,7 @@ export function FiltrosBar({
         variant="ghost"
         className={compacto ? 'h-11 w-full' : 'shrink-0'}
         onClick={onConfiguracoes}
-        disabled={value.locRef === null}
+        disabled={value.empresaId === null}
         data-tour="acompanhamento-consumo-configuracoes"
       >
         <Settings className="h-4 w-4" />

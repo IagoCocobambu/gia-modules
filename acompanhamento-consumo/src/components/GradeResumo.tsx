@@ -28,7 +28,7 @@ import { baixarPlanilha, periodoDoArquivo, type ColunaPlanilha } from './planilh
 interface Props {
   meses: ResumoMes[]
   config: Configuracoes
-  locRef: string
+  empresaId: number
   nomeLoja: string
   de: string
   ate: string
@@ -122,7 +122,7 @@ function Faturamento({ v }: { v: number | null }) {
   )
 }
 
-export function GradeResumo({ meses, config, locRef, nomeLoja, de, ate }: Props) {
+export function GradeResumo({ meses, config, empresaId, nomeLoja, de, ate }: Props) {
   const columns = useMemo<ColumnDef<ResumoMes, unknown>[]>(() => {
     const cols: ColumnDef<ResumoMes, unknown>[] = [
       {
@@ -268,7 +268,7 @@ export function GradeResumo({ meses, config, locRef, nomeLoja, de, ate }: Props)
       pageSize={12}
       columnPinning={{ left: ['mes'] }}
       conditionalFilters={false}
-      calculadora={{ contexto: `${locRef}|${de}|${ate}` }}
+      calculadora={{ contexto: `${empresaId}|${de}|${ate}` }}
       onExport={exportar}
       renderCard={(m) => (
         <div className="flex min-w-0 flex-col gap-1.5">

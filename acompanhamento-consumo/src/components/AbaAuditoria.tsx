@@ -72,7 +72,7 @@ function textoDoEvento(e: EventoAuditoria): string {
 export function AbaAuditoria({ consulta, onTotalRegistros }: PropsAba) {
   const de = `${consulta.de}-01`
   const ate = `${consulta.ate}-${String(diasNoMes(consulta.ate)).padStart(2, '0')}`
-  const q = useAuditoria(consulta.locRef, de, ate)
+  const q = useAuditoria(consulta.empresaId, de, ate)
 
   const [tela, setTela] = useState(TODAS)
   const [acao, setAcao] = useState(TODAS)

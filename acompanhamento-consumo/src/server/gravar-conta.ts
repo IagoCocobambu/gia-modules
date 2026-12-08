@@ -1,4 +1,10 @@
-import { defineHandler, envOptional, getDbClient, HttpError } from '@gia-cb/sdk/server'
+import {
+  defineHandler,
+  envOptional,
+  getDbClient,
+  HttpError,
+  type ServerContext,
+} from '@gia-cb/sdk/server'
 
 // Grava a conta de um mês de pagamento no DW (`consumo_valores_conta`) e as faturas dela
 // (`consumo_valores_conta_fatura`, uma por utilidade), nas mesmas tabelas do GIA antigo
@@ -43,7 +49,7 @@ interface EntradaConta {
 }
 
 interface Body {
-  locRef: string
+  empresaId: number
   conta: EntradaConta
 }
 
@@ -353,17 +359,38 @@ function erroDeBanco(e: unknown): never {
   )
 }
 
+// ── Loja ───────────────────────────────────────────────────────────────────
+
+/**
+ * A loja do pedido: confere o acesso à Empresa (`requireEmpresa`) e devolve o código dela
+ * no DW — o vínculo **TS2** do cadastro de Empresas (`locRefs.TS2`), a mesma chave que a
+ * tela antiga grava em `loc_ref`. O código sai do cadastro, nunca do corpo.
+ */
+async function lojaDaEmpresa(
+  ctx: ServerContext<unknown>,
+  valor: unknown
+): Promise<{ empresaId: number; loc: string }> {
+  const empresaId = typeof valor === 'number' ? valor : NaN
+  if (!Number.isInteger(empresaId) || empresaId <= 0) throw new HttpError(422, 'Escolha a loja.')
+  await ctx.requireEmpresa(empresaId)
+  const empresa = (await ctx.empresas()).find((e) => e.id === empresaId)
+  const loc = empresa?.locRefs?.TS2
+  if (!loc)
+    throw new HttpError(
+      422,
+      `A loja ${empresa?.nome ?? empresaId} não tem o código TS2 no cadastro de Empresas. Peça ao administrador do portal para cadastrar.`
+    )
+  return { empresaId, loc }
+}
+
 // ── Handler ────────────────────────────────────────────────────────────────
 
 export default defineHandler<Body, Resposta>(async (ctx) => {
   await ctx.requirePermission('acompanhamento-consumo.aprovar')
   const body = (ctx.body ?? {}) as unknown as Partial<Record<string, unknown>>
-  const ref = typeof body.locRef === 'string' ? body.locRef.trim() : ''
-  if (!ref) throw new HttpError(422, 'Escolha a loja.')
-  const op = await ctx.requireOperacao(ref)
+  const { empresaId, loc } = await lojaDaEmpresa(ctx, body.empresaId)
   // Antes de qualquer acesso ao banco.
-  travaDeTeste(op.empresaId)
-  const loc = op.ref
+  travaDeTeste(empresaId)
   const user = await ctx.user()
   const login = user.email || user.id
   // `usuario` tem 128 caracteres no pai, 60 na fatura e na auditoria (contrato §6, §7, §9).
