@@ -1,0 +1,806 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assistente de Faturas — Propostas</title>
+<style>
+/* Tokens do @gia-cb/ui 0.1.0-alpha.72 (dist/styles.css: @theme = claro, .dark = escuro), os
+   mesmos das outras propostas do módulo. */
+:root, .tl {
+  --bg: oklch(0.965 0.005 250); --sf: oklch(1 0 0); --fg: oklch(0.18 0.02 250);
+  --mu: oklch(0.965 0.005 250); --mf: oklch(0.535 0.02 250); --bd: oklch(0.925 0.008 250);
+  --zebra: oklch(0.972 0.004 250); --gl: oklch(0.9 0.008 250); --in: oklch(0.895 0.01 250);
+  --p: oklch(0.55 0.21 261); --pf: oklch(1 0 0); --p-s: oklch(0.55 0.21 261 / .1);
+  --ok: oklch(0.65 0.15 150); --no: oklch(0.6 0.22 25); --wa: oklch(0.7 0.16 70);
+  --ok-s: oklch(0.982 0.018 155.826); --ok-sf: oklch(0.527 0.154 150.069); --ok-sb: oklch(0.925 0.084 155.995);
+  --no-s: oklch(0.971 0.013 17.38); --no-sf: oklch(0.505 0.213 27.518); --no-sb: oklch(0.885 0.062 18.334);
+  --wa-s: oklch(0.987 0.022 95.277); --wa-sf: oklch(0.555 0.163 48.998); --wa-sb: oklch(0.924 0.12 95.746);
+  --veu: oklch(0.18 0.02 250 / .35); --papel: #fff; --papel-f: 1;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: oklch(0.13 0.018 250); --sf: oklch(0.18 0.02 250); --fg: oklch(0.97 0.005 250);
+  --mu: oklch(0.245 0.02 250); --mf: oklch(0.665 0.02 250); --bd: oklch(0.245 0.02 250);
+  --zebra: oklch(0.208 0.02 250); --gl: oklch(0.325 0.02 250); --in: oklch(0.31 0.02 250);
+  --p: oklch(0.63 0.2 260); --pf: oklch(0.97 0.005 250); --p-s: oklch(0.63 0.2 260 / .16);
+  --ok: oklch(0.7 0.14 150); --no: oklch(0.65 0.22 25); --wa: oklch(0.78 0.16 70);
+  --ok-s: color-mix(in oklab, oklch(0.266 0.065 152.934) 40%, transparent); --ok-sf: oklch(0.871 0.15 154.449); --ok-sb: color-mix(in oklab, oklch(0.448 0.119 151.328) 60%, transparent);
+  --no-s: color-mix(in oklab, oklch(0.258 0.092 26.042) 40%, transparent); --no-sf: oklch(0.808 0.114 19.571); --no-sb: color-mix(in oklab, oklch(0.444 0.177 26.899) 60%, transparent);
+  --wa-s: color-mix(in oklab, oklch(0.279 0.077 45.635) 40%, transparent); --wa-sf: oklch(0.879 0.169 91.605); --wa-sb: color-mix(in oklab, oklch(0.473 0.137 46.201) 60%, transparent);
+  --veu: oklch(0 0 0 / .55); --papel: #f4f4f2; --papel-f: .92;
+  color-scheme: dark; } }
+:root[data-theme="dark"], .td {
+  --bg: oklch(0.13 0.018 250); --sf: oklch(0.18 0.02 250); --fg: oklch(0.97 0.005 250);
+  --mu: oklch(0.245 0.02 250); --mf: oklch(0.665 0.02 250); --bd: oklch(0.245 0.02 250);
+  --zebra: oklch(0.208 0.02 250); --gl: oklch(0.325 0.02 250); --in: oklch(0.31 0.02 250);
+  --p: oklch(0.63 0.2 260); --pf: oklch(0.97 0.005 250); --p-s: oklch(0.63 0.2 260 / .16);
+  --ok: oklch(0.7 0.14 150); --no: oklch(0.65 0.22 25); --wa: oklch(0.78 0.16 70);
+  --ok-s: color-mix(in oklab, oklch(0.266 0.065 152.934) 40%, transparent); --ok-sf: oklch(0.871 0.15 154.449); --ok-sb: color-mix(in oklab, oklch(0.448 0.119 151.328) 60%, transparent);
+  --no-s: color-mix(in oklab, oklch(0.258 0.092 26.042) 40%, transparent); --no-sf: oklch(0.808 0.114 19.571); --no-sb: color-mix(in oklab, oklch(0.444 0.177 26.899) 60%, transparent);
+  --wa-s: color-mix(in oklab, oklch(0.279 0.077 45.635) 40%, transparent); --wa-sf: oklch(0.879 0.169 91.605); --wa-sb: color-mix(in oklab, oklch(0.473 0.137 46.201) 60%, transparent);
+  --veu: oklch(0 0 0 / .55); --papel: #f4f4f2; --papel-f: .92;
+  color-scheme: dark;
+}
+:root { --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --mono: ui-monospace, "SFMono-Regular", Menlo, monospace; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 14px; line-height: 1.5; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 32px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 28px; }
+header h1 { font-size: 26px; font-weight: 650; margin: 0 0 6px; text-wrap: balance; letter-spacing: -0.01em; }
+header p { margin: 0 0 8px; color: var(--mf); max-width: 80ch; }
+header p b { color: var(--fg); }
+.controles { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+.controles label { font-size: 12px; color: var(--mf); margin-right: 8px; }
+.seg { display: inline-flex; background: var(--sf); border: 1px solid var(--bd); border-radius: 8px; padding: 2px; gap: 2px; }
+.seg button { font: inherit; font-size: 12.5px; color: var(--mf); background: transparent; border: 0; border-radius: 6px; padding: 4px 12px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--mu); color: var(--fg); font-weight: 600; box-shadow: 0 1px 2px rgb(0 0 0 / .14); }
+.seg button:focus-visible, .mk button:focus-visible, .mk input:focus-visible { outline: 2px solid var(--p); outline-offset: 1px; }
+.mut { color: var(--mf); }
+
+.bloco { background: var(--sf); border: 1px solid var(--bd); border-radius: 12px; padding: 16px 20px; }
+.bloco h2 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--mf); }
+.bloco ul, .bloco ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; max-width: 92ch; }
+.legenda-est { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 10px; font-size: 12.5px; }
+.legenda-est span { display: inline-flex; align-items: center; gap: 6px; }
+
+.painel { background: var(--sf); border: 1px solid var(--bd); border-radius: 14px; overflow: hidden; }
+.painel-topo { display: flex; gap: 12px; align-items: baseline; padding: 18px 20px 4px; flex-wrap: wrap; }
+.letra { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--sf); background: var(--fg); border-radius: 5px; padding: 1px 7px; }
+.painel h2 { margin: 0; font-size: 17px; font-weight: 650; }
+.tag { font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--mf); border: 1px solid var(--bd); border-radius: 999px; padding: 1px 8px; }
+.tag.sdk { color: var(--ok-sf); border-color: var(--ok-sb); background: var(--ok-s); }
+.tag.novo { color: var(--wa-sf); border-color: var(--wa-sb); background: var(--wa-s); }
+.ideia { padding: 0 20px; margin: 4px 0 0; color: var(--mf); max-width: 86ch; }
+.ficha { margin: 12px 20px 0; display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; font-size: 13px; }
+.ficha dt { color: var(--mf); }
+.ficha dd { margin: 0; }
+.amostras { padding: 16px 20px 18px; display: flex; flex-direction: column; gap: 14px; }
+.celulares { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+.avaliacao { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--bd); }
+.avaliacao > div { padding: 12px 20px 14px; min-width: 0; font-size: 13px; }
+.avaliacao > div + div { border-left: 1px solid var(--bd); }
+.avaliacao h4 { margin: 0 0 4px; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--mf); font-weight: 600; }
+.avaliacao ul { margin: 0; padding-left: 18px; display: grid; gap: 3px; }
+code { font-family: var(--mono); font-size: 12px; background: var(--mu); border-radius: 4px; padding: 0 4px; }
+.recomendacao { background: var(--sf); border: 1px solid var(--bd); border-left: 4px solid var(--p); border-radius: 12px; padding: 16px 20px; }
+.recomendacao h2 { margin: 0 0 6px; font-size: 17px; }
+.recomendacao p { margin: 0 0 8px; max-width: 88ch; }
+.recomendacao ul { margin: 0 0 8px; padding-left: 20px; display: grid; gap: 3px; max-width: 88ch; }
+footer { color: var(--mf); font-size: 12.5px; max-width: 88ch; }
+
+/* ── Moldura ─────────────────────────────────────────────── */
+.amostra { margin: 0; border: 1px solid var(--bd); border-radius: 12px; overflow: hidden; background: var(--bg); min-width: 0; }
+.amostra.cel { width: min(392px, 100%); }
+.amostra figcaption { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--mf); padding: 6px 12px; border-bottom: 1px solid var(--bd); background: var(--sf); }
+.amostra figcaption .alt { font-variant-numeric: tabular-nums; }
+.amostra figcaption .alt.estoura { color: var(--no-sf); font-weight: 600; }
+.palco { position: relative; padding: 24px; background: var(--veu); display: flex; justify-content: center; min-width: 0; overflow-x: auto; }
+.palco.modulo { background: var(--bg); padding: 12px; display: block; }
+.palco > .mk { width: 100%; min-width: 0; display: flex; justify-content: center; }
+.palco.modulo > .mk { display: block; }
+/* A prévia do computador não encolhe na página estreita: rola para o lado dentro da moldura. */
+.amostra:not(.cel) .palco > .mk { min-width: 900px; }
+.amostra:not(.cel) .palco.modulo > .mk { min-width: 1100px; }
+.amostra.cel .palco { padding: 0; background: var(--sf); }
+
+/* ── Peças do mock (o que viria do @gia-cb/ui) ───────────── */
+.mk { font-size: 13px; color: var(--fg); }
+.mk svg.i { width: 16px; height: 16px; flex-shrink: 0; }
+.mk svg.i.p { width: 14px; height: 14px; }
+.mk svg.i.g { width: 20px; height: 20px; }
+.gira { animation: gira 1s linear infinite; }
+@keyframes gira { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .gira { animation: none; } }
+.mod { background: var(--sf); border: 1px solid var(--bd); border-radius: 14px; box-shadow: 0 12px 40px rgb(0 0 0 / .22); display: flex; flex-direction: column; width: 100%; min-width: 0; }
+.amostra.cel .mod { border: 0; border-radius: 0; box-shadow: none; min-height: 760px; }
+.mod-h { display: flex; align-items: flex-start; gap: 10px; padding: 16px 20px 12px; }
+.mod-h h3 { margin: 0; font-size: 16px; font-weight: 650; line-height: 1.3; }
+.mod-h p { margin: 2px 0 0; color: var(--mf); font-size: 12.5px; }
+.mod-h .x { margin-left: auto; }
+.mod-b { padding: 4px 20px 16px; display: flex; flex-direction: column; gap: 12px; flex: 1; min-height: 0; }
+.mod-f { display: flex; align-items: center; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--bd); }
+.mod-f .meio { flex: 1; min-width: 0; text-align: center; color: var(--mf); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.amostra.cel .mod-h { padding: 12px 16px 8px; }
+.amostra.cel .mod-b { padding: 4px 16px 12px; }
+.amostra.cel .mod-f { padding: 10px 16px; }
+
+.btn { height: 36px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 14px; border-radius: 8px; font: inherit; font-size: 13px; font-weight: 500; color: var(--fg); background: var(--sf); border: 1px solid var(--in); white-space: nowrap; cursor: pointer; }
+.btn.pri { background: var(--p); color: var(--pf); border-color: var(--p); }
+.btn.ghost { background: transparent; border-color: transparent; }
+.btn.ico { width: 36px; padding: 0; }
+.btn[disabled] { opacity: .5; cursor: not-allowed; }
+.amostra.cel .btn { height: 44px; }
+.amostra.cel .btn.ico { width: 44px; }
+
+.campos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; align-content: start; min-width: 0; }
+.campo { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.campo.full { grid-column: 1 / -1; }
+.campo > span { font-size: 12px; font-weight: 500; display: flex; align-items: center; gap: 4px; }
+.campo > span .ia { color: var(--p); display: inline-flex; }
+.inp { height: 36px; width: 100%; min-width: 0; border: 1px solid var(--in); border-radius: 8px; padding: 0 10px; font: inherit; font-size: 13px; color: var(--fg); background: var(--sf); font-variant-numeric: tabular-nums; }
+.inp.falta { border-color: var(--wa); background: var(--wa-s); }
+.campo .ajuda { font-size: 11.5px; color: var(--mf); }
+.campo .ajuda.falta { color: var(--wa-sf); }
+.amostra.cel .inp { height: 40px; }
+.tarifa { grid-column: 1 / -1; font-size: 12px; color: var(--mf); }
+.tarifa b { color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
+.chk { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; }
+.chk input { width: 16px; height: 16px; accent-color: var(--p); }
+
+.aviso { display: flex; gap: 8px; align-items: flex-start; border: 1px solid; border-radius: 8px; padding: 8px 10px; font-size: 12.5px; }
+.aviso.wa { background: var(--wa-s); color: var(--wa-sf); border-color: var(--wa-sb); }
+.aviso.no { background: var(--no-s); color: var(--no-sf); border-color: var(--no-sb); }
+.aviso.ok { background: var(--ok-s); color: var(--ok-sf); border-color: var(--ok-sb); }
+.aviso.in { background: var(--p-s); color: var(--fg); border-color: transparent; }
+.aviso svg { margin-top: 1px; }
+.aviso button.lk { font: inherit; color: inherit; text-decoration: underline; background: none; border: 0; padding: 0; cursor: pointer; font-weight: 600; }
+
+/* Selo de estado de cada etapa */
+.est { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 999px; flex-shrink: 0; }
+.est svg { width: 12px; height: 12px; }
+.est.conferida { background: var(--ok); color: #fff; }
+.est.pronta { background: var(--p-s); color: var(--p); }
+.est.pronta::after { content: ""; width: 6px; height: 6px; border-radius: 999px; background: var(--p); }
+.est.atencao { background: var(--wa-s); color: var(--wa-sf); box-shadow: inset 0 0 0 1px var(--wa-sb); }
+.est.falhou { background: var(--no-s); color: var(--no-sf); box-shadow: inset 0 0 0 1px var(--no-sb); }
+.est.lendo { color: var(--mf); }
+.est.revisar { background: var(--mu); color: var(--mf); }
+
+/* A — chips com nome */
+.etapas { display: flex; gap: 6px; padding: 0 20px 12px; overflow-x: auto; scrollbar-width: thin; }
+.amostra.cel .etapas { padding: 0 16px 10px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px 0 6px; border-radius: 999px; border: 1px solid var(--bd); background: var(--sf); font: inherit; font-size: 12px; color: var(--fg); cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+.chip .n { font-variant-numeric: tabular-nums; color: var(--mf); font-size: 11px; }
+.chip[aria-current="step"] { border-color: var(--p); box-shadow: 0 0 0 1px var(--p); background: var(--p-s); font-weight: 600; }
+.chip.conferida { color: var(--mf); }
+
+/* B — bolinhas numeradas junto da seta */
+.pontos { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+.ponto { position: relative; width: 28px; height: 28px; border-radius: 999px; border: 1px solid var(--bd); background: var(--sf); font: inherit; font-size: 12px; font-weight: 600; color: var(--mf); cursor: pointer; display: grid; place-items: center; font-variant-numeric: tabular-nums; padding: 0; }
+.ponto.conferida { background: var(--ok); border-color: var(--ok); color: #fff; }
+.ponto.atencao { background: var(--wa-s); border-color: var(--wa); color: var(--wa-sf); }
+.ponto.falhou { background: var(--no-s); border-color: var(--no); color: var(--no-sf); }
+.ponto.pronta { color: var(--p); border-color: color-mix(in oklab, var(--p) 45%, transparent); }
+.ponto[aria-current="step"] { outline: 2px solid var(--p); outline-offset: 2px; }
+.ponto .sp { position: absolute; inset: -1px; }
+.ponto svg { width: 14px; height: 14px; }
+.amostra.cel .ponto { width: 32px; height: 32px; }
+
+/* C — trilho */
+.c-grade { display: grid; grid-template-columns: 236px minmax(0, 1fr) minmax(0, 1fr); gap: 12px; min-height: 0; }
+.trilho { border: 1px solid var(--bd); border-radius: 12px; background: var(--sf); display: flex; flex-direction: column; overflow: hidden; }
+.trilho h4 { margin: 0; padding: 10px 12px 6px; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--mf); }
+.trilho ol { list-style: none; margin: 0; padding: 0 6px 6px; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; }
+.trilho button { width: 100%; display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 8px; align-items: center; text-align: left; font: inherit; font-size: 12.5px; color: var(--fg); background: transparent; border: 0; border-radius: 8px; padding: 6px 8px; cursor: pointer; }
+.trilho button[aria-current="step"] { background: var(--p-s); box-shadow: inset 3px 0 0 var(--p); }
+.trilho .nome { min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.trilho .nome b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.trilho .nome small { color: var(--mf); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.trilho .v { font-size: 11.5px; color: var(--mf); font-variant-numeric: tabular-nums; }
+.trilho .fim { margin-top: auto; border-top: 1px solid var(--bd); padding: 6px; }
+.caixa { border: 1px solid var(--bd); border-radius: 12px; background: var(--sf); padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.caixa h4 { margin: 0; font-size: 14px; display: flex; align-items: center; gap: 6px; }
+.topo-c { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; border: 1px solid var(--bd); border-radius: 10px; background: var(--sf); padding: 8px 12px; }
+.topo-c h3 { margin: 0; font-size: 14px; }
+.topo-c .acoes { margin-left: auto; display: flex; gap: 8px; }
+.seletor-c { display: flex; align-items: center; gap: 8px; height: 44px; border: 1px solid var(--in); border-radius: 8px; padding: 0 10px; background: var(--sf); font-size: 13px; }
+.seletor-c .chev { margin-left: auto; color: var(--mf); }
+
+/* D — barra segmentada */
+.segbar { display: flex; gap: 3px; }
+.segbar button { flex: 1; height: 8px; border-radius: 999px; border: 0; padding: 0; background: var(--mu); cursor: pointer; box-shadow: inset 0 0 0 1px var(--bd); }
+.segbar button.conferida { background: var(--ok); box-shadow: none; }
+.segbar button.atencao { background: var(--wa); box-shadow: none; }
+.segbar button.falhou { background: var(--no); box-shadow: none; }
+.segbar button.pronta { background: color-mix(in oklab, var(--p) 30%, transparent); box-shadow: none; }
+.segbar button[aria-current="step"] { outline: 2px solid var(--p); outline-offset: 2px; }
+.d-topo { display: flex; align-items: center; gap: 8px; font-size: 12.5px; }
+.d-topo b { font-weight: 600; }
+.d-topo .mut { margin-left: auto; font-variant-numeric: tabular-nums; }
+.abas2 { display: inline-flex; background: var(--mu); border: 1px solid var(--bd); border-radius: 8px; padding: 2px; gap: 2px; }
+.abas2 button { font: inherit; font-size: 12.5px; color: var(--mf); background: transparent; border: 0; border-radius: 6px; padding: 4px 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.abas2 button[aria-pressed="true"] { background: var(--sf); color: var(--fg); font-weight: 600; box-shadow: 0 1px 2px rgb(0 0 0 / .14); }
+.amostra.cel .abas2 { display: flex; }
+.amostra.cel .abas2 button { flex: 1; justify-content: center; min-height: 36px; }
+
+/* E — mês */
+.e-tab { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12.5px; }
+.e-tab th { text-align: left; font-weight: 600; font-size: 11.5px; color: var(--mf); padding: 4px 6px; border-bottom: 1px solid var(--gl); white-space: nowrap; }
+.e-tab td { padding: 4px 6px; border-bottom: 1px solid var(--bd); vertical-align: middle; }
+.e-tab tr.sel td { background: var(--p-s); }
+.e-tab tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--p); }
+.e-tab .inp { height: 30px; padding: 0 5px; font-size: 12px; min-width: 0; }
+.e-tab td.dt { width: 92px; } .e-tab td.mm { width: 82px; }
+.e-tab .ut { display: flex; align-items: center; gap: 6px; white-space: nowrap; font-weight: 500; }
+.e-tab button.arq { font: inherit; font-size: 11.5px; color: var(--p); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; white-space: nowrap; max-width: 104px; overflow: hidden; text-overflow: ellipsis; display: block; }
+.e-cards { display: flex; flex-direction: column; gap: 8px; }
+.e-card { border: 1px solid var(--bd); border-radius: 10px; padding: 8px 10px; display: grid; gap: 6px; }
+.e-card.sel { border-color: var(--p); box-shadow: 0 0 0 1px var(--p); }
+.e-card .cab { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+.e-card .cab button { margin-left: auto; }
+.e-card .linha { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+
+/* Prévia da fatura (o PDF ou a foto que a pessoa enviou) */
+.previa { border: 1px solid var(--bd); border-radius: 10px; background: var(--mu); padding: 10px; display: flex; flex-direction: column; gap: 6px; min-width: 0; min-height: 0; }
+.previa .bar { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--mf); min-width: 0; }
+.previa .bar span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.previa .bar .z { margin-left: auto; display: flex; gap: 2px; }
+.papel { background: var(--papel); filter: brightness(var(--papel-f)); color: #1f2937; border-radius: 4px; box-shadow: 0 1px 3px rgb(0 0 0 / .2); padding: 14px 16px; font-size: 10px; line-height: 1.35; flex: 1; min-height: 300px; display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
+.papel .cab { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; border-bottom: 2px solid #9ca3af; padding-bottom: 6px; }
+.papel .logo { width: 54px; height: 22px; border-radius: 4px; background: #d1d5db; }
+.papel h5 { margin: 0; font-size: 11px; letter-spacing: .04em; }
+.papel .ln { height: 6px; border-radius: 3px; background: #e5e7eb; }
+.papel .cx { border: 1px solid #d1d5db; border-radius: 4px; padding: 6px 8px; display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; }
+.papel .cx span { color: #6b7280; }
+.papel .cx b { font-variant-numeric: tabular-nums; text-align: left; }
+.papel .tot { background: #f3f4f6; border-radius: 4px; padding: 6px 8px; display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; }
+.papel .cod { height: 26px; background: repeating-linear-gradient(90deg, #374151 0 2px, transparent 2px 4px, #374151 4px 5px, transparent 5px 8px); opacity: .7; margin-top: auto; }
+.papel.foto { filter: blur(1.6px) brightness(var(--papel-f)); transform: rotate(-3deg) scale(.96); }
+.previa .nota { font-size: 11.5px; color: var(--no-sf); }
+.amostra.cel .papel { min-height: 420px; }
+
+/* Revisar e enviar */
+.rev { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.rev-tab { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12.5px; border: 1px solid var(--bd); border-radius: 10px; overflow: hidden; }
+.rev-tab th, .rev-tab td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--bd); white-space: nowrap; }
+.rev-tab thead th { background: var(--mu); font-size: 11.5px; font-weight: 600; color: var(--mf); }
+.rev-tab tr.mes th { background: var(--zebra); font-size: 12.5px; font-weight: 650; color: var(--fg); }
+.rev-tab tr.mes th small { font-weight: 400; color: var(--mf); margin-left: 6px; }
+.rev-tab td.num { font-variant-numeric: tabular-nums; }
+.rev-tab tr:last-child td { border-bottom: 0; }
+.rev-tab button.lk { font: inherit; font-size: 12px; color: var(--p); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; }
+.rev-cards { display: flex; flex-direction: column; gap: 8px; }
+.rev-card { border: 1px solid var(--bd); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+.rev-card h5 { margin: 0; font-size: 13.5px; display: flex; align-items: baseline; gap: 6px; }
+.rev-card h5 small { margin-left: auto; color: var(--mf); font-weight: 500; font-variant-numeric: tabular-nums; }
+.rev-card ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.rev-card li { display: flex; align-items: center; gap: 6px; font-size: 12.5px; }
+.rev-card li .v { margin-left: auto; font-variant-numeric: tabular-nums; }
+.ok-final { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 40px 10px; }
+.ok-final .bola { width: 48px; height: 48px; border-radius: 999px; background: var(--ok-s); color: var(--ok-sf); display: grid; place-items: center; }
+.esqueleto { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; }
+.esqueleto div { height: 52px; border-radius: 8px; background: linear-gradient(90deg, var(--mu), var(--bd), var(--mu)); background-size: 200% 100%; animation: brilho 1.4s ease infinite; }
+@keyframes brilho { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .esqueleto div { animation: none; } }
+
+.duas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; min-height: 0; flex: 1; }
+.col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.titulo-passo { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; min-width: 0; }
+.titulo-passo small { font-weight: 400; color: var(--mf); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+@media (max-width: 720px) {
+  .avaliacao { grid-template-columns: 1fr; }
+  .avaliacao > div + div { border-left: 0; border-top: 1px solid var(--bd); }
+  .painel-topo, .ideia, .amostras { padding-left: 14px; padding-right: 14px; }
+  .ficha { margin-left: 14px; margin-right: 14px; grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Assistente de faturas: cinco formas de conferir passo a passo</h1>
+    <p>Aba <b>Valores de conta</b>, botão <b>Enviar faturas</b>. A pessoa escolhe várias faturas de uma vez; a IA lê todas (três ao mesmo tempo) e já preenche os campos. Depois a pessoa <b>confere uma fatura por tela</b>, sem rolar, e vai para a próxima pela seta. Os selos mostram quantos passos são e quais já foram conferidos. <b>Nada é gravado até o último passo</b>, “Revisar e enviar”, que grava tudo de uma vez.</p>
+    <p>O exemplo tem <b>7 faturas</b> de <b>01.CB GOIANIA</b> (valores fictícios), no meio da conferência:</p>
+    <ul class="mut" style="margin:0 0 8px;padding-left:20px;max-width:80ch">
+      <li>duas já conferidas;</li>
+      <li>a de água aberta, pronta para conferir;</li>
+      <li>uma de GLP a granel sem o período de leitura;</li>
+      <li>uma ainda sendo lida pela IA (fica pronta em ~3 s);</li>
+      <li>uma foto que a IA não conseguiu ler.</li>
+    </ul>
+    <p><b>As telas funcionam</b>: clique nos selos, nas setas e em <b>Confirmar</b>, preencha os campos que faltam e chegue ao <b>Revisar e enviar</b>. Cada tela mostra a altura medida. O limite é <b>640 px</b> no computador (o que sobra numa tela de 1366 × 768 com o navegador) e <b>760 px</b> no celular.</p>
+    <div class="controles">
+      <span><label>Tema</label><span class="seg" role="group" aria-label="Tema"><button type="button" data-tema="light" aria-pressed="false">Claro</button><button type="button" data-tema="dark" aria-pressed="false">Escuro</button></span></span>
+      <span><button type="button" class="btn" data-acao="reiniciar">Recomeçar os exemplos</button></span>
+      <span class="mut" style="font-size:12px">O tema começa pelo do seu sistema.</span>
+    </div>
+  </header>
+
+  <section class="bloco" aria-labelledby="comum-t">
+    <h2 id="comum-t">Comum às cinco propostas</h2>
+    <ol>
+      <li><b>Escolher as faturas</b>: a área de hoje (arrastar ou escolher PDF, JPG, PNG ou WEBP, até 7 MB cada). Ao escolher, o assistente <b>abre na hora, no passo 1</b>; as outras faturas continuam sendo lidas enquanto a pessoa confere a primeira.</li>
+      <li><b>Um passo por fatura</b>, com a fatura ao lado dos campos (a prévia aparece na hora, porque o arquivo já está no navegador). O que a IA preencheu leva o ícone <svg class="i" style="width:13px;height:13px;vertical-align:-2px;color:var(--p)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>. O que ela <b>não leu</b> fica destacado em amarelo. A tarifa (valor ÷ consumo) é calculada na hora.</li>
+      <li><b>Confirmar e próxima</b> fica desligado enquanto falta campo obrigatório (utilidade, mês de pagamento, mês de referência, início, fim, consumo, valor). Confirmar leva à próxima fatura <b>ainda não conferida</b>. Os selos levam a qualquer passo, e dá para voltar a uma fatura conferida e mudar.</li>
+      <li><b>Revisar e enviar</b>: as faturas agrupadas por <b>mês de pagamento</b> (cada mês é uma conta), com o total. Lá aparecem três avisos: fatura repetida (mesma utilidade no mesmo mês), mês que <b>já tem conta gravada</b> (mostra o valor de hoje e o novo) e o que falta conferir. <b>Enviar</b> grava todos os meses numa transação só: ou grava tudo, ou nada.</li>
+      <li><b>Fechar no meio</b> pede confirmação (“Descartar as faturas lidas?”). A permissão continua a <code>acompanhamento-consumo.aprovar</code>, e a trava de teste (padrão 12) vale no envio.</li>
+    </ol>
+    <div class="legenda-est" aria-label="Estados de cada passo">
+      <span><i class="est conferida" id="lg-conf"></i>Conferida</span>
+      <span><i class="est pronta"></i>Pronta para conferir</span>
+      <span><i class="est atencao" id="lg-at"></i>Falta campo (a IA não leu)</span>
+      <span><i class="est falhou" id="lg-fa"></i>A IA não conseguiu ler: preencher à mão</span>
+      <span><i class="est lendo" id="lg-le"></i>A IA ainda está lendo</span>
+    </div>
+  </section>
+
+  <div id="propostas"></div>
+
+  <section class="recomendacao" aria-labelledby="rec-t">
+    <h2 id="rec-t"><span class="letra">A</span> Recomendação</h2>
+    <p><b>A — Modal largo com os selos em cima</b>. Por quê:</p>
+    <ul>
+      <li>É o que foi pedido, ao pé da letra: um passo por tela, a seta para a próxima e os selos no alto dizendo quantos passos são e quais já foram.</li>
+      <li>Usa o <code>Modal</code> do SDK como ele vem (<code>size="2xl"</code>: até 1.024 px no computador e tela cheia no celular), com <code>Field</code>, <code>Input</code>, <code>DatePicker</code>, <code>SearchableSelect</code>, <code>Button</code> e <code>MensagemErro</code>. A única peça nova é a <b>barra de etapas</b>, que o SDK não tem.</li>
+      <li>Cada selo traz o <b>nome</b> da fatura (utilidade ou arquivo). Assim dá para achar “a do gás” sem decorar números, o que funciona no toque sem precisar de dica (padrão 2).</li>
+      <li>Cabe em 1366 × 768 sem rolar, com a fatura ao lado dos campos para comparar número a número.</li>
+    </ul>
+    <p><b>Segunda opção: B</b> (selos em bolinhas, embaixo, junto da seta). Ocupa menos altura, e a navegação toda fica no polegar. O contra é que as bolinhas só têm número.</p>
+    <p><b>Para lotes grandes</b> (fechar o ano inteiro de uma vez, 30 ou mais faturas), a <b>C</b> (trilho com a lista) escala melhor.</p>
+    <p class="mut">Ao escolher, registro no <code>docs/conceito.md</code> e escrevo o questionamento à equipe do SDK pedindo um componente de etapas (<code>Stepper</code>). Também entra no servidor um handler que grava vários meses numa transação.</p>
+  </section>
+
+  <footer>Documento interno de decisão (não vai para o usuário final). Os valores são fictícios e coerentes entre si; a “fatura” à esquerda é um desenho, e na tela de verdade é o PDF ou a foto enviada.</footer>
+</div>
+
+<script>
+// ── Ícones (lucide, viewBox 24) ──
+const ICONE = {
+  zap: '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
+  droplet: '<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>',
+  flame: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+  wind: '<path d="M12.8 19.6A2 2 0 1 0 14 16H2"/><path d="M17.5 8a2.5 2.5 0 1 1 2 4H2"/><path d="M9.8 4.4A2 2 0 1 1 11 8H2"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  alerta: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+  x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  loader: '<path d="M21 12a9 9 0 1 1-6.219-8.56"/>',
+  esq: '<path d="m15 18-6-6 6-6"/>',
+  dir: '<path d="m9 18 6-6-6-6"/>',
+  baixo: '<path d="m6 9 6 6 6-6"/>',
+  arquivo: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+  imagem: '<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>',
+  ia: '<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>',
+  lista: '<path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/>',
+  enviar: '<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/>',
+  mais: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+  menos: '<path d="M5 12h14"/>',
+  ret: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+  sair: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>',
+};
+const svg = (n, cls = 'i') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONE[n]}</svg>`;
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// ── Dados do exemplo (fictícios) ──
+const UT = {
+  energia: { nome: 'Energia', curto: 'Energia', icone: 'zap', un: 'kWh', doc: 'FATURA DE ENERGIA ELÉTRICA' },
+  agua: { nome: 'Água', curto: 'Água', icone: 'droplet', un: 'm³', doc: 'FATURA DE ÁGUA E ESGOTO' },
+  gasCozinha: { nome: 'Gás de cozinha', curto: 'Gás coz.', icone: 'flame', un: 'm³', doc: 'FATURA DE GÁS NATURAL' },
+  gasAr: { nome: 'Gás do ar', curto: 'Gás ar', icone: 'wind', un: 'kg', doc: 'NOTA DE ABASTECIMENTO — GLP A GRANEL' },
+};
+const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const fMes = (m) => (m && /^\d{4}-\d{2}$/.test(m) ? `${MESES[+m.slice(5) - 1]}/${m.slice(0, 4)}` : m || '—');
+const fData = (d) => (d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? `${d.slice(8)}/${d.slice(5, 7)}/${d.slice(0, 4)}` : d || '—');
+const num = (s) => { const t = String(s ?? '').trim(); if (!t) return null; const n = Number(t.replace(/\./g, '').replace(',', '.')); return Number.isFinite(n) ? n : null; };
+const fNum = (n, d = 2) => n.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
+const fRs = (n) => 'R$ ' + fNum(n);
+
+const BASE = [
+  { arq: 'energia-nov-2026.pdf', u: 'energia', ml: false, pag: '2026-11', ref: '2026-10', ini: '2026-10-09', fim: '2026-11-07', cons: '41.230', val: '38.412,57', est: 'conferida' },
+  { arq: 'energia-livre-nov-2026.pdf', u: 'energia', ml: true, pag: '2026-11', ref: '2026-10', ini: '2026-10-01', fim: '2026-10-31', cons: '18.900', val: '6.120,00', est: 'conferida' },
+  { arq: 'agua-nov-2026.pdf', u: 'agua', ml: false, pag: '2026-11', ref: '2026-10', ini: '2026-10-05', fim: '2026-11-04', cons: '642', val: '14.380,22', est: 'pronta' },
+  { arq: 'gas-natural-nov-2026.pdf', u: 'gasCozinha', ml: false, pag: '2026-11', ref: '2026-10', ini: '2026-10-03', fim: '2026-11-02', cons: '1.812', val: '12.940,10', est: 'pronta' },
+  { arq: 'glp-granel-nov-2026.jpg', u: 'gasAr', ml: false, pag: '2026-11', ref: '2026-11', ini: '', fim: '', cons: '980', val: '9.820,40', est: 'atencao',
+    obs: 'Nota de abastecimento sem período de leitura. Use a data do abastecimento anterior e a deste.' },
+  { arq: 'energia-out-2026.pdf', u: 'energia', ml: false, pag: '2026-10', ref: '2026-09', ini: '2026-09-08', fim: '2026-10-08', cons: '39.870', val: '36.905,12', est: 'lendo' },
+  { arq: 'foto-conta-agua.jpg', u: '', ml: false, pag: '', ref: '', ini: '', fim: '', cons: '', val: '', est: 'falhou',
+    obs: 'A IA não conseguiu ler a imagem (foto tremida). Preencha olhando a fatura ou envie outra foto.',
+    // o que está na fatura de verdade (só para a prévia)
+    real: { u: 'agua', ref: '2026-09', ini: '2026-09-04', fim: '2026-10-04', cons: '618', val: '13.702,45' } },
+];
+// Conta já gravada no banco para out/2026 (aviso de substituição no Revisar).
+const GRAVADO = { '2026-10': { energia: 35210.0 } };
+const OBRIG = ['u', 'pag', 'ref', 'ini', 'fim', 'cons', 'val'];
+const ROT = { u: 'Utilidade', pag: 'Mês de pagamento', ref: 'Mês de referência', ini: 'Início da leitura', fim: 'Fim da leitura', cons: 'Consumo', val: 'Valor (R$)' };
+const faltam = (f) => (f.est === 'lendo' ? [] : OBRIG.filter((k) => !String(f[k] ?? '').trim()));
+const unidade = (f) => (f.u ? UT[f.u].un : '');
+const nomeFat = (f) => (f.u ? (f.ml ? 'Energia livre' : UT[f.u].nome) : 'Fatura sem utilidade');
+const curtoFat = (f) => (f.u ? (f.ml ? 'En. livre' : UT[f.u].curto) : 'Foto');
+const iconeFat = (f) => (f.u ? UT[f.u].icone : 'imagem');
+
+// estado visível de um passo (a IA preencheu, a pessoa ainda não conferiu → pronta; falta campo → atenção)
+function estadoDe(f) {
+  if (f.est === 'conferida' || f.est === 'lendo' || f.est === 'falhou') return f.est;
+  return faltam(f).length ? 'atencao' : 'pronta';
+}
+const ROT_EST = { conferida: 'Conferida', pronta: 'Pronta para conferir', atencao: 'Falta campo', falhou: 'A IA não leu', lendo: 'Lendo…', revisar: 'Revisar e enviar' };
+function selo(e) {
+  const dentro = { conferida: svg('check'), atencao: svg('alerta'), falhou: svg('x'), lendo: svg('loader', 'i gira'), revisar: svg('lista'), pronta: '' }[e];
+  return `<i class="est ${e}" aria-hidden="true">${dentro}</i>`;
+}
+
+// ── Estado de cada tela de exemplo ──
+const ESTADOS = new Map();
+let lidoTimer = null;
+function novoEstado() { return { passo: 2, aba: 'campos', sel: 2, fat: BASE.map((f) => ({ ...f })), enviado: false }; }
+function est(fig) { if (!ESTADOS.has(fig)) ESTADOS.set(fig, novoEstado()); return ESTADOS.get(fig); }
+
+// ── Peças compartilhadas ──
+function campo(f, k, rot, opts = {}) {
+  const v = f[k] ?? '';
+  const falta = f.est !== 'lendo' && OBRIG.includes(k) && !String(v).trim();
+  const lidoIa = !falta && f.est !== 'falhou' && BASE.some((b) => b.arq === f.arq && b[k] === v && String(v).trim());
+  const tipo = 'text';
+  const mostra = opts.tipo === 'month' ? (/^\d{4}-\d{2}$/.test(v) ? fMes(v) : v) : opts.tipo === 'date' ? (/^\d{4}-\d{2}-\d{2}$/.test(v) ? fData(v) : v) : v;
+  if (!opts.ph && opts.tipo) opts.ph = opts.tipo === 'month' ? 'mmm/aaaa' : 'dd/mm/aaaa';
+  const ajuda = falta ? `<span class="ajuda falta">${opts.faltaTxt || 'A IA não leu — preencha.'}</span>` : opts.ajuda ? `<span class="ajuda">${opts.ajuda}</span>` : '';
+  return `<label class="campo${opts.full ? ' full' : ''}"><span>${rot}${lidoIa ? `<i class="ia" title="Lido pela IA">${svg('ia', 'i p')}</i>` : ''}</span>` +
+    `<input class="inp${falta ? ' falta' : ''}" data-k="${k}" type="${tipo}" value="${esc(mostra)}" inputmode="${opts.im || 'text'}" ${opts.ph ? `placeholder="${opts.ph}"` : ''}>${ajuda}</label>`;
+}
+function campoUtilidade(f) {
+  const falta = !f.u;
+  const opc = ['', 'energia', 'agua', 'gasCozinha', 'gasAr'].map((u) => `<option value="${u}"${f.u === u ? ' selected' : ''}>${u ? UT[u].nome : 'Escolha…'}</option>`).join('');
+  return `<label class="campo"><span>Utilidade${!falta && f.est !== 'falhou' ? `<i class="ia">${svg('ia', 'i p')}</i>` : ''}</span><select class="inp${falta ? ' falta' : ''}" data-k="u">${opc}</select>${falta ? '<span class="ajuda falta">A IA não leu — escolha.</span>' : ''}</label>`;
+}
+function tarifa(f) {
+  const c = num(f.cons), v = num(f.val);
+  return `<div class="tarifa">Tarifa: <b>${c && v ? `R$ ${fNum(v / c, 4)}/${unidade(f) || 'un.'}` : '—'}</b></div>`;
+}
+function formulario(f, cel) {
+  if (f.est === 'lendo') return `<div class="aviso in">${svg('loader', 'i gira')}<span>A IA está lendo esta fatura. Os campos aparecem em instantes — dá para conferir outra enquanto isso.</span></div><div class="esqueleto">${'<div></div>'.repeat(6)}</div>`;
+  const av = f.obs ? `<div class="aviso ${f.est === 'falhou' ? 'no' : 'wa'}">${svg(f.est === 'falhou' ? 'x' : 'alerta')}<span>${esc(f.obs)}</span></div>` : '';
+  const ml = f.u === 'energia' ? `<label class="chk campo full" style="flex-direction:row"><input type="checkbox" data-k="ml"${f.ml ? ' checked' : ''}> Mercado livre (fatura da comercializadora)</label>` : '';
+  return `${av}<div class="campos">
+    ${campoUtilidade(f)}
+    ${campo(f, 'pag', 'Mês de pagamento', { tipo: 'month' })}
+    ${campo(f, 'ref', 'Mês de referência', { tipo: 'month' })}
+    <span></span>
+    ${campo(f, 'ini', 'Início da leitura', { tipo: 'date', faltaTxt: f.u === 'gasAr' ? 'Falta na nota — preencha.' : undefined })}
+    ${campo(f, 'fim', 'Fim da leitura', { tipo: 'date', faltaTxt: f.u === 'gasAr' ? 'Falta na nota — preencha.' : undefined })}
+    ${campo(f, 'cons', `Consumo${f.u ? ` (${unidade(f)})` : ''}`, { im: 'decimal', ajuda: f.u === 'gasAr' ? 'Na unidade da nota (kg).' : '' })}
+    ${campo(f, 'val', 'Valor (R$)', { im: 'decimal' })}
+    ${ml}
+    ${tarifa(f)}
+  </div>`;
+}
+function previa(f, alto) {
+  const r = f.real || f;
+  const u = r.u || 'agua';
+  const D = UT[u];
+  const per = r.ini ? `${fData(r.ini)} a ${fData(r.fim)}` : null;
+  const linhas = (n) => Array.from({ length: n }, (_, i) => `<div class="ln" style="width:${[92, 70, 84, 58, 76][i % 5]}%"></div>`).join('');
+  const papel = `<div class="papel${f.est === 'falhou' ? ' foto' : ''}" style="${alto ? `min-height:${alto}px` : ''}">
+    <div class="cab"><div><h5>${D.doc}${f.ml ? ' — MERCADO LIVRE' : ''}</h5><div style="color:#6b7280">01.CB GOIANIA · Unidade consumidora 0000000</div></div><div class="logo"></div></div>
+    ${linhas(3)}
+    <div class="cx">
+      <span>Referência</span><b>${fMes(r.ref).toUpperCase()}</b>
+      ${per ? `<span>Período de leitura</span><b>${per}</b>` : `<span>Data do abastecimento</span><b>${f.u === 'gasAr' ? '06/11/2026' : '—'}</b>`}
+      <span>Consumo</span><b>${r.cons || '—'} ${D.un}</b>
+      <span>Vencimento</span><b>${r.pag ? '15/' + r.pag.slice(5) + '/' + r.pag.slice(0, 4) : '15/10/2026'}</b>
+    </div>
+    ${linhas(4)}
+    <div class="tot"><span>TOTAL A PAGAR</span><span>R$ ${r.val || '—'}</span></div>
+    ${linhas(2)}
+    <div class="cod"></div>
+  </div>`;
+  return `<div class="previa"><div class="bar">${svg(f.arq.endsWith('.pdf') ? 'arquivo' : 'imagem', 'i p')}<span>${esc(f.arq)}</span><span class="z"><button type="button" class="btn ghost ico" style="height:26px;width:26px" aria-label="Diminuir">${svg('menos', 'i p')}</button><button type="button" class="btn ghost ico" style="height:26px;width:26px" aria-label="Aumentar">${svg('mais', 'i p')}</button></span></div>${papel}${f.est === 'falhou' ? '<div class="nota">Imagem difícil de ler. Dá para trocar o arquivo e ler de novo.</div>' : ''}</div>`;
+}
+function botaoConfirmar(st, cel, texto) {
+  const n = st.fat.length;
+  if (st.passo >= n) {
+    const pend = st.fat.filter((f) => f.est !== 'conferida').length;
+    return `<button type="button" class="btn pri" data-acao="enviar"${pend || st.enviado ? ' disabled' : ''}>${svg('enviar')}${cel ? 'Enviar' : `Enviar ${contas(st).length} contas`}</button>`;
+  }
+  const f = st.fat[st.passo];
+  const bloq = f.est === 'lendo' || faltam(f).length > 0;
+  const ultimo = st.fat.every((g, i) => i === st.passo || g.est === 'conferida');
+  return `<button type="button" class="btn pri" data-acao="confirmar"${bloq ? ' disabled' : ''}>${texto || (cel ? 'Confirmar' : ultimo ? 'Confirmar e revisar' : 'Confirmar e próxima')}${svg('dir')}</button>`;
+}
+const conferidas = (st) => st.fat.filter((f) => f.est === 'conferida').length;
+function contas(st) {
+  const g = new Map();
+  st.fat.forEach((f, i) => { const k = f.pag || ''; if (!g.has(k)) g.set(k, []); g.get(k).push({ f, i }); });
+  return [...g.entries()].sort((a, b) => (b[0] || '0').localeCompare(a[0] || '0'));
+}
+function avisosRevisar(st) {
+  const av = [];
+  const pend = st.fat.map((f, i) => ({ f, i })).filter(({ f }) => f.est !== 'conferida');
+  if (pend.length) av.push(`<div class="aviso wa">${svg('alerta')}<span>Falta conferir ${pend.length === 1 ? '1 fatura' : pend.length + ' faturas'}: ${pend.map(({ f, i }) => `<button type="button" class="lk" data-ir="${i}">${i + 1}. ${esc(curtoFat(f))}</button>`).join(', ')}.</span></div>`);
+  for (const [mes, itens] of contas(st)) {
+    const vistos = {};
+    for (const { f } of itens) { const k = f.u + (f.ml ? 'ml' : ''); if (f.u) { if (vistos[k]) av.push(`<div class="aviso no">${svg('x')}<span>Duas faturas de ${esc(nomeFat(f))} em ${fMes(mes)}. Fica só uma por mês: corrija o mês de uma delas.</span></div>`); vistos[k] = 1; } }
+    const gr = GRAVADO[mes];
+    if (gr) for (const { f } of itens) if (f.u && gr[f.u] != null && !f.ml) av.push(`<div class="aviso in">${svg('alerta')}<span><b>${fMes(mes)} já tem conta gravada.</b> ${esc(nomeFat(f))}: hoje ${fRs(gr[f.u])} → fica ${fRs(num(f.val) || 0)}. As outras utilidades do mês não mudam.</span></div>`);
+  }
+  return av.join('');
+}
+function revisarTabela(st) {
+  if (st.enviado) return enviadoOk(st);
+  const linhas = contas(st).map(([mes, itens]) => {
+    const tot = itens.reduce((s, { f }) => s + (num(f.val) || 0), 0);
+    return `<tr class="mes"><th colspan="6">${mes ? `Pagamento ${fMes(mes)}` : 'Sem mês de pagamento'}<small>${itens.length} ${itens.length === 1 ? 'fatura' : 'faturas'} · ${fRs(tot)}</small></th></tr>` +
+      itens.map(({ f, i }) => `<tr><td><span style="display:inline-flex;gap:6px;align-items:center">${selo(estadoDe(f))}${svg(iconeFat(f), 'i p')}${esc(nomeFat(f))}</span></td><td>${fMes(f.ref)}</td><td class="num">${fData(f.ini)} a ${fData(f.fim)}</td><td class="num">${f.cons ? esc(f.cons) + ' ' + unidade(f) : '—'}</td><td class="num">${f.val ? 'R$ ' + esc(f.val) : '—'}</td><td><button type="button" class="lk" data-ir="${i}">Editar</button></td></tr>`).join('');
+  }).join('');
+  return `<div class="rev">${avisosRevisar(st)}<table class="rev-tab"><thead><tr><th>Fatura</th><th>Referência</th><th>Leitura</th><th>Consumo</th><th>Valor</th><th></th></tr></thead><tbody>${linhas}</tbody></table></div>`;
+}
+function revisarCartoes(st) {
+  if (st.enviado) return enviadoOk(st);
+  const cards = contas(st).map(([mes, itens]) => {
+    const tot = itens.reduce((s, { f }) => s + (num(f.val) || 0), 0);
+    return `<div class="rev-card"><h5>${mes ? fMes(mes) : 'Sem mês'}<small>${fRs(tot)}</small></h5><ul>${itens.map(({ f, i }) => `<li>${selo(estadoDe(f))}${svg(iconeFat(f), 'i p')}<button type="button" class="lk" data-ir="${i}" style="font:inherit;color:var(--fg);background:none;border:0;padding:0;cursor:pointer;text-align:left">${esc(nomeFat(f))}</button><span class="v">${f.val ? 'R$ ' + esc(f.val) : '—'}</span></li>`).join('')}</ul></div>`;
+  }).join('');
+  return `<div class="rev">${avisosRevisar(st)}<div class="rev-cards">${cards}</div></div>`;
+}
+function enviadoOk(st) {
+  const c = contas(st);
+  return `<div class="ok-final"><div class="bola">${svg('check', 'i g')}</div><b>${c.length} contas gravadas (${st.fat.length} faturas)</b><span class="mut">${c.map(([m]) => fMes(m)).join(' e ')} · a aba Valores de conta já mostra os novos valores. (Exemplo: nada foi gravado.)</span></div>`;
+}
+const tituloPasso = (st) => {
+  if (st.passo >= st.fat.length) return `<div class="titulo-passo">${selo('revisar')}Revisar e enviar<small>${conferidas(st)} de ${st.fat.length} conferidas</small></div>`;
+  const f = st.fat[st.passo];
+  return `<div class="titulo-passo">${svg(iconeFat(f))}${esc(nomeFat(f))}<small>${esc(f.arq)}</small></div>`;
+};
+const cabModal = (cel, extra = '') => `<div class="mod-h"><div style="min-width:0"><h3>Conferir faturas</h3><p>01.CB GOIANIA · confira o que a IA leu; nada é gravado antes de enviar.</p>${extra}</div><button type="button" class="btn ghost ico x" aria-label="Fechar">${svg('x')}</button></div>`;
+
+// ── A: Modal 2xl, selos com nome em cima, fatura ao lado ──
+function chipsA(st) {
+  const n = st.fat.length;
+  return `<nav class="etapas" aria-label="Passos">${st.fat.map((f, i) => `<button type="button" class="chip ${estadoDe(f)}" data-ir="${i}"${st.passo === i ? ' aria-current="step"' : ''} title="${esc(ROT_EST[estadoDe(f)])}">${selo(estadoDe(f))}<span class="n">${i + 1}</span>${esc(curtoFat(f))}</button>`).join('')}<button type="button" class="chip" data-ir="${n}"${st.passo === n ? ' aria-current="step"' : ''}>${selo('revisar')}Revisar e enviar</button></nav>`;
+}
+function desenhaA(st, cel) {
+  const n = st.fat.length, rev = st.passo >= n;
+  const corpo = rev ? (cel ? revisarCartoes(st) : revisarTabela(st)) : (() => {
+    const f = st.fat[st.passo];
+    if (cel) return `${tituloPasso(st)}<div class="abas2" role="group" aria-label="Ver">${['campos', 'fatura'].map((a) => `<button type="button" data-aba="${a}" aria-pressed="${st.aba === a}">${svg(a === 'campos' ? 'lista' : 'arquivo', 'i p')}${a === 'campos' ? 'Campos' : 'Fatura'}</button>`).join('')}</div>${st.aba === 'fatura' ? previa(f, 470) : formulario(f, cel)}`;
+    return `<div class="duas"><div class="col">${previa(f, 350)}</div><div class="col">${tituloPasso(st)}${formulario(f, cel)}</div></div>`;
+  })();
+  return `<div class="mod" style="${cel ? '' : 'max-width:1024px'}">${cabModal(cel)}${chipsA(st)}<div class="mod-b">${corpo}</div>
+    <div class="mod-f"><button type="button" class="btn ${cel ? 'ico' : 'ghost'}" data-acao="anterior"${st.passo === 0 ? ' disabled' : ''} aria-label="Anterior">${svg('esq')}${cel ? '' : 'Anterior'}</button><span class="meio">${conferidas(st)} de ${n} conferidas</span>${botaoConfirmar(st, cel)}</div></div>`;
+}
+
+// ── B: Modal 2xl, bolinhas numeradas embaixo junto da seta ──
+function pontosB(st) {
+  const n = st.fat.length;
+  return `<nav class="pontos" aria-label="Passos">${st.fat.map((f, i) => { const e = estadoDe(f); const dentro = e === 'conferida' ? svg('check') : e === 'lendo' ? `${i + 1}<svg class="i sp gira" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>` : i + 1; return `<button type="button" class="ponto ${e}" data-ir="${i}"${st.passo === i ? ' aria-current="step"' : ''} aria-label="${i + 1}. ${esc(nomeFat(f))}: ${ROT_EST[e]}" title="${i + 1}. ${esc(nomeFat(f))} — ${ROT_EST[e]}">${dentro}</button>`; }).join('')}<button type="button" class="ponto" data-ir="${n}"${st.passo === n ? ' aria-current="step"' : ''} aria-label="Revisar e enviar" title="Revisar e enviar">${svg('lista')}</button></nav>`;
+}
+function desenhaB(st, cel) {
+  const n = st.fat.length, rev = st.passo >= n;
+  const f = rev ? null : st.fat[st.passo];
+  const sub = rev ? `<p style="margin-top:6px">${selo('revisar')} <b style="color:var(--fg)">Revisar e enviar</b></p>` : `<p style="margin-top:6px;display:flex;align-items:center;gap:6px;color:var(--fg)">${selo(estadoDe(f))}<b>Fatura ${st.passo + 1} de ${n}</b> · ${esc(nomeFat(f))} <span class="mut" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.arq)}</span></p>`;
+  const corpo = rev ? (cel ? revisarCartoes(st) : revisarTabela(st)) : cel
+    ? `<div class="abas2" role="group" aria-label="Ver">${['campos', 'fatura'].map((a) => `<button type="button" data-aba="${a}" aria-pressed="${st.aba === a}">${a === 'campos' ? 'Campos' : 'Fatura'}</button>`).join('')}</div>${st.aba === 'fatura' ? previa(f, 500) : formulario(f, cel)}`
+    : `<div class="duas"><div class="col">${previa(f, 360)}</div><div class="col">${formulario(f, cel)}</div></div>`;
+  const rodape = cel
+    ? `<div class="mod-f" style="flex-direction:column;align-items:stretch;gap:10px">${pontosB(st)}<div style="display:flex;gap:8px"><button type="button" class="btn ico" data-acao="anterior"${st.passo === 0 ? ' disabled' : ''} aria-label="Anterior">${svg('esq')}</button><span style="flex:1;display:flex">${botaoConfirmar(st, cel, rev ? undefined : 'Confirmar e próxima').replace('class="btn pri"', 'class="btn pri" style="flex:1"')}</span></div></div>`
+    : `<div class="mod-f"><button type="button" class="btn ico" data-acao="anterior"${st.passo === 0 ? ' disabled' : ''} aria-label="Anterior">${svg('esq')}</button><div class="meio">${pontosB(st)}</div>${botaoConfirmar(st, cel)}</div>`;
+  return `<div class="mod" style="${cel ? '' : 'max-width:1024px'}">${cabModal(cel, sub)}<div class="mod-b">${corpo}</div>${rodape}</div>`;
+}
+
+// ── C: tela cheia no módulo, trilho com a lista ──
+function trilhoC(st) {
+  const n = st.fat.length;
+  return `<nav class="trilho" aria-label="Faturas"><h4>Faturas · ${conferidas(st)} de ${n} conferidas</h4><ol>${st.fat.map((f, i) => `<li><button type="button" data-ir="${i}"${st.passo === i ? ' aria-current="step"' : ''}>${selo(estadoDe(f))}<span class="nome"><b>${i + 1}. ${esc(nomeFat(f))}</b><small>${f.pag ? 'pag. ' + fMes(f.pag) : esc(f.arq)}</small></span><span class="v">${f.val ? esc(f.val) : ''}</span></button></li>`).join('')}</ol><div class="fim"><button type="button" class="btn ${st.passo === n ? 'pri' : ''}" data-ir="${n}" style="width:100%">${svg('lista')}Revisar e enviar</button></div></nav>`;
+}
+function desenhaC(st, cel) {
+  const n = st.fat.length, rev = st.passo >= n;
+  const f = rev ? null : st.fat[st.passo];
+  if (cel) {
+    const sel = rev ? `${selo('revisar')}<b>Revisar e enviar</b>` : `${selo(estadoDe(f))}<b>${st.passo + 1} de ${n}</b> · ${esc(nomeFat(f))}`;
+    const corpo = rev ? revisarCartoes(st) : `<div class="abas2" role="group" aria-label="Ver">${['campos', 'fatura'].map((a) => `<button type="button" data-aba="${a}" aria-pressed="${st.aba === a}">${a === 'campos' ? 'Campos' : 'Fatura'}</button>`).join('')}</div>${st.aba === 'fatura' ? previa(f, 500) : formulario(f, cel)}`;
+    return `<div class="mod"><div class="mod-h"><div style="min-width:0"><h3>Conferir faturas</h3><p>01.CB GOIANIA</p></div><button type="button" class="btn ghost x" aria-label="Sair">${svg('sair')}Sair</button></div>
+      <div class="mod-b"><button type="button" class="seletor-c" data-acao="lista" aria-label="Escolher a fatura" style="font:inherit;color:inherit;text-align:left;cursor:pointer">${sel}<span class="chev">${svg('baixo')}</span></button>${st.lista ? trilhoC(st) : corpo}</div>
+      <div class="mod-f"><button type="button" class="btn ico" data-acao="anterior"${st.passo === 0 ? ' disabled' : ''} aria-label="Anterior">${svg('esq')}</button><span style="flex:1;display:flex">${botaoConfirmar(st, cel, rev ? undefined : 'Confirmar e próxima').replace('class="btn pri"', 'class="btn pri" style="flex:1"')}</span></div></div>`;
+  }
+  const centro = rev ? `<div class="caixa" style="grid-column:2 / -1"><h4>${selo('revisar')}Revisar e enviar</h4>${revisarTabela(st)}<div style="display:flex;justify-content:flex-end">${botaoConfirmar(st, cel)}</div></div>`
+    : `<div class="caixa"><h4>${svg(iconeFat(f))}${esc(nomeFat(f))}</h4>${formulario(f, cel)}<div style="display:flex;gap:8px;margin-top:auto;padding-top:6px;border-top:1px solid var(--bd)"><button type="button" class="btn ghost" data-acao="anterior"${st.passo === 0 ? ' disabled' : ''}>${svg('esq')}Anterior</button><span style="flex:1"></span>${botaoConfirmar(st, cel)}</div></div><div class="col">${previa(f, 400)}</div>`;
+  return `<div class="topo-c"><h3>Acompanhamento de Consumo · Conferir faturas</h3><span class="mut" style="font-size:12.5px">01.CB GOIANIA · nada é gravado antes de enviar</span><span class="acoes"><button type="button" class="btn ghost">${svg('sair')}Sair sem gravar</button></span></div><div class="c-grade">${trilhoC(st)}${centro}</div>`;
+}
+
+// ── D: FormModal 3xl (768 px), barra segmentada, campos ou fatura (alternados) ──
+function desenhaD(st, cel) {
+  const n = st.fat.length, rev = st.passo >= n;
+  const f = rev ? null : st.fat[st.passo];
+  const barra = `<div style="display:flex;flex-direction:column;gap:8px"><nav class="segbar" aria-label="Passos">${st.fat.map((g, i) => `<button type="button" class="${estadoDe(g)}" data-ir="${i}"${st.passo === i ? ' aria-current="step"' : ''} aria-label="${i + 1}. ${esc(nomeFat(g))}: ${ROT_EST[estadoDe(g)]}" title="${i + 1}. ${esc(nomeFat(g))} — ${ROT_EST[estadoDe(g)]}"></button>`).join('')}<button type="button" data-ir="${n}"${rev ? ' aria-current="step"' : ''} aria-label="Revisar e enviar" title="Revisar e enviar"></button></nav>
+    <div class="d-topo">${rev ? `${selo('revisar')}<b>Revisar e enviar</b>` : `${selo(estadoDe(f))}<b>Passo ${st.passo + 1} de ${n + 1}</b><span>· ${esc(nomeFat(f))}</span>`}<span class="mut">${conferidas(st)}/${n} conferidas</span></div></div>`;
+  const corpo = rev ? (cel ? revisarCartoes(st) : revisarTabela(st))
+    : `<div class="abas2" role="group" aria-label="Ver">${['campos', 'fatura'].map((a) => `<button type="button" data-aba="${a}" aria-pressed="${st.aba === a}">${svg(a === 'campos' ? 'lista' : 'arquivo', 'i p')}${a === 'campos' ? 'Campos' : 'Ver a fatura'}</button>`).join('')}</div>${st.aba === 'fatura' ? previa(f, cel ? 500 : 360) : formulario(f, cel)}`;
+  return `<div class="mod" style="${cel ? '' : 'max-width:768px'}">${cabModal(cel)}<div class="mod-b">${barra}${corpo}</div>
+    <div class="mod-f"><button type="button" class="btn ${cel ? 'ico' : 'ghost'}" data-acao="anterior"${st.passo === 0 ? ' disabled' : ''} aria-label="Anterior">${svg('esq')}${cel ? '' : 'Anterior'}</button><span class="meio"></span>${botaoConfirmar(st, cel)}</div></div>`;
+}
+
+// ── E: um passo por mês de pagamento (a conta), linhas por fatura ──
+function gruposE(st) { return contas(st).map(([mes, itens]) => ({ mes, itens })); }
+function desenhaE(st, cel) {
+  const g = gruposE(st), n = g.length;
+  if (st.passoE == null) st.passoE = 0;
+  const rev = st.passoE >= n;
+  const estG = (gr) => { const es = gr.itens.map(({ f }) => estadoDe(f)); if (es.every((e) => e === 'conferida')) return 'conferida'; if (es.includes('falhou')) return 'falhou'; if (es.includes('lendo')) return 'lendo'; if (es.includes('atencao')) return 'atencao'; return 'pronta'; };
+  const chips = `<nav class="etapas" aria-label="Passos">${g.map((gr, i) => `<button type="button" class="chip ${estG(gr)}" data-ire="${i}"${st.passoE === i ? ' aria-current="step"' : ''}>${selo(estG(gr))}${gr.mes ? 'Pagamento ' + fMes(gr.mes) : 'Sem mês'}<span class="n">${gr.itens.length}</span></button>`).join('')}<button type="button" class="chip" data-ire="${n}"${rev ? ' aria-current="step"' : ''}>${selo('revisar')}Revisar e enviar</button></nav>`;
+  let corpo;
+  if (rev) corpo = cel ? revisarCartoes(st) : revisarTabela(st);
+  else {
+    const gr = g[st.passoE];
+    st.itensE = gr.itens.map(({ i }) => i); // fixa o grupo da tela até confirmar (mudar o mês não troca de passo)
+    if (!gr.itens.some(({ i }) => i === st.sel)) st.sel = gr.itens[0].i;
+    const inp = (f, k, tipo = 'text') => { const v = f[k] ?? ''; const falta = f.est !== 'lendo' && !String(v).trim(); const m = tipo === 'month' && /^\d{4}-\d{2}$/.test(v) ? fMes(v) : tipo === 'date' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? fData(v) : v; return `<input class="inp${falta ? ' falta' : ''}" data-k="${k}" data-i="${f._i}" type="text" value="${esc(m)}" placeholder="${tipo === 'date' ? 'dd/mm/aaaa' : tipo === 'month' ? 'mmm/aaaa' : ''}" aria-label="${ROT[k]}">`; };
+    gr.itens.forEach(({ f, i }) => (f._i = i));
+    if (cel) {
+      const fs = st.fat[st.sel];
+      corpo = st.aba === 'fatura' ? `<button type="button" class="btn" data-aba="campos">${svg('esq')}Voltar às faturas do mês</button>${previa(fs, 470)}`
+        : `<div class="e-cards">${gr.itens.map(({ f, i }) => `<div class="e-card${st.sel === i ? ' sel' : ''}"><div class="cab">${selo(estadoDe(f))}${svg(iconeFat(f), 'i p')}${esc(nomeFat(f))}<button type="button" class="btn ghost" style="height:30px" data-sel="${i}" data-aba="fatura">${svg('arquivo', 'i p')}Ver</button></div>${f.est === 'lendo' ? '<span class="mut">A IA está lendo…</span>' : `<div class="linha">${inp(f, 'cons')}${inp(f, 'val')}</div>${faltam(f).length ? `<span class="ajuda falta" style="font-size:11.5px;color:var(--wa-sf)">Falta: ${faltam(f).map((k) => ROT[k].toLowerCase()).join(', ')}. Abra a fatura para completar.</span>` : ''}`}</div>`).join('')}</div>`;
+    } else {
+      const fs = st.fat[st.sel];
+      corpo = `<div class="duas" style="grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)"><div class="col"><table class="e-tab"><thead><tr><th>Fatura</th><th>Ref.</th><th>Início</th><th>Fim</th><th>Consumo</th><th>Valor (R$)</th></tr></thead><tbody>${gr.itens.map(({ f, i }) => `<tr class="${st.sel === i ? 'sel' : ''}" data-sel="${i}"><td><div class="ut">${selo(estadoDe(f))}${svg(iconeFat(f), 'i p')}${esc(curtoFat(f))}</div><button type="button" class="arq" data-sel="${i}">${esc(f.arq)}</button></td>${f.est === 'lendo' ? '<td colspan="5" class="mut">A IA está lendo…</td>' : `<td class="mm">${inp(f, 'ref', 'month')}</td><td class="dt">${inp(f, 'ini', 'date')}</td><td class="dt">${inp(f, 'fim', 'date')}</td><td>${inp(f, 'cons')}</td><td>${inp(f, 'val')}</td>`}</tr>`).join('')}</tbody></table>${gr.itens.some(({ f }) => f.obs) ? gr.itens.filter(({ f }) => f.obs).map(({ f }) => `<div class="aviso ${f.est === 'falhou' ? 'no' : 'wa'}">${svg('alerta')}<span><b>${esc(curtoFat(f))}:</b> ${esc(f.obs)}</span></div>`).join('') : ''}${!gr.mes ? `<div class="aviso wa">${svg('alerta')}<span>Sem utilidade e mês de pagamento, a fatura não entra em nenhuma conta. <span class="campos" style="margin-top:6px;color:var(--fg)">${campoUtilidade(st.fat[gr.itens[0].i])}${campo(st.fat[gr.itens[0].i], 'pag', 'Mês de pagamento', { tipo: 'month' })}</span></span></div>` : ''}${GRAVADO[gr.mes] ? `<div class="aviso in">${svg('alerta')}<span><b>${fMes(gr.mes)} já tem conta gravada</b> — Energia hoje ${fRs(GRAVADO[gr.mes].energia)}.</span></div>` : ''}</div><div class="col">${previa(fs, 330)}</div></div>`;
+    }
+  }
+  if (rev) st.itensE = [];
+  const pendG = rev ? 0 : g[st.passoE].itens.filter(({ f }) => f.est === 'lendo' || faltam(f).length).length;
+  const conf = rev ? botaoConfirmar({ ...st, passo: st.fat.length }, cel) : `<button type="button" class="btn pri" data-acao="confirmarE"${pendG ? ' disabled' : ''}>${cel ? 'Confirmar o mês' : `Confirmar ${g[st.passoE].itens.length} faturas do mês`}${svg('dir')}</button>`;
+  return `<div class="mod" style="${cel ? '' : 'max-width:1024px'}">${cabModal(cel)}${chips}<div class="mod-b">${corpo}</div><div class="mod-f"><button type="button" class="btn ${cel ? 'ico' : 'ghost'}" data-acao="anteriorE"${st.passoE === 0 ? ' disabled' : ''} aria-label="Anterior">${svg('esq')}${cel ? '' : 'Anterior'}</button><span class="meio">${conferidas(st)} de ${st.fat.length} faturas conferidas</span>${conf}</div></div>`;
+}
+
+// ── Propostas ──
+const PROPOSTAS = [
+  { p: 'A', titulo: 'Modal largo, selos com nome em cima, fatura ao lado', tags: '<span class="tag sdk">Modal do SDK</span><span class="tag novo">Etapas: novo</span>', fn: desenhaA,
+    ideia: 'O assistente abre num <code>Modal size="2xl"</code> do SDK. No alto, uma fileira de selos, um por fatura, com o estado, o número e o nome curto. A fatura fica à esquerda e os campos à direita. No rodapé: Anterior, a contagem e <b>Confirmar e próxima</b>. No celular, o modal ocupa a tela; os selos rolam para o lado e “Campos | Fatura” alterna as duas metades.',
+    ficha: [['Peças', '<code>Modal</code> (2xl), <code>Field</code>, <code>Input</code>, <code>DatePicker</code>, <code>SearchableSelect</code>, <code>Button</code>, <code>MensagemErro</code> · novo: <code>EtapasFaturas</code> (a fileira de selos)'], ['Altura', 'computador ≈ 600 px (cabe em 1366 × 768); celular ≈ 660 px, sem rolar'], ['Muitas faturas', 'os selos rolam para o lado e o atual fica sempre visível; com 30, ~4 telas de selos']],
+    pros: ['Igual ao que foi pedido: passo a passo, a seta e os selos dizendo quais foram.', 'O selo com nome acha “a do gás” sem decorar números; funciona no toque.', 'Fatura e campos lado a lado: confere número por número.', 'Peça nova pequena (só a fileira de selos).'],
+    contras: ['Os selos ocupam uma linha a mais (≈ 42 px).', 'Com muitas faturas, os selos rolam: os do fim não ficam à vista.', 'No celular, fatura e campos não ficam juntos (alterna).'] },
+  { p: 'B', titulo: 'Bolinhas numeradas embaixo, junto da seta', tags: '<span class="tag sdk">Modal do SDK</span><span class="tag novo">Etapas: novo</span>', fn: desenhaB,
+    ideia: 'O mesmo modal, mas os selos viram <b>bolinhas numeradas no rodapé</b>, entre o Anterior e o Confirmar: a navegação toda fica num lugar só (no celular, embaixo do polegar). O nome da fatura aberta vai no cabeçalho. A cor da bolinha diz o estado: verde conferida, amarela falta campo, vermelha não lida, girando lendo.',
+    ficha: [['Peças', 'as mesmas da A · novo: <code>EtapasFaturas</code> em bolinhas'], ['Altura', 'computador ≈ 590 px; celular ≈ 660 px, sem rolar'], ['Muitas faturas', 'as bolinhas quebram em 2 linhas a partir de ~20 (computador) e ~9 (celular)']],
+    pros: ['Ocupa menos altura que a A: os selos dividem a linha do rodapé.', 'Tudo de navegar num lugar só, perto do polegar no celular.', 'Visual limpo, parecido com o de outros assistentes.'],
+    contras: ['A bolinha só tem número: “a 5 é qual?” depende da dica, que não existe no toque (padrão 2).', 'Com muitas faturas, as bolinhas quebram de linha e empurram o rodapé.', 'Cor é o único sinal do estado no tamanho pequeno (tem ícone só no conferido).'] },
+  { p: 'C', titulo: 'Tela cheia no módulo, com a lista de faturas ao lado', tags: '<span class="tag">Sem modal</span><span class="tag novo">Trilho: novo</span>', fn: desenhaC, modulo: true,
+    ideia: 'Ao enviar as faturas, a área do módulo vira a tela de conferência, sem modal. À esquerda fica um <b>trilho com todas as faturas</b> (estado, número, mês e valor): os “selos” ficam empilhados de lado, não em cima nem embaixo. No meio, os campos; à direita, a fatura. No celular, o trilho vira um seletor (“3 de 7 · Água ▾”).',
+    ficha: [['Peças', '<code>Field</code>, <code>Input</code>, <code>DatePicker</code>, <code>Button</code> · novo: <code>TrilhoFaturas</code> e a tela de conferência'], ['Altura', 'computador ≈ 520 px (usa a largura toda: 3 colunas a partir de ~1.150 px de área); celular ≈ 630 px'], ['Muitas faturas', 'o trilho rola por dentro; 30+ faturas ficam numa lista que mostra o valor de cada uma']],
+    pros: ['Escala para lotes grandes (o ano inteiro) e mostra o valor de todas de uma vez.', 'Usa a largura toda da área: fatura maior e mais legível.', 'O nome e o mês de cada fatura estão sempre à vista.'],
+    contras: ['Foge do padrão de diálogo das outras ações da aba (Nova conta, Editar).', 'Precisa de ~1.150 px de área para as 3 colunas; abaixo disso a fatura alterna com os campos.', 'Mais código novo (o trilho e a tela inteira).'] },
+  { p: 'D', titulo: 'Formulário estreito, barra de progresso, fatura alternada', tags: '<span class="tag sdk">FormModal do SDK</span><span class="tag novo">Barra: novo</span>', fn: desenhaD,
+    ideia: 'O mesmo tamanho do diálogo de conta de hoje (<code>FormModal</code> 3xl, 768 px). Em cima, uma <b>barra de progresso em segmentos</b>, um por fatura e colorido pelo estado, com “Passo 3 de 8 · Água”. Os campos ocupam a largura, e <b>“Ver a fatura”</b> troca os campos pela fatura (e volta).',
+    ficha: [['Peças', '<code>FormModal</code> (3xl) ou <code>Modal</code>, os mesmos campos · novo: barra segmentada'], ['Altura', 'computador ≈ 535 px; celular ≈ 640 px'], ['Muitas faturas', 'os segmentos afinam; com 30 continuam numa linha']],
+    pros: ['A mais compacta; parece o diálogo de conta que já existe.', 'A barra mostra o andamento do lote inteiro numa linha, sem rolar.', 'Fica bem em notebook pequeno.'],
+    contras: ['<b>Fatura e campos nunca lado a lado</b>: para conferir cada número, troca de aba.', 'Os segmentos são finos para clicar (no toque, pouco útil para pular).', 'Sem o nome da fatura nos segmentos.'] },
+  { p: 'E', titulo: 'Um passo por mês de pagamento (cada mês é uma conta)', tags: '<span class="tag sdk">Modal do SDK</span><span class="tag novo">Etapas: novo</span>', fn: desenhaE,
+    ideia: 'Em vez de um passo por fatura, <b>um passo por mês de pagamento</b>, do jeito que a conta é gravada. Cada passo traz uma tabela com as faturas do mês (energia, energia livre, água, gás…), editáveis na linha; a linha escolhida mostra a sua fatura ao lado. “Confirmar 5 faturas do mês” confere todas de uma vez. Fatura sem mês vai para o passo <b>Sem mês</b>.',
+    ficha: [['Peças', '<code>Modal</code> (2xl), <code>Input</code> na tabela · novo: etapas por mês e a tabela editável'], ['Altura', 'computador ≈ 610 px; celular ≈ 745 px, com um cartão por fatura'], ['Muitas faturas', '12 meses = 12 passos, mesmo com 48 faturas']],
+    pros: ['Menos passos: o ano inteiro em 12 passos.', 'Mostra o mês como ele vai ser gravado; o aviso de conta já gravada aparece no próprio passo.', 'Bom para quem confere pelo total do mês.'],
+    contras: ['Foge do “uma fatura por tela” pedido: a tela fica mais densa.', 'Confirmar o mês inteiro de uma vez convida a conferir menos.', 'No celular, os campos da linha não cabem: a pessoa abre fatura por fatura do mesmo jeito.'] },
+];
+
+function montar() {
+  document.getElementById('propostas').innerHTML = PROPOSTAS.map((P) => `
+  <section class="painel" data-prop="${P.p}" aria-labelledby="t-${P.p}">
+    <div class="painel-topo"><span class="letra">${P.p}</span><h2 id="t-${P.p}">${P.titulo}</h2>${P.tags}</div>
+    <p class="ideia">${P.ideia}</p>
+    <dl class="ficha">${P.ficha.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>
+    <div class="amostras">
+      <figure class="amostra" data-p="${P.p}"><figcaption><span>Computador · ${P.modulo ? 'área do módulo (≈ 1.130 px)' : 'modal sobre a aba'}</span><span class="alt"></span></figcaption><div class="palco${P.modulo ? ' modulo' : ''}"><div class="mk"></div></div></figure>
+      <div class="celulares"><figure class="amostra cel" data-p="${P.p}" data-cel="1"><figcaption><span>Celular 390 px</span><span class="alt"></span></figcaption><div class="palco"><div class="mk"></div></div></figure>
+      <figure class="amostra cel" data-p="${P.p}" data-cel="1" data-ini="rev"><figcaption><span>Celular · último passo</span><span class="alt"></span></figcaption><div class="palco"><div class="mk"></div></div></figure></div>
+    </div>
+    <div class="avaliacao"><div><h4>A favor</h4><ul>${P.pros.map((x) => `<li>${x}</li>`).join('')}</ul></div><div><h4>Contra</h4><ul>${P.contras.map((x) => `<li>${x}</li>`).join('')}</ul></div></div>
+  </section>`).join('');
+  document.querySelectorAll('figure.amostra').forEach((fig) => {
+    const st = est(fig);
+    if (fig.dataset.ini === 'rev') { st.passo = st.fat.length; st.passoE = 99; }
+  });
+}
+const FN = Object.fromEntries(PROPOSTAS.map((P) => [P.p, P.fn]));
+function desenhar(fig) {
+  const st = est(fig), cel = !!fig.dataset.cel;
+  if (st.passoE != null && st.passoE > 50) st.passoE = gruposE(st).length;
+  fig.querySelector('.mk').innerHTML = FN[fig.dataset.p](st, cel);
+  const nav = fig.querySelector('nav.etapas');
+  const at = nav && nav.querySelector('[aria-current="step"]');
+  if (at) nav.scrollLeft = Math.max(0, at.offsetLeft - nav.offsetLeft - (nav.clientWidth - at.offsetWidth) / 2);
+  medir(fig);
+}
+function medir(fig) {
+  const cel = !!fig.dataset.cel;
+  const alvo = fig.querySelector('.mod') || fig.querySelector('.mk');
+  // altura natural: no celular o modal tem min-height de tela; mede o conteúdo
+  let h;
+  if (cel) { const m = fig.querySelector('.mod'); const ant = m.style.minHeight; m.style.minHeight = '0'; h = m.offsetHeight; m.style.minHeight = ant; }
+  else h = alvo.offsetHeight;
+  const lim = cel ? 760 : 640;
+  const a = fig.querySelector('.alt');
+  a.textContent = `altura medida: ${h.toLocaleString('pt-BR')} px ${h <= lim ? '· cabe sem rolar' : `· passa de ${lim} px`}`;
+  a.classList.toggle('estoura', h > lim);
+}
+function tudo() { document.querySelectorAll('figure.amostra').forEach(desenhar); }
+
+// ── Interação ──
+function proximoNaoConferido(st, de) {
+  const n = st.fat.length;
+  for (let k = 1; k <= n; k++) { const i = (de + k) % n; if (st.fat[i].est !== 'conferida') return i; }
+  return n;
+}
+document.addEventListener('click', (ev) => {
+  const t = ev.target.closest('button, tr[data-sel]');
+  if (!t) return;
+  if (t.dataset.tema) { document.documentElement.dataset.theme = t.dataset.tema; marcarTema(); requestAnimationFrame(tudo); return; }
+  if (t.dataset.acao === 'reiniciar') { ESTADOS.clear(); montar(); tudo(); agendarLeitura(); return; }
+  const fig = t.closest('figure.amostra');
+  if (!fig) return;
+  const st = est(fig), n = st.fat.length;
+  if (t.dataset.ir != null) { st.passo = +t.dataset.ir; st.aba = 'campos'; st.lista = false; if (fig.dataset.p === 'E') { const g = gruposE(st); const k = g.findIndex((gr) => gr.itens.some(({ i }) => i === +t.dataset.ir)); st.passoE = k < 0 ? g.length : k; st.sel = +t.dataset.ir; } }
+  else if (t.dataset.ire != null) { st.passoE = +t.dataset.ire; st.aba = 'campos'; }
+  else if (t.dataset.sel != null) { st.sel = +t.dataset.sel; if (t.dataset.aba) st.aba = t.dataset.aba; }
+  else if (t.dataset.aba) st.aba = t.dataset.aba;
+  else if (t.dataset.acao === 'lista') st.lista = !st.lista;
+  else if (t.dataset.acao === 'anterior') { st.passo = Math.max(0, st.passo - 1); st.aba = 'campos'; }
+  else if (t.dataset.acao === 'confirmar') { const f = st.fat[st.passo]; f.est = 'conferida'; st.passo = proximoNaoConferido(st, st.passo); st.aba = 'campos'; }
+  else if (t.dataset.acao === 'anteriorE') { st.passoE = Math.max(0, st.passoE - 1); st.aba = 'campos'; }
+  else if (t.dataset.acao === 'confirmarE') { (st.itensE || []).forEach((i) => (st.fat[i].est = 'conferida')); const g2 = gruposE(st); const k = g2.findIndex((gr) => gr.itens.some(({ f }) => f.est !== 'conferida')); st.passoE = k < 0 ? g2.length : k; st.aba = 'campos'; }
+  else if (t.dataset.acao === 'enviar') st.enviado = true;
+  else return;
+  desenhar(fig);
+});
+// Digitar não redesenha a tela (para não perder o foco): só atualiza o destaque e o botão.
+function aoDigitar(ev) {
+  const el = ev.target;
+  if (!el.dataset || !el.dataset.k) return;
+  const fig = el.closest('figure.amostra');
+  if (!fig) return;
+  const st = est(fig);
+  const i = el.dataset.i != null ? +el.dataset.i : fig.dataset.p === 'E' ? st.sel : st.passo;
+  const f = st.fat[i];
+  if (!f) return;
+  if (el.type === 'checkbox') f[el.dataset.k] = el.checked; else f[el.dataset.k] = el.value;
+  if (f.est === 'falhou' && faltam(f).length === 0) f.est = 'pronta';
+  if (ev.type === 'change' && (el.tagName === 'SELECT' || el.type === 'checkbox')) { desenhar(fig); return; }
+  el.classList.toggle('falta', OBRIG.includes(el.dataset.k) && !String(el.value).trim());
+  const aj = el.parentElement.querySelector('.ajuda.falta');
+  if (aj && String(el.value).trim()) aj.remove();
+  const tf = fig.querySelector('.tarifa');
+  if (tf && fig.dataset.p !== 'E') tf.outerHTML = tarifa(f);
+  const b = fig.querySelector('[data-acao="confirmar"], [data-acao="confirmarE"]');
+  if (b) {
+    if (b.dataset.acao === 'confirmar') b.disabled = faltam(f).length > 0;
+    else b.disabled = (st.itensE || []).some((i) => st.fat[i].est === 'lendo' || faltam(st.fat[i]).length);
+  }
+}
+document.addEventListener('input', aoDigitar);
+document.addEventListener('change', aoDigitar);
+
+// A fatura 6 termina de ser lida ~3 s depois de abrir (simula a leitura em paralelo).
+function agendarLeitura() {
+  clearTimeout(lidoTimer);
+  lidoTimer = setTimeout(() => {
+    ESTADOS.forEach((st) => { const f = st.fat[5]; if (f.est === 'lendo') f.est = 'pronta'; });
+    tudo();
+  }, 3000);
+}
+function marcarTema() {
+  const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  document.querySelectorAll('[data-tema]').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.tema === 'dark') === dark)));
+}
+// Legenda
+document.getElementById('lg-conf').innerHTML = svg('check');
+document.getElementById('lg-at').innerHTML = svg('alerta');
+document.getElementById('lg-fa').innerHTML = svg('x');
+document.getElementById('lg-le').innerHTML = svg('loader', 'i gira');
+// Tema pelo endereço (#escuro / #claro), útil para conferir
+if (location.hash === '#escuro') document.documentElement.dataset.theme = 'dark';
+if (location.hash === '#claro') document.documentElement.dataset.theme = 'light';
+marcarTema();
+montar();
+tudo();
+agendarLeitura();
+addEventListener('resize', () => requestAnimationFrame(tudo));
+</script>
+</body>
+</html>
