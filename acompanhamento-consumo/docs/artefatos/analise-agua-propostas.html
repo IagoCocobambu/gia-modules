@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Análise de Água — Propostas</title>
+<style>
+/* Página: uma coluna de propostas. Cada proposta mostra a aba no computador (claro e escuro) e no
+   celular (390 px, claro e escuro), com os tokens do @gia-cb/ui 0.1.0-alpha.72 copiados do
+   dist/styles.css (bloco @theme = claro, bloco .dark = escuro). As cores de série da proposta C
+   são da paleta do Tailwind que o tema expõe (as mesmas que o dashboard-contas usa). */
+:root, .tl {
+  --bg: oklch(0.965 0.005 250); --sf: oklch(1 0 0); --fg: oklch(0.18 0.02 250);
+  --mu: oklch(0.965 0.005 250); --mf: oklch(0.535 0.02 250); --bd: oklch(0.925 0.008 250);
+  --zebra: oklch(0.972 0.004 250); --gl: oklch(0.9 0.008 250); --in: oklch(0.895 0.01 250);
+  --p: oklch(0.55 0.21 261); --pf: oklch(1 0 0);
+  --ok: oklch(0.65 0.15 150); --no: oklch(0.6 0.22 25); --wa: oklch(0.7 0.16 70);
+  --ok-s: oklch(0.982 0.018 155.826); --ok-sf: oklch(0.527 0.154 150.069); --ok-sb: oklch(0.925 0.084 155.995);
+  --no-s: oklch(0.971 0.013 17.38); --no-sf: oklch(0.505 0.213 27.518); --no-sb: oklch(0.885 0.062 18.334);
+  --wa-s: oklch(0.987 0.022 95.277); --wa-sf: oklch(0.555 0.163 48.998); --wa-sb: oklch(0.924 0.12 95.746);
+  --s1: oklch(0.623 0.214 259.815); --s2: oklch(0.606 0.25 292.717); --s3: oklch(0.646 0.222 41.116); --s4: oklch(0.6 0.118 184.704);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: oklch(0.13 0.018 250); --sf: oklch(0.18 0.02 250); --fg: oklch(0.97 0.005 250);
+  --mu: oklch(0.245 0.02 250); --mf: oklch(0.665 0.02 250); --bd: oklch(0.245 0.02 250);
+  --zebra: oklch(0.208 0.02 250); --gl: oklch(0.325 0.02 250); --in: oklch(0.31 0.02 250);
+  --p: oklch(0.63 0.2 260); --pf: oklch(0.97 0.005 250);
+  --ok: oklch(0.7 0.14 150); --no: oklch(0.65 0.22 25); --wa: oklch(0.78 0.16 70);
+  --ok-s: color-mix(in oklab, oklch(0.266 0.065 152.934) 40%, transparent); --ok-sf: oklch(0.871 0.15 154.449); --ok-sb: color-mix(in oklab, oklch(0.448 0.119 151.328) 60%, transparent);
+  --no-s: color-mix(in oklab, oklch(0.258 0.092 26.042) 40%, transparent); --no-sf: oklch(0.808 0.114 19.571); --no-sb: color-mix(in oklab, oklch(0.444 0.177 26.899) 60%, transparent);
+  --wa-s: color-mix(in oklab, oklch(0.279 0.077 45.635) 40%, transparent); --wa-sf: oklch(0.879 0.169 91.605); --wa-sb: color-mix(in oklab, oklch(0.473 0.137 46.201) 60%, transparent);
+  --s1: oklch(0.707 0.165 254.624); --s2: oklch(0.702 0.183 293.541); --s3: oklch(0.75 0.183 55.934); --s4: oklch(0.777 0.152 181.912);
+  color-scheme: dark; } }
+:root[data-theme="dark"], .td {
+  --bg: oklch(0.13 0.018 250); --sf: oklch(0.18 0.02 250); --fg: oklch(0.97 0.005 250);
+  --mu: oklch(0.245 0.02 250); --mf: oklch(0.665 0.02 250); --bd: oklch(0.245 0.02 250);
+  --zebra: oklch(0.208 0.02 250); --gl: oklch(0.325 0.02 250); --in: oklch(0.31 0.02 250);
+  --p: oklch(0.63 0.2 260); --pf: oklch(0.97 0.005 250);
+  --ok: oklch(0.7 0.14 150); --no: oklch(0.65 0.22 25); --wa: oklch(0.78 0.16 70);
+  --ok-s: color-mix(in oklab, oklch(0.266 0.065 152.934) 40%, transparent); --ok-sf: oklch(0.871 0.15 154.449); --ok-sb: color-mix(in oklab, oklch(0.448 0.119 151.328) 60%, transparent);
+  --no-s: color-mix(in oklab, oklch(0.258 0.092 26.042) 40%, transparent); --no-sf: oklch(0.808 0.114 19.571); --no-sb: color-mix(in oklab, oklch(0.444 0.177 26.899) 60%, transparent);
+  --wa-s: color-mix(in oklab, oklch(0.279 0.077 45.635) 40%, transparent); --wa-sf: oklch(0.879 0.169 91.605); --wa-sb: color-mix(in oklab, oklch(0.473 0.137 46.201) 60%, transparent);
+  --s1: oklch(0.707 0.165 254.624); --s2: oklch(0.702 0.183 293.541); --s3: oklch(0.75 0.183 55.934); --s4: oklch(0.777 0.152 181.912);
+  color-scheme: dark;
+}
+:root { --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --mono: ui-monospace, "SFMono-Regular", Menlo, monospace; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 14px; line-height: 1.5; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 32px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 28px; }
+header h1 { font-size: 26px; font-weight: 650; margin: 0 0 6px; text-wrap: balance; letter-spacing: -0.01em; }
+header p { margin: 0; color: var(--mf); max-width: 78ch; }
+.controles { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 16px; }
+.controles > div { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.controles span.rot { font-size: 12px; color: var(--mf); }
+.leitura { margin-top: 16px; background: var(--sf); border: 1px solid var(--bd); border-radius: 12px; padding: 14px 16px; display: grid; gap: 6px; max-width: 900px; }
+.leitura h2 { margin: 0 0 2px; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--mf); }
+.leitura p { color: var(--fg); margin: 0; }
+
+.painel { background: var(--sf); border: 1px solid var(--bd); border-radius: 14px; overflow: hidden; }
+.painel-topo { display: flex; gap: 12px; align-items: baseline; padding: 18px 20px 4px; flex-wrap: wrap; }
+.letra { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--sf); background: var(--fg); border-radius: 5px; padding: 1px 7px; }
+.painel h2 { margin: 0; font-size: 17px; font-weight: 650; }
+.tag { font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--mf); border: 1px solid var(--bd); border-radius: 999px; padding: 1px 8px; }
+.tag.sdk { color: var(--ok-sf); border-color: var(--ok-sb); background: var(--ok-s); }
+.tag.novo { color: var(--wa-sf); border-color: var(--wa-sb); background: var(--wa-s); }
+.ideia { padding: 0 20px; margin: 4px 0 0; color: var(--mf); max-width: 80ch; }
+.ficha { margin: 12px 20px 0; display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; font-size: 13px; }
+.ficha dt { color: var(--mf); }
+.ficha dd { margin: 0; }
+.amostras { padding: 16px 20px 18px; display: flex; flex-direction: column; gap: 14px; }
+.celulares { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+.avaliacao { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--bd); }
+.avaliacao > div { padding: 12px 20px 14px; min-width: 0; font-size: 13px; }
+.avaliacao > div + div { border-left: 1px solid var(--bd); }
+.avaliacao h4 { margin: 0 0 4px; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--mf); font-weight: 600; }
+.avaliacao p { margin: 0; }
+code { font-family: var(--mono); font-size: 12px; background: var(--mu); border-radius: 4px; padding: 0 4px; }
+
+.recomendacao { background: var(--sf); border: 1px solid var(--bd); border-left: 4px solid var(--p); border-radius: 12px; padding: 16px 20px; }
+.recomendacao h2 { margin: 0 0 6px; font-size: 17px; }
+.recomendacao p { margin: 0 0 8px; max-width: 86ch; }
+.recomendacao p:last-child { margin-bottom: 0; }
+footer { color: var(--mf); font-size: 12.5px; max-width: 86ch; }
+footer p { margin: 0 0 6px; }
+
+/* ── Amostra (moldura de tela) ─────────────────────────────── */
+.amostra { margin: 0; border: 1px solid var(--bd); border-radius: 12px; overflow: hidden; background: var(--bg); color: var(--fg); min-width: 0; }
+.amostra.cel { width: min(392px, 100%); }
+.amostra figcaption { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--mf); padding: 6px 12px; border-bottom: 1px solid var(--bd); background: var(--sf); }
+.amostra figcaption .alt { font-variant-numeric: tabular-nums; }
+.tela { padding: 12px; }
+.amostra.cel .tela { max-height: 760px; overflow-y: auto; }
+.aba { background: var(--sf); border: 1px solid var(--bd); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 12px; font-size: 13px; min-width: 0; }
+
+.barra { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.barra .per { margin-left: auto; color: var(--mf); font-size: 12px; white-space: nowrap; }
+.barra.cel { flex-direction: column; align-items: stretch; }
+.barra.cel .linha { display: flex; justify-content: space-between; gap: 8px; }
+.barra.cel .per { margin: 0; }
+.btn { height: 32px; display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; border-radius: 8px; font: inherit; font-size: 12.5px; color: var(--fg); background: var(--sf); border: 1px solid var(--in); white-space: nowrap; cursor: default; }
+.btn.ghost { border-color: transparent; background: transparent; }
+.barra.cel .btn { height: 44px; }
+.sc { display: inline-flex; background: var(--mu); border: 1px solid var(--bd); border-radius: 8px; padding: 2px; gap: 2px; flex-shrink: 0; }
+.sc button { font: inherit; font-size: 12.5px; color: var(--mf); background: transparent; border: 0; border-radius: 6px; padding: 4px 10px; cursor: pointer; white-space: nowrap; transition: background 120ms ease, color 120ms ease; }
+.sc button[aria-pressed="true"] { background: var(--sf); color: var(--fg); font-weight: 600; box-shadow: 0 1px 2px rgb(0 0 0 / .14); }
+.sc button:focus-visible { outline: 2px solid var(--p); outline-offset: 1px; }
+.barra.cel .sc { display: flex; }
+.barra.cel .sc button { flex: 1; padding: 8px 4px; min-height: 36px; }
+.controles .sc { background: var(--sf); }
+.controles .sc button[aria-pressed="true"] { background: var(--mu); }
+
+.selo { display: inline-flex; align-items: center; gap: 4px; border: 1px solid; border-radius: 999px; padding: 0 8px; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; line-height: 20px; }
+.selo .s { font-size: 9px; }
+.selo.bom { background: var(--ok-s); color: var(--ok-sf); border-color: var(--ok-sb); }
+.selo.ruim { background: var(--no-s); color: var(--no-sf); border-color: var(--no-sb); }
+.selo.neutro, .selo.vazio { background: var(--mu); color: var(--mf); border-color: var(--bd); font-weight: 500; }
+.tx-bom { color: var(--ok-sf); fill: var(--ok-sf); }
+.tx-ruim { color: var(--no-sf); fill: var(--no-sf); }
+.tx-neutro, .tx-vazio { color: var(--mf); fill: var(--mf); }
+.num { font-variant-numeric: tabular-nums; }
+
+/* A — StatCard + DataReport */
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.stats.cel { grid-template-columns: 1fr 1fr; }
+.stat { display: flex; gap: 10px; align-items: center; border: 1px solid var(--bd); border-radius: 12px; padding: 10px 12px; background: var(--sf); min-width: 0; }
+.pill { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; flex-shrink: 0; }
+.pill.bom { background: var(--ok-s); color: var(--ok-sf); }
+.pill.ruim { background: var(--no-s); color: var(--no-sf); }
+.pill.neutro, .pill.vazio { background: var(--mu); color: var(--mf); }
+.st-v { font-size: 18px; font-weight: 650; line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.st-l { font-size: 10.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--mf); margin-top: 3px; line-height: 1.25; }
+.stats.cel .stat { padding: 8px; gap: 8px; }
+.stats.cel .pill { width: 28px; height: 28px; border-radius: 8px; }
+.stats.cel .st-v { font-size: 14.5px; }
+.stats.cel .st-l { font-size: 9.5px; }
+.grade-wrap { border: 1px solid var(--bd); border-radius: 10px; overflow: auto; }
+.grade-wrap.rola { max-height: 520px; }
+.grade { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12.5px; }
+.grade thead th { position: sticky; top: 0; background: var(--mu); text-align: left; font-weight: 600; font-size: 12px; padding: 7px 10px; border-bottom: 1px solid var(--gl); white-space: nowrap; z-index: 2; }
+.grade thead th + th { border-left: 1px solid var(--gl); }
+.grade thead th small { display: block; font-weight: 400; color: var(--mf); font-size: 11px; }
+.grade tbody th { text-align: left; font-weight: 500; white-space: nowrap; position: sticky; left: 0; background: inherit; z-index: 1; }
+.grade td, .grade tbody th { padding: 6px 10px; border-bottom: 1px solid var(--bd); vertical-align: top; text-align: left; }
+.grade tbody tr { background: var(--sf); }
+.grade tbody tr:nth-child(even) { background: var(--zebra); }
+.grade tbody tr:last-child td, .grade tbody tr:last-child th { border-bottom: 0; }
+.cel-a { display: flex; flex-direction: column; gap: 2px; align-items: flex-start; }
+.cel-a small, .cartao-loja small { color: var(--mf); font-size: 11px; font-variant-numeric: tabular-nums; }
+.cartoes { display: flex; flex-direction: column; gap: 8px; }
+.cartao-loja { border: 1px solid var(--bd); border-radius: 10px; padding: 10px 12px; background: var(--sf); }
+.cartao-loja h4 { margin: 0 0 8px; font-size: 13.5px; }
+.cartao-loja dl { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 8px 10px; margin: 0; }
+.cartao-loja dt { font-size: 12px; line-height: 1.3; }
+.cartao-loja dt small { display: block; }
+.cartao-loja dd { margin: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; }
+
+/* gráficos */
+.card-graf h3 { margin: 0; font-size: 14px; }
+.card-graf .sub { margin: 2px 0 8px; color: var(--mf); font-size: 12px; }
+svg { display: block; overflow: visible; }
+svg text { font-family: var(--font); font-variant-numeric: tabular-nums; }
+.t { fill: var(--fg); font-size: 12px; }
+.t-sm { fill: var(--mf); font-size: 11px; }
+.t-v { font-size: 11.5px; font-weight: 600; }
+.t-b { font-weight: 600; }
+.it { font-style: italic; }
+svg .tx-bom { fill: var(--ok-sf); } svg .tx-ruim { fill: var(--no-sf); } svg .tx-neutro, svg .tx-vazio { fill: var(--mf); }
+.legenda { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--mf); }
+.legenda span { display: inline-flex; align-items: center; gap: 6px; }
+.sq { display: inline-block; width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+.pager { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--mf); }
+.pager button { height: 28px; min-width: 28px; border-radius: 6px; border: 1px solid var(--in); background: var(--sf); color: var(--fg); cursor: pointer; font: inherit; }
+.pager button:disabled { opacity: .4; cursor: default; }
+.aviso { border: 1px solid var(--wa-sb); background: var(--wa-s); color: var(--fg); border-radius: 10px; padding: 8px 12px; font-size: 12px; }
+.aviso b { color: var(--wa-sf); }
+.painel-mini { border: 1px solid var(--bd); border-radius: 10px; padding: 10px; }
+.painel-mini h4 { margin: 0 0 6px; font-size: 13px; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+.painel-mini h4 small { color: var(--mf); font-weight: 400; font-size: 11.5px; }
+.lista-cod { margin: 0; font-size: 11.5px; color: var(--mf); }
+.lista-cod b { color: var(--fg); font-weight: 600; }
+.nota { margin: 0; font-size: 12px; color: var(--mf); }
+
+.dica { position: fixed; z-index: 20; pointer-events: none; background: var(--sf); border: 1px solid var(--bd); border-radius: 8px; padding: 9px 11px; font-size: 12.5px; min-width: 200px; max-width: 300px; box-shadow: 0 8px 24px rgb(0 0 0 / 0.22); opacity: 0; transition: opacity 120ms ease; color: var(--fg); }
+.dica.on { opacity: 1; }
+.dica .h { font-weight: 600; }
+.dica .sub { color: var(--mf); font-size: 11.5px; margin-bottom: 4px; }
+.dica .l { display: flex; justify-content: space-between; gap: 18px; font-variant-numeric: tabular-nums; }
+.dica .l span:first-child { color: var(--mf); }
+.dica .f { color: var(--mf); font-size: 11px; margin-top: 4px; }
+
+@media (max-width: 640px) {
+  .avaliacao { grid-template-columns: 1fr; }
+  .avaliacao > div + div { border-left: 0; border-top: 1px solid var(--bd); }
+  .painel-topo, .ideia, .avaliacao > div { padding-left: 14px; padding-right: 14px; }
+  .ficha { margin-left: 14px; margin-right: 14px; grid-template-columns: 1fr; gap: 0 0; }
+  .ficha dd { margin-bottom: 6px; }
+  .amostras { padding-left: 10px; padding-right: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .dica, .sc button { transition: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Análise de Água: cinco formas de mostrar</h1>
+    <p>A aba compara as lojas do escopo da pessoa, cada uma no período escolhido contra o mesmo período do ano anterior, em quatro séries: consumo do diário (m³), consumo da conta (m³), valor da conta (R$) e faturamento (R$). Período do exemplo: jan a nov/2026 contra jan a nov/2025. Os números são de exemplo, nas faixas reais (água 6.000 a 9.500 m³, conta R$ 60 a 140 mil, faturamento R$ 5 a 8 milhões).</p>
+    <div class="controles">
+      <div><span class="rot">Modo:</span><div class="sc" role="group" aria-label="Modo">
+        <button type="button" data-acao="modo" data-v="var" aria-pressed="true">Variação</button>
+        <button type="button" data-acao="modo" data-v="red" aria-pressed="false">Redução</button>
+      </div></div>
+      <div><span class="rot">Lojas no escopo:</span><div class="sc" role="group" aria-label="Quantidade de lojas">
+        <button type="button" data-acao="escopo" data-v="8" aria-pressed="true">8 lojas</button>
+        <button type="button" data-acao="escopo" data-v="30" aria-pressed="false">30 lojas</button>
+      </div></div>
+    </div>
+    <section class="leitura" aria-label="Como ler as cores">
+      <h2>Como ler (vale para as cinco)</h2>
+      <p><b>Variação</b> = (atual − anterior) ÷ anterior. <b>Redução</b> = (anterior − atual) ÷ atual; no faturamento, (atual − anterior) ÷ atual. Ex.: 1.420 → 1.265 m³ dá Variação <span class="selo bom"><span class="s" aria-hidden="true">▼</span>−10,92%</span> e Redução <span class="selo bom"><span class="s" aria-hidden="true">▼</span>+12,25%</span></p>
+      <p><b>Cor = se foi bom.</b> No consumo do diário, no consumo da conta e no valor da conta, <b>cair é bom</b> (verde). No faturamento, <b>subir é bom</b>: faturamento que cai fica vermelho, nos dois modos. O legado pintava o faturamento pela regra do consumo (S15).</p>
+      <p><b>A cor nunca vai sozinha:</b> a seta diz para onde o número foi (▲ subiu, ▼ caiu), o sinal é o da conta do modo, e o cabeçalho de cada série diz se cair ou subir é bom. <span class="selo vazio">Sem base</span> = falta o divisor (ex.: loja sem conta cadastrada no ano anterior).</p>
+      <p class="nota">Passe o mouse num número ou numa barra para ver o anterior, o atual e a conta (a dica só abre com mouse, padrão 2). A altura medida de cada amostra aparece no canto dela e muda com o modo e com 8 ou 30 lojas.</p>
+    </section>
+  </header>
+
+  <section class="painel" data-prop="A">
+    <div class="painel-topo"><span class="letra">A</span><h2>Tabela com selo por série</h2><span class="tag sdk">Só SDK</span></div>
+    <p class="ideia">Uma linha por loja e uma coluna por série no <code>DataReport</code>: o selo (seta + %) em cima e o anterior → atual embaixo; os totais das lojas filtradas em quatro <code>StatCard</code> acima; o <code>SegmentedControl</code> troca Variação × Redução.</p>
+    <dl class="ficha">
+      <dt>Componentes</dt><dd><code>DataReport</code> (colunas com <code>cell</code> próprio, <code>renderCard</code> no celular, <code>exportFileName</code>), <code>StatCard</code> e <code>SegmentedControl</code> do <code>@gia-cb/ui</code>, como o SDK entrega. Nada copiado de outro módulo, nada novo.</dd>
+      <dt>Altura na tela</dt><dd>~620 px com 8 lojas (barra 32 + cartões 66 + grade 48 + 8 × 53). Com 30 lojas a grade ocupa a altura que sobra (<code>fillHeight</code>) e rola por dentro, com o cabeçalho e a coluna Loja fixos. No celular, um cartão de ~250 px por loja (~2.300 px com 8 lojas).</dd>
+    </dl>
+    <div class="amostras"></div>
+    <div class="avaliacao">
+      <div><h4>A favor</h4><p>As 4 séries de uma vez, com o número exato; ordena, exporta e vira cartão no celular sem código novo; aguenta de 2 a 30 lojas.</p></div>
+      <div><h4>Contra</h4><p>Menos visual que o gráfico de hoje; achar a pior loja numa série pede ordenar a coluna.</p></div>
+    </div>
+  </section>
+
+  <section class="painel" data-prop="B">
+    <div class="painel-topo"><span class="letra">B</span><h2>Ranking de barras, uma série por vez</h2><span class="tag">Cópia: BarrasRanking</span></div>
+    <p class="ideia">Barras deitadas saindo do zero, da melhor para a pior loja na série escolhida (seletor das 4 séries); o lado do zero diz se subiu ou caiu, e a régua tracejada é o total das lojas filtradas.</p>
+    <dl class="ficha">
+      <dt>Componentes</dt><dd>Cópia do <code>BarrasRanking</code> (<code>dashboard-contas/src/components/graficos/</code>, com <code>DicaGrafico</code>, <code>PaginacaoGrafico</code> e <code>graficos.ts</code>), pelo padrão 16. <b>Precisa de uma prop nova</b>: hoje ele pinta o negativo de vermelho e o positivo de azul — na Variação do consumo, a queda (boa) sairia vermelha, o mesmo erro do S15. A prop de tom por item entra primeiro na referência e depois é copiada.</dd>
+      <dt>Altura na tela</dt><dd>~390 px com 8 lojas (barra 32 + título 50 + 8 × 28 + régua). Com 30 lojas, ~1.000 px; ou ~450 px paginando 10 por vez, como a referência já faz. No celular, ~650 px com 8 lojas (~42 px por loja).</dd>
+    </dl>
+    <div class="amostras"></div>
+    <div class="avaliacao">
+      <div><h4>A favor</h4><p>A melhor e a pior loja saltam aos olhos; comprimento se compara bem; é um gráfico que o workspace já tem.</p></div>
+      <div><h4>Contra</h4><p>Uma série por vez (cruzar consumo e faturamento pede trocar o seletor); exige mudar a referência antes de copiar.</p></div>
+    </div>
+  </section>
+
+  <section class="painel" data-prop="C">
+    <div class="painel-topo"><span class="letra">C</span><h2>Colunas agrupadas: as 4 séries por loja</h2><span class="tag">Adapta: ColunasAgrupadas</span></div>
+    <p class="ideia">O desenho da tela de hoje, refeito com os tokens: para cada loja, quatro colunas de % (uma por série, cada série com a sua cor), saindo do zero; as séries sem base ficam num aviso embaixo, para a coluna ausente não parecer “zero”.</p>
+    <dl class="ficha">
+      <dt>Componentes</dt><dd><code>ColunasAgrupadas</code> (<code>dashboard-contas</code>) tem as séries com cor e o zero no eixo, mas é por mês: os rótulos, a faixa do período e a dica (“lojas no mês”) não servem. Vira um componente novo do módulo, feito com as peças dele. No celular, vira barras deitadas em grupo.</dd>
+      <dt>Altura na tela</dt><dd>~520 px com 8 lojas (gráfico 300 + título, legenda e aviso). Com 30 lojas são 120 colunas: 10 lojas por página, ~560 px. No celular, ~1.030 px com 8 lojas (~100 px por loja).</dd>
+    </dl>
+    <div class="amostras"></div>
+    <div class="avaliacao">
+      <div><h4>A favor</h4><p>Quem usa hoje reconhece na hora; as 4 séries de cada loja juntas.</p></div>
+      <div><h4>Contra</h4><p>A cor diz a série, não se foi bom — na Variação, “para baixo é bom” no consumo e “para cima” no faturamento, no mesmo gráfico (a raiz do S15); 32 colunas finas são difíceis de ler.</p></div>
+    </div>
+  </section>
+
+  <section class="painel" data-prop="D">
+    <div class="painel-topo"><span class="letra">D</span><h2>Pequenos múltiplos: um painel por série</h2><span class="tag novo">Componente novo</span></div>
+    <p class="ideia">Quatro painéis de barras lado a lado, um por série, na mesma escala e com as lojas na mesma ordem; o nome da loja aparece uma vez, à esquerda, e a linha zebrada leva o olho de um painel ao outro.</p>
+    <dl class="ficha">
+      <dt>Componentes</dt><dd>Novo (<code>BarrasDivergentes</code>), montado com as peças do <code>dashboard-contas</code> (<code>graficos.ts</code>, <code>DicaGrafico</code>, <code>useTamanho</code>). Não há gráfico de painéis no workspace. No celular, os 4 painéis empilham.</dd>
+      <dt>Altura na tela</dt><dd>~360 px com 8 lojas (barra 32 + cabeçalho 46 + 8 × 26). Com 30 lojas, ~930 px (rola com a página). No celular, ~1.320 px com 8 lojas (4 painéis de ~300 px).</dd>
+    </dl>
+    <div class="amostras"></div>
+    <div class="avaliacao">
+      <div><h4>A favor</h4><p>As 4 séries de uma vez, em gráfico: a loja que consumiu mais e faturou menos aparece na mesma linha, verde num painel e vermelha no outro.</p></div>
+      <div><h4>Contra</h4><p>Um componente novo para manter; colunas estreitas (o % em 11 px) em monitor de 1.024 px; no celular vira 4 gráficos empilhados.</p></div>
+    </div>
+  </section>
+
+  <section class="painel" data-prop="E">
+    <div class="painel-topo"><span class="letra">E</span><h2>Dispersão: faturamento × consumo</h2><span class="tag novo">Componente novo</span></div>
+    <p class="ideia">Cada loja é um ponto: o % do faturamento na horizontal e o % do consumo (ou do valor da conta) na vertical; o canto verde é “faturou mais e consumiu menos”, o vermelho, o contrário.</p>
+    <dl class="ficha">
+      <dt>Componentes</dt><dd>Novo (<code>Dispersao</code>): não há dispersão no workspace. Reaproveita só a escala e a dica do <code>dashboard-contas</code>.</dd>
+      <dt>Altura na tela</dt><dd>~510 px com 8 lojas; o gráfico não cresce com as lojas — com 30, ~600 px porque entra a lista dos números. No celular, ~680 px com 8 lojas.</dd>
+    </dl>
+    <div class="amostras"></div>
+    <div class="avaliacao">
+      <div><h4>A favor</h4><p>Responde numa olhada a pergunta de negócio (a água acompanhou as vendas?); a altura não cresce com o número de lojas.</p></div>
+      <div><h4>Contra</h4><p>Mais difícil de ler, pede FAQ; mostra 2 séries por vez; com 30 lojas os nomes se sobrepõem, e no toque não há dica — só o número da loja.</p></div>
+    </div>
+  </section>
+
+  <section class="recomendacao" aria-label="Recomendação">
+    <h2>Recomendação: A</h2>
+    <p>A aba responde “em cada série, cada loja subiu ou caiu, e quanto” — uma pergunta de números. A tabela mostra as 4 séries juntas com o anterior, o atual e o %, com a cor certa por série (sem repetir o S15) e com a seta e o “cair é bom” do cabeçalho como pista sem cor. A “Sem base” fica escrita na célula, no lugar da barra que some.</p>
+    <p>É só SDK: não depende do Q-01 (gráfico), não copia nem altera componente de outro módulo, e já traz ordenar, filtro de coluna, Exportar com o mesmo recorte e o cartão no celular. Funciona igual com 2 ou 30 lojas.</p>
+    <p>Se a área sentir falta do gráfico de hoje, <b>D</b> entra depois, acima da grade (as 4 séries juntas, com a cor de “bom” certa), sem refazer a tabela. A <b>C</b> é a mais parecida com a tela de hoje, mas leva junto o problema de cor que motivou o S15.</p>
+  </section>
+
+  <footer>
+    <p>Consultado em 07/12/2026: <code>@gia-cb/ui</code> 0.1.0-alpha.72 (<code>dist/index.d.ts</code>, <code>data-report</code>, <code>stat-card</code>, <code>segmented-control</code>, <code>dist/styles.css</code>) — sem componente de gráfico, já perguntado em <code>dashboard-plano-adega/docs/questionamentos-sdk/Q-01-componentes-de-grafico.md</code>. Gráficos do workspace: <code>dashboard-contas/src/components/graficos/</code> (<code>BarrasRanking</code>, <code>ColunasAgrupadas</code>, <code>LinhasNoTempo</code>) e <code>dashboard-preco/src/components/graficos/BarrasEmpilhadas</code>.</p>
+    <p>Referência do conteúdo: a tela de hoje (<code>AguaAnalysisSection.tsx</code> do legado: colunas agrupadas por loja, cartões por loja e aviso de “Sem comparativo”). Ficou de fora como proposta própria a de “anterior × atual em colunas”: mostra a grandeza, mas o % — a pergunta da aba — viraria um rótulo pequeno; o anterior e o atual estão na dica de todas e escritos na A.</p>
+    <p>A aba usa a conta pelo mês de pagamento, como hoje (S13). A escolha vai para o <code>docs/conceito.md</code> §8.</p>
+  </footer>
+</div>
+<div class="dica" id="dica" role="tooltip"></div>
+
+<script>
+// ── Dados de exemplo ─────────────────────────────────────────────────────────
+const PERIODO = { atual: 'jan–nov/2026', anterior: 'jan–nov/2025' };
+const SERIES = [
+  { k: 'diario', nome: 'Consumo do diário', curto: 'Diário', un: 'm3', bomCair: true, verbo: 'consumiu', cor: 'var(--s1)' },
+  { k: 'conta', nome: 'Consumo da conta', curto: 'Conta m³', un: 'm3', bomCair: true, verbo: 'consumiu', cor: 'var(--s2)' },
+  { k: 'valor', nome: 'Valor da conta', curto: 'Valor', un: 'brl', bomCair: true, verbo: 'pagou', cor: 'var(--s3)' },
+  { k: 'fat', nome: 'Faturamento', curto: 'Faturamento', un: 'brl', bomCair: false, cor: 'var(--s4)' },
+];
+const S = Object.fromEntries(SERIES.map((s) => [s.k, s]));
+const loja = (nome, diario, conta, valor, fat, nota) => ({ nome, cod: nome.slice(0, 2), sem: nome.slice(6), curto: nome.replace('.CB ', ' '), diario, conta, valor, fat, nota });
+// [anterior, atual]
+const BASE8 = [
+  loja('01.CB GOIANIA', [8420, 7505], [8610, 7690], [121300, 112800], [7180000, 7540000]),
+  loja('02.CB ANALIA FRANCO', [7240, 7610], [7380, 7820], [98600, 109200], [6320000, 6110000]),
+  loja('03.CB JK', [9180, 9460], [9320, 9505], [132400, 139700], [7860000, 7950000]),
+  loja('05.CB LAGO SUL', [6850, 6120], [6990, 6300], [71900, 66400], [5240000, 5410000]),
+  loja('07.CB BAHIA', [7960, 8010], [8050, 8140], [88300, 93100], [5920000, 5680000]),
+  loja('14.CB CAMPINAS', [6410, 6020], [6560, 6180], [64200, 61900], [5060000, 5330000]),
+  loja('21.CB AGUAS CLARAS', [7120, 7880], [7250, 8090], [74800, 86900], [5610000, 5940000]),
+  loja('36.CB BH SHOPPING', [8890, 8340], [null, 8470], [null, 97600], [6780000, 7020000], 'sem conta cadastrada em 2025'),
+];
+function rng(seed) { return () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const EXTRA = (() => {
+  const r = rng(11), u = (a, b) => a + r() * (b - a), lim = (v, a, b) => Math.min(b, Math.max(a, v));
+  return ['04.CB ASA SUL', '06.CB RECIFE', '08.CB FORTALEZA', '09.CB NATAL', '10.CB MOEMA', '11.CB PINHEIROS', '12.CB SANTO ANDRE', '13.CB RIBEIRAO PRETO', '15.CB SOROCABA', '16.CB UBERLANDIA', '17.CB JOAO PESSOA', '18.CB MACEIO', '19.CB ARACAJU', '20.CB VITORIA', '22.CB TAGUATINGA', '23.CB CUIABA', '24.CB CAMPO GRANDE', '25.CB LONDRINA', '26.CB CURITIBA', '27.CB FLORIANOPOLIS', '28.CB PORTO ALEGRE', '29.CB SAO JOSE DOS CAMPOS'].map((n) => {
+    const dA = Math.round(u(6200, 9300)), dB = Math.round(lim(dA * (1 + u(-0.13, 0.12)), 6000, 9500));
+    const cA = Math.round(dA * u(1.005, 1.03)), cB = Math.round(dB * u(1.005, 1.03));
+    const tar = u(10, 14.2), vA = Math.round((cA * tar) / 100) * 100, vB = Math.round(lim(cB * tar * u(1.01, 1.09), 60000, 140000) / 100) * 100;
+    const fA = Math.round(u(5.1e6, 7.6e6) / 1e4) * 1e4, fB = Math.round(lim(fA * (1 + u(-0.07, 0.09)), 5e6, 8e6) / 1e4) * 1e4;
+    if (n.startsWith('29.')) return loja(n, [null, dB], [null, cB], [null, vB], [null, fB], 'loja aberta em 2026');
+    return loja(n, [dA, dB], [cA, cB], [vA, vB], [fA, fB]);
+  });
+})();
+
+const estado = { modo: 'var', escopo: 8, serieB: 'diario', serieE: 'diario', pagC: 0 };
+const lojasAtivas = () => (estado.escopo === 8 ? BASE8 : [...BASE8, ...EXTRA].sort((a, b) => a.cod.localeCompare(b.cod)));
+const modoNome = () => (estado.modo === 'var' ? 'Variação' : 'Redução');
+
+// ── Contas (R18) ─────────────────────────────────────────────────────────────
+function calc(s, l) {
+  const [ant, at] = l[s.k];
+  const base = { ant, at, s, l };
+  if (ant == null || at == null) return { ...base, pct: null, motivo: l.nota || 'sem dado' };
+  const div = estado.modo === 'var' ? ant : at;
+  if (!div) return { ...base, pct: null, motivo: estado.modo === 'var' ? 'anterior zerado' : 'atual zerado' };
+  const pct = estado.modo === 'var' ? (at - ant) / ant : s.bomCair ? (ant - at) / at : (at - ant) / at;
+  const dir = Math.sign(at - ant);
+  const bom = dir === 0 ? null : s.bomCair ? dir < 0 : dir > 0;
+  return { ...base, pct, dir, bom };
+}
+function total(s, lojas) {
+  let ant = 0, at = 0, n = 0;
+  lojas.forEach((l) => { const [a, b] = l[s.k]; if (a != null && b != null) { ant += a; at += b; n++; } });
+  return { ...calc(s, { nome: `Todas as lojas (${n})`, [s.k]: [ant, at] }), n };
+}
+const ganho = (c) => (c.pct == null ? -Infinity : (c.bom ? 1 : -1) * Math.abs(c.pct));
+const formula = (s) => (estado.modo === 'var' ? '(atual − anterior) ÷ anterior' : s.bomCair ? '(anterior − atual) ÷ atual' : '(atual − anterior) ÷ atual');
+const regra = (s) => (s.bomCair ? 'cair é bom' : 'subir é bom');
+
+// ── Formatos pt-BR ───────────────────────────────────────────────────────────
+const MENOS = '−';
+const fPct = (p, dec = 2) => (p > 0 ? '+' : p < 0 ? MENOS : '') + (Math.abs(p) * 100).toLocaleString('pt-BR', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + '%';
+const fInt = (v) => Math.round(v).toLocaleString('pt-BR');
+function fCompacto(v) {
+  if (v >= 1e6) return 'R$ ' + (v / 1e6).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' mi';
+  if (v >= 1e3) return 'R$ ' + (v / 1e3).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' mil';
+  return 'R$ ' + fInt(v);
+}
+function fVal(s, v, curto) {
+  if (v == null) return '—';
+  if (s.un === 'm3') return fInt(v) + ' m³';
+  return curto ? fCompacto(v) : v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 0, maximumFractionDigits: 0 });
+}
+const antAt = (c) => `${fVal(c.s, c.ant, true)} → ${fVal(c.s, c.at, true)}`;
+const seta = (c) => (c.dir > 0 ? '▲' : c.dir < 0 ? '▼' : '=');
+const tom = (c) => (c.pct == null ? 'vazio' : c.bom === true ? 'bom' : c.bom === false ? 'ruim' : 'neutro');
+const corBarra = (c) => (c.bom === true ? 'var(--ok)' : c.bom === false ? 'var(--no)' : 'var(--mf)');
+const selo = (c, dec = 2) => (c.pct == null ? '<span class="selo vazio">Sem base</span>' : `<span class="selo ${tom(c)}"><span class="s" aria-hidden="true">${seta(c)}</span>${fPct(c.pct, dec)}</span>`);
+
+// ── Dica (só com mouse) ──────────────────────────────────────────────────────
+let TIPS = [];
+const tip = (c) => (TIPS.push(c), TIPS.length - 1);
+function tipHtml(c) {
+  const s = c.s;
+  const res = c.pct == null ? 'Sem base' : `${seta(c)} ${fPct(c.pct)} · ${c.bom ? 'melhorou' : c.bom === false ? 'piorou' : 'igual'}`;
+  return `<div class="h">${c.l.nome}</div><div class="sub">${s.nome} · ${regra(s)}</div>
+    <div class="l"><span>${PERIODO.anterior}</span><b>${fVal(s, c.ant)}</b></div>
+    <div class="l"><span>${PERIODO.atual}</span><b>${fVal(s, c.at)}</b></div>
+    <div class="l"><span>${modoNome()}</span><b class="tx-${tom(c)}">${res}</b></div>
+    <div class="f">${modoNome()} = ${formula(s)}${c.pct == null ? ' · ' + c.motivo : ''}</div>`;
+}
+
+// ── Peças comuns ─────────────────────────────────────────────────────────────
+const ICONES = {
+  diario: '<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>',
+  conta: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+  valor: '<rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/>',
+  fat: '<path d="M22 7 13.5 15.5 8.5 10.5 2 17"/><path d="M16 7h6v6"/>',
+  loja: '<path d="M3 9l1-5h16l1 5"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/>',
+  exportar: '<path d="M12 15V3"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/>',
+};
+const icone = (k, t = 16) => `<svg viewBox="0 0 24 24" width="${t}" height="${t}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONES[k]}</svg>`;
+const seg = (acao, prop, opcoes, atual, rot) => `<div class="sc" role="group" aria-label="${rot}">${opcoes.map(([v, t]) => `<button type="button" data-acao="${acao}"${prop ? ` data-prop="${prop}"` : ''} data-v="${v}" aria-pressed="${v === atual}">${t}</button>`).join('')}</div>`;
+function barra(cel, prop, chaves) {
+  const n = lojasAtivas().length;
+  const modo = seg('modo', null, [['var', 'Variação'], ['red', 'Redução']], estado.modo, 'Modo');
+  const ser = prop ? seg('serie', prop, chaves.map((k) => [k, S[k].curto]), estado['serie' + prop], 'Série') : '';
+  const lojasBtn = `<button type="button" class="btn" tabindex="-1">${icone('loja')}Lojas: ${n} de ${n} <span aria-hidden="true">▾</span></button>`;
+  const exp = `<button type="button" class="btn ghost" tabindex="-1">${icone('exportar')}Exportar</button>`;
+  const per = `<span class="per">${PERIODO.atual} × ${PERIODO.anterior}</span>`;
+  if (cel) return `<div class="barra cel"><div class="linha">${lojasBtn}${exp}</div>${modo}${ser}${per}</div>`;
+  return `<div class="barra">${lojasBtn}${modo}${ser}${per}${exp}</div>`;
+}
+function anotacoes(s) {
+  const posSobe = estado.modo === 'var' || !s.bomCair; // % positivo = o número subiu?
+  const posBom = s.bomCair ? !posSobe : posSobe;
+  const p = (sobe) => (sobe ? 'subiu' : 'caiu');
+  return { pos: `${p(posSobe)} · ${posBom ? 'bom' : 'ruim'}`, neg: `${p(!posSobe)} · ${posBom ? 'ruim' : 'bom'}` };
+}
+const larguraNome = (nomes) => Math.max(...nomes.map((n) => n.length)) * 7.2 + 16;
+
+// Barras divergentes (B, e os painéis do celular da D)
+function svgDivergente({ w, itens, s, regua, empilhado, dominio, nomeCurto, semSub, rowH, pad = 62 }) {
+  if (empilhado) pad = Math.max(pad, 80);
+  const nomes = itens.map((c) => (nomeCurto ? c.l.curto : c.l.nome));
+  const nameW = empilhado ? 0 : Math.min(210, Math.max(nomeCurto ? 96 : 130, larguraNome(nomes)));
+  const subW = empilhado || semSub ? 0 : 160;
+  const RH = rowH || (empilhado ? 42 : 28);
+  const topo = 22, temRegua = regua && regua.pct != null, base = temRegua ? 22 : 4;
+  const x0 = nameW, x1 = w - subW;
+  const m = dominio || Math.max(0.02, ...itens.filter((c) => c.pct != null).map((c) => Math.abs(c.pct)), temRegua ? Math.abs(regua.pct) : 0) * 1.05;
+  const zero = (x0 + x1) / 2, half = Math.max(20, (x1 - x0) / 2 - pad);
+  const px = (p) => zero + (p / m) * half;
+  const yFim = topo + itens.length * RH, H = yFim + base;
+  const an = anotacoes(s);
+  let fundo = '', marcas = '', alvo = '';
+  itens.forEach((c, i) => {
+    const y = topo + i * RH;
+    if (i % 2 === 1 && !empilhado) fundo += `<rect x="0" y="${y}" width="${w}" height="${RH}" fill="var(--zebra)"/>`;
+    const yb = empilhado ? y + 20 : y + (RH - 12) / 2;
+    if (empilhado) marcas += `<text class="t" x="0" y="${y + 13}">${nomes[i]}<tspan class="t-sm" dx="8">${c.pct == null ? '' : antAt(c)}</tspan></text>`;
+    else marcas += `<text class="t" x="0" y="${y + RH / 2 + 4}">${nomes[i]}</text>`;
+    if (c.pct == null) marcas += `<text class="t-sm it" x="${zero}" y="${yb + 10}" text-anchor="middle">Sem base${nomeCurto ? '' : ' · ' + c.motivo}</text>`;
+    else {
+      const e = px(c.pct), xi = Math.min(zero, e), bw = Math.max(Math.abs(e - zero), 2), pos = c.pct >= 0;
+      marcas += `<rect x="${xi}" y="${yb}" width="${bw}" height="12" rx="3" fill="${corBarra(c)}"/>`;
+      marcas += `<text class="t-v tx-${tom(c)}" x="${pos ? e + 5 : e - 5}" y="${yb + 10}" text-anchor="${pos ? 'start' : 'end'}">${seta(c)} ${fPct(c.pct)}</text>`;
+    }
+    if (subW) marcas += `<text class="t-sm" x="${x1 + 12}" y="${y + RH / 2 + 4}">${antAt(c)}</text>`;
+    alvo += `<rect x="0" y="${y}" width="${w}" height="${RH}" fill="transparent" data-t="${tip(c)}"/>`;
+  });
+  const trechos = empilhado ? itens.map((_, i) => [topo + i * RH + 18, topo + i * RH + 34]) : [[topo - 3, yFim]];
+  const vertical = (x, extra) => trechos.map(([a, b]) => `<line x1="${x}" x2="${x}" y1="${a}" y2="${b}" ${extra}/>`).join('');
+  let guias = vertical(zero, 'stroke="var(--in)" stroke-width="1"');
+  guias += `<text class="t-sm" x="${zero - 8}" y="13" text-anchor="end">◀ ${an.neg}</text><text class="t-sm" x="${zero + 8}" y="13">${an.pos} ▶</text>`;
+  if (temRegua) {
+    const xr = px(regua.pct), dir = xr >= zero;
+    guias += vertical(xr, 'stroke="var(--mf)" stroke-dasharray="3 3"');
+    guias += `<text class="t-sm" x="${dir ? xr + 4 : xr - 4}" y="${yFim + 16}" text-anchor="${dir ? 'start' : 'end'}">${regua.l.nome}: ${fPct(regua.pct)}</text>`;
+  }
+  return `<svg width="${w}" height="${H}" role="img" aria-label="${s.nome}: ${modoNome()} por loja">${fundo}${guias}${marcas}${alvo}</svg>`;
+}
+
+// ── A — DataReport + StatCard ────────────────────────────────────────────────
+function statCard(s, t) {
+  return `<div class="stat" data-t="${tip(t)}"><span class="pill ${tom(t)}">${icone(s.k, 18)}</span><div style="min-width:0"><div class="st-v tx-${tom(t)}">${t.pct == null ? 'Sem base' : seta(t) + ' ' + fPct(t.pct)}</div><div class="st-l">${s.nome} · ${t.n} lojas</div></div></div>`;
+}
+function desenhaA(w, cel) {
+  const lojas = lojasAtivas();
+  const cards = SERIES.map((s) => statCard(s, total(s, lojas))).join('');
+  const embaixo = (c) => `<small>${c.pct == null ? c.motivo : antAt(c)}</small>`;
+  if (cel) {
+    const lista = lojas.map((l) => `<article class="cartao-loja"><h4>${l.nome}</h4><dl>${SERIES.map((s) => { const c = calc(s, l); return `<dt>${s.nome}<small>${regra(s)}</small></dt><dd>${selo(c)}${embaixo(c)}</dd>`; }).join('')}</dl></article>`).join('');
+    return `${barra(true)}<div class="stats cel">${cards}</div><div class="cartoes">${lista}</div>`;
+  }
+  const linhas = lojas.map((l) => `<tr><th scope="row">${l.nome}</th>${SERIES.map((s) => { const c = calc(s, l); return `<td data-t="${tip(c)}"><div class="cel-a">${selo(c)}${embaixo(c)}</div></td>`; }).join('')}</tr>`).join('');
+  const cab = SERIES.map((s) => `<th scope="col">${s.nome}<small>${s.un === 'm3' ? 'm³' : 'R$'} · ${regra(s)}</small></th>`).join('');
+  return `${barra(false)}<div class="stats">${cards}</div><div class="grade-wrap${lojas.length > 10 ? ' rola' : ''}"><table class="grade"><thead><tr><th scope="col">Loja <span aria-hidden="true">↑</span><small>${lojas.length} lojas</small></th>${cab}</tr></thead><tbody>${linhas}</tbody></table></div>`;
+}
+
+// ── B — ranking de uma série ─────────────────────────────────────────────────
+function desenhaB(w, cel) {
+  const s = S[estado.serieB], lojas = lojasAtivas();
+  const itens = lojas.map((l) => calc(s, l)).sort((a, b) => ganho(b) - ganho(a));
+  const emp = cel || w < 620;
+  return `${barra(cel, 'B', ['diario', 'conta', 'valor', 'fat'])}<div class="card-graf"><h3>${s.nome} — ${modoNome()}</h3><p class="sub">${regra(s)} · da melhor para a pior loja · ${PERIODO.atual} contra ${PERIODO.anterior}</p>${svgDivergente({ w, itens, s, regua: total(s, lojas), empilhado: emp })}</div>`;
+}
+
+// ── C — colunas agrupadas, 4 séries por loja ─────────────────────────────────
+function eixoPct(vals) {
+  const mx = Math.max(0.02, ...vals.map(Math.abs));
+  const passos = [0.02, 0.05, 0.1, 0.2, 0.25, 0.5];
+  const passo = passos.find((p) => mx / p <= 3) || 0.5;
+  const fim = Math.ceil(mx / passo) * passo;
+  const ini = Math.min(0, Math.floor(Math.min(0, ...vals) / passo) * passo);
+  const topo = Math.max(0, Math.ceil(Math.max(0, ...vals) / passo) * passo);
+  return { ini: ini === 0 && topo === 0 ? -passo : ini, fim: topo === 0 && ini === 0 ? passo : topo, passo, fimAbs: fim };
+}
+function avisoSemBase(lojas) {
+  const faltas = lojas.map((l) => ({ l, s: SERIES.filter((s) => calc(s, l).pct == null) })).filter((x) => x.s.length);
+  if (!faltas.length) return '';
+  return `<div class="aviso"><b>Sem base em algumas séries.</b> Falta o divisor, então a coluna não é desenhada — não é “zero”. ${faltas.map((x) => `<b>${x.l.nome}</b>: ${x.s.map((s) => s.nome.toLowerCase()).join(', ')} (${x.l.nota})`).join(' · ')}</div>`;
+}
+function desenhaC(w, cel) {
+  const lojas = lojasAtivas();
+  const todos = lojas.flatMap((l) => SERIES.map((s) => calc(s, l).pct)).filter((v) => v != null);
+  const ex = eixoPct(todos);
+  const legenda = `<div class="legenda">${SERIES.map((s) => `<span><i class="sq" style="background:${s.cor}"></i>${s.nome} <span class="tx-vazio">(${regra(s)})</span></span>`).join('')}</div>`;
+  const leg = estado.modo === 'red' ? 'para cima é bom nas quatro séries' : 'para baixo é bom no consumo e na conta; para cima é bom no faturamento';
+  if (cel || w < 560) {
+    // celular: grupos deitados
+    const nameRH = 18, bh = 9, gap = 3, RH = nameRH + 4 * (bh + gap) + 10;
+    const zero = w / 2, half = w / 2 - 58, px = (p) => zero + (p / Math.max(Math.abs(ex.ini), ex.fim)) * half;
+    let g = `<line x1="${zero}" x2="${zero}" y1="0" y2="${lojas.length * RH}" stroke="var(--in)"/>`;
+    lojas.forEach((l, i) => {
+      const y = i * RH;
+      g += `<text class="t t-b" x="0" y="${y + 13}">${l.nome}</text>`;
+      SERIES.forEach((s, j) => {
+        const c = calc(s, l), yb = y + nameRH + j * (bh + gap);
+        if (c.pct == null) g += `<text class="t-sm it" x="${zero + 4}" y="${yb + 8}">Sem base</text>`;
+        else {
+          const e = px(c.pct), pos = c.pct >= 0;
+          g += `<rect x="${Math.min(zero, e)}" y="${yb}" width="${Math.max(2, Math.abs(e - zero))}" height="${bh}" rx="2" fill="${s.cor}"/>`;
+          g += `<text class="t-sm" x="${pos ? e + 4 : e - 4}" y="${yb + 8}" text-anchor="${pos ? 'start' : 'end'}">${fPct(c.pct, 1)}</text>`;
+        }
+        g += `<rect x="0" y="${yb - 1}" width="${w}" height="${bh + gap}" fill="transparent" data-t="${tip(c)}"/>`;
+      });
+    });
+    return `${barra(true)}<div class="card-graf"><h3>Comparativo por loja — ${modoNome()}</h3><p class="sub">${leg}</p>${legenda}</div><svg width="${w}" height="${lojas.length * RH}" role="img" aria-label="${modoNome()} das quatro séries por loja">${g}</svg>${avisoSemBase(lojas)}`;
+  }
+  const porPag = 10, pags = Math.ceil(lojas.length / porPag), pg = Math.min(estado.pagC, pags - 1);
+  const vis = lojas.slice(pg * porPag, pg * porPag + porPag);
+  const H = 300, ML = 48, MR = 6, MT = 12, MB = 40;
+  const py = (v) => MT + ((ex.fim - v) / (ex.fim - ex.ini)) * (H - MT - MB);
+  const faixa = (w - ML - MR) / vis.length, col = Math.max(3, Math.min(16, (faixa * 0.72) / 4 - 2));
+  let g = '';
+  for (let v = ex.ini; v <= ex.fim + 1e-9; v += ex.passo) {
+    g += `<line x1="${ML}" x2="${w - MR}" y1="${py(v)}" y2="${py(v)}" stroke="${Math.abs(v) < 1e-9 ? 'var(--mf)' : 'var(--bd)'}"${Math.abs(v) < 1e-9 ? '' : ' stroke-dasharray="2 3"'}/>`;
+    g += `<text class="t-sm" x="${ML - 6}" y="${py(v) + 4}" text-anchor="end">${fPct(v, 0)}</text>`;
+  }
+  vis.forEach((l, i) => {
+    const cx = ML + faixa * (i + 0.5), x0 = cx - (4 * (col + 2)) / 2;
+    SERIES.forEach((s, j) => {
+      const c = calc(s, l), x = x0 + j * (col + 2);
+      if (c.pct != null) {
+        const y1 = py(Math.max(0, c.pct)), y2 = py(Math.min(0, c.pct));
+        g += `<rect x="${x}" y="${y1}" width="${col}" height="${Math.max(2, y2 - y1)}" rx="2" fill="${s.cor}"/>`;
+      }
+    });
+    const maxC = Math.floor(faixa / 6.4);
+    const nome = l.sem.length > maxC ? l.sem.slice(0, maxC - 1) + '…' : l.sem;
+    g += `<text class="t" x="${cx}" y="${H - MB + 16}" text-anchor="middle">${nome}</text><text class="t-sm" x="${cx}" y="${H - MB + 30}" text-anchor="middle">loja ${l.cod}</text>`;
+    // a dica da loja: as 4 séries
+    const t = tip({ s: S.diario, l, grupo: true });
+    g += `<rect x="${cx - faixa / 2}" y="${MT}" width="${faixa}" height="${H - MT}" fill="transparent" data-t="${t}"/>`;
+  });
+  const pager = pags > 1 ? `<div class="pager"><button type="button" data-acao="pagC" data-v="-1" aria-label="Página anterior"${pg === 0 ? ' disabled' : ''}>‹</button><span class="num">${pg * porPag + 1}–${Math.min(lojas.length, pg * porPag + porPag)} de ${lojas.length} lojas</span><button type="button" data-acao="pagC" data-v="1" aria-label="Próxima página"${pg === pags - 1 ? ' disabled' : ''}>›</button></div>` : '';
+  return `${barra(false)}<div class="card-graf"><h3>Comparativo por loja — ${modoNome()}</h3><p class="sub">% de ${PERIODO.atual} contra ${PERIODO.anterior} · ${leg}</p>${legenda}</div><svg width="${w}" height="${H}" role="img" aria-label="${modoNome()} das quatro séries por loja">${g}</svg>${pager}${avisoSemBase(lojas)}`;
+}
+
+// ── D — pequenos múltiplos ───────────────────────────────────────────────────
+function desenhaD(w, cel) {
+  const lojas = lojasAtivas();
+  const cs = SERIES.map((s) => lojas.map((l) => calc(s, l)));
+  const m = Math.max(0.02, ...cs.flat().filter((c) => c.pct != null).map((c) => Math.abs(c.pct))) * 1.05;
+  if (cel || w < 720) {
+    const paineis = SERIES.map((s, i) => { const t = total(s, lojas); return `<div class="painel-mini"><h4>${s.nome} <small>${regra(s)} · todas</small> ${selo(t)}</h4>${svgDivergente({ w: w - 22, itens: cs[i], s, empilhado: false, dominio: m, nomeCurto: true, semSub: true, rowH: 22, pad: 56 })}</div>`; }).join('');
+    return `${barra(true)}<p class="nota">${modoNome()} · as quatro na mesma escala, lojas na mesma ordem.</p>${paineis}`;
+  }
+  const nameW = Math.min(220, Math.max(130, larguraNome(lojas.map((l) => l.nome)))), colW = (w - nameW) / 4, HEAD = 46, RH = 26, pad = 58;
+  const H = HEAD + lojas.length * RH + 6;
+  let fundo = '', g = '', alvo = '';
+  lojas.forEach((l, i) => {
+    const y = HEAD + i * RH;
+    if (i % 2 === 1) fundo += `<rect x="0" y="${y}" width="${w}" height="${RH}" fill="var(--zebra)"/>`;
+    g += `<text class="t" x="0" y="${y + RH / 2 + 4}">${l.nome}</text>`;
+  });
+  SERIES.forEach((s, j) => {
+    const cx0 = nameW + j * colW, zero = cx0 + colW / 2, half = colW / 2 - pad - 4, px = (p) => zero + (p / m) * half;
+    const t = total(s, lojas);
+    g += `<line x1="${cx0}" x2="${cx0}" y1="0" y2="${H}" stroke="var(--bd)"/>`;
+    g += `<text class="t t-b" x="${cx0 + 10}" y="16">${s.nome}</text>`;
+    g += `<text class="t-sm" x="${cx0 + 10}" y="33">${regra(s)} · todas <tspan class="t-v tx-${tom(t)}">${t.pct == null ? 'Sem base' : seta(t) + ' ' + fPct(t.pct)}</tspan></text>`;
+    g += `<line x1="${zero}" x2="${zero}" y1="${HEAD - 2}" y2="${H - 4}" stroke="var(--in)"/>`;
+    cs[j].forEach((c, i) => {
+      const y = HEAD + i * RH, yb = y + (RH - 12) / 2;
+      if (c.pct == null) g += `<text class="t-sm it" x="${zero}" y="${yb + 10}" text-anchor="middle">Sem base</text>`;
+      else {
+        const e = px(c.pct), pos = c.pct >= 0;
+        g += `<rect x="${Math.min(zero, e)}" y="${yb}" width="${Math.max(2, Math.abs(e - zero))}" height="12" rx="3" fill="${corBarra(c)}"/>`;
+        g += `<text class="t-v tx-${tom(c)}" x="${pos ? e + 4 : e - 4}" y="${yb + 10}" text-anchor="${pos ? 'start' : 'end'}">${fPct(c.pct)}</text>`;
+      }
+      alvo += `<rect x="${cx0}" y="${y}" width="${colW}" height="${RH}" fill="transparent" data-t="${tip(c)}"/>`;
+    });
+  });
+  return `${barra(false)}<p class="nota">${modoNome()} · as quatro na mesma escala (±${fPct(m, 0).replace('+', '')}), lojas na mesma ordem. À esquerda do traço o número caiu, à direita subiu.</p><svg width="${w}" height="${H}" role="img" aria-label="${modoNome()} das quatro séries, um painel por série">${fundo}${g}${alvo}</svg>`;
+}
+
+// ── E — dispersão ────────────────────────────────────────────────────────────
+function desenhaE(w, cel) {
+  const sy = S[estado.serieE], sx = S.fat, lojas = lojasAtivas();
+  const pts = lojas.map((l) => ({ l, x: calc(sx, l), y: calc(sy, l) }));
+  const ok = pts.filter((p) => p.x.pct != null && p.y.pct != null), fora = pts.filter((p) => !ok.includes(p));
+  const W = w, H = cel ? 330 : 380, ML = 48, MR = 12, MT = 12, MB = 42;
+  const mx = Math.max(0.03, ...ok.map((p) => Math.abs(p.x.pct))) * 1.45, my = Math.max(0.03, ...ok.map((p) => Math.abs(p.y.pct))) * 1.5;
+  const X = (v) => ML + ((v + mx) / (2 * mx)) * (W - ML - MR), Y = (v) => MT + ((my - v) / (2 * my)) * (H - MT - MB);
+  const ySobePos = estado.modo === 'var'; // % do consumo positivo = consumo subiu?
+  const quad = (sxp, syp) => { const fatSobe = sxp > 0, conSobe = ySobePos ? syp > 0 : syp < 0; return { fatSobe, conSobe, bom: fatSobe && !conSobe, ruim: !fatSobe && conSobe }; };
+  let g = '';
+  [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(([a, b]) => {
+    const q = quad(a, b), xa = a > 0 ? X(0) : X(-mx), ya = b > 0 ? Y(my) : Y(0);
+    const fill = q.bom ? 'var(--ok-s)' : q.ruim ? 'var(--no-s)' : 'transparent';
+    g += `<rect x="${xa}" y="${ya}" width="${X(0) - X(-mx)}" height="${Y(0) - Y(my)}" fill="${fill}"/>`;
+    const tx = a > 0 ? W - MR - 6 : ML + 6, anc = a > 0 ? 'end' : 'start', ty = b > 0 ? MT + 14 : H - MB - 22;
+    const cls = q.bom ? 'tx-bom t-b' : q.ruim ? 'tx-ruim t-b' : 't-sm';
+    const marca = q.bom ? '✓ ' : q.ruim ? '! ' : '';
+    g += `<text class="t-sm ${cls}" x="${tx}" y="${ty}" text-anchor="${anc}">${marca}faturou ${q.fatSobe ? 'mais' : 'menos'},<tspan x="${tx}" dy="13">${sy.verbo} ${q.conSobe ? 'mais' : 'menos'}</tspan></text>`;
+  });
+  g += `<line x1="${X(0)}" x2="${X(0)}" y1="${MT}" y2="${H - MB}" stroke="var(--mf)"/><line x1="${ML}" x2="${W - MR}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--mf)"/>`;
+  g += `<rect x="${ML}" y="${MT}" width="${W - ML - MR}" height="${H - MT - MB}" fill="none" stroke="var(--bd)"/>`;
+  [-mx / 2, mx / 2].forEach((v) => (g += `<text class="t-sm" x="${X(v)}" y="${H - MB + 14}" text-anchor="middle">${fPct(v, 0)}</text>`));
+  g += `<text class="t-sm" x="${X(0)}" y="${H - MB + 14}" text-anchor="middle">0%</text>`;
+  [-my / 2, my / 2].forEach((v) => (g += `<text class="t-sm" x="${ML - 6}" y="${Y(v) + 4}" text-anchor="end">${fPct(v, 0)}</text>`));
+  g += `<text class="t-sm" x="${(ML + W - MR) / 2}" y="${H - 6}" text-anchor="middle">Faturamento · ${modoNome()} →</text>`;
+  g += `<text class="t-sm" transform="translate(11 ${(MT + H - MB) / 2}) rotate(-90)" text-anchor="middle">${sy.nome} · ${modoNome()} →</text>`;
+  ok.forEach((p) => {
+    const cx = X(p.x.pct), cy = Y(p.y.pct), rot = cel || ok.length > 12 ? p.l.cod : p.l.sem;
+    const t = tip({ s: sy, l: p.l, par: [p.x, p.y] });
+    const esq = cx > ML + (W - ML - MR) * 0.62;
+    g += `<circle cx="${cx}" cy="${cy}" r="5" fill="var(--p)" stroke="var(--sf)" stroke-width="1.5"/><text class="t" x="${esq ? cx - 8 : cx + 8}" y="${cy + 4}" text-anchor="${esq ? 'end' : 'start'}" style="font-size:11px">${rot}</text>`;
+    g += `<circle cx="${cx}" cy="${cy}" r="11" fill="transparent" data-t="${t}"/>`;
+  });
+  const lista = cel || ok.length > 12 ? `<p class="lista-cod">${ok.map((p) => `<b>${p.l.cod}</b> ${p.l.sem}`).join(' · ')}</p>` : '';
+  const nota = fora.length ? `<p class="nota">Fora do gráfico (sem base): ${fora.map((p) => `${p.l.nome} — ${p.l.nota}`).join('; ')}.</p>` : '';
+  return `${barra(cel, 'E', ['diario', 'conta', 'valor'])}<div class="card-graf"><h3>Faturamento × ${sy.nome.toLowerCase()}</h3><p class="sub">Cada ponto é uma loja · ${modoNome()} de ${PERIODO.atual} contra ${PERIODO.anterior}</p></div><svg width="${W}" height="${H}" role="img" aria-label="Dispersão do faturamento contra ${sy.nome}">${g}</svg>${lista}${nota}`;
+}
+
+// Dica de grupo (C) e de par (E)
+const tipHtmlBase = tipHtml;
+function tipQualquer(c) {
+  if (c.grupo) return `<div class="h">${c.l.nome}</div><div class="sub">${modoNome()}</div>${SERIES.map((s) => { const k = calc(s, c.l); return `<div class="l"><span><i class="sq" style="background:${s.cor};margin-right:6px"></i>${s.curto}</span><b class="tx-${tom(k)}">${k.pct == null ? 'Sem base' : seta(k) + ' ' + fPct(k.pct)}</b></div>`; }).join('')}<div class="f">Valores anterior → atual na tabela (proposta A).</div>`;
+  if (c.par) return c.par.map(tipHtmlBase).join('<hr style="border:0;border-top:1px solid var(--bd);margin:6px 0">');
+  return tipHtmlBase(c);
+}
+
+// ── Montagem das amostras ────────────────────────────────────────────────────
+const DESENHO = { A: desenhaA, B: desenhaB, C: desenhaC, D: desenhaD, E: desenhaE };
+function montar() {
+  document.querySelectorAll('section[data-prop]').forEach((sec) => {
+    const p = sec.dataset.prop;
+    const fig = (tema, cel, rot) => `<figure class="amostra ${tema}${cel ? ' cel' : ''}" data-p="${p}"><figcaption><span>${rot}</span><span class="alt"></span></figcaption><div class="tela"><div class="aba"></div></div></figure>`;
+    sec.querySelector('.amostras').innerHTML = fig('tl', false, 'Computador · claro') + fig('td', false, 'Computador · escuro') + `<div class="celulares">${fig('tl', true, 'Celular 390 px · claro')}${fig('td', true, 'Celular 390 px · escuro')}</div>`;
+  });
+}
+function render() {
+  TIPS = [];
+  document.querySelectorAll('figure.amostra').forEach((f) => {
+    const aba = f.querySelector('.aba'), cel = f.classList.contains('cel');
+    const w = Math.floor(aba.clientWidth - 24);
+    aba.innerHTML = DESENHO[f.dataset.p](w, cel);
+    f.querySelector('.alt').textContent = `altura medida: ${fInt(aba.offsetHeight)} px`;
+  });
+  document.querySelectorAll('.controles [data-acao="modo"]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === estado.modo)));
+  document.querySelectorAll('.controles [data-acao="escopo"]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.v === estado.escopo)));
+}
+// Estado inicial pelo endereço (ex.: #30-red), para abrir direto num caso.
+(location.hash || '').slice(1).split('-').forEach((k) => { if (k === '30') estado.escopo = 30; if (k === 'red') estado.modo = 'red'; });
+montar();
+render();
+let raf, larguraAnterior = 0;
+new ResizeObserver((e) => { const lw = e[0].contentRect.width; if (lw === larguraAnterior) return; larguraAnterior = lw; cancelAnimationFrame(raf); raf = requestAnimationFrame(render); }).observe(document.querySelector('.wrap'));
+
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-acao]');
+  if (!b) return;
+  const a = b.dataset.acao, v = b.dataset.v;
+  if (a === 'modo') estado.modo = v;
+  else if (a === 'escopo') { estado.escopo = +v; estado.pagC = 0; }
+  else if (a === 'serie') estado['serie' + b.dataset.prop] = v;
+  else if (a === 'pagC') estado.pagC = Math.max(0, Math.min(estado.pagC + +v, Math.ceil(lojasAtivas().length / 10) - 1));
+  render();
+});
+
+const dica = document.getElementById('dica');
+const comHover = window.matchMedia('(hover: hover)').matches;
+document.addEventListener('pointermove', (ev) => {
+  if (!comHover || ev.pointerType !== 'mouse') return;
+  const t = ev.target.closest && ev.target.closest('[data-t]');
+  if (!t) { dica.classList.remove('on'); return; }
+  dica.innerHTML = tipQualquer(TIPS[+t.dataset.t]);
+  const r = dica.getBoundingClientRect();
+  let x = ev.clientX + 14, y = ev.clientY + 14;
+  if (x + r.width > innerWidth - 8) x = ev.clientX - r.width - 14;
+  if (y + r.height > innerHeight - 8) y = ev.clientY - r.height - 14;
+  dica.style.left = Math.max(8, x) + 'px'; dica.style.top = Math.max(8, y) + 'px';
+  dica.classList.add('on');
+});
+document.addEventListener('scroll', () => dica.classList.remove('on'), { passive: true });
+</script>
+</body>
+</html>

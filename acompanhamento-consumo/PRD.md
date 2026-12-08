@@ -1,0 +1,210 @@
+# PRD — Acompanhamento de Consumo (`acompanhamento-consumo`)
+
+- **Versão**: 0.1.0 (em construção — não empacotada)
+- **SDK version mínima**: `@gia-cb/*` 0.1.0-alpha.72 (fixada)
+- **Menu**: Controle de Qualidade › Acompanhamento de Consumo (`navGroup: 'controle-de-qualidade'`)
+- **Substitui**: a tela Acompanhamento de Consumos do GIA antigo (React dentro do UniGUI),
+  nas mesmas tabelas do DW (`acompanhamento_consumos`).
+- **Conceito** (regras, decisões e suposições): [`docs/conceito.md`](docs/conceito.md);
+  contrato das tabelas: [`docs/contrato-dw.md`](docs/contrato-dw.md).
+
+## 1. Resumo executivo
+
+A loja lança todo dia a leitura dos relógios de **energia, água, gás de cozinha e gás do ar**.
+O módulo calcula o consumo do dia, o total do mês e o **consumo para cada R$ 1.000 vendidos**,
+compara com a média do período, com o último trimestre e com a **meta** da loja, mostra o mapa
+de calor do mês, as **contas pagas** (faturas) com os desvios contra o ano anterior, a
+**análise de água** entre lojas e a **auditoria** de tudo o que foi alterado. As faturas podem
+ser lidas por **IA** (Gemini, do Google AI Studio): a pessoa envia o arquivo, confere o que foi
+lido e aprova.
+
+## 2. Problema / oportunidade
+
+O acompanhamento existe no GIA antigo, mas: o total do mês seguinte ficava errado ao corrigir o
+último dia do mês; as datas não eram conferidas no servidor; a exclusão não conferia a loja; o
+faturamento que não vinha aparecia como zero; e o cadastro de contas era todo digitado. A
+migração para o portal mantém as mesmas tabelas (o histórico continua) e corrige esses pontos.
+
+## 3. Solução proposta
+
+Uma tela só (D01), com a barra de filtros (loja e período até 12 meses) e cinco abas embaixo
+(padrão 7): **Painel**, **Diário**, **Valores de conta**, **Análise de Água** e **Auditoria**.
+As configurações da loja abrem numa janela (engrenagem), só para quem tem `.configurar`.
+
+Todo acesso ao DW é por handler em `src/server/` (`conventions §17`), com
+`GIA_SERVER_DATABASE_URL`. Cada gravação é **uma transação**: grava, refaz as leituras
+derivadas, recalcula consumo e evolução do mês tocado **e do seguinte**, regrava o resumo do mês
+e o evento da auditoria (padrão 13). Homologação e produção usam o mesmo DW: trava de teste
+`ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE` (padrão 12).
+
+## 4. Personas
+
+- **Gerente / equipe da loja** — lança a leitura do dia, corrige, importa planilha, registra
+  troca de medidor (`.ler` + `.lancar`).
+- **Controle de Qualidade (time central)** — configura as lojas (modo, relógios, referências,
+  metas), acompanha a rede na Análise de Água (`.ler` + `.configurar` + `.ler-rede`).
+- **Contas a pagar / financeiro** — cadastra e aprova as faturas pagas (`.ler` + `.aprovar`).
+- **Diretoria / supervisão** — consulta e exporta (`.ler`; `.ler-rede` para a rede inteira).
+
+## 5. Telas / fluxos
+
+### 5.1 Mapa de telas
+
+- `/acompanhamento-consumo` — tela única com as abas:
+  - **Painel**: cartões por utilidade (razão do mês, média, último trimestre, evolução, meta,
+    selo), gráfico da razão contra o ano anterior e grade mês a mês com mapa de calor.
+  - **Diário**: lançamentos do mês (leitura, consumo em 24 h, evolução), novo/editar/excluir,
+    importar planilha, trocas de medidor, Exportar e PDF.
+  - **Valores de conta**: contas por mês de pagamento e Desvios contra o ano anterior; cadastro
+    manual ou por leitura de faturas por IA.
+  - **Análise de Água**: lojas lado a lado (consumo do diário, consumo e valor da conta,
+    faturamento), Variação ou Redução.
+  - **Auditoria**: quem mudou o quê, com o antes e o depois.
+  - **Configurações da loja** (janela).
+
+### 5.2 Fluxos críticos
+
+1. **Lançar o dia**: Diário → Novo lançamento → data, hora, responsável e as leituras →
+   avisos (dia anterior faltando, leitura atípica) → Salvar → o mês e o seguinte são
+   recalculados.
+2. **Corrigir um dia**: editar na linha → Salvar (o servidor recusa trocar para um dia já
+   lançado; dia já lançado num lançamento novo pede confirmação para substituir).
+3. **Importar planilha**: arquivo do formato da loja → prévia → confirma o ano → grava tudo ou
+   nada.
+4. **Cadastrar contas por IA**: Valores de conta → Enviar faturas → a IA lê cada arquivo →
+   formulário preenchido, com o que ela não leu destacado → a pessoa confere e **aprova**.
+5. **Acompanhar a meta**: Painel → cartões e grade do período.
+6. **Comparar a água da rede**: Análise de Água → escolhe as lojas → Variação ou Redução.
+7. **Ver quem alterou**: Auditoria → filtra por tela e ação → abre o antes e o depois.
+8. **Configurar a loja**: engrenagem → modo, relógios, medidores, referências, limites, metas.
+
+## 6. Permissões
+
+| Chave                               | Libera                                                                                                                                  | Público sugerido                    |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| `acompanhamento-consumo.ler`        | abrir a tela: Painel, Diário, Valores de conta, Análise de Água (lojas do escopo) e Auditoria; **Exportar** e **PDF** (padrão 20)       | todos que usam a tela               |
+| `acompanhamento-consumo.lancar`     | novo lançamento, editar e excluir um dia, importar planilha, trocas de medidor                                                          | gerentes e equipe das lojas         |
+| `acompanhamento-consumo.aprovar`    | enviar faturas para a leitura por IA, revisar, aprovar e editar as contas                                                               | contas a pagar / financeiro         |
+| `acompanhamento-consumo.configurar` | configurações da loja: modo leitura × consumo, relógios, medidores internos, referências, limites de cor e metas                        | Controle de Qualidade (time central) |
+| `acompanhamento-consumo.ler-rede`   | Análise de Água com todas as lojas da rede, além das do escopo (só leitura; nome imposto pela SDK)                                      | Controle de Qualidade e diretoria   |
+
+## 7. Dados
+
+Fonte: **DW**, schema `acompanhamento_consumos` (as mesmas tabelas do GIA antigo; detalhe em
+`docs/contrato-dw.md`):
+
+| Tabela                             | Uso                                                       | Lê / grava |
+| ---------------------------------- | --------------------------------------------------------- | ---------- |
+| `consumo_diario`                   | um lançamento por loja e dia (leituras, consumos, evolução) | lê e grava |
+| `consumo_diario_energia_medidores` | leituras dos medidores internos de energia                | lê e grava |
+| `consumo_resumo_mensal`            | total do mês por utilidade e faturamento guardado         | lê e grava |
+| `consumo_configuracoes`            | configuração da loja                                      | lê e grava |
+| `consumo_energia_medidores`        | cadastro dos medidores internos                           | lê e grava |
+| `consumo_trocas_medidor`           | trocas de medidor (só registro)                           | lê e grava |
+| `consumo_valores_conta` / `_fatura` | contas por mês de pagamento e fatura por utilidade        | lê e grava |
+| `consumo_auditoria_eventos`        | trilha de auditoria (antes → depois)                      | lê e grava |
+
+- **Loja**: a ref da operação do portal (`operacao_ref`) é o `loc_ref` do DW (D05) — ver
+  riscos.
+- **Faturamento** (provisório, até a P5): o guardado em `consumo_resumo_mensal.faturamento`,
+  que o GIA antigo grava a cada lançamento. Faltou → a tela avisa e a razão fica vazia (R24).
+- **Faturas por IA**: o arquivo vai do navegador ao handler `ler-fatura`, que o manda ao Gemini
+  com a chave do **hub de Credenciais** (`ctx.credencial('gemini')`) e devolve os campos lidos.
+  O arquivo não é guardado.
+
+## 8. Integrações
+
+- Handlers (`src/server/`): `lojas`, `painel`, `diario`, `contas`, `analise-agua`, `auditoria`,
+  `configuracoes` (leitura); `gravar-diario`, `gravar-troca`, `gravar-conta`,
+  `gravar-configuracoes` (gravação, com trava de teste); `ler-fatura` (IA).
+- Secret: `GIA_SERVER_DATABASE_URL`. Opcional: `ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE` (só em
+  homologação).
+- Hub de Credenciais: integração `gemini` (chave de API do Google AI Studio; parâmetro
+  opcional `modelo`).
+- RPC do portal `operacoes_da_rede` (lista da rede para quem tem `.ler-rede`).
+
+## 9. Riscos / dependências
+
+- **Teste em homologação grava no banco real** (o DW é o mesmo): mitigado pela trava
+  `ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE` (padrão 12) e pela regra de testar só na 999.
+- **Chave da loja (D05 / P4)**: o GIA antigo grava com o `loc_ref` TS2 da Empresa; o módulo usa
+  a ref da operação. Onde os dois diferirem (na loja de teste: `999 cb` × `lab cb`), o
+  histórico não aparece e o que o módulo gravar fica com outra chave. Conferir loja a loja
+  antes da virada (pré-requisito).
+- **Virada da tela antiga**: até a data combinada, se as duas telas gravarem o mesmo dia, vale
+  a última gravação; gravação da tela antiga não entra na auditoria do módulo com o mesmo
+  formato. Depois da virada, desligar a tela antiga (D25).
+- **Faturamento (P5)**: enquanto a fonte direta no DW não é definida, o módulo depende do
+  faturamento que o GIA antigo grava no resumo; sem o GIA antigo, os meses novos ficam sem
+  faturamento.
+- **Leitura por IA**: depende da integração `gemini` no hub (nível pago — as faturas têm dado
+  de cliente/fornecedor) e do modelo escolhido; sem ela, o cadastro manual continua.
+- **Questionamentos ao SDK em aberto**: Q-01 (histórico em banco externo) e Q-02 (leitura de
+  arquivo por IA) — `docs/questionamentos-sdk/`.
+- **Estrutura do DW**: quatro tabelas e várias colunas não têm script no repositório do GIA
+  antigo (P3); o módulo segue o contrato levantado do código.
+
+## 10. Métricas de sucesso
+
+- Lojas com o diário em dia (lançamento até o dia anterior).
+- Meses com conta cadastrada (pendentes caindo).
+- Uso da leitura por IA × cadastro manual; correções feitas pela pessoa antes de aprovar.
+- Taxa de erro dos handlers (log da Edge Function com o prefixo `[acompanhamento-consumo`).
+
+## 11. Out-of-scope
+
+- Fechamento de mês / trava de edição de meses antigos (D19).
+- Troca de medidor entrando no cálculo do consumo (D15).
+- Validação de faixa de leitura e consumo no servidor (D20) — fica o aviso na tela.
+- Renomear ou reestruturar tabelas do DW enquanto o GIA antigo existir.
+- Job em segundo plano.
+
+## 12. Insumos pra FAQ
+
+Cada aba e cada número (razão, média, trimestre, evolução, meta, mapa de calor, consumo em
+24 h, evolução do dia, relógios, medidores internos), avisos de leitura atípica e de dia
+anterior faltando, substituir um dia, excluir, importar planilha (formato), trocas de medidor
+(só registro), contas e tarifas, Desvios e variação, leitura de faturas por IA (o que ela lê,
+conferir e aprovar, o que fazer quando falha), Análise de Água (Variação × Redução, lojas da
+rede), auditoria, configurações, permissões, Exportar e PDF, celular, recusa "Este ambiente é
+de teste". Ver `src/faq.ts`.
+
+## 13. Insumos pra tour
+
+Barra de filtros (loja, período, Pesquisar, configurações) → abas embaixo → Painel (cartões,
+gráfico, grade) → Diário (mês, novo lançamento, importar, trocas, exportar/PDF) → Valores de
+conta (enviar faturas) → Análise de Água → Auditoria. Ver `src/tour.ts`.
+
+## 14. Critérios de aceite
+
+- [ ] Pesquisa exige loja e período de até 12 meses, sem passar do mês atual; no celular a
+      barra recolhe ao pesquisar e a seta reabre (padrão 1); fora do celular, com resultado,
+      a barra vira uma linha (padrão 8).
+- [ ] Painel: os números batem com o exemplo do conceito (R6–R9); mês sem lançamento fica
+      sem dado (não zero); faturamento ausente é avisado e a razão fica vazia (R24).
+- [ ] Diário: consumo em 24 h e evolução como R1–R3; relógios somados (R4); medidores internos
+      fora do total; modo consumo monta a leitura (R2).
+- [ ] Salvar, editar e excluir recalculam o mês **e o seguinte** (R5) numa transação só; dia
+      já lançado pede confirmação; data futura é recusada (R13).
+- [ ] Importação: prévia, confirmação do ano, tudo ou nada (R23).
+- [ ] Contas: tarifa calculada; Desvios com a variação sobre o período anterior (R21).
+- [ ] Leitura por IA: preenche o formulário, destaca o que não leu, nada grava sem aprovar;
+      falha da IA mostra a mensagem e o formulário segue manual (R20).
+- [ ] Auditoria registra diário, contas, configurações e trocas, com antes → depois.
+- [ ] **Trava de teste**: com `ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE=93`, gravar em outra loja
+      responde 403 "Este ambiente é de teste…" e a tela mostra "Ambiente de teste"; valor
+      inválido recusa toda gravação (503); sem a variável, nada muda.
+- [ ] Exportar e PDF com `.ler`; tudo alinhado à esquerda (padrão 21).
+- [ ] Layout conferido em 1440, 1280, 1024, 900, 820, 768, 640 e 390 px, antes e depois de
+      pesquisar (padrão 19).
+- [ ] `gia validate` sem erros.
+
+**Critério de pronto**: trava de teste ativa em homologação antes de qualquer teste de
+gravação; teste de gravação só na 999.
+
+## 15. Histórico
+
+### 08/12/2026 — 0.1.0 (em construção)
+
+Conceito aprovado com as respostas do registro de decisões (D01–D23, D25) e as propostas
+recomendadas das quatro peças (cartões B, gráfico C, grade A, Análise de Água A).

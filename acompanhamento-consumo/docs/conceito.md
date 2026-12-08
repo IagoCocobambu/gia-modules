@@ -1,0 +1,284 @@
+# Acompanhamento de Consumo — conceito
+
+> Módulo `acompanhamento-consumo` · SDK `0.1.0-alpha.72` (fixada) · template `rich-api`
+> Situação: **rascunho** (atualizado em 08/12/2026 com as respostas do registro de decisões)
+> Marque com **(suposição)** tudo que não veio do usuário.
+
+Fontes deste documento:
+
+- **Guia do legado** — “Acompanhamento de Consumos: guia do módulo na GIA antiga”
+  (artefato `CgwJgCYWrDV6H35NJhXwgn`, escrito em 04/12/2026 a partir do código). Os
+  códigos **S1–S24** são os pontos de atenção dele.
+- **Registro de decisões** — “Registro de decisões do Acompanhamento de Consumos”
+  (artefato `1LboH7pGdDWwpMVN3MVVHM`), itens **D01–D36** e **P1–P7**. **Respondidos pelo
+  usuário** (04, 07 e 08/12/2026): D01, D03–D23 e D25 (D02 respondido, mas trocado aqui pelo
+  singular). **Em aberto**: D24, D26–D36 e P1–P7 — a recomendada do registro entra como
+  **(suposição)**. Onde o registro e o guia discordam, **vale o guia** (dito pelo próprio guia).
+- **Código do legado** — `/home/cb_tech/legacy-gia/acompanhamento-consumos-legado` (fora do
+  repositório): React em `01-react-fonte/src`, Model Delphi em
+  `04-delphi-model/model.acompanhamentos.consumo.pas`, DDL em `06-banco-sql/`, capturas em
+  `00-guia/img/`. Conferido nele em 07/12/2026: lista de lojas por `empresas_integracoes`
+  tipo **TS2** no escopo da pessoa (`GetStoresArray`, linhas 203–261); a API de faturamento
+  recebe esse mesmo `loc_ref` (linha 742); a Análise de Água só oferece as lojas da pessoa
+  (`AguaAnalysisSection.tsx:426` e `648`).
+- **Respostas do usuário** nesta conversa (07/12/2026): id `acompanhamento-consumo`, menu
+  **Acompanhamento de Consumo** (singular); dados no **mesmo schema do DW**, por handler, com
+  trava de teste; decisões sem resposta entram com a recomendada como base.
+
+## 1. Para que serve
+
+Cada loja anota todo dia a leitura dos medidores de **energia, água, gás de cozinha e gás
+do ar-condicionado**. O módulo transforma as leituras em consumo, compara o consumo com o
+faturamento (unidade para cada R$ 1.000 vendidos) e mostra se a loja bateu a meta. Também
+guarda as contas pagas (faturas) — lidas por IA a partir do arquivo da fatura e aprovadas
+pela pessoa — para comparar com o ano anterior.
+
+É a migração do “Acompanhamento Consumo” do GIA antigo para o portal novo: **mesmas visões e
+fluxos**, refeitos com o SDK (D29, **suposição**), sobre **as mesmas tabelas** do DW (D04). O
+histórico já está lá, sem carga (D24, **suposição**).
+
+## 2. Quem usa
+
+| Perfil                                         | Para quê                                                                                           | Onde                                                            |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| Gerente / equipe da loja **(suposição)**       | lançar a leitura do dia, importar planilha, registrar troca de medidor, corrigir ou excluir um dia | computador e **celular** (a leitura é feita ao lado do relógio) |
+| Time central (Controle de Qualidade) — **D07** | configurar a loja (metas, modo de lançamento, relógios), acompanhar metas, comparar lojas          | computador                                                      |
+| Quem cadastra as contas **(suposição)**        | enviar as faturas pagas, revisar o que a IA leu, aprovar; ver os desvios contra o ano anterior     | computador                                                      |
+| Diretoria / quem vê a rede **(suposição)**     | Análise de Água com todas as lojas da rede (`.ler-rede`)                                           | computador                                                      |
+
+Quem pediu o port e quem valida as regras: **P1, em aberto**.
+
+## 3. Fluxo de uso
+
+1. Abre o módulo em **Controle de Qualidade › Acompanhamento de Consumo** (D03; grupo novo
+   `controle-de-qualidade`, mesmo lugar do legado).
+2. Escolhe a **loja** (operação do seu escopo — D05) e o **período** (mês inicial e final, até
+   12 meses, sem passar do mês atual) e clica em **Pesquisar**.
+3. A tela é **uma só** (D01), com cinco **abas** e a barra de abas embaixo (padrão 7). A loja
+   e o período valem para todas (D30, **suposição**):
+   - **Painel** — um cartão por utilidade (razão do mês, média, último trimestre, evolução,
+     meta e selo de meta), o gráfico do período contra o mesmo período do ano anterior e a
+     grade de resumo mês a mês com mapa de calor.
+   - **Diário** — uma linha por dia do mês escolhido: leitura, consumo em 24 h e evolução de
+     cada utilidade. Dali saem **Novo lançamento**, **editar** e **excluir** um dia (D18),
+     **Importar planilha**, **Trocas de medidor**, **Exportar** (planilha) e **PDF**.
+   - **Valores de conta** — as faturas por mês de pagamento e os **Desvios** (cada mês de
+     referência contra o mesmo mês do ano anterior). Para cadastrar: **Enviar faturas** (uma
+     ou mais, PDF ou foto) → a IA lê e **preenche** os campos → a pessoa **revisa e aprova**
+     (D11). Só a aprovação grava. Também dá para preencher à mão.
+   - **Análise de Água** — as lojas lado a lado, em quatro séries (consumo do diário, consumo
+     da conta, valor da conta e faturamento), no modo Variação ou Redução, com filtro próprio
+     de lojas: as do escopo da pessoa; com `.ler-rede`, todas as lojas da rede (D06).
+   - **Auditoria** — quem mudou o quê no diário, nas faturas, nas configurações e nas trocas
+     de medidor, com o antes e o depois, filtros e exportação (D08).
+4. **Configurações da loja** abrem numa janela, por um botão na barra (engrenagem), só para
+   quem tem `.configurar` (D07).
+
+No celular **(suposição)**: a barra de filtros recolhe ao pesquisar (padrão 1); o Diário e o
+Novo lançamento são o uso principal; os cartões do Painel começam fechados (padrão 3); a
+grade de resumo e a Análise de Água viram cartões por linha.
+
+## 4. Dados
+
+| Dado                                            | Fonte                                                                                                                                                                                                                         | Chave e período                                                                         | Lê ou grava                    |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------ |
+| Lançamento do dia (leituras e consumos)         | DW `acompanhamento_consumos.consumo_diario`                                                                                                                                                                                   | loja, ano, mês, dia                                                                     | lê e grava                     |
+| Leitura dos medidores internos de energia       | DW `consumo_diario_energia_medidores` (cadastro em `consumo_energia_medidores`)                                                                                                                                               | dia e medidor                                                                           | lê e grava                     |
+| Resumo do mês (soma dos consumos e faturamento) | DW `consumo_resumo_mensal`                                                                                                                                                                                                    | loja, ano, mês                                                                          | lê e grava (recalculado — D17) |
+| Configurações da loja                           | DW `consumo_configuracoes`                                                                                                                                                                                                    | loja                                                                                    | lê e grava                     |
+| Trocas de medidor                               | DW `consumo_trocas_medidor`                                                                                                                                                                                                   | loja, utilidade, data                                                                   | lê e grava                     |
+| Contas pagas (faturas)                          | DW `consumo_valores_conta` + `consumo_valores_conta_fatura`                                                                                                                                                                   | loja, ano e mês **de pagamento**; uma fatura por utilidade, com o mês de **referência** | lê e grava                     |
+| Auditoria                                       | DW `consumo_auditoria_eventos` (`detalhes` em jsonb, antes e depois) — **a mesma trilha, completa** (D08)                                                                                                                     | id                                                                                      | lê e grava                     |
+| Faturamento por mês e por dia                   | **direto no DW**, na mesma tabela/visão de onde a API `total-monthly`/`total-daily` tira o `Total_Pagamento` (D09) — **qual tabela: P5, em aberto**                                                                           | `loc_ref`, datas                                                                        | lê                             |
+| Arquivo da fatura (PDF/foto)                    | enviado pela tela ao handler, que o manda a um **modelo Gemini do Google AI Studio** (decisão do usuário, 08/12/2026) e devolve os campos lidos — **limite de tamanho e se o arquivo é guardado: Q-02 e §10**                 | —                                                                                       | lê (não grava)                 |
+| Chave da API do Gemini                          | **hub de Credenciais** do portal, integração por chave de API (como a do Odoo): `ctx.credencial('<id da integração>')`, cadastrada pelo time do Portal GIA; no dev, `GIA_DEV_CRED_<ID>_TOKEN` **(suposição — id a combinar)** | —                                                                                       | lê                             |
+| Lojas da pessoa                                 | operações do escopo do portal; o servidor confere com `ctx.requireOperacao(ref)` e usa a **ref da operação** como `loc_ref` (D05)                                                                                             | operação                                                                                | lê                             |
+
+- Todo acesso ao DW é por handler em `src/server/`, com `GIA_SERVER_DATABASE_URL`.
+- **Grava**: sim. Homologação e produção usam **o mesmo DW** → **trava de teste**
+  `ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE` (padrão 12), com a Empresa **999.CB TECH HOMOLOG
+  (id 93)**; a Empresa que vale é a da operação (`op.empresaId`). Testes de gravação só na 999
+  (padrão 5).
+- O schema já existe e é usado pelo GIA antigo. Mudança de estrutura só **aditiva** enquanto o
+  legado existir, em `sql-dw/` (padrão 13), rodada pelo time do DW **(suposição — D26)**.
+  Quatro tabelas e várias colunas não têm script no repositório do legado: a estrutura real
+  precisa sair do banco (**P3**).
+- **Risco da D05** — o legado grava com o `loc_ref` **TS2** da Empresa
+  (`empresas_integracoes.locref`), e a busca pela operação usa a **ref da operação**. Se as
+  duas não forem iguais numa loja, o histórico dela não aparece no módulo novo, e o que ele
+  gravar fica com outra chave. Na loja de teste já diferem: a operação é `999 cb` e o
+  `loc_ref` TS2 citado no registro é `lab cb`. **P4** (conferir loja a loja) passa a ser
+  pré-requisito da virada.
+
+## 5. Regras de negócio
+
+Regras que o legado aplica e o módulo mantém (o guia, “As contas, uma a uma”), com as
+decisões do registro.
+
+| #   | Regra                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | Exemplo                                                                    | Origem                     |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- | -------------------------- |
+| R1  | **Consumo em 24 h**, modo leitura (padrão): leitura do dia − leitura do dia anterior, só entre dias seguidos. O dia 1 usa o último dia do mês anterior. Sem o dia anterior, fica vazio.                                                                                                                                                                                                                                                                                                                                                        | 7.844,90 − 7.819,60 = **25,30 m³**                                         | guia                       |
+| R2  | **Modo consumo** (por utilidade, nas configurações): a loja digita o consumo, e a leitura é montada somando à anterior. Mudar o modo não reescreve o que já foi gravado.                                                                                                                                                                                                                                                                                                                                                                       | —                                                                          | guia                       |
+| R3  | **Evolução do dia** = (consumo − consumo anterior) ÷ consumo anterior; anterior 0 → 0.                                                                                                                                                                                                                                                                                                                                                                                                                                                         | (25,30 − 22,54) ÷ 22,54 = **12,2%**                                        | guia                       |
+| R4  | **Vários relógios**: com relógios extras ligados, o total é a soma deles (até 5 de água e 2 de gás de cozinha). Os medidores internos de energia **nunca** entram no total.                                                                                                                                                                                                                                                                                                                                                                    | água = bar + cozinha + banheiros + salão + externa                         | guia                       |
+| R5  | **Resumo do mês** = soma dos consumos do mês, por utilidade. **Guardado** em `consumo_resumo_mensal` e recalculado na mesma transação de cada gravação — **o mês tocado e o seguinte** (corrige S19).                                                                                                                                                                                                                                                                                                                                          | água em novembro = **669,99 m³**                                           | guia + **D17**             |
+| R6  | **Razão do mês** = consumo ÷ faturamento × 1.000 (unidade para cada R$ 1.000).                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | 669,99 ÷ 612.000 × 1.000 = **1,0948**                                      | guia                       |
+| R7  | **Média** = média simples das razões dos meses do período, **igual ao legado**.                                                                                                                                                                                                                                                                                                                                                                                                                                                                | média 1,2307                                                               | **D12**                    |
+| R8  | **Último trimestre** = média das três razões até o fim do período. **Evolução** = (trimestre − média) ÷ média.                                                                                                                                                                                                                                                                                                                                                                                                                                 | (1,1258 − 1,2307) ÷ 1,2307 = **−8,5%**                                     | guia + D12                 |
+| R9  | **Meta** = último trimestre × % da meta (padrão 95%). **Meta batida** quando a razão do último mês ≤ meta.                                                                                                                                                                                                                                                                                                                                                                                                                                     | 1,1258 × 95% = 1,0695; 1,0948 > 1,0695 → **não batida**                    | guia                       |
+| R10 | **Mapa de calor**: diferença = (valor − referência) ÷ referência. Abaixo do limite (padrão 5%), sem cor; acima da referência, vermelho; abaixo, verde. A cor fica mais forte até 20 pontos além do limite. Sem referência, sem cor.                                                                                                                                                                                                                                                                                                            | 28 contra 25 = +12%                                                        | guia                       |
+| R11 | **Aviso de leitura atípica** antes de salvar, **só na tela**: consumo negativo ou acima de 5 × a mediana dos últimos 15 consumos positivos (mínimo 3). A pessoa pode confirmar e salvar.                                                                                                                                                                                                                                                                                                                                                       | mediana 24 m³ → avisa acima de **120 m³**                                  | guia + **D20**             |
+| R12 | **Um registro por loja e dia**. Lançar de novo o mesmo dia substitui. **Sem trava de mês**: qualquer dia pode ser corrigido, e tudo vai para a auditoria.                                                                                                                                                                                                                                                                                                                                                                                      | —                                                                          | guia + **D19**             |
+| R13 | **Datas conferidas no servidor**: recusa data futura (fuso de Brasília), monta a data a partir de dia, mês e ano e responde com mensagem clara quando o dia já existe.                                                                                                                                                                                                                                                                                                                                                                         | —                                                                          | **D21**                    |
+| R14 | **Dia anterior faltando**: aviso, sem bloquear — “falta o dia anterior; o consumo deste dia ficará vazio”, e grava se a pessoa confirmar.                                                                                                                                                                                                                                                                                                                                                                                                      | —                                                                          | **D16**                    |
+| R15 | **Troca de medidor só registra**, como hoje: grava a leitura final do antigo, a inicial do novo e a diferença, **sem** entrar no cálculo — o consumo do dia da troca continua como sai da conta (pode ficar negativo). A gravação passa a ter transação e auditoria (T6).                                                                                                                                                                                                                                                                      | —                                                                          | **D15**                    |
+| R16 | **Negativos e leitura menor** que a anterior: o servidor **aceita**, como hoje; fica só o aviso da R11 na tela.                                                                                                                                                                                                                                                                                                                                                                                                                                | —                                                                          | **D20**                    |
+| R17 | **Faixas conferidas no servidor**: metas e limites de cor de 0 a 100%, referências ≥ 0, fatura com início ≤ fim da leitura e mês 1–12.                                                                                                                                                                                                                                                                                                                                                                                                         | —                                                                          | **D22**                    |
+| R18 | **Excluir um lançamento**: lixeira na linha, com `.lancar` e confirmação; recalcula o mês (e o seguinte) e grava o evento na auditoria com o que foi apagado.                                                                                                                                                                                                                                                                                                                                                                                  | —                                                                          | **D18**                    |
+| R19 | **Contas**: cadastro por **mês de pagamento**, uma fatura por utilidade, cada uma com mês de referência, início e fim da leitura, consumo e valor. **Tarifa** = valor ÷ consumo, cada parcela de energia (concessionária e mercado livre) dividida pelo **próprio** consumo (corrige S12).                                                                                                                                                                                                                                                     | —                                                                          | guia + **D14**             |
+| R20 | **Faturas por IA**: a pessoa envia uma ou mais faturas pagas; o handler manda cada arquivo a um modelo **Gemini** (Google AI Studio), com o esquema dos campos da R19 e saída em JSON; a tela preenche o formulário para revisão, com o que a IA não leu em branco e destacado; a pessoa corrige o que precisar e **aprova**. Nada é gravado sem a aprovação; o evento na auditoria diz que os dados vieram da leitura por IA e quem aprovou **(suposição)**. Falha ou recusa da IA: `MensagemErro` e o formulário segue para preencher à mão. | —                                                                          | **D11** + usuário (08/12)  |
+| R21 | **Desvios**: diferença = ano anterior − atual, no mesmo mês de referência (positiva = redução). **Variação** = soma das diferenças ÷ soma do período **anterior**. **Tarifa média** = valor total ÷ consumo total.                                                                                                                                                                                                                                                                                                                             | 44.700 ÷ 733.920 = **6,09%** (o legado mostra 6,49%, dividindo pelo atual) | **D13**, **D14**           |
+| R22 | **Análise de Água**, por loja, o período contra o mesmo período do ano anterior: **Variação** = (atual − anterior) ÷ anterior; **Redução** = (anterior − atual) ÷ atual (no faturamento, (atual − anterior) ÷ atual).                                                                                                                                                                                                                                                                                                                          | 1.420 → 1.265 m³: Variação **−10,92%**, Redução **+12,25%**                | guia                       |
+| R23 | **Importação de planilha**: o mesmo arquivo do legado (.xlsx, .xls, .csv; 1ª aba; ano na célula A3; três colunas por utilidade; “n/a” = vazio; hora padrão 09:00; data repetida: vale a última), com prévia antes de gravar e **tudo ou nada**. Pede confirmação do ano (S24).                                                                                                                                                                                                                                                                 | —                                                                          | guia + D32 **(suposição)** |
+| R24 | **Faturamento que não veio**: a tela avisa que faltou o faturamento (`MensagemErro`); nunca mostra zero como se a loja não tivesse vendido. Usa o faturamento guardado no resumo quando houver (T12/S20).                                                                                                                                                                                                                                                                                                                                      | —                                                                          | D34 **(suposição)**        |
+| R25 | **Responsável** do lançamento continua em texto livre (quem leu o relógio); o **usuário** gravado é sempre o login do portal; quem tem `.ler` vê os dois.                                                                                                                                                                                                                                                                                                                                                                                      | —                                                                          | **D23**                    |
+
+Valores padrão de uma loja sem configuração (guia): água 25 m³/dia, gás de cozinha 115 m³/dia,
+energia 1.500 kWh/dia, gás do ar 50 m³/dia; limite de cor 5%; meta 95%; modo leitura nas
+quatro; relógios extras desligados.
+
+Correções técnicas do legado que entram (D34, **suposição**: aprovar a lista): permissão e loja
+conferidas em todo handler; editar e excluir só dentro da loja; usuário sempre o da sessão;
+nenhuma chamada externa dentro da transação; trocas com transação e auditoria; data montada e
+conferida no servidor; fuso de Brasília; configurações gravadas na loja **consultada**, não na
+do filtro (S23).
+
+## 6. Permissões (D06 — cinco chaves)
+
+| Chave                               | O que libera                                                                                                                                              |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `acompanhamento-consumo.ler`        | abrir a tela: Painel, Diário, Valores de conta, Análise de Água (lojas do escopo) e Auditoria; **Exportar** e **PDF** (padrão 20)                         |
+| `acompanhamento-consumo.lancar`     | novo lançamento, editar e excluir um dia, importar planilha, trocas de medidor                                                                            |
+| `acompanhamento-consumo.aprovar`    | enviar faturas para a leitura por IA, revisar, aprovar e editar as faturas                                                                                |
+| `acompanhamento-consumo.configurar` | configurações da loja: modo leitura × consumo, relógios, medidores internos, referências, limites de cor e metas — time central (D07); entra na auditoria |
+| `acompanhamento-consumo.ler-rede`   | Análise de Água com **todas as lojas da rede**, além das do escopo (como a `.ler-rede` do `dashboard-preco`)                                              |
+
+Quem recebe cada chave vai para o aviso de entrega (P6 ajuda a sugerir).
+
+## 7. Fora do escopo (0.1.0)
+
+- Fechamento de mês / trava de edição de meses antigos (D19).
+- Troca de medidor entrando no cálculo do consumo (D15).
+- Validação de faixa de leitura e consumo no servidor (D20) — fica o aviso da tela.
+- Renomear ou reestruturar tabelas do DW enquanto o legado existir (D26, **suposição**).
+- Job em segundo plano (D11 respondida com a leitura por IA; nada mais foi pedido em job).
+- O que a 0.1.0 entrega: **paridade completa** com o legado (D36, **suposição**), para o
+  legado sair do menu no dia da liberação (**D25**), mais a leitura de faturas por IA (D11),
+  se a chave do Gemini estiver no hub a tempo; sem ela, o cadastro manual continua.
+
+## 8. Componentes
+
+Inventário feito em 07/12/2026 contra `@gia-cb/ui` e `@gia-cb/sdk` `0.1.0-alpha.72`
+(`dist/index.d.ts`, `dist/*/index.d.ts`) e `dev-shell/docs/*.md`; completado em 08/12/2026
+com a leitura de faturas por IA.
+
+| Peça                                                                             | Onde existe                                                                                                                | Decisão                                                                                                                                                                | Artefato                        |
+| -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| Barra de filtros (loja, período, Pesquisar)                                      | SDK — `ListHeader`; workspace — padrões 1, 8 e 19                                                                          | usar do SDK, como entregue                                                                                                                                             | —                               |
+| Seletor de loja (operação)                                                       | SDK — `SearchableSelect` + `useOperacoes`                                                                                  | usar do SDK                                                                                                                                                            | —                               |
+| Período (mês inicial e final)                                                    | SDK — `SeletorDeCompetencia` (`PeriodoDeMeses`)                                                                            | usar do SDK; o limite de 12 meses é conferido na tela e no handler                                                                                                     | —                               |
+| Abas Painel · Diário · Valores · Análise de Água · Auditoria                     | SDK — `GridTabsBar`; workspace — padrão 7                                                                                  | usar do SDK, embaixo da tabela                                                                                                                                         | —                               |
+| Cartões do Painel (4 utilidades × razão, média, trimestre, evolução, meta, selo) | SDK — `StatCard` (só valor + rótulo), `Badge`; workspace — `BarraIndicadores` (padrão 3), `CartaoKpi` (`dashboard-contas`) | **a decidir** (recomendada B)                                                                                                                                          | `cartoes-painel-propostas.html` |
+| Gráfico do Painel (período × ano anterior — D31)                                 | não existe no SDK; workspace — `LinhasNoTempo`, `ColunasAgrupadas` (`dashboard-contas`, SVG) — **D10: SVG do portfólio**   | **a decidir** (recomendada C)                                                                                                                                          | `grafico-painel-propostas.html` |
+| Grade de resumo mês a mês com mapa de calor                                      | SDK — `DataReport` (sem tom por célula); workspace — `MapaDeCalor` (`reports-maestro`)                                     | **a decidir** (recomendada A)                                                                                                                                          | `grade-resumo-propostas.html`   |
+| Tabela do Diário                                                                 | SDK — `DataReport`                                                                                                         | usar do SDK; padrões 6 e 21                                                                                                                                            | —                               |
+| Novo lançamento / editar dia                                                     | SDK — `FormModal` + `FormSection`; `ConfirmDialog` para os avisos (R11, R14)                                               | usar do SDK                                                                                                                                                            | —                               |
+| Excluir dia (lixeira na linha)                                                   | SDK — `ConfirmDialog`                                                                                                      | usar do SDK                                                                                                                                                            | —                               |
+| Configurações da loja                                                            | SDK — `FormModal` + `FormSection` + `Switch` + `SegmentedControl`                                                          | usar do SDK                                                                                                                                                            | —                               |
+| Importar planilha                                                                | SDK — `ImportPreviewModal`                                                                                                 | usar do SDK; a leitura do formato do legado é do módulo                                                                                                                | —                               |
+| Trocas de medidor                                                                | SDK — `Modal` + `DataReport` + `FormModal`                                                                                 | usar do SDK                                                                                                                                                            | —                               |
+| Faturas do mês: formulário de revisão e aprovação                                | SDK — `FormModal` + `FormSection`                                                                                          | usar do SDK (o mesmo formulário serve ao preenchimento manual e ao da IA)                                                                                              | —                               |
+| Enviar faturas (arquivo) + leitura por IA                                        | **não existe**: `@gia-cb/sdk/ai` é só o chat (texto); `bffUpload*` vai para rotas do BFF                                   | **lacuna** — handler do módulo chamando o Gemini (Google AI Studio) com credencial do hub (decisão do usuário, 08/12/2026); o botão e a área de envio ainda a desenhar | Q-02                            |
+| Tabela de Desvios                                                                | SDK — `DataReport`                                                                                                         | usar do SDK                                                                                                                                                            | —                               |
+| Análise de Água (lojas × 4 séries, Variação × Redução)                           | não existe gráfico no SDK; `DataReport` + `SegmentedControl`; workspace — `BarrasRanking`, `ColunasAgrupadas`              | **a decidir** (recomendada A)                                                                                                                                          | `analise-agua-propostas.html`   |
+| Auditoria (lista com antes e depois)                                             | SDK — `DataReport` + `AuditDiff`                                                                                           | usar do SDK                                                                                                                                                            | —                               |
+| Exportar planilha                                                                | SDK — `DataReport` + `nomeArquivoExport`                                                                                   | usar do SDK                                                                                                                                                            | —                               |
+| PDF do diário                                                                    | não existe no SDK; workspace — padrão 17 (jsPDF) — **D10**                                                                 | seguir o padrão 17                                                                                                                                                     | —                               |
+| Mensagem de erro                                                                 | workspace — padrão 11 (`MensagemErro`)                                                                                     | cópia da referência (padrão 16)                                                                                                                                        | —                               |
+| Dica (tooltip só com mouse)                                                      | workspace — padrão 2 (`Dica`)                                                                                              | cópia da referência                                                                                                                                                    | —                               |
+| Estado vazio                                                                     | SDK — `EmptyState`                                                                                                         | usar do SDK                                                                                                                                                            | —                               |
+| Histórico de alterações (§16)                                                    | SDK — `logAudit` (navegador) e trigger (só no banco do portal)                                                             | trilha `consumo_auditoria_eventos` no DW, gravada pelo handler na mesma transação + `logAudit` (**D08**)                                                               | Q-01                            |
+
+Recomendações (07/12/2026) — **escolha adiada pelo usuário** (08/12/2026, “definir depois”):
+
+- **Cartões do Painel — B** (`StatCard` + detalhes por fora + `Badge` como selo): o
+  `StatCard` puro (A) mostra 1 dos 6 números e não tem onde pôr o selo; B usa as duas peças do
+  SDK sem alterá-las e não depende de dica (funciona no toque). Segunda opção: E (grade
+  compacta).
+- **Gráfico do Painel — C** (só a razão, um eixo, cópia do `LinhasNoTempo`): a razão já junta
+  consumo e faturamento e é o número da meta; evita o eixo duplo. Ressalva: o eixo começa no
+  zero e as linhas dos dois anos ficam próximas. A `MolduraGrafico` não entra (tem a permissão
+  do `dashboard-contas` fixa no código).
+- **Grade de resumo — A** (`DataReport` como o SDK entrega; cor num bloco dentro da célula,
+  com seta e % em texto). Se a área quiser a média por dia à vista (§10), troca-se para a C só
+  no `cell` das colunas.
+- **Análise de Água — A** (tabela `DataReport` + `SegmentedControl`, selo por série): só
+  peças do SDK, de 2 a 30 lojas (e a rede inteira com `.ler-rede`); cor certa por série (no
+  faturamento, cair é ruim — S15).
+
+## 9. Questionamentos ao SDK
+
+| Nº   | Tema                                                         | Situação                                                                                                      | Solução provisória                                                                                                                                                                                  |
+| ---- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Q-01 | Histórico (§16) de módulo que grava em **banco externo**     | aberto                                                                                                        | trilha própria no DW, gravada pelo handler na mesma transação, com o usuário da sessão; `logAudit` do navegador depois de cada gravação                                                             |
+| Q-02 | Ler a fatura enviada com **IA** e pré-preencher o formulário | aberto                                                                                                        | handler do módulo chama um modelo **Gemini** (Google AI Studio) com a chave no hub de Credenciais (proposta B do Q-02, escolhida pelo usuário em 08/12/2026); o cadastro manual continua disponível |
+| —    | Componentes de gráfico                                       | já perguntado: `dashboard-plano-adega/docs/questionamentos-sdk/Q-01-componentes-de-grafico.md` (aberto)       | gráfico em SVG próprio, copiado da referência do workspace                                                                                                                                          |
+| —    | `StatCard` sem espaço para detalhes e selo                   | já perguntado: `dashboard-simphony/docs/questionamentos-sdk/Q-01-statcard-x-barra-de-indicadores.md` (aberto) | `StatCard` + detalhes compostos por fora                                                                                                                                                            |
+
+## 10. Perguntas em aberto
+
+Da leitura de faturas por IA (D11):
+
+- [x] Como ler: modelo **Gemini do Google AI Studio**, pelo handler (usuário, 08/12/2026).
+- [ ] **Conta do Google AI Studio**: no nível gratuito da API do Gemini, o Google pode usar o
+      conteúdo enviado para melhorar os produtos dele; no nível pago (com faturamento ligado),
+      não. A fatura traz nome, endereço e documento do titular → usar uma chave de conta
+      **paga** (confirmar nos termos vigentes). Quem cria a chave e cadastra no hub?
+- [ ] **Qual modelo** (ex.: um Gemini Flash, mais barato e rápido, ou um Pro) — a escolher no
+      teste com faturas reais das concessionárias.
+- [ ] A leitura por IA entra na **0.1.0** ou depois?
+- [ ] O **arquivo** da fatura fica guardado junto do lançamento (para consulta e auditoria) ou
+      só é lido e descartado?
+- [ ] Uma fatura enviada pode trazer **várias utilidades** ou meses? A IA separa, ou é uma
+      fatura por arquivo?
+
+Do guia (“O que só a área de negócio responde”), sem resposta no registro:
+
+- [ ] **Total do mês ou média por dia?** O Painel escreve “m³/dia”, mas o número é o total do
+      mês (S3); o mapa de calor compara esse total com uma referência **diária** e fica tudo
+      vermelho (S4). **(suposição)**: o Painel mostra o **total do mês**, com rótulo “m³/mês”,
+      e o mapa de calor compara a **média por dia do mês** (total ÷ dias do mês) com a
+      referência diária.
+- [ ] **A meta compara com o quê?** A média do trimestre inclui o próprio mês avaliado (S6) e
+      o mês corrente, incompleto (S7). Fica **igual ao legado** (D12) até a área responder.
+- [ ] **Mês sem lançamento é zero ou “sem dado”?** (S8) **(suposição)**: “sem dado” — não entra
+      na média nem ganha selo; loja sem o serviço não mostra “Meta batida” (S5).
+- [ ] **Dia sem lançamento: o consumo do intervalo entra no mês?** (S16) **(suposição)**: como
+      o legado (consumo do dia fica vazio) + o aviso da R14.
+- [ ] **Contas: mês de pagamento ou de referência?** Os Desvios usam o de referência; a Análise
+      de Água, o de pagamento (S13). **(suposição)**: manter cada tela como está.
+
+Do registro, ainda sem resposta:
+
+- [ ] **D24** (histórico vem junto), **D26–D36** (schema, grafia da loja, trava, tela,
+      importação, exportações, correções técnicas, FlowTask, escopo da 0.1.0) — entram com a
+      recomendada como **(suposição)**. A **D28** do registro fala da loja `lab cb`; no
+      workspace a trava usa a 999 (id 93), padrão 12.
+- [ ] **P1** — quem pediu o port, quem usa e quem valida as regras.
+- [ ] **P2** — volume e qualidade do dado (consulta de contagens no DW).
+- [ ] **P3** — estrutura real do schema (`pg_dump --schema-only -n acompanhamento_consumos`).
+- [ ] **P4** — **a ref da operação é o `loc_ref` TS2 em cada loja?** Pré-requisito da D05 (ver
+      o risco no §4).
+- [ ] **P5** — de que tabela/visão do DW a API tira o `Total_Pagamento` (pré-requisito da D09).
+- [ ] **P6** — quem tem a permissão do legado hoje.
+- [ ] **P7** — prazo da entrega ou da saída do legado.

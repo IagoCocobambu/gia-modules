@@ -1,0 +1,51 @@
+import { defineTour } from '@gia-cb/sdk/modules'
+
+// Caminho da primeira vez: a barra de filtros e o que aparece depois da pesquisa. As abas
+// só existem depois de pesquisar, então o passo da área de conteúdo explica as cinco; o
+// detalhe de cada número está na FAQ.
+
+export const tour = defineTour({
+  module_id: 'acompanhamento-consumo',
+  steps: [
+    {
+      id: 'filtros',
+      screen: '/acompanhamento-consumo',
+      target: '[data-tour="acompanhamento-consumo-filtros"]',
+      title: 'Loja e período',
+      body: 'Escolha a **loja** e o **período** (até 12 meses, sem passar do mês atual). A loja e o período valem para todas as abas. No celular, a barra recolhe ao pesquisar; a seta do cabeçalho reabre.',
+      placement: 'bottom',
+    },
+    {
+      id: 'pesquisar',
+      screen: '/acompanhamento-consumo',
+      target: '[data-tour="acompanhamento-consumo-pesquisar"]',
+      title: 'Pesquisar',
+      body: 'Busca os dados da loja. Com a mesma loja e o mesmo período na tela, o botão vira **Atualizar**.',
+      placement: 'bottom',
+    },
+    {
+      id: 'configuracoes',
+      screen: '/acompanhamento-consumo',
+      target: '[data-tour="acompanhamento-consumo-configuracoes"]',
+      title: 'Configurações da loja',
+      body: 'Para o time central: modo de lançamento (leitura ou consumo), relógios extras, medidores internos de energia, referências do mapa de calor, limites de cor e metas.',
+      placement: 'bottom',
+    },
+    {
+      id: 'conteudo',
+      screen: '/acompanhamento-consumo',
+      target: '[data-tour="acompanhamento-consumo-conteudo"]',
+      title: 'As cinco abas',
+      body: 'Depois de pesquisar, as abas ficam **embaixo**: **Painel** (consumo por R$ 1.000 vendidos, meta e mapa de calor), **Diário** (lançar a leitura do dia, importar planilha, trocas de medidor, Exportar e PDF), **Valores de conta** (faturas pagas, com leitura por IA, e desvios contra o ano anterior), **Análise de Água** (lojas lado a lado) e **Auditoria** (quem alterou o quê). O contador **Total** mostra as linhas da aba aberta.',
+      placement: 'top',
+    },
+    {
+      id: 'faq',
+      screen: '/acompanhamento-consumo',
+      target: '[data-tour="acompanhamento-consumo-filtros"]',
+      title: 'Dúvidas',
+      body: 'Cada número da tela está explicado na **FAQ** do módulo: consumo em 24 h, evolução, razão, meta, mapa de calor, desvios e a leitura de faturas por IA. Para rever este passeio, use o botão ao lado do título.',
+      placement: 'bottom',
+    },
+  ],
+})

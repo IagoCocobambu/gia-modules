@@ -1,0 +1,74 @@
+// Peças comuns das abas Painel e Análise de Água: ícone e cor de cada utilidade, formatos e
+// os textos das dicas (o mesmo texto vai para a FAQ — no toque não há dica, padrão 2).
+
+import { Droplet, Flame, Wind, Zap, type LucideIcon } from 'lucide-react'
+import type { StatCardProps } from '@gia-cb/ui'
+import { fmtMes, fmtNum, TRACO, UNIDADE, type Utilidade } from '../helpers'
+
+export const ICONE_UTILIDADE: Record<Utilidade, LucideIcon> = {
+  energia: Zap,
+  agua: Droplet,
+  gasCozinha: Flame,
+  gasAr: Wind,
+}
+
+/** Cor do ícone do `StatCard` (as cores que o SDK oferece). */
+export const COR_UTILIDADE: Record<Utilidade, NonNullable<StatCardProps['iconColor']>> = {
+  energia: 'amber',
+  agua: 'blue',
+  gasCozinha: 'rose',
+  gasAr: 'indigo',
+}
+
+/** Rótulo curto da utilidade (seletor do gráfico, que tem pouco espaço). */
+export const ROTULO_CURTO: Record<Utilidade, string> = {
+  energia: 'Energia',
+  agua: 'Água',
+  gasCozinha: 'Gás cozinha',
+  gasAr: 'Gás ar',
+}
+
+/** Unidade da razão: "m³ por R$ 1.000". */
+export function unidadeDaRazao(u: Utilidade): string {
+  return `${UNIDADE[u]} por R$ 1.000`
+}
+
+/** A razão sempre com 4 casas (como os cartões e a meta). */
+export function fmtRazao(v: number | null | undefined): string {
+  return fmtNum(v, 4)
+}
+
+/** "jan–nov/2026" (no mesmo ano) ou "dez/2025–nov/2026". */
+export function rotuloDoPeriodo(de: string, ate: string): string {
+  if (de === ate) return fmtMes(de)
+  if (de.slice(0, 4) === ate.slice(0, 4)) return `${fmtMes(de).slice(0, 3)}–${fmtMes(ate)}`
+  return `${fmtMes(de)}–${fmtMes(ate)}`
+}
+
+/** Junta uma lista em português: "jan/2026, fev/2026 e mar/2026". */
+export function listaEmPortugues(itens: string[]): string {
+  if (itens.length <= 1) return itens[0] ?? TRACO
+  return `${itens.slice(0, -1).join(', ')} e ${itens[itens.length - 1]}`
+}
+
+// ── Textos das dicas do Painel (vão também para a FAQ) ─────────────────────────
+
+export const DICA_PAINEL = {
+  razao:
+    'Razão do mês = consumo do mês ÷ faturamento do mês × 1.000: quanto a loja consumiu para cada R$ 1.000 vendidos. Fica vazia quando o faturamento do mês não veio.',
+  total: 'Total do mês = soma dos consumos lançados no Diário no último mês do período.',
+  media:
+    'Média = média simples das razões dos meses do período. Mês sem lançamento ou sem faturamento fica fora da conta (não conta como zero).',
+  trimestre: 'Último trimestre = média das razões dos três últimos meses do período.',
+  evolucao:
+    'Evolução = (último trimestre − média) ÷ média. Negativa (verde): a loja passou a consumir menos por venda; positiva (vermelha): mais.',
+  meta: (pct: number) =>
+    `Meta = último trimestre × ${fmtNum(pct).replace(/,00$/, '')}% (a porcentagem da meta vem das configurações da loja).`,
+  selo: 'Meta batida quando a razão do último mês fica igual ou abaixo da meta. Sem dado quando falta o consumo ou o faturamento do último mês, ou quando a loja não tem lançamento dessa utilidade no período.',
+  grafico:
+    'Cada ponto é a razão do mês (consumo ÷ faturamento × 1.000). A linha cheia é o período pesquisado; a tracejada, o mesmo mês do ano anterior. Mês sem lançamento ou sem faturamento fica sem ponto (a linha é interrompida).',
+  calor:
+    'A cor compara a média por dia do mês (total ÷ dias do mês) com a referência diária da loja. Dentro do limite (padrão 5%), sem cor; acima da referência, vermelho; abaixo, verde. A cor fica mais forte até 20 pontos além do limite. Sem referência, sem cor.',
+  faturamentoAusente:
+    'Quando o faturamento de um mês não veio, a razão desse mês fica vazia (nunca zero) e o mês fica fora da média, do trimestre e da meta.',
+} as const

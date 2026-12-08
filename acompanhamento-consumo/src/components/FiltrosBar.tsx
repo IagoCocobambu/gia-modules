@@ -1,0 +1,187 @@
+import { useRef, type ReactNode } from 'react'
+import { RefreshCw, Search, Settings } from 'lucide-react'
+import {
+  Button,
+  Field,
+  ListHeader,
+  SearchableSelect,
+  SeletorDeCompetencia,
+  type PeriodoDeMeses,
+} from '@gia-cb/ui'
+import { cn } from '@gia-cb/ui/cn'
+import { NOME_MODULO } from '../helpers'
+import type { LojaOpcao } from '../types'
+import { Dica } from './Dica'
+
+export interface FiltrosValor {
+  locRef: string | null
+  periodo: PeriodoDeMeses
+}
+
+interface FiltrosBarProps {
+  value: FiltrosValor
+  /** Troca de loja ou período. Não pesquisa: espera o clique. */
+  onValueChange: (value: FiltrosValor) => void
+  lojas: LojaOpcao[]
+  lojasLoading: boolean
+  consultando: boolean
+  /** Dispara a pesquisa; `false` = recusada (falta a loja ou período inválido). */
+  onPesquisar: () => boolean
+  /** Loja e período iguais aos da tela: o botão vira **Atualizar**. */
+  mesmaPesquisa: boolean
+  /** Configurações da loja (só com `.configurar` e com a loja escolhida). */
+  onConfiguracoes?: () => void
+  /** Layout de celular: campos empilhados, a barra recolhe ao pesquisar (padrão 1). */
+  compacto: boolean
+  /** Área estreita: sem subtítulo, para os campos caberem numa linha (padrão 19). */
+  estreito: boolean
+  /** Com resultado na tela, fora do celular: uma linha só (padrão 8). */
+  enxuto: boolean
+  tituloExtra?: ReactNode
+}
+
+export function FiltrosBar({
+  value,
+  onValueChange,
+  lojas,
+  lojasLoading,
+  consultando,
+  onPesquisar,
+  mesmaPesquisa,
+  onConfiguracoes,
+  compacto,
+  estreito,
+  enxuto,
+  tituloExtra,
+}: FiltrosBarProps) {
+  // No celular, a pesquisa que começou recolhe os filtros (padrão 1). O ListHeader não
+  // expõe o estado: aciona o próprio botão de recolher, só se ele estiver visível.
+  const raiz = useRef<HTMLDivElement>(null)
+  const pesquisarERecolher = () => {
+    if (!onPesquisar()) return
+    const recolher = raiz.current?.querySelector<HTMLButtonElement>(
+      'button[aria-expanded="true"][aria-label="Recolher filtros"]'
+    )
+    if (recolher && recolher.offsetParent !== null) recolher.click()
+  }
+
+  const seletorLoja = (controle: Record<string, unknown>) => (
+    <SearchableSelect<string>
+      triggerProps={controle}
+      className={compacto ? 'min-h-11' : undefined}
+      options={lojas.map((l) => ({ value: l.ref, label: l.nome }))}
+      value={value.locRef}
+      onChange={(locRef) => onValueChange({ ...value, locRef })}
+      placeholder={lojasLoading ? 'Carregando lojas…' : 'Selecione a loja'}
+      searchPlaceholder="Buscar loja…"
+      emptyLabel="Nenhuma loja no seu acesso"
+      disabled={lojasLoading}
+    />
+  )
+  const seletorPeriodo = (rotulo?: string) => (
+    <SeletorDeCompetencia
+      valor={value.periodo}
+      onChange={(periodo) => onValueChange({ ...value, periodo })}
+      rotulo={rotulo}
+      className={compacto ? 'min-h-11 w-full' : 'w-full'}
+    />
+  )
+
+  const pesquisar = (
+    <Button
+      className={compacto ? 'h-11 w-full' : undefined}
+      onClick={pesquisarERecolher}
+      loading={consultando}
+      disabled={value.locRef === null}
+      data-tour="acompanhamento-consumo-pesquisar"
+    >
+      {mesmaPesquisa ? (
+        <>
+          <RefreshCw className="h-4 w-4" /> Atualizar
+        </>
+      ) : (
+        <>
+          <Search className="h-4 w-4" /> Pesquisar
+        </>
+      )}
+    </Button>
+  )
+
+  const configuracoes = onConfiguracoes ? (
+    <Dica content="Configurações da loja">
+      <Button
+        variant="ghost"
+        className={compacto ? 'h-11 w-full' : 'shrink-0'}
+        onClick={onConfiguracoes}
+        disabled={value.locRef === null}
+        data-tour="acompanhamento-consumo-configuracoes"
+      >
+        <Settings className="h-4 w-4" />
+        <span className={cn(!compacto && 'hidden [@media(hover:none)]:inline')}>Configurações</span>
+      </Button>
+    </Dica>
+  ) : null
+
+  if (enxuto && !compacto) {
+    return (
+      <div
+        className="flex shrink-0 items-center gap-3 rounded-lg border border-border bg-surface px-3 py-2"
+        data-tour="acompanhamento-consumo-filtros"
+      >
+        <div className="flex min-w-0 shrink items-center gap-1">
+          <h1 className="truncate text-sm font-semibold text-foreground">{NOME_MODULO}</h1>
+          {tituloExtra}
+        </div>
+        <div className="ml-auto flex min-w-0 items-center gap-2">
+          <div className="w-64 min-w-36 shrink">{seletorLoja({ 'aria-label': 'Loja' })}</div>
+          <div className="w-56 shrink-0">{seletorPeriodo()}</div>
+          <div className="shrink-0">{pesquisar}</div>
+          {configuracoes}
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div ref={raiz} className="contents">
+      <ListHeader
+        title={NOME_MODULO}
+        titleExtra={tituloExtra}
+        subtitle={
+          estreito
+            ? undefined
+            : 'Leituras de energia, água e gás da loja: consumo do dia e do mês, consumo por faturamento, metas e contas pagas.'
+        }
+        controlsTourId="acompanhamento-consumo-filtros"
+        className={cn(
+          'shrink-0 rounded-lg border border-border bg-surface',
+          compacto && 'sm:flex-col sm:items-stretch'
+        )}
+      >
+        <div
+          className={
+            compacto
+              ? 'flex w-full flex-col gap-3 sm:flex-row sm:items-end'
+              : 'flex items-end gap-3'
+          }
+        >
+          <Field
+            label="Loja"
+            className={compacto ? 'w-full min-w-0 sm:w-0 sm:flex-1' : 'w-64 shrink-0'}
+          >
+            {(controle) => seletorLoja(controle)}
+          </Field>
+          <div className={compacto ? 'w-full shrink-0 sm:w-56' : 'w-56 shrink-0'}>
+            {seletorPeriodo('Período')}
+          </div>
+          <div className={compacto ? 'w-full shrink-0 sm:w-auto' : 'shrink-0'}>{pesquisar}</div>
+          {configuracoes && (
+            <div className={compacto ? 'w-full shrink-0 sm:w-auto' : 'shrink-0'}>
+              {configuracoes}
+            </div>
+          )}
+        </div>
+      </ListHeader>
+    </div>
+  )
+}

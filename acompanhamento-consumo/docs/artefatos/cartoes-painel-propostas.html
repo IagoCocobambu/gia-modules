@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cartões do Painel — propostas</title>
+<style>
+/* Tokens copiados de @gia-cb/ui 0.1.0-alpha.72 (dist/styles.css: @theme = claro, .dark = escuro).
+   As cores dos ícones do StatCard são as que o próprio StatCard usa (paleta Tailwind v4:
+   blue/amber/rose/indigo 100·600 no claro; 950/60%·400 no escuro). */
+:root {
+  --background: oklch(0.965 0.005 250);
+  --foreground: oklch(0.18 0.02 250);
+  --surface: oklch(1 0 0);
+  --muted: oklch(0.965 0.005 250);
+  --muted-foreground: oklch(0.535 0.02 250);
+  --border: oklch(0.925 0.008 250);
+  --grid-zebra: oklch(0.972 0.004 250);
+  --grid-line: oklch(0.9 0.008 250);
+  --ring: oklch(0.55 0.21 261);
+  --primary: oklch(0.55 0.21 261);
+  --primary-foreground: oklch(1 0 0);
+  --destructive: oklch(0.6 0.22 25);
+  --success: oklch(0.65 0.15 150);
+  --warning: oklch(0.7 0.16 70);
+  --info: oklch(0.63 0.2 260);
+  --sc-blue-bg: oklch(0.932 0.032 255.585);  --sc-blue-fg: oklch(0.546 0.245 262.881);
+  --sc-amber-bg: oklch(0.962 0.059 95.617);  --sc-amber-fg: oklch(0.666 0.179 58.318);
+  --sc-rose-bg: oklch(0.941 0.03 12.58);     --sc-rose-fg: oklch(0.586 0.253 17.585);
+  --sc-indigo-bg: oklch(0.93 0.034 272.788); --sc-indigo-fg: oklch(0.511 0.262 276.966);
+  --sombra: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --background: oklch(0.13 0.018 250);
+  --foreground: oklch(0.97 0.005 250);
+  --surface: oklch(0.18 0.02 250);
+  --muted: oklch(0.245 0.02 250);
+  --muted-foreground: oklch(0.665 0.02 250);
+  --border: oklch(0.245 0.02 250);
+  --grid-zebra: oklch(0.208 0.02 250);
+  --grid-line: oklch(0.325 0.02 250);
+  --ring: oklch(0.63 0.2 260);
+  --primary: oklch(0.63 0.2 260);
+  --primary-foreground: oklch(0.97 0.005 250);
+  --destructive: oklch(0.65 0.22 25);
+  --success: oklch(0.7 0.14 150);
+  --warning: oklch(0.78 0.16 70);
+  --info: oklch(0.7 0.18 260);
+  --sc-blue-bg: color-mix(in oklab, oklch(0.282 0.091 267.935) 60%, transparent);   --sc-blue-fg: oklch(0.707 0.165 254.624);
+  --sc-amber-bg: color-mix(in oklab, oklch(0.279 0.077 45.635) 60%, transparent);   --sc-amber-fg: oklch(0.828 0.189 84.429);
+  --sc-rose-bg: color-mix(in oklab, oklch(0.271 0.105 12.094) 60%, transparent);    --sc-rose-fg: oklch(0.712 0.194 13.428);
+  --sc-indigo-bg: color-mix(in oklab, oklch(0.257 0.09 281.288) 60%, transparent);  --sc-indigo-fg: oklch(0.673 0.182 276.935);
+  color-scheme: dark;
+} }
+:root[data-theme="dark"] {
+  --background: oklch(0.13 0.018 250);
+  --foreground: oklch(0.97 0.005 250);
+  --surface: oklch(0.18 0.02 250);
+  --muted: oklch(0.245 0.02 250);
+  --muted-foreground: oklch(0.665 0.02 250);
+  --border: oklch(0.245 0.02 250);
+  --grid-zebra: oklch(0.208 0.02 250);
+  --grid-line: oklch(0.325 0.02 250);
+  --ring: oklch(0.63 0.2 260);
+  --primary: oklch(0.63 0.2 260);
+  --primary-foreground: oklch(0.97 0.005 250);
+  --destructive: oklch(0.65 0.22 25);
+  --success: oklch(0.7 0.14 150);
+  --warning: oklch(0.78 0.16 70);
+  --info: oklch(0.7 0.18 260);
+  --sc-blue-bg: color-mix(in oklab, oklch(0.282 0.091 267.935) 60%, transparent);   --sc-blue-fg: oklch(0.707 0.165 254.624);
+  --sc-amber-bg: color-mix(in oklab, oklch(0.279 0.077 45.635) 60%, transparent);   --sc-amber-fg: oklch(0.828 0.189 84.429);
+  --sc-rose-bg: color-mix(in oklab, oklch(0.271 0.105 12.094) 60%, transparent);    --sc-rose-fg: oklch(0.712 0.194 13.428);
+  --sc-indigo-bg: color-mix(in oklab, oklch(0.257 0.09 281.288) 60%, transparent);  --sc-indigo-fg: oklch(0.673 0.182 276.935);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--background); color: var(--foreground); font-family: var(--font); font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+.wrap { max-width: 1560px; margin: 0 auto; padding: 32px 16px 64px; display: flex; flex-direction: column; gap: 28px; }
+header h1 { font-size: 24px; font-weight: 600; margin: 0 0 6px; letter-spacing: -0.01em; text-wrap: balance; }
+header p { margin: 0 0 6px; color: var(--muted-foreground); max-width: 96ch; }
+code { font-family: var(--mono); font-size: 0.92em; }
+.mut { color: var(--muted-foreground); }
+
+.controles { position: sticky; top: 0; z-index: 5; background: var(--background); padding: 10px 0; border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+.controles label { font-size: 12px; color: var(--muted-foreground); margin-right: 6px; }
+.seg { display: inline-flex; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 3px; gap: 3px; }
+.seg button { font: inherit; font-size: 12.5px; color: var(--muted-foreground); background: transparent; border: 0; border-radius: 6px; padding: 5px 12px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--muted); color: var(--foreground); font-weight: 500; }
+.seg button:focus-visible, button:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+
+.contas { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 6px 28px; font-size: 13px; }
+.contas h2 { grid-column: 1 / -1; margin: 0 0 4px; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted-foreground); font-weight: 600; }
+.contas div b { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* ── Moldura de cada proposta (estilo dos artefatos já aprovados) ── */
+.painel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+.painel-topo { display: flex; gap: 12px; align-items: center; padding: 18px 20px 4px; flex-wrap: wrap; }
+.letra { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--background); background: var(--foreground); border-radius: 5px; padding: 1px 7px; }
+.painel h2 { margin: 0; font-size: 17px; font-weight: 600; }
+.tag { font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; border-radius: 999px; padding: 1px 8px; border: 1px solid var(--border); color: var(--muted-foreground); }
+.tag.sdk { color: var(--primary); border-color: color-mix(in oklab, var(--primary) 45%, transparent); }
+.tag.rec { color: var(--success); border-color: color-mix(in oklab, var(--success) 45%, transparent); }
+.ideia { padding: 0 20px; margin: 4px 0 0; color: var(--muted-foreground); max-width: 110ch; }
+.ideia b { color: var(--foreground); font-weight: 500; }
+
+.palco { display: flex; flex-wrap: wrap; gap: 20px; padding: 16px 20px 20px; align-items: flex-start; }
+.tela { min-width: 0; max-width: 100%; }
+.tela-cap { font-size: 12px; color: var(--muted-foreground); margin: 0 0 6px; display: flex; gap: 8px; flex-wrap: wrap; }
+.tela-cap b { color: var(--foreground); font-weight: 500; }
+.rolar { overflow-x: auto; max-width: 100%; border: 1px dashed var(--border); border-radius: 12px; }
+.frame { background: var(--background); padding: 16px; }
+.frame.desk { width: 1080px; }
+.frame.cel { width: 390px; }
+.abaixo { margin-top: 12px; border: 1px dashed var(--grid-line); border-radius: 10px; height: 44px; display: flex; align-items: center; padding: 0 14px; color: var(--muted-foreground); font-size: 12px; }
+
+.avaliacao { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--border); }
+.avaliacao > div { padding: 12px 20px 14px; min-width: 0; }
+.avaliacao > div + div { border-left: 1px solid var(--border); }
+.avaliacao h4 { margin: 0 0 4px; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted-foreground); font-weight: 600; }
+.avaliacao ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+.custo { grid-column: 1 / -1; border-top: 1px solid var(--border); border-left: 0 !important; font-size: 13px; color: var(--muted-foreground); }
+.custo b { color: var(--foreground); font-weight: 500; }
+
+.recomendacao { background: var(--surface); border: 1px solid color-mix(in oklab, var(--success) 45%, var(--border)); border-radius: 12px; padding: 18px 20px; }
+.recomendacao h2 { margin: 0 0 8px; font-size: 17px; font-weight: 600; display: flex; gap: 10px; align-items: center; }
+.recomendacao p, .recomendacao li { max-width: 110ch; }
+.recomendacao ul { padding-left: 18px; margin: 6px 0; }
+footer { color: var(--muted-foreground); font-size: 12.5px; max-width: 110ch; }
+
+/* ── Ícones ── */
+svg.i { width: 24px; height: 24px; flex: none; }
+svg.i4 { width: 16px; height: 16px; flex: none; }
+svg.i35 { width: 14px; height: 14px; flex: none; }
+svg.i3 { width: 12px; height: 12px; flex: none; }
+
+/* ── Badge do @gia-cb/ui (variantes success | destructive | secondary) ── */
+.bd { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; border: 1px solid transparent; padding: 2px 8px; font-size: 12px; font-weight: 500; line-height: 16px; white-space: nowrap; }
+.bd-success { border-color: color-mix(in oklab, var(--success) 30%, transparent); background: color-mix(in oklab, var(--success) 15%, transparent); color: var(--success); }
+.bd-destructive { border-color: color-mix(in oklab, var(--destructive) 30%, transparent); background: color-mix(in oklab, var(--destructive) 15%, transparent); color: var(--destructive); }
+.bd-secondary { background: var(--muted); color: var(--foreground); }
+
+.evo { display: inline-flex; align-items: center; gap: 2px; font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.evo.ok { color: var(--success); }
+.evo.ruim { color: var(--destructive); }
+
+/* ── StatCard do @gia-cb/ui, como entregue ──
+   flex items-center gap-3 rounded-xl border border-border bg-surface p-3 shadow-sm sm:gap-4 sm:p-6
+   pill: shrink-0 rounded-lg p-2 sm:p-3 · ícone h-4 w-4 sm:h-6 sm:w-6
+   valor: text-base font-bold sm:text-2xl · rótulo: line-clamp-2 text-[10px] font-medium uppercase
+   leading-tight tracking-wide text-muted-foreground sm:text-xs sm:leading-normal */
+.sc { display: flex; align-items: center; gap: 16px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); padding: 24px; box-shadow: var(--sombra); min-width: 0; }
+.sc-ic { flex: none; border-radius: 8px; padding: 12px; display: grid; place-items: center; }
+.sc-ic svg { width: 24px; height: 24px; }
+.sc-tx { min-width: 0; flex: 1; }
+.sc-v { font-size: 24px; line-height: 32px; font-weight: 700; white-space: nowrap; overflow: hidden; }
+.sc-l { font-size: 12px; line-height: 1.5; font-weight: 500; text-transform: uppercase; letter-spacing: 0.025em; color: var(--muted-foreground); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.cel .sc { gap: 12px; padding: 12px; }
+.cel .sc-ic { padding: 8px; }
+.cel .sc-ic svg { width: 16px; height: 16px; }
+.cel .sc-v { font-size: 16px; line-height: 24px; }
+.cel .sc-l { font-size: 10px; line-height: 1.25; }
+.ic-blue { background: var(--sc-blue-bg); color: var(--sc-blue-fg); }
+.ic-amber { background: var(--sc-amber-bg); color: var(--sc-amber-fg); }
+.ic-rose { background: var(--sc-rose-bg); color: var(--sc-rose-fg); }
+.ic-indigo { background: var(--sc-indigo-bg); color: var(--sc-indigo-fg); }
+.ic-slate { background: var(--muted); color: var(--muted-foreground); }
+
+.g4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.cel .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+
+/* ── B: detalhes por fora do StatCard ── */
+.col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.det { border-radius: 8px; background: color-mix(in oklab, var(--muted) 60%, transparent); padding: 10px 12px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; font-size: 12px; line-height: 16px; align-items: baseline; }
+.det .dt { color: var(--muted-foreground); margin: 0; }
+.det .dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
+.det .selo { grid-column: 1 / -1; margin-top: 4px; }
+.cel .det { padding: 8px 10px; gap: 3px 8px; font-size: 11.5px; }
+
+/* ── C: barra de indicadores (padrão 3, BarraIndicadores) ── */
+.bi-pilha { display: flex; flex-direction: column; gap: 12px; }
+.bi-cab { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; margin: 0 0 6px 2px; }
+.bi-cab b { font-weight: 600; }
+.bi { container-type: inline-size; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); padding: 6px; box-shadow: var(--sombra); }
+.bi-grade { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px 4px; }
+@container (min-width: 24rem) { .bi-grade { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container (min-width: 42rem) { .bi-grade { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@container (min-width: 64rem) { .bi-grade { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.bi-it { display: flex; min-height: 44px; min-width: 0; align-items: center; gap: 10px; white-space: nowrap; border-radius: 8px; padding: 6px 8px; }
+.bi-ic { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 8px; }
+.bi-tx { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.bi-v { font-size: 16px; line-height: 24px; font-weight: 600; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; }
+.bi-r { font-size: 12px; color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; }
+.t-neutro { background: var(--muted); color: var(--muted-foreground); }  .v-neutro { color: var(--foreground); }
+.t-success { background: color-mix(in oklab, var(--success) 10%, transparent); color: var(--success); } .v-success { color: var(--success); }
+.t-destructive { background: color-mix(in oklab, var(--destructive) 10%, transparent); color: var(--destructive); } .v-destructive { color: var(--destructive); }
+.t-primary { background: color-mix(in oklab, var(--primary) 10%, transparent); color: var(--primary); } .v-primary { color: var(--primary); }
+.bi-mais { display: flex; min-height: 44px; align-items: center; justify-content: center; gap: 8px; border-radius: 8px; padding: 6px 12px; font: inherit; font-size: 14px; font-weight: 500; color: var(--muted-foreground); background: transparent; border: 0; cursor: pointer; }
+.bi-mais:hover { background: color-mix(in oklab, var(--muted) 60%, transparent); color: var(--foreground); }
+.bi-mais svg { transition: transform 200ms cubic-bezier(0.4, 0, 0.2, 1); }
+.bi-mais[aria-expanded="true"] svg { transform: rotate(180deg); }
+.bi-demais { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 320ms cubic-bezier(0.4, 0, 0.2, 1), opacity 320ms; }
+.bi-demais > div { overflow: hidden; }
+.bi-demais.aberta { grid-template-rows: 1fr; opacity: 1; }
+.bi-demais .bi-grade { border-top: 1px solid var(--border); margin-top: 4px; padding-top: 4px; }
+
+/* ── D: CartaoKpi (dashboard-contas) ── */
+.kp-col { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.kp { container-type: inline-size; display: flex; flex-direction: column; gap: 4px; min-width: 0; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); padding: 10px; }
+.kp-l1 { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.kp-rot { display: flex; min-width: 0; align-items: baseline; gap: 6px; }
+.kp-r { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; line-height: 1.25; color: var(--muted-foreground); }
+.kp-cod { display: none; flex: none; font-size: 10px; text-transform: uppercase; letter-spacing: 0.025em; color: color-mix(in oklab, var(--muted-foreground) 80%, transparent); }
+.kp-sp { display: none; width: 64px; height: 24px; flex: none; }
+@container (min-width: 17rem) { .kp-cod { display: inline; } }
+@container (min-width: 9rem) { .kp-sp { display: block; } }
+.kp-l2 { display: flex; min-width: 0; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+.kp-v { font-size: 24px; line-height: 1.25; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kp-var { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; gap: 0 4px; font-size: 12px; font-weight: 500; }
+.kp-var .r { font-weight: 400; color: var(--muted-foreground); }
+.kp-fora { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; padding-left: 2px; }
+.g4k { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.cel .g4k { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+
+/* ── E: grade compacta (padrão 21: tudo à esquerda) ── */
+.tb-card { border-radius: 12px; border: 1px solid var(--border); background: var(--surface); box-shadow: var(--sombra); overflow: hidden; }
+.tb-rolar { overflow-x: auto; }
+table.tb { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 13px; }
+.tb th, .tb td { text-align: left; white-space: nowrap; padding: 0 12px; }
+.tb th { height: 36px; background: var(--muted); color: var(--muted-foreground); font-size: 12px; font-weight: 600; border-bottom: 1px solid var(--grid-line); }
+.tb th + th { border-left: 1px solid var(--grid-line); }
+.tb td { height: 46px; font-variant-numeric: tabular-nums; border-bottom: 1px solid var(--border); }
+.tb tbody tr:nth-child(even) td { background: var(--grid-zebra); }
+.tb tbody tr:last-child td { border-bottom: 0; }
+.tb tbody td { background: var(--surface); }
+.tb .fixa { position: sticky; left: 0; z-index: 1; }
+.tb th.fixa { z-index: 2; }
+.tb .ut { display: flex; align-items: center; gap: 8px; }
+.tb .ut-ic { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; flex: none; }
+.tb .ut-tx { display: flex; flex-direction: column; line-height: 1.2; }
+.tb .ut-tx b { font-weight: 600; }
+.tb .ut-tx span { font-size: 11px; color: var(--muted-foreground); }
+.tb .forte { font-weight: 600; }
+.cel .tb { font-size: 12.5px; }
+
+@media (max-width: 760px) {
+  .avaliacao { grid-template-columns: 1fr; }
+  .avaliacao > div + div { border-left: 0; border-top: 1px solid var(--border); }
+  .palco { padding: 14px 12px 16px; }
+  .painel-topo, .ideia, .avaliacao > div { padding-left: 14px; padding-right: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .bi-demais, .bi-mais svg { transition: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Cartões do Painel: cinco formas de mostrar cada utilidade</h1>
+    <p>Aba <b>Painel</b> do Acompanhamento de Consumo, um cartão por utilidade. Exemplo: <b>01.CB GOIANIA</b>, período <b>jan–nov/2026</b>, último mês <b>novembro</b>, faturamento do mês <b>R$ 612.000,00</b>. Os números das quatro utilidades são os mesmos em todas as propostas; só muda a forma.</p>
+    <p>Cada proposta aparece na <b>área do módulo em desktop</b> (≈ 1.080 px, monitor de 1440 com o menu aberto) e no <b>celular</b> (390 px). A altura medida nesta página aparece ao lado de cada tela. Peças: <code>StatCard</code> e <code>Badge</code> do <code>@gia-cb/ui</code> 0.1.0-alpha.72; <code>BarraIndicadores</code> (padrão 3, <code>fechamento-ifood-mensal</code>); <code>CartaoKpi</code> (<code>dashboard-contas</code>).</p>
+    <p><b>Referência (o cartão de hoje no legado</b>, <code>legacy-gia/acompanhamento-consumos-legado/00-guia/img/painel.jpg</code> e <code>App.tsx</code> <code>MetricCard</code>): título e unidade, selo no canto, uma grade 2 × 2 com média, média do último trimestre, evolução e meta, e no rodapé o valor do último mês (≈ 180 px de altura). Não mostra o total do mês, e a loja sem gás do ar aparece com 0,0000 e “Meta batida” — aqui ela vira <b>Sem dado</b>. O conteúdo é o mesmo nas propostas abaixo; a forma segue o SDK e os padrões do workspace.</p>
+  </header>
+
+  <div class="controles">
+    <span><label>Tema</label><span class="seg" role="group" aria-label="Tema"><button type="button" data-tema="light" aria-pressed="false">Claro</button><button type="button" data-tema="dark" aria-pressed="false">Escuro</button></span></span>
+    <span class="mut" style="font-size:12px">Começa pelo tema do seu sistema.</span>
+  </div>
+
+  <section class="contas" aria-label="Contas do exemplo">
+    <h2>As contas do cartão (conceito §5, R5–R9)</h2>
+    <div><b>Total do mês</b>: soma dos consumos de novembro (água 669,99 m³).</div>
+    <div><b>Razão do mês</b> = consumo ÷ faturamento × 1.000 → 669,99 ÷ 612.000 × 1.000 = <b>1,0948</b> m³ por R$ 1.000.</div>
+    <div><b>Média</b> = média simples das razões de jan a nov = <b>1,2307</b>.</div>
+    <div><b>Último trimestre</b> = média das razões de set, out e nov = <b>1,1258</b>.</div>
+    <div><b>Evolução</b> = (trimestre − média) ÷ média = <b>−8,5%</b> (queda de consumo é bom: verde).</div>
+    <div><b>Meta</b> = trimestre × 95% = <b>1,0695</b>. Razão 1,0948 &gt; 1,0695 → <b>Meta não batida</b>. Loja sem o serviço → <b>Sem dado</b>.</div>
+  </section>
+
+  <div id="propostas"></div>
+
+  <section class="recomendacao" aria-labelledby="rec-t">
+    <h2 id="rec-t"><span class="letra">B</span>Recomendação</h2>
+    <p><b>Pela regra do workspace, A (o <code>StatCard</code> como o SDK entrega) é a recomendada por padrão.</b> Para este Painel, porém, ela não atende: o cartão precisa de <b>6 números e um selo</b> por utilidade, e o <code>StatCard</code> só tem um <code>value</code> e um <code>label</code>. Com A, total, média, trimestre, evolução, meta e o selo ficam fora da tela (ou viram 24 StatCards, ≈ 6 fileiras).</p>
+    <p><b>Recomendo B — StatCard + detalhes por fora</b>, porque:</p>
+    <ul>
+      <li>mantém o <code>StatCard</code> do SDK intacto (ícone e razão do mês) e usa o <code>Badge</code> do SDK no selo; nada é reimplementado, só composto;</li>
+      <li>mostra os 6 números e o selo de cada utilidade, lado a lado, sem depender de dica (funciona no toque — padrão 2);</li>
+      <li>é o “um cartão por utilidade” do conceito, em uma fileira no desktop (≈ 280 px) e em 2 × 2 no celular (≈ 460 px);</li>
+      <li>a explicação de cada número vai para a FAQ, como pede o padrão 3.</li>
+    </ul>
+    <p><b>Segunda opção: E (grade compacta)</b>, se a altura apertar com o gráfico e a grade de resumo logo abaixo: todos os números em ≈ 220 px e a comparação entre utilidades na coluna. Contra: lê como tabela (o Painel já tem uma) e no celular rola para o lado.</p>
+    <p class="mut">Se B for a escolhida: registrar no <code>docs/conceito.md</code> (§8) e abrir um questionamento à equipe do SDK pedindo um espaço para conteúdo extra no <code>StatCard</code> (<code>children</code> ou <code>footer</code>) — os detalhes e o selo entrariam dentro do cartão, em vez de compostos por fora.</p>
+  </section>
+
+  <footer>Documento interno de decisão (não vai para o usuário final). Números ilustrativos e coerentes entre si; a série mensal das razões usada no sparkline de D fecha com a média e o trimestre de cada utilidade.</footer>
+</div>
+
+<script>
+// ── Ícones lucide (desenhados à mão, viewBox 24) ──
+const ICONE = {
+  zap: '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
+  droplet: '<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>',
+  flame: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+  wind: '<path d="M12.8 19.6A2 2 0 1 0 14 16H2"/><path d="M17.5 8a2.5 2.5 0 1 1 2 4H2"/><path d="M9.8 4.4A2 2 0 1 1 11 8H2"/>',
+  'arrow-down-right': '<path d="m7 7 10 10"/><path d="M17 7v10H7"/>',
+  'arrow-up-right': '<path d="M7 7h10v10"/><path d="M7 17 17 7"/>',
+  'circle-check': '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+  'circle-x': '<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>',
+  'circle-minus': '<circle cx="12" cy="12" r="10"/><path d="M8 12h8"/>',
+  target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+  calendar: '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
+  sigma: '<path d="M18 7V5a1 1 0 0 0-1-1H6.5a.5.5 0 0 0-.4.8l4.5 6a2 2 0 0 1 0 2.4l-4.5 6a.5.5 0 0 0 .4.8H17a1 1 0 0 0 1-1v-2"/>',
+  'chevron-down': '<path d="m6 9 6 6 6-6"/>',
+  minus: '<path d="M5 12h14"/>',
+};
+const svg = (n, cls = 'i') =>
+  `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONE[n]}</svg>`;
+
+// ── Dados: 01.CB GOIANIA, jan–nov/2026, faturamento de nov R$ 612.000,00 ──
+// Razão = consumo ÷ faturamento × 1.000. As séries fecham com média (11 meses) e trimestre (set–nov).
+const U = [
+  { id: 'energia', nome: 'Energia', curto: 'Energia', un: 'kWh', icone: 'zap', sc: 'amber',
+    total: '43.180 kWh', razao: '70,5556', media: '78,4120', tri: '74,9015', evo: '−4,5%', evoN: -1, meta: '71,1564', selo: 'batida',
+    serie: [81.2, 80.45, 79.9, 78.6, 77.85, 79.1, 80.35, 80.3775, 77.912, 76.2369, 70.5556] },
+  { id: 'agua', nome: 'Água', curto: 'Água', un: 'm³', icone: 'droplet', sc: 'blue',
+    total: '669,99 m³', razao: '1,0948', media: '1,2307', tri: '1,1258', evo: '−8,5%', evoN: -1, meta: '1,0695', selo: 'nao',
+    serie: [1.312, 1.2985, 1.284, 1.261, 1.2475, 1.239, 1.2552, 1.2631, 1.1402, 1.1424, 1.0948] },
+  { id: 'gas', nome: 'Gás de cozinha', curto: 'Gás de cozinha', un: 'm³', icone: 'flame', sc: 'rose',
+    total: '3.318,40 m³', razao: '5,4222', media: '5,6105', tri: '5,7420', evo: '+2,3%', evoN: 1, meta: '5,4549', selo: 'batida',
+    serie: [5.48, 5.52, 5.61, 5.58, 5.49, 5.55, 5.62, 5.6395, 5.881, 5.9228, 5.4222] },
+  { id: 'ar', nome: 'Gás do ar-condicionado', curto: 'Gás do ar', un: 'm³', icone: 'wind', sc: 'slate',
+    total: '—', razao: '—', media: '—', tri: '—', evo: '—', evoN: null, meta: '—', selo: 'sem', serie: null },
+];
+const unid = (u) => `${u.un} por R$ 1.000`;
+
+const SELO = {
+  batida: ['success', 'circle-check', 'Meta batida'],
+  nao: ['destructive', 'circle-x', 'Meta não batida'],
+  sem: ['secondary', 'circle-minus', 'Sem dado'],
+};
+const badge = (u) => { const [v, i, t] = SELO[u.selo]; return `<span class="bd bd-${v}">${svg(i, 'i3')}${t}</span>`; };
+const evolucao = (u) => u.evoN == null
+  ? '<span class="mut">—</span>'
+  : `<span class="evo ${u.evoN < 0 ? 'ok' : 'ruim'}">${svg(u.evoN < 0 ? 'arrow-down-right' : 'arrow-up-right', 'i35')}${u.evo}</span>`;
+
+// ── A · StatCard como o SDK entrega ──
+const statCard = (u) =>
+  `<div class="sc"><div class="sc-ic ic-${u.sc}">${svg(u.icone)}</div><div class="sc-tx"><div class="sc-v">${u.razao}</div><div class="sc-l">${u.curto} · ${unid(u)}</div></div></div>`;
+const pA = () => `<div class="g4">${U.map(statCard).join('')}</div>`;
+
+// ── B · StatCard + detalhes e selo por fora ──
+const pB = () => `<div class="g4">${U.map((u) => `<div class="col">${statCard(u)}
+  <div class="det"><span class="dt">total</span><span class="dd">${u.total}</span><span class="dt">média</span><span class="dd">${u.media}</span><span class="dt">trimestre</span><span class="dd">${u.tri}</span><span class="dt">evolução</span><span class="dd">${evolucao(u)}</span><span class="dt">meta</span><span class="dd">${u.meta}</span><span class="selo">${badge(u)}</span></div></div>`).join('')}</div>`;
+
+// ── C · BarraIndicadores (padrão 3), uma por utilidade ──
+const tomRazao = (u) => (u.selo === 'batida' ? 'success' : u.selo === 'nao' ? 'destructive' : 'neutro');
+const tomEvo = (u) => (u.evoN == null ? 'neutro' : u.evoN < 0 ? 'success' : 'destructive');
+const item = (icone, tom, valor, rotulo) =>
+  `<div class="bi-it"><span class="bi-ic t-${tom}">${svg(icone, 'i4')}</span><span class="bi-tx"><span class="bi-v v-${tom}">${valor}</span><span class="bi-r">${rotulo}</span></span></div>`;
+const pC = () => `<div class="bi-pilha">${U.map((u) => `<div>
+  <div class="bi-cab"><b>${u.nome}</b><span class="mut">· ${unid(u)}</span>${badge(u)}</div>
+  <div class="bi"><div class="bi-grade" role="group" aria-label="${u.nome}">
+    ${item(u.icone, tomRazao(u), u.razao, 'razão do mês')}
+    ${item(u.evoN != null && u.evoN > 0 ? 'arrow-up-right' : 'arrow-down-right', tomEvo(u), u.evo, 'evolução')}
+    ${item('target', 'neutro', u.meta, 'meta (95%)')}
+    ${item('calendar', 'neutro', u.tri, 'último trimestre')}
+    <button type="button" class="bi-mais" aria-expanded="false">Ver todos os totais (+2)${svg('chevron-down', 'i4')}</button>
+  </div><div class="bi-demais"><div><div class="bi-grade">
+    ${item(u.icone, 'neutro', u.total, 'total do mês')}
+    ${item('sigma', 'neutro', u.media, 'média do período')}
+  </div></div></div></div></div>`).join('')}</div>`;
+
+// ── D · CartaoKpi (dashboard-contas) + selo por fora ──
+function sparkline(serie) {
+  if (!serie) return '';
+  const w = 64, h = 24, min = Math.min(...serie), max = Math.max(...serie);
+  const x = (i) => 1 + (i * (w - 2)) / (serie.length - 1);
+  const y = (v) => h - 2 - ((v - min) / (max - min || 1)) * (h - 4);
+  const d = serie.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+  const ult = serie.length - 1;
+  return `<svg class="kp-sp" viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="${d}" fill="none" stroke="var(--muted-foreground)" stroke-opacity="0.6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${x(ult)}" cy="${y(serie[ult])}" r="2.5" fill="var(--primary)"/></svg>`;
+}
+const pD = () => `<div class="g4k">${U.map((u) => `<div class="kp-col"><div class="kp">
+  <div class="kp-l1"><span class="kp-rot"><span class="kp-r">${u.curto} · ${u.un}/R$ 1.000</span><span class="kp-cod">meta ${u.meta}</span></span>${sparkline(u.serie)}</div>
+  <div class="kp-l2"><span class="kp-v">${u.razao}</span>${u.evoN == null
+    ? '<span class="kp-var r mut">— sem dado no período</span>'
+    : `<span class="kp-var"><span class="evo ${u.evoN < 0 ? 'ok' : 'ruim'}">${svg(u.evoN < 0 ? 'arrow-down-right' : 'arrow-up-right', 'i35')}${u.evo}</span><span class="r">trim. × média</span></span>`}</div>
+  </div><div class="kp-fora">${badge(u)}<span class="mut">${u.total === '—' ? '' : u.total + ' no mês'}</span></div></div>`).join('')}</div>`;
+
+// ── E · Grade compacta utilidade × indicador (tudo à esquerda) ──
+const pE = () => `<div class="tb-card"><div class="tb-rolar"><table class="tb">
+  <thead><tr><th class="fixa">Utilidade</th><th>Razão do mês</th><th>Situação</th><th>Meta</th><th>Último trimestre</th><th>Média do período</th><th>Evolução</th><th>Total do mês</th></tr></thead>
+  <tbody>${U.map((u) => `<tr>
+    <td class="fixa"><span class="ut"><span class="ut-ic t-neutro">${svg(u.icone, 'i4')}</span><span class="ut-tx"><b>${u.curto}</b><span>${unid(u)}</span></span></span></td>
+    <td class="forte">${u.razao}</td><td>${badge(u)}</td><td>${u.meta}</td><td>${u.tri}</td><td>${u.media}</td><td>${evolucao(u)}</td><td>${u.total}</td>
+  </tr>`).join('')}</tbody></table></div></div>`;
+
+// ── As cinco propostas ──
+const P = [
+  { l: 'A', t: 'StatCard puro (SDK)', tags: ['<span class="tag sdk">SDK como entregue</span>', '<span class="tag">padrão do workspace</span>'],
+    ideia: 'Um <b>StatCard</b> por utilidade, sem nada por fora. Props: <code>icon</code> (Zap, Droplet, Flame, Wind), <code>iconColor</code> (amber, blue, rose; <code>slate</code> quando não há dado), <code>value</code> = razão do mês, <code>label</code> = “Água · m³ por R$ 1.000”.',
+    desenho: pA, alt: ['≈ 120 px', '≈ 160 px'],
+    pro: ['Zero código novo: o componente do SDK, igual ao resto do portal.', 'Mais baixo de todos; deixa a altura para o gráfico e a grade de resumo.'],
+    contra: ['Mostra 1 dos 6 números: total, média, trimestre, evolução e meta ficam fora.', 'Sem lugar para o selo de meta (o <code>label</code> é texto puro); para tudo seriam 24 StatCards (≈ 640 px).'],
+    pecas: '<code>StatCard</code> × 4.' },
+  { l: 'B', t: 'StatCard + detalhes por fora', tags: ['<span class="tag rec">recomendada</span>'],
+    ideia: 'O mesmo <b>StatCard</b> de A (props idênticas) e, logo abaixo, uma lista curta com total, média, trimestre, evolução e meta, mais o <b>Badge</b> do SDK com o selo (<code>variant</code> success / destructive / secondary).',
+    desenho: pB, alt: ['≈ 280 px', '≈ 460 px'],
+    pro: ['Os 6 números e o selo à vista, sem dica: funciona no toque.', 'StatCard e Badge do SDK sem alteração; só a lista é composição do módulo.'],
+    contra: ['Duas caixas por utilidade (o cartão e a lista) em vez de um cartão só.', 'No celular, 2 × 2 com ≈ 460 px: começa fechado (padrão 3).'],
+    pecas: '<code>StatCard</code> × 4 + <code>Badge</code> × 4 + lista (<code>&lt;dl&gt;</code> com tokens).' },
+  { l: 'C', t: 'Barra de indicadores por utilidade', tags: ['<span class="tag">padrão 3</span>'],
+    ideia: 'Uma <b>BarraIndicadores</b> por utilidade, com o nome e o <b>Badge</b> do selo por cima. Ficam à vista os 4 principais (razão, evolução, meta, trimestre) e o botão “Ver todos os totais (+2)” abre total do mês e média (prop <code>principais</code>). Clique no botão para ver.',
+    desenho: pC, alt: ['≈ 420 px', '≈ 1.260 px'],
+    pro: ['Visual de totais já aprovado nos módulos de fechamento; cor com sentido (razão e evolução).', 'Cópia idêntica do componente (padrão 16), sem mexer nele.'],
+    contra: ['Total e média escondidos atrás do botão; a grade só fica em 1 linha com área ≥ 1.024 px (abaixo disso, 2 linhas por utilidade).', 'Altíssima no celular (≈ 1.260 px); o clique-filtra do padrão 3 não tem tabela para filtrar aqui.'],
+    pecas: '<code>BarraIndicadores</code> × 4 (cópia do <code>fechamento-ifood-mensal</code>) + <code>Badge</code> × 4.' },
+  { l: 'D', t: 'CartaoKpi com sparkline', tags: ['<span class="tag">dashboard-contas</span>'],
+    ideia: 'O <b>CartaoKpi</b> do <code>dashboard-contas</code>: rótulo, <code>codigo</code> = “meta 1,0695”, <code>valor</code> = razão, <code>variacao</code> = evolução (<code>melhorQuando="menor"</code>), <code>serie</code> = razões de jan a nov no sparkline. Por fora, o <b>Badge</b> e o total do mês.',
+    desenho: pD, alt: ['≈ 125 px', '≈ 310 px'],
+    pro: ['Mostra a tendência do período (sparkline) num cartão baixo.', 'Evolução com seta e cor, já com a regra “menor é melhor”.'],
+    contra: ['Média e trimestre só na dica (<code>ajuda</code>), que não abre no toque; no celular a meta some (o <code>codigo</code> sai abaixo de 17rem).', 'O CartaoKpi usa <code>Tooltip</code> direto (padrão 2 pede o <code>Dica</code>) e não é componente de referência: a cópia teria de mudar.'],
+    pecas: '<code>CartaoKpi</code> + <code>Sparkline</code> × 4 (cópia do <code>dashboard-contas</code>) + <code>Badge</code> × 4.' },
+  { l: 'E', t: 'Grade compacta utilidade × indicador', tags: ['<span class="tag">segunda opção</span>'],
+    ideia: 'Uma tabela pequena: uma linha por utilidade e uma coluna por número, com o selo (<b>Badge</b>) logo depois da razão. Tudo alinhado à esquerda (padrão 21). Pode ser o <b>DataReport</b> do SDK, se ele aceitar sem barra de ferramentas e sem paginação; senão, tabela simples com os tokens da grade.',
+    desenho: pE, alt: ['≈ 220 px', '≈ 240 px (rola para o lado)'],
+    pro: ['Os 24 números e os 4 selos em ≈ 220 px; compara utilidades na mesma coluna.', 'Quase a mesma altura no celular, com a coluna da utilidade fixa.'],
+    contra: ['Lê como tabela, não como cartão; o Painel já tem a grade de resumo logo abaixo.', 'No celular só a razão e o selo aparecem sem rolar para o lado.'],
+    pecas: '<code>DataReport</code> (ou tabela com tokens) + <code>Badge</code> × 4.' },
+];
+
+const raiz = document.getElementById('propostas');
+raiz.innerHTML = P.map((p) => `
+<section class="painel" aria-labelledby="t${p.l}">
+  <div class="painel-topo"><span class="letra">${p.l}</span><h2 id="t${p.l}">${p.t}</h2>${p.tags.join('')}</div>
+  <p class="ideia">${p.ideia}</p>
+  <div class="palco">
+    <div class="tela"><p class="tela-cap"><b>Desktop</b><span>área do módulo ≈ 1.080 px</span><span>· altura ${p.alt[0]}</span><span class="medida" data-m="${p.l}d"></span></p>
+      <div class="rolar"><div class="frame desk"><div class="mock" id="m${p.l}d">${p.desenho()}</div><div class="abaixo">gráfico do período começa aqui</div></div></div></div>
+    <div class="tela"><p class="tela-cap"><b>Celular</b><span>390 px</span><span>· altura ${p.alt[1]}</span><span class="medida" data-m="${p.l}c"></span></p>
+      <div class="rolar"><div class="frame cel"><div class="mock" id="m${p.l}c">${p.desenho()}</div><div class="abaixo">gráfico do período começa aqui</div></div></div></div>
+  </div>
+  <div class="avaliacao">
+    <div><h4>A favor</h4><ul>${p.pro.map((x) => `<li>${x}</li>`).join('')}</ul></div>
+    <div><h4>Contra</h4><ul>${p.contra.map((x) => `<li>${x}</li>`).join('')}</ul></div>
+    <div class="custo"><b>Peças:</b> ${p.pecas} <b>Altura:</b> ${p.alt[0]} no desktop · ${p.alt[1]} no celular.</div>
+  </div>
+</section>`).join('');
+
+// Altura medida de cada desenho nesta página.
+function medir() {
+  document.querySelectorAll('.medida').forEach((el) => {
+    const m = document.getElementById('m' + el.dataset.m);
+    el.textContent = m ? `(medido aqui: ${m.offsetHeight} px)` : '';
+  });
+}
+
+// Botão “Ver todos os totais” da proposta C (mesma animação do Recolhivel).
+raiz.addEventListener('click', (ev) => {
+  const b = ev.target.closest('.bi-mais');
+  if (!b) return;
+  const aberta = b.getAttribute('aria-expanded') !== 'true';
+  b.setAttribute('aria-expanded', String(aberta));
+  b.firstChild.textContent = aberta ? 'Ocultar os demais totais' : 'Ver todos os totais (+2)';
+  b.closest('.bi').querySelector('.bi-demais').classList.toggle('aberta', aberta);
+  setTimeout(medir, 360);
+});
+
+// Tema: começa pelo sistema; os botões fixam claro ou escuro.
+const html = document.documentElement;
+const botoes = document.querySelectorAll('[data-tema]');
+function marcar() {
+  const atual = html.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  botoes.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tema === atual)));
+}
+botoes.forEach((b) => b.addEventListener('click', () => { html.dataset.theme = b.dataset.tema; marcar(); }));
+marcar();
+medir();
+window.addEventListener('load', medir);
+</script>
+</body>
+</html>

@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grade de resumo — propostas</title>
+<style>
+/* Tokens copiados de @gia-cb/ui 0.1.0-alpha.72 (dist/styles.css): tema claro (@theme) e escuro (.dark).
+   Os "soft" do SDK apontam para a paleta do Tailwind (green/red 50…950); os valores abaixo são os dela. */
+:root, .tema-claro {
+  --color-background: oklch(0.965 0.005 250);
+  --color-foreground: oklch(0.18 0.02 250);
+  --color-surface: oklch(1 0 0);
+  --color-muted: oklch(0.965 0.005 250);
+  --color-muted-foreground: oklch(0.535 0.02 250);
+  --color-border: oklch(0.925 0.008 250);
+  --color-grid-zebra: oklch(0.972 0.004 250);
+  --color-grid-line: oklch(0.9 0.008 250);
+  --color-input: oklch(0.895 0.01 250);
+  --color-primary: oklch(0.55 0.21 261);
+  --color-destructive: oklch(0.6 0.22 25);
+  --color-success: oklch(0.65 0.15 150);
+  --color-warning: oklch(0.7 0.16 70);
+  --color-success-soft: oklch(0.982 0.018 155.8);
+  --color-success-soft-foreground: oklch(0.527 0.154 150.1);
+  --color-success-soft-border: oklch(0.925 0.084 156);
+  --color-destructive-soft: oklch(0.971 0.013 17.4);
+  --color-destructive-soft-foreground: oklch(0.505 0.213 27.5);
+  --color-destructive-soft-border: oklch(0.885 0.062 18.3);
+  color-scheme: light;
+}
+.tema-escuro {
+  --color-background: oklch(0.13 0.018 250);
+  --color-foreground: oklch(0.97 0.005 250);
+  --color-surface: oklch(0.18 0.02 250);
+  --color-muted: oklch(0.245 0.02 250);
+  --color-muted-foreground: oklch(0.665 0.02 250);
+  --color-border: oklch(0.245 0.02 250);
+  --color-grid-zebra: oklch(0.208 0.02 250);
+  --color-grid-line: oklch(0.325 0.02 250);
+  --color-input: oklch(0.31 0.02 250);
+  --color-primary: oklch(0.63 0.2 260);
+  --color-destructive: oklch(0.65 0.22 25);
+  --color-success: oklch(0.7 0.14 150);
+  --color-warning: oklch(0.78 0.16 70);
+  --color-success-soft: color-mix(in oklab, oklch(0.266 0.065 152.9) 40%, transparent);
+  --color-success-soft-foreground: oklch(0.871 0.15 154.4);
+  --color-success-soft-border: color-mix(in oklab, oklch(0.448 0.119 151.3) 60%, transparent);
+  --color-destructive-soft: color-mix(in oklab, oklch(0.258 0.092 26) 40%, transparent);
+  --color-destructive-soft-foreground: oklch(0.808 0.114 19.6);
+  --color-destructive-soft-border: color-mix(in oklab, oklch(0.444 0.177 26.9) 60%, transparent);
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-background: oklch(0.13 0.018 250); --color-foreground: oklch(0.97 0.005 250);
+    --color-surface: oklch(0.18 0.02 250); --color-muted: oklch(0.245 0.02 250);
+    --color-muted-foreground: oklch(0.665 0.02 250); --color-border: oklch(0.245 0.02 250);
+    --color-grid-zebra: oklch(0.208 0.02 250); --color-grid-line: oklch(0.325 0.02 250);
+    --color-input: oklch(0.31 0.02 250); --color-primary: oklch(0.63 0.2 260);
+    --color-destructive: oklch(0.65 0.22 25); --color-success: oklch(0.7 0.14 150); --color-warning: oklch(0.78 0.16 70);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --color-background: oklch(0.13 0.018 250); --color-foreground: oklch(0.97 0.005 250);
+  --color-surface: oklch(0.18 0.02 250); --color-muted: oklch(0.245 0.02 250);
+  --color-muted-foreground: oklch(0.665 0.02 250); --color-border: oklch(0.245 0.02 250);
+  --color-grid-zebra: oklch(0.208 0.02 250); --color-grid-line: oklch(0.325 0.02 250);
+  --color-input: oklch(0.31 0.02 250); --color-primary: oklch(0.63 0.2 260);
+  --color-destructive: oklch(0.65 0.22 25); --color-success: oklch(0.7 0.14 150); --color-warning: oklch(0.78 0.16 70);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--color-background); color: var(--color-foreground);
+  font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  font-size: 14px; line-height: 1.5; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px;
+  background: var(--color-muted); border-radius: 4px; padding: 0 4px; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 28px 16px 64px; display: flex; flex-direction: column; gap: 24px; }
+header h1 { margin: 0 0 6px; font-size: 24px; font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; }
+header p { margin: 0 0 6px; color: var(--color-muted-foreground); max-width: 82ch; }
+.sticky { position: sticky; top: 0; z-index: 5; background: var(--color-background); padding: 10px 0;
+  border-bottom: 1px solid var(--color-border); display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; }
+.sticky label { font-size: 12px; color: var(--color-muted-foreground); margin-right: 6px; }
+.seg { display: inline-flex; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 8px; padding: 3px; gap: 3px; }
+.seg button { font: inherit; font-size: 12.5px; color: var(--color-muted-foreground); background: transparent; border: 0;
+  border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--color-muted); color: var(--color-foreground); font-weight: 600; }
+.seg button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
+
+.regra { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 12px; padding: 16px 18px; }
+.regra h2 { margin: 0 0 6px; font-size: 15px; }
+.regra p, .regra li { color: var(--color-muted-foreground); font-size: 13px; }
+.regra ul { margin: 6px 0 0; padding-left: 18px; }
+
+.painel { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 12px; overflow: hidden; }
+.painel-topo { display: flex; gap: 12px; align-items: baseline; padding: 16px 20px 2px; flex-wrap: wrap; }
+.letra { font-family: ui-monospace, monospace; font-size: 12px; font-weight: 600; color: var(--color-surface);
+  background: var(--color-foreground); border-radius: 5px; padding: 1px 7px; }
+.painel h2 { margin: 0; font-size: 17px; font-weight: 600; }
+.tag { font-size: 11px; letter-spacing: .04em; text-transform: uppercase; border-radius: 999px; padding: 1px 8px;
+  color: var(--color-primary); border: 1px solid color-mix(in oklab, var(--color-primary) 45%, transparent); }
+.tag.aviso { color: var(--color-warning); border-color: color-mix(in oklab, var(--color-warning) 45%, transparent); }
+.ideia { padding: 0 20px; margin: 4px 0 0; color: var(--color-muted-foreground); max-width: 90ch; }
+.props { padding: 0 20px; margin: 6px 0 0; font-size: 12.5px; color: var(--color-muted-foreground); }
+.previa { padding: 16px 20px; display: flex; flex-direction: column; gap: 16px; }
+.quadro { border-radius: 10px; padding: 14px; background: var(--color-background); color: var(--color-foreground);
+  border: 1px solid var(--color-border); min-width: 0; }
+.quadro > .rot { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--color-muted-foreground);
+  margin: 0 0 8px; font-weight: 600; }
+.celulares { display: flex; flex-wrap: wrap; gap: 16px; }
+.celular { width: 390px; max-width: 100%; border-radius: 28px; padding: 14px 16px 18px; border: 6px solid var(--color-grid-line); }
+.celular .lista { max-height: 520px; overflow: auto; }
+.ficha { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; padding: 12px 20px 16px; border-top: 1px solid var(--color-border); font-size: 13px; }
+.ficha dt { color: var(--color-muted-foreground); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; padding-top: 2px; }
+.ficha dd { margin: 0; }
+
+/* ── Mock do DataReport (classes do SDK, alpha.72: th px-4 py-3 text-xs uppercase bg-muted; td px-4 py-3) ── */
+.dr { background: var(--color-surface); color: var(--color-foreground); border: 1px solid var(--color-border);
+  border-radius: 12px; box-shadow: 0 1px 2px rgb(0 0 0 / .05); overflow: hidden; min-width: 0; }
+.dr-topo { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-start; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--color-border); }
+.dr-titulo { font-size: 15px; font-weight: 600; }
+.dr-sub { font-size: 12px; color: var(--color-muted-foreground); display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; margin-top: 2px; }
+.dr-acoes { display: flex; gap: 6px; }
+.dr-acoes span { width: 32px; height: 32px; border: 1px solid var(--color-input); border-radius: 6px; display: grid; place-items: center; color: var(--color-muted-foreground); }
+.dr-rolagem { overflow: auto; }
+.dr table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 14px; }
+.dr th { position: sticky; top: 0; white-space: nowrap; background: var(--color-muted); padding: 12px 16px; text-align: left;
+  font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .025em; color: var(--color-muted-foreground);
+  border-bottom: 1px solid var(--color-grid-line); }
+.dr td { padding: 12px 16px; text-align: left; vertical-align: middle; white-space: nowrap; color: var(--color-muted-foreground);
+  border-bottom: 1px solid color-mix(in oklab, var(--color-border) 50%, transparent); }
+.dr th + th, .dr td + td { border-left: 1px solid color-mix(in oklab, var(--color-grid-line) 70%, transparent); }
+.dr tbody tr:nth-child(even) td { background: var(--color-grid-zebra); }
+.dr td.fixa, .dr th.fixa { position: sticky; left: 0; z-index: 2; background: var(--color-surface); border-right: 2px solid var(--color-grid-line); }
+.dr th.fixa { z-index: 3; background: var(--color-muted); }
+.dr tbody tr:nth-child(even) td.fixa { background: var(--color-grid-zebra); }
+.dr-rodape { border-top: 1px solid var(--color-border); padding: 10px 16px; font-size: 12px; color: var(--color-muted-foreground); }
+.dr ul.cards { list-style: none; margin: 0; padding: 0; }
+.dr ul.cards li { padding: 12px; border-bottom: 1px solid var(--color-border); }
+.num { font-variant-numeric: tabular-nums; }
+.mes { color: var(--color-foreground); font-weight: 500; }
+
+/* Bloco de calor (A, C): pintado DENTRO do padding da célula — o SDK não tem classe por célula */
+.hc { display: flex; align-items: baseline; gap: 8px; border-radius: 6px; padding: 2px 8px; color: var(--color-foreground); font-variant-numeric: tabular-nums; }
+.hc.duas { flex-direction: column; gap: 0; padding: 4px 8px; }
+.pc { display: inline-flex; align-items: center; gap: 2px; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.pc.sobe { color: var(--color-destructive-soft-foreground); }
+.pc.desce { color: var(--color-success-soft-foreground); }
+.pc.neutro { color: var(--color-muted-foreground); font-weight: 500; }
+.pc svg { width: 12px; height: 12px; }
+.pordia { font-size: 12px; color: var(--color-muted-foreground); display: flex; gap: 6px; align-items: center; }
+.selo { display: inline-flex; align-items: center; gap: 2px; border-radius: 999px; padding: 0 6px; font-size: 11px; font-weight: 600;
+  font-variant-numeric: tabular-nums; border: 1px solid transparent; margin-left: 8px; }
+.selo svg { width: 11px; height: 11px; }
+.selo.sobe { background: var(--color-destructive-soft); color: var(--color-destructive-soft-foreground); border-color: var(--color-destructive-soft-border); }
+.selo.desce { background: var(--color-success-soft); color: var(--color-success-soft-foreground); border-color: var(--color-success-soft-border); }
+.selo.neutro { background: var(--color-muted); color: var(--color-muted-foreground); }
+.vazio { color: var(--color-muted-foreground); }
+.ant td { color: var(--color-muted-foreground); font-size: 13px; }
+.legenda { display: inline-flex; align-items: center; gap: 3px; }
+.legenda i { display: inline-block; width: 16px; height: 10px; }
+.legenda i:first-child { border-radius: 3px 0 0 3px; } .legenda i:last-child { border-radius: 0 3px 3px 0; }
+
+/* Cards do celular */
+.card-mes { font-weight: 500; color: var(--color-foreground); margin-bottom: 6px; }
+.linha-ut { display: grid; grid-template-columns: 92px 1fr; align-items: center; gap: 8px; font-size: 13px; padding: 1px 0; }
+.linha-ut .r { color: var(--color-muted-foreground); font-size: 12px; }
+.ver { display: inline-flex; min-height: 44px; align-items: center; gap: 4px; font-size: 12px; color: var(--color-primary); }
+.ver svg { width: 12px; height: 12px; }
+.dl { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); gap: 4px 12px; font-size: 12px; }
+.dl dt { color: var(--color-muted-foreground); } .dl dd { margin: 0; color: var(--color-foreground); }
+.ladrilhos { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.ladrilho { border-radius: 8px; padding: 6px 8px; border: 1px solid var(--color-border); }
+.ladrilho .r { font-size: 11px; color: var(--color-muted-foreground); text-transform: uppercase; letter-spacing: .04em; }
+.ladrilho .v { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* Mapa (E) */
+.mapa svg { display: block; width: 100%; max-width: 760px; height: auto; }
+.mapa text { font-family: inherit; }
+.leg-mapa { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--color-muted-foreground); margin-top: 8px; }
+.leg-mapa i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -2px; margin-right: 5px; }
+
+.recomendacao { border: 2px solid var(--color-primary); border-radius: 12px; padding: 16px 20px; background: var(--color-surface); }
+.recomendacao h2 { margin: 0 0 6px; font-size: 17px; }
+.recomendacao p { margin: 6px 0; max-width: 92ch; }
+.dica { position: fixed; z-index: 30; pointer-events: none; background: var(--color-surface); color: var(--color-foreground);
+  border: 1px solid var(--color-border); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; min-width: 220px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / .2); opacity: 0; transition: opacity 120ms ease; }
+.dica.on { opacity: 1; }
+.dica b { display: block; margin-bottom: 4px; }
+.dica .l { display: flex; justify-content: space-between; gap: 16px; font-variant-numeric: tabular-nums; }
+.dica .l span:first-child { color: var(--color-muted-foreground); }
+@media (max-width: 560px) {
+  .painel-topo, .ideia, .props, .previa { padding-left: 12px; padding-right: 12px; }
+  .ficha { grid-template-columns: 1fr; padding: 12px; }
+  .quadro { padding: 10px; }
+  .celular { border-width: 4px; padding: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .dica { transition: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Grade de resumo com mapa de calor: cinco propostas</h1>
+    <p>Aba <b>Painel</b> do Acompanhamento de Consumo. Loja <b>01.CB GOIANIA</b>, jan a nov/2026: uma linha por mês, colunas de energia, água, gás da cozinha, gás do ar e faturamento. A cor de cada consumo segue a regra R10 do <code>conceito.md</code>.</p>
+    <p>Os números são de exemplo, mas com a ordem de grandeza da loja. Passe o mouse numa célula colorida para ver a conta (a dica só existe com mouse, padrão 2).</p>
+  </header>
+
+  <div class="sticky" role="group" aria-label="Controles">
+    <span><label>Tema das prévias</label><span class="seg"><button type="button" data-tema="claro" aria-pressed="true">Claro</button><button type="button" data-tema="escuro" aria-pressed="false">Escuro</button><button type="button" data-tema="ambos" aria-pressed="false">Os dois</button></span></span>
+  </div>
+
+  <section class="regra">
+    <h2>A regra da cor (R10) e a suposição em aberto</h2>
+    <p>Diferença = (valor − referência) ÷ referência. Até ±5% (o limite), a célula fica sem cor. Acima da referência fica vermelha, abaixo fica verde. A cor fica mais forte até 20 pontos além do limite (±25%). Sem referência ou sem serviço, a célula fica sem cor e mostra “—”.</p>
+    <ul>
+      <li><b>Suposição (§10, 1ª pergunta):</b> a célula mostra o <b>total do mês</b>, mas a cor compara a <b>média por dia</b> (total ÷ dias do mês) com a referência diária. Exemplo: água em nov/2026 = 669,99 m³ ÷ 30 dias = 22,33 m³/dia; contra 25 m³/dia, dá −10,7% (verde).</li>
+      <li>Referências padrão: energia 1.500 kWh/dia · água 25 m³/dia · gás da cozinha 115 m³/dia · gás do ar 50 m³/dia. A loja de exemplo não tem gás no ar (sem serviço).</li>
+      <li>Em todas as propostas o título e o valor de cada coluna ficam à esquerda, com números <code>tabular-nums</code> (padrão 21). Não há linha de total na tabela (padrão 3).</li>
+      <li><b>Como é hoje</b> (captura <code>00-guia/img/resumo.jpg</code> e <code>App.tsx</code> do legado): a célula inteira é pintada (vermelho ou verde com opacidade de 0,15 a 0,6, mesma régua da R10), e o número não traz sinal nem %. Os cabeçalhos dizem “kWh/dia” e “m³/dia”, mas o valor é o total do mês. Por isso quase tudo fica vermelho (S3/S4). O gás do ar sem serviço aparece como 0,00 e fica verde. Um botão “Período atual / Período anterior” troca a grade inteira para o ano anterior, e a ordem das colunas é Mês, Faturamento, Energia, Água, Gás cozinha, Gás ar. As propostas corrigem os rótulos (unidade do mês), mostram “—” no lugar do 0,00 verde e põem o sinal ao lado da cor.</li>
+    </ul>
+  </section>
+
+  <section class="painel" id="pA">
+    <div class="painel-topo"><span class="letra">A</span><h2>DataReport com a célula pintada</h2><span class="tag">SDK como entrega · recomendada</span></div>
+    <p class="ideia">O <code>DataReport</code> do SDK. O <code>cell</code> de cada utilidade pinta um bloco no tom da diferença e escreve o total do mês com a seta e o % ao lado. A média por dia fica na dica.</p>
+    <p class="props"><b>Props:</b> <code>columns</code> (utilidade: <code>cell</code> que pinta o bloco; <code>meta: { calculadora: 'numero', label }</code>; o % entra por CSS em <code>data-dif</code>, fora do texto, como o selo do padrão 6), <code>data</code>, <code>title</code>, <code>subtitle</code> (legenda), <code>countNoun="meses"</code>, <code>pageSize={12}</code>, <code>conditionalFilters={false}</code>, <code>calculadora={{ contexto }}</code>, <code>onExport</code>, <code>fillHeight</code>, <code>renderCard</code> no celular.</p>
+    <div class="previa" data-prev="A"></div>
+    <dl class="ficha">
+      <dt>Altura</dt><dd>≈ 680 px no monitor (cabeçalho 41 + 11 meses × 48 + barra e rodapé; o corpo rola dentro do card) · celular ≈ 175 px por mês.</dd>
+      <dt>Prós e contras</dt><dd><b>Prós:</b> é o componente do SDK, com calculadora, Exportar, tela cheia e ordenação, e o sinal e o % deixam a cor legível sem depender dela. <b>Contras:</b> o SDK não tem classe por célula, então a cor fica num bloco dentro do espaçamento da célula, e não na célula inteira. A média por dia só aparece na dica e na FAQ.</dd>
+    </dl>
+  </section>
+
+  <section class="painel" id="pB">
+    <div class="painel-topo"><span class="letra">B</span><h2>DataReport com selo de %</h2></div>
+    <p class="ideia">A célula fica sem fundo. O total vem em texto normal, seguido de um selo pequeno no tom <code>soft</code> do tema com a seta e o % da diferença.</p>
+    <p class="props"><b>Props:</b> as da A; o <code>cell</code> escreve o número e o selo (<code>success-soft</code> / <code>destructive-soft</code>; dentro do limite, selo cinza). No celular, o card padrão do SDK com <code>meta.mobile: 'primary'</code> só no Mês (o resto vai em “Ver mais 5 campos”).</p>
+    <div class="previa" data-prev="B"></div>
+    <dl class="ficha">
+      <dt>Altura</dt><dd>≈ 640 px no monitor (11 meses × 45) · celular ≈ 90 px por mês fechado, ≈ 200 px aberto.</dd>
+      <dt>Prós e contras</dt><dd><b>Prós:</b> a tabela fica limpa e o selo é exato e acessível, e não precisa de nenhum <code>renderCard</code>. <b>Contras:</b> sem fundo pintado, deixa de ser um mapa de calor: os meses ruins não saltam aos olhos ao varrer a tela. No celular é preciso abrir cada mês.</dd>
+    </dl>
+  </section>
+
+  <section class="painel" id="pC">
+    <div class="painel-topo"><span class="letra">C</span><h2>DataReport com a média por dia</h2></div>
+    <p class="ideia">Igual à A, mas o bloco tem duas linhas: o total do mês em cima e, embaixo, a média por dia e o %. A conta que dá a cor fica visível sem mouse.</p>
+    <p class="props"><b>Props:</b> as da A; o <code>cell</code> em duas linhas (a média por dia também fora do texto da célula, para a calculadora ler só o total). No celular, <code>renderCard</code> com um ladrilho por utilidade.</p>
+    <div class="previa" data-prev="C"></div>
+    <dl class="ficha">
+      <dt>Altura</dt><dd>≈ 870 px no monitor (11 meses × 66) · celular ≈ 190 px por mês.</dd>
+      <dt>Prós e contras</dt><dd><b>Prós:</b> responde “por que está vermelho?” na própria célula, até no toque, e deixa a suposição da média por dia explícita para a área validar. <b>Contras:</b> as linhas ficam mais altas (cabem uns 7 meses em monitor pequeno) e a tela fica com mais números.</dd>
+    </dl>
+  </section>
+
+  <section class="painel" id="pD">
+    <div class="painel-topo"><span class="letra">D</span><h2>DataReport transposto, com o ano anterior</h2></div>
+    <p class="ideia">As utilidades ficam nas linhas e os meses nas colunas, com uma linha de 2025 sem cor embaixo de cada utilidade, para ler a comparação com o ano anterior na vertical. É uma alternativa ao botão “Período atual / Período anterior” de hoje, que qualquer proposta pode manter com um <code>SegmentedControl</code> em <code>actions</code>.</p>
+    <p class="props"><b>Props:</b> <code>columns</code> = Utilidade + um mês por coluna (<code>cell</code> pintado como na A), <code>columnPinning={{ left: ['utilidade'] }}</code> (com <code>size</code>), <code>enableSorting={false}</code>, <code>mobileLayout="table"</code> (exceção de matriz, a justificar no PRD), <code>rowClassName</code> para apagar as linhas de 2025.</p>
+    <div class="previa" data-prev="D"></div>
+    <dl class="ficha">
+      <dt>Altura</dt><dd>≈ 550 px no monitor (9 linhas × 45) · celular ≈ 550 px, com rolagem para o lado.</dd>
+      <dt>Prós e contras</dt><dd><b>Prós:</b> é baixa, cabe acima do gráfico e traz o ano anterior de graça. <b>Contras:</b> com 11 a 12 meses, rola para o lado mesmo no monitor. A ordenação, o filtro por coluna e o card do celular perdem o sentido, e a linha de faturamento fica no meio dos consumos.</dd>
+    </dl>
+  </section>
+
+  <section class="painel" id="pE">
+    <div class="painel-topo"><span class="letra">E</span><h2>MapaDeCalor do reports-maestro</h2><span class="tag aviso">cópia — padrão 16</span></div>
+    <p class="ideia">O <code>MapaDeCalor</code> copiado sem alteração: meses nas linhas e utilidades nas colunas, com a diferença como valor e o semáforo em terços (verde, amarelo e vermelho) entre a menor e a maior diferença da pesquisa.</p>
+    <p class="props"><b>Props:</b> <code>linhas</code> (meses), <code>horas={[1, 2, 3, 4]}</code> (as utilidades), <code>celula</code> (<code>valor</code> = diferença; gás do ar <code>null</code>), <code>metrica="Diferença da referência"</code>, <code>formatar</code>, <code>formatarNaCelula</code>, <code>rotuloPoucos="sem serviço"</code>, <code>destacarMaior</code>. O faturamento fica fora do mapa.</p>
+    <div class="previa" data-prev="E"></div>
+    <dl class="ficha">
+      <dt>Altura</dt><dd>≈ 420 px no monitor · celular ≈ 430 px.</dd>
+      <dt>Prós e contras</dt><dd><b>Prós:</b> é o mapa mais compacto e visual, com dica por toque longo no celular. <b>Contras:</b> a régua em terços não é a R10 (+4,4% fica vermelho, e o amarelo não existe na regra), o eixo escreve “1h…4h” e o total do mês e o faturamento somem. Ajustar isso pede alterar a cópia, o que o padrão 16 proíbe, e ainda se perdem a calculadora e o Exportar.</dd>
+    </dl>
+  </section>
+
+  <section class="recomendacao">
+    <h2>Recomendação: A</h2>
+    <p><b>A</b> é o <code>DataReport</code> como o SDK entrega, como pede a regra geral do workspace. Ganha calculadora, Exportar, tela cheia, ordenação e cards sem componente novo. A cor segue a R10 ao pé da letra e vem sempre com a seta e o % em texto, então não depende só de vermelho e verde. O total do mês continua sendo o número principal, e a média por dia fica na dica, só com mouse, e na FAQ.</p>
+    <p>Se a área de negócio responder à §10 dizendo que a média por dia precisa ficar à vista, a troca para a <b>C</b> é só o <code>cell</code> das quatro colunas. A comparação com 2025 da <b>D</b> pode ir para o gráfico do Painel em vez da grade.</p>
+    <p>Ponto para a equipe do SDK: o <code>DataReport</code> não tem classe nem tom por célula (só <code>rowClassName</code>, e a doc dele desaconselha sangrar com margem negativa). Por isso o bloco fica dentro do espaçamento. Se a célula inteira pintada for desejada, vale um questionamento sobre <code>meta.cellClassName</code> ou equivalente.</p>
+  </section>
+</div>
+<div class="dica" id="dica" role="tooltip"></div>
+
+<script>
+const REF = { energia: 1500, agua: 25, gasCoz: 115, gasAr: 50 };
+const LIMITE = 0.05, FAIXA = 0.20;
+const UT = [
+  { k: 'energia', nome: 'Energia', cab: 'Energia (kWh)', un: 'kWh', casas: 0 },
+  { k: 'agua', nome: 'Água', cab: 'Água (m³)', un: 'm³', casas: 2 },
+  { k: 'gasCoz', nome: 'Gás cozinha', cab: 'Gás cozinha (m³)', un: 'm³', casas: 2 },
+  { k: 'gasAr', nome: 'Gás ar', cab: 'Gás ar (m³)', un: 'm³', casas: 2 },
+];
+// mês, dias, energia (kWh), água (m³), gás cozinha (m³), faturamento (R$). Gás do ar: loja sem o serviço.
+const BRUTO = [
+  ['jan', 31, 51840, 742.18, 3880.40, 648300],
+  ['fev', 28, 47320, 752.06, 3410.25, 571900],
+  ['mar', 31, 49910, 758.40, 3560.10, 603450],
+  ['abr', 30, 44700, 701.25, 3390.75, 587200],
+  ['mai', 31, 42160, 689.12, 3470.30, 622800],
+  ['jun', 30, 40350, 618.03, 3050.60, 598100],
+  ['jul', 31, 40920, 630.88, 3120.15, 655400],
+  ['ago', 31, 42780, 664.31, 3300.80, 640750],
+  ['set', 30, 45900, 759.70, 3420.45, 589300],
+  ['out', 31, 49290, 715.02, 3720.90, 634900],
+  ['nov', 30, 51600, 669.99, 3870.20, 612000],
+];
+const F25 = [1.04, 0.97, 1.06, 1.02, 1.08, 1.05, 0.99, 1.03, 1.07, 1.01, 1.05];
+const FAT25 = [0.93, 0.95, 0.91, 0.96, 0.92, 0.97, 0.94, 0.90, 0.95, 0.93, 0.96];
+const DIAS25 = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30];
+const MESES = BRUTO.map(([m, dias, energia, agua, gasCoz, fat], i) => ({
+  m, rot: m + '/2026', dias, fat, energia, agua, gasCoz, gasAr: null,
+  ant: { energia: Math.round(energia * F25[i]), agua: agua * F25[i] * 0.98, gasCoz: gasCoz * F25[i] * 1.01, fat: Math.round(fat * FAT25[i] / 50) * 50, dias: DIAS25[i] },
+}));
+
+const nf = (v, c) => v.toLocaleString('pt-BR', { minimumFractionDigits: c, maximumFractionDigits: c });
+const brl = (v) => 'R$ ' + nf(v, 2);
+const pct = (d) => (d > 0 ? '+' : d < 0 ? '−' : '') + nf(Math.abs(d) * 100, 1) + '%';
+function dif(mes, u) { const t = mes[u.k]; if (t == null || !REF[u.k]) return null; return (t / mes.dias - REF[u.k]) / REF[u.k]; }
+function tom(d) { if (d == null) return null; const a = Math.abs(d); if (a < LIMITE) return { lado: 0, t: 0 }; return { lado: d > 0 ? 1 : -1, t: Math.min(1, (a - LIMITE) / FAIXA) }; }
+function fundo(tm) { if (!tm || !tm.lado) return ''; const tok = tm.lado > 0 ? 'destructive' : 'success'; return `background:color-mix(in oklab, var(--color-${tok}) ${Math.round(16 + tm.t * 36)}%, var(--color-surface));`; }
+const SETA_C = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+const SETA_B = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>';
+function classeDif(tm) { return !tm || !tm.lado ? 'neutro' : tm.lado > 0 ? 'sobe' : 'desce'; }
+function textoPct(d, tm) { const seta = tm && tm.lado ? (tm.lado > 0 ? SETA_C : SETA_B) : ''; return seta + pct(d); }
+function dicaDe(mes, u) {
+  const d = dif(mes, u); if (d == null) return '';
+  const media = mes[u.k] / mes.dias;
+  const situacao = Math.abs(d) < LIMITE ? 'dentro do limite de 5%' : d > 0 ? 'acima da referência' : 'abaixo da referência';
+  const l = [[u.nome + ' · ' + mes.rot, ''], ['Total do mês', nf(mes[u.k], u.casas) + ' ' + u.un], ['Dias do mês', String(mes.dias)],
+    ['Média por dia', nf(media, 2) + ' ' + u.un], ['Referência', nf(REF[u.k], u.casas === 0 ? 0 : 2) + ' ' + u.un + '/dia'], ['Diferença', pct(d) + ' (' + situacao + ')']];
+  return encodeURIComponent(JSON.stringify(l));
+}
+
+const ICONES = {
+  calc: '<path d="M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h.01M16 19h.01"/>',
+  baixar: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+  cheia: '<path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/>',
+  colunas: '<path d="M12 3v18M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+};
+const ic = (n) => `<span title="" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONES[n]}</svg></span>`;
+function legenda() {
+  const v = [1, .66, .33, 0].map((t) => `<i style="${fundo({ lado: -1, t })}"></i>`).join('') + `<i style="background:var(--color-surface);border:1px solid var(--color-border)"></i>` + [0, .33, .66, 1].map((t) => `<i style="${fundo({ lado: 1, t })}"></i>`).join('');
+  return `<span class="legenda" aria-hidden="true">−25% ${v} +25%</span><span>média por dia × referência · até ±5% sem cor · — sem serviço</span>`;
+}
+function cartao({ titulo, sub = legenda(), corpo, rodape = 'Exibindo 11 de 11 meses', acoes = ['calc', 'baixar', 'cheia'] }) {
+  return `<div class="dr"><div class="dr-topo"><div><div class="dr-titulo">${titulo}</div><div class="dr-sub">${sub}</div></div><div class="dr-acoes">${acoes.map(ic).join('')}</div></div>${corpo}<div class="dr-rodape">${rodape}</div></div>`;
+}
+function tabela(cabs, linhas, classeLinha = () => '') {
+  return `<div class="dr-rolagem"><table><thead><tr>${cabs.map((c) => `<th${c.fixa ? ' class="fixa"' : ''}>${c.t}</th>`).join('')}</tr></thead><tbody>${linhas.map((l, i) => `<tr class="${classeLinha(i)}">${l.map((c) => `<td${c.fixa ? ' class="fixa"' : ''}>${c.h}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+const vazio = '<span class="vazio">—</span>';
+
+// ── Células por proposta ──
+function celA(mes, u) {
+  if (mes[u.k] == null) return vazio;
+  const d = dif(mes, u), tm = tom(d);
+  return `<span class="hc" style="${fundo(tm)}" data-dica="${dicaDe(mes, u)}"><span>${nf(mes[u.k], u.casas)}</span><span class="pc ${classeDif(tm)}">${textoPct(d, tm)}</span></span>`;
+}
+function celB(mes, u) {
+  if (mes[u.k] == null) return vazio;
+  const d = dif(mes, u), tm = tom(d);
+  return `<span class="num" style="color:var(--color-foreground)" data-dica="${dicaDe(mes, u)}">${nf(mes[u.k], u.casas)}</span><span class="selo ${classeDif(tm)}">${textoPct(d, tm)}</span>`;
+}
+function celC(mes, u) {
+  if (mes[u.k] == null) return vazio;
+  const d = dif(mes, u), tm = tom(d);
+  return `<span class="hc duas" style="${fundo(tm)}" data-dica="${dicaDe(mes, u)}"><span style="font-weight:500">${nf(mes[u.k], u.casas)}</span><span class="pordia"><span class="num">${nf(mes[u.k] / mes.dias, u.casas === 0 ? 0 : 2)}/dia</span><span class="pc ${classeDif(tm)}">${textoPct(d, tm)}</span></span></span>`;
+}
+const fatCel = (mes) => `<span class="num" style="color:var(--color-foreground)">${brl(mes.fat)}</span>`;
+const CABS = [{ t: 'Mês' }, ...UT.map((u) => ({ t: u.cab })), { t: 'Faturamento (R$)' }];
+const linhasMes = (cel) => MESES.map((mes) => [{ h: `<span class="mes">${mes.rot}</span>` }, ...UT.map((u) => ({ h: cel(mes, u) })), { h: fatCel(mes) }]);
+
+// ── Celular ──
+function cardsA() {
+  return MESES.map((mes) => `<li><div class="card-mes">${mes.rot}</div>${UT.map((u) => `<div class="linha-ut"><span class="r">${u.nome}</span>${mes[u.k] == null ? '<span class="vazio">— sem serviço</span>' : (() => { const d = dif(mes, u), tm = tom(d); return `<span class="hc" style="${fundo(tm)}"><span>${nf(mes[u.k], u.casas)} ${u.un}</span><span class="pc ${classeDif(tm)}">${textoPct(d, tm)}</span></span>`; })()}</div>`).join('')}<div class="linha-ut"><span class="r">Faturamento</span><span class="num" style="padding-left:8px">${brl(mes.fat)}</span></div></li>`).join('');
+}
+function cardsB() {
+  const seta = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
+  const setaAberta = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="transform:rotate(90deg)"><path d="m9 18 6-6-6-6"/></svg>';
+  return MESES.map((mes, i) => `<li><div class="card-mes" style="margin:0">${mes.rot}</div>${i === MESES.length - 1
+    ? `<span class="ver">${setaAberta}Ocultar campos</span><dl class="dl">${UT.map((u) => `<dt>${u.cab}</dt><dd>${celB(mes, u)}</dd>`).join('')}<dt>Faturamento (R$)</dt><dd>${fatCel(mes)}</dd></dl>`
+    : `<span class="ver">${seta}Ver mais 5 campos</span>`}</li>`).reverse().join('');
+}
+function cardsC() {
+  return MESES.map((mes) => `<li><div class="card-mes">${mes.rot} <span style="font-weight:400;color:var(--color-muted-foreground);font-size:12px">· ${mes.dias} dias · ${brl(mes.fat)}</span></div><div class="ladrilhos">${UT.map((u) => {
+    if (mes[u.k] == null) return `<div class="ladrilho"><div class="r">${u.nome}</div><div class="vazio">— sem serviço</div></div>`;
+    const d = dif(mes, u), tm = tom(d);
+    return `<div class="ladrilho" style="${fundo(tm)}"><div class="r">${u.nome} (${u.un})</div><div class="v">${nf(mes[u.k], u.casas)}</div><div class="pordia"><span class="num">${nf(mes[u.k] / mes.dias, u.casas === 0 ? 0 : 2)}/dia</span><span class="pc ${classeDif(tm)}">${textoPct(d, tm)}</span></div></div>`;
+  }).join('')}</div></li>`).join('');
+}
+
+// ── D: transposto ──
+function tabelaD() {
+  const cabs = [{ t: 'Utilidade', fixa: true }, ...MESES.map((m) => ({ t: m.m + '/26' }))];
+  const linhas = [], classes = [];
+  UT.forEach((u) => {
+    linhas.push([{ fixa: true, h: `<span class="mes">${u.cab}</span>` }, ...MESES.map((mes) => ({ h: celA(mes, u) }))]); classes.push('');
+    if (u.k !== 'gasAr') {
+      linhas.push([{ fixa: true, h: `<span style="padding-left:12px">2025</span>` }, ...MESES.map((mes) => ({ h: `<span class="num" style="padding-left:8px">${nf(mes.ant[u.k], u.casas)}</span>` }))]); classes.push('ant');
+    }
+  });
+  linhas.push([{ fixa: true, h: '<span class="mes">Faturamento (R$)</span>' }, ...MESES.map((mes) => ({ h: `<span class="num" style="padding-left:8px;color:var(--color-foreground)">${nf(mes.fat, 2)}</span>` }))]); classes.push('');
+  linhas.push([{ fixa: true, h: `<span style="padding-left:12px">2025</span>` }, ...MESES.map((mes) => ({ h: `<span class="num" style="padding-left:8px">${nf(mes.ant.fat, 2)}</span>` }))]); classes.push('ant');
+  return tabela(cabs, linhas, (i) => classes[i]);
+}
+
+// ── E: MapaDeCalor (semáforo em terços, como a cópia faz) ──
+function mapaE(largura) {
+  const vals = []; MESES.forEach((mes) => UT.forEach((u) => { const d = dif(mes, u); if (d != null) vals.push(d); }));
+  const lo = Math.min(...vals), hi = Math.max(...vals), passo = (hi - lo) / 3;
+  const faixa = (v) => (v < lo + passo ? 0 : v < lo + 2 * passo ? 1 : 2);
+  const TOK = ['success', 'warning', 'destructive'], TXT = ['var(--color-surface)', 'var(--color-foreground)', 'var(--color-surface)'];
+  const rotL = 64, topo = 4, eixo = 18, ch = 26, gap = 2, cw = (largura - rotL) / 4;
+  let maior = -Infinity, pk = ''; MESES.forEach((mes, i) => UT.forEach((u, j) => { const d = dif(mes, u); if (d != null && d > maior) { maior = d; pk = i + '|' + j; } }));
+  let s = `<svg viewBox="0 0 ${largura} ${topo + MESES.length * ch + eixo + 4}" role="img" aria-label="Diferença da referência por mês e utilidade"><defs><pattern id="lst-${largura}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="var(--color-muted)"/><rect width="3" height="6" fill="var(--color-border)"/></pattern></defs>`;
+  MESES.forEach((mes, i) => {
+    const y = topo + i * ch;
+    s += `<text x="${rotL - 8}" y="${y + ch / 2 + 4}" text-anchor="end" font-size="11.5" fill="var(--color-muted-foreground)">${mes.rot}</text>`;
+    UT.forEach((u, j) => {
+      const x = rotL + j * cw, d = dif(mes, u);
+      if (d == null) { s += `<rect x="${x + gap / 2}" y="${y + gap / 2}" width="${cw - gap}" height="${ch - gap}" rx="3" fill="url(#lst-${largura})"/>`; return; }
+      const f = faixa(d);
+      s += `<rect data-dica="${dicaDe(mes, u)}" x="${x + gap / 2}" y="${y + gap / 2}" width="${cw - gap}" height="${ch - gap}" rx="3" fill="color-mix(in oklab, var(--color-${TOK[f]}) 90%, var(--color-surface))"${pk === i + '|' + j ? ' stroke="var(--color-foreground)" stroke-width="2"' : ''}/>`;
+      s += `<text x="${x + cw / 2}" y="${y + ch / 2 + 4}" text-anchor="middle" font-size="11" fill="${TXT[f]}" opacity=".85" style="pointer-events:none;font-variant-numeric:tabular-nums">${pct(d)}</text>`;
+    });
+  });
+  const yE = topo + MESES.length * ch + 14;
+  UT.forEach((u, j) => { s += `<text x="${rotL + j * cw + cw / 2}" y="${yE}" text-anchor="middle" font-size="11.5" fill="var(--color-muted-foreground)">${u.nome}</text>`; });
+  s += '</svg>';
+  const fx = (a, b) => `${pct(a)} a ${pct(b)}`;
+  const leg = `<div class="leg-mapa"><span><i style="background:color-mix(in oklab, var(--color-success) 90%, var(--color-surface))"></i>${fx(lo, lo + passo)}</span><span><i style="background:color-mix(in oklab, var(--color-warning) 90%, var(--color-surface))"></i>${fx(lo + passo, lo + 2 * passo)}</span><span><i style="background:color-mix(in oklab, var(--color-destructive) 90%, var(--color-surface))"></i>${fx(lo + 2 * passo, hi)}</span><span><i style="background:repeating-linear-gradient(135deg, var(--color-muted) 0 3px, var(--color-border) 3px 6px)"></i>sem serviço</span><span>Contorno: maior diferença</span></div>`;
+  const nota = `<p style="font-size:12px;color:var(--color-muted-foreground);margin:8px 0 0">Na cópia sem alteração, o eixo de baixo escreve “1h, 2h, 3h, 4h” (o componente monta <code>{h}h</code>). Os nomes acima já supõem uma alteração.</p>`;
+  return `<div class="dr" style="padding:14px 16px"><div class="dr-titulo">Diferença da referência (média por dia)</div><div class="dr-sub" style="margin-bottom:10px">Faixas relativas à pesquisa: terço de baixo verde, do meio amarelo, de cima vermelho.</div><div class="mapa">${s}</div>${leg}${nota}</div>`;
+}
+
+// ── Montagem ──
+function desk(p) {
+  if (p === 'A') return cartao({ titulo: 'Resumo mês a mês', corpo: tabela(CABS, linhasMes(celA)) });
+  if (p === 'B') return cartao({ titulo: 'Resumo mês a mês', sub: '<span>O selo compara a média por dia com a referência · até ±5% cinza · — sem serviço</span>', corpo: tabela(CABS, linhasMes(celB)) });
+  if (p === 'C') return cartao({ titulo: 'Resumo mês a mês', corpo: tabela(CABS, linhasMes(celC)) });
+  if (p === 'D') return cartao({ titulo: 'Resumo mês a mês', corpo: tabelaD(), rodape: 'Exibindo 9 de 9 linhas · 2025 = mesmo mês do ano anterior, sem cor' });
+  if (p === 'E') return mapaE(720);
+}
+function cel(p) {
+  const acoes = ['calc', 'baixar', 'cheia'];
+  if (p === 'A') return cartao({ titulo: 'Resumo mês a mês', acoes, corpo: `<div class="lista"><ul class="cards">${cardsA()}</ul></div>` });
+  if (p === 'B') return cartao({ titulo: 'Resumo mês a mês', acoes, sub: '<span>card padrão do SDK</span>', corpo: `<div class="lista"><ul class="cards">${cardsB()}</ul></div>` });
+  if (p === 'C') return cartao({ titulo: 'Resumo mês a mês', acoes, corpo: `<div class="lista"><ul class="cards">${cardsC()}</ul></div>` });
+  if (p === 'D') return cartao({ titulo: 'Resumo mês a mês', acoes, corpo: tabelaD(), rodape: '9 linhas · role para o lado' });
+  if (p === 'E') return mapaE(340);
+}
+const NOMES = { claro: 'Claro', escuro: 'Escuro' };
+function montar(tema) {
+  const temas = tema === 'ambos' ? ['claro', 'escuro'] : [tema];
+  document.querySelectorAll('[data-prev]').forEach((el) => {
+    const p = el.dataset.prev;
+    el.innerHTML = temas.map((t) => `<div class="quadro tema-${t}"><p class="rot">Monitor · ${NOMES[t]}</p>${desk(p)}</div>`).join('') +
+      `<div class="celulares">${temas.map((t) => `<div class="celular quadro tema-${t}"><p class="rot">Celular 390 px · ${NOMES[t]}</p>${cel(p)}</div>`).join('')}</div>`;
+  });
+}
+let temaAtual = matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro';
+document.querySelectorAll('[data-tema]').forEach((b) => {
+  b.setAttribute('aria-pressed', String(b.dataset.tema === temaAtual));
+  b.addEventListener('click', () => {
+    temaAtual = b.dataset.tema;
+    document.querySelectorAll('[data-tema]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    montar(temaAtual);
+  });
+});
+montar(temaAtual);
+
+// Dica só com mouse (padrão 2)
+const dica = document.getElementById('dica');
+if (matchMedia('(hover: hover)').matches) {
+  document.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const alvo = e.target.closest && e.target.closest('[data-dica]');
+    if (!alvo || !alvo.dataset.dica) { dica.classList.remove('on'); return; }
+    const quadro = alvo.closest('.quadro');
+    dica.className = 'dica on ' + (quadro && quadro.classList.contains('tema-escuro') ? 'tema-escuro' : 'tema-claro');
+    const l = JSON.parse(decodeURIComponent(alvo.dataset.dica));
+    dica.innerHTML = `<b>${l[0][0]}</b>` + l.slice(1).map(([a, b]) => `<div class="l"><span>${a}</span><span>${b}</span></div>`).join('');
+    const w = dica.offsetWidth, h = dica.offsetHeight;
+    let x = e.clientX + 14, y = e.clientY + 14;
+    if (x + w > innerWidth - 8) x = e.clientX - w - 14;
+    if (y + h > innerHeight - 8) y = e.clientY - h - 14;
+    dica.style.left = x + 'px'; dica.style.top = y + 'px';
+  });
+}
+</script>
+</body>
+</html>

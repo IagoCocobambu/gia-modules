@@ -1,0 +1,687 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gráfico do Painel — Propostas</title>
+<style>
+/* Tokens do tema do portal, copiados de @gia-cb/ui 0.1.0-alpha.72 (dist/styles.css):
+   claro = bloco @theme; escuro = bloco .dark. Nenhuma cor fora deles. */
+:root {
+  --background: oklch(0.965 0.005 250);
+  --surface: oklch(1 0 0);
+  --foreground: oklch(0.18 0.02 250);
+  --muted: oklch(0.965 0.005 250);
+  --muted-foreground: oklch(0.535 0.02 250);
+  --border: oklch(0.925 0.008 250);
+  --grid-line: oklch(0.9 0.008 250);
+  --grid-zebra: oklch(0.972 0.004 250);
+  --input: oklch(0.895 0.01 250);
+  --primary: oklch(0.55 0.21 261);
+  --primary-foreground: oklch(1 0 0);
+  --success: oklch(0.65 0.15 150);
+  --warning: oklch(0.7 0.16 70);
+  --destructive: oklch(0.6 0.22 25);
+  --info: oklch(0.63 0.2 260);
+  --sombra: rgb(0 0 0 / 0.06);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --background: oklch(0.13 0.018 250);
+  --surface: oklch(0.18 0.02 250);
+  --foreground: oklch(0.97 0.005 250);
+  --muted: oklch(0.245 0.02 250);
+  --muted-foreground: oklch(0.665 0.02 250);
+  --border: oklch(0.245 0.02 250);
+  --grid-line: oklch(0.325 0.02 250);
+  --grid-zebra: oklch(0.208 0.02 250);
+  --input: oklch(0.31 0.02 250);
+  --primary: oklch(0.63 0.2 260);
+  --primary-foreground: oklch(0.97 0.005 250);
+  --success: oklch(0.7 0.14 150);
+  --warning: oklch(0.78 0.16 70);
+  --destructive: oklch(0.65 0.22 25);
+  --info: oklch(0.7 0.18 260);
+  --sombra: rgb(0 0 0 / 0.35);
+  color-scheme: dark;
+} }
+:root[data-theme="dark"] {
+  --background: oklch(0.13 0.018 250);
+  --surface: oklch(0.18 0.02 250);
+  --foreground: oklch(0.97 0.005 250);
+  --muted: oklch(0.245 0.02 250);
+  --muted-foreground: oklch(0.665 0.02 250);
+  --border: oklch(0.245 0.02 250);
+  --grid-line: oklch(0.325 0.02 250);
+  --grid-zebra: oklch(0.208 0.02 250);
+  --input: oklch(0.31 0.02 250);
+  --primary: oklch(0.63 0.2 260);
+  --primary-foreground: oklch(0.97 0.005 250);
+  --success: oklch(0.7 0.14 150);
+  --warning: oklch(0.78 0.16 70);
+  --destructive: oklch(0.65 0.22 25);
+  --info: oklch(0.7 0.18 260);
+  --sombra: rgb(0 0 0 / 0.35);
+  color-scheme: dark;
+}
+/* Cores do gráfico: só derivadas dos tokens acima. */
+:root {
+  --c-atual: var(--primary);
+  --c-anterior: var(--muted-foreground);
+  --c-ant-col: color-mix(in oklab, var(--muted-foreground) 55%, var(--surface));
+  --c-fat: color-mix(in oklab, var(--muted-foreground) 20%, transparent);
+  --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--background); color: var(--foreground); font-family: var(--font); font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+.wrap { max-width: 1000px; margin: 0 auto; padding: 32px 16px 64px; display: flex; flex-direction: column; gap: 24px; }
+header h1 { font-size: 26px; font-weight: 600; margin: 0 0 6px; letter-spacing: -0.01em; text-wrap: balance; }
+header p { margin: 0; color: var(--muted-foreground); max-width: 74ch; }
+.dados { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.dados span { font-family: var(--mono); font-size: 12px; color: var(--muted-foreground); background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 3px 8px; }
+.dados b { color: var(--foreground); font-weight: 500; }
+
+.controles { position: sticky; top: 8px; z-index: 10; display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; padding: 10px 12px; background: color-mix(in oklab, var(--surface) 90%, transparent); backdrop-filter: blur(8px); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 2px 8px var(--sombra); }
+.controles .grupo { display: flex; align-items: center; gap: 8px; }
+.controles .rot { font-size: 12px; color: var(--muted-foreground); }
+
+/* SegmentedControl (visual do @gia-cb/ui) */
+.seg { display: inline-flex; gap: 2px; padding: 2px; border-radius: 8px; background: var(--muted); border: 1px solid var(--border); max-width: 100%; }
+.seg button { font: inherit; font-size: 12.5px; color: var(--muted-foreground); background: transparent; border: 0; border-radius: 6px; padding: 4px 10px; cursor: pointer; white-space: nowrap; transition: background 150ms ease, color 150ms ease; }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--foreground); font-weight: 500; box-shadow: 0 1px 2px var(--sombra); }
+.seg button:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+
+.painel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+.painel-topo { display: flex; gap: 8px 12px; align-items: center; padding: 18px 20px 4px; flex-wrap: wrap; }
+.letra { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--primary-foreground); background: var(--primary); border-radius: 5px; padding: 1px 7px; }
+.painel h2 { margin: 0; font-size: 17px; font-weight: 600; }
+.tag { font-size: 11px; letter-spacing: 0.03em; border-radius: 999px; padding: 1px 8px; border: 1px solid; white-space: nowrap; }
+.tag.novo { color: var(--warning); border-color: color-mix(in oklab, var(--warning) 45%, transparent); }
+.tag.copia { color: var(--info); border-color: color-mix(in oklab, var(--info) 45%, transparent); }
+.tag.sdk { color: var(--success); border-color: color-mix(in oklab, var(--success) 45%, transparent); }
+.altura { margin-left: auto; font-family: var(--mono); font-size: 11.5px; color: var(--muted-foreground); background: var(--muted); border-radius: 6px; padding: 2px 8px; }
+.ideia { padding: 0 20px; margin: 6px 0 0; color: var(--muted-foreground); max-width: 78ch; }
+
+/* A "tela" simula a área do módulo; a moldura é o cartão do gráfico na aba Painel. */
+.tela { margin: 16px 20px; padding: 12px; background: var(--background); border: 1px dashed var(--border); border-radius: 10px; }
+body.celular .tela { max-width: 390px; margin-inline: auto; padding: 16px; }
+.moldura { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; box-shadow: 0 1px 2px var(--sombra); }
+.m-topo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px 12px; margin-bottom: 12px; }
+.m-tit { min-width: 11rem; flex: 1; }
+.m-tit h3 { margin: 0; font-size: 14px; font-weight: 600; }
+.m-tit p { margin: 2px 0 0; font-size: 12px; color: var(--muted-foreground); line-height: 1.4; }
+.m-acoes { max-width: 100%; }
+.moldura.estreita .m-acoes { width: 100%; }
+.moldura.estreita .m-acoes .seg { display: flex; width: 100%; }
+.moldura.estreita .m-acoes .seg button { flex: 1; padding: 4px 4px; font-size: 11.5px; }
+
+.grafico { position: relative; min-width: 0; width: 100%; }
+.grafico svg { display: block; touch-action: pan-y; }
+.cap { margin: 0 0 4px; font-size: 11.5px; color: var(--muted-foreground); font-weight: 500; }
+.cap.seg2 { margin-top: 14px; }
+.legenda { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 10px; font-size: 12px; color: var(--muted-foreground); }
+.legenda span { display: inline-flex; align-items: center; gap: 6px; }
+.lg { display: inline-block; flex-shrink: 0; }
+.lg.linha { width: 16px; height: 0; border-top: 2px solid var(--c); }
+.lg.trac { width: 16px; height: 0; border-top: 2px dashed var(--c); }
+.lg.bloco { width: 10px; height: 10px; border-radius: 2px; background: var(--c); }
+.lg.bloco-trac { width: 10px; height: 10px; border-radius: 2px; border: 1.5px dashed var(--c); }
+
+.tx { fill: var(--muted-foreground); font-family: var(--font); font-size: 10px; font-variant-numeric: tabular-nums; }
+.tx-aviso { fill: var(--muted-foreground); font-family: var(--font); font-size: 10px; font-style: italic; }
+
+.leitura { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+.leitura b { color: var(--foreground); font-weight: 600; }
+
+/* D — pequenos múltiplos */
+.multiplos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.multiplos.um { grid-template-columns: 1fr; }
+.mini { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px 6px; min-width: 0; }
+.mini-topo { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.mini-nome { font-weight: 600; font-size: 13px; }
+.mini-nome small, .mini-val small { font-weight: 400; color: var(--muted-foreground); font-size: 11px; }
+.mini-val { font-weight: 600; font-variant-numeric: tabular-nums; }
+.mini-var { font-size: 11.5px; color: var(--muted-foreground); margin-bottom: 4px; font-variant-numeric: tabular-nums; }
+
+/* E — DataReport simulado (padrão 21: tudo à esquerda) */
+.dr-barra { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+.dr-tit { font-size: 12px; color: var(--muted-foreground); }
+.btn-ghost { font: inherit; font-size: 12.5px; background: transparent; border: 1px solid var(--border); color: var(--foreground); border-radius: 6px; padding: 3px 10px; }
+.dr-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
+table.dr { border-collapse: collapse; width: 100%; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.dr th { background: var(--muted); text-align: left; font-weight: 600; font-size: 12px; padding: 8px 10px; border-bottom: 1px solid var(--grid-line); white-space: nowrap; }
+.dr td { padding: 7px 10px; text-align: left; white-space: nowrap; border-bottom: 1px solid var(--border); }
+.dr tbody tr:nth-child(even) td { background: var(--grid-zebra); }
+.dr tbody tr:last-child td { border-bottom: 0; }
+.sem { color: var(--muted-foreground); font-style: italic; }
+.dr-cards { display: flex; flex-direction: column; gap: 8px; }
+.dr-card { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+.dr-card-h { font-weight: 600; margin-bottom: 4px; }
+.dr-card dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 0; font-size: 12.5px; }
+.dr-card dt { color: var(--muted-foreground); }
+.dr-card dd { margin: 0; text-align: left; font-variant-numeric: tabular-nums; }
+
+.avaliacao { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--border); }
+.avaliacao > div { padding: 14px 20px 16px; min-width: 0; }
+.avaliacao > div + div { border-left: 1px solid var(--border); }
+.avaliacao h4 { margin: 0 0 6px; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted-foreground); font-weight: 600; }
+.avaliacao ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 3px; font-size: 13px; }
+.avaliacao .custo { grid-column: 1 / -1; border-top: 1px solid var(--border); border-left: 0 !important; font-size: 13px; color: var(--muted-foreground); display: flex; flex-direction: column; gap: 4px; }
+.custo b { color: var(--foreground); font-weight: 500; }
+code { font-family: var(--mono); font-size: 0.92em; background: var(--muted); border-radius: 4px; padding: 0 4px; }
+
+.rec { border: 1.5px solid color-mix(in oklab, var(--primary) 55%, var(--border)); }
+.rec-corpo { padding: 6px 20px 20px; display: flex; flex-direction: column; gap: 12px; }
+.rec-corpo ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+.rec-corpo p { margin: 0; color: var(--muted-foreground); max-width: 80ch; }
+.comp-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
+table.comp { border-collapse: collapse; width: 100%; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.comp th, .comp td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.comp th { background: var(--muted); font-weight: 600; font-size: 12px; }
+.comp tr.escolhida td { background: color-mix(in oklab, var(--primary) 9%, transparent); font-weight: 500; }
+.comp tbody tr:last-child td { border-bottom: 0; }
+
+.dica { position: fixed; z-index: 30; pointer-events: none; background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font-size: 12px; min-width: 180px; max-width: 260px; box-shadow: 0 8px 24px var(--sombra); opacity: 0; transition: opacity 120ms ease; left: 0; top: 0; }
+.dica.on { opacity: 1; }
+.dica .h { font-weight: 600; margin-bottom: 4px; }
+.dica .h span { font-weight: 400; color: var(--muted-foreground); }
+.dica .l { display: flex; justify-content: space-between; gap: 14px; font-variant-numeric: tabular-nums; }
+.dica .l span { color: var(--muted-foreground); display: inline-flex; align-items: center; }
+.dica .l b { font-weight: 600; color: var(--foreground); }
+.dica .ch { display: inline-block; width: 12px; height: 2px; border-radius: 2px; margin-right: 6px; flex-shrink: 0; }
+.dica .ch.tr { height: 0; border-top: 2px dashed; background: none !important; }
+.dica .ch.vazio { background: transparent; }
+.dica .nota { margin-top: 4px; color: var(--muted-foreground); font-size: 11px; }
+
+footer { color: var(--muted-foreground); font-size: 12.5px; max-width: 80ch; display: flex; flex-direction: column; gap: 6px; }
+@media (max-width: 600px) {
+  .avaliacao { grid-template-columns: 1fr; }
+  .avaliacao > div + div { border-left: 0; border-top: 1px solid var(--border); }
+  .tela { margin: 14px 10px; padding: 8px; }
+  .painel-topo, .ideia, .rec-corpo { padding-left: 14px; padding-right: 14px; }
+  .avaliacao > div { padding-left: 14px; padding-right: 14px; }
+  .altura { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .dica, .seg button { transition: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Gráfico do Painel: cinco propostas</h1>
+    <p>O gráfico da aba Painel compara, para a utilidade escolhida, o consumo de cada mês com o mesmo mês do ano anterior, junto com o faturamento. O SDK não tem gráfico (Q-01 do <code>dashboard-plano-adega</code>, em aberto). Passe o mouse nos gráficos, troque a utilidade, o tema e a largura. Mês sem leitura não é zero: vira buraco.</p>
+    <div class="dados">
+      <span>Loja <b>01.CB GOIANIA</b> (dados ilustrativos)</span>
+      <span>Período <b>jan–nov/2026</b> × jan–nov/2025</span>
+      <span>Gás cozinha <b>3.010–3.790 m³/mês</b></span>
+      <span>Faturamento <b>R$ 486–720 mil/mês</b></span>
+      <span>Sem leitura: <b>jul/2025</b> (gás cozinha), <b>abr/2026</b> (água)</span>
+      <span>Legado: cartão de <b>~490 px</b>, eixo duplo, buraco ligado</span>
+    </div>
+  </header>
+
+  <div class="controles" role="toolbar" aria-label="Como ver as propostas">
+    <div class="grupo"><span class="rot">Tema</span><span class="seg" id="ctTema" role="group" aria-label="Tema"><button type="button" data-t="light">Claro</button><button type="button" data-t="dark">Escuro</button></span></div>
+    <div class="grupo"><span class="rot">Largura</span><span class="seg" id="ctLargura" role="group" aria-label="Largura"><button type="button" data-l="pc" aria-pressed="true">Computador</button><button type="button" data-l="cel" aria-pressed="false">Celular · 390 px</button></span></div>
+  </div>
+
+  <!-- A -->
+  <section class="painel" id="pA">
+    <div class="painel-topo"><span class="letra">A</span><h2>Como no legado: linhas sobre colunas, dois eixos</h2><span class="tag novo">Componente novo</span><span class="altura" id="altA">altura …</span></div>
+    <p class="ideia">O consumo de 2026 e o do mesmo mês de 2025 em linhas, sobre colunas do faturamento de 2026, cada um com a sua régua (unidade à esquerda, R$ à direita). É o desenho de hoje refeito com os tokens do portal, mas sem ligar o buraco do mês sem leitura.</p>
+    <div class="tela"><div class="moldura" id="mA">
+      <div class="m-topo"><div class="m-tit"><h3>Consumo × mesmo mês do ano anterior</h3><p id="subA"></p></div><div class="m-acoes"><span class="seg" id="segA" role="group" aria-label="Utilidade"></span></div></div>
+      <div class="grafico" id="gA"></div>
+      <div class="legenda" id="legA"></div>
+    </div></div>
+    <div class="avaliacao">
+      <div><h4>A favor</h4><ul><li>Quem usa a tela de hoje reconhece na hora.</li><li>Consumo, ano anterior e faturamento num desenho só; a dica traz todos os números do mês.</li></ul></div>
+      <div><h4>Contra</h4><ul><li>Eixo duplo: onde a linha cruza a coluna depende da régua escolhida, não do dado (veja as marcas da direita, fora da grade).</li><li>Três marcas e duas réguas no celular: rótulos encurtados e apertados.</li><li>Componente novo para manter até o SDK ter gráfico.</li></ul></div>
+      <div class="custo"><span><b>Componentes:</b> exige um gráfico novo (<code>LinhasComColunas</code>). Nenhum do <code>dashboard-contas</code> tem duas réguas, e a <code>LinhasNoTempo</code> recusa de propósito (“UM EIXO SÓ”). Reaproveita só <code>DicaGrafico</code> e os auxiliares de <code>graficos.ts</code> (cópia, padrão 16).</span><span><b>Altura:</b> a mais perto do legado, menor que ele (o legado tem 400 px só de desenho).</span></div>
+    </div>
+  </section>
+
+  <!-- B -->
+  <section class="painel" id="pB">
+    <div class="painel-topo"><span class="letra">B</span><h2>Colunas lado a lado e a razão embaixo</h2><span class="tag copia">Cópia: ColunasAgrupadas + LinhasNoTempo</span><span class="altura" id="altB">altura …</span></div>
+    <p class="ideia">Duas réguas empilhadas, uma unidade cada. Em cima, o consumo de cada mês em colunas (2025 cinza, 2026 azul). Embaixo, a razão (unidade por R$ 1.000 vendidos) dos dois anos em linhas: o faturamento entra por ela, sem eixo duplo.</p>
+    <div class="tela"><div class="moldura" id="mB">
+      <div class="m-topo"><div class="m-tit"><h3>Consumo × mesmo mês do ano anterior</h3><p id="subB"></p></div><div class="m-acoes"><span class="seg" id="segB" role="group" aria-label="Utilidade"></span></div></div>
+      <div class="grafico" id="gB"></div>
+      <div class="legenda" id="legB"></div>
+    </div></div>
+    <div class="avaliacao">
+      <div><h4>A favor</h4><ul><li>Mostra o consumo bruto e o efeito do faturamento, sem eixo duplo.</li><li>Coluna ao lado de coluna: o mês contra o mesmo mês se lê de relance.</li><li>Mês sem leitura fica sem coluna.</li></ul></div>
+      <div><h4>Contra</h4><ul><li>Os meses das duas réguas não se alinham na vertical (colunas em faixas, linha de ponta a ponta), e nenhuma prop ajusta isso.</li><li>A dica da <code>ColunasAgrupadas</code> escreve “N lojas com plano no mês” (<code>lojas</code> é obrigatório): precisa mudar antes na referência (padrão 16).</li><li>Duas cópias, e o gráfico mais alto no computador.</li></ul></div>
+      <div class="custo"><span><b>Componentes:</b> cópia de <code>ColunasAgrupadas</code> e <code>LinhasNoTempo</code> do <code>dashboard-contas</code>, com <code>DicaGrafico</code>, <code>graficos.ts</code>, <code>use-tamanho</code> e <code>use-entrada</code>. Os dois ajustes acima vão primeiro na referência.</span><span><b>Altura:</b> o desenho mede <code>altura</code> 190 + 140 (computador).</span></div>
+    </div>
+  </section>
+
+  <!-- C -->
+  <section class="painel" id="pC">
+    <div class="painel-topo"><span class="letra">C</span><h2>Só a razão, um eixo</h2><span class="tag copia">Cópia: LinhasNoTempo</span><span class="altura" id="altC">altura …</span></div>
+    <p class="ideia">Uma linha por ano: quanto a loja gastou para cada R$ 1.000 vendidos, em 2026 contra o mesmo mês de 2025. É o número da meta e dos cartões. O consumo bruto e o faturamento do último mês ficam escritos embaixo.</p>
+    <div class="tela"><div class="moldura" id="mC">
+      <div class="m-topo"><div class="m-tit"><h3>Consumo por R$ 1.000 × ano anterior</h3><p id="subC"></p></div><div class="m-acoes"><span class="seg" id="segC" role="group" aria-label="Utilidade"></span></div></div>
+      <div class="grafico" id="gC"></div>
+      <div class="legenda" id="legC"></div>
+      <div class="leitura" id="leC"></div>
+    </div></div>
+    <div class="avaliacao">
+      <div><h4>A favor</h4><ul><li>Uma régua, uma unidade: nada de leitura enganosa.</li><li>Responde direto: “gastamos mais por venda que no ano passado?”. É o número dos cartões e da meta (R6, R9).</li><li>Baixa, do tamanho da A; a cópia entra sem nenhum ajuste.</li></ul></div>
+      <div><h4>Contra</h4><ul><li>Não desenha o consumo bruto nem o faturamento: eles ficam nos cartões, na grade de resumo logo abaixo e na linha de leitura.</li><li>O eixo do componente começa no zero: uma diferença de 5% fica discreta.</li><li>A dica mostra só a razão.</li></ul></div>
+      <div class="custo"><span><b>Componentes:</b> cópia idêntica de <code>LinhasNoTempo</code> (com <code>DicaGrafico</code>, <code>graficos.ts</code>, <code>use-tamanho</code>, <code>use-entrada</code>). A linha de leitura é texto do módulo, por fora do gráfico.</span><span><b>Altura:</b> <code>altura</code> 230 (computador) e 210 (celular).</span></div>
+    </div>
+  </section>
+
+  <!-- D -->
+  <section class="painel" id="pD">
+    <div class="painel-topo"><span class="letra">D</span><h2>Quatro gráficos pequenos, sem seletor</h2><span class="tag copia">Cópia: LinhasNoTempo (4×)</span><span class="altura" id="altD">altura …</span></div>
+    <p class="ideia">As quatro utilidades de uma vez, cada uma com a sua régua: consumo de 2026 contra o mesmo mês de 2025, com o último mês e a variação escritos no topo. O seletor sai, o que muda a decisão D31.</p>
+    <div class="tela"><div class="moldura" id="mD">
+      <div class="m-topo"><div class="m-tit"><h3>Consumo × mesmo mês do ano anterior</h3><p>Cada utilidade na sua unidade e na sua régua · jan a nov</p></div></div>
+      <div class="grafico" id="gD"></div>
+      <div class="legenda" id="legD"></div>
+    </div></div>
+    <div class="avaliacao">
+      <div><h4>A favor</h4><ul><li>Vê a sazonalidade de todas (o gás do ar no verão) sem clicar.</li><li>Não precisa decidir qual utilidade abre primeiro.</li></ul></div>
+      <div><h4>Contra</h4><ul><li>Contraria a D31, que já decidiu pelo seletor.</li><li>Sem faturamento. Quatro réguas convidam a comparar o que não se compara.</li><li>O eixo no zero achata gás cozinha e água. No celular, viram quatro blocos empilhados (a segunda mais alta).</li><li>A dica sai sem unidade: o componente usa o mesmo formatador no eixo e na dica.</li></ul></div>
+      <div class="custo"><span><b>Componentes:</b> cópia de <code>LinhasNoTempo</code>, usada quatro vezes com <code>altura</code> 110. O cabeçalho de cada bloco é do módulo.</span><span><b>Altura:</b> grade 2×2 no computador; uma coluna no celular.</span></div>
+    </div>
+  </section>
+
+  <!-- E -->
+  <section class="painel" id="pE">
+    <div class="painel-topo"><span class="letra">E</span><h2>Sem gráfico: seletor e tabela do SDK</h2><span class="tag sdk">Só SDK</span><span class="altura" id="altE">altura …</span></div>
+    <p class="ideia">O <code>SegmentedControl</code> escolhe a utilidade, e um <code>DataReport</code> mostra um mês por linha: consumo de 2026, do mesmo mês de 2025, variação, faturamento e a razão dos dois anos. Nada a copiar de outro módulo.</p>
+    <div class="tela"><div class="moldura" id="mE">
+      <div class="m-topo"><div class="m-tit"><h3>Consumo × mesmo mês do ano anterior</h3><p id="subE"></p></div><div class="m-acoes"><span class="seg" id="segE" role="group" aria-label="Utilidade"></span></div></div>
+      <div class="grafico" id="gE"></div>
+    </div></div>
+    <div class="avaliacao">
+      <div><h4>A favor</h4><ul><li>Nenhum código de gráfico para manter.</li><li>Números exatos, Exportar e calculadora vêm do SDK; acessível no teclado e no leitor de tela.</li></ul></div>
+      <div><h4>Contra</h4><ul><li>Não mostra a tendência de relance, que é o motivo de ter um gráfico.</li><li>Repete a grade de resumo mês a mês que o Painel já tem (dá para juntar as duas numa só).</li><li>No celular, 11 cartões: a mais alta de todas.</li></ul></div>
+      <div class="custo"><span><b>Componentes:</b> só do SDK: <code>SegmentedControl</code> e <code>DataReport</code> (no celular, um cartão por linha). Valores e títulos à esquerda (padrão 21).</span><span><b>Altura:</b> cresce com os meses do período (até 12 linhas).</span></div>
+    </div>
+  </section>
+
+  <!-- Recomendação -->
+  <section class="painel rec" id="recomendacao">
+    <div class="painel-topo"><span class="letra">C</span><h2>Recomendação: só a razão, um eixo</h2></div>
+    <div class="rec-corpo">
+      <ul>
+        <li><b>Mostra o número que o módulo usa em tudo.</b> A razão já junta consumo e faturamento (R6), e é ela que a meta compara (R9) e os cartões mostram. Comparar com o mesmo mês do ano anterior fica numa régua só, sem a leitura enganosa do eixo duplo (A).</li>
+        <li><b>Cópia sem ajuste.</b> A <code>LinhasNoTempo</code> entra idêntica (padrão 16). A B pede dois ajustes na referência do <code>dashboard-contas</code> antes (o texto de “lojas” da dica e o alinhamento dos meses), e a A pede um componente novo.</li>
+        <li><b>Baixa e boa no celular.</b> Fica do tamanho da A (veja a tabela abaixo), bem abaixo de B, D e E. Sobra altura para a grade de resumo, e o buraco do mês sem leitura já sai interrompido na linha.</li>
+        <li><b>Nada se perde.</b> O consumo bruto e o faturamento continuam na tela: nos cartões, na grade de resumo logo abaixo e na linha de leitura do gráfico.</li>
+      </ul>
+      <p><b>Ressalva:</b> o eixo da <code>LinhasNoTempo</code> começa no zero. Uma diferença de poucos por cento quase não aparece: as linhas do gás cozinha ficam juntas, e a variação de nov (−0,9%) só se lê na linha de leitura. Se a área quiser enxergar a diferença de cada mês, há dois caminhos: pedir na referência uma prop de eixo que comece nos dados (a <code>dominioDosDados</code> já existe em <code>graficos.ts</code>) ou escolher a <b>E</b>, que escreve a variação mês a mês.</p>
+      <p>Se a área quiser ver o consumo bruto desenhado, a segunda opção é a <b>B</b>, depois de tornar <code>lojas</code> opcional na <code>ColunasAgrupadas</code> da referência. Em qualquer opção com gráfico, a <code>MolduraGrafico</code> não pode ser copiada, porque tem a permissão <code>dashboard-contas.exportar</code> fixa no código: o cartão é do módulo, com a <code>TelaCheia</code> do SDK se pedirem tela cheia.</p>
+      <div class="comp-wrap"><table class="comp">
+        <thead><tr><th>Proposta</th><th>Componente</th><th>Eixo duplo</th><th>Consumo bruto desenhado</th><th>Faturamento</th><th>Seletor (D31)</th><th>Altura · computador</th><th>Altura · celular</th></tr></thead>
+        <tbody>
+          <tr><td>A · Como no legado</td><td>novo</td><td>sim</td><td>sim</td><td>colunas</td><td>sim</td><td id="hA-pc">…</td><td id="hA-cel">…</td></tr>
+          <tr><td>B · Colunas + razão</td><td>2 cópias, com ajuste</td><td>não</td><td>sim</td><td>pela razão</td><td>sim</td><td id="hB-pc">…</td><td id="hB-cel">…</td></tr>
+          <tr class="escolhida"><td>C · Só a razão</td><td>1 cópia, sem ajuste</td><td>não</td><td>escrito embaixo</td><td>pela razão</td><td>sim</td><td id="hC-pc">…</td><td id="hC-cel">…</td></tr>
+          <tr><td>D · Quatro pequenos</td><td>1 cópia (4×)</td><td>não</td><td>sim</td><td>não</td><td>não</td><td id="hD-pc">…</td><td id="hD-cel">…</td></tr>
+          <tr><td>E · Tabela do SDK</td><td>só SDK</td><td>—</td><td>em número</td><td>coluna</td><td>sim</td><td id="hE-pc">…</td><td id="hE-cel">…</td></tr>
+        </tbody>
+      </table></div>
+      <p>Altura medida nesta página: o cartão do gráfico, do título à legenda. “Computador” usa a largura da janela atual (até ~900 px de cartão); “celular”, uma tela de 390 px com 16 px de margem.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>Cores: tokens do tema de <code>@gia-cb/ui</code> 0.1.0-alpha.72 (<code>dist/styles.css</code>, claro e escuro): <code>primary</code> no ano atual, <code>muted-foreground</code> no ano anterior, <code>success</code> e <code>destructive</code> na variação. O cinza das colunas e do faturamento é <code>muted-foreground</code> misturado à superfície.</span>
+    <span>Os desenhos das cópias (B, C, D) seguem o código de <code>dashboard-contas/src/components/graficos/</code>: margens, eixo no zero, marcas redondas, meses rotulados pela largura e destaque do mês sob o ponteiro.</span>
+  </footer>
+</div>
+<div class="dica" id="dica" role="tooltip"></div>
+
+<script>
+/* ── Dados ilustrativos: 01.CB GOIANIA, jan–nov/2026 × jan–nov/2025 ── */
+const MES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov'];
+const FAT = {
+  atual: [612000, 548000, 590000, 566000, 604000, 655000, 720000, 668000, 598000, 634000, 702000],
+  ant:   [575000, 486000, 560000, 540000, 571000, 610000, 688000, 630000, 560000, 598000, 662000],
+};
+const UT = {
+  energia:    { nome: 'Energia',     un: 'kWh', atual: [46800,44100,45900,42300,39800,38600,39900,41200,43500,46900,49800], ant: [45200,43500,44800,41900,39200,37100,38500,40300,42100,45800,48300] },
+  agua:       { nome: 'Água',        un: 'm³',  atual: [498,452,476,null,470,488,520,497,466,482,509],                    ant: [470,431,455,445,452,468,501,480,446,462,489] },
+  gasCozinha: { nome: 'Gás cozinha', un: 'm³',  atual: [3480,3120,3390,3260,3410,3620,3790,3580,3310,3450,3720],          ant: [3360,3010,3290,3180,3300,3490,null,3420,3140,3290,3540] },
+  gasAr:      { nome: 'Gás ar',      un: 'm³',  atual: [1420,1380,1290,1050,820,640,610,690,880,1120,1310],               ant: [1360,1310,1250,980,790,620,600,650,840,1060,1240] },
+};
+const ORDEM = ['energia', 'agua', 'gasCozinha', 'gasAr'];
+const ULT = MES.length - 1;
+
+/* ── Formato brasileiro ── */
+const nf = (v, max = 0, min = 0) => v.toLocaleString('pt-BR', { minimumFractionDigits: min, maximumFractionDigits: max });
+const sinal = (s) => s.replace(/^-/, '−');
+const casasRaz = (v) => { const a = Math.abs(v); return a === 0 ? 0 : a < 1 ? 3 : a < 10 ? 2 : 1; };
+const fUn = (v, u) => (v == null ? 'sem leitura' : `${nf(v)} ${u.un}`);
+const fRaz = (v) => (v == null ? 'sem dado' : nf(v, casasRaz(v), casasRaz(v)));
+const fRazEixo = (v) => (v == null ? 'sem dado' : nf(v, casasRaz(v)));
+const fMil = (v) => `R$ ${nf(v / 1000)} mil`;
+const fPct = (v) => (v == null ? '—' : sinal(`${v > 0 ? '+' : ''}${nf(v * 100, 1, 1)}%`));
+const variacao = (a, b) => (a == null || b == null || !b ? null : (a - b) / b);
+const razao = (c, f) => (c == null || f == null || !f ? null : (c / f) * 1000);
+const R = (u) => ({ atual: u.atual.map((c, i) => razao(c, FAT.atual[i])), ant: u.ant.map((c, i) => razao(c, FAT.ant[i])) });
+const corVar = (v) => (v == null || Math.abs(v) < 0.0005 ? 'var(--muted-foreground)' : v > 0 ? 'var(--destructive)' : 'var(--success)');
+const pctHtml = (v) => `<span style="color:${corVar(v)};font-weight:600">${v == null ? '—' : (v > 0 ? '▲ ' : v < 0 ? '▼ ' : '') + fPct(v)}</span>`;
+
+/* ── Auxiliares: os mesmos de dashboard-contas/src/graficos.ts ── */
+function escala(d0, d1, r0, r1) { const span = d1 - d0; return (v) => (span === 0 ? r0 : r0 + ((v - d0) / span) * (r1 - r0)); }
+function passoRedondo(bruto) { const p = 10 ** Math.floor(Math.log10(bruto)); const n = bruto / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p; }
+function eixoComZero(valores, alvo = 4) {
+  const v = valores.filter((n) => Number.isFinite(n));
+  const min = Math.min(0, ...v), max = Math.max(0, ...v);
+  if (min === max) return { inicio: 0, fim: 1, marcas: [0, 1] };
+  const passo = passoRedondo((max - min) / alvo), quarto = passo / 4;
+  const inicio = min < 0 && -min < passo ? Math.floor(min / quarto) * quarto : Math.floor(min / passo) * passo;
+  const fim = Math.ceil(max / passo) * passo;
+  const casas = Math.max(0, Math.min(20, -Math.floor(Math.log10(passo)) + 2));
+  const marcas = [];
+  for (let x = Math.ceil(inicio / passo - 1e-9) * passo; x <= fim + passo * 0.001; x += passo) {
+    const m = Number(x.toFixed(casas)) || 0;
+    if (!marcas.length || m !== marcas[marcas.length - 1]) marcas.push(m);
+  }
+  return { inicio, fim, marcas };
+}
+function dominioDosDados(valores, folga = 0.12) {
+  const v = valores.filter((n) => Number.isFinite(n));
+  if (!v.length) return [0, 1];
+  const min = Math.min(...v), max = Math.max(...v);
+  const amp = max - min || Math.abs(max) * 0.2 || 1;
+  const ini = min - amp * folga;
+  return [min >= 0 && ini < 0 ? 0 : ini, max + amp * folga];
+}
+function marcasNoIntervalo(inicio, fim, alvo = 4) {
+  const passo = passoRedondo((fim - inicio) / alvo);
+  const casas = Math.max(0, Math.min(20, -Math.floor(Math.log10(passo)) + 2));
+  const marcas = [];
+  for (let v = Math.ceil(inicio / passo) * passo; v <= fim + passo * 0.001; v += passo) {
+    const m = Number(v.toFixed(casas)) || 0;
+    if (!marcas.length || m !== marcas[marcas.length - 1]) marcas.push(m);
+  }
+  return marcas.length >= 2 || alvo >= 16 ? marcas : marcasNoIntervalo(inicio, fim, alvo * 2);
+}
+function mesesRotulados(n, largura, porRotulo = 44) {
+  const cabem = Math.max(1, Math.floor(largura / porRotulo));
+  if (cabem >= n) return new Set(Array.from({ length: n }, (_, i) => i));
+  const passo = Math.ceil(n / cabem), s = new Set();
+  for (let i = n - 1; i >= 0; i -= passo) s.add(i);
+  return s;
+}
+function caminhoDeLinha(pts) {
+  let d = '', abriu = false;
+  for (const p of pts) {
+    if (p.y === null || !Number.isFinite(p.y)) { abriu = false; continue; }
+    d += `${abriu ? 'L' : 'M'}${p.x.toFixed(2)} ${p.y.toFixed(2)} `; abriu = true;
+  }
+  return d.trim();
+}
+function colunaArredondada(x, y, w, h, negativa) {
+  const r = Math.max(0, Math.min(3, w / 2, h));
+  if (r === 0 || h <= 0) return `M${x} ${y}h${w}v${Math.max(h, 0)}h${-w}Z`;
+  if (!negativa) return `M${x} ${y + h}v${-(h - r)}a${r} ${r} 0 0 1 ${r} ${-r}h${w - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${h - r}Z`;
+  return `M${x} ${y}v${h - r}a${r} ${r} 0 0 0 ${r} ${r}h${w - 2 * r}a${r} ${r} 0 0 0 ${r} ${-r}v${-(h - r)}Z`;
+}
+const svgDe = (w, h, rotulo, miolo) => `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${rotulo}">${miolo}</svg>`;
+
+/* ── Dica (só com ponteiro; o valor também está escrito em outro lugar) ── */
+const dica = document.getElementById('dica');
+function mostrarDica(html, x, y) {
+  dica.innerHTML = html; dica.classList.add('on');
+  const w = dica.offsetWidth, h = dica.offsetHeight;
+  let l = x + 14; if (l + w > innerWidth - 8) l = x - w - 14;
+  l = Math.max(8, Math.min(l, innerWidth - w - 8));
+  const t = Math.max(8, Math.min(y + 14, innerHeight - h - 8));
+  dica.style.left = l + 'px'; dica.style.top = t + 'px';
+}
+function esconderDica() { dica.classList.remove('on'); }
+function ld(rot, val, cor, trac) {
+  const ch = cor ? `<i class="ch${trac ? ' tr' : ''}" style="${trac ? `border-color:${cor}` : `background:${cor}`}"></i>` : '<i class="ch vazio"></i>';
+  return `<div class="l"><span>${ch}${rot}</span><b>${val}</b></div>`;
+}
+function ligar(svg, centros, conteudo, realce, aoMudar) {
+  const g = svg.querySelector('.realce');
+  const mover = (e) => {
+    const r = svg.getBoundingClientRect(), x = e.clientX - r.left;
+    let i = 0, m = Infinity;
+    centros.forEach((c, k) => { const d = Math.abs(c - x); if (d < m) { m = d; i = k; } });
+    if (g && realce) g.innerHTML = realce(i);
+    if (aoMudar) aoMudar(i);
+    mostrarDica(conteudo(i), e.clientX, e.clientY);
+  };
+  svg.addEventListener('pointermove', mover);
+  svg.addEventListener('pointerdown', mover);
+  svg.addEventListener('pointerleave', () => { if (g) g.innerHTML = ''; if (aoMudar) aoMudar(null); esconderDica(); });
+}
+const legenda = (itens) => itens.map(([tipo, cor, rot]) => `<span><i class="lg ${tipo}" style="--c:${cor}"></i>${rot}</span>`).join('');
+
+/* ── LinhasNoTempo, como no dashboard-contas: 1ª série no tema, as outras cinza e tracejadas; eixo com zero ── */
+function linhasNoTempo(el, { rotulos, series, formatar, altura }) {
+  const w = Math.max(el.clientWidth, 120), M = { topo: 10, direita: 14, base: 22, esquerda: 54 }, n = rotulos.length;
+  const eixo = eixoComZero(series.flatMap((s) => s.valores.filter((v) => v != null)), 4);
+  const px = escala(0, Math.max(n - 1, 1), M.esquerda + 6, Math.max(w - M.direita, M.esquerda + 40));
+  const py = escala(eixo.inicio, eixo.fim, altura - M.base, M.topo);
+  const util = Math.max(w - M.esquerda - M.direita, 1);
+  const rot = mesesRotulados(n, util);
+  const cor = (i) => (i === 0 ? 'var(--c-atual)' : 'var(--c-anterior)');
+  let s = '';
+  for (const t of eixo.marcas) {
+    s += `<line x1="${M.esquerda}" x2="${w - M.direita}" y1="${py(t)}" y2="${py(t)}" style="stroke:var(--border);stroke-width:${t === 0 ? 1.5 : 1}"/>`;
+    s += `<text class="tx" x="${M.esquerda - 6}" y="${py(t)}" text-anchor="end" dominant-baseline="middle">${formatar(t)}</text>`;
+  }
+  [...series].reverse().forEach((sr) => {
+    const i = series.indexOf(sr);
+    const coords = sr.valores.map((v, k) => ({ x: px(k), y: v == null ? null : py(v) }));
+    const ult = [...coords].reverse().find((c) => c.y !== null);
+    s += `<path d="${caminhoDeLinha(coords)}" style="fill:none;stroke:${cor(i)};stroke-width:2;stroke-linecap:round;stroke-linejoin:round${i === 0 ? '' : ';stroke-dasharray:5 4'}"/>`;
+    if (ult) s += `<circle cx="${ult.x}" cy="${ult.y}" r="${i === 0 ? 4 : 3}" style="fill:${cor(i)};stroke:var(--surface);stroke-width:2"/>`;
+  });
+  s += '<g class="realce"></g>';
+  rot.forEach((i) => { s += `<text class="tx" x="${px(i)}" y="${altura - 6}" text-anchor="${i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}">${rotulos[i]}</text>`; });
+  el.innerHTML = svgDe(w, altura, `${series.map((x) => x.nome).join(', ')} em ${n} meses`, s);
+  ligar(el.firstChild, rotulos.map((_, i) => px(i)),
+    (i) => `<div class="h">${rotulos[i]}</div>` + series.map((sr, k) => ld(sr.nome, formatar(sr.valores[i] ?? null), cor(k))).join(''),
+    (i) => `<line x1="${px(i)}" x2="${px(i)}" y1="${M.topo}" y2="${altura - M.base}" style="stroke:var(--muted-foreground);stroke-width:1"/>` +
+      series.map((sr, k) => (sr.valores[i] == null ? '' : `<circle cx="${px(i)}" cy="${py(sr.valores[i])}" r="${k === 0 ? 5 : 4}" style="fill:${cor(k)};stroke:var(--surface);stroke-width:2"/>`)).join(''));
+}
+
+/* ── ColunasAgrupadas, como no dashboard-contas: faixas por mês, eixo com zero, ponta arredondada ── */
+function colunasAgrupadas(el, { rotulos, series, formatarEixo, formatarValor, altura }) {
+  const w = Math.max(el.clientWidth, 120), M = { topo: 8, direita: 8, base: 22, esquerda: 70 }, n = rotulos.length;
+  const eixo = eixoComZero(series.flatMap((s) => s.valores.filter((v) => v != null)), 4);
+  const util = Math.max(w - M.esquerda - M.direita, 1), faixa = util / Math.max(n, 1);
+  const grupo = Math.min(faixa * 0.72, series.length * 22);
+  const coluna = Math.max(Math.min(grupo / series.length - 2, 18), 2);
+  const py = escala(eixo.inicio, eixo.fim, altura - M.base, M.topo), zero = py(0);
+  const rot = mesesRotulados(n, util);
+  let s = '<g class="realce"></g>';
+  for (const t of eixo.marcas) {
+    s += `<line x1="${M.esquerda}" x2="${w - M.direita}" y1="${py(t)}" y2="${py(t)}" style="stroke:var(--border);stroke-width:${t === 0 ? 1.5 : 1}"/>`;
+    s += `<text class="tx" x="${M.esquerda - 6}" y="${py(t)}" text-anchor="end" dominant-baseline="middle">${formatarEixo(t)}</text>`;
+  }
+  rotulos.forEach((r, i) => {
+    const x0 = M.esquerda + i * faixa + (faixa - grupo) / 2;
+    series.forEach((sr, j) => {
+      const v = sr.valores[i]; if (v == null) return;
+      const x = x0 + j * (grupo / series.length) + 1, y = py(v);
+      const topo = Math.min(y, zero), h = Math.max(Math.abs(y - zero), v !== 0 ? 1.5 : 0);
+      s += `<path class="col" data-ordem="${i}" d="${colunaArredondada(x, topo, coluna, h, v < 0)}" style="fill:${sr.cor}"/>`;
+    });
+    if (rot.has(i)) s += `<text class="tx" x="${M.esquerda + i * faixa + faixa / 2}" y="${altura - 6}" text-anchor="middle">${r}</text>`;
+  });
+  el.innerHTML = svgDe(w, altura, `${series.map((x) => x.nome).join(', ')} em ${n} meses`, s);
+  const svg = el.firstChild, cols = svg.querySelectorAll('.col');
+  ligar(svg, rotulos.map((_, i) => M.esquerda + i * faixa + faixa / 2),
+    (i) => `<div class="h">${rotulos[i]}</div>` + series.map((sr) => ld(sr.nome, formatarValor(sr.valores[i] ?? null), sr.cor)).join(''),
+    (i) => `<rect x="${M.esquerda + i * faixa}" y="${M.topo}" width="${faixa}" height="${altura - M.base - M.topo}" style="fill:var(--muted)"/>`,
+    (i) => cols.forEach((c) => { c.style.opacity = i != null && +c.dataset.ordem !== i ? 0.55 : 1; }));
+}
+
+/* ── A: componente novo, linhas sobre colunas com duas réguas ── */
+function desenhaA(el, u) {
+  const w = Math.max(el.clientWidth, 120), est = w < 480, n = MES.length;
+  const H = est ? 220 : 270;
+  const M = { topo: 24, base: 22, esq: est ? 40 : 50, dir: est ? 46 : 58 };
+  const util = w - M.esq - M.dir, faixa = util / n, cx = (i) => M.esq + (i + 0.5) * faixa;
+  const [a0, a1] = dominioDosDados(u.atual.concat(u.ant).filter((v) => v != null), 0.3);
+  const mc = marcasNoIntervalo(a0, a1, 4);
+  const py = escala(a0, a1, H - M.base, M.topo);
+  const eF = eixoComZero(FAT.atual, 4), pf = escala(eF.inicio, eF.fim, H - M.base, M.topo);
+  let s = '';
+  mc.forEach((t) => {
+    s += `<line x1="${M.esq}" x2="${w - M.dir}" y1="${py(t)}" y2="${py(t)}" style="stroke:var(--border)"/>`;
+    s += `<text class="tx" x="${M.esq - 6}" y="${py(t)}" text-anchor="end" dominant-baseline="middle">${nf(t)}</text>`;
+  });
+  eF.marcas.forEach((t) => { s += `<text class="tx" x="${w - M.dir + 6}" y="${pf(t)}" dominant-baseline="middle">${t === 0 ? '0' : nf(t / 1000) + ' mil'}</text>`; });
+  s += `<text class="tx" x="${M.esq - 6}" y="12" text-anchor="end">${u.un}</text><text class="tx" x="${w - M.dir + 6}" y="12">R$</text>`;
+  s += '<g class="realce"></g>';
+  const bw = Math.min(faixa * 0.58, 28);
+  FAT.atual.forEach((v, i) => { s += `<path d="${colunaArredondada(cx(i) - bw / 2, pf(v), bw, pf(0) - pf(v), false)}" style="fill:var(--c-fat)"/>`; });
+  const cAnt = u.ant.map((v, i) => ({ x: cx(i), y: v == null ? null : py(v) }));
+  const cAt = u.atual.map((v, i) => ({ x: cx(i), y: v == null ? null : py(v) }));
+  s += `<path d="${caminhoDeLinha(cAnt)}" style="fill:none;stroke:var(--c-anterior);stroke-width:2;stroke-dasharray:5 4;stroke-linecap:round;stroke-linejoin:round"/>`;
+  s += `<path d="${caminhoDeLinha(cAt)}" style="fill:none;stroke:var(--c-atual);stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round"/>`;
+  cAnt.forEach((c) => { if (c.y != null) s += `<circle cx="${c.x}" cy="${c.y}" r="2.5" style="fill:var(--surface);stroke:var(--c-anterior);stroke-width:1.5"/>`; });
+  cAt.forEach((c) => { if (c.y != null) s += `<circle cx="${c.x}" cy="${c.y}" r="3" style="fill:var(--c-atual);stroke:var(--surface);stroke-width:1.5"/>`; });
+  [[u.atual, '26'], [u.ant, '25']].forEach(([vals, a]) => vals.forEach((v, i) => {
+    if (v == null) s += `<text class="tx-aviso" x="${cx(i)}" y="14" text-anchor="middle">${est ? 's/ leitura' : `sem leitura ${MES[i]}/${a}`}</text>`;
+  }));
+  mesesRotulados(n, util).forEach((i) => { s += `<text class="tx" x="${cx(i)}" y="${H - 6}" text-anchor="middle">${MES[i]}</text>`; });
+  el.innerHTML = svgDe(w, H, `Consumo de ${u.nome} em 2026 e 2025 com faturamento`, s);
+  const r = R(u);
+  ligar(el.firstChild, MES.map((_, i) => cx(i)),
+    (i) => `<div class="h">${MES[i]}/26 <span>× ${MES[i]}/25</span></div>` +
+      ld('Consumo 2026', fUn(u.atual[i], u), 'var(--c-atual)') +
+      ld('Consumo 2025', fUn(u.ant[i], u), 'var(--c-anterior)', true) +
+      ld('Variação', pctHtml(variacao(u.atual[i], u.ant[i]))) +
+      ld('Faturamento 2026', fMil(FAT.atual[i]), 'var(--muted-foreground)') +
+      ld('Faturamento 2025', fMil(FAT.ant[i])) +
+      ld(`${u.un} por R$ 1.000`, fRaz(r.atual[i])),
+    (i) => `<rect x="${M.esq + i * faixa}" y="${M.topo}" width="${faixa}" height="${H - M.base - M.topo}" style="fill:var(--muted);opacity:.8"/>`);
+}
+
+/* ── As propostas ── */
+const P = {};
+function prop(id, util, desenhar) {
+  P[id] = { id, util, el: document.getElementById('g' + id), moldura: document.getElementById('m' + id), desenhar: null };
+  P[id].desenhar = () => { const p = P[id]; p.moldura.classList.toggle('estreita', p.moldura.clientWidth < 480); desenhar(p); };
+}
+function seletor(p) {
+  const c = document.getElementById('seg' + p.id); if (!c) return;
+  c.innerHTML = ORDEM.map((k) => `<button type="button" aria-pressed="${p.util === k}" data-k="${k}">${UT[k].nome}</button>`).join('');
+  c.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { p.util = b.dataset.k; seletor(p); p.desenhar(); }));
+}
+
+prop('A', 'gasCozinha', (p) => {
+  const u = UT[p.util];
+  document.getElementById('subA').textContent = `${u.nome} em ${u.un} (linhas, régua da esquerda) e faturamento em R$ (colunas, régua da direita) · jan a nov`;
+  desenhaA(p.el, u);
+  document.getElementById('legA').innerHTML = legenda([['linha', 'var(--c-atual)', 'Consumo 2026'], ['trac', 'var(--c-anterior)', 'Mesmo mês de 2025'], ['bloco', 'var(--c-fat)', 'Faturamento 2026 (régua da direita)']]);
+});
+
+prop('B', 'gasCozinha', (p) => {
+  const u = UT[p.util], r = R(u), est = p.el.clientWidth < 480;
+  document.getElementById('subB').textContent = `${u.nome}: consumo em ${u.un} e ${u.un} por R$ 1.000 vendidos · jan a nov`;
+  p.el.innerHTML = `<p class="cap">Consumo (${u.un})</p><div class="b1"></div><p class="cap seg2">${u.un} por R$ 1.000 vendidos</p><div class="b2"></div>`;
+  colunasAgrupadas(p.el.querySelector('.b1'), {
+    rotulos: MES,
+    series: [{ nome: 'Mesmo mês de 2025', cor: 'var(--c-ant-col)', valores: u.ant }, { nome: '2026', cor: 'var(--c-atual)', valores: u.atual }],
+    formatarEixo: (v) => `${nf(v)} ${u.un}`, formatarValor: (v) => fUn(v, u), altura: est ? 170 : 190,
+  });
+  linhasNoTempo(p.el.querySelector('.b2'), {
+    rotulos: MES, series: [{ nome: '2026', valores: r.atual }, { nome: 'Mesmo mês de 2025', valores: r.ant }],
+    formatar: fRazEixo, altura: est ? 130 : 140,
+  });
+  document.getElementById('legB').innerHTML = legenda([['bloco', 'var(--c-atual)', '2026'], ['bloco', 'var(--c-ant-col)', 'Mesmo mês de 2025 (colunas)'], ['bloco-trac', 'var(--c-anterior)', 'Mesmo mês de 2025 (razão)']]);
+});
+
+prop('C', 'gasCozinha', (p) => {
+  const u = UT[p.util], r = R(u), est = p.el.clientWidth < 480;
+  document.getElementById('subC').textContent = `${u.nome}: ${u.un} gastos para cada R$ 1.000 vendidos · jan a nov`;
+  linhasNoTempo(p.el, {
+    rotulos: MES, series: [{ nome: '2026', valores: r.atual }, { nome: 'Mesmo mês de 2025', valores: r.ant }],
+    formatar: fRazEixo, altura: est ? 210 : 230,
+  });
+  document.getElementById('legC').innerHTML = legenda([['bloco', 'var(--c-atual)', '2026'], ['bloco-trac', 'var(--c-anterior)', 'Mesmo mês de 2025']]);
+  const i = ULT;
+  document.getElementById('leC').innerHTML =
+    `<span><b>${MES[i]}/26</b> ${fRaz(r.atual[i])} · ${fUn(u.atual[i], u)} ÷ ${fMil(FAT.atual[i])}</span>` +
+    `<span><b>${MES[i]}/25</b> ${fRaz(r.ant[i])} · ${fUn(u.ant[i], u)} ÷ ${fMil(FAT.ant[i])}</span>` +
+    `<span>razão ${pctHtml(variacao(r.atual[i], r.ant[i]))}</span>`;
+});
+
+prop('D', null, (p) => {
+  const um = p.el.clientWidth < 560, i = ULT;
+  p.el.innerHTML = `<div class="multiplos${um ? ' um' : ''}">` + ORDEM.map((k) => {
+    const u = UT[k];
+    return `<div class="mini"><div class="mini-topo"><span class="mini-nome">${u.nome} <small>${u.un}</small></span><span class="mini-val">${fUn(u.atual[i], u)} <small>${MES[i]}/26</small></span></div>` +
+      `<div class="mini-var">${MES[i]}/25: ${fUn(u.ant[i], u)} · ${pctHtml(variacao(u.atual[i], u.ant[i]))}</div><div class="mini-g" data-k="${k}"></div></div>`;
+  }).join('') + '</div>';
+  p.el.querySelectorAll('.mini-g').forEach((g) => {
+    const u = UT[g.dataset.k];
+    linhasNoTempo(g, { rotulos: MES, series: [{ nome: '2026', valores: u.atual }, { nome: 'Mesmo mês de 2025', valores: u.ant }], formatar: (v) => (v == null ? 'sem leitura' : nf(v)), altura: 110 });
+  });
+  document.getElementById('legD').innerHTML = legenda([['bloco', 'var(--c-atual)', '2026'], ['bloco-trac', 'var(--c-anterior)', 'Mesmo mês de 2025']]);
+});
+
+prop('E', 'gasCozinha', (p) => {
+  const u = UT[p.util], r = R(u), cel = p.el.clientWidth < 560;
+  document.getElementById('subE').textContent = `${u.nome} · um mês por linha · jan a nov`;
+  const cel_ = (v, f) => (v == null ? '<span class="sem">sem leitura</span>' : f(v));
+  const linhas = MES.map((m, i) => ({
+    mes: `${m}/26`, a: cel_(u.atual[i], (v) => fUn(v, u)), b: cel_(u.ant[i], (v) => fUn(v, u)),
+    v: pctHtml(variacao(u.atual[i], u.ant[i])), f: fMil(FAT.atual[i]),
+    ra: cel_(r.atual[i], fRaz), rb: cel_(r.ant[i], fRaz),
+  }));
+  const barra = `<div class="dr-barra"><span class="dr-tit">${MES.length} meses</span><button type="button" class="btn-ghost">Exportar</button></div>`;
+  if (!cel) {
+    p.el.innerHTML = barra + `<div class="dr-wrap"><table class="dr"><thead><tr><th>Mês</th><th>Consumo 2026</th><th>Mesmo mês 2025</th><th>Variação</th><th>Faturamento 2026</th><th>${u.un} por R$ 1.000 · 2026</th><th>· 2025</th></tr></thead><tbody>` +
+      linhas.map((l) => `<tr><td>${l.mes}</td><td>${l.a}</td><td>${l.b}</td><td>${l.v}</td><td>${l.f}</td><td>${l.ra}</td><td>${l.rb}</td></tr>`).join('') + '</tbody></table></div>';
+  } else {
+    p.el.innerHTML = barra + '<div class="dr-cards">' + linhas.map((l) =>
+      `<div class="dr-card"><div class="dr-card-h">${l.mes}</div><dl><dt>Consumo 2026</dt><dd>${l.a}</dd><dt>Mesmo mês 2025</dt><dd>${l.b}</dd><dt>Variação</dt><dd>${l.v}</dd><dt>Faturamento 2026</dt><dd>${l.f}</dd><dt>${u.un} por R$ 1.000</dt><dd>${l.ra} · 2025: ${l.rb}</dd></dl></div>`).join('') + '</div>';
+  }
+});
+
+/* ── Controles: tema e largura ── */
+const raiz = document.documentElement;
+function temaAtual() { return raiz.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); }
+function marcarTema() { document.querySelectorAll('#ctTema button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.t === temaAtual()))); }
+document.querySelectorAll('#ctTema button').forEach((b) => b.addEventListener('click', () => { raiz.dataset.theme = b.dataset.t; marcarTema(); }));
+document.querySelectorAll('#ctLargura button').forEach((b) => b.addEventListener('click', () => {
+  document.body.classList.toggle('celular', b.dataset.l === 'cel');
+  document.querySelectorAll('#ctLargura button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  tudo();
+}));
+marcarTema();
+
+function tudo() { Object.values(P).forEach((p) => p.desenhar()); }
+const arred = (v) => Math.round(v / 10) * 10;
+function medir() {
+  const estava = document.body.classList.contains('celular'), h = {};
+  for (const modo of ['pc', 'cel']) {
+    document.body.classList.toggle('celular', modo === 'cel');
+    tudo();
+    Object.values(P).forEach((p) => { (h[p.id] ||= {})[modo] = arred(p.moldura.offsetHeight); });
+  }
+  document.body.classList.toggle('celular', estava);
+  tudo();
+  Object.entries(h).forEach(([id, v]) => {
+    document.getElementById('alt' + id).textContent = `≈ ${nf(v.pc)} px · celular ≈ ${nf(v.cel)} px`;
+    document.getElementById(`h${id}-pc`).textContent = `≈ ${nf(v.pc)} px`;
+    document.getElementById(`h${id}-cel`).textContent = `≈ ${nf(v.cel)} px`;
+  });
+}
+Object.values(P).forEach(seletor);
+medir();
+let quadro = 0;
+addEventListener('resize', () => { cancelAnimationFrame(quadro); quadro = requestAnimationFrame(() => { esconderDica(); medir(); }); });
+</script>
+</body>
+</html>

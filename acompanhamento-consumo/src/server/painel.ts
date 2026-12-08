@@ -1,0 +1,246 @@
+import { defineHandler, getDbClient, HttpError } from '@gia-cb/sdk/server'
+
+// Painel: o total de cada utilidade e o faturamento de cada mês do período e dos mesmos
+// meses um ano antes, mais a configuração da loja (metas, referências e limites de cor).
+// As contas (razão, média, trimestre, meta, mapa de calor) são da tela (`src/regras.ts`).
+//
+// Fonte: `consumo_resumo_mensal`, recalculado a cada gravação (R5). Mês sem resumo e com
+// lançamentos no diário: soma dos consumos do diário (contrato-dw §10.4). Mês sem nenhum dos
+// dois: consumo `null` (sem dado, não zero — S8).
+//
+// Faturamento (provisório, até a P5): o guardado em `consumo_resumo_mensal.faturamento`, que
+// o GIA antigo grava a cada lançamento a partir da API do DW. Zero ou vazio → `null`, e a
+// tela avisa que faltou (R24) — nunca mostra zero como se a loja não tivesse vendido.
+//
+// REGRA: handler auto-contido — só importa de @gia-cb/sdk/server.
+
+type Utilidade = 'energia' | 'agua' | 'gasCozinha' | 'gasAr'
+type PorUtilidade<T = number | null> = Record<Utilidade, T>
+
+interface Body {
+  locRef: string
+  de: string
+  ate: string
+}
+
+interface ResumoMes {
+  mes: string
+  consumo: PorUtilidade
+  faturamento: number | null
+}
+
+interface Configuracoes {
+  existe: boolean
+  metas: PorUtilidade<number>
+  referencias: PorUtilidade<number>
+  limites: PorUtilidade<number>
+  lancarConsumo: PorUtilidade<boolean>
+  multiAgua: boolean
+  nomesAgua: string[]
+  multiGasCozinha: boolean
+  nomesGasCozinha: string[]
+  multiEnergia: boolean
+  aguaMensal: number
+  aguaDiario: number
+  gasCozinhaDiario: number
+  atualizadoPor: string | null
+  atualizadoEm: string | null
+}
+
+interface Resposta {
+  meses: ResumoMes[]
+  anteriores: ResumoMes[]
+  config: Configuracoes
+}
+
+type Linha = Record<string, unknown>
+type Sql = <T = Linha[]>(strings: TemplateStringsArray, ...params: unknown[]) => Promise<T>
+
+const MODULO = '[acompanhamento-consumo/painel]'
+const TIMEOUT_MS = 25_000
+
+const pad = (n: number) => String(n).padStart(2, '0')
+
+function mesAtualSP(): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' })
+    .format(new Date())
+    .slice(0, 7)
+}
+
+function mesValido(v: unknown): v is string {
+  const m = typeof v === 'string' ? /^(\d{4})-(\d{2})$/.exec(v) : null
+  return m !== null && +m[1] >= 2000 && +m[2] >= 1 && +m[2] <= 12
+}
+
+function mesesDoPeriodo(de: string, ate: string): string[] {
+  const out: string[] = []
+  let [a, m] = de.split('-').map(Number)
+  const [a2, m2] = ate.split('-').map(Number)
+  while (a < a2 || (a === a2 && m <= m2)) {
+    out.push(`${a}-${pad(m)}`)
+    m += 1
+    if (m > 12) {
+      m = 1
+      a += 1
+    }
+  }
+  return out
+}
+
+const umAnoAntes = (mes: string) => `${Number(mes.slice(0, 4)) - 1}${mes.slice(4)}`
+
+const num = (v: unknown): number | null => {
+  if (v === null || v === undefined) return null
+  const n = Number(v)
+  return Number.isFinite(n) ? n : null
+}
+
+// ── Configuração (cópia em configuracoes.ts e diario.ts) ────────────────────
+
+const PADRAO_REFERENCIA: PorUtilidade<number> = {
+  energia: 1500,
+  agua: 25,
+  gasCozinha: 115,
+  gasAr: 50,
+}
+const NOMES_AGUA = ['Água Bar', 'Água Cozinha', 'Água Banheiros', 'Água Salão', 'Água Externa']
+const NOMES_GAS = ['Gás Cozinha 1', 'Gás Cozinha 2']
+
+/** Configuração da loja; coluna vazia (ou loja sem linha) fica com o padrão (contrato §14). */
+async function lerConfig(db: Sql, loc: string): Promise<Configuracoes> {
+  const [c] = await db<Linha[]>`
+    SELECT *, to_char(hora_alteracao, 'YYYY-MM-DD"T"HH24:MI:SS') AS alterado_em
+      FROM acompanhamento_consumos.consumo_configuracoes WHERE loc_ref = ${loc}`
+  const n = (k: string, padrao: number) => num(c?.[k]) ?? padrao
+  const b = (k: string) => c?.[k] === true
+  const t = (k: string, padrao: string) => String(c?.[k] ?? '').trim() || padrao
+  return {
+    existe: c !== undefined,
+    metas: {
+      energia: n('meta_energia', 95),
+      agua: n('meta_agua', 95),
+      gasCozinha: n('meta_gas_cozinha', 95),
+      gasAr: n('meta_gas_ar', 95),
+    },
+    referencias: {
+      energia: n('ref_energia', PADRAO_REFERENCIA.energia),
+      agua: n('ref_agua', PADRAO_REFERENCIA.agua),
+      gasCozinha: n('ref_gas_cozinha', PADRAO_REFERENCIA.gasCozinha),
+      gasAr: n('ref_gas_ar_cond', PADRAO_REFERENCIA.gasAr),
+    },
+    limites: {
+      energia: n('heatmap_energia', 5),
+      agua: n('heatmap_agua', 5),
+      gasCozinha: n('heatmap_gas_cozinha', 5),
+      gasAr: n('heatmap_gas_ar_cond', 5),
+    },
+    lancarConsumo: {
+      energia: b('lancar_consumo_energia'),
+      agua: b('lancar_consumo_agua'),
+      gasCozinha: b('lancar_consumo_gas_cozinha'),
+      gasAr: b('lancar_consumo_gas_ar'),
+    },
+    multiAgua: b('multi_agua_ativo'),
+    nomesAgua: NOMES_AGUA.map((p, i) => t(`agua${i + 1}_nome`, p)),
+    multiGasCozinha: b('multi_gas_cozinha_ativo'),
+    nomesGasCozinha: NOMES_GAS.map((p, i) => t(`gas_cozinha${i + 1}_nome`, p)),
+    multiEnergia: b('multi_energia_ativo'),
+    aguaMensal: n('agua_mensal', 25),
+    aguaDiario: n('agua_diario', 25),
+    gasCozinhaDiario: n('gas_cozinha_diario', 115),
+    atualizadoPor: c?.usuario ? String(c.usuario) : null,
+    atualizadoEm: c?.alterado_em ? String(c.alterado_em) : null,
+  }
+}
+
+// ── Erros ──────────────────────────────────────────────────────────────────
+
+async function comTempoLimite<T>(consulta: () => Promise<T>): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const limite = new Promise<never>((_, rejeitar) => {
+    timer = setTimeout(
+      () => rejeitar(new HttpError(504, 'O banco demorou demais para responder. Tente de novo.')),
+      TIMEOUT_MS
+    )
+  })
+  try {
+    return await Promise.race([consulta(), limite])
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+function erroDeBanco(e: unknown): never {
+  if (e instanceof HttpError) throw e
+  const err = e as { code?: string }
+  if (typeof err?.code !== 'string') throw e
+  console.error(`${MODULO} erro ao consultar o DW:`, e)
+  if (err.code === '42P01' || err.code === '42703')
+    throw new HttpError(
+      503,
+      'O banco do acompanhamento de consumo ainda não está preparado. Avise o suporte.'
+    )
+  throw new HttpError(
+    503,
+    'Não foi possível consultar agora (falha no banco de dados). Tente de novo em alguns minutos.'
+  )
+}
+
+// ── Handler ────────────────────────────────────────────────────────────────
+
+export default defineHandler<Body, Resposta>(async (ctx) => {
+  await ctx.requirePermission('acompanhamento-consumo.ler')
+  const { locRef, de, ate } = ctx.body ?? ({} as Body)
+  if (typeof locRef !== 'string' || !locRef.trim()) throw new HttpError(422, 'Escolha a loja.')
+  const op = await ctx.requireOperacao(locRef)
+  if (!mesValido(de) || !mesValido(ate) || de > ate)
+    throw new HttpError(422, 'Período inválido: escolha o mês inicial e o final.')
+  if (ate > mesAtualSP()) throw new HttpError(422, 'O período não pode passar do mês atual.')
+  const meses = mesesDoPeriodo(de, ate)
+  if (meses.length > 12) throw new HttpError(422, 'Escolha no máximo 12 meses.')
+  const anteriores = meses.map(umAnoAntes)
+  const loc = op.ref
+
+  try {
+    return await comTempoLimite(async () => {
+      const db = (await getDbClient()) as unknown as Sql
+      const inicio = Number(anteriores[0].slice(0, 4)) * 100 + Number(anteriores[0].slice(5))
+      const fim = Number(ate.slice(0, 4)) * 100 + Number(ate.slice(5))
+      const [config, resumos, doDiario] = await Promise.all([
+        lerConfig(db, loc),
+        db<Linha[]>`
+          SELECT ano, mes, energia, agua, gas_cozinha, gas_ar_cond, faturamento
+            FROM acompanhamento_consumos.consumo_resumo_mensal
+           WHERE loc_ref = ${loc} AND ano * 100 + mes BETWEEN ${inicio} AND ${fim}`,
+        db<Linha[]>`
+          SELECT ano, mes, SUM(energia_consumo) AS energia, SUM(agua_consumo) AS agua,
+                 SUM(gas_cozinha_consumo) AS gas_cozinha, SUM(gas_ar_consumo) AS gas_ar_cond
+            FROM acompanhamento_consumos.consumo_diario
+           WHERE loc_ref = ${loc} AND ano * 100 + mes BETWEEN ${inicio} AND ${fim}
+           GROUP BY ano, mes`,
+      ])
+      const chave = (l: Linha) => `${Number(l.ano)}-${pad(Number(l.mes))}`
+      const porMes = new Map(resumos.map((l) => [chave(l), l]))
+      const porMesDiario = new Map(doDiario.map((l) => [chave(l), l]))
+      const montar = (mes: string): ResumoMes => {
+        const r = porMes.get(mes) ?? porMesDiario.get(mes)
+        const fat = num(porMes.get(mes)?.faturamento)
+        return {
+          mes,
+          consumo: {
+            energia: r ? (num(r.energia) ?? 0) : null,
+            agua: r ? (num(r.agua) ?? 0) : null,
+            gasCozinha: r ? (num(r.gas_cozinha) ?? 0) : null,
+            gasAr: r ? (num(r.gas_ar_cond) ?? 0) : null,
+          },
+          faturamento: fat !== null && fat > 0 ? fat : null,
+        }
+      }
+      return { meses: meses.map(montar), anteriores: anteriores.map(montar), config }
+    })
+  } catch (e) {
+    erroDeBanco(e)
+  }
+})
+
+export const config = { secrets: ['GIA_SERVER_DATABASE_URL'] }

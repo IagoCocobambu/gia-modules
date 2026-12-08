@@ -1,0 +1,180 @@
+// Regras de cálculo da tela (docs/conceito.md §5). Funções puras, sem React.
+//
+// Origem: o legado (`App.tsx:726-802` cartões, `360-382` mapa de calor,
+// `ValoresSection.tsx` desvios, `AguaAnalysisSection.tsx:156-180` análise de água), com as
+// decisões do registro (D12 igual ao legado, D13 variação sobre o período anterior, D14
+// tarifa = valor total ÷ consumo total).
+
+import { anoAnterior, diasNoMes, UTILIDADES, type Utilidade } from './helpers'
+import type { Configuracoes, ResumoMes } from './types'
+
+// ── Painel ─────────────────────────────────────────────────────────────────
+
+/** Consumo por R$ 1.000 vendidos (R6). `null` sem faturamento ou sem consumo. */
+export function razao(consumo: number | null, faturamento: number | null): number | null {
+  if (consumo === null || faturamento === null || !(faturamento > 0)) return null
+  const r = (consumo / faturamento) * 1000
+  return Number.isFinite(r) ? r : null
+}
+
+function media(v: (number | null)[]): number | null {
+  const ok = v.filter((x): x is number => x !== null && Number.isFinite(x))
+  return ok.length === 0 ? null : ok.reduce((a, b) => a + b, 0) / ok.length
+}
+
+export type SituacaoMeta = 'batida' | 'nao-batida' | 'sem-dado'
+
+export interface IndicadorUtilidade {
+  utilidade: Utilidade
+  /** Total do último mês do período (unidade da utilidade). */
+  totalMes: number | null
+  /** Razão do último mês do período. */
+  razaoMes: number | null
+  /** Média simples das razões do período (R7, igual ao legado — D12). */
+  media: number | null
+  /** Média das razões dos 3 últimos meses do período (R8). */
+  trimestre: number | null
+  /** (trimestre − média) ÷ média (R8). */
+  evolucao: number | null
+  /** trimestre × % da meta (R9). */
+  meta: number | null
+  situacao: SituacaoMeta
+  /** Último mês do período, `AAAA-MM`. */
+  mes: string
+}
+
+/**
+ * Os quatro cartões do Painel. `meses` = os meses do período, em ordem, um por mês (mês sem
+ * resumo vem com os consumos `null`).
+ *
+ * Mês sem lançamento é **sem dado**, não zero (suposição do conceito, §10 / S8): não entra na
+ * média. Utilidade sem consumo no período inteiro (ex.: loja sem gás no ar) fica **sem dado**,
+ * e não “Meta batida” como no legado (S5).
+ */
+export function indicadores(meses: ResumoMes[], config: Configuracoes): IndicadorUtilidade[] {
+  const ultimo = meses[meses.length - 1]
+  return UTILIDADES.map((u) => {
+    const razoes = meses.map((m) => razao(m.consumo[u], m.faturamento))
+    const med = media(razoes)
+    const tri = media(razoes.slice(-3))
+    const evolucao =
+      med === null || tri === null ? null : med === 0 ? (tri === 0 ? 0 : null) : (tri - med) / med
+    const meta = tri === null ? null : tri * (config.metas[u] / 100)
+    const razaoMes = razoes[razoes.length - 1] ?? null
+    const semServico = meses.every((m) => !m.consumo[u])
+    const situacao: SituacaoMeta =
+      semServico || razaoMes === null || meta === null
+        ? 'sem-dado'
+        : razaoMes <= meta
+          ? 'batida'
+          : 'nao-batida'
+    return {
+      utilidade: u,
+      totalMes: ultimo?.consumo[u] ?? null,
+      razaoMes,
+      media: med,
+      trimestre: tri,
+      evolucao,
+      meta,
+      situacao,
+      mes: ultimo?.mes ?? '',
+    }
+  })
+}
+
+// ── Mapa de calor (R10) ──────────────────────────────────────────────────────
+
+export interface CorDoCalor {
+  /** (valor − referência) ÷ referência. */
+  diferenca: number
+  /** `acima` = vermelho, `abaixo` = verde, `neutro` = dentro do limite. */
+  sentido: 'acima' | 'abaixo' | 'neutro'
+  /** Opacidade de 0,15 a 0,60 (mais forte até 20 pontos além do limite). */
+  forca: number
+}
+
+/** `null` sem referência ou sem valor (sem cor). */
+export function corDoCalor(
+  valor: number | null,
+  referencia: number | null,
+  limitePct: number
+): CorDoCalor | null {
+  if (valor === null || !referencia) return null
+  const diferenca = (valor - referencia) / referencia
+  const limite = limitePct / 100
+  if (Math.abs(diferenca) < limite) return { diferenca, sentido: 'neutro', forca: 0 }
+  const intensidade = Math.min((Math.abs(diferenca) - limite) / 0.2, 1)
+  return {
+    diferenca,
+    sentido: diferenca > 0 ? 'acima' : 'abaixo',
+    forca: 0.15 + intensidade * 0.45,
+  }
+}
+
+/**
+ * Média por dia do mês, para comparar com a referência diária (suposição do conceito, §10:
+ * o Painel mostra o total do mês e o mapa de calor compara a média por dia — S3/S4).
+ */
+export function mediaPorDia(total: number | null, mes: string): number | null {
+  return total === null ? null : total / diasNoMes(mes)
+}
+
+// ── Desvios (R21) ───────────────────────────────────────────────────────────
+
+export interface LinhaDesvio {
+  /** Mês de referência da conta, `AAAA-MM`. */
+  mes: string
+  anterior: number | null
+  atual: number | null
+  /** anterior − atual (positiva = redução). */
+  diferenca: number | null
+}
+
+/** Variação = soma das diferenças ÷ soma do período anterior (D13). */
+export function variacaoDosDesvios(linhas: LinhaDesvio[]): number | null {
+  const pares = linhas.filter((l) => l.anterior !== null && l.atual !== null)
+  const base = pares.reduce((s, l) => s + (l.anterior ?? 0), 0)
+  if (!(base > 0)) return null
+  return pares.reduce((s, l) => s + (l.diferenca ?? 0), 0) / base
+}
+
+/** Tarifa = valor ÷ consumo; no total, valor total ÷ consumo total (D14). */
+export function tarifa(valor: number | null, consumo: number | null): number | null {
+  if (valor === null || consumo === null || !(consumo > 0)) return null
+  return valor / consumo
+}
+
+// ── Análise de Água (R22) ────────────────────────────────────────────────────
+
+export type ModoAnalise = 'variacao' | 'reducao'
+export type SerieAgua = 'consumoDiario' | 'consumoConta' | 'valorConta' | 'faturamento'
+
+/**
+ * Variação = (atual − anterior) ÷ anterior; Redução = (anterior − atual) ÷ atual — no
+ * faturamento, (atual − anterior) ÷ atual. `null` = sem base (falta o divisor).
+ */
+export function comparar(
+  modo: ModoAnalise,
+  serie: SerieAgua,
+  atual: number | null,
+  anterior: number | null
+): number | null {
+  if (atual === null || anterior === null) return null
+  if (modo === 'variacao') return anterior > 0 ? (atual - anterior) / anterior : null
+  if (!(atual > 0)) return null
+  return serie === 'faturamento' ? (atual - anterior) / atual : (anterior - atual) / atual
+}
+
+/**
+ * O número é bom? Consumo e valor da conta: cair é bom. Faturamento: subir é bom (o legado
+ * pintava o faturamento ao contrário no modo Variação — S15).
+ */
+export function ehBom(modo: ModoAnalise, serie: SerieAgua, v: number): boolean {
+  if (serie === 'faturamento') return v > 0
+  return modo === 'variacao' ? v < 0 : v > 0
+}
+
+/** O mesmo período, um ano antes. */
+export function periodoAnterior(de: string, ate: string): { de: string; ate: string } {
+  return { de: anoAnterior(de), ate: anoAnterior(ate) }
+}
