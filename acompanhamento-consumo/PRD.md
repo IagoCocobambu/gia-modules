@@ -162,6 +162,9 @@ Fonte: **DW**, schema `acompanhamento_consumos` (as mesmas tabelas do GIA antigo
   primeiro PDF; conferir no `gia pack` se a regra de tamanho conta só o bundle inicial.
 - **Questionamentos ao SDK em aberto**: Q-03 (leitura da rede por Empresa), Q-01 (histórico em banco externo), Q-02 (leitura de
   arquivo por IA), Q-04 (assistente passo a passo e prévia do arquivo) e Q-05 (mês vazio no `DatePicker`) — `docs/questionamentos-sdk/`.
+  A escolha **Compra de energia** guardada no navegador usa o `createPersistedStore` do SDK,
+  provisório até a resposta do `couvert/docs/questionamentos-sdk/Q-02-lembrar-ultima-loja.md`
+  (mesma dúvida: se módulo pode guardar preferência de tela).
 - **Prévia da fatura no portal**: o assistente mostra o arquivo escolhido por `blob:` (PDF em
   `<iframe>`, foto em `<img>`). Se a CSP do portal em produção não permitir `blob:` em
   `frame-src`/`img-src`, a prévia fica em branco — o **Abrir em outra aba** continua (Q-04).

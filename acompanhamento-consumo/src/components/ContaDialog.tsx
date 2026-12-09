@@ -6,21 +6,24 @@ import {
   FormModal,
   FormSection,
   Input,
+  Checkbox,
   Modal,
-  Switch,
   Tabs,
   toast,
 } from '@gia-cb/ui'
+import { cn } from '@gia-cb/ui/cn'
 import { logAudit } from '@gia-cb/sdk/audit'
 import { useGravarConta } from '../api/acompanhamento-consumo'
 import {
   comCampo,
+  compraValida,
   paresDe,
   formDaConta,
   formVazio,
   validarConta,
   valorDoCampo,
   type ChaveCampo,
+  type CompraDeEnergia,
   type ErrosConta,
   type FormConta,
 } from '../form-conta'
@@ -38,6 +41,7 @@ import {
   type Utilidade,
 } from '../helpers'
 import { lerNumero } from '../numero-digitado'
+import { useCompraDeEnergia } from '../hooks/use-compra-de-energia'
 import { tarifa } from '../regras'
 import type { ContaMes } from '../types'
 import { SeletorMes } from './SeletorMes'
@@ -134,31 +138,47 @@ export function ContaDialog({
 
   const setCampo = (k: ChaveCampo, v: string) => setForm((f) => comCampo(f, k, v))
 
-  // Mercado livre: ligado quando a conta já tem o par do mercado livre. Desligar esvazia o par
-  // (não vai no Salvar) e guarda o que foi digitado, para voltar se ligar de novo.
-  const [comML, setComML] = useState(
-    () =>
-      valorDoCampo(form, 'energiaML.consumo').trim() !== '' ||
-      valorDoCampo(form, 'energiaML.valor').trim() !== ''
-  )
-  const [mlGuardado, setMlGuardado] = useState({ consumo: '', valor: '' })
-  const ligarML = (ligar: boolean) => {
-    setComML(ligar)
-    if (ligar) {
-      setForm((f) =>
-        comCampo(
-          comCampo(f, 'energiaML.consumo', mlGuardado.consumo),
-          'energiaML.valor',
-          mlGuardado.valor
-        )
-      )
-    } else {
-      setMlGuardado({
-        consumo: valorDoCampo(form, 'energiaML.consumo'),
-        valor: valorDoCampo(form, 'energiaML.valor'),
-      })
-      setForm((f) => comCampo(comCampo(f, 'energiaML.consumo', ''), 'energiaML.valor', ''))
+  // Compra de energia: concessionária e/ou mercado livre (caixas na aba Energia). Conta que já
+  // tem energia abre com o que ela tem; senão, com a última escolha deste navegador. Desmarcar
+  // esvazia o par (não vai no Salvar) e guarda o que foi digitado, para voltar se marcar de
+  // novo. Pelo menos uma fica marcada.
+  const [compra, setCompra] = useState<CompraDeEnergia>(() => {
+    const tem = (c: ChaveCampo, v: ChaveCampo) =>
+      valorDoCampo(form, c).trim() !== '' || valorDoCampo(form, v).trim() !== ''
+    const atual = {
+      concessionaria: tem('energia.consumo', 'energia.valor'),
+      mercadoLivre: tem('energiaML.consumo', 'energiaML.valor'),
     }
+    return atual.concessionaria || atual.mercadoLivre
+      ? atual
+      : compraValida(useCompraDeEnergia.getState().compra)
+  })
+  const [guardado, setGuardado] = useState<Record<keyof CompraDeEnergia, [string, string]>>({
+    concessionaria: ['', ''],
+    mercadoLivre: ['', ''],
+  })
+  const PAR: Record<keyof CompraDeEnergia, [ChaveCampo, ChaveCampo]> = {
+    concessionaria: ['energia.consumo', 'energia.valor'],
+    mercadoLivre: ['energiaML.consumo', 'energiaML.valor'],
+  }
+  const marcarCompra = (qual: keyof CompraDeEnergia, marcado: boolean) => {
+    const nova = { ...compra, [qual]: marcado }
+    if (!nova.concessionaria && !nova.mercadoLivre) return
+    const [kc, kv] = PAR[qual]
+    if (marcado) {
+      const [c, v] = guardado[qual]
+      setForm((f) => comCampo(comCampo(f, kc, c), kv, v))
+    } else {
+      setGuardado((g) => ({ ...g, [qual]: [valorDoCampo(form, kc), valorDoCampo(form, kv)] }))
+      setForm((f) => comCampo(comCampo(f, kc, ''), kv, ''))
+    }
+    setCompra(nova)
+    useCompraDeEnergia.getState().gravar(nova)
+  }
+  // "Informe o consumo e o valor" cai no par da concessionária; escondido, vai para o do ML.
+  if (!compra.concessionaria && errosVisiveis['energia.consumo']) {
+    errosVisiveis['energiaML.consumo'] ??= errosVisiveis['energia.consumo']
+    delete errosVisiveis['energia.consumo']
   }
 
   const salvar = async () => {
@@ -277,7 +297,7 @@ export function ContaDialog({
       title={ROTULO_UTILIDADE[u]}
       help={
         u === 'energia'
-          ? 'Uma fatura de energia: o período é um só, com o consumo e o valor da concessionária. Se a loja também compra energia no mercado livre, ligue o mercado livre e informe o consumo e o valor dele em separado.'
+          ? 'Uma fatura de energia: o período é um só. Marque de quem a loja compra energia — a concessionária, o mercado livre ou os dois — e informe o consumo e o valor de cada um. A escolha fica guardada para a próxima conta.'
           : 'Deixe em branco se a loja não tem esta conta no mês.'
       }
     >
@@ -287,40 +307,57 @@ export function ContaDialog({
         {campoData(`${u}.fim`, 'Fim da leitura', 'date')}
       </div>
       {u === 'energia' ? (
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-          <Bloco titulo="Concessionária">
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {campoNumero('energia.consumo', `Consumo (${UNIDADE.energia})`)}
-              {campoNumero('energia.valor', 'Valor (R$)')}
-            </div>
-            {tarifaDoPar('energia.consumo', 'energia.valor', 'energia')}
-          </Bloco>
-          <Bloco
-            titulo="Mercado livre"
-            acao={
-              <Switch
-                checked={comML}
-                onCheckedChange={ligarML}
-                disabled={somenteLeitura}
-                aria-label="A loja tem energia do mercado livre neste mês"
-              />
-            }
+        <>
+          <div
+            role="group"
+            aria-label="Compra de energia"
+            className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-5"
           >
-            {comML ? (
-              <>
+            <span className="text-sm font-medium text-foreground">Compra de energia</span>
+            <div className="flex flex-wrap items-center gap-x-5">
+              {(['concessionaria', 'mercadoLivre'] as const).map((k) => {
+                const unica =
+                  compra[k] && !compra[k === 'concessionaria' ? 'mercadoLivre' : 'concessionaria']
+                return (
+                  <Checkbox
+                    key={k}
+                    label={k === 'concessionaria' ? 'Concessionária' : 'Mercado livre'}
+                    checked={compra[k]}
+                    onCheckedChange={(v) => marcarCompra(k, v)}
+                    // A única marcada não desmarca: a energia precisa de ao menos um par.
+                    disabled={somenteLeitura || unica}
+                    className="min-h-11 md:min-h-0"
+                  />
+                )
+              })}
+            </div>
+          </div>
+          <div
+            className={cn(
+              'grid grid-cols-1 gap-3',
+              compra.concessionaria && compra.mercadoLivre && 'md:grid-cols-2'
+            )}
+          >
+            {compra.concessionaria && (
+              <Bloco titulo="Concessionária">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {campoNumero('energia.consumo', `Consumo (${UNIDADE.energia})`)}
+                  {campoNumero('energia.valor', 'Valor (R$)')}
+                </div>
+                {tarifaDoPar('energia.consumo', 'energia.valor', 'energia')}
+              </Bloco>
+            )}
+            {compra.mercadoLivre && (
+              <Bloco titulo="Mercado livre">
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {campoNumero('energiaML.consumo', `Consumo (${UNIDADE.energia})`)}
                   {campoNumero('energiaML.valor', 'Valor (R$)')}
                 </div>
                 {tarifaDoPar('energiaML.consumo', 'energiaML.valor', 'energia')}
-              </>
-            ) : (
-              <p className="text-xs text-muted-foreground">
-                Desligado: sem energia do mercado livre neste mês.
-              </p>
+              </Bloco>
             )}
-          </Bloco>
-        </div>
+          </div>
+        </>
       ) : (
         <div className="flex flex-col gap-2">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -458,24 +495,12 @@ export function ContaDialog({
   )
 }
 
-function Bloco({
-  titulo,
-  acao,
-  children,
-}: {
-  titulo: string
-  /** Controle à direita do título (ex.: o switch do mercado livre). */
-  acao?: ReactNode
-  children: ReactNode
-}) {
+function Bloco({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-2 self-start rounded-lg border border-border p-3">
-      <div className="flex min-h-6 items-center justify-between gap-2">
-        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-          {titulo}
-        </p>
-        {acao}
-      </div>
+    <div className="flex flex-col gap-2 rounded-lg border border-border p-3">
+      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        {titulo}
+      </p>
       {children}
     </div>
   )

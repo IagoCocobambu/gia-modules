@@ -221,3 +221,22 @@ export function arquivoEmBase64(arquivo: File): Promise<string> {
     r.readAsDataURL(arquivo)
   })
 }
+
+// ── Compra de energia (concessionária e/ou mercado livre) ──────────────────
+
+/** Como a loja compra energia: marca quais pares aparecem na conta do mês. */
+export interface CompraDeEnergia {
+  concessionaria: boolean
+  mercadoLivre: boolean
+}
+
+/** Sem escolha guardada: só a concessionária. */
+export const COMPRA_PADRAO: CompraDeEnergia = { concessionaria: true, mercadoLivre: false }
+
+/** Confere o valor guardado no navegador (pode vir de versão antiga ou alterado à mão). */
+export function compraValida(o: unknown): CompraDeEnergia {
+  if (!o || typeof o !== 'object') return COMPRA_PADRAO
+  const x = o as Partial<CompraDeEnergia>
+  const c = { concessionaria: x.concessionaria === true, mercadoLivre: x.mercadoLivre === true }
+  return c.concessionaria || c.mercadoLivre ? c : COMPRA_PADRAO
+}

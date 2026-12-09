@@ -223,6 +223,13 @@ ar). O mês de pagamento e o total ficam acima das abas, sempre à vista. Abre n
 utilidade que a conta já tem. Conta nova: **Próxima** até **Salvar conta**. Erro abre a
 primeira aba com erro e a marca com um ponto vermelho.
 
+**Compra de energia** (pedido do usuário em 09/12/2026, no lugar do switch do mercado livre):
+na aba Energia, duas caixas — `Checkbox` do SDK — **Concessionária** e **Mercado livre**.
+Aparece o par (consumo e valor) de cada uma marcada; ao menos uma fica marcada. A escolha fica
+no navegador pelo `createPersistedStore` do SDK (o `gia validate` reprova `localStorage`
+direto) e vale para a próxima conta nova; conta já gravada abre com o que tem. Só a energia.
+Provisório até a resposta do Q-02 do Couvert.
+
 **Configurações da loja — C** (escolha do usuário, 09/12/2026, entre as cinco de
 `docs/artefatos/configuracoes-propostas.html`; a recomendada era a B):
 

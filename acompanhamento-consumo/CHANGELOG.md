@@ -35,9 +35,10 @@ do DW (`acompanhamento_consumos`).
 - Conta do mês (Nova conta, Editar) com **uma aba por utilidade** (Energia, Água, Gás de
   cozinha, Gás do ar), como as Configurações; o mês de pagamento e o total ficam acima das
   abas. Na conta nova, **Próxima** passa pelas utilidades até **Salvar conta**.
-- Na energia da conta do mês, o **mercado livre** tem um switch: desligado, o par do mercado
-  livre fica de fora; ligado, mostra o consumo e o valor. Conta que já tem mercado livre abre
-  com ele ligado.
+- Na energia da conta do mês, **Compra de energia** com duas caixas — **Concessionária** e
+  **Mercado livre** — no lugar do switch: aparece o par de cada uma marcada (uma, outra ou as
+  duas; ao menos uma). A escolha fica no navegador (`createPersistedStore` do SDK) e vale para a próxima conta
+  nova; conta já gravada abre com o que tem. Só a energia; água e gás não mudam.
 - Barras de rolagem finas (~4 px, sem setas) no módulo inteiro: tabelas, abas, gráficos,
   janelas e listas suspensas (a `ROLAGEM_FINA` do Plano de Adega).
 - **Ler de novo** também na fatura já lida (embaixo dos campos); se a pessoa já mudou ou
