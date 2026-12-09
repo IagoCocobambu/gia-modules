@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Configurações da Loja — Propostas</title>
+<style>
+/* Tokens do @gia-cb/ui 0.1.0-alpha.72 (dist/styles.css: @theme = claro, .dark = escuro), os
+   mesmos das outras propostas do módulo. */
+:root, .tl {
+  --bg: oklch(0.965 0.005 250); --sf: oklch(1 0 0); --fg: oklch(0.18 0.02 250);
+  --mu: oklch(0.965 0.005 250); --mf: oklch(0.535 0.02 250); --bd: oklch(0.925 0.008 250);
+  --zebra: oklch(0.972 0.004 250); --gl: oklch(0.9 0.008 250); --in: oklch(0.895 0.01 250);
+  --p: oklch(0.55 0.21 261); --pf: oklch(1 0 0); --p-s: oklch(0.55 0.21 261 / .1);
+  --ok: oklch(0.65 0.15 150); --no: oklch(0.6 0.22 25); --wa: oklch(0.7 0.16 70);
+  --ok-s: oklch(0.982 0.018 155.826); --ok-sf: oklch(0.527 0.154 150.069); --ok-sb: oklch(0.925 0.084 155.995);
+  --no-s: oklch(0.971 0.013 17.38); --no-sf: oklch(0.505 0.213 27.518); --no-sb: oklch(0.885 0.062 18.334);
+  --wa-s: oklch(0.987 0.022 95.277); --wa-sf: oklch(0.555 0.163 48.998); --wa-sb: oklch(0.924 0.12 95.746);
+  --veu: oklch(0.18 0.02 250 / .35); --papel: #fff; --papel-f: 1;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: oklch(0.13 0.018 250); --sf: oklch(0.18 0.02 250); --fg: oklch(0.97 0.005 250);
+  --mu: oklch(0.245 0.02 250); --mf: oklch(0.665 0.02 250); --bd: oklch(0.245 0.02 250);
+  --zebra: oklch(0.208 0.02 250); --gl: oklch(0.325 0.02 250); --in: oklch(0.31 0.02 250);
+  --p: oklch(0.63 0.2 260); --pf: oklch(0.97 0.005 250); --p-s: oklch(0.63 0.2 260 / .16);
+  --ok: oklch(0.7 0.14 150); --no: oklch(0.65 0.22 25); --wa: oklch(0.78 0.16 70);
+  --ok-s: color-mix(in oklab, oklch(0.266 0.065 152.934) 40%, transparent); --ok-sf: oklch(0.871 0.15 154.449); --ok-sb: color-mix(in oklab, oklch(0.448 0.119 151.328) 60%, transparent);
+  --no-s: color-mix(in oklab, oklch(0.258 0.092 26.042) 40%, transparent); --no-sf: oklch(0.808 0.114 19.571); --no-sb: color-mix(in oklab, oklch(0.444 0.177 26.899) 60%, transparent);
+  --wa-s: color-mix(in oklab, oklch(0.279 0.077 45.635) 40%, transparent); --wa-sf: oklch(0.879 0.169 91.605); --wa-sb: color-mix(in oklab, oklch(0.473 0.137 46.201) 60%, transparent);
+  --veu: oklch(0 0 0 / .55); --papel: #f4f4f2; --papel-f: .92;
+  color-scheme: dark; } }
+:root[data-theme="dark"], .td {
+  --bg: oklch(0.13 0.018 250); --sf: oklch(0.18 0.02 250); --fg: oklch(0.97 0.005 250);
+  --mu: oklch(0.245 0.02 250); --mf: oklch(0.665 0.02 250); --bd: oklch(0.245 0.02 250);
+  --zebra: oklch(0.208 0.02 250); --gl: oklch(0.325 0.02 250); --in: oklch(0.31 0.02 250);
+  --p: oklch(0.63 0.2 260); --pf: oklch(0.97 0.005 250); --p-s: oklch(0.63 0.2 260 / .16);
+  --ok: oklch(0.7 0.14 150); --no: oklch(0.65 0.22 25); --wa: oklch(0.78 0.16 70);
+  --ok-s: color-mix(in oklab, oklch(0.266 0.065 152.934) 40%, transparent); --ok-sf: oklch(0.871 0.15 154.449); --ok-sb: color-mix(in oklab, oklch(0.448 0.119 151.328) 60%, transparent);
+  --no-s: color-mix(in oklab, oklch(0.258 0.092 26.042) 40%, transparent); --no-sf: oklch(0.808 0.114 19.571); --no-sb: color-mix(in oklab, oklch(0.444 0.177 26.899) 60%, transparent);
+  --wa-s: color-mix(in oklab, oklch(0.279 0.077 45.635) 40%, transparent); --wa-sf: oklch(0.879 0.169 91.605); --wa-sb: color-mix(in oklab, oklch(0.473 0.137 46.201) 60%, transparent);
+  --veu: oklch(0 0 0 / .55); --papel: #f4f4f2; --papel-f: .92;
+  color-scheme: dark;
+}
+:root { --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --mono: ui-monospace, "SFMono-Regular", Menlo, monospace; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 14px; line-height: 1.5; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 32px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 28px; }
+header h1 { font-size: 26px; font-weight: 650; margin: 0 0 6px; text-wrap: balance; letter-spacing: -0.01em; }
+header p { margin: 0 0 8px; color: var(--mf); max-width: 80ch; }
+header p b { color: var(--fg); }
+.controles { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+.controles label { font-size: 12px; color: var(--mf); margin-right: 8px; }
+.seg { display: inline-flex; background: var(--sf); border: 1px solid var(--bd); border-radius: 8px; padding: 2px; gap: 2px; }
+.seg button { font: inherit; font-size: 12.5px; color: var(--mf); background: transparent; border: 0; border-radius: 6px; padding: 4px 12px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--mu); color: var(--fg); font-weight: 600; box-shadow: 0 1px 2px rgb(0 0 0 / .14); }
+.seg button:focus-visible, .mk button:focus-visible, .mk input:focus-visible { outline: 2px solid var(--p); outline-offset: 1px; }
+.mut { color: var(--mf); }
+
+.bloco { background: var(--sf); border: 1px solid var(--bd); border-radius: 12px; padding: 16px 20px; }
+.bloco h2 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--mf); }
+.bloco ul, .bloco ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; max-width: 92ch; }
+.legenda-est { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 10px; font-size: 12.5px; }
+.legenda-est span { display: inline-flex; align-items: center; gap: 6px; }
+
+.painel { background: var(--sf); border: 1px solid var(--bd); border-radius: 14px; overflow: hidden; }
+.painel-topo { display: flex; gap: 12px; align-items: baseline; padding: 18px 20px 4px; flex-wrap: wrap; }
+.letra { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--sf); background: var(--fg); border-radius: 5px; padding: 1px 7px; }
+.painel h2 { margin: 0; font-size: 17px; font-weight: 650; }
+.tag { font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--mf); border: 1px solid var(--bd); border-radius: 999px; padding: 1px 8px; }
+.tag.sdk { color: var(--ok-sf); border-color: var(--ok-sb); background: var(--ok-s); }
+.tag.novo { color: var(--wa-sf); border-color: var(--wa-sb); background: var(--wa-s); }
+.ideia { padding: 0 20px; margin: 4px 0 0; color: var(--mf); max-width: 86ch; }
+.ficha { margin: 12px 20px 0; display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; font-size: 13px; }
+.ficha dt { color: var(--mf); }
+.ficha dd { margin: 0; }
+.amostras { padding: 16px 20px 18px; display: flex; flex-direction: column; gap: 14px; }
+.celulares { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+.avaliacao { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--bd); }
+.avaliacao > div { padding: 12px 20px 14px; min-width: 0; font-size: 13px; }
+.avaliacao > div + div { border-left: 1px solid var(--bd); }
+.avaliacao h4 { margin: 0 0 4px; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--mf); font-weight: 600; }
+.avaliacao ul { margin: 0; padding-left: 18px; display: grid; gap: 3px; }
+code { font-family: var(--mono); font-size: 12px; background: var(--mu); border-radius: 4px; padding: 0 4px; }
+.recomendacao { background: var(--sf); border: 1px solid var(--bd); border-left: 4px solid var(--p); border-radius: 12px; padding: 16px 20px; }
+.recomendacao h2 { margin: 0 0 6px; font-size: 17px; }
+.recomendacao p { margin: 0 0 8px; max-width: 88ch; }
+.recomendacao ul { margin: 0 0 8px; padding-left: 20px; display: grid; gap: 3px; max-width: 88ch; }
+footer { color: var(--mf); font-size: 12.5px; max-width: 88ch; }
+
+/* ── Moldura ─────────────────────────────────────────────── */
+.amostra { margin: 0; border: 1px solid var(--bd); border-radius: 12px; overflow: hidden; background: var(--bg); min-width: 0; }
+.amostra.cel { width: min(392px, 100%); }
+.amostra figcaption { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--mf); padding: 6px 12px; border-bottom: 1px solid var(--bd); background: var(--sf); }
+.amostra figcaption .alt { font-variant-numeric: tabular-nums; }
+.amostra figcaption .alt.estoura { color: var(--no-sf); font-weight: 600; }
+.palco { position: relative; padding: 24px; background: var(--veu); display: flex; justify-content: center; min-width: 0; overflow-x: auto; }
+.palco.modulo { background: var(--bg); padding: 12px; display: block; }
+.palco > .mk { width: 100%; min-width: 0; display: flex; justify-content: center; }
+.palco.modulo > .mk { display: block; }
+/* A prévia do computador não encolhe na página estreita: rola para o lado dentro da moldura. */
+.amostra:not(.cel) .palco > .mk { min-width: 900px; }
+.amostra:not(.cel) .palco.modulo > .mk { min-width: 1100px; }
+.amostra.cel .palco { padding: 0; background: var(--sf); }
+
+/* ── Peças do mock (o que viria do @gia-cb/ui) ───────────── */
+.mk { font-size: 13px; color: var(--fg); }
+.mk svg.i { width: 16px; height: 16px; flex-shrink: 0; }
+.mk svg.i.p { width: 14px; height: 14px; }
+.mk svg.i.g { width: 20px; height: 20px; }
+.gira { animation: gira 1s linear infinite; }
+@keyframes gira { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .gira { animation: none; } }
+.mod { background: var(--sf); border: 1px solid var(--bd); border-radius: 14px; box-shadow: 0 12px 40px rgb(0 0 0 / .22); display: flex; flex-direction: column; width: 100%; min-width: 0; }
+.amostra.cel .mod { border: 0; border-radius: 0; box-shadow: none; min-height: 760px; }
+.mod-h { display: flex; align-items: flex-start; gap: 10px; padding: 16px 20px 12px; }
+.mod-h h3 { margin: 0; font-size: 16px; font-weight: 650; line-height: 1.3; }
+.mod-h p { margin: 2px 0 0; color: var(--mf); font-size: 12.5px; }
+.mod-h .x { margin-left: auto; }
+.mod-b { padding: 4px 20px 16px; display: flex; flex-direction: column; gap: 12px; flex: 1; min-height: 0; }
+.mod-f { display: flex; align-items: center; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--bd); }
+.mod-f .meio { flex: 1; min-width: 0; text-align: center; color: var(--mf); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.amostra.cel .mod-h { padding: 12px 16px 8px; }
+.amostra.cel .mod-b { padding: 4px 16px 12px; }
+.amostra.cel .mod-f { padding: 10px 16px; }
+
+.btn { height: 36px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 14px; border-radius: 8px; font: inherit; font-size: 13px; font-weight: 500; color: var(--fg); background: var(--sf); border: 1px solid var(--in); white-space: nowrap; cursor: pointer; }
+.btn.pri { background: var(--p); color: var(--pf); border-color: var(--p); }
+.btn.ghost { background: transparent; border-color: transparent; }
+.btn.ico { width: 36px; padding: 0; }
+.btn[disabled] { opacity: .5; cursor: not-allowed; }
+.amostra.cel .btn { height: 44px; }
+.amostra.cel .btn.ico { width: 44px; }
+
+.campos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; align-content: start; min-width: 0; }
+.campo { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.campo.full { grid-column: 1 / -1; }
+.campo > span { font-size: 12px; font-weight: 500; display: flex; align-items: center; gap: 4px; }
+.campo > span .ia { color: var(--p); display: inline-flex; }
+.inp { height: 36px; width: 100%; min-width: 0; border: 1px solid var(--in); border-radius: 8px; padding: 0 10px; font: inherit; font-size: 13px; color: var(--fg); background: var(--sf); font-variant-numeric: tabular-nums; }
+.inp.falta { border-color: var(--wa); background: var(--wa-s); }
+.campo .ajuda { font-size: 11.5px; color: var(--mf); }
+.campo .ajuda.falta { color: var(--wa-sf); }
+.amostra.cel .inp { height: 40px; }
+.tarifa { grid-column: 1 / -1; font-size: 12px; color: var(--mf); }
+.tarifa b { color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
+.chk { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; }
+.chk input { width: 16px; height: 16px; accent-color: var(--p); }
+
+.aviso { display: flex; gap: 8px; align-items: flex-start; border: 1px solid; border-radius: 8px; padding: 8px 10px; font-size: 12.5px; }
+.aviso.wa { background: var(--wa-s); color: var(--wa-sf); border-color: var(--wa-sb); }
+.aviso.no { background: var(--no-s); color: var(--no-sf); border-color: var(--no-sb); }
+.aviso.ok { background: var(--ok-s); color: var(--ok-sf); border-color: var(--ok-sb); }
+.aviso.in { background: var(--p-s); color: var(--fg); border-color: transparent; }
+.aviso svg { margin-top: 1px; }
+.aviso button.lk { font: inherit; color: inherit; text-decoration: underline; background: none; border: 0; padding: 0; cursor: pointer; font-weight: 600; }
+/* B — bolinhas numeradas junto da seta */
+.pontos { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+.ponto { position: relative; width: 28px; height: 28px; border-radius: 999px; border: 1px solid var(--bd); background: var(--sf); font: inherit; font-size: 12px; font-weight: 600; color: var(--mf); cursor: pointer; display: grid; place-items: center; font-variant-numeric: tabular-nums; padding: 0; }
+.ponto.conferida { background: var(--ok); border-color: var(--ok); color: #fff; }
+.ponto.atencao { background: var(--wa-s); border-color: var(--wa); color: var(--wa-sf); }
+.ponto.falhou { background: var(--no-s); border-color: var(--no); color: var(--no-sf); }
+.ponto.pronta { color: var(--p); border-color: color-mix(in oklab, var(--p) 45%, transparent); }
+.ponto[aria-current="step"] { outline: 2px solid var(--p); outline-offset: 2px; }
+.ponto .sp { position: absolute; inset: -1px; }
+.ponto svg { width: 14px; height: 14px; }
+.amostra.cel .ponto { width: 32px; height: 32px; }
+
+/* ── Peças desta página ─────────────────────────────────── */
+.mod-b.rola { overflow-y: auto; }
+.sec { display: flex; flex-direction: column; gap: 10px; padding: 12px 0; border-top: 1px solid var(--bd); }
+.sec:first-child { border-top: 0; padding-top: 0; }
+.sec-h { display: flex; align-items: flex-start; gap: 10px; }
+.sec-h > div { flex: 1; min-width: 0; }
+.sec-h h4 { margin: 0; font-size: 13.5px; font-weight: 600; }
+.sec-h p { margin: 2px 0 0; font-size: 12px; color: var(--mf); max-width: 72ch; }
+.g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; }
+.g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 12px; }
+.g4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 12px; }
+.amostra.cel .g2, .amostra.cel .g3, .amostra.cel .g4 { grid-template-columns: minmax(0, 1fr); }
+.amostra.cel .g4.par, .amostra.cel .g3.par { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.segc { display: inline-flex; background: var(--mu); border-radius: 8px; padding: 2px; gap: 2px; width: 100%; }
+.segc button { flex: 1; font: inherit; font-size: 12.5px; color: var(--mf); background: transparent; border: 0; border-radius: 6px; padding: 5px 8px; cursor: pointer; white-space: nowrap; }
+.segc button[aria-pressed="true"] { background: var(--sf); color: var(--fg); font-weight: 600; box-shadow: 0 1px 2px rgb(0 0 0 / .14); }
+.amostra.cel .segc button { padding: 9px 8px; }
+.sw { position: relative; width: 36px; height: 20px; border-radius: 999px; border: 0; background: var(--in); cursor: pointer; flex-shrink: 0; padding: 0; }
+.sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 999px; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / .25); transition: transform .15s; }
+.sw[aria-checked="true"] { background: var(--p); }
+.sw[aria-checked="true"]::after { transform: translateX(16px); }
+.nota { font-size: 12px; color: var(--mf); margin: 0; }
+.medidor { display: grid; grid-template-columns: minmax(0, 1fr) 72px 120px; gap: 8px; align-items: start; border: 1px solid var(--bd); border-radius: 8px; padding: 8px 10px; }
+.medidor.off { opacity: .6; }
+.medidor > .btn { margin-top: 22px; }
+.amostra.cel .medidor > .btn { margin-top: 0; }
+.medidor .info { grid-column: 1 / -1; font-size: 11.5px; color: var(--mf); margin: 0; }
+.amostra.cel .medidor { grid-template-columns: minmax(0, 1fr) 64px; }
+.amostra.cel .medidor .btn { grid-column: 1 / -1; }
+.inp.erro { border-color: var(--no); background: var(--no-s); }
+.campo .ajuda.erro { color: var(--no-sf); }
+.ult { font-size: 12px; color: var(--mf); margin: 0; }
+
+/* Etapas: estado */
+.ponto.erro { background: var(--no-s); border-color: var(--no); color: var(--no-sf); }
+.ponto.feita { background: var(--ok); border-color: var(--ok); color: #fff; }
+.ponto-n { display: flex; flex-direction: column; align-items: center; gap: 3px; font: inherit; background: none; border: 0; padding: 0; cursor: pointer; color: var(--mf); }
+.ponto-n small { font-size: 11px; white-space: nowrap; }
+.ponto-n[aria-current="step"] small { color: var(--fg); font-weight: 600; }
+.amostra.cel .ponto-n small { display: none; }
+
+/* C — abas */
+.abas { display: flex; gap: 2px; border-bottom: 1px solid var(--bd); padding: 0 20px; overflow-x: auto; scrollbar-width: none; }
+.abas button { position: relative; font: inherit; font-size: 13px; color: var(--mf); background: none; border: 0; padding: 9px 12px; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+.abas button[aria-selected="true"] { color: var(--fg); font-weight: 600; box-shadow: inset 0 -2px 0 var(--p); }
+.abas .marca { width: 7px; height: 7px; border-radius: 999px; background: var(--no); }
+.amostra.cel .abas { padding: 0 8px; }
+.amostra.cel .abas button { padding: 12px 10px; }
+
+/* D — trilho com resumo */
+.d-grade { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 16px; min-height: 0; }
+.trilho2 { display: flex; flex-direction: column; gap: 2px; border-right: 1px solid var(--bd); padding-right: 12px; }
+.trilho2 button { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; text-align: left; font: inherit; color: var(--fg); background: none; border: 0; border-radius: 8px; padding: 8px; cursor: pointer; }
+.trilho2 button[aria-current="step"] { background: var(--p-s); box-shadow: inset 3px 0 0 var(--p); }
+.trilho2 .n { width: 22px; height: 22px; border-radius: 999px; display: grid; place-items: center; font-size: 11.5px; font-weight: 600; border: 1px solid var(--bd); color: var(--mf); font-variant-numeric: tabular-nums; }
+.trilho2 .n.erro { border-color: var(--no); color: var(--no-sf); background: var(--no-s); }
+.trilho2 b { display: block; font-size: 13px; font-weight: 600; }
+.trilho2 small { display: block; font-size: 11.5px; color: var(--mf); line-height: 1.35; }
+.seletor { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; height: 44px; border: 1px solid var(--in); border-radius: 8px; background: var(--sf); font: inherit; font-size: 13px; color: var(--fg); padding: 0 12px; }
+
+/* E — resumo primeiro */
+.cartoes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.amostra.cel .cartoes { grid-template-columns: minmax(0, 1fr); }
+.cartao { border: 1px solid var(--bd); border-radius: 10px; padding: 6px 12px 8px; display: flex; flex-direction: column; gap: 2px; }
+.cartao.erro { border-color: var(--no); }
+.cartao-h { display: flex; align-items: center; gap: 8px; }
+.cartao-h b { flex: 1; font-size: 13px; }
+.cartao dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 2px 10px; font-size: 12px; }
+.cartao dt { color: var(--mf); }
+.cartao dd { margin: 0; font-variant-numeric: tabular-nums; }
+.salvo { font-size: 12.5px; color: var(--ok-sf); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Configurações da loja: cinco formas de organizar em etapas</h1>
+    <p>Botão de engrenagem na barra do módulo, para quem tem <code>acompanhamento-consumo.configurar</code>. Hoje é um formulário só, com <b>8 seções</b> em sequência: modo de lançamento, relógios de água, relógios de gás de cozinha, medidores internos de energia, referências do mapa de calor, limites de cor, metas em % e metas diárias. A ideia é organizar em <b>etapas</b>, como no assistente de faturas.</p>
+    <p>As propostas B a E juntam as 8 seções em <b>5 etapas</b>: <b>1 Lançamento</b> (modo por utilidade), <b>2 Relógios</b> (água e gás de cozinha), <b>3 Medidores de energia</b>, <b>4 Mapa de calor</b> (referências e limites de cor) e <b>5 Metas</b> (metas em % e metas diárias). A <b>A</b> é a tela de hoje, como o SDK entrega.</p>
+    <p>Exemplo: <b>01.CB GOIANIA</b>, com valores fictícios. Use <b>Situação da loja</b> para ver os dois casos: a loja <b>já configurada</b> (o time central entra para mudar uma coisa só) e a loja <b>sem configuração</b> (primeira vez, com os valores padrão). <b>As telas funcionam</b>: troque de etapa, ligue e desligue os relógios, edite os campos, clique em <b>Adicionar medidor</b> e deixe o nome vazio para ver o aviso de erro na etapa. Cada tela mostra a altura da etapa mais alta; o limite é <b>640 px</b> no computador (1366 × 768 com o navegador) e <b>760 px</b> no celular.</p>
+    <div class="controles">
+      <span><label>Tema</label><span class="seg" role="group" aria-label="Tema"><button type="button" data-tema="light" aria-pressed="false">Claro</button><button type="button" data-tema="dark" aria-pressed="false">Escuro</button></span></span>
+      <span><label>Situação da loja</label><span class="seg" role="group" aria-label="Situação da loja"><button type="button" data-sit="config" aria-pressed="true">Já configurada</button><button type="button" data-sit="nova" aria-pressed="false">Sem configuração</button></span></span>
+      <span><button type="button" class="btn" data-acao="reiniciar">Recomeçar os exemplos</button></span>
+    </div>
+  </header>
+
+  <section class="bloco" aria-labelledby="comum-t">
+    <h2 id="comum-t">Comum às cinco propostas</h2>
+    <ol>
+      <li><b>Os mesmos campos e as mesmas regras de hoje.</b> Nada muda no servidor: o <code>gravar-configuracoes</code> grava tudo numa transação, com a trava de teste (padrão 12) e o evento na Auditoria com o que mudou.</li>
+      <li><b>Salvar uma vez só</b>, no fim ou quando quiser: nenhuma etapa grava sozinha. Fechar com alteração pendente pede confirmação (“Descartar as alterações?”).</li>
+      <li><b>Erro aparece na etapa</b>: um medidor sem nome, ou uma meta ou limite fora de 0 a 100, marca a etapa em vermelho. Salvar com erro leva direto à etapa do problema.</li>
+      <li><b>Loja sem configuração</b>: abre na etapa 1 com os valores padrão (energia 1.500 kWh/dia, água 25 m³/dia, gás de cozinha 115 m³/dia, gás do ar 50 m³/dia, limite de cor 5%, meta 95%, modo leitura nas quatro, sem relógios extras) e um aviso dizendo que, ao salvar, eles passam a ser os da loja.</li>
+      <li><b>Celular</b>: a janela ocupa a tela, os botões têm 44 px e nada depende de dica (padrão 2).</li>
+    </ol>
+  </section>
+
+  <div id="propostas"></div>
+
+  <section class="recomendacao" aria-labelledby="rec-t">
+    <h2 id="rec-t"><span class="letra">B</span> Recomendação</h2>
+    <p><b>B: etapas com bolinhas no rodapé, livres.</b> Por quê:</p>
+    <ul>
+      <li>É o mesmo jeito do assistente de faturas (proposta B, escolhida em 08/12/2026): bolinhas no rodapé, nome da etapa no cabeçalho e as setas. Quem usa um aprende o outro.</li>
+      <li>Serve aos dois casos: na loja sem configuração, o botão principal é <b>Próxima</b> e guia de 1 a 5; na loja configurada, as bolinhas levam direto à etapa e o <b>Salvar</b> fica sempre ligado. Mudar uma meta continua levando dois cliques.</li>
+      <li>Toda etapa cabe sem rolar em 1366 × 768 (a mais alta, Medidores de energia com três medidores, tem ≈ 600 px). No celular, as etapas de medidores e de metas rolam um pouco (≈ 850 px); as outras cabem.</li>
+      <li>Reaproveita as peças do módulo: as bolinhas do <code>EtapasFaturas</code> viram um componente de etapas geral, usado pelos dois assistentes.</li>
+    </ul>
+    <p><b>Segunda opção: C</b> (abas do SDK). Usa só peças do SDK e é a mais rápida de fazer; o contra é que abas não sugerem um caminho na loja sem configuração.</p>
+    <p class="mut">Ao escolher, registro no <code>docs/conceito.md</code> e acrescento ao questionamento Q-04 (componente de etapas no SDK) que agora são duas telas do módulo a usar.</p>
+  </section>
+
+  <footer>Documento interno de decisão (não vai para o usuário final). Valores e nomes de medidores fictícios; Salvar não grava nada.</footer>
+</div>
+
+<script>
+const ICONE = {
+  x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  esq: '<path d="m15 18-6-6 6-6"/>',
+  dir: '<path d="m9 18 6-6-6-6"/>',
+  baixo: '<path d="m6 9 6 6 6-6"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  alerta: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+  mais: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+  lixo: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
+  desfaz: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/>',
+  lapis: '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>',
+  info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+};
+const svg = (n, cls = 'i') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONE[n]}</svg>`;
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// ── Dados (fictícios) ──
+const UT = [
+  { k: 'energia', nome: 'Energia', un: 'kWh' },
+  { k: 'agua', nome: 'Água', un: 'm³' },
+  { k: 'gasCozinha', nome: 'Gás de cozinha', un: 'm³' },
+  { k: 'gasAr', nome: 'Gás do ar', un: 'm³' },
+];
+const CONFIGURADA = {
+  modo: { energia: 'leitura', agua: 'leitura', gasCozinha: 'leitura', gasAr: 'consumo' },
+  multiAgua: true, nomesAgua: ['Rua', 'Cozinha', 'Jardim', '', ''],
+  multiGas: false, nomesGas: ['', ''],
+  multiEnergia: true,
+  medidores: [
+    { nome: 'Cozinha', ordem: '1', ativo: true, id: 1 },
+    { nome: 'Bar e salão', ordem: '2', ativo: true, id: 2 },
+    { nome: 'Câmara fria', ordem: '3', ativo: false, id: 3, desat: '14/03/2026' },
+  ],
+  ref: { energia: '1.450', agua: '22', gasCozinha: '110', gasAr: '45' },
+  lim: { energia: '5', agua: '5', gasCozinha: '8', gasAr: '10' },
+  meta: { energia: '95', agua: '95', gasCozinha: '92', gasAr: '95' },
+  aguaMensal: '22', aguaDiario: '24', gasDiario: '110',
+};
+const PADRAO = {
+  modo: { energia: 'leitura', agua: 'leitura', gasCozinha: 'leitura', gasAr: 'leitura' },
+  multiAgua: false, nomesAgua: ['', '', '', '', ''], multiGas: false, nomesGas: ['', ''], multiEnergia: false, medidores: [],
+  ref: { energia: '1.500', agua: '25', gasCozinha: '115', gasAr: '50' },
+  lim: { energia: '5', agua: '5', gasCozinha: '5', gasAr: '5' },
+  meta: { energia: '95', agua: '95', gasCozinha: '95', gasAr: '95' },
+  aguaMensal: '25', aguaDiario: '25', gasDiario: '115',
+};
+const ETAPAS = ['Lançamento', 'Relógios', 'Medidores de energia', 'Mapa de calor', 'Metas'];
+let SIT = 'config';
+const clone = (o) => JSON.parse(JSON.stringify(o));
+const num = (s) => { const t = String(s ?? '').trim(); if (!t) return null; const n = Number(t.replace(/\./g, '').replace(',', '.')); return Number.isFinite(n) ? n : NaN; };
+
+function erros(c) {
+  const e = [{}, {}, {}, {}, {}];
+  if (c.multiEnergia) c.medidores.forEach((m, i) => { if (m.ativo && !m.nome.trim()) e[2][`med.${i}.nome`] = 'Dê um nome ao medidor.'; });
+  if (c.multiAgua && c.nomesAgua.every((n) => !n.trim())) e[1]['nomesAgua.0'] = 'Dê nome a pelo menos um relógio.';
+  for (const u of UT) {
+    const r = num(c.ref[u.k]); if (r === null || Number.isNaN(r) || r < 0) e[3][`ref.${u.k}`] = 'Número de 0 para cima.';
+    const l = num(c.lim[u.k]); if (l === null || Number.isNaN(l) || l < 0 || l > 100) e[3][`lim.${u.k}`] = 'De 0 a 100.';
+    const m = num(c.meta[u.k]); if (m === null || Number.isNaN(m) || m < 0 || m > 100) e[4][`meta.${u.k}`] = 'De 0 a 100.';
+  }
+  for (const k of ['aguaMensal', 'aguaDiario', 'gasDiario']) { const v = num(c[k]); if (v === null || Number.isNaN(v) || v < 0) e[4][k] = 'Número de 0 para cima.'; }
+  return e;
+}
+const temErro = (e, i) => Object.keys(e[i]).length > 0;
+
+function resumo(c, i) {
+  if (i === 0) {
+    const cons = UT.filter((u) => c.modo[u.k] === 'consumo').map((u) => u.nome);
+    return cons.length ? `Leitura do relógio, menos ${cons.join(', ').toLowerCase()} (consumo do dia)` : 'Leitura do relógio nas quatro';
+  }
+  if (i === 1) {
+    const na = c.nomesAgua.filter((n) => n.trim()).length;
+    return `Água: ${c.multiAgua ? `${na} relógios` : '1 relógio'} · Gás de cozinha: ${c.multiGas ? '2 relógios' : '1 relógio'}`;
+  }
+  if (i === 2) {
+    const me = c.medidores.filter((m) => m.ativo);
+    return c.multiEnergia ? `${me.length} medidores: ${me.map((m) => m.nome || '(sem nome)').join(', ')}` : 'Desligado: um medidor só';
+  }
+  if (i === 3) return `Energia ${c.ref.energia} kWh/dia · cor a partir de ${c.lim.energia}%`;
+  return `Metas ${UT.map((u) => c.meta[u.k]).join(' / ')} %`;
+}
+
+// ── Peças ──
+const campo = (st, e, k, rot, val, extra = '') => {
+  const msg = e[k];
+  return `<label class="campo${extra}"><span>${rot}</span><input class="inp${msg ? ' erro' : ''}" data-k="${k}" value="${esc(val)}" inputmode="decimal" aria-invalid="${!!msg}">${msg ? `<span class="ajuda erro">${msg}</span>` : ''}</label>`;
+};
+const sec = (titulo, ajuda, corpo, acao = '') => `<div class="sec"><div class="sec-h"><div><h4>${titulo}</h4><p>${ajuda}</p></div>${acao}</div>${corpo}</div>`;
+const sw = (k, on, rot) => `<button type="button" class="sw" role="switch" aria-checked="${on}" aria-label="${rot}" data-sw="${k}"></button>`;
+
+function secoes(st, cel, i) {
+  const c = st.c, e = Object.assign({}, ...erros(c));
+  if (i === 0) return [sec('Modo de lançamento', 'Leitura: a loja digita o número do relógio, e o consumo do dia é a diferença para o dia anterior. Consumo: a loja digita o consumo do dia.',
+    `<div class="g2">${UT.map((u) => `<div class="campo"><span>${u.nome}</span><div class="segc" role="group" aria-label="Modo de ${u.nome.toLowerCase()}">${['leitura', 'consumo'].map((v) => `<button type="button" data-modo="${u.k}:${v}" aria-pressed="${c.modo[u.k] === v}">${v === 'leitura' ? 'Leitura do relógio' : 'Consumo do dia'}</button>`).join('')}</div></div>`).join('')}</div>
+     <p class="nota">Mudar o modo vale para os próximos lançamentos: o que já foi gravado não é reescrito.</p>`)];
+  if (i === 1) return [
+    sec('Relógios de água', 'Loja com mais de um relógio: o diário pede a leitura de cada um, e o total é a soma. Em branco = relógio não usado.',
+      c.multiAgua ? `<div class="g3${cel ? ' par' : ''}">${c.nomesAgua.map((n, j) => campo(st, e, `nomesAgua.${j}`, `Relógio ${j + 1}`, n)).join('')}</div>` : '<p class="nota">Desligado: um relógio só de água.</p>', sw('multiAgua', c.multiAgua, 'Somar vários relógios de água')),
+    sec('Relógios de gás de cozinha', 'Loja com dois relógios de gás de cozinha: o total é a soma dos dois.',
+      c.multiGas ? `<div class="g2">${c.nomesGas.map((n, j) => campo(st, e, `nomesGas.${j}`, `Relógio ${j + 1}`, n)).join('')}</div>` : '<p class="nota">Desligado: um relógio só de gás de cozinha.</p>', sw('multiGas', c.multiGas, 'Somar dois relógios de gás de cozinha')),
+  ];
+  if (i === 2) return [
+    sec('Medidores internos de energia', 'Cozinha, bar, câmara fria…: o diário pede a leitura de cada um, e a energia da loja é a soma. Seguem o modo da energia.',
+      c.multiEnergia ? `<div style="display:flex;flex-direction:column;gap:8px">${c.medidores.map((m, j) => `<div class="medidor${m.ativo ? '' : ' off'}">${campo(st, e, `med.${j}.nome`, 'Nome', m.nome)}${campo(st, e, `med.${j}.ordem`, 'Ordem', m.ordem)}
+          ${m.id == null ? `<button type="button" class="btn ghost" data-med="remover:${j}">${svg('lixo')} Remover</button>` : m.ativo ? `<button type="button" class="btn ghost" data-med="desativar:${j}">${svg('lixo')} Desativar</button>` : `<button type="button" class="btn ghost" data-med="reativar:${j}">${svg('desfaz')} Reativar</button>`}
+          ${m.ativo ? '' : `<p class="info">${m.desat ? `Desativado em ${m.desat}.` : 'Será desativado ao salvar.'} As leituras antigas continuam guardadas.</p>`}</div>`).join('')}
+          <div><button type="button" class="btn" data-acao="addmed">${svg('mais')} Adicionar medidor</button></div></div>`
+        : `<p class="nota">Desligado: o diário não pede os medidores internos${c.medidores.some((m) => m.ativo) ? ' (os cadastrados ficam guardados)' : ''}.</p>`, sw('multiEnergia', c.multiEnergia, 'Controlar medidores internos de energia')),
+  ];
+  if (i === 3) return [
+    sec('Referências diárias do mapa de calor', 'O consumo por dia esperado. No mapa de calor, acima da referência fica vermelho; abaixo, verde. 0 = sem cor.',
+      `<div class="g4${cel ? ' par' : ''}">${UT.map((u) => campo(st, e, `ref.${u.k}`, `${u.nome} (${u.un}/dia)`, c.ref[u.k])).join('')}</div>`),
+    sec('Limites de cor (%)', 'A partir de quantos % de diferença para a referência a cor aparece. De 0 a 100.',
+      `<div class="g4${cel ? ' par' : ''}">${UT.map((u) => campo(st, e, `lim.${u.k}`, `${u.nome} (%)`, c.lim[u.k])).join('')}</div>`),
+  ];
+  return [
+    sec('Metas (%)', 'Meta do mês = consumo por R$ 1.000 vendidos do último trimestre × este %. Ex.: 95 = consumir 5% menos. De 0 a 100.',
+      `<div class="g4${cel ? ' par' : ''}">${UT.map((u) => campo(st, e, `meta.${u.k}`, `${u.nome} (%)`, c.meta[u.k])).join('')}</div>`),
+    sec('Metas diárias', 'Referências por dia usadas nas análises de água e de gás de cozinha.',
+      `<div class="g3">${campo(st, e, 'aguaMensal', 'Água: visão mensal (m³/dia)', c.aguaMensal)}${campo(st, e, 'aguaDiario', 'Água: visão diária (m³/dia)', c.aguaDiario)}${campo(st, e, 'gasDiario', 'Gás de cozinha (m³/dia)', c.gasDiario)}</div>`),
+  ];
+}
+const topo = (st) => st.sit === 'nova'
+  ? `<div class="aviso wa">${svg('info')}<span>Esta loja ainda não tem configuração: valem os valores padrão. Confira etapa por etapa; ao salvar, eles passam a ser os da loja.</span></div>`
+  : '<p class="ult">Última alteração por qualidade.central em 02/12/2026, 14:32. Toda alteração vai para a Auditoria.</p>';
+const cab = (titulo, sub, extra = '') => `<div class="mod-h"><div style="min-width:0"><h3>${titulo}</h3><p>${sub}</p>${extra}</div><button type="button" class="btn ghost ico x" aria-label="Fechar">${svg('x')}</button></div>`;
+const salvoMsg = (st) => (st.salvo ? '<span class="salvo">Salvo (exemplo: nada foi gravado).</span>' : '');
+const TITULO = 'Configurações · 01.CB GOIANIA';
+
+// Botões de navegação comuns às etapas (B, C, D)
+function botoesEtapa(st, cel, { comAnterior = true } = {}) {
+  const ult = st.etapa === ETAPAS.length - 1;
+  const ant = comAnterior ? `<button type="button" class="btn ghost${cel ? ' ico' : ''}" data-acao="anterior" ${st.etapa === 0 ? 'disabled' : ''} aria-label="Etapa anterior">${svg('esq')}${cel ? '' : ' Anterior'}</button>` : '';
+  if (st.sit === 'nova') return { ant, fim: ult ? `<button type="button" class="btn pri" data-acao="salvar">Salvar configuração</button>` : `<button type="button" class="btn pri" data-acao="proxima">Próxima ${svg('dir')}</button>` };
+  return { ant, fim: `${ult ? '' : `<button type="button" class="btn ghost${cel ? ' ico' : ''}" data-acao="proxima" aria-label="Próxima etapa">${cel ? '' : 'Próxima '}${svg('dir')}</button>`}<button type="button" class="btn pri" data-acao="salvar">Salvar</button>` };
+}
+function pontos(st, cel, comNome) {
+  const e = erros(st.c);
+  return `<nav class="pontos" aria-label="Etapas" style="gap:${comNome ? 14 : 8}px">${ETAPAS.map((t, i) => {
+    const cls = temErro(e, i) ? 'erro' : st.sit === 'nova' && st.vistas.has(i) && i !== st.etapa ? 'feita' : '';
+    const dentro = cls === 'erro' ? svg('alerta') : cls === 'feita' ? svg('check') : i + 1;
+    return `<button type="button" class="ponto-n" data-ir="${i}" ${i === st.etapa ? 'aria-current="step"' : ''} aria-label="Etapa ${i + 1}: ${t}${cls === 'erro' ? ' (com erro)' : ''}"><span class="ponto ${cls}">${dentro}</span>${comNome && !cel ? `<small>${t}</small>` : ''}</button>`;
+  }).join('')}</nav>`;
+}
+
+// ── A: como hoje (FormModal 3xl, rola) ──
+function desenhaA(st, cel) {
+  const corpo = [...ETAPAS.keys()].flatMap((i) => secoes(st, cel, i)).join('');
+  return `<div class="mod" style="max-width:768px">${cab(TITULO, 'Modo de lançamento, relógios, mapa de calor e metas')}
+    <div class="mod-b rola" style="max-height:${cel ? 640 : 520}px">${topo(st)}${corpo}</div>
+    <div class="mod-f">${salvoMsg(st)}<span style="flex:1"></span><button type="button" class="btn ghost">Cancelar</button><button type="button" class="btn pri" data-acao="salvar">Salvar</button></div></div>`;
+}
+// ── B: bolinhas no rodapé ──
+function desenhaB(st, cel) {
+  const { ant, fim } = botoesEtapa(st, cel);
+  const sub = `Etapa ${st.etapa + 1} de ${ETAPAS.length} · <b style="color:var(--fg)">${ETAPAS[st.etapa]}</b>`;
+  const rod = cel
+    ? `<div class="mod-f" style="flex-direction:column;align-items:stretch;gap:10px">${pontos(st, cel, false)}<div style="display:flex;gap:8px;align-items:center">${ant}<span style="flex:1">${salvoMsg(st)}</span>${fim}</div></div>`
+    : `<div class="mod-f">${ant}<div class="meio">${pontos(st, cel, true)}</div>${salvoMsg(st)}${fim}</div>`;
+  return `<div class="mod" style="max-width:768px">${cab(TITULO, sub)}<div class="mod-b">${topo(st)}${secoes(st, cel, st.etapa).join('')}</div>${rod}</div>`;
+}
+// ── C: abas do SDK ──
+function desenhaC(st, cel) {
+  const e = erros(st.c);
+  const abas = `<div class="abas" role="tablist">${ETAPAS.map((t, i) => `<button type="button" role="tab" data-ir="${i}" aria-selected="${i === st.etapa}">${cel ? t.split(' ')[0] : t}${temErro(e, i) ? '<span class="marca" aria-label="com erro"></span>' : ''}</button>`).join('')}</div>`;
+  const { ant, fim } = botoesEtapa(st, cel);
+  const rod = st.sit === 'nova'
+    ? `<div class="mod-f">${ant}<span style="flex:1"></span>${fim}</div>`
+    : `<div class="mod-f">${salvoMsg(st)}<span style="flex:1"></span><button type="button" class="btn ghost">Cancelar</button><button type="button" class="btn pri" data-acao="salvar">Salvar</button></div>`;
+  return `<div class="mod" style="max-width:768px">${cab(TITULO, 'Modo de lançamento, relógios, mapa de calor e metas')}${abas}<div class="mod-b" style="padding-top:12px">${topo(st)}${secoes(st, cel, st.etapa).join('')}</div>${rod}</div>`;
+}
+// ── D: trilho com o resumo de cada etapa ──
+function desenhaD(st, cel) {
+  const e = erros(st.c);
+  const trilho = `<nav class="trilho2" aria-label="Etapas"${cel ? ' style="border:0;padding:0"' : ''}>${ETAPAS.map((t, i) => `<button type="button" data-ir="${i}" ${i === st.etapa ? 'aria-current="step"' : ''}><span class="n${temErro(e, i) ? ' erro' : ''}">${temErro(e, i) ? '!' : st.sit === 'nova' && st.vistas.has(i) && i !== st.etapa ? svg('check', 'i p') : i + 1}</span><span><b>${t}</b><small>${resumo(st.c, i)}</small></span></button>`).join('')}</nav>`;
+  const { ant, fim } = botoesEtapa(st, cel);
+  const conteudo = `<div style="min-width:0;display:flex;flex-direction:column;gap:12px">${topo(st)}${secoes(st, cel, st.etapa).join('')}</div>`;
+  let corpo;
+  if (cel) corpo = `<button type="button" class="seletor" data-acao="lista" aria-expanded="${!!st.lista}"><span>Etapa ${st.etapa + 1} de ${ETAPAS.length} · <b>${ETAPAS[st.etapa]}</b></span>${svg('baixo')}</button>${st.lista ? trilho : conteudo}`;
+  else corpo = `<div class="d-grade">${trilho}${conteudo}</div>`;
+  return `<div class="mod" style="max-width:${cel ? 768 : 980}px">${cab(TITULO, 'Modo de lançamento, relógios, mapa de calor e metas')}<div class="mod-b">${corpo}</div><div class="mod-f">${ant}<span style="flex:1">${salvoMsg(st)}</span>${fim}</div></div>`;
+}
+// ── E: resumo primeiro, alterar por etapa ──
+function desenhaE(st, cel) {
+  const e = erros(st.c);
+  if (st.vista === 'resumo') {
+    const cart = ETAPAS.map((t, i) => {
+      const linhas = i === 0 ? UT.map((u) => [u.nome, st.c.modo[u.k] === 'leitura' ? 'Leitura do relógio' : 'Consumo do dia'])
+        : i === 1 ? [['Água', st.c.multiAgua ? st.c.nomesAgua.filter((n) => n.trim()).join(', ') || '—' : '1 relógio'], ['Gás de cozinha', st.c.multiGas ? '2 relógios' : '1 relógio']]
+        : i === 2 ? (st.c.multiEnergia ? st.c.medidores.map((m, j) => [`${m.ordem || j + 1}.`, `${m.nome || '(sem nome)'}${m.ativo ? '' : ' (desativado)'}`]) : [['Medidores', 'desligado']])
+        : i === 3 ? UT.map((u) => [u.nome, `${st.c.ref[u.k]} ${u.un}/dia · ${st.c.lim[u.k]}%`])
+        : [...UT.map((u) => [u.nome, `${st.c.meta[u.k]}%`]), ['Diárias', `água ${st.c.aguaMensal}/${st.c.aguaDiario} · gás ${st.c.gasDiario}`]];
+      return `<div class="cartao${temErro(e, i) ? ' erro' : ''}"><div class="cartao-h"><b>${i + 1}. ${t}</b><button type="button" class="btn ghost" data-ir="${i}">${svg('lapis')} Alterar</button></div><dl>${linhas.map(([a, b]) => `<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl></div>`;
+    }).join('');
+    return `<div class="mod" style="max-width:768px">${cab(TITULO, st.sit === 'nova' ? 'Confira o resumo e salve' : 'Resumo da configuração da loja')}<div class="mod-b">${topo(st)}<div class="cartoes">${cart}</div></div>
+      <div class="mod-f">${salvoMsg(st)}<span style="flex:1"></span><button type="button" class="btn ghost">Fechar</button><button type="button" class="btn pri" data-acao="salvar" ${st.sit === 'config' && !st.mudou ? 'disabled' : ''}>${st.sit === 'nova' ? 'Salvar configuração' : 'Salvar'}</button></div></div>`;
+  }
+  const nova = st.sit === 'nova' && !st.noResumo;
+  const ult = st.etapa === ETAPAS.length - 1;
+  const rod = nova
+    ? `<div class="mod-f"><button type="button" class="btn ghost" data-acao="anterior" ${st.etapa === 0 ? 'disabled' : ''}>${svg('esq')}${cel ? '' : ' Anterior'}</button><span style="flex:1"></span><button type="button" class="btn pri" data-acao="${ult ? 'resumo' : 'proxima'}">${ult ? 'Ver o resumo' : 'Próxima'} ${svg('dir')}</button></div>`
+    : `<div class="mod-f"><button type="button" class="btn ghost" data-acao="resumo">${svg('esq')} Voltar ao resumo</button><span style="flex:1"></span><button type="button" class="btn pri" data-acao="resumo">Pronto</button></div>`;
+  return `<div class="mod" style="max-width:768px">${cab(TITULO, `${nova ? `Etapa ${st.etapa + 1} de ${ETAPAS.length} · ` : 'Alterar · '}<b style="color:var(--fg)">${ETAPAS[st.etapa]}</b>`)}<div class="mod-b">${nova && st.etapa === 0 ? topo(st) : ''}${secoes(st, cel, st.etapa).join('')}</div>${rod}</div>`;
+}
+
+const PROPOSTAS = [
+  { p: 'A', titulo: 'Como hoje: um formulário só, que rola', tags: '<span class="tag sdk">FormModal + FormSection do SDK</span>', fn: desenhaA,
+    ideia: 'A tela atual, como o SDK entrega: <code>FormModal</code> (3xl, 768 px) com as 8 <code>FormSection</code> uma embaixo da outra e o <b>Salvar</b> no rodapé. Não há etapas: quem quer mudar uma meta rola até o fim.',
+    ficha: [['Peças', '<code>FormModal</code>, <code>FormSection</code>, <code>Switch</code>, <code>SegmentedControl</code>, <code>Field</code>, <code>Input</code> (todas do SDK)'], ['Altura', 'o conteúdo passa de 1.300 px: rola por dentro no computador e no celular'], ['Código', 'nenhum: é o que já está pronto']],
+    pros: ['Nada a fazer; só peças do SDK, iguais às de outros módulos.', 'Tudo à vista numa rolagem: dá para conferir a configuração inteira de uma vez.', 'Com Ctrl+F do navegador, acha qualquer campo.'],
+    contras: ['Longa: as metas ficam no fim, depois de 1.000 px de rolagem.', 'Na loja sem configuração, nada guia a pessoa pelo que conferir.', 'Erro num campo lá embaixo só aparece ao rolar.'] },
+  { p: 'B', titulo: 'Etapas com bolinhas no rodapé, livres (como o assistente de faturas)', tags: '<span class="tag sdk">Modal do SDK</span><span class="tag novo">Etapas: as do assistente</span>', fn: desenhaB,
+    ideia: 'O mesmo jeito do assistente de faturas: o nome da etapa no cabeçalho e <b>5 bolinhas no rodapé</b>, entre as setas, cada uma com o nome embaixo (no celular, só o número). As bolinhas levam a qualquer etapa. Na loja configurada, o <b>Salvar</b> fica sempre ligado; na loja sem configuração, o botão principal é <b>Próxima</b> e o Salvar aparece só na etapa 5. Etapa com erro fica vermelha; na loja nova, a etapa já vista fica verde.',
+    ficha: [['Peças', '<code>Modal</code> (3xl), os mesmos campos · do módulo: as bolinhas do <code>EtapasFaturas</code>, generalizadas'], ['Altura', 'medida abaixo (etapa mais alta)'], ['Mudar uma meta', '2 cliques: bolinha 5, Salvar']],
+    pros: ['Igual ao assistente de faturas: quem usa um sabe usar o outro.', 'Serve aos dois casos: guia na loja nova e não atrapalha quem vai direto a uma etapa.', 'A janela fica curta: cada etapa cabe sem rolar no computador.'],
+    contras: ['As bolinhas no celular só têm número; o nome da etapa fica no cabeçalho.', 'Não se vê a configuração inteira de uma vez (para isso, a E).', 'Um componente de etapas que o SDK não tem (já existe no módulo).'] },
+  { p: 'C', titulo: 'Abas do SDK no alto da janela', tags: '<span class="tag sdk">Modal + Tabs do SDK</span>', fn: desenhaC,
+    ideia: 'As 5 etapas viram <b>abas</b> (<code>Tabs</code> do SDK) logo abaixo do título. Aba com erro ganha um ponto vermelho. Na loja configurada, o rodapé é o de hoje (Cancelar e Salvar); na loja sem configuração, o rodapé troca para Anterior e <b>Próxima</b>, e o Salvar aparece na última aba.',
+    ficha: [['Peças', '<code>Modal</code>, <code>Tabs</code> e os mesmos campos: tudo do SDK, sem componente novo'], ['Altura', 'medida abaixo (aba mais alta)'], ['Mudar uma meta', '2 cliques: aba Metas, Salvar']],
+    pros: ['Só peças do SDK: a mais rápida de fazer e de manter.', 'Abas são conhecidas; o nome de cada etapa fica sempre à vista.', 'No computador, cada aba cabe sem rolar.'],
+    contras: ['Abas não sugerem um caminho: na loja nova, quem não clica em Próxima pode salvar sem ver as outras.', 'No celular, os nomes das abas encurtam (uma palavra só).', 'Diferente do assistente de faturas (bolinhas no rodapé).'] },
+  { p: 'D', titulo: 'Lista de etapas à esquerda, com o resumo de cada uma', tags: '<span class="tag sdk">Modal do SDK</span><span class="tag novo">Trilho: novo</span>', fn: desenhaD,
+    ideia: 'Janela mais larga (980 px), com as <b>5 etapas numa coluna à esquerda</b>, cada uma com o resumo do que está configurado (“Água: 3 relógios · Gás de cozinha: 1 relógio”). À direita, os campos da etapa escolhida. No celular, a coluna vira um seletor no alto (“Etapa 3 de 5 · Medidores de energia ▾”).',
+    ficha: [['Peças', '<code>Modal</code> (2xl), os mesmos campos · novo: o trilho com resumo'], ['Altura', 'medida abaixo (etapa mais alta)'], ['Mudar uma meta', '2 cliques: Metas, Salvar']],
+    pros: ['O resumo de todas as etapas fica sempre à vista, enquanto se edita uma.', 'Bom para o time central conferir várias lojas: o que importa aparece sem abrir a etapa.', 'Erro e etapa vista ficam claros no trilho.'],
+    contras: ['Precisa de uma janela larga; em notebook pequeno os campos ficam estreitos.', 'No celular, o trilho some atrás do seletor.', 'Mais código novo que a B e a C.'] },
+  { p: 'E', titulo: 'Resumo primeiro; cada etapa abre para alterar', tags: '<span class="tag sdk">Modal do SDK</span><span class="tag novo">Cartões de resumo: novo</span>', fn: desenhaE,
+    ideia: 'A janela abre num <b>resumo</b>: 5 cartões com o que está configurado, cada um com <b>Alterar</b>, que abre só aquela etapa; <b>Pronto</b> volta ao resumo, e o Salvar fica no resumo (ligado quando algo mudou). Na loja sem configuração, abre direto no passo a passo de 1 a 5, que termina no resumo para salvar.',
+    ficha: [['Peças', '<code>Modal</code> (3xl), os mesmos campos · novo: os cartões de resumo'], ['Altura', 'medida abaixo (o resumo ou a etapa mais alta)'], ['Mudar uma meta', '3 cliques: Alterar, Pronto, Salvar']],
+    pros: ['Quem só quer ver a configuração vê tudo de uma vez, sem rolar.', 'Na loja nova, o caminho é claro e termina num resumo para conferir antes de salvar.', 'Combina leitura rápida com edição focada.'],
+    contras: ['Um clique a mais para mudar qualquer coisa (Alterar e Pronto).', 'Duas telas diferentes para manter (resumo e etapa).', 'Diferente do assistente de faturas.'] },
+];
+
+// ── Estado por exemplo ──
+const ESTADOS = new Map();
+function novoEstado(fig) {
+  return { c: clone(SIT === 'nova' ? PADRAO : CONFIGURADA), sit: SIT, etapa: 0, vistas: new Set([0]), vista: fig.dataset.p === 'E' && SIT === 'config' ? 'resumo' : 'etapa', salvo: false, mudou: false, lista: false };
+}
+const est = (fig) => { const k = fig.dataset.id; if (!ESTADOS.has(k)) ESTADOS.set(k, novoEstado(fig)); return ESTADOS.get(k); };
+
+function montar() {
+  let n = 0;
+  document.getElementById('propostas').innerHTML = PROPOSTAS.map((P) => `
+  <section class="painel" data-prop="${P.p}" aria-labelledby="t-${P.p}">
+    <div class="painel-topo"><span class="letra">${P.p}</span><h2 id="t-${P.p}">${P.titulo}</h2>${P.tags}</div>
+    <p class="ideia">${P.ideia}</p>
+    <dl class="ficha">${P.ficha.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>
+    <div class="amostras">
+      <figure class="amostra" data-p="${P.p}" data-id="${n++}"><figcaption><span>Computador · janela sobre o módulo</span><span class="alt"></span></figcaption><div class="palco"><div class="mk"></div></div></figure>
+      <div class="celulares"><figure class="amostra cel" data-p="${P.p}" data-id="${n++}" data-cel="1"><figcaption><span>Celular 390 px</span><span class="alt"></span></figcaption><div class="palco"><div class="mk"></div></div></figure></div>
+    </div>
+    <div class="avaliacao"><div><h4>A favor</h4><ul>${P.pros.map((x) => `<li>${x}</li>`).join('')}</ul></div><div><h4>Contra</h4><ul>${P.contras.map((x) => `<li>${x}</li>`).join('')}</ul></div></div>
+  </section>`).join('');
+}
+const FN = Object.fromEntries(PROPOSTAS.map((P) => [P.p, P.fn]));
+function desenhar(fig) {
+  const st = est(fig);
+  fig.querySelector('.mk').innerHTML = FN[fig.dataset.p](st, !!fig.dataset.cel);
+  medir(fig);
+}
+function alturaAgora(fig) {
+  const m = fig.querySelector('.mod');
+  if (fig.dataset.p === 'A') { const b = m.querySelector('.mod-b'); return m.offsetHeight - b.offsetHeight + b.scrollHeight; }
+  const ant = m.style.minHeight; m.style.minHeight = '0'; const h = m.offsetHeight; m.style.minHeight = ant; return h;
+}
+function medir(fig) {
+  const st = est(fig), cel = !!fig.dataset.cel, lim = cel ? 760 : 640;
+  // Altura da etapa mais alta (desenha cada uma, mede e volta)
+  const guard = { etapa: st.etapa, vista: st.vista, lista: st.lista };
+  let maior = 0, qual = '';
+  const telas = fig.dataset.p === 'A' ? [null] : fig.dataset.p === 'E' ? ['resumo', ...ETAPAS.keys()] : [...ETAPAS.keys()];
+  for (const t of telas) {
+    if (t === 'resumo') st.vista = 'resumo'; else if (t !== null) { st.vista = 'etapa'; st.etapa = t; st.lista = false; }
+    fig.querySelector('.mk').innerHTML = FN[fig.dataset.p](st, cel);
+    const h = alturaAgora(fig); if (h > maior) { maior = h; qual = t === null ? '' : t === 'resumo' ? 'resumo' : ETAPAS[t]; }
+  }
+  Object.assign(st, guard);
+  fig.querySelector('.mk').innerHTML = FN[fig.dataset.p](st, cel);
+  const a = fig.querySelector('.alt');
+  if (fig.dataset.p === 'A') a.textContent = `conteúdo: ${maior.toLocaleString('pt-BR')} px · ${maior <= lim ? 'cabe sem rolar' : 'rola por dentro'}`;
+  else a.textContent = `mais alta (${qual}): ${maior.toLocaleString('pt-BR')} px · ${maior <= lim ? 'cabe sem rolar' : `passa de ${lim} px`}`;
+  a.classList.toggle('estoura', maior > lim);
+}
+function tudo() { document.querySelectorAll('figure.amostra').forEach(desenhar); }
+
+function setPath(c, k, v) {
+  const p = k.split('.');
+  if (p[0] === 'med') { c.medidores[+p[1]][p[2]] = v; return; }
+  if (p.length === 1) c[k] = v; else if (Array.isArray(c[p[0]])) c[p[0]][+p[1]] = v; else c[p[0]][p[1]] = v;
+}
+function irPara(st, i) { st.etapa = i; st.vistas.add(i); st.lista = false; st.salvo = false; }
+
+document.addEventListener('click', (ev) => {
+  const t = ev.target.closest('button');
+  if (!t) return;
+  if (t.dataset.tema) { document.documentElement.dataset.theme = t.dataset.tema; marcar(); requestAnimationFrame(tudo); return; }
+  if (t.dataset.sit) { SIT = t.dataset.sit; ESTADOS.clear(); marcar(); tudo(); return; }
+  if (t.dataset.acao === 'reiniciar') { ESTADOS.clear(); tudo(); return; }
+  const fig = t.closest('figure.amostra');
+  if (!fig) return;
+  const st = est(fig), a = t.dataset.acao;
+  if (t.dataset.ir != null) { irPara(st, +t.dataset.ir); if (fig.dataset.p === 'E') st.vista = 'etapa'; }
+  else if (t.dataset.modo) { const [u, v] = t.dataset.modo.split(':'); st.c.modo[u] = v; st.mudou = true; st.salvo = false; }
+  else if (t.dataset.sw) { st.c[t.dataset.sw] = !st.c[t.dataset.sw]; st.mudou = true; st.salvo = false; }
+  else if (t.dataset.med) { const [op, j] = t.dataset.med.split(':'); if (op === 'remover') st.c.medidores.splice(+j, 1); else st.c.medidores[+j].ativo = op === 'reativar'; if (op === 'desativar') delete st.c.medidores[+j].desat; st.mudou = true; }
+  else if (a === 'addmed') { st.c.medidores.push({ nome: '', ordem: String(st.c.medidores.length + 1), ativo: true }); st.mudou = true; }
+  else if (a === 'anterior') irPara(st, Math.max(0, st.etapa - 1));
+  else if (a === 'proxima') irPara(st, Math.min(ETAPAS.length - 1, st.etapa + 1));
+  else if (a === 'lista') st.lista = !st.lista;
+  else if (a === 'resumo') { st.vista = 'resumo'; st.noResumo = true; }
+  else if (a === 'salvar') {
+    const e = erros(st.c); const k = e.findIndex((x) => Object.keys(x).length);
+    if (k >= 0) { irPara(st, k); if (fig.dataset.p === 'E') st.vista = 'etapa'; }
+    else { st.salvo = true; st.mudou = false; }
+    if (fig.dataset.p === 'A' && k >= 0) { desenhar(fig); const el = fig.querySelector('.inp.erro'); el && el.scrollIntoView({ block: 'center' }); return; }
+  } else return;
+  desenhar(fig);
+});
+// Digitar: grava no estado e redesenha, devolvendo o foco ao campo.
+document.addEventListener('input', (ev) => {
+  const el = ev.target; if (!el.dataset || !el.dataset.k) return;
+  const fig = el.closest('figure.amostra'); if (!fig) return;
+  const st = est(fig); setPath(st.c, el.dataset.k, el.value); st.mudou = true; st.salvo = false;
+  const k = el.dataset.k, pos = el.selectionStart, rol = fig.querySelector('.mod-b')?.scrollTop;
+  fig.querySelector('.mk').innerHTML = FN[fig.dataset.p](st, !!fig.dataset.cel);
+  const b = fig.querySelector('.mod-b'); if (b && rol != null) b.scrollTop = rol;
+  const novo = fig.querySelector(`[data-k="${k}"]`); if (novo) { novo.focus(); try { novo.setSelectionRange(pos, pos); } catch {} }
+});
+function marcar() {
+  const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  document.querySelectorAll('[data-tema]').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.tema === 'dark') === dark)));
+  document.querySelectorAll('[data-sit]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sit === SIT)));
+}
+if (location.hash === '#escuro') document.documentElement.dataset.theme = 'dark';
+if (location.hash === '#claro') document.documentElement.dataset.theme = 'light';
+if (location.search.includes('nova')) SIT = 'nova';
+marcar();
+montar();
+tudo();
+addEventListener('resize', () => requestAnimationFrame(tudo));
+</script>
+</body>
+</html>
