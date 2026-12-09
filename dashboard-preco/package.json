@@ -1,6 +1,6 @@
 {
   "name": "@modules/dashboard-preco",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Dashboard de Preço — módulo GIA: plano de preço no DW (só leitura)",
   "private": true,
   "type": "module",

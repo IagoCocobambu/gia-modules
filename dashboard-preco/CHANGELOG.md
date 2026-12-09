@@ -1,5 +1,9 @@
 # Changelog — Dashboard de Preço (`dashboard-preco`)
 
+## 0.1.1 — em andamento
+
+_(alterações da 0.1.1 entram aqui)_
+
 ## 0.1.0 — 30/11/2026
 
 Primeira versão, a partir do painel **Plano de Preços** do Superset sobre

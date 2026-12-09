@@ -3,7 +3,7 @@
 ## 1. Identificação
 
 - **Módulo**: `dashboard-preco` — Dashboard de Preço
-- **Versão do pacote**: 0.1.0
+- **Versão do pacote**: 0.1.1
 - **Autor / contato**: Iago Pereira
 - **Versão do SDK usada**: `@gia-cb/*` 0.1.0-alpha.72 (fixada)
 

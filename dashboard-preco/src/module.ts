@@ -5,7 +5,7 @@ import { dashboardPrecoRoutes } from './routes'
 export const dashboardPrecoModule = defineModule({
   id: 'dashboard-preco',
   label: 'Dashboard de Preço',
-  version: '0.1.0',
+  version: '0.1.1',
   description:
     'Os preços de compra dos itens do plano nas operações do seu acesso, num painel de cartões: o pago e o gasto a mais acima do melhor preço da rede, mês a mês, por categoria, item e loja, o consumo por faturamento e os preços fora do padrão; a aba Comparativos, com as lojas escolhidas lado a lado contra a média, a melhor e a pior; e a aba Por índice, o ranking das lojas em cada categoria, item ou no total, em % do faturamento.',
   icon: 'tags',
