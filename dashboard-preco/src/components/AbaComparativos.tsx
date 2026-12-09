@@ -757,9 +757,7 @@ export function AbaComparativos({ consulta, operacoes, compacto, comTour }: Prop
       secaoDaLinha={(l) => l.secao}
       zebra={false}
       rowClassName={(l) =>
-        l.tipo === 'grupo'
-          ? '[&>td]:!bg-muted cursor-pointer font-medium [&>td:first-child]:!z-[16]'
-          : undefined
+        l.tipo === 'grupo' ? '[&>td]:!bg-muted cursor-pointer font-medium' : undefined
       }
       onRowClick={(l) => {
         if (l.tipo === 'grupo') alternar(l.grupo.id)

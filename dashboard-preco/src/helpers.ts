@@ -67,32 +67,6 @@ export function formatUnidade(medida: string): string {
 /** Formato do Excel para valor em dinheiro, com o `R$`. */
 export const FORMATO_MOEDA_EXCEL = '"R$" #,##0.00;-"R$" #,##0.00'
 
-/**
- * Barras de rolagem finas e sempre visíveis para tudo que rola dentro da tela (a tabela,
- * a trilha das abas): ~4 px de barra, sem as setas de cima/baixo e sem sumir sozinhas.
- * Cópia da `ROLAGEM_FINA` do Plano de Adega (`plano-adega/src/colunas-do-plano.tsx`),
- * escolhida pelo usuário em 30/11/2026 — cópia, não altere. O `DataReport` do SDK não
- * aplica a `custom-scrollbar` do próprio SDK no corpo da tabela nem deixa pôr classe nele
- * (docs/questionamentos-sdk/Q-02). No Firefox, que não tem `::-webkit-scrollbar`, vale o
- * `scrollbar-width: thin`.
- */
-export const ROLAGEM_FINA = [
-  '[&_*::-webkit-scrollbar]:size-2',
-  '[&_*::-webkit-scrollbar-button]:hidden',
-  '[&_*::-webkit-scrollbar-track]:rounded-full',
-  '[&_*::-webkit-scrollbar-track]:bg-border/40',
-  '[&_*::-webkit-scrollbar-corner]:bg-transparent',
-  '[&_*::-webkit-scrollbar-thumb]:rounded-full',
-  '[&_*::-webkit-scrollbar-thumb]:border-2',
-  '[&_*::-webkit-scrollbar-thumb]:border-solid',
-  '[&_*::-webkit-scrollbar-thumb]:border-transparent',
-  '[&_*::-webkit-scrollbar-thumb]:bg-clip-padding',
-  '[&_*::-webkit-scrollbar-thumb]:bg-muted-foreground/45',
-  '[&_*::-webkit-scrollbar-thumb:hover]:bg-muted-foreground/70',
-  '[@supports_not_selector(::-webkit-scrollbar)]:[&_*]:[scrollbar-width:thin]',
-  '[@supports_not_selector(::-webkit-scrollbar)]:[&_*]:[scrollbar-color:color-mix(in_oklab,var(--color-muted-foreground)_45%,transparent)_transparent]',
-].join(' ')
-
 const PCT = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
 /**

@@ -5,7 +5,7 @@
 - **Módulo**: `dashboard-preco` — Dashboard de Preço
 - **Versão do pacote**: 0.1.1
 - **Autor / contato**: Iago Pereira
-- **Versão do SDK usada**: `@gia-cb/*` 0.1.0-alpha.72 (fixada)
+- **Versão do SDK usada**: `@gia-cb/*` 0.1.0-alpha.74 (fixada; era a alpha.72 até a 0.1.0)
 
 ## 2. Fontes de dados
 
@@ -123,10 +123,10 @@ banco do DW), 504 (DW passou de 30 s). O detalhe técnico fica no log com o pref
 ## 6. Questionamentos ao SDK
 
 - **Q-01** (no repositório do módulo): no `DataReport`, a célula da coluna fixada na
-  `linhaFixa` fica por baixo das outras ao rolar para o lado. Aberto, não bloqueia:
-  `rowClassName` com `[&>td:first-child]:!z-[16]` — apagar quando o SDK corrigir.
+  `linhaFixa` ficava por baixo das outras ao rolar para o lado. **Respondido**: corrigido na
+  alpha.73; o contorno (`[&>td:first-child]:!z-[16]`) saiu na 0.1.1.
 
-- **Q-02**: as barras de rolagem do corpo do `DataReport` não têm o estilo do SDK. Aberto, não
-  bloqueia: `ROLAGEM_FINA` (cópia do Plano de Adega) no `WidthFrame`.
+- **Q-02**: as barras de rolagem do corpo do `DataReport` não tinham o estilo do SDK.
+  **Respondido**: corrigido na alpha.73 (`custom-scrollbar`); a `ROLAGEM_FINA` saiu na 0.1.1.
 
 Vale também o Q-03 do `couvert` (chave de ação em módulo só de leitura).

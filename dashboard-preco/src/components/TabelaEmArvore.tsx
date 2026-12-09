@@ -338,10 +338,7 @@ export function TabelaEmArvore<T>({
         zebra={false}
         rowClassName={(l) =>
           l.tipo === 'grupo'
-            ? cn(
-                l.nivel === 0 ? '[&>td]:!bg-muted' : '[&>td]:!bg-muted/50',
-                'cursor-pointer [&>td:first-child]:!z-[16]'
-              )
+            ? cn(l.nivel === 0 ? '[&>td]:!bg-muted' : '[&>td]:!bg-muted/50', 'cursor-pointer')
             : undefined
         }
         onRowClick={(l) => {

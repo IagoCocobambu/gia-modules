@@ -6,7 +6,7 @@
 | SDK usado          | `@gia-cb/*` `0.1.0-alpha.72`                  |
 | Data               | 30/11/2026                                    |
 | Para               | Equipe de desenvolvimento do SDK / Portal GIA |
-| Situação           | aberto                                        |
+| Situação           | respondido — corrigido na alpha.73            |
 | Bloqueia o módulo? | não — há solução provisória (seção 6)         |
 
 ## 1. Contexto
@@ -56,5 +56,7 @@ apagar a constante e a classe quando o SDK tiver A ou B.
 
 ## 8. Resposta
 
-_(preencher quando a equipe responder: data, quem respondeu, decisão, versão do SDK que
-resolve)_
+- **Data**: 09/12/2026, devolutiva da equipe do SDK.
+- **Decisão**: defeito corrigido no SDK **0.1.0-alpha.73** (publicada; a mais nova é a alpha.74). O corpo da tabela (e a lista de cards no celular) passou a usar a `custom-scrollbar` do design system.
+  No portal a correção já vale, porque a `@gia-cb/ui` é a do portal.
+- **No módulo**: A `ROLAGEM_FINA` saiu do `WidthFrame` (e de `helpers.ts`) na 0.1.1 do módulo, que passou para a alpha.74 — escolha do usuário em 09/12/2026, depois de ver os prints da barra atual e da do SDK.

@@ -11,7 +11,7 @@
 | **Versão do PRD**      | 1.0                                                                |
 | **Status**             | em-review                                                          |
 | **Última atualização** | 2026-12-07                                                         |
-| **SDK version mínima** | `@gia-cb/*` `0.1.0-alpha.72` (fixada)                              |
+| **SDK version mínima** | `@gia-cb/*` `0.1.0-alpha.74` (fixada)                              |
 
 > As decisões com data ficam em `docs/conceito.md`, no repositório do módulo (não vai no pacote).
 
@@ -348,13 +348,12 @@ Sem telemetria própria (o portal registra o acesso à tela).
   `plano_conta` (não mais a auxiliar do Superset). O usuário do banco precisa de `SELECT` nessas
   tabelas (INTEGRATION §2.1) — sem ele, o painel responde com erro do banco. Já liberado em
   homologação e em produção (informado em 07/12/2026).
-- **Q-01 aberto** (SDK): célula fixada da `linhaFixa` por baixo das outras ao rolar para o
-  lado — contornado no módulo.
-- **Q-02 aberto** (SDK): barras de rolagem do `DataReport` sem o estilo do SDK — contornado com
-  a `ROLAGEM_FINA`.
+- **Q-01 e Q-02 respondidos** (SDK, 09/12/2026): célula fixada da `linhaFixa` e barras de
+  rolagem do `DataReport` corrigidas na alpha.73; os contornos saíram na 0.1.1 (SDK alpha.74).
 - **Checkbox do SDK com "−" desfaz o próprio clique** (Selecionar todas, grupos por estado e
   região): questionamento Q-05 do módulo `dashboard-plano-adega`, aberto; contornado no painel
-  das operações — conferir ao subir o SDK.
+  das operações. Conferido na subida para a alpha.74 (09/12/2026): o `Checkbox` é o mesmo da
+  alpha.72, o contorno fica — conferir de novo a cada subida do SDK.
 - **Q-03 do `couvert` aberto** (SDK): módulo só de leitura precisa declarar uma chave de ação;
   `dashboard-preco.exportar` fica reservada (não libera nada) até a resposta.
 - **Escopo por operação**: cada pessoa vê só as operações do seu acesso, ou a rede inteira com

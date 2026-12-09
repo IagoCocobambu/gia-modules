@@ -17,13 +17,7 @@ import { AbaPorIndice } from '../components/AbaPorIndice'
 import { AbaVisaoGeral } from '../components/AbaVisaoGeral'
 import { FiltrosBar } from '../components/FiltrosBar'
 import { MensagemErro } from '../components/MensagemErro'
-import {
-  descreverOperacoes,
-  ehDeTeste,
-  NOME_MODULO,
-  periodoInicial,
-  ROLAGEM_FINA,
-} from '../helpers'
+import { descreverOperacoes, ehDeTeste, NOME_MODULO, periodoInicial } from '../helpers'
 import { useLarguraArea } from '../hooks/use-largura-area'
 import type { Consulta } from '../types'
 
@@ -218,7 +212,7 @@ export function DashboardPrecoView() {
 
   return (
     <WidthFrame
-      className={cn('h-[calc(100vh-6.5rem)] md:h-[calc(100vh-7.5rem)]', ROLAGEM_FINA)}
+      className="h-[calc(100vh-6.5rem)] md:h-[calc(100vh-7.5rem)]"
       data-tour="dashboard-preco-frame"
     >
       {/* No celular a página tem UMA rolagem só (esta div) e a lista cresce com o

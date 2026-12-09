@@ -6,7 +6,7 @@
 | SDK usado          | `@gia-cb/*` `0.1.0-alpha.72`                  |
 | Data               | 30/11/2026                                    |
 | Para               | Equipe de desenvolvimento do SDK / Portal GIA |
-| Situação           | aberto                                        |
+| Situação           | respondido — corrigido na alpha.73            |
 | Bloqueia o módulo? | não — há solução provisória (seção 6)         |
 
 ## 1. Contexto
@@ -55,5 +55,7 @@ fixada é a 1ª; trocar é apagar a classe quando o SDK corrigir.
 
 ## 8. Resposta
 
-_(preencher quando a equipe responder: data, quem respondeu, decisão, versão do SDK que
-resolve)_
+- **Data**: 09/12/2026, devolutiva da equipe do SDK.
+- **Decisão**: defeito corrigido no SDK **0.1.0-alpha.73** (publicada; a mais nova é a alpha.74). A célula fixada da linha fixa ganhou um degrau a mais de sobreposição no próprio `DataReport` (proposta **A**).
+  No portal a correção já vale, porque a `@gia-cb/ui` é a do portal.
+- **No módulo**: O `[&>td:first-child]:!z-[16]` saiu do `rowClassName` em `AbaComparativos.tsx` e `TabelaEmArvore.tsx` na 0.1.1 do módulo, que passou para a alpha.74.

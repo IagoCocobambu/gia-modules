@@ -2,7 +2,17 @@
 
 ## 0.1.1 — em andamento
 
-_(alterações da 0.1.1 entram aqui)_
+- **SDK alpha.74 (09/12/2026)**: os quatro pacotes `@gia-cb/*` passaram de `0.1.0-alpha.72` para
+  `0.1.0-alpha.74` (fixados), depois da devolutiva da equipe do SDK sobre o Q-01 e o Q-02. As docs da
+  alpha.73/74 só acrescentam o que o módulo não usa (pessoas que podem ser designadas, arquivo na
+  rota pública, TS2 do Simphony); a interface do `DataReport` não mudou.
+- **Contornos do `DataReport` retirados (09/12/2026)**: corrigidos no SDK na alpha.73.
+  - Q-01: o `[&>td:first-child]:!z-[16]` saiu do `rowClassName` das categorias em
+    `AbaComparativos.tsx` e `TabelaEmArvore.tsx` — o nome da categoria na linha fixa continua à vista
+    ao rolar para o lado, agora pelo próprio `DataReport`.
+  - Q-02: a `ROLAGEM_FINA` saiu do `WidthFrame` e de `helpers.ts`. O corpo da tabela usa a barra do
+    design system (`custom-scrollbar`, 8 px, trilho transparente), escolha do usuário depois de ver
+    os prints.
 
 ## 0.1.0 — 30/11/2026
 
