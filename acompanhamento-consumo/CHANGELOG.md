@@ -35,6 +35,9 @@ do DW (`acompanhamento_consumos`).
 - Conta do mês (Nova conta, Editar) com **uma aba por utilidade** (Energia, Água, Gás de
   cozinha, Gás do ar), como as Configurações; o mês de pagamento e o total ficam acima das
   abas. Na conta nova, **Próxima** passa pelas utilidades até **Salvar conta**.
+- **Aviso de meses pendentes só com meses fechados** (Valores de conta): o mês atual (e
+  qualquer seguinte) continua **Pendente** na tabela, mas não entra mais na contagem do aviso —
+  a conta dele ainda não chegou. Antes, numa loja em dia, o aviso ficava sempre com "1 mês".
 - **Aviso da IA em tom informativo** (azul `info`, ícone ✦), no lugar do amarelo de alerta: na
   fatura lida pela IA, no lembrete do **Revisar e enviar** e no aviso de marcar **Conferi os
   campos com a fatura**.

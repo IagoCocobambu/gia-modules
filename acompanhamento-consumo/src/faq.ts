@@ -201,7 +201,10 @@ leitura**, o **consumo** e o **valor**. A energia tem duas partes: **concession�
 
 **Tarifa = valor ÷ consumo.** Na energia, cada parte é dividida pelo próprio consumo.
 
-Meses do período sem conta aparecem como **pendentes**.
+Meses do período sem conta aparecem como **pendentes**. O aviso acima da tabela conta só os
+meses **já fechados**: o mês atual fica Pendente na tabela, porque a conta dele ainda não
+chegou, mas não entra no aviso. Ele some quando todos os meses anteriores ao atual, dentro do
+período pesquisado, têm conta.
 Clique em **Cadastrar** na linha pendente para lançar a conta daquele mês. Um mês que já tem
 conta é aberto para **editar** (clique na linha); o mês de pagamento não muda na edição.
 

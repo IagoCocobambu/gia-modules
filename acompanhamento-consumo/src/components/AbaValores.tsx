@@ -10,6 +10,7 @@ import {
   fmtMes,
   fmtMoeda,
   fmtNum,
+  mesAtualSP,
   mesesDoPeriodo,
   ROTULO_UTILIDADE,
   UTILIDADES,
@@ -185,7 +186,11 @@ export function AbaValores({ consulta, onTotalRegistros }: PropsAba) {
     }))
   }, [q.data, consulta.de, consulta.ate])
   const mesesComConta = useMemo(() => (q.data?.contas ?? []).map((c) => c.mes), [q.data])
-  const pendentes = linhas.filter((l) => !l.conta).length
+  // O aviso conta só os meses já fechados: a conta do mês atual (e de qualquer mês seguinte)
+  // ainda não chegou, então ela fica Pendente na tabela mas não é atraso. O período não passa
+  // do mês atual, mas o filtro por `< mesAtual` também cobre os seguintes.
+  const mesCorrente = mesAtualSP()
+  const pendentes = linhas.filter((l) => !l.conta && l.mes < mesCorrente).length
 
   const totalVisao =
     visao === 'contas' ? linhas.length : mesesDoPeriodo(consulta.de, consulta.ate).length
@@ -438,8 +443,8 @@ export function AbaValores({ consulta, onTotalRegistros }: PropsAba) {
         {q.data && pendentes > 0 && (
           <p className="shrink-0 rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-sm text-foreground">
             {pendentes === 1
-              ? '1 mês do período ainda não tem conta cadastrada (marcado como Pendente).'
-              : `${pendentes} meses do período ainda não têm conta cadastrada (marcados como Pendente).`}
+              ? '1 mês fechado do período ainda não tem conta cadastrada (marcado como Pendente).'
+              : `${pendentes} meses fechados do período ainda não têm conta cadastrada (marcados como Pendente).`}
             {podeEditar && ' Use Enviar faturas ou Cadastrar na linha do mês.'}
           </p>
         )}
