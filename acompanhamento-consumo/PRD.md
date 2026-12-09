@@ -113,7 +113,8 @@ Fonte: **DW**, schema `acompanhamento_consumos` (as mesmas tabelas do GIA antigo
 - **Faturamento** (provisório, até a P5): o guardado em `consumo_resumo_mensal.faturamento`,
   que o GIA antigo grava a cada lançamento. Faltou → a tela avisa e a razão fica vazia (R24).
 - **Faturas por IA**: consumo na unidade da fatura (m³ de gás natural, kg de GLP — sem conversão
-  para kWh, decisão de 08/12/2026); modelo padrão `gemini-3.1-flash-lite`. O arquivo vai do
+  para kWh, decisão de 08/12/2026); modelo padrão `gemini-3.5-flash-lite`, com o reserva `gemini-3.1-flash-lite` quando o
+  principal está sobrecarregado. O arquivo vai do
   navegador ao handler `ler-fatura`, que o manda ao Gemini
   com a chave do **hub de Credenciais** (`ctx.credencial('gemini')`) e devolve os campos lidos.
   O arquivo não é guardado.

@@ -75,6 +75,18 @@ interface Props {
 
 /** Leituras ao mesmo tempo (cada uma é uma chamada ao `ler-fatura`). */
 const LEITURAS_JUNTAS = 3
+/**
+ * Espera antes de cada nova tentativa quando a IA responde 503 (sobrecarregada ou no limite
+ * de uso): o Google devolve isso em picos de uso, e a mesma fatura costuma passar segundos
+ * depois. Falha rápida (1–5 s), então repetir não segura a fila. 504 (passou de 30 s) e os
+ * outros erros não se repetem (padrão 9).
+ */
+const ESPERAS_NOVA_TENTATIVA = [3_000, 8_000, 15_000]
+
+function statusDoErro(e: unknown): number | undefined {
+  const s = (e as { requisicao?: { status?: number }; status?: number } | null) ?? null
+  return s?.requisicao?.status ?? s?.status
+}
 const ACCEPT = [...new Set(Object.values(TIPOS_FATURA))].join(',')
 /**
  * Janelas abertas **por cima** do assistente (erro, motivo da leitura, detalhes técnicos,
@@ -168,25 +180,39 @@ export function AssistenteFaturas({ empresaId, nomeLoja, arquivos, onClose }: Pr
   // ── Fila de leitura: até 3 chamadas ao mesmo tempo ────────────────────────
   const vivo = useRef(true)
   const ativas = useRef(0)
+  const lerComNovaTentativa = async (f: FaturaNoAssistente, base64: string) => {
+    for (let i = 0; ; i++) {
+      try {
+        return await lerFatura.mutateAsync({
+          empresaId,
+          arquivo: { nome: f.arquivo.name, tipo: f.tipo, base64 },
+        })
+      } catch (erro) {
+        const espera = ESPERAS_NOVA_TENTATIVA[i]
+        if (!vivo.current || espera === undefined || statusDoErro(erro) !== 503) throw erro
+        atualizar(f.id, { tentativa: i + 1 })
+        await new Promise((r) => setTimeout(r, espera))
+        if (!vivo.current) throw erro
+      }
+    }
+  }
   const ler = async (f: FaturaNoAssistente) => {
     try {
       const base64 = await arquivoEmBase64(f.arquivo)
-      const leitura = await lerFatura.mutateAsync({
-        empresaId,
-        arquivo: { nome: f.arquivo.name, tipo: f.tipo, base64 },
-      })
+      const leitura = await lerComNovaTentativa(f, base64)
       if (!vivo.current) return
       const { campos, lidos } = camposDaLeitura({ ...leitura, arquivo: f.arquivo.name })
       atualizar(f.id, {
         leitura: 'lida',
         erro: undefined,
+        tentativa: undefined,
         campos,
         lidos,
         observacao: leitura.observacao,
         conferida: false,
       })
     } catch (erro) {
-      if (vivo.current) atualizar(f.id, { leitura: 'erro', erro })
+      if (vivo.current) atualizar(f.id, { leitura: 'erro', erro, tentativa: undefined })
     }
   }
   const lerFila = () => {
@@ -647,8 +673,10 @@ function CamposDaFatura({
           role="status"
           className="flex items-center gap-2 rounded-lg bg-primary/10 px-3 py-2 text-sm text-foreground"
         >
-          <Sparkles className="h-4 w-4 shrink-0 text-primary" aria-hidden />A IA está lendo esta
-          fatura. Os campos aparecem em instantes; dá para conferir outra enquanto isso.
+          <Sparkles className="h-4 w-4 shrink-0 text-primary" aria-hidden />
+          {f.tentativa
+            ? `A IA está sobrecarregada agora. Tentando de novo (${f.tentativa}ª nova tentativa de ${ESPERAS_NOVA_TENTATIVA.length})…`
+            : 'A IA está lendo esta fatura. Os campos aparecem em instantes; dá para conferir outra enquanto isso.'}
         </p>
         <div className="grid grid-cols-2 gap-3">
           {Array.from({ length: 8 }, (_, i) => (

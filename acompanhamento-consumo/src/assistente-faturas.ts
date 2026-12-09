@@ -58,6 +58,8 @@ export interface FaturaNoAssistente {
   leitura: SituacaoLeitura
   /** Erro da leitura (inteiro, para a `MensagemErro`). */
   erro?: unknown
+  /** Nova tentativa automática em curso (a IA estava sobrecarregada): 1, 2, 3. */
+  tentativa?: number
   campos: CamposFatura
   /** Campos que a IA preencheu (marcados na tela até a pessoa mudar). */
   lidos: CampoFatura[]

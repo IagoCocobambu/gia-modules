@@ -205,7 +205,10 @@ conta é aberto para **editar** (clique na linha); o mês de pagamento não muda
 2. Abre o **assistente de faturas**, já no passo 1. A IA lê **três faturas ao mesmo tempo** e
    preenche os campos: utilidade (e se a energia é do **mercado livre**), mês de pagamento,
    mês de referência, início e fim da leitura, consumo e valor. Enquanto lê uma, dá para
-   conferir outra.
+   conferir outra. Se a IA estiver **sobrecarregada** (pico de uso no Google), o passo mostra
+   "Tentando de novo" e a leitura é repetida sozinha até 3 vezes, com alguns segundos entre
+   uma e outra. Se ainda assim não der, o passo fica vermelho: clique em **Ler de novo** mais
+   tarde ou preencha à mão.
 3. **Um passo por fatura**: a fatura fica à esquerda e os campos à direita. No celular, o
    botão **Campos | Fatura** troca as duas. O que a IA leu tem o ícone ✦; o que ela **não
    leu** fica em branco e destacado em amarelo — no mês, aparece **Escolher o mês**: clique e

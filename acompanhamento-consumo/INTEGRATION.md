@@ -28,8 +28,11 @@ Nenhuma no Postgres do portal. O módulo não cria tabela.
     Postgres local do `gia dev` — não rodar no DW.
 - **Hub de Credenciais**: integração **`gemini`** (chave de API do Google AI Studio, no
   **nível pago** — as faturas têm dado de terceiros e o nível gratuito pode usar o conteúdo
-  para treino). Parâmetro opcional `modelo` (padrão `gemini-3.1-flash-lite` — o `gemini-2.5-flash` não
-  atende chave nova, e os flash 3.x passaram de 100 s por fatura em 08/12/2026). No
+  para treino). Parâmetro opcional `modelo` (padrão `gemini-3.5-flash-lite`; os `gemini-2.5-flash` e
+  `-flash-lite` não atendem chave nova, e os flash 3.x passaram de 100 s por fatura em
+  08/12/2026). Quando o modelo responde 500/503 (sobrecarregado) ou passa de 20 s, o handler
+  tenta uma vez o reserva `gemini-3.1-flash-lite` (até 25 s); em 09/12/2026 o 3.1-flash-lite
+  ficou sobrecarregado no Google, e o 3.5-flash-lite leu as 9 faturas-modelo em ~2 s. No
   `gia dev`: `GIA_DEV_CRED_GEMINI_BASE_URL` e `GIA_DEV_CRED_GEMINI_TOKEN` (e, se quiser,
   `GIA_DEV_CRED_GEMINI_PARAM_MODELO`) no `.env`.
   Sem a integração, a leitura por IA responde 503 e o cadastro manual continua.
@@ -70,7 +73,9 @@ Nenhuma no Postgres do portal. O módulo não cria tabela.
   permissão, trava de teste), 404 (lançamento que não existe mais), 409 (dia já lançado, conta
   já cadastrada, troca repetida), 413 (fatura grande demais), 424 (chave do Gemini recusada),
   502 (Gemini fora ou resposta ilegível), 503 (banco indisponível ou não preparado; integração
-  ausente; limite de uso da IA), 504 (tempo limite: 25 s no banco, 30 s no Gemini).
+  ausente; limite de uso ou IA sobrecarregada — o assistente tenta de novo sozinho até 3 vezes,
+  com 3, 8 e 15 s de espera), 504 (tempo limite: 25 s no banco; 30 s no Gemini, ou 20 s no
+  modelo principal + 25 s no reserva).
 
 ## 5. Permissões declaradas
 

@@ -13,7 +13,7 @@ import { defineHandler, HttpError, type ServerContext } from '@gia-cb/sdk/server
 // Padrão 14: uma fatura por chamada, tempo limite de 30 s, detalhe técnico só no log (com o
 // prefixo do módulo; nunca a chave nem o arquivo), status com sentido para a MensagemErro:
 // 413 arquivo grande, 422 arquivo inválido ou recusado pela IA, 424 chave/configuração da
-// IA recusada, 502 a IA falhou ou não leu, 503 limite de uso da IA, 504 tempo esgotado.
+// IA recusada, 502 a IA falhou ou não leu, 503 limite de uso ou IA sobrecarregada (a tela tenta de novo), 504 tempo esgotado.
 //
 // REGRA: handler auto-contido — só importa de @gia-cb/sdk/server.
 
@@ -45,11 +45,18 @@ interface LeituraFatura {
 
 const MODULO = '[acompanhamento-consumo/ler-fatura]'
 const TIMEOUT_MS = 30_000
+/** Tempo do 1º modelo quando há reserva: o que sobra dos 45 s vai para o modelo reserva. */
+const TIMEOUT_PRINCIPAL_MS = 20_000
+const TIMEOUT_RESERVA_MS = 25_000
 const TIPOS = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp']
 const MAX_BYTES = 7 * 1024 * 1024
-// gemini-2.5-flash não atende chave nova (404 desde 2026); os flash 3.x levaram 110–120 s numa
-// fatura (08/12/2026), acima do limite. O flash-lite leu as 9 faturas-modelo em ~2 s, certo.
-const MODELO_PADRAO = 'gemini-3.1-flash-lite'
+// gemini-2.5-flash e 2.5-flash-lite não atendem chave nova (404); os flash 3.x levaram 110–120 s
+// numa fatura (08/12/2026). Em 09/12/2026 o 3.1-flash-lite passou a responder 503 ("high
+// demand") ou nem responder em 40 s; o 3.5-flash-lite respondeu em ~2 s, com o valor certo.
+// Modelo reserva: tentado uma vez quando o principal está sobrecarregado (500/503) ou passa de
+// 20 s — outra família, para não cair no mesmo pico.
+const MODELO_PADRAO = 'gemini-3.5-flash-lite'
+const MODELO_RESERVA = 'gemini-3.1-flash-lite'
 const BASE_PADRAO = 'https://generativelanguage.googleapis.com'
 const DO_MODELO: Record<string, Utilidade> = {
   energia: 'energia',
@@ -236,9 +243,8 @@ export default defineHandler<Body, LeituraFatura>(async (ctx) => {
   }
   const base = (cred.baseUrl?.trim() || BASE_PADRAO).replace(/\/+$/, '')
 
-  let resposta: Response
-  try {
-    resposta = await fetch(`${base}/v1beta/models/${modelo}:generateContent`, {
+  const chamar = (m: string, tempo: number) =>
+    fetch(`${base}/v1beta/models/${m}:generateContent`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': chave },
       body: JSON.stringify({
@@ -257,18 +263,43 @@ export default defineHandler<Body, LeituraFatura>(async (ctx) => {
           responseSchema: ESQUEMA,
         },
       }),
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: AbortSignal.timeout(tempo),
     })
+  const tempoEsgotado = (e: unknown) => {
+    const n = (e as { name?: string })?.name
+    return n === 'TimeoutError' || n === 'AbortError'
+  }
+
+  // Uma chamada; com o principal sobrecarregado (500/503) ou lento, uma ao modelo reserva.
+  const reserva = modelo !== MODELO_RESERVA ? MODELO_RESERVA : null
+  let usado = modelo
+  let resposta: Response
+  try {
+    try {
+      resposta = await chamar(modelo, reserva ? TIMEOUT_PRINCIPAL_MS : TIMEOUT_MS)
+      if (reserva && (resposta.status === 500 || resposta.status === 503)) {
+        console.error(`${MODULO} ${modelo} respondeu ${resposta.status}; tentando ${reserva}.`)
+        await resposta.body?.cancel().catch(() => {})
+        usado = reserva
+        resposta = await chamar(reserva, TIMEOUT_RESERVA_MS)
+      }
+    } catch (e) {
+      if (!reserva || usado === reserva || !tempoEsgotado(e)) throw e
+      console.error(
+        `${MODULO} ${modelo} passou de ${TIMEOUT_PRINCIPAL_MS / 1000} s; tentando ${reserva}.`
+      )
+      usado = reserva
+      resposta = await chamar(reserva, TIMEOUT_RESERVA_MS)
+    }
   } catch (e) {
-    const nome = (e as { name?: string })?.name
-    if (nome === 'TimeoutError' || nome === 'AbortError') {
-      console.error(`${MODULO} a IA passou de ${TIMEOUT_MS / 1000} s (${modelo}).`)
+    if (tempoEsgotado(e)) {
+      console.error(`${MODULO} a IA passou do tempo limite (${usado}).`)
       throw new HttpError(
         504,
         'A IA demorou demais para ler a fatura. Tente de novo ou preencha à mão.'
       )
     }
-    console.error(`${MODULO} falha de rede ao chamar a IA (${modelo}):`, e)
+    console.error(`${MODULO} falha de rede ao chamar a IA (${usado}):`, e)
     throw new HttpError(
       502,
       'Não foi possível falar com o serviço de IA agora. Tente de novo ou preencha à mão.'
@@ -277,7 +308,7 @@ export default defineHandler<Body, LeituraFatura>(async (ctx) => {
 
   if (!resposta.ok) {
     const corpo = await resposta.text().catch(() => '')
-    console.error(`${MODULO} a IA respondeu ${resposta.status} (${modelo}):`, corpo.slice(0, 2000))
+    console.error(`${MODULO} a IA respondeu ${resposta.status} (${usado}):`, corpo.slice(0, 2000))
     const s = resposta.status
     if (s === 401 || s === 403 || (s === 400 && /API_KEY_INVALID|API key not valid/i.test(corpo)))
       throw new HttpError(
@@ -293,6 +324,13 @@ export default defineHandler<Body, LeituraFatura>(async (ctx) => {
       throw new HttpError(
         503,
         'O limite de uso da IA foi atingido. Tente de novo mais tarde ou preencha à mão.'
+      )
+    // 503 UNAVAILABLE ("high demand") e 500 INTERNAL: pico de uso no Google, passa em segundos.
+    // 503 para a tela tentar de novo sozinha (o assistente repete com espera crescente).
+    if (s === 500 || s === 503)
+      throw new HttpError(
+        503,
+        'A IA do Google está sobrecarregada agora (pico de uso). Tente de novo em instantes ou preencha à mão.'
       )
     if (s === 400 || s === 413)
       throw new HttpError(
