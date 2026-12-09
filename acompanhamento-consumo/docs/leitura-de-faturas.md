@@ -123,6 +123,19 @@ Exemplo: chegou uma fatura de energia da "Distribuidora X" que hoje vai para a I
    "Modelos de hoje" acima, `gia pack`). Até lá, as faturas dessa concessionária continuam
    sendo lidas pela IA.
 
+### Testar a IA com qualquer fatura
+
+Para ver a IA trabalhando com faturas que um modelo leria (apresentação, teste do
+comportamento da tela), ligue no `.env`:
+
+```bash
+ACOMPANHAMENTO_CONSUMO_TESTE_IA=1
+```
+
+Aceita `1`, `true`, `sim` ou `verdadeiro`; `0`, `false` ou vazio desliga. Reinicie o `gia dev` e
+recarregue a página. Ligada, o assistente pula os modelos, toda fatura vai para a IA (motivo
+`teste-ia` no log) e aparece a faixa **Modo de teste da IA** no topo. Em produção, não defina.
+
 ### Quando o layout de uma concessionária muda
 
 O `reconhece` ou as conferências deixam de passar e as faturas vão para a IA sozinhas: nada

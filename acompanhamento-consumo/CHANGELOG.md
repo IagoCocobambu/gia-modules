@@ -35,6 +35,13 @@ do DW (`acompanhamento_consumos`).
 - Conta do mês (Nova conta, Editar) com **uma aba por utilidade** (Energia, Água, Gás de
   cozinha, Gás do ar), como as Configurações; o mês de pagamento e o total ficam acima das
   abas. Na conta nova, **Próxima** passa pelas utilidades até **Salvar conta**.
+- **Aviso da IA em tom informativo** (azul `info`, ícone ✦), no lugar do amarelo de alerta: na
+  fatura lida pela IA, no lembrete do **Revisar e enviar** e no aviso de marcar **Conferi os
+  campos com a fatura**.
+- **Teste da IA — `ACOMPANHAMENTO_CONSUMO_TESTE_IA`**: com `1` (ou `true`/`sim`), toda fatura do
+  assistente vai para a IA, sem os modelos (motivo `teste-ia` no log), e o assistente mostra a
+  faixa "Modo de teste da IA". Handler novo `modo-leitura` (pede `.aprovar`). Para apresentar ou
+  testar; em produção não se define.
 - **Seletor de mês sem passar da borda**: no celular e na coluna estreita dos campos do
   assistente (tablet em pé), o mês aparece sem as setas `« ‹ › »` (`controls` do `DatePicker`
   do SDK) e o toque abre a grade de meses; nos campos acima de ~380 px, as setas continuam.

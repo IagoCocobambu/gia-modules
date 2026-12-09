@@ -80,6 +80,7 @@ const MOTIVOS = [
   'modelo-nao-confere',
   'erro-no-pdf',
   'ler-de-novo',
+  'teste-ia',
 ]
 
 // ── Pedido ao Gemini ───────────────────────────────────────────────────────

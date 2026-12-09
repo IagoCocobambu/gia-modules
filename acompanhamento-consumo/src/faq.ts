@@ -253,7 +253,7 @@ um **ponto vermelho**.
    leitura troca o que você fez.
    - Na **nota fiscal de GLP**, o consumo vem em **kg**, como na nota, e o vencimento e o
      período de leitura só aparecem quando a nota os traz: senão, preencha.
-   - **Fatura lida pela IA: a IA pode cometer erros.** Um aviso amarelo acima dos campos
+   - **Fatura lida pela IA: a IA pode cometer erros.** Um aviso azul acima dos campos
      lembra disso. Confira **cada campo** com a fatura (utilidade, meses, datas da leitura,
      consumo e valor), corrija o que estiver diferente e marque **Conferi os campos com a
      fatura**: sem essa marca, a fatura não é confirmada. O que você envia entra nos

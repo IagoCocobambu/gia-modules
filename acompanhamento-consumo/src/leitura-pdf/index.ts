@@ -22,6 +22,8 @@ export type MotivoParaIa =
   | 'modelo-nao-confere'
   | 'erro-no-pdf'
   | 'ler-de-novo'
+  /** `ACOMPANHAMENTO_CONSUMO_TESTE_IA` ligada: toda fatura vai à IA (handler `modo-leitura`). */
+  | 'teste-ia'
 
 export type ResultadoDoModelo =
   | { ok: true; modelo: { id: string; nome: string }; leitura: Omit<LeituraFatura, 'arquivo'> }

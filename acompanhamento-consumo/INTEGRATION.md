@@ -72,6 +72,12 @@ Nenhuma no Postgres do portal. O módulo não cria tabela.
   - **Produção**: **não** definir. Sem a variável nada muda.
   - Valor que não é um id **recusa toda gravação** (503, motivo no log).
   - Fica fora do `config.secrets` de propósito; é lida com `envOptional`.
+- **Teste da IA — `ACOMPANHAMENTO_CONSUMO_TESTE_IA`** (opcional): com `1` (ou `true`, `sim`,
+  `verdadeiro`), o assistente de faturas manda **toda** fatura para a IA, sem os modelos de
+  concessionária, e mostra a faixa "Modo de teste da IA" — para apresentar ou testar a IA. O
+  handler `modo-leitura` (pede `.aprovar`) diz à tela se está ligada; o log do `ler-fatura` traz
+  o motivo `teste-ia`. `0`, `false`, vazia ou ausente: normal. **Produção**: não definir (cada
+  fatura iria à IA, mais lenta e com custo). Lida com `envOptional`, fora do `config.secrets`.
 - **Erros**: detalhe técnico (erro do Postgres, resposta do Gemini) só no **log da Edge
   Function**, com o prefixo `[acompanhamento-consumo/<handler>]`; a tela mostra uma frase
   curta. Status usados: 422 (entrada a ajustar, data futura, faixa inválida), 403 (escopo,

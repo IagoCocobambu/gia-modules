@@ -28,7 +28,12 @@ import {
 } from '@gia-cb/ui'
 import { cn } from '@gia-cb/ui/cn'
 import { logAudit } from '@gia-cb/sdk/audit'
-import { useContas, useGravarFaturas, useLerFatura } from '../api/acompanhamento-consumo'
+import {
+  useContas,
+  useGravarFaturas,
+  useLerFatura,
+  useModoLeitura,
+} from '../api/acompanhamento-consumo'
 import {
   CAMPOS_VAZIOS,
   camposDaLeitura,
@@ -156,6 +161,7 @@ function valorGravado(c: ContaMes, campos: CamposFatura): number | null {
  */
 export function AssistenteFaturas({ empresaId, nomeLoja, arquivos, onClose }: Props) {
   const lerFatura = useLerFatura()
+  const modoLeitura = useModoLeitura()
   const gravar = useGravarFaturas()
   const mesAtual = mesAtualSP()
 
@@ -226,8 +232,11 @@ export function AssistenteFaturas({ empresaId, nomeLoja, arquivos, onClose }: Pr
   // servir, a IA. Foto e "Ler de novo" vão direto à IA.
   const ler = async (f: FaturaNoAssistente) => {
     try {
-      let motivo: MotivoParaIa = f.lerComIa ? 'ler-de-novo' : 'imagem'
-      if (!f.lerComIa && f.tipo === 'application/pdf') {
+      // Teste da IA (`ACOMPANHAMENTO_CONSUMO_TESTE_IA`): pula os modelos.
+      const testeIa = !f.lerComIa && (await modoLeitura.obter())
+      if (!vivo.current) return
+      let motivo: MotivoParaIa = f.lerComIa ? 'ler-de-novo' : testeIa ? 'teste-ia' : 'imagem'
+      if (!f.lerComIa && !testeIa && f.tipo === 'application/pdf') {
         const r = await lerPdfPeloModelo(await f.arquivo.arrayBuffer())
         if (!vivo.current) return
         if (r.ok) return aplicar(f, r.leitura, r.modelo.nome)
@@ -317,7 +326,7 @@ export function AssistenteFaturas({ empresaId, nomeLoja, arquivos, onClose }: Pr
     if (!atual || !podeConfirmar) return
     // Lida pela IA: só confirma depois de a pessoa marcar que conferiu com a fatura.
     if (atual.lidaPor === 'ia' && !atual.conferiuIa) {
-      toast.warning('A IA pode errar: confira os campos com a fatura e marque que conferiu.')
+      toast.info('Confira os campos lidos pela IA com a fatura e marque que conferiu.')
       document
         .querySelector<HTMLElement>('[data-aviso-ia]')
         ?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
@@ -594,6 +603,13 @@ export function AssistenteFaturas({ empresaId, nomeLoja, arquivos, onClose }: Pr
             <Modal.Description>
               {nomeLoja} · confira o que foi lido de cada fatura; nada é gravado antes de enviar.
             </Modal.Description>
+            {modoLeitura.testeIa && (
+              <p className="flex items-center gap-1.5 text-xs font-medium text-info-soft-foreground">
+                <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                Modo de teste da IA: todas as faturas são lidas pela IA, sem os modelos de
+                concessionária.
+              </p>
+            )}
             <div className="pt-1">{subtitulo}</div>
           </Modal.Header>
           <div className="flex min-h-0 flex-1 flex-col gap-3">{corpo}</div>
@@ -896,10 +912,10 @@ function CamposDaFatura({
       {f.leitura === 'lida' && pelaIa && (
         <div
           data-aviso-ia
-          className="flex flex-col gap-2 rounded-lg border border-warning-soft-border bg-warning-soft px-3 py-2 text-sm text-warning-soft-foreground"
+          className="flex flex-col gap-2 rounded-lg border border-info-soft-border bg-info-soft px-3 py-2 text-sm text-info-soft-foreground"
         >
           <p className="flex items-start gap-2">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+            <Sparkles className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
             <span>
               <strong>Campos lidos pela IA — ela pode cometer erros.</strong> Confira cada campo com
               a fatura (utilidade, meses, datas da leitura, consumo e valor) e corrija o que estiver
@@ -1057,7 +1073,7 @@ function Revisao({
         </Aviso>
       )}
       {pelaIa.length > 0 && (
-        <Aviso tom="warning">
+        <Aviso tom="info">
           <strong>
             {pelaIa.length === 1 ? '1 fatura foi lida' : `${pelaIa.length} faturas foram lidas`}{' '}
             pela IA, que pode cometer erros.
@@ -1181,17 +1197,29 @@ function Revisao({
   )
 }
 
-function Aviso({ tom, children }: { tom: 'warning' | 'destructive'; children: ReactNode }) {
+function Aviso({
+  tom,
+  children,
+}: {
+  tom: 'info' | 'warning' | 'destructive'
+  children: ReactNode
+}) {
   return (
     <p
       className={cn(
         'flex items-start gap-2 rounded-lg border px-3 py-2 text-sm',
-        tom === 'warning'
-          ? 'border-warning-soft-border bg-warning-soft text-warning-soft-foreground'
-          : 'border-destructive-soft-border bg-destructive-soft text-destructive-soft-foreground'
+        tom === 'info'
+          ? 'border-info-soft-border bg-info-soft text-info-soft-foreground'
+          : tom === 'warning'
+            ? 'border-warning-soft-border bg-warning-soft text-warning-soft-foreground'
+            : 'border-destructive-soft-border bg-destructive-soft text-destructive-soft-foreground'
       )}
     >
-      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+      {tom === 'info' ? (
+        <Sparkles className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+      ) : (
+        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+      )}
       <span>{children}</span>
     </p>
   )

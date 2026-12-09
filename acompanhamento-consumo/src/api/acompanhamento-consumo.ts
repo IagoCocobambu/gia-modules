@@ -175,6 +175,32 @@ function semConteudoDaFatura(erro: unknown): unknown {
 }
 
 /** Uma fatura por chamada (padrão 14): a tela manda os arquivos um a um. */
+/**
+ * Modo de leitura (handler `modo-leitura`): `testeIa` = a variável
+ * `ACOMPANHAMENTO_CONSUMO_TESTE_IA` está ligada e toda fatura vai à IA. Lido uma vez por
+ * sessão; se falhar, segue o normal (modelos primeiro).
+ */
+const MODO_LEITURA = {
+  queryKey: ['acompanhamento-consumo', 'modo-leitura'],
+  queryFn: () => server.call<{ testeIa: boolean }>('modo-leitura', {}),
+  staleTime: Infinity,
+  retry: false,
+} as const
+
+export function useModoLeitura() {
+  const qc = useQueryClient()
+  const consulta = useQuery(MODO_LEITURA)
+  return {
+    testeIa: consulta.data?.testeIa === true,
+    /** Para a leitura esperar a resposta antes de escolher o caminho. */
+    obter: () =>
+      qc
+        .fetchQuery(MODO_LEITURA)
+        .then((r) => r.testeIa === true)
+        .catch(() => false),
+  }
+}
+
 export function useLerFatura() {
   return useMutation({
     /** `motivo`: por que a fatura foi para a IA (só vai para o log do servidor). */

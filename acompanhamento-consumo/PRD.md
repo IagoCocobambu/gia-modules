@@ -133,9 +133,11 @@ Fonte: **DW**, schema `acompanhamento_consumos` (as mesmas tabelas do GIA antigo
 
 - Handlers (`src/server/`): `lojas`, `lojas-rede`, `painel`, `diario`, `contas`, `analise-agua`, `auditoria`,
   `configuracoes` (leitura); `gravar-diario`, `gravar-troca`, `gravar-conta`,
-  `gravar-configuracoes`, `gravar-faturas` (gravação, com trava de teste); `ler-fatura` (IA).
-- Secret: `GIA_SERVER_DATABASE_URL`. Opcional: `ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE` (só em
-  homologação).
+  `gravar-configuracoes`, `gravar-faturas` (gravação, com trava de teste); `ler-fatura` (IA);
+  `modo-leitura` (diz à tela se o teste da IA está ligado).
+- Secret: `GIA_SERVER_DATABASE_URL`. Opcionais: `ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE` (só em
+  homologação) e `ACOMPANHAMENTO_CONSUMO_TESTE_IA` (toda fatura à IA, para testar ou
+  apresentar; nunca em produção).
 - Hub de Credenciais: integração `gemini` (chave de API do Google AI Studio; parâmetro
   opcional `modelo`).
 - Cadastro de Empresas do portal: vínculo **TS2** de cada loja (`ctx.empresas()`).
