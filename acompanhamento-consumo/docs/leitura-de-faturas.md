@@ -143,3 +143,13 @@ Foto vai direto para a IA. Um OCR antes (ex.: Tesseract) foi avaliado e ficou de
 escaneada de exemplo, o texto do OCR trouxe "202I" por "2021" e "0712026" por "07/2026", e um
 dígito trocado no consumo passa nas conferências; além disso, ele pesa alguns MB e leva vários
 segundos por página no celular. Reavaliar se o log mostrar muitas fotos e erros da IA nelas.
+
+### Por que modelos em código (decisão de 09/12/2026)
+
+Foram avaliadas outras formas de criar modelos: regras âncora → valor guardadas no banco e
+editadas numa tela, caixas desenhadas sobre o PDF, pares rótulo: valor com dicionário de
+sinônimos, a IA escrevendo o modelo para uma pessoa aprovar e o XML da nota eletrônica. Todas
+tiram o desenvolvedor do caminho, mas cada uma pede uma tela de administração, um motor de
+regras ou uma integração nova, e ainda falham nos layouts tortos. Ficou o **modelo em código**,
+feito por quem desenvolve: é a entrega mais rápida, e modelo novo vai numa versão nova do
+módulo (até lá, a IA lê). Rever se o número de concessionárias sem modelo crescer muito.

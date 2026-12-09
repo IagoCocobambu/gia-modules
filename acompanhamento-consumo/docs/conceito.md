@@ -1,6 +1,6 @@
 # Acompanhamento de Consumo — conceito
 
-> Módulo `acompanhamento-consumo` · SDK `0.1.0-alpha.73` (fixada; o inventário abaixo foi feito na alpha.72) · template `rich-api`
+> Módulo `acompanhamento-consumo` · SDK `0.1.0-alpha.74` (fixada; o inventário abaixo foi feito na alpha.72) · template `rich-api`
 > Situação: **rascunho** (atualizado em 08/12/2026 com as respostas do registro de decisões)
 > Marque com **(suposição)** tudo que não veio do usuário.
 

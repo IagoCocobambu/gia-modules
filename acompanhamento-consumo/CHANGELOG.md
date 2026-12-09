@@ -61,3 +61,8 @@ do DW (`acompanhamento_consumos`).
   APIs que o módulo não usa (designar responsável: `useUsuariosComPermissao` com filtros,
   `ctx.usuariosComPermissao`, `ctx.requireUsuarioElegivel`; `tipo` no `ctx.perfilUsuario()`);
   nenhum dos questionamentos Q-01 a Q-05 foi atendido por ela.
+- SDK `0.1.0-alpha.74` fixada (subiu da alpha.73 em 09/12/2026, nos quatro pacotes `@gia-cb/*`).
+  A alpha.74 só acrescenta arquivo e captcha na rota pública (`anexos: true`,
+  `ctx.formulario()`, `ctx.captcha`, `ctx.anexos`), que o módulo não usa; os exports do
+  `@gia-cb/ui` não mudaram e nenhum questionamento foi atendido. `gia validate` 52/52 e tela
+  conferida no `gia dev`.
