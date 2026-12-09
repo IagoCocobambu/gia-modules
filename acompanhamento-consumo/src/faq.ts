@@ -124,9 +124,21 @@ Mudar o modo nas configurações não reescreve o que já foi gravado.
 
 ## Vários relógios e medidores internos
 
-Com os **relógios extras** ligados, a loja lança cada relógio (até 5 de água e 2 de gás de
-cozinha) e o total da utilidade é a **soma** deles. Os **medidores internos de energia**
-(cozinha, bar…) servem para acompanhar áreas da loja e **nunca entram** no total de energia.
+Com os **relógios extras** ligados (até 5 de água e 2 de gás de cozinha) ou os **medidores
+internos de energia** ligados nas configurações (cozinha, bar, shopping…), a loja lança cada
+relógio ou medidor e o total da utilidade é a **soma** deles.
+
+- No **Novo lançamento**, o campo do total (ex.: **Energia — soma dos medidores**) continua à
+  vista, vai somando enquanto você digita e **não aceita digitação**: preencha só os relógios
+  ou medidores logo abaixo dele.
+- No modo **leitura**, preencha a leitura de **todos** os relógios ou medidores do dia (ou de
+  nenhum): com um vazio, a soma cairia e o consumo do dia sairia errado. No modo **consumo**,
+  o que ficar vazio só não entra na soma.
+- Os medidores de energia seguem o **modo de lançamento da energia** (leitura ou consumo).
+- Na **importação de planilha**, com os medidores ligados, a coluna do total de energia não é
+  lida: o total sai da soma das colunas dos medidores.
+- Ao incluir ou desativar um relógio ou medidor, a soma das leituras muda de patamar: confira
+  o consumo do primeiro dia depois da mudança.
 
 ## Lançar, corrigir e excluir
 
@@ -336,8 +348,9 @@ de 1.000 registros, a lista mostra os mais novos e avisa.
 
 - **Modo de lançamento** de cada utilidade: leitura ou consumo.
 - **Relógios de água** (até 5) e **de gás de cozinha** (até 2), com o nome de cada um.
-- **Medidores internos de energia**: nome, ordem, ativo e modo. Remover um medidor o
-  **desativa** (o histórico continua).
+- **Medidores internos de energia**: nome, ordem e ativo. Ligados, o total de energia da loja
+  passa a ser a **soma** dos medidores ativos, e eles seguem o modo de lançamento da energia.
+  Remover um medidor o **desativa** (o histórico continua).
 - **Referências diárias** do mapa de calor (padrão: energia 1.500 kWh, água 25 m³, gás de
   cozinha 115 m³, gás do ar 50 m³).
 - **Limites de cor** do mapa de calor (padrão 5%).

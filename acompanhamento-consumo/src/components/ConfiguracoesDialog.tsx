@@ -169,7 +169,8 @@ function validar(f: FormConfig): {
       nome,
       ordem,
       ativo: m.ativo,
-      lancarConsumo: m.lancarConsumo,
+      // Ligados, os medidores somam o total de energia e seguem o modo dela (R4).
+      lancarConsumo: f.multiEnergia && m.ativo ? f.lancarConsumo.energia : m.lancarConsumo,
     }
   })
   if (Object.keys(erros).length > 0) return { erros, config: null, medidores }
@@ -445,7 +446,7 @@ function Formulario({
 
         <FormSection
           title="Medidores internos de energia"
-          help="Medidores de setores (cozinha, bar…) para acompanhar onde a energia é gasta. Eles não entram no total da loja: o total continua sendo o relógio oficial."
+          help="Para a loja com mais de um medidor de energia (cozinha, bar, shopping…): o diário pede a leitura de cada um, e o total de energia da loja é a soma deles. Os medidores seguem o modo de lançamento da energia."
           action={
             <Switch
               checked={f.multiEnergia}
@@ -492,15 +493,11 @@ function Formulario({
                     </Field>
                   </div>
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <SegmentedControl
-                      value={m.lancarConsumo ? 'consumo' : 'leitura'}
-                      onChange={(v) => setMedidor(m.chave, { lancarConsumo: v === 'consumo' })}
-                      ariaLabel={`Modo de lançamento do medidor ${m.nome}`}
-                      options={[
-                        { value: 'leitura', label: 'Leitura' },
-                        { value: 'consumo', label: 'Consumo' },
-                      ]}
-                    />
+                    <p className="text-xs text-muted-foreground">
+                      {m.ativo
+                        ? `Modo: ${f.lancarConsumo.energia ? 'consumo do dia' : 'leitura do relógio'}, o mesmo da energia.`
+                        : `Modo: ${m.lancarConsumo ? 'consumo do dia' : 'leitura do relógio'}.`}
+                    </p>
                     {m.id === undefined ? (
                       <Button
                         type="button"

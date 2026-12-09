@@ -25,6 +25,8 @@ import {
 //   futura no fuso de Brasília e não deixa um dia novo apagar outro sem `substituir` (R13);
 // - os relógios e o modo de cada utilidade vêm da configuração gravada, não do corpo
 //   (conventions §17);
+// - com os medidores internos de energia ligados (e ao menos um ativo), o total de energia é a
+//   soma deles, calculada aqui (R4) — o `valores.energia` do corpo é ignorado;
 // - "dia seguido" é pela `data_registro` (dia anterior = data − 1), nas duas pontas do mês;
 // - a exclusão confere a loja (o legado apagava pelo id sozinho) e apaga as leituras dos
 //   medidores internos do dia.
@@ -203,9 +205,14 @@ interface Config {
   multiAgua: boolean
   multiGasCozinha: boolean
   multiEnergia: boolean
+  /** Medidores internos ativos da loja (com o modo de cada um). */
+  medidoresAtivos: { id: number; lancarConsumo: boolean }[]
   nomesAgua: string[]
   nomesGas: string[]
 }
+
+/** Com os medidores ligados e ao menos um ativo, o total de energia é a soma deles (R4). */
+const somaMedidores = (cfg: Config) => cfg.multiEnergia && cfg.medidoresAtivos.length > 0
 
 async function lerConfig(tx: Sql, loc: string): Promise<Config> {
   const [c] = await tx`
@@ -216,6 +223,9 @@ async function lerConfig(tx: Sql, loc: string): Promise<Config> {
       FROM acompanhamento_consumos.consumo_configuracoes WHERE loc_ref = ${loc}`
   const b = (k: string) => c?.[k] === true
   const nome = (k: string, padrao: string) => String(c?.[k] ?? '').trim() || padrao
+  const ativos = await tx<{ id: number; lancar_consumo: boolean }[]>`
+    SELECT id, lancar_consumo FROM acompanhamento_consumos.consumo_energia_medidores
+     WHERE loc_ref = ${loc} AND COALESCE(ativo, TRUE)`
   return {
     lancarConsumo: {
       energia: b('lancar_consumo_energia'),
@@ -226,6 +236,10 @@ async function lerConfig(tx: Sql, loc: string): Promise<Config> {
     multiAgua: b('multi_agua_ativo'),
     multiGasCozinha: b('multi_gas_cozinha_ativo'),
     multiEnergia: b('multi_energia_ativo'),
+    medidoresAtivos: ativos.map((m) => ({
+      id: Number(m.id),
+      lancarConsumo: m.lancar_consumo === true,
+    })),
     nomesAgua: ['Água Bar', 'Água Cozinha', 'Água Banheiros', 'Água Salão', 'Água Externa'].map(
       (p, i) => nome(`agua${i + 1}_nome`, p)
     ),
@@ -254,6 +268,7 @@ function colunasDoDia(d: DiaValidado, cfg: Config): Record<string, number | null
       RELOGIOS_GAS.forEach((r, i) => (col[`${r}_${tipo}`] = d.relogiosGas[i]))
       total = soma(d.relogiosGas)
     }
+    if (u === 'energia' && somaMedidores(cfg)) total = soma((d.medidores ?? []).map((m) => m.valor))
     col[`${p}_${tipo}`] = total
   }
   return col
@@ -271,6 +286,16 @@ async function gravarDia(
   idAlvo: number | null
 ): Promise<number> {
   const [ano, mes, dia] = d.data.split('-').map(Number)
+  // Somar leitura com consumo não faz sentido: os medidores seguem o modo da energia
+  // (as configurações gravam assim; configuração antiga pode estar diferente).
+  if (
+    somaMedidores(cfg) &&
+    cfg.medidoresAtivos.some((m) => m.lancarConsumo !== cfg.lancarConsumo.energia)
+  )
+    throw new HttpError(
+      422,
+      `Os medidores internos estão num modo de lançamento diferente do da energia (${cfg.lancarConsumo.energia ? 'consumo do dia' : 'leitura do relógio'}), e o total de energia é a soma deles. Abra as Configurações, confira e salve de novo.`
+    )
   const col = colunasDoDia(d, cfg)
   // Coluna do modo consumo começa a leitura em 0: a leitura derivada é refeita logo depois.
   const leituras = COLUNAS_LEITURA.map((c) => (c in col ? col[c] : null))
@@ -310,7 +335,7 @@ async function gravarDia(
   }
   if (!Number.isSafeInteger(id) || id <= 0) throw new HttpError(404, 'Lançamento não encontrado.')
 
-  // Medidores internos de energia (fora do total — R4): apaga e regrava os do dia.
+  // Medidores internos de energia (o total é a soma deles — R4): apaga e regrava os do dia.
   if (cfg.multiEnergia && d.medidores) {
     const medidores = await tx<{ id: number; lancar_consumo: boolean }[]>`
       SELECT id, lancar_consumo FROM acompanhamento_consumos.consumo_energia_medidores

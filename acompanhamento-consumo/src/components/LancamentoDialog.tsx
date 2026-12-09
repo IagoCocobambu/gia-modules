@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState, type ReactNode } from 'react'
 import {
   ConfirmDialog,
   DatePicker,
@@ -123,10 +123,20 @@ function soma(v: (number | null)[]): number | null {
     : Math.round(v.reduce<number>((s, x) => s + (x ?? 0), 0) * 100) / 100
 }
 
+/** Um campo de relógio ou medidor dentro do bloco que soma o total. */
+interface Parcela {
+  chave: string
+  rotulo: string
+  valor: string
+  aoMudar: (v: string) => void
+}
+
 /**
  * Novo lançamento / editar um dia (R1–R4, R11–R14, R25). O campo de cada utilidade é a
- * leitura ou o consumo, conforme a configuração; com relógios, um campo por relógio e o total
- * somado à vista; medidores internos ativos (fora do total). Antes de gravar, os avisos da
+ * leitura ou o consumo, conforme a configuração. Com vários relógios (água, gás de cozinha) ou
+ * medidores internos de energia, um campo por relógio/medidor, e o total da utilidade é a soma
+ * deles: o campo do total fica à vista, somando enquanto se digita, e não aceita digitação
+ * (o servidor refaz a soma). Antes de gravar, os avisos da
  * tela: dia anterior faltando (R14) e consumo atípico (R11). Dia já lançado: pergunta e
  * reenvia com `substituir`.
  */
@@ -172,12 +182,21 @@ export function LancamentoDialog({
     [medidores, config.multiEnergia, inicial]
   )
 
+  // Com os medidores ligados (e ao menos um ativo), o total de energia é a soma deles (R4).
+  const somaMedidores = config.multiEnergia && medidores.some((m) => m.ativo)
+
   const num = (t: string) => {
     const n = lerNumero(t)
     return n === undefined ? null : n
   }
   const totalAgua = soma(r.relogiosAgua.map(num))
   const totalGas = soma(r.relogiosGas.map(num))
+  const totalMedidores = soma(medidoresDoForm.map((m) => num(r.medidores[m.id] ?? '')))
+  /** A utilidade é a soma de relógios/medidores (o total não é digitado). */
+  const somada = (u: Utilidade) =>
+    (u === 'agua' && config.multiAgua) ||
+    (u === 'gasCozinha' && config.multiGasCozinha) ||
+    (u === 'energia' && somaMedidores)
   const totais = Object.fromEntries(
     UTILIDADES.map((u) => [
       u,
@@ -185,7 +204,9 @@ export function LancamentoDialog({
         ? totalAgua
         : u === 'gasCozinha' && config.multiGasCozinha
           ? totalGas
-          : num(r.valores[u]),
+          : u === 'energia' && somaMedidores
+            ? totalMedidores
+            : num(r.valores[u]),
     ])
   ) as Record<Utilidade, number | null>
 
@@ -198,14 +219,36 @@ export function LancamentoDialog({
     const conferir = (chave: string, texto: string) => {
       if (lerNumero(texto) === undefined) e[chave] = 'Número inválido.'
     }
+    // Leitura somada: com um relógio vazio, a soma das leituras cairia e o consumo do dia
+    // sairia errado — ou todos, ou nenhum. (Consumo somado aceita vazio: o vazio não soma.)
+    const todosOuNenhum = (u: Utilidade, campos: [string, string][]) => {
+      if (config.lancarConsumo[u]) return
+      const vazios = campos.filter(([, t]) => lerNumero(t) === null)
+      if (vazios.length === 0 || vazios.length === campos.length) return
+      for (const [chave] of vazios)
+        e[chave] ??= 'Preencha este também: o total é a soma das leituras de todos.'
+    }
     for (const u of UTILIDADES) {
-      if (u === 'agua' && config.multiAgua)
+      if (u === 'agua' && config.multiAgua) {
         r.relogiosAgua.forEach((t, i) => conferir(`agua${i}`, t))
-      else if (u === 'gasCozinha' && config.multiGasCozinha)
+        todosOuNenhum(
+          u,
+          r.relogiosAgua.map((t, i) => [`agua${i}`, t])
+        )
+      } else if (u === 'gasCozinha' && config.multiGasCozinha) {
         r.relogiosGas.forEach((t, i) => conferir(`gas${i}`, t))
-      else conferir(u, r.valores[u])
+        todosOuNenhum(
+          u,
+          r.relogiosGas.map((t, i) => [`gas${i}`, t])
+        )
+      } else if (!(u === 'energia' && somaMedidores)) conferir(u, r.valores[u])
     }
     for (const m of medidoresDoForm) conferir(`m${m.id}`, r.medidores[m.id] ?? '')
+    if (somaMedidores)
+      todosOuNenhum(
+        'energia',
+        medidoresDoForm.map((m) => [`m${m.id}`, r.medidores[m.id] ?? ''])
+      )
     const algum =
       UTILIDADES.some((u) => totais[u] !== null) ||
       medidoresDoForm.some((m) => num(r.medidores[m.id] ?? '') !== null)
@@ -294,7 +337,7 @@ export function LancamentoDialog({
     valor: string,
     aoMudar: (v: string) => void,
     ajuda?: string
-  ) => (
+  ): ReactNode => (
     <Field key={chave} label={rotulo} help={ajuda} error={erros[chave]}>
       {(c) => (
         <Input
@@ -311,46 +354,64 @@ export function LancamentoDialog({
   )
 
   const ajuda = (u: Utilidade) =>
-    ajudaDoCampo(u, num(r.valores[u]), config, r.data, contexto.data, UNIDADE[u])
+    ajudaDoCampo(u, totais[u], config, r.data, contexto.data, UNIDADE[u], somada(u))
 
   const rotuloModo = (u: Utilidade) =>
     config.lancarConsumo[u] ? `consumo do dia (${UNIDADE[u]})` : `leitura (${UNIDADE[u]})`
 
-  const blocoRelogios = (u: 'agua' | 'gasCozinha') => {
+  /**
+   * Utilidade somada: o total à vista, só para ler (soma ao vivo), e um campo por relógio ou
+   * medidor.
+   */
+  const blocoSomado = (u: Utilidade, deQue: string, parcelas: Parcela[]) => (
+    <div key={u} className="space-y-3 rounded-lg border border-border p-3 sm:col-span-2">
+      <Field
+        label={`${ROTULO_UTILIDADE[u]} — soma dos ${deQue} (${UNIDADE[u]})`}
+        help={`Não é digitado: é a soma ${config.lancarConsumo[u] ? 'do consumo' : 'das leituras'} dos ${deQue} abaixo. ${ajuda(u)}`.trim()}
+      >
+        {(c) => (
+          <Input
+            {...c}
+            value={totais[u] === null ? '' : fmtNum(totais[u])}
+            readOnly
+            tabIndex={-1}
+            placeholder="—"
+            className="cursor-default bg-muted/40 font-semibold tabular-nums focus:ring-0"
+          />
+        )}
+      </Field>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {parcelas.map((p) => campoNumero(p.chave, p.rotulo, p.valor, p.aoMudar))}
+      </div>
+    </div>
+  )
+
+  const relogios = (u: 'agua' | 'gasCozinha'): Parcela[] => {
     const agua = u === 'agua'
     const textos = agua ? r.relogiosAgua : r.relogiosGas
     const nomes = agua ? config.nomesAgua : config.nomesGasCozinha
     const padrao = agua ? NOMES_PADRAO_AGUA : NOMES_PADRAO_GAS
-    const total = agua ? totalAgua : totalGas
-    return (
-      <div key={u} className="space-y-3 rounded-lg border border-border p-3 sm:col-span-2">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-          <p className="text-sm font-medium text-foreground">
-            {ROTULO_UTILIDADE[u]} — {config.lancarConsumo[u] ? 'consumo' : 'leitura'} de cada
-            relógio ({UNIDADE[u]})
-          </p>
-          <p className="text-sm tabular-nums text-muted-foreground">
-            Total: <span className="font-semibold text-foreground">{fmtNum(total)}</span>{' '}
-            {UNIDADE[u]}
-          </p>
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2">
-          {textos.map((t, i) =>
-            campoNumero(`${agua ? 'agua' : 'gas'}${i}`, nomes[i]?.trim() || padrao[i], t, (v) =>
-              set(
-                agua
-                  ? { relogiosAgua: textos.map((x, k) => (k === i ? v : x)) }
-                  : { relogiosGas: textos.map((x, k) => (k === i ? v : x)) }
-              )
-            )
-          )}
-        </div>
-        <p className="text-xs text-muted-foreground">
-          O total de {ROTULO_UTILIDADE[u].toLowerCase()} é a soma dos relógios.
-        </p>
-      </div>
-    )
+    return textos.map((t, i) => ({
+      chave: `${agua ? 'agua' : 'gas'}${i}`,
+      rotulo: `${nomes[i]?.trim() || padrao[i]} — ${rotuloModo(u)}`,
+      valor: t,
+      aoMudar: (v) =>
+        set(
+          agua
+            ? { relogiosAgua: textos.map((x, k) => (k === i ? v : x)) }
+            : { relogiosGas: textos.map((x, k) => (k === i ? v : x)) }
+        ),
+    }))
   }
+
+  const parcelasMedidores: Parcela[] = medidoresDoForm.map((m) => ({
+    chave: `m${m.id}`,
+    rotulo: `${m.nome}${m.ativo ? '' : ' (desativado)'} — ${
+      m.lancarConsumo ? 'consumo do dia' : 'leitura'
+    } (kWh)`,
+    valor: r.medidores[m.id] ?? '',
+    aoMudar: (v) => set({ medidores: { ...r.medidores, [m.id]: v } }),
+  }))
 
   const titulo = inicial ? `Editar o lançamento de ${fmtData(inicial.data)}` : 'Novo lançamento'
 
@@ -415,8 +476,12 @@ export function LancamentoDialog({
           >
             <div className="grid gap-3 sm:grid-cols-2">
               {UTILIDADES.map((u) =>
-                (u === 'agua' && config.multiAgua) || (u === 'gasCozinha' && config.multiGasCozinha)
-                  ? blocoRelogios(u)
+                somada(u)
+                  ? blocoSomado(
+                      u,
+                      u === 'energia' ? 'medidores' : 'relógios',
+                      u === 'energia' ? parcelasMedidores : relogios(u as 'agua' | 'gasCozinha')
+                    )
                   : campoNumero(
                       u,
                       `${ROTULO_UTILIDADE[u]} — ${rotuloModo(u)}`,
@@ -433,22 +498,15 @@ export function LancamentoDialog({
             )}
           </FormSection>
 
-          {medidoresDoForm.length > 0 && (
+          {/* Medidores desligados nas configurações: só aparecem os que já têm valor neste dia
+              (para a edição não apagar), fora do total. */}
+          {!somaMedidores && medidoresDoForm.length > 0 && (
             <FormSection
               title="Medidores internos de energia"
-              help="Acompanham partes da loja e não entram no total de energia."
+              help="Os medidores estão desligados nas configurações: o valor fica guardado, mas não entra no total de energia."
             >
               <div className="grid gap-3 sm:grid-cols-2">
-                {medidoresDoForm.map((m) =>
-                  campoNumero(
-                    `m${m.id}`,
-                    `${m.nome}${m.ativo ? '' : ' (desativado)'} — ${
-                      m.lancarConsumo ? 'consumo do dia' : 'leitura'
-                    } (kWh)`,
-                    r.medidores[m.id] ?? '',
-                    (v) => set({ medidores: { ...r.medidores, [m.id]: v } })
-                  )
-                )}
+                {parcelasMedidores.map((p) => campoNumero(p.chave, p.rotulo, p.valor, p.aoMudar))}
               </div>
             </FormSection>
           )}

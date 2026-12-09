@@ -115,9 +115,12 @@ mudou em relação ao dia anterior) de cada utilidade.
   antigo e a inicial do novo.
 - **Exportar** (planilha) e **PDF** do mês.
 
-**Vários relógios:** com relógios extras ligados (até 5 de água e 2 de gás de cozinha), o
-total é a soma deles. Os **medidores internos de energia** (cozinha, bar…) servem só para
-acompanhar áreas da loja e **não entram** no total.
+**Vários relógios ou medidores:** com relógios extras ligados (até 5 de água e 2 de gás de
+cozinha) ou com os **medidores internos de energia** ligados (cozinha, bar, shopping…), o
+total é a **soma** deles. No Novo lançamento, o campo do total (ex.: _Energia — soma dos
+medidores_) fica à vista, vai somando enquanto você preenche cada medidor e não aceita
+digitação. No modo leitura, preencha todos os relógios do dia (ou nenhum): com um vazio, a
+soma cairia e o consumo sairia errado.
 
 ## Valores de conta
 

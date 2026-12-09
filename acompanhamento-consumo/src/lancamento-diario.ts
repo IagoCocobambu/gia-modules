@@ -52,7 +52,7 @@ export function diaAnterior(dados: RespostaDiario | undefined, data: string): La
 }
 
 export interface ValoresDoDia {
-  /** Total de cada utilidade (com relógios, a soma deles). */
+  /** Total de cada utilidade (com relógios ou medidores, a soma deles). */
   totais: Record<Utilidade, number | null>
   /** Algum medidor interno em modo leitura foi preenchido. */
   medidorPorLeitura: boolean
@@ -128,10 +128,12 @@ export function ajudaDoCampo(
   config: Configuracoes,
   data: string,
   dados: RespostaDiario | undefined,
-  unidade: string
+  unidade: string,
+  /** Total somado de relógios/medidores: sem o "Digite…" (o campo não aceita digitação). */
+  somado = false
 ): string {
-  if (config.lancarConsumo[u]) return `Digite o consumo do dia, em ${unidade}.`
-  if (!data || !dados) return `Digite a leitura do relógio, em ${unidade}.`
+  if (config.lancarConsumo[u]) return somado ? '' : `Digite o consumo do dia, em ${unidade}.`
+  if (!data || !dados) return somado ? '' : `Digite a leitura do relógio, em ${unidade}.`
   const anterior = diaAnterior(dados, data)
   const ant = anterior?.leitura[u] ?? null
   if (ant === null)

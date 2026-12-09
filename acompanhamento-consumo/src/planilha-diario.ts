@@ -252,7 +252,10 @@ function colunasDeValor(
     config.lancarConsumo[u] ? `consumo (${UNIDADE[u]})` : `leitura (${UNIDADE[u]})`
   const out: ColunaDaPlanilha[] = []
   let p = inicio
-  out.push({ key: 'energia', label: `Energia — ${modo('energia')}`, pos: p + off('energia') })
+  // Com medidores internos (só chegam aqui com a configuração ligada), o total de energia é a
+  // soma deles: o grupo do total fica na planilha, mas não é lido.
+  if (medidores.length === 0)
+    out.push({ key: 'energia', label: `Energia — ${modo('energia')}`, pos: p + off('energia') })
   p += 3
   if (config.multiGasCozinha) {
     p += 3 // o grupo do total de gás de cozinha: com relógios, o total é a soma deles
@@ -463,7 +466,11 @@ export function entradaDaLinha(
   const relAgua = [1, 2, 3, 4, 5].map((i) => numOuNull(v[`agua${i}`]))
   const relGas = [1, 2].map((i) => numOuNull(v[`gasCozinha${i}`]))
   const valores: PorUtilidade = {
-    energia: numOuNull(v.energia),
+    // Com medidores, o total de energia é a soma deles (o servidor refaz a conta).
+    energia:
+      medidores.length > 0
+        ? soma(medidores.map((m) => numOuNull(v[`medidor${m.id}`])))
+        : numOuNull(v.energia),
     agua: config.multiAgua ? soma(relAgua) : numOuNull(v.agua),
     gasCozinha: config.multiGasCozinha ? soma(relGas) : numOuNull(v.gasCozinha),
     gasAr: numOuNull(v.gasAr),

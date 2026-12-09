@@ -24,6 +24,14 @@ do DW (`acompanhamento_consumos`).
 - **Ler de novo** também na fatura já lida (embaixo dos campos); se a pessoa já mudou ou
   preencheu algum campo, a tela pergunta antes de trocar pelo que a IA ler.
 - Faturamento ausente é avisado, não mostrado como zero.
+- **Medidores internos de energia somam o total** (09/12/2026): ligados nas configurações (com
+  ao menos um ativo), o total de energia da loja é a soma deles — no GIA antigo eles ficavam
+  fora do total e a loja lançava o relógio geral à parte. No Novo lançamento, o campo do total
+  (energia, e também água e gás de cozinha com relógios) fica à vista, soma ao vivo e não
+  aceita digitação; o servidor refaz a soma e ignora o total do corpo. Os medidores passam a
+  seguir o modo da energia (as configurações gravam assim; modo diferente recusa o lançamento
+  com aviso). No modo leitura, a tela pede todos os relógios/medidores do dia ou nenhum. A
+  importação de planilha ignora a coluna do total de energia quando há medidores.
 - Mês sem nenhum dia lançado no diário fica sem dado no Painel e na Análise de Água, mesmo
   quando o resumo do mês existe só com o faturamento (consumo zerado).
 - A loja é a **Empresa**: o módulo busca no cadastro o código TS2 dela, a mesma chave com que

@@ -24,7 +24,9 @@ import {
 // - medidor novo é sempre um medidor novo: o legado "reaproveitava" um inativo da mesma
 //   `ordem` e o novo herdava o histórico dele (contrato §15.10);
 // - medidor com `id` de outra loja é recusado (422);
-// - configurações passam a ir para a auditoria (o legado não registrava).
+// - configurações passam a ir para a auditoria (o legado não registrava);
+// - com os medidores internos ligados, o total de energia é a soma deles (R4): os medidores
+//   ativos passam a seguir o modo da energia (somar leitura com consumo não faz sentido).
 // Mudar o modo de lançamento não reescreve o histórico (R2), como no legado.
 //
 // REGRA: handler auto-contido — só importa de @gia-cb/sdk/server.
@@ -506,7 +508,9 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
 
   // Validação do corpo inteiro antes da transação.
   const cfg = validarConfig(body.config)
-  const medidores = validarMedidores(body.medidores)
+  const medidores = validarMedidores(body.medidores).map((m) =>
+    cfg.multiEnergia && m.ativo ? { ...m, lancarConsumo: cfg.lancarConsumo.energia } : m
+  )
 
   try {
     const db = (await getDbClient()) as unknown as Db

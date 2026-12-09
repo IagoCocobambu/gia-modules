@@ -87,7 +87,7 @@ e o evento da auditoria (padrão 13). Homologação e produção usam o mesmo DW
 | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
 | `acompanhamento-consumo.ler`        | abrir a tela: Painel, Diário, Valores de conta, Análise de Água (lojas do escopo) e Auditoria; **Exportar** e **PDF** (padrão 20) | todos que usam a tela                |
 | `acompanhamento-consumo.lancar`     | novo lançamento, editar e excluir um dia, importar planilha, trocas de medidor                                                    | gerentes e equipe das lojas          |
-| `acompanhamento-consumo.aprovar`    | enviar faturas (assistente com leitura por IA), conferir, gravar e editar as contas                                                | contas a pagar / financeiro          |
+| `acompanhamento-consumo.aprovar`    | enviar faturas (assistente com leitura por IA), conferir, gravar e editar as contas                                               | contas a pagar / financeiro          |
 | `acompanhamento-consumo.configurar` | configurações da loja: modo leitura × consumo, relógios, medidores internos, referências, limites de cor e metas                  | Controle de Qualidade (time central) |
 | `acompanhamento-consumo.ler-rede`   | Análise de Água com todas as lojas da rede, além das do escopo (só leitura; nome imposto pela SDK)                                | Controle de Qualidade e diretoria    |
 
@@ -151,6 +151,13 @@ Fonte: **DW**, schema `acompanhamento_consumos` (as mesmas tabelas do GIA antigo
   `<iframe>`, foto em `<img>`). Se a CSP do portal em produção não permitir `blob:` em
   `frame-src`/`img-src`, a prévia fica em branco — o **Abrir em outra aba** continua (Q-04).
   No celular sem visualizador de PDF, a tela mostra **Abrir a fatura**.
+- **Medidores internos somando o total de energia (R4, 09/12/2026)**: no dump do DW de
+  08/12/2026, a maior parte das lojas com medidores ligados lança só os medidores (total de
+  energia zerado) — o caso que a mudança resolve. Uma loja usa um medidor em modo consumo ao
+  lado do total oficial em modo leitura: com o módulo, o total dela passa a ser a soma dos
+  medidores, e o lançamento é recusado até as configurações serem salvas de novo (modo único).
+  Conferir com o Controle de Qualidade, antes da virada, a configuração das lojas com medidores
+  ligados (desligar os medidores onde eles não cobrem a loja inteira).
 - **Estrutura do DW**: quatro tabelas e várias colunas não têm script no repositório do GIA
   antigo (P3); o módulo segue o contrato levantado do código.
 
@@ -192,8 +199,11 @@ conta (enviar faturas) → Análise de Água → Auditoria. Ver `src/tour.ts`.
       a barra vira uma linha (padrão 8).
 - [ ] Painel: os números batem com o exemplo do conceito (R6–R9); mês sem lançamento fica
       sem dado (não zero); faturamento ausente é avisado e a razão fica vazia (R24).
-- [ ] Diário: consumo em 24 h e evolução como R1–R3; relógios somados (R4); medidores internos
-      fora do total; modo consumo monta a leitura (R2).
+- [ ] Diário: consumo em 24 h e evolução como R1–R3; relógios somados (R4); com os medidores
+      internos de energia ligados, o total de energia é a soma deles (campo do total à vista,
+      só leitura, somando ao vivo; o servidor refaz a soma) e eles seguem o modo da energia;
+      no modo leitura, todos os relógios/medidores do dia ou nenhum; modo consumo monta a
+      leitura (R2).
 - [ ] Salvar, editar e excluir recalculam o mês **e o seguinte** (R5) numa transação só; dia
       já lançado pede confirmação; data futura é recusada (R13).
 - [ ] Importação: prévia, confirmação do ano, tudo ou nada (R23).

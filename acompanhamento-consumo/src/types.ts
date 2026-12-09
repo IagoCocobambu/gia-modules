@@ -34,7 +34,7 @@ export interface Configuracoes {
   /** Relógios de gás de cozinha (até 2) somados no total (R4). */
   multiGasCozinha: boolean
   nomesGasCozinha: string[]
-  /** Medidores internos de energia (fora do total — R4). */
+  /** Medidores internos de energia: ligados (com ao menos um ativo), o total de energia é a soma deles (R4). */
   multiEnergia: boolean
   /** Metas diárias de referência da loja (guardadas como no DW). */
   aguaMensal: number
