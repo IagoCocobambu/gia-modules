@@ -63,6 +63,15 @@ Exemplo: chegou uma fatura de energia da "Distribuidora X" que hoje vai para a I
    de cada campo ("Vencimento", "Leitura anterior", "Total a pagar"…) e uma frase que só essa
    concessionária tem (nome, CNPJ, título do documento) para o `reconhece`.
 
+   Para ver o PDF de outros jeitos, o `dev/ver-texto-pdf.ts` recebe o caminho de qualquer PDF:
+
+   ```bash
+   npm run pdf -- "caminho/fatura.pdf"              # linhas, como os modelos leem
+   npm run pdf -- "caminho/fatura.pdf" --bruto      # texto corrido, na ordem do arquivo
+   npm run pdf -- "caminho/fatura.pdf" --posicoes   # cada pedaço com x, y e largura
+   npm run pdf -- "caminho/fatura.pdf" --pagina 2   # só uma página
+   ```
+
 3. **Crie o arquivo** `src/leitura-pdf/modelos/distribuidora-x.ts`, copiando um modelo parecido
    (`comgas.ts` é o mais simples). Use as funções de `../texto`:
    - `grupo(t, /Vencimento \| (\d{2}\/\d{2}\/\d{4})/)` — o primeiro grupo da expressão no texto;
