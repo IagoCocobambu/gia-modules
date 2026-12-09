@@ -117,6 +117,11 @@ Fonte: **DW**, schema `acompanhamento_consumos` (as mesmas tabelas do GIA antigo
   em 08/12/2026). Empresa sem TS2 não aparece no seletor.
 - **Faturamento** (provisório, até a P5): o guardado em `consumo_resumo_mensal.faturamento`,
   que o GIA antigo grava a cada lançamento. Faltou → a tela avisa e a razão fica vazia (R24).
+- **Faturas pelo modelo da concessionária** (antes da IA, pedido de 09/12/2026): PDF com texto
+  lido no navegador (`unpdf`, `import()` dinâmico) por um modelo por layout — Comgás, Bahiagás,
+  Ultragaz e NF-e de GLP na 0.1.0 —, com conferências da própria fatura (consumo × tarifa =
+  valor, leitura atual − anterior = consumo); sem texto, escaneado, sem modelo ou conta que não
+  bate → IA. Como adicionar modelo e testar (`npm run modelos`): `docs/leitura-de-faturas.md`.
 - **Faturas por IA**: consumo na unidade da fatura (m³ de gás natural, kg de GLP — sem conversão
   para kWh, decisão de 08/12/2026); modelo padrão `gemini-3.5-flash-lite`, com o reserva `gemini-3.1-flash-lite` quando o
   principal está sobrecarregado. O arquivo vai do
@@ -150,6 +155,11 @@ Fonte: **DW**, schema `acompanhamento_consumos` (as mesmas tabelas do GIA antigo
   faturamento.
 - **Leitura por IA**: depende da integração `gemini` no hub (nível pago — as faturas têm dado
   de cliente/fornecedor) e do modelo escolhido; sem ela, o cadastro manual continua.
+- **Modelos de fatura**: cada concessionária tem o seu layout, e modelo novo só entra numa
+  versão nova do módulo; layout que muda faz as faturas irem para a IA (nada quebra, só fica
+  mais lento). Faltam faturas de exemplo de **energia e água** — as de 09/12/2026 são todas de
+  gás. A biblioteca de PDF pesa ≈ 500 kB (gzip) num pedaço separado, carregado só ao ler o
+  primeiro PDF; conferir no `gia pack` se a regra de tamanho conta só o bundle inicial.
 - **Questionamentos ao SDK em aberto**: Q-03 (leitura da rede por Empresa), Q-01 (histórico em banco externo), Q-02 (leitura de
   arquivo por IA), Q-04 (assistente passo a passo e prévia do arquivo) e Q-05 (mês vazio no `DatePicker`) — `docs/questionamentos-sdk/`.
 - **Prévia da fatura no portal**: o assistente mostra o arquivo escolhido por `blob:` (PDF em
@@ -213,6 +223,10 @@ conta (enviar faturas) → Análise de Água → Auditoria. Ver `src/tour.ts`.
       já lançado pede confirmação; data futura é recusada (R13).
 - [ ] Importação: prévia, confirmação do ano, tudo ou nada (R23).
 - [ ] Contas: tarifa calculada; Desvios com a variação sobre o período anterior (R21).
+- [ ] Leitura pelo modelo: as faturas de exemplo de Comgás, Bahiagás, Ultragaz e NF-e de GLP
+      saem preenchidas sem chamar a IA ("lidos do PDF pelo modelo …"); fatura escaneada, sem
+      texto ou de concessionária sem modelo vai para a IA; número trocado no texto (consumo,
+      leitura, total) faz a fatura ir para a IA (`npm run modelos` todo ✓).
 - [ ] Assistente de faturas (proposta B, R20): um passo por fatura sem rolar (1280, 820 e
       390 px), a fatura ao lado dos campos (no celular, **Campos | Fatura**); bolinhas no
       rodapé com o estado (conferida, pronta, falta campo, a IA não leu, lendo); o que a IA

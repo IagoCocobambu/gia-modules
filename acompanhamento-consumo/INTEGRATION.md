@@ -36,6 +36,11 @@ Nenhuma no Postgres do portal. O módulo não cria tabela.
   `gia dev`: `GIA_DEV_CRED_GEMINI_BASE_URL` e `GIA_DEV_CRED_GEMINI_TOKEN` (e, se quiser,
   `GIA_DEV_CRED_GEMINI_PARAM_MODELO`) no `.env`.
   Sem a integração, a leitura por IA responde 503 e o cadastro manual continua.
+  A IA é a **reserva**: o PDF com texto de concessionária que tem modelo (Comgás, Bahiagás,
+  Ultragaz, NF-e de GLP) é lido no navegador, sem chamar o handler (dependência `unpdf` 2.2.2,
+  carregada só ao ler um PDF). O log do `ler-fatura` diz por que cada fatura chegou à IA
+  (`leitura por IA: motivo sem-modelo, application/pdf.`) — é o que indica o próximo modelo a
+  fazer. Como adicionar um modelo: `docs/leitura-de-faturas.md`.
 - **Cadastro de Empresas do portal**: cada loja precisa do vínculo **TS2**
   (`gia.empresas_integracoes`) — é o `loc_ref` com que o DW guarda a loja (o mesmo que a tela
   antiga grava). Empresa sem TS2 não aparece no seletor.

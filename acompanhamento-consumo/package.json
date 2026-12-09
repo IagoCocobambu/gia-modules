@@ -21,7 +21,8 @@
     "dev": "gia dev",
     "validate": "gia validate",
     "format": "prettier --write .",
-    "pack": "gia pack"
+    "pack": "gia pack",
+    "modelos": "esbuild dev/testar-modelos.ts --bundle --platform=node --format=esm --packages=external --outfile=node_modules/.cache/testar-modelos.mjs --log-level=warning && node node_modules/.cache/testar-modelos.mjs"
   },
   "dependencies": {
     "@gia-cb/sdk": "0.1.0-alpha.73",
@@ -31,7 +32,8 @@
     "jspdf": "^4.2.1",
     "lucide-react": "^1.16.0",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "unpdf": "2.2.2"
   },
   "devDependencies": {
     "@gia-cb/cli": "0.1.0-alpha.73",

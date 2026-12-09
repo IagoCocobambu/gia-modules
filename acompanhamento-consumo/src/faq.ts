@@ -222,24 +222,34 @@ um **ponto vermelho**.
 - Numa conta já gravada, não dá para apagar a fatura de uma utilidade pela edição.
 - Números negativos não são aceitos. O mês de pagamento não pode passar do mês atual.
 
-## Enviar faturas (assistente com leitura por IA)
+## Enviar faturas (assistente com leitura automática)
 
 1. Clique em **Enviar faturas** e escolha um ou mais arquivos: PDF ou foto (JPG, PNG, WEBP),
    até 7 MB cada. Arquivo de outro tipo ou maior fica de fora, e o último passo diz qual foi.
-2. Abre o **assistente de faturas**, já no passo 1. A IA lê **três faturas ao mesmo tempo** e
-   preenche os campos: utilidade (e se a energia é do **mercado livre**), mês de pagamento,
-   mês de referência, início e fim da leitura, consumo e valor. Enquanto lê uma, dá para
-   conferir outra. Se a IA estiver **sobrecarregada** (pico de uso no Google), o passo mostra
+2. Abre o **assistente de faturas**, já no passo 1, e cada fatura é lida e preenche os
+   campos: utilidade (e se a energia é do **mercado livre**), mês de pagamento, mês de
+   referência, início e fim da leitura, consumo e valor.
+   - **PDF da concessionária** com um **modelo** conhecido (ex.: Comgás, Bahiagás, Ultragaz,
+     nota fiscal de GLP): os campos saem do texto do PDF, na hora, e a tela confere as contas
+     da própria fatura (consumo × tarifa = valor, leitura atual − anterior = consumo). Acima
+     dos campos aparece **"lidos do PDF pelo modelo …"**.
+   - **Foto, PDF escaneado ou concessionária sem modelo**, ou quando uma conta da fatura não
+     bate: quem lê é a **IA**, **três faturas ao mesmo tempo** (acima dos campos: **"lidos pela
+     IA"**). Enquanto lê uma, dá para conferir outra.
+   Se a IA estiver **sobrecarregada** (pico de uso no Google), o passo mostra
    "Tentando de novo" e a leitura é repetida sozinha até 3 vezes, com alguns segundos entre
    uma e outra. Se ainda assim não der, o passo fica vermelho: clique em **Ler de novo** mais
    tarde ou preencha à mão.
 3. **Um passo por fatura**: a fatura fica à esquerda e os campos à direita. No celular, o
-   botão **Campos | Fatura** troca as duas. O que a IA leu tem o ícone ✦; o que ela **não
-   leu** fica em branco e destacado em amarelo — no mês, aparece **Escolher o mês**: clique e
-   escolha na grade. **Confira tudo** com a fatura. Para a IA ler a fatura **de novo** (ex.:
-   ela deixou campos em branco), clique em **Ler de novo**, embaixo dos campos. Se você já
-   mudou ou preencheu algum campo, a tela pergunta antes, porque a nova leitura troca o que
-   você fez.
+   botão **Campos | Fatura** troca as duas. O que foi lido tem um ícone ao lado do nome do
+   campo (✦ quando foi a IA); o que **não** foi lido fica em branco e destacado em amarelo — no
+   mês, aparece **Escolher o mês**: clique e escolha na grade. **Confira tudo** com a fatura.
+   Para a IA ler a fatura (ex.: o modelo ou a IA deixou campos em branco), clique em **Ler com
+   a IA** (fatura lida pelo modelo) ou **Ler de novo** (fatura lida pela IA), embaixo dos
+   campos. Se você já mudou ou preencheu algum campo, a tela pergunta antes, porque a nova
+   leitura troca o que você fez.
+   - Na **nota fiscal de GLP**, o consumo vem em **kg**, como na nota, e o vencimento e o
+     período de leitura só aparecem quando a nota os traz: senão, preencha.
 4. Clique em **Confirmar e próxima**. O botão só liga com todos os campos preenchidos e
    certos. Ele leva à próxima fatura ainda não conferida; a seta **‹** volta.
 5. No último passo, **Revisar e enviar**, as faturas aparecem por **mês de pagamento** (cada
@@ -465,8 +475,12 @@ Sem a permissão, o botão não aparece. Peça ao seu gestor a permissão que fa
       category: 'Contas e IA',
       items: [
         {
-          q: 'A IA leu a fatura errado. E agora?',
-          a: 'Corrija o campo no passo da fatura antes de confirmar, ou clique em Ler de novo (embaixo dos campos) para a IA ler outra vez. Se você já mudou algum campo, a tela pergunta antes de trocar. Nada é gravado antes do Enviar, no último passo, e o que a IA não leu fica em branco e destacado.',
+          q: 'A fatura foi lida errado. E agora?',
+          a: 'Corrija o campo no passo da fatura antes de confirmar, ou clique em Ler com a IA / Ler de novo (embaixo dos campos) para a IA ler outra vez. Se você já mudou algum campo, a tela pergunta antes de trocar. Nada é gravado antes do Enviar, no último passo, e o que a IA não leu fica em branco e destacado.',
+        },
+        {
+          q: 'Por que algumas faturas são lidas na hora e outras demoram?',
+          a: 'O PDF de uma concessionária que já tem modelo é lido direto do texto do arquivo, em menos de um segundo, sem a IA. Foto, PDF escaneado, concessionária sem modelo ou fatura em que uma conta não bateu vão para a IA, que leva alguns segundos. Acima dos campos, a tela diz quem leu. Novos modelos entram conforme chegam faturas de exemplo de cada concessionária.',
         },
         {
           q: 'A leitura por IA falhou. Perdi o que já tinha?',

@@ -1,6 +1,9 @@
 import { defineHandler, HttpError, type ServerContext } from '@gia-cb/sdk/server'
 
 // Leitura de UMA fatura paga (PDF ou foto) por IA, para pré-preencher o formulário da conta
+// — o caminho de reserva: o PDF com texto é lido antes, no navegador, pelo modelo da
+// concessionária (`src/leitura-pdf/`); só chega aqui o que nenhum modelo leu (o `motivo` do
+// corpo diz por quê e vai só para o log, para saber qual modelo falta)
 // (R20). A pessoa revisa, corrige e aprova na tela; só a aprovação grava (gravar-conta, com
 // `origem: 'ia'`). Este handler NÃO grava nada e não guarda o arquivo.
 //
@@ -28,6 +31,8 @@ interface ArquivoFatura {
 interface Body {
   empresaId: number
   arquivo: ArquivoFatura
+  /** Por que a fatura veio para a IA (só para o log). */
+  motivo?: string
 }
 
 interface LeituraFatura {
@@ -65,6 +70,17 @@ const DO_MODELO: Record<string, Utilidade> = {
   gas_ar: 'gasAr',
 }
 const NAO_LEU = 'A IA não conseguiu ler esta fatura; preencha à mão.'
+/** Motivos que a tela manda (`MotivoParaIa` em src/leitura-pdf/index.ts). */
+const MOTIVOS = [
+  'imagem',
+  'sem-texto',
+  'digitalizado',
+  'sem-modelo',
+  'modelo-incompleto',
+  'modelo-nao-confere',
+  'erro-no-pdf',
+  'ler-de-novo',
+]
 
 // ── Pedido ao Gemini ───────────────────────────────────────────────────────
 
@@ -221,6 +237,10 @@ export default defineHandler<Body, LeituraFatura>(async (ctx) => {
   const body = (ctx.body ?? {}) as unknown as Partial<Record<string, unknown>>
   await lojaDaEmpresa(ctx, body.empresaId)
   const arquivo = validarArquivo(body.arquivo)
+  // Sem o nome do arquivo (pode ter o nome da loja): só o motivo e o tipo.
+  const motivo =
+    typeof body.motivo === 'string' && MOTIVOS.includes(body.motivo) ? body.motivo : '—'
+  console.info(`${MODULO} leitura por IA: motivo ${motivo}, ${arquivo.tipo}.`)
 
   // Erros do hub (403 módulo não autorizado, 503 integração não cadastrada, 502) passam
   // como vêm: a mensagem do portal diz o que o administrador tem de fazer.

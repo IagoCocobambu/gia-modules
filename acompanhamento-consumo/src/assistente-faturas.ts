@@ -1,4 +1,5 @@
-// Assistente de faturas (aba Valores de conta, R20): a IA lê cada fatura e preenche os campos;
+// Assistente de faturas (aba Valores de conta, R20): cada fatura é lida pelo modelo da
+// concessionária (PDF com texto, `src/leitura-pdf/`) ou, se nenhum servir, pela IA, e preenche os campos;
 // a pessoa confere uma fatura por passo e, no último, grava tudo de uma vez
 // (handler `gravar-faturas`). Funções puras: estado de cada passo, validação, grupos por mês
 // de pagamento e o corpo do envio.
@@ -60,8 +61,14 @@ export interface FaturaNoAssistente {
   erro?: unknown
   /** Nova tentativa automática em curso (a IA estava sobrecarregada): 1, 2, 3. */
   tentativa?: number
+  /** A leitura em curso está na IA (o modelo não serviu). */
+  naIa?: boolean
+  /** Quem leu: o nome do modelo (ex.: "Comgás") ou `'ia'`. */
+  lidaPor?: string
+  /** Ler de novo: vai direto à IA (o modelo leria igual). */
+  lerComIa?: boolean
   campos: CamposFatura
-  /** Campos que a IA preencheu (marcados na tela até a pessoa mudar). */
+  /** Campos que a leitura preencheu (marcados na tela até a pessoa mudar). */
   lidos: CampoFatura[]
   /** O que a IA anotou (ex.: nota de GLP sem período). */
   observacao: string | null
@@ -72,7 +79,7 @@ export interface FaturaNoAssistente {
 export type EstadoPasso = 'lendo' | 'pronta' | 'atencao' | 'falhou' | 'conferida'
 
 export const ROTULO_ESTADO: Record<EstadoPasso, string> = {
-  lendo: 'a IA está lendo',
+  lendo: 'lendo a fatura',
   pronta: 'pronta para conferir',
   atencao: 'falta campo',
   falhou: 'a IA não leu: preencha à mão',

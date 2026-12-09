@@ -177,7 +177,8 @@ function semConteudoDaFatura(erro: unknown): unknown {
 /** Uma fatura por chamada (padrão 14): a tela manda os arquivos um a um. */
 export function useLerFatura() {
   return useMutation({
-    mutationFn: (corpo: { empresaId: number; arquivo: ArquivoFatura }) =>
+    /** `motivo`: por que a fatura foi para a IA (só vai para o log do servidor). */
+    mutationFn: (corpo: { empresaId: number; arquivo: ArquivoFatura; motivo?: string }) =>
       server.call<LeituraFatura>('ler-fatura', corpo).catch((e: unknown) => {
         throw semConteudoDaFatura(e)
       }),

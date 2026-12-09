@@ -18,6 +18,13 @@ do DW (`acompanhamento_consumos`).
   com o estado de cada uma; **Revisar e enviar** por mês de pagamento, com repetidas e contas
   já gravadas avisadas; tudo gravado no fim, numa transação (handler `gravar-faturas`), cada
   fatura trocando só a sua utilidade. O formulário da conta ficou só para o lançamento à mão.
+- **Leitura pelo modelo da concessionária antes da IA**: o PDF com texto é lido no navegador
+  (`unpdf`, carregado só ao ler um PDF) por um modelo por layout — **Comgás**, **Bahiagás**,
+  **Ultragaz** e **NF-e de GLP** —, com conferências da própria fatura; na hora e sem gastar
+  IA. Foto, PDF escaneado, concessionária sem modelo ou conta que não bate vão para a IA, e o
+  log do `ler-fatura` diz o motivo. A tela mostra quem leu; **Ler com a IA** força a IA. Teste
+  dos modelos: `npm run modelos` (faturas de exemplo fora do git); guia em
+  `docs/leitura-de-faturas.md`.
 - Leitura por IA resistente a pico de uso no Google: modelo padrão `gemini-3.5-flash-lite`,
   reserva `gemini-3.1-flash-lite` quando o principal está sobrecarregado, e o assistente tenta
   de novo sozinho (até 3 vezes) quando a IA responde 503.

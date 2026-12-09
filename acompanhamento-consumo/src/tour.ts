@@ -36,7 +36,7 @@ export const tour = defineTour({
       screen: '/acompanhamento-consumo',
       target: '[data-tour="acompanhamento-consumo-conteudo"]',
       title: 'As cinco abas',
-      body: 'Depois de pesquisar, as abas ficam **embaixo**: **Painel** (consumo por R$ 1.000 vendidos, meta e mapa de calor), **Diário** (lançar a leitura do dia, importar planilha, trocas de medidor, Exportar e PDF), **Valores de conta** (faturas pagas — o **Enviar faturas** abre um assistente que lê cada fatura por IA, uma por passo, e grava tudo no fim — e desvios contra o ano anterior), **Análise de Água** (lojas lado a lado) e **Auditoria** (quem alterou o quê). O contador **Total** mostra as linhas da aba aberta.',
+      body: 'Depois de pesquisar, as abas ficam **embaixo**: **Painel** (consumo por R$ 1.000 vendidos, meta e mapa de calor), **Diário** (lançar a leitura do dia, importar planilha, trocas de medidor, Exportar e PDF), **Valores de conta** (faturas pagas — o **Enviar faturas** abre um assistente que lê cada fatura (pelo modelo da concessionária ou pela IA), uma por passo, e grava tudo no fim — e desvios contra o ano anterior), **Análise de Água** (lojas lado a lado) e **Auditoria** (quem alterou o quê). O contador **Total** mostra as linhas da aba aberta.',
       placement: 'top',
     },
     {
@@ -44,7 +44,7 @@ export const tour = defineTour({
       screen: '/acompanhamento-consumo',
       target: '[data-tour="acompanhamento-consumo-filtros"]',
       title: 'Dúvidas',
-      body: 'Cada número da tela está explicado na **FAQ** do módulo: consumo em 24 h, evolução, razão, meta, mapa de calor, desvios e a leitura de faturas por IA. Para rever este passeio, use o botão ao lado do título.',
+      body: 'Cada número da tela está explicado na **FAQ** do módulo: consumo em 24 h, evolução, razão, meta, mapa de calor, desvios e a leitura automática das faturas (pelo modelo da concessionária ou pela IA). Para rever este passeio, use o botão ao lado do título.',
       placement: 'bottom',
     },
   ],

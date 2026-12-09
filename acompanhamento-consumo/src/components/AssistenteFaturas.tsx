@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   ChevronLeft,
   ChevronRight,
+  FileCheck,
   FileText,
   ListChecks,
   Plus,
@@ -58,9 +59,10 @@ import {
   UTILIDADES,
   type Utilidade,
 } from '../helpers'
+import { lerPdfPeloModelo, type MotivoParaIa } from '../leitura-pdf'
 import { lerNumero } from '../numero-digitado'
 import { tarifa } from '../regras'
-import type { ContaMes } from '../types'
+import type { ContaMes, LeituraFatura } from '../types'
 import { EtapasFaturas } from './EtapasFaturas'
 import { SeletorMes } from './SeletorMes'
 import { MensagemErro } from './MensagemErro'
@@ -182,12 +184,17 @@ export function AssistenteFaturas({ empresaId, nomeLoja, arquivos, onClose }: Pr
   // ── Fila de leitura: até 3 chamadas ao mesmo tempo ────────────────────────
   const vivo = useRef(true)
   const ativas = useRef(0)
-  const lerComNovaTentativa = async (f: FaturaNoAssistente, base64: string) => {
+  const lerComNovaTentativa = async (
+    f: FaturaNoAssistente,
+    base64: string,
+    motivo: MotivoParaIa
+  ) => {
     for (let i = 0; ; i++) {
       try {
         return await lerFatura.mutateAsync({
           empresaId,
           arquivo: { nome: f.arquivo.name, tipo: f.tipo, base64 },
+          motivo,
         })
       } catch (erro) {
         const espera = ESPERAS_NOVA_TENTATIVA[i]
@@ -198,23 +205,45 @@ export function AssistenteFaturas({ empresaId, nomeLoja, arquivos, onClose }: Pr
       }
     }
   }
+  const aplicar = (f: FaturaNoAssistente, leitura: Omit<LeituraFatura, 'arquivo'>, por: string) => {
+    const { campos, lidos } = camposDaLeitura({ ...leitura, arquivo: f.arquivo.name })
+    atualizar(f.id, {
+      leitura: 'lida',
+      erro: undefined,
+      tentativa: undefined,
+      naIa: false,
+      lerComIa: false,
+      lidaPor: por,
+      campos,
+      lidos,
+      observacao: leitura.observacao,
+      conferida: false,
+    })
+  }
+  // PDF: primeiro o modelo da concessionária (no navegador, em milissegundos); se nenhum
+  // servir, a IA. Foto e "Ler de novo" vão direto à IA.
   const ler = async (f: FaturaNoAssistente) => {
     try {
+      let motivo: MotivoParaIa = f.lerComIa ? 'ler-de-novo' : 'imagem'
+      if (!f.lerComIa && f.tipo === 'application/pdf') {
+        const r = await lerPdfPeloModelo(await f.arquivo.arrayBuffer())
+        if (!vivo.current) return
+        if (r.ok) return aplicar(f, r.leitura, r.modelo.nome)
+        motivo = r.motivo
+      }
+      atualizar(f.id, { naIa: true })
       const base64 = await arquivoEmBase64(f.arquivo)
-      const leitura = await lerComNovaTentativa(f, base64)
-      if (!vivo.current) return
-      const { campos, lidos } = camposDaLeitura({ ...leitura, arquivo: f.arquivo.name })
-      atualizar(f.id, {
-        leitura: 'lida',
-        erro: undefined,
-        tentativa: undefined,
-        campos,
-        lidos,
-        observacao: leitura.observacao,
-        conferida: false,
-      })
+      const leitura = await lerComNovaTentativa(f, base64, motivo)
+      if (vivo.current) aplicar(f, leitura, 'ia')
     } catch (erro) {
-      if (vivo.current) atualizar(f.id, { leitura: 'erro', erro, tentativa: undefined })
+      if (vivo.current)
+        atualizar(f.id, {
+          leitura: 'erro',
+          erro,
+          tentativa: undefined,
+          naIa: false,
+          lidaPor: undefined,
+        })
     }
   }
   const lerFila = () => {
@@ -299,7 +328,7 @@ export function AssistenteFaturas({ empresaId, nomeLoja, arquivos, onClose }: Pr
 
   /** Troca campos da fatura aberta; o que a pessoa mexeu deixa de ser "lido pela IA". */
   const lerDeNovo = (id: number) => {
-    atualizar(id, { leitura: 'aguardando', erro: undefined, conferida: false })
+    atualizar(id, { leitura: 'aguardando', erro: undefined, conferida: false, lerComIa: true })
     lerFila()
   }
 
@@ -351,6 +380,12 @@ export function AssistenteFaturas({ empresaId, nomeLoja, arquivos, onClose }: Pr
           meses: r.meses.map((m) => m.mes),
           faturas: n,
           origem: 'ia',
+          // Quem leu cada fatura: modelo da concessionária (nome) ou IA.
+          leitura: faturas.reduce<Record<string, number>>((acc, f) => {
+            const k = f.lidaPor ?? 'manual'
+            acc[k] = (acc[k] ?? 0) + 1
+            return acc
+          }, {}),
         },
       })
       onClose()
@@ -537,7 +572,7 @@ export function AssistenteFaturas({ empresaId, nomeLoja, arquivos, onClose }: Pr
           <Modal.Header className="pr-8">
             <Modal.Title>Conferir faturas</Modal.Title>
             <Modal.Description>
-              {nomeLoja} · confira o que a IA leu; nada é gravado antes de enviar.
+              {nomeLoja} · confira o que foi lido de cada fatura; nada é gravado antes de enviar.
             </Modal.Description>
             <div className="pt-1">{subtitulo}</div>
           </Modal.Header>
@@ -571,7 +606,7 @@ export function AssistenteFaturas({ empresaId, nomeLoja, arquivos, onClose }: Pr
         onOpenChange={(o) => !o && setPerguntarLerDeNovo(null)}
         title="Ler esta fatura de novo?"
         description="O que você mudou ou preencheu nos campos desta fatura é trocado pelo que a IA ler agora."
-        confirmLabel="Ler de novo"
+        confirmLabel="Ler com a IA"
         cancelLabel="Manter os campos"
         onConfirm={() => {
           if (perguntarLerDeNovo !== null) lerDeNovo(perguntarLerDeNovo)
@@ -695,9 +730,11 @@ function CamposDaFatura({
           className="flex items-center gap-2 rounded-lg bg-primary/10 px-3 py-2 text-sm text-foreground"
         >
           <Sparkles className="h-4 w-4 shrink-0 text-primary" aria-hidden />
-          {f.tentativa
-            ? `A IA está sobrecarregada agora. Tentando de novo (${f.tentativa}ª nova tentativa de ${ESPERAS_NOVA_TENTATIVA.length})…`
-            : 'A IA está lendo esta fatura. Os campos aparecem em instantes; dá para conferir outra enquanto isso.'}
+          {!f.naIa
+            ? 'Lendo esta fatura…'
+            : f.tentativa
+              ? `A IA está sobrecarregada agora. Tentando de novo (${f.tentativa}ª nova tentativa de ${ESPERAS_NOVA_TENTATIVA.length})…`
+              : 'A IA está lendo esta fatura. Os campos aparecem em instantes; dá para conferir outra enquanto isso.'}
         </p>
         <div className="grid grid-cols-2 gap-3">
           {Array.from({ length: 8 }, (_, i) => (
@@ -709,14 +746,15 @@ function CamposDaFatura({
 
   const c = f.campos
   const u = c.utilidade
-  const iaLeu = f.leitura === 'lida'
+  const pelaIa = f.lidaPor === 'ia'
+  const Marca = pelaIa ? Sparkles : FileCheck
   const rotulo = (k: CampoFatura, texto: string) => (
     <span className="inline-flex items-center gap-1">
       {texto}
       {f.lidos.includes(k) && (
         <>
-          <Sparkles className="h-3 w-3 text-primary" aria-hidden />
-          <span className="sr-only">(lido pela IA)</span>
+          <Marca className="h-3 w-3 text-primary" aria-hidden />
+          <span className="sr-only">{pelaIa ? '(lido pela IA)' : '(lido da fatura)'}</span>
         </>
       )}
     </span>
@@ -727,7 +765,13 @@ function CamposDaFatura({
     return {
       destacar: falta,
       erro: falta ? undefined : e,
-      help: falta ? (iaLeu ? 'A IA não leu — preencha.' : 'Preencha.') : undefined,
+      help: falta
+        ? f.leitura !== 'lida'
+          ? 'Preencha.'
+          : pelaIa
+            ? 'A IA não leu — preencha.'
+            : 'A fatura não traz — preencha.'
+        : undefined,
     }
   }
   const data = (k: 'inicio' | 'fim' | 'mesPagamento' | 'mesReferencia') => {
@@ -822,6 +866,14 @@ function CamposDaFatura({
           </div>
         </div>
       )}
+      {f.leitura === 'lida' && (
+        <p className="flex items-center gap-2 text-xs text-muted-foreground">
+          <Marca className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden />
+          {pelaIa
+            ? 'Campos lidos pela IA. Confira com a fatura.'
+            : `Campos lidos do PDF pelo modelo ${f.lidaPor}. Confira com a fatura.`}
+        </p>
+      )}
       {f.observacao && (
         <p className="flex items-start gap-2 rounded-lg border border-warning-soft-border bg-warning-soft px-3 py-2 text-sm text-warning-soft-foreground">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
@@ -894,7 +946,8 @@ function CamposDaFatura({
               className="h-11 text-muted-foreground md:h-8"
               onClick={onLerDeNovo}
             >
-              <RotateCcw className="h-4 w-4" aria-hidden /> Ler de novo
+              <RotateCcw className="h-4 w-4" aria-hidden />{' '}
+              {pelaIa ? 'Ler de novo' : 'Ler com a IA'}
             </Button>
           )}
           <Button
