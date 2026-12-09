@@ -19,6 +19,8 @@ do DW (`acompanhamento_consumos`).
   já gravadas avisadas; tudo gravado no fim, numa transação (handler `gravar-faturas`), cada
   fatura trocando só a sua utilidade. O formulário da conta ficou só para o lançamento à mão.
 - Faturamento ausente é avisado, não mostrado como zero.
+- Mês sem nenhum dia lançado no diário fica sem dado no Painel e na Análise de Água, mesmo
+  quando o resumo do mês existe só com o faturamento (consumo zerado).
 - A loja é a **Empresa**: o módulo busca no cadastro o código TS2 dela, a mesma chave com que
   o DW guarda o histórico (conferido no dump do DW de 08/12/2026). A Análise de Água com a
   rede lista os códigos de loja do DW (handler `lojas-rede`).

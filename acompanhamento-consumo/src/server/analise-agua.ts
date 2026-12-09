@@ -9,7 +9,9 @@ import { defineHandler, getDbClient, HttpError } from '@gia-cb/sdk/server'
 //   (`consumo_valores_conta_fatura`, `utilidade = 'agua'`) com mês de REFERÊNCIA no período
 //   (referência vazia = mês do pagamento);
 // - `faturamento`: soma de `consumo_resumo_mensal.faturamento` dos meses com valor > 0.
-// Sem nenhuma linha → `null` (sem dado, nunca zero). As contas (variação, redução) são da tela.
+// Do resumo só entram os meses com algum dia lançado no diário: o GIA antigo grava o resumo
+// do mês só para guardar o faturamento, com o consumo zerado, e isso viraria consumo zero com
+// faturamento cheio. Sem nenhuma linha → `null` (sem dado, nunca zero). As contas (variação, redução) são da tela.
 //
 // Lojas: pelo código no DW (`loc_ref` = vínculo TS2 da Empresa). As do escopo são os TS2 das
 // Empresas do usuário (`ctx.empresas()`); com `.ler-rede`, qualquer código do DW (a lista vem
@@ -167,8 +169,10 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
         db.unsafe<Linha[]>(
           `SELECT loc_ref, ${periodo(mesResumo)} AS periodo, SUM(agua) AS agua,
                   SUM(faturamento) FILTER (WHERE faturamento > 0) AS faturamento
-             FROM acompanhamento_consumos.consumo_resumo_mensal
+             FROM acompanhamento_consumos.consumo_resumo_mensal r
             WHERE loc_ref = ANY($1::text[]) AND ${filtro(mesResumo)}
+              AND EXISTS (SELECT 1 FROM acompanhamento_consumos.consumo_diario d
+                           WHERE d.loc_ref = r.loc_ref AND d.ano = r.ano AND d.mes = r.mes)
             GROUP BY 1, 2`,
           [arrayRefs, ...faixas]
         ),

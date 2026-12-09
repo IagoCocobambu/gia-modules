@@ -6,7 +6,9 @@ import { defineHandler, getDbClient, HttpError, type ServerContext } from '@gia-
 //
 // Fonte: `consumo_resumo_mensal`, recalculado a cada gravação (R5). Mês sem resumo e com
 // lançamentos no diário: soma dos consumos do diário (contrato-dw §10.4). Mês sem nenhum dos
-// dois: consumo `null` (sem dado, não zero — S8).
+// dois: consumo `null` (sem dado, não zero — S8). Mês com resumo mas sem nenhum dia no
+// diário também é `null`: o GIA antigo grava o resumo do mês só para guardar o faturamento,
+// com o consumo zerado, e isso viraria um "consumo zero" que a loja não teve.
 //
 // Faturamento (provisório, até a P5): o guardado em `consumo_resumo_mensal.faturamento`, que
 // o GIA antigo grava a cada lançamento a partir da API do DW. Zero ou vazio → `null`, e a
@@ -245,7 +247,8 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
       const porMes = new Map(resumos.map((l) => [chave(l), l]))
       const porMesDiario = new Map(doDiario.map((l) => [chave(l), l]))
       const montar = (mes: string): ResumoMes => {
-        const r = porMes.get(mes) ?? porMesDiario.get(mes)
+        // Sem nenhum dia lançado no mês, o resumo só guarda o faturamento (consumo zerado).
+        const r = porMesDiario.has(mes) ? (porMes.get(mes) ?? porMesDiario.get(mes)) : undefined
         const fat = num(porMes.get(mes)?.faturamento)
         return {
           mes,
