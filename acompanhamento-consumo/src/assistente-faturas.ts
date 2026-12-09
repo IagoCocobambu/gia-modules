@@ -67,6 +67,11 @@ export interface FaturaNoAssistente {
   lidaPor?: string
   /** Ler de novo: vai direto à IA (o modelo leria igual). */
   lerComIa?: boolean
+  /**
+   * Lida pela IA: a pessoa marcou que conferiu os campos com a fatura. Sem isso a fatura não é
+   * confirmada — a IA pode errar e o valor gravado entra nos indicadores da loja.
+   */
+  conferiuIa?: boolean
   campos: CamposFatura
   /** Campos que a leitura preencheu (marcados na tela até a pessoa mudar). */
   lidos: CampoFatura[]

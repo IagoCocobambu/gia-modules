@@ -253,6 +253,11 @@ um **ponto vermelho**.
    leitura troca o que você fez.
    - Na **nota fiscal de GLP**, o consumo vem em **kg**, como na nota, e o vencimento e o
      período de leitura só aparecem quando a nota os traz: senão, preencha.
+   - **Fatura lida pela IA: a IA pode cometer erros.** Um aviso amarelo acima dos campos
+     lembra disso. Confira **cada campo** com a fatura (utilidade, meses, datas da leitura,
+     consumo e valor), corrija o que estiver diferente e marque **Conferi os campos com a
+     fatura**: sem essa marca, a fatura não é confirmada. O que você envia entra nos
+     indicadores da loja.
 4. Clique em **Confirmar e próxima**. O botão só liga com todos os campos preenchidos e
    certos. Ele leva à próxima fatura ainda não conferida; a seta **‹** volta.
 5. No último passo, **Revisar e enviar**, as faturas aparecem por **mês de pagamento** (cada
@@ -272,6 +277,8 @@ enviar**. Clique numa delas para ir àquele passo. A cor diz o estado:
 **No Revisar e enviar** aparecem também:
 
 - **o que falta conferir**, com o atalho para cada fatura;
+- **as faturas lidas pela IA**, com o atalho para cada uma: confira de novo os valores antes
+  de enviar;
 - **fatura repetida**: duas da mesma utilidade no mesmo mês de pagamento. O envio fica
   parado até você corrigir o mês de uma delas ou clicar em **Tirar do envio** (lixeira);
 - **mês que já tem conta gravada**: mostra o valor de hoje e o novo de cada fatura.

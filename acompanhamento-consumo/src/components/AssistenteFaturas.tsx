@@ -214,6 +214,7 @@ export function AssistenteFaturas({ empresaId, nomeLoja, arquivos, onClose }: Pr
       naIa: false,
       lerComIa: false,
       lidaPor: por,
+      conferiuIa: false,
       campos,
       lidos,
       observacao: leitura.observacao,
@@ -313,6 +314,14 @@ export function AssistenteFaturas({ empresaId, nomeLoja, arquivos, onClose }: Pr
   }
   const confirmar = () => {
     if (!atual || !podeConfirmar) return
+    // Lida pela IA: só confirma depois de a pessoa marcar que conferiu com a fatura.
+    if (atual.lidaPor === 'ia' && !atual.conferiuIa) {
+      toast.warning('A IA pode errar: confira os campos com a fatura e marque que conferiu.')
+      document
+        .querySelector<HTMLElement>('[data-aviso-ia]')
+        ?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+      return
+    }
     atualizar(atual.id, { conferida: true })
     // A próxima ainda não conferida depois desta (dá a volta); nenhuma = revisar.
     let destino = n
@@ -328,7 +337,13 @@ export function AssistenteFaturas({ empresaId, nomeLoja, arquivos, onClose }: Pr
 
   /** Troca campos da fatura aberta; o que a pessoa mexeu deixa de ser "lido pela IA". */
   const lerDeNovo = (id: number) => {
-    atualizar(id, { leitura: 'aguardando', erro: undefined, conferida: false, lerComIa: true })
+    atualizar(id, {
+      leitura: 'aguardando',
+      erro: undefined,
+      conferida: false,
+      lerComIa: true,
+      conferiuIa: false,
+    })
     lerFila()
   }
 
@@ -476,6 +491,9 @@ export function AssistenteFaturas({ empresaId, nomeLoja, arquivos, onClose }: Pr
         grupos={grupos}
         estados={estados}
         pendentes={pendentes.map(({ f, i }) => ({ i, nome: nomeDaFatura(f.campos) }))}
+        pelaIa={faturas.flatMap((f, i) =>
+          f.lidaPor === 'ia' ? [{ i, nome: nomeDaFatura(f.campos) }] : []
+        )}
         repetidas={avisosRepetidas}
         recusados={recusados}
         contas={contasGravadas.data?.contas ?? []}
@@ -499,6 +517,7 @@ export function AssistenteFaturas({ empresaId, nomeLoja, arquivos, onClose }: Pr
         }}
         onDetalhes={() => setErroLeitura(atual.erro ?? null)}
         onTirar={() => tirar(atual.id)}
+        onConferiuIa={(v) => atualizar(atual.id, { conferiuIa: v })}
       />
     )
     const previa = (
@@ -710,6 +729,7 @@ interface PropsCampos {
   onLerDeNovo: () => void
   onDetalhes: () => void
   onTirar: () => void
+  onConferiuIa: (conferiu: boolean) => void
 }
 
 function CamposDaFatura({
@@ -721,6 +741,7 @@ function CamposDaFatura({
   onLerDeNovo,
   onDetalhes,
   onTirar,
+  onConferiuIa,
 }: PropsCampos) {
   if (lendo)
     return (
@@ -734,7 +755,7 @@ function CamposDaFatura({
             ? 'Lendo esta fatura…'
             : f.tentativa
               ? `A IA está sobrecarregada agora. Tentando de novo (${f.tentativa}ª nova tentativa de ${ESPERAS_NOVA_TENTATIVA.length})…`
-              : 'A IA está lendo esta fatura. Os campos aparecem em instantes; dá para conferir outra enquanto isso.'}
+              : 'A IA está lendo esta fatura. Os campos aparecem em instantes; dá para conferir outra enquanto isso. A IA pode errar: você vai conferir cada campo com a fatura antes de confirmar.'}
         </p>
         <div className="grid grid-cols-2 gap-3">
           {Array.from({ length: 8 }, (_, i) => (
@@ -866,12 +887,31 @@ function CamposDaFatura({
           </div>
         </div>
       )}
-      {f.leitura === 'lida' && (
+      {f.leitura === 'lida' && pelaIa && (
+        <div
+          data-aviso-ia
+          className="flex flex-col gap-2 rounded-lg border border-warning-soft-border bg-warning-soft px-3 py-2 text-sm text-warning-soft-foreground"
+        >
+          <p className="flex items-start gap-2">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+            <span>
+              <strong>Campos lidos pela IA — ela pode cometer erros.</strong> Confira cada campo com
+              a fatura (utilidade, meses, datas da leitura, consumo e valor) e corrija o que estiver
+              diferente. O que for enviado entra nos indicadores da loja.
+            </span>
+          </p>
+          <Checkbox
+            checked={f.conferiuIa === true}
+            onCheckedChange={onConferiuIa}
+            label="Conferi os campos com a fatura"
+            className="min-h-11 font-medium md:min-h-0"
+          />
+        </div>
+      )}
+      {f.leitura === 'lida' && !pelaIa && (
         <p className="flex items-center gap-2 text-xs text-muted-foreground">
           <Marca className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden />
-          {pelaIa
-            ? 'Campos lidos pela IA. Confira com a fatura.'
-            : `Campos lidos do PDF pelo modelo ${f.lidaPor}. Confira com a fatura.`}
+          {`Campos lidos do PDF pelo modelo ${f.lidaPor}. Confira com a fatura.`}
         </p>
       )}
       {f.observacao && (
@@ -969,6 +1009,8 @@ interface PropsRevisao {
   grupos: ReturnType<typeof gruposPorMes>
   estados: EstadoPasso[]
   pendentes: { i: number; nome: string }[]
+  /** Faturas lidas pela IA, para o lembrete antes de enviar. */
+  pelaIa: { i: number; nome: string }[]
   repetidas: string[]
   recusados: Recusado[]
   contas: ContaMes[]
@@ -981,6 +1023,7 @@ function Revisao({
   grupos,
   estados,
   pendentes,
+  pelaIa,
   repetidas: avisosRepetidas,
   recusados,
   contas,
@@ -997,6 +1040,24 @@ function Revisao({
         <Aviso tom="warning">
           Falta conferir {pendentes.length === 1 ? '1 fatura' : `${pendentes.length} faturas`}:{' '}
           {pendentes.map((p, k) => (
+            <span key={p.i}>
+              {k > 0 && ', '}
+              <button type="button" className="font-semibold underline" onClick={() => onIr(p.i)}>
+                {p.i + 1}. {p.nome}
+              </button>
+            </span>
+          ))}
+          .
+        </Aviso>
+      )}
+      {pelaIa.length > 0 && (
+        <Aviso tom="warning">
+          <strong>
+            {pelaIa.length === 1 ? '1 fatura foi lida' : `${pelaIa.length} faturas foram lidas`}{' '}
+            pela IA, que pode cometer erros.
+          </strong>{' '}
+          Antes de enviar, confira de novo os valores abaixo com as faturas:{' '}
+          {pelaIa.map((p, k) => (
             <span key={p.i}>
               {k > 0 && ', '}
               <button type="button" className="font-semibold underline" onClick={() => onIr(p.i)}>

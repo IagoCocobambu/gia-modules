@@ -235,6 +235,10 @@ conta (enviar faturas) → Análise de Água → Auditoria. Ver `src/tour.ts`.
       rodapé com o estado (conferida, pronta, falta campo, a IA não leu, lendo); o que a IA
       não leu fica destacado e o **Confirmar** só liga com tudo certo; falha da leitura mostra
       **Ler de novo** e **Ver o motivo** e o passo segue manual.
+- [ ] Fatura lida pela IA: aviso acima dos campos de que a IA pode cometer erros e de que
+      cada campo tem de ser conferido com a fatura; sem marcar **Conferi os campos com a
+      fatura**, o **Confirmar** avisa e não avança; o **Revisar e enviar** lista as faturas lidas
+      pela IA.
 - [ ] Revisar e enviar: agrupa por mês de pagamento; fatura repetida (mesma utilidade no mesmo
       mês) trava o envio; mês com conta gravada mostra hoje → depois; arquivo recusado (tipo ou
       tamanho) listado. **Enviar** grava todos os meses numa transação, cada fatura troca só a

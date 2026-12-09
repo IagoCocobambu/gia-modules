@@ -35,6 +35,11 @@ do DW (`acompanhamento_consumos`).
 - Conta do mês (Nova conta, Editar) com **uma aba por utilidade** (Energia, Água, Gás de
   cozinha, Gás do ar), como as Configurações; o mês de pagamento e o total ficam acima das
   abas. Na conta nova, **Próxima** passa pelas utilidades até **Salvar conta**.
+- **Aviso da leitura pela IA** no assistente de faturas: a fatura lida pela IA mostra, acima dos
+  campos, que a IA pode cometer erros e que cada campo tem de ser conferido com a fatura; só é
+  confirmada depois de marcar **Conferi os campos com a fatura** (marcação que volta a zero ao
+  ler de novo). Enquanto a IA lê, o passo já avisa disso, e o **Revisar e enviar** lista as
+  faturas lidas pela IA, com o atalho para conferir de novo.
 - Na energia da conta do mês, **Compra de energia** com duas caixas — **Concessionária** e
   **Mercado livre** — no lugar do switch: aparece o par de cada uma marcada (uma, outra ou as
   duas; ao menos uma). A escolha fica no navegador (`createPersistedStore` do SDK) e vale para a próxima conta
