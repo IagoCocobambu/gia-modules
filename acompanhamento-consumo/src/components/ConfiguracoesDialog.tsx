@@ -81,11 +81,30 @@ interface FormConfig {
 
 type Erros = Record<string, string>
 
+/**
+ * Barra de rolagem fina e discreta na janela (o corpo do `FormModal` rola quando a aba é alta)
+ * e na lista de abas (rola para o lado no celular). O `FormModal` não aceita `className`: o
+ * corpo é achado pela marca `data-config-loja` que está dentro dele.
+ */
+const ALVO_ROLAGEM =
+  ':is([role="dialog"] .overflow-y-auto:has([data-config-loja]),[data-config-abas])'
+const COR_ROLAGEM = 'color-mix(in oklab,var(--color-muted-foreground) 40%,transparent)'
+// Chrome, Edge e Safari: barra de 6 px, sem as setas, com o polegar arredondado. Firefox (que
+// não tem os pseudo-elementos): `scrollbar-width: thin`. No Chrome, as propriedades padrão
+// desligariam os pseudo-elementos (e as setas voltariam), por isso só no Firefox.
+const CSS_ROLAGEM_FINA = [
+  `${ALVO_ROLAGEM}::-webkit-scrollbar{width:6px;height:6px}`,
+  `${ALVO_ROLAGEM}::-webkit-scrollbar-button{display:none;width:0;height:0}`,
+  `${ALVO_ROLAGEM}::-webkit-scrollbar-track,${ALVO_ROLAGEM}::-webkit-scrollbar-corner{background:transparent}`,
+  `${ALVO_ROLAGEM}::-webkit-scrollbar-thumb{background:${COR_ROLAGEM};border-radius:999px}`,
+  `${ALVO_ROLAGEM}::-webkit-scrollbar-thumb:hover{background:var(--color-muted-foreground)}`,
+  `@supports (-moz-appearance:none){${ALVO_ROLAGEM}{scrollbar-width:thin;scrollbar-color:${COR_ROLAGEM} transparent}}`,
+].join('\n')
+
 /** As abas, na ordem do passo a passo da loja sem configuração. */
 const ABAS = [
   { id: 'lancamento', rotulo: 'Lançamento', curto: 'Lançamento' },
-  { id: 'relogios', rotulo: 'Relógios', curto: 'Relógios' },
-  { id: 'medidores', rotulo: 'Medidores de energia', curto: 'Medidores' },
+  { id: 'medidores', rotulo: 'Medidores', curto: 'Medidores' },
   { id: 'mapa', rotulo: 'Mapa de calor', curto: 'Mapa' },
   { id: 'metas', rotulo: 'Metas', curto: 'Metas' },
 ] as const
@@ -93,8 +112,12 @@ type Aba = (typeof ABAS)[number]['id']
 
 /** Aba onde fica o campo de cada chave de erro de `validar`. */
 function abaDoCampo(chave: string): Aba {
-  if (chave.startsWith('nomesAgua') || chave.startsWith('nomesGasCozinha')) return 'relogios'
-  if (chave.startsWith('medidor')) return 'medidores'
+  if (
+    chave.startsWith('nomesAgua') ||
+    chave.startsWith('nomesGasCozinha') ||
+    chave.startsWith('medidor')
+  )
+    return 'medidores'
   if (chave.startsWith('referencias') || chave.startsWith('limites')) return 'mapa'
   return 'metas'
 }
@@ -401,13 +424,15 @@ function Formulario({
           Toda alteração vai para a Auditoria.
         </p>
 
+        <style>{CSS_ROLAGEM_FINA}</style>
         <Tabs
           value={aba}
           onValueChange={(v) => setAba(v as Aba)}
           className="flex min-w-0 flex-col gap-4"
+          data-config-loja=""
         >
-          {/* No celular as 5 abas não cabem: a lista rola para o lado, com rótulos curtos. */}
-          <div className="-mx-1 overflow-x-auto px-1 pb-0.5 [scrollbar-width:thin]">
+          {/* Se as abas não couberem (celular estreito), a lista rola para o lado. */}
+          <div className="-mx-1 overflow-x-auto px-1 pb-0.5" data-config-abas="">
             <Tabs.List aria-label="Partes da configuração">
               {ABAS.map((a) => (
                 <Tabs.Trigger key={a.id} value={a.id}>
@@ -460,7 +485,7 @@ function Formulario({
             </div>
           </Tabs.Content>
 
-          <Tabs.Content value="relogios" className="flex flex-col gap-4">
+          <Tabs.Content value="medidores" className="flex flex-col gap-4">
             <FormSection
               title="Relógios de água"
               help="Para a loja com mais de um relógio de água: o diário pede a leitura de cada um, e o total da loja é a soma deles."
@@ -504,9 +529,6 @@ function Formulario({
                 </p>
               )}
             </FormSection>
-          </Tabs.Content>
-
-          <Tabs.Content value="medidores" className="flex flex-col gap-4">
             <FormSection
               title="Medidores internos de energia"
               help="Para a loja com mais de um medidor de energia (cozinha, bar, shopping…): o diário pede a leitura de cada um, e o total de energia da loja é a soma deles. Os medidores seguem o modo de lançamento da energia."

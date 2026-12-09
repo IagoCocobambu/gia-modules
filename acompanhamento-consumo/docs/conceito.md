@@ -201,7 +201,7 @@ com a leitura de faturas por IA.
 | Tabela do Diário                                                                 | SDK — `DataReport`                                                                                                         | usar do SDK; padrões 6 e 21                                                                                                   | —                                         |
 | Novo lançamento / editar dia                                                     | SDK — `FormModal` + `FormSection`; `ConfirmDialog` para os avisos (R11, R14)                                               | usar do SDK                                                                                                                   | —                                         |
 | Excluir dia (lixeira na linha)                                                   | SDK — `ConfirmDialog`                                                                                                      | usar do SDK                                                                                                                   | —                                         |
-| Configurações da loja (em abas)                                                  | SDK — `FormModal` + `Tabs` + `FormSection` + `Switch` + `SegmentedControl`                                                 | **C** (escolhida em 09/12/2026): 5 abas do `Tabs` do SDK dentro do `FormModal`                                                | `configuracoes-propostas.html`            |
+| Configurações da loja (em abas)                                                  | SDK — `FormModal` + `Tabs` + `FormSection` + `Switch` + `SegmentedControl`                                                 | **C** (escolhida em 09/12/2026): 4 abas do `Tabs` do SDK dentro do `FormModal`                                                | `configuracoes-propostas.html`            |
 | Importar planilha                                                                | SDK — `ImportPreviewModal`                                                                                                 | usar do SDK; a leitura do formato do legado é do módulo                                                                       | —                                         |
 | Trocas de medidor                                                                | SDK — `Modal` + `DataReport` + `FormModal`                                                                                 | usar do SDK                                                                                                                   | —                                         |
 | Conta do mês à mão (Nova conta, Editar)                                          | SDK — `FormModal` + `FormSection`                                                                                          | usar do SDK                                                                                                                   | —                                         |
@@ -222,9 +222,13 @@ com a leitura de faturas por IA.
 
 - **Só peças do SDK**: o `FormModal` (3xl) de sempre, com o `Tabs` logo abaixo da linha da
   última alteração. Nenhum componente novo.
-- **5 abas**: Lançamento, Relógios (água e gás de cozinha), Medidores de energia, Mapa de calor
-  (referências e limites de cor) e Metas (em % e diárias). No celular, rótulos curtos e a
-  lista rola para o lado.
+- **4 abas**: Lançamento, Medidores (relógios de água e de gás de cozinha e medidores internos
+  de energia, juntos a pedido do usuário em 09/12/2026), Mapa de calor (referências e limites
+  de cor) e Metas (em % e diárias). No celular, rótulos curtos e a lista rola para o lado.
+- **Rolagem fina**: o corpo do `FormModal` e a lista de abas usam uma barra de 6 px, sem setas
+  (pseudo-elementos `::-webkit-scrollbar`; no Firefox, `scrollbar-width: thin`), por um
+  `<style>` no componente — o `FormModal` não aceita `className`, e o corpo é achado pela marca
+  `data-config-loja`.
 - **Um Salvar** grava todas as abas (`gravar-configuracoes`, uma transação). Erro de validação
   abre a primeira aba com erro, na ordem das abas, e marca a aba com um ponto vermelho.
 - **Loja sem configuração**: o botão do `FormModal` vira **Próxima** (`saveLabel`) e avança

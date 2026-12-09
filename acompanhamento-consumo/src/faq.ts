@@ -346,8 +346,9 @@ de 1.000 registros, a lista mostra os mais novos e avisa.
       content: `
 ## As abas
 
-As configurações ficam em **5 abas**: **Lançamento**, **Relógios**, **Medidores de energia**,
-**Mapa de calor** e **Metas** (no celular, os nomes encurtam e as abas rolam para o lado). Mude
+As configurações ficam em **4 abas**: **Lançamento**, **Medidores** (relógios de água e de gás
+de cozinha e medidores internos de energia), **Mapa de calor** e **Metas** (no celular, os
+nomes encurtam e as abas rolam para o lado). Mude
 o que precisar em qualquer aba e clique em **Salvar** uma vez só: ele grava todas as abas
 juntas. Se algum campo estiver errado, a tela abre a aba do problema, e a aba ganha um ponto
 vermelho.
