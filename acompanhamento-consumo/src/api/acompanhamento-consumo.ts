@@ -146,11 +146,41 @@ export function useGravarFaturas() {
   })
 }
 
+/**
+ * Tira o conteúdo da fatura do registro da chamada que falhou.
+ *
+ * O server-client guarda o corpo enviado (até 512 KB) no diário de falhas da aba, e o mesmo
+ * objeto vai no `.requisicao` do erro — é o que a `MensagemErro` mostra em "Detalhes técnicos",
+ * copia e baixa no diagnóstico. Com a fatura, isso levaria o arquivo inteiro em base64 (dados
+ * do cliente e do fornecedor). Troca o conteúdo por um aviso com o tamanho; nome e tipo ficam
+ * (ajudam o suporte). O console do navegador ainda mostra o corpo na hora da falha (o SDK
+ * escreve antes de devolver o erro). Provisório até o SDK responder o Q-02 (pergunta 7).
+ */
+function semConteudoDaFatura(erro: unknown): unknown {
+  const req = (erro as { requisicao?: { corpoEnviado: string | null } } | null)?.requisicao
+  if (!req || typeof req.corpoEnviado !== 'string') return erro
+  try {
+    const corpo = JSON.parse(req.corpoEnviado) as { arquivo?: Partial<ArquivoFatura> }
+    const b64 = corpo.arquivo?.base64
+    if (typeof b64 === 'string') {
+      const bytes = Math.round((b64.length * 3) / 4)
+      const tamanho = bytes < 1024 ? `${bytes} bytes` : `${Math.round(bytes / 1024)} KB`
+      corpo.arquivo = { ...corpo.arquivo, base64: `[conteúdo da fatura omitido · ${tamanho}]` }
+      req.corpoEnviado = JSON.stringify(corpo)
+    }
+  } catch {
+    req.corpoEnviado = null
+  }
+  return erro
+}
+
 /** Uma fatura por chamada (padrão 14): a tela manda os arquivos um a um. */
 export function useLerFatura() {
   return useMutation({
     mutationFn: (corpo: { empresaId: number; arquivo: ArquivoFatura }) =>
-      server.call<LeituraFatura>('ler-fatura', corpo),
+      server.call<LeituraFatura>('ler-fatura', corpo).catch((e: unknown) => {
+        throw semConteudoDaFatura(e)
+      }),
   })
 }
 

@@ -88,6 +88,12 @@ leitura; a tela de revisão e aprovação fica igual.
 5. Onde guardar o arquivo da fatura, se o negócio quiser guardar: GED do portal ou outro?
 6. Até lá, a solução provisória (seção 6) é aceitável? Podem cadastrar no hub uma
    integração por chave de API para o Gemini (Google AI Studio), e com que id?
+7. O server-client guarda o corpo da chamada que falhou (até 512 KB) no diário da aba e no
+   `.requisicao` do erro, e escreve no console. Com a fatura em base64 no corpo, o arquivo inteiro
+   iria para os detalhes técnicos e o diagnóstico baixado. O módulo hoje troca o conteúdo por
+   “[conteúdo da fatura omitido · N KB]” no `.requisicao` logo na falha (`semConteudoDaFatura` em
+   `src/api/acompanhamento-consumo.ts`), mas o console ainda mostra o corpo. O `call` pode ganhar
+   uma opção para não guardar nem escrever certos campos (ex.: `{ naoRegistrar: ['arquivo.base64'] }`)?
 
 ## 8. Resposta
 
