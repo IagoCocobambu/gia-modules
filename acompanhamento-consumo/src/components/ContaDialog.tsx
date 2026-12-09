@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { AlertTriangle } from 'lucide-react'
-import { DatePicker, Field, FormModal, FormSection, Input, Modal, toast } from '@gia-cb/ui'
+import { DatePicker, Field, FormModal, FormSection, Input, Modal, Tabs, toast } from '@gia-cb/ui'
 import { logAudit } from '@gia-cb/sdk/audit'
 import { useGravarConta } from '../api/acompanhamento-consumo'
 import {
@@ -32,6 +32,21 @@ import { tarifa } from '../regras'
 import type { ContaMes } from '../types'
 import { SeletorMes } from './SeletorMes'
 import { MensagemErro } from './MensagemErro'
+
+/** Uma aba por utilidade, na ordem do passo a passo da conta nova. */
+const ABAS: { id: Utilidade; curto: string }[] = [
+  { id: 'energia', curto: 'Energia' },
+  { id: 'agua', curto: 'Água' },
+  { id: 'gasCozinha', curto: 'Gás coz.' },
+  { id: 'gasAr', curto: 'Gás ar' },
+]
+
+/** Aba onde fica o campo de cada chave de erro (`mes` e `geral` ficam fora das abas). */
+function abaDoCampo(chave: string): Utilidade | null {
+  if (chave.startsWith('energiaML.')) return 'energia'
+  const u = chave.split('.')[0]
+  return (UTILIDADES as readonly string[]).includes(u) ? (u as Utilidade) : null
+}
 
 interface Props {
   empresaId: number
@@ -66,6 +81,15 @@ export function ContaDialog({
     conta ? formDaConta(conta) : formVazio(mesSugerido ?? '')
   )
 
+  // Abre na primeira utilidade que a conta já tem; na conta nova, as abas viram um passo a passo
+  // (Próxima até a última), como nas Configurações.
+  const [aba, setAba] = useState<Utilidade>(
+    () => ABAS.find((a) => conta?.faturas.some((f) => f.utilidade === a.id))?.id ?? 'energia'
+  )
+  const posAba = ABAS.findIndex((a) => a.id === aba)
+  const ultimaAba = posAba === ABAS.length - 1
+  const passoAPasso = novo && !somenteLeitura
+
   const [tentou, setTentou] = useState(false)
   const [erroSalvar, setErroSalvar] = useState<unknown>(null)
   const recusaDeTeste = ehRecusaDeAmbienteDeTeste(erroSalvar)
@@ -92,13 +116,27 @@ export function ContaDialog({
   if (!tentou && erros.mes && novo && form.mes && mesesComConta.includes(form.mes))
     errosVisiveis.mes = erros.mes
 
+  const abasComErro = new Set(
+    Object.keys(errosVisiveis)
+      .map(abaDoCampo)
+      .filter((u) => u !== null)
+  )
+
   const setCampo = (k: ChaveCampo, v: string) => setForm((f) => comCampo(f, k, v))
 
   const salvar = async () => {
     setTentou(true)
     const { entrada } = validarConta(form, { novo, origem, mesesComConta })
     if (!entrada || esvaziadas.length > 0) {
-      toast.error('Revise os campos marcados.')
+      // Leva à primeira aba com erro, na ordem das abas (o mês fica fora delas, sempre à vista).
+      const comErro = new Set(Object.keys(erros).map(abaDoCampo))
+      const primeira = ABAS.find((a) => comErro.has(a.id))
+      if (primeira) setAba(primeira.id)
+      toast.error(
+        primeira && !erros.mes
+          ? `Revise os campos marcados em ${ROTULO_UTILIDADE[primeira.id]}.`
+          : 'Revise os campos marcados.'
+      )
       return
     }
     try {
@@ -255,15 +293,18 @@ export function ContaDialog({
         onSubmit={(e) => {
           e.preventDefault()
           e.stopPropagation()
-          void salvar()
+          if (passoAPasso && !ultimaAba) setAba(ABAS[posAba + 1].id)
+          else void salvar()
         }}
         saving={gravar.isPending}
-        saveLabel="Salvar"
+        saveLabel={passoAPasso ? (ultimaAba ? 'Salvar conta' : 'Próxima') : 'Salvar'}
         readOnly={somenteLeitura}
       >
         <p className="text-sm text-muted-foreground">
           {nomeLoja} · uma fatura por utilidade, com o mês de referência e o período de leitura. A
           tarifa é o valor ÷ o consumo de cada fatura (na energia, de cada parcela).
+          {passoAPasso &&
+            ' Passe pelas utilidades com Próxima; deixe em branco a que a loja não tem.'}
         </p>
 
         <FormSection title="Pagamento">
@@ -297,7 +338,33 @@ export function ContaDialog({
           </div>
         </FormSection>
 
-        {UTILIDADES.map(secaoUtilidade)}
+        <Tabs
+          value={aba}
+          onValueChange={(v) => setAba(v as Utilidade)}
+          className="flex min-w-0 flex-col gap-4"
+        >
+          {/* Se as abas não couberem (celular estreito), a lista rola para o lado. */}
+          <div className="-mx-1 overflow-x-auto px-1 pb-0.5">
+            <Tabs.List aria-label="Faturas da conta">
+              {ABAS.map((a) => (
+                <Tabs.Trigger key={a.id} value={a.id}>
+                  <span className="sm:hidden">{a.curto}</span>
+                  <span className="hidden sm:inline">{ROTULO_UTILIDADE[a.id]}</span>
+                  {abasComErro.has(a.id) && (
+                    <span className="h-2 w-2 rounded-full bg-destructive">
+                      <span className="sr-only">(com erro)</span>
+                    </span>
+                  )}
+                </Tabs.Trigger>
+              ))}
+            </Tabs.List>
+          </div>
+          {ABAS.map((a) => (
+            <Tabs.Content key={a.id} value={a.id} className="flex flex-col gap-4">
+              {secaoUtilidade(a.id)}
+            </Tabs.Content>
+          ))}
+        </Tabs>
 
         {errosVisiveis.geral && (
           <p

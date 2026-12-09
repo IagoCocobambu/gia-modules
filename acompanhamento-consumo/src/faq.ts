@@ -205,6 +205,12 @@ Meses do período sem conta aparecem como **pendentes**.
 Clique em **Cadastrar** na linha pendente para lançar a conta daquele mês. Um mês que já tem
 conta é aberto para **editar** (clique na linha); o mês de pagamento não muda na edição.
 
+O formulário tem o **mês de pagamento** e o total no alto e **uma aba por utilidade**
+(Energia, Água, Gás de cozinha, Gás do ar). Na conta nova, **Próxima** passa de aba em aba e,
+na última, vira **Salvar conta**; dá para clicar direto em qualquer aba. Um Salvar grava
+todas as utilidades. Se algo estiver errado, a tela abre a aba do problema e marca a aba com
+um **ponto vermelho**.
+
 ## Regras do formulário
 
 - Utilidade em branco fica de fora. Utilidade preenchida precisa do mês de referência, do

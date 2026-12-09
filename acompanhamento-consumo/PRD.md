@@ -75,7 +75,10 @@ e o evento da auditoria (padrão 13). Homologação e produção usam o mesmo DW
    abre o **assistente** (proposta B): uma fatura por passo, a fatura ao lado dos campos que a
    IA preencheu, o que ela não leu destacado → **Confirmar e próxima** → **Revisar e enviar**
    (por mês de pagamento, com repetidas e contas já gravadas avisadas) → **Enviar** grava
-   todos os meses numa transação só (handler `gravar-faturas`).
+   todos os meses numa transação só (handler `gravar-faturas`). À mão: **Nova conta** ou
+   **Cadastrar** na linha pendente → mês de pagamento no alto e uma aba por utilidade
+   (Energia, Água, Gás de cozinha, Gás do ar); a conta nova vai de aba em aba com **Próxima**
+   até **Salvar conta**; erro abre a aba do problema.
 5. **Acompanhar a meta**: Painel → cartões e grade do período.
 6. **Comparar a água da rede**: Análise de Água → escolhe as lojas → Variação ou Redução.
 7. **Ver quem alterou**: Auditoria → filtra por tela e ação → abre o antes e o depois.

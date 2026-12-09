@@ -22,10 +22,14 @@ do DW (`acompanhamento_consumos`).
   reserva `gemini-3.1-flash-lite` quando o principal está sobrecarregado, e o assistente tenta
   de novo sozinho (até 3 vezes) quando a IA responde 503.
 - Configurações da loja em **4 abas** do SDK (Lançamento, Medidores — relógios de água e gás e
-  medidores de energia —, Mapa de calor, Metas), escolha C das propostas.
+  medidores de energia —, Mapa de calor, Metas), escolha C das propostas. Um Salvar grava
+  todas; erro abre a aba do problema; na loja sem configuração, **Próxima** leva de aba em aba
+  até **Salvar configuração**.
+- Conta do mês (Nova conta, Editar) com **uma aba por utilidade** (Energia, Água, Gás de
+  cozinha, Gás do ar), como as Configurações; o mês de pagamento e o total ficam acima das
+  abas. Na conta nova, **Próxima** passa pelas utilidades até **Salvar conta**.
 - Barras de rolagem finas (~4 px, sem setas) no módulo inteiro: tabelas, abas, gráficos,
-  janelas e listas suspensas (a `ROLAGEM_FINA` do Plano de Adega). Um Salvar grava todas; erro abre a aba do
-  problema; na loja sem configuração, **Próxima** leva de aba em aba até **Salvar configuração**.
+  janelas e listas suspensas (a `ROLAGEM_FINA` do Plano de Adega).
 - **Ler de novo** também na fatura já lida (embaixo dos campos); se a pessoa já mudou ou
   preencheu algum campo, a tela pergunta antes de trocar pelo que a IA ler.
 - Faturamento ausente é avisado, não mostrado como zero.
