@@ -1,6 +1,16 @@
 import { useState, type ReactNode } from 'react'
 import { AlertTriangle } from 'lucide-react'
-import { DatePicker, Field, FormModal, FormSection, Input, Modal, Tabs, toast } from '@gia-cb/ui'
+import {
+  DatePicker,
+  Field,
+  FormModal,
+  FormSection,
+  Input,
+  Modal,
+  Switch,
+  Tabs,
+  toast,
+} from '@gia-cb/ui'
 import { logAudit } from '@gia-cb/sdk/audit'
 import { useGravarConta } from '../api/acompanhamento-consumo'
 import {
@@ -124,6 +134,33 @@ export function ContaDialog({
 
   const setCampo = (k: ChaveCampo, v: string) => setForm((f) => comCampo(f, k, v))
 
+  // Mercado livre: ligado quando a conta já tem o par do mercado livre. Desligar esvazia o par
+  // (não vai no Salvar) e guarda o que foi digitado, para voltar se ligar de novo.
+  const [comML, setComML] = useState(
+    () =>
+      valorDoCampo(form, 'energiaML.consumo').trim() !== '' ||
+      valorDoCampo(form, 'energiaML.valor').trim() !== ''
+  )
+  const [mlGuardado, setMlGuardado] = useState({ consumo: '', valor: '' })
+  const ligarML = (ligar: boolean) => {
+    setComML(ligar)
+    if (ligar) {
+      setForm((f) =>
+        comCampo(
+          comCampo(f, 'energiaML.consumo', mlGuardado.consumo),
+          'energiaML.valor',
+          mlGuardado.valor
+        )
+      )
+    } else {
+      setMlGuardado({
+        consumo: valorDoCampo(form, 'energiaML.consumo'),
+        valor: valorDoCampo(form, 'energiaML.valor'),
+      })
+      setForm((f) => comCampo(comCampo(f, 'energiaML.consumo', ''), 'energiaML.valor', ''))
+    }
+  }
+
   const salvar = async () => {
     setTentou(true)
     const { entrada } = validarConta(form, { novo, origem, mesesComConta })
@@ -240,7 +277,7 @@ export function ContaDialog({
       title={ROTULO_UTILIDADE[u]}
       help={
         u === 'energia'
-          ? 'Uma fatura de energia: o período é um só; consumo e valor da concessionária e do mercado livre em separado. Deixe em branco o que a loja não tem.'
+          ? 'Uma fatura de energia: o período é um só, com o consumo e o valor da concessionária. Se a loja também compra energia no mercado livre, ligue o mercado livre e informe o consumo e o valor dele em separado.'
           : 'Deixe em branco se a loja não tem esta conta no mês.'
       }
     >
@@ -258,12 +295,30 @@ export function ContaDialog({
             </div>
             {tarifaDoPar('energia.consumo', 'energia.valor', 'energia')}
           </Bloco>
-          <Bloco titulo="Mercado livre">
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {campoNumero('energiaML.consumo', `Consumo (${UNIDADE.energia})`)}
-              {campoNumero('energiaML.valor', 'Valor (R$)')}
-            </div>
-            {tarifaDoPar('energiaML.consumo', 'energiaML.valor', 'energia')}
+          <Bloco
+            titulo="Mercado livre"
+            acao={
+              <Switch
+                checked={comML}
+                onCheckedChange={ligarML}
+                disabled={somenteLeitura}
+                aria-label="A loja tem energia do mercado livre neste mês"
+              />
+            }
+          >
+            {comML ? (
+              <>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {campoNumero('energiaML.consumo', `Consumo (${UNIDADE.energia})`)}
+                  {campoNumero('energiaML.valor', 'Valor (R$)')}
+                </div>
+                {tarifaDoPar('energiaML.consumo', 'energiaML.valor', 'energia')}
+              </>
+            ) : (
+              <p className="text-xs text-muted-foreground">
+                Desligado: sem energia do mercado livre neste mês.
+              </p>
+            )}
           </Bloco>
         </div>
       ) : (
@@ -403,12 +458,24 @@ export function ContaDialog({
   )
 }
 
-function Bloco({ titulo, children }: { titulo: string; children: ReactNode }) {
+function Bloco({
+  titulo,
+  acao,
+  children,
+}: {
+  titulo: string
+  /** Controle à direita do título (ex.: o switch do mercado livre). */
+  acao?: ReactNode
+  children: ReactNode
+}) {
   return (
-    <div className="flex flex-col gap-2 rounded-lg border border-border p-3">
-      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-        {titulo}
-      </p>
+    <div className="flex flex-col gap-2 self-start rounded-lg border border-border p-3">
+      <div className="flex min-h-6 items-center justify-between gap-2">
+        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          {titulo}
+        </p>
+        {acao}
+      </div>
       {children}
     </div>
   )

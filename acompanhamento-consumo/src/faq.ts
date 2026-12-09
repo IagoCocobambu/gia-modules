@@ -215,7 +215,10 @@ um **ponto vermelho**.
 
 - Utilidade em branco fica de fora. Utilidade preenchida precisa do mês de referência, do
   início e do fim da leitura (início antes do fim), do consumo **e** do valor.
-- A energia tem um período de leitura só, com concessionária e mercado livre em separado.
+- A energia tem um período de leitura só, com concessionária e mercado livre em separado. O
+  mercado livre tem um **botão liga e desliga**: ligue quando a loja também tem energia do
+  mercado livre no mês, e aparecem o consumo e o valor dele. Desligado, ele não entra na conta
+  (o que foi digitado volta se ligar de novo antes de salvar).
 - Numa conta já gravada, não dá para apagar a fatura de uma utilidade pela edição.
 - Números negativos não são aceitos. O mês de pagamento não pode passar do mês atual.
 
