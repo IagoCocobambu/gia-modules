@@ -119,7 +119,7 @@ export function DashboardPrecoView() {
   let conteudo
   if (erro && !carregando) {
     conteudo = (
-      <div className="flex min-h-0 flex-1 justify-center overflow-y-auto px-4 py-12">
+      <div className="custom-scrollbar flex min-h-0 flex-1 justify-center overflow-y-auto px-4 py-12">
         <MensagemErro
           erro={erro}
           origem="Plano de preço (DW)"
@@ -129,7 +129,7 @@ export function DashboardPrecoView() {
     )
   } else if (!consulta && operacoesQuery.error) {
     conteudo = (
-      <div className="flex min-h-0 flex-1 justify-center overflow-y-auto px-4 py-12">
+      <div className="custom-scrollbar flex min-h-0 flex-1 justify-center overflow-y-auto px-4 py-12">
         <MensagemErro
           erro={operacoesQuery.error}
           origem="Operações do seu acesso"
@@ -221,7 +221,7 @@ export function DashboardPrecoView() {
         ref={setArea}
         className={cn(
           'flex h-full flex-col gap-3',
-          compacto ? 'overflow-y-auto' : 'overflow-hidden'
+          compacto ? 'custom-scrollbar overflow-y-auto' : 'overflow-hidden'
         )}
       >
         <FiltrosBar

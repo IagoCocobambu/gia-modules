@@ -70,7 +70,9 @@ export function CartaoPainel({
         data-tour={tourId}
         className={cn(
           'group/cartao flex min-w-0 flex-col gap-2 rounded-lg border border-border bg-surface p-3 sm:p-4',
-          cheia ? cn('min-h-0 flex-1 gap-3', compacto && 'overflow-y-auto') : className
+          cheia
+            ? cn('min-h-0 flex-1 gap-3', compacto && 'custom-scrollbar overflow-y-auto')
+            : className
         )}
       >
         {/* No celular: título e botão na 1ª linha, a ação (o seletor) embaixo, na largura

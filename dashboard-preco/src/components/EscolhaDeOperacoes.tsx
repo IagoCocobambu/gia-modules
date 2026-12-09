@@ -335,7 +335,7 @@ export function EscolhaDeOperacoes({
               />
             </div>
 
-            <div className="min-h-0 flex-1 overflow-y-auto p-2">
+            <div className="custom-scrollbar min-h-0 flex-1 overflow-y-auto p-2">
               {visiveis.length === 0 && (
                 <p className="px-2 py-3 text-sm text-muted-foreground">
                   Nenhuma operação encontrada.

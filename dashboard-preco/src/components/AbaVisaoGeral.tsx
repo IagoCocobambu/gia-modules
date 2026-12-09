@@ -459,7 +459,7 @@ export function AbaVisaoGeral({
         // `relative`: os elementos `absolute` das tabelas ficam presos aqui dentro (ver o
         // comentário da AbaVisaoGeral do Dashboard de Contas).
         '@container relative',
-        compacto ? 'shrink-0' : 'min-h-0 flex-1 overflow-y-auto pr-1'
+        compacto ? 'shrink-0' : 'custom-scrollbar min-h-0 flex-1 overflow-y-auto pr-1'
       )}
       data-tour={comTour ? 'dashboard-preco-visao' : undefined}
     >

@@ -13,6 +13,10 @@
   - Q-02: a `ROLAGEM_FINA` saiu do `WidthFrame` e de `helpers.ts`. O corpo da tabela usa a barra do
     design system (`custom-scrollbar`, 8 px, trilho transparente), escolha do usuário depois de ver
     os prints.
+    As outras áreas que rolam e são do módulo — o painel da Visão geral, a lista de operações, o
+    resumo das colunas (Comparativos), os estados vazios e de erro e a página no celular —, que a
+    `ROLAGEM_FINA` também deixava finas, passaram a usar a mesma `custom-scrollbar` do SDK (sem ela
+    voltavam à barra do navegador, com setas). Conferido no `gia dev` na alpha.74.
 
 ## 0.1.0 — 30/11/2026
 

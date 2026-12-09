@@ -86,7 +86,7 @@ export function CartoesDoResumo({
 
   return (
     <div
-      className="flex shrink-0 snap-x gap-2 overflow-x-auto pb-1"
+      className="custom-scrollbar flex shrink-0 snap-x gap-2 overflow-x-auto pb-1"
       aria-label="Resumo das colunas da comparação, do maior Ganho R$ para o menor"
       data-tour="dashboard-preco-resumo-colunas"
     >
