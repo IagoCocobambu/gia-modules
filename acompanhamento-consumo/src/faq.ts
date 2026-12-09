@@ -344,6 +344,17 @@ de 1.000 registros, a lista mostra os mais novos e avisa.
       id: 'configuracoes',
       title: 'Configurações da loja',
       content: `
+## As abas
+
+As configurações ficam em **5 abas**: **Lançamento**, **Relógios**, **Medidores de energia**,
+**Mapa de calor** e **Metas** (no celular, os nomes encurtam e as abas rolam para o lado). Mude
+o que precisar em qualquer aba e clique em **Salvar** uma vez só: ele grava todas as abas
+juntas. Se algum campo estiver errado, a tela abre a aba do problema, e a aba ganha um ponto
+vermelho.
+
+Na **loja sem configuração**, o botão principal vira **Próxima** e leva de aba em aba; na
+última, vira **Salvar configuração**. Até salvar, valem os valores padrão.
+
 ## O que se configura
 
 - **Modo de lançamento** de cada utilidade: leitura ou consumo.

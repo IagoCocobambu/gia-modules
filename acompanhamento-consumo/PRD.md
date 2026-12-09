@@ -79,7 +79,9 @@ e o evento da auditoria (padrão 13). Homologação e produção usam o mesmo DW
 5. **Acompanhar a meta**: Painel → cartões e grade do período.
 6. **Comparar a água da rede**: Análise de Água → escolhe as lojas → Variação ou Redução.
 7. **Ver quem alterou**: Auditoria → filtra por tela e ação → abre o antes e o depois.
-8. **Configurar a loja**: engrenagem → modo, relógios, medidores, referências, limites, metas.
+8. **Configurar a loja**: engrenagem → 5 abas (Lançamento, Relógios, Medidores de energia, Mapa
+   de calor, Metas) e um Salvar para todas; erro abre a aba do problema; loja sem configuração
+   vai de aba em aba com Próxima.
 
 ## 6. Permissões
 

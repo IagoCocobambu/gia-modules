@@ -201,7 +201,7 @@ com a leitura de faturas por IA.
 | Tabela do Diário                                                                 | SDK — `DataReport`                                                                                                         | usar do SDK; padrões 6 e 21                                                                                                   | —                                         |
 | Novo lançamento / editar dia                                                     | SDK — `FormModal` + `FormSection`; `ConfirmDialog` para os avisos (R11, R14)                                               | usar do SDK                                                                                                                   | —                                         |
 | Excluir dia (lixeira na linha)                                                   | SDK — `ConfirmDialog`                                                                                                      | usar do SDK                                                                                                                   | —                                         |
-| Configurações da loja (em etapas, pedido de 09/12/2026)                          | SDK — `FormModal` + `FormSection` + `Switch` + `SegmentedControl`; `Tabs`; **não existe** componente de etapas             | **a decidir** (recomendada B: bolinhas do assistente; hoje A, o formulário do SDK)                                            | `configuracoes-propostas.html`            |
+| Configurações da loja (em abas)                                                  | SDK — `FormModal` + `Tabs` + `FormSection` + `Switch` + `SegmentedControl`                                                 | **C** (escolhida em 09/12/2026): 5 abas do `Tabs` do SDK dentro do `FormModal`                                                | `configuracoes-propostas.html`            |
 | Importar planilha                                                                | SDK — `ImportPreviewModal`                                                                                                 | usar do SDK; a leitura do formato do legado é do módulo                                                                       | —                                         |
 | Trocas de medidor                                                                | SDK — `Modal` + `DataReport` + `FormModal`                                                                                 | usar do SDK                                                                                                                   | —                                         |
 | Conta do mês à mão (Nova conta, Editar)                                          | SDK — `FormModal` + `FormSection`                                                                                          | usar do SDK                                                                                                                   | —                                         |
@@ -216,6 +216,20 @@ com a leitura de faturas por IA.
 | Dica (tooltip só com mouse)                                                      | workspace — padrão 2 (`Dica`)                                                                                              | cópia da referência                                                                                                           | —                                         |
 | Estado vazio                                                                     | SDK — `EmptyState`                                                                                                         | usar do SDK                                                                                                                   | —                                         |
 | Histórico de alterações (§16)                                                    | SDK — `logAudit` (navegador) e trigger (só no banco do portal)                                                             | trilha `consumo_auditoria_eventos` no DW, gravada pelo handler na mesma transação + `logAudit` (**D08**)                      | Q-01                                      |
+
+**Configurações da loja — C** (escolha do usuário, 09/12/2026, entre as cinco de
+`docs/artefatos/configuracoes-propostas.html`; a recomendada era a B):
+
+- **Só peças do SDK**: o `FormModal` (3xl) de sempre, com o `Tabs` logo abaixo da linha da
+  última alteração. Nenhum componente novo.
+- **5 abas**: Lançamento, Relógios (água e gás de cozinha), Medidores de energia, Mapa de calor
+  (referências e limites de cor) e Metas (em % e diárias). No celular, rótulos curtos e a
+  lista rola para o lado.
+- **Um Salvar** grava todas as abas (`gravar-configuracoes`, uma transação). Erro de validação
+  abre a primeira aba com erro, na ordem das abas, e marca a aba com um ponto vermelho.
+- **Loja sem configuração**: o botão do `FormModal` vira **Próxima** (`saveLabel`) e avança
+  de aba em aba; na última, **Salvar configuração**. O `FormModal` não tem botão Anterior: para
+  voltar, a pessoa clica na aba.
 
 **Assistente de faturas — B** (escolha do usuário, 08/12/2026, entre as cinco de
 `docs/artefatos/assistente-faturas-propostas.html`; a recomendada era a A):

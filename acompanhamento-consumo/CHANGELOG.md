@@ -21,6 +21,9 @@ do DW (`acompanhamento_consumos`).
 - Leitura por IA resistente a pico de uso no Google: modelo padrão `gemini-3.5-flash-lite`,
   reserva `gemini-3.1-flash-lite` quando o principal está sobrecarregado, e o assistente tenta
   de novo sozinho (até 3 vezes) quando a IA responde 503.
+- Configurações da loja em **5 abas** do SDK (Lançamento, Relógios, Medidores de energia, Mapa
+  de calor, Metas), escolha C das propostas. Um Salvar grava todas; erro abre a aba do
+  problema; na loja sem configuração, **Próxima** leva de aba em aba até **Salvar configuração**.
 - **Ler de novo** também na fatura já lida (embaixo dos campos); se a pessoa já mudou ou
   preencheu algum campo, a tela pergunta antes de trocar pelo que a IA ler.
 - Faturamento ausente é avisado, não mostrado como zero.

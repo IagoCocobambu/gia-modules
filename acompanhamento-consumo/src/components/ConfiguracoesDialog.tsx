@@ -10,6 +10,7 @@ import {
   SegmentedControl,
   Spinner,
   Switch,
+  Tabs,
   toast,
 } from '@gia-cb/ui'
 import { cn } from '@gia-cb/ui/cn'
@@ -79,6 +80,24 @@ interface FormConfig {
 }
 
 type Erros = Record<string, string>
+
+/** As abas, na ordem do passo a passo da loja sem configuração. */
+const ABAS = [
+  { id: 'lancamento', rotulo: 'Lançamento', curto: 'Lançamento' },
+  { id: 'relogios', rotulo: 'Relógios', curto: 'Relógios' },
+  { id: 'medidores', rotulo: 'Medidores de energia', curto: 'Medidores' },
+  { id: 'mapa', rotulo: 'Mapa de calor', curto: 'Mapa' },
+  { id: 'metas', rotulo: 'Metas', curto: 'Metas' },
+] as const
+type Aba = (typeof ABAS)[number]['id']
+
+/** Aba onde fica o campo de cada chave de erro de `validar`. */
+function abaDoCampo(chave: string): Aba {
+  if (chave.startsWith('nomesAgua') || chave.startsWith('nomesGasCozinha')) return 'relogios'
+  if (chave.startsWith('medidor')) return 'medidores'
+  if (chave.startsWith('referencias') || chave.startsWith('limites')) return 'mapa'
+  return 'metas'
+}
 
 const porU = <T,>(f: (u: Utilidade) => T) =>
   Object.fromEntries(UTILIDADES.map((u) => [u, f(u)])) as PorUtilidade<T>
@@ -252,16 +271,28 @@ function Formulario({
   const [tentou, setTentou] = useState(false)
   const [erroSalvar, setErroSalvar] = useState<unknown>(null)
   const recusaDeTeste = ehRecusaDeAmbienteDeTeste(erroSalvar)
+  const [aba, setAba] = useState<Aba>('lancamento')
+  // Loja sem configuração: as abas viram um passo a passo (Próxima até a última).
+  const nova = !dados.config.existe
+  const posAba = ABAS.findIndex((a) => a.id === aba)
+  const ultimaAba = posAba === ABAS.length - 1
 
   const { erros } = validar(f)
   const erro = (k: string) => (tentou ? erros[k] : undefined)
+  const abasComErro = new Set(tentou ? Object.keys(erros).map(abaDoCampo) : [])
   const modosMudaram = UTILIDADES.some((u) => f.lancarConsumo[u] !== dados.config.lancarConsumo[u])
 
   const salvar = async () => {
     setTentou(true)
     const v = validar(f)
     if (!v.config) {
-      toast.error('Revise os campos marcados.')
+      // Leva à primeira aba com erro, na ordem das abas.
+      const comErro = new Set(Object.keys(v.erros).map(abaDoCampo))
+      const primeira = ABAS.find((a) => comErro.has(a.id))
+      if (primeira) setAba(primeira.id)
+      toast.error(
+        primeira ? `Revise os campos marcados em ${primeira.rotulo}.` : 'Revise os campos marcados.'
+      )
       return
     }
     try {
@@ -357,278 +388,319 @@ function Formulario({
         onSubmit={(e) => {
           e.preventDefault()
           e.stopPropagation()
-          void salvar()
+          if (nova && !ultimaAba) setAba(ABAS[posAba + 1].id)
+          else void salvar()
         }}
         saving={gravar.isPending}
+        saveLabel={nova ? (ultimaAba ? 'Salvar configuração' : 'Próxima') : 'Salvar'}
       >
         <p className="text-sm text-muted-foreground">
           {c.existe
             ? `Última alteração por ${c.atualizadoPor || 'usuário não informado'} em ${fmtDataHora(c.atualizadoEm)}.`
-            : 'Esta loja ainda não tem configuração gravada: valem os valores padrão abaixo. Ao salvar, eles passam a ser os da loja.'}{' '}
+            : 'Esta loja ainda não tem configuração gravada: valem os valores padrão. Confira aba por aba com Próxima; ao salvar, eles passam a ser os da loja.'}{' '}
           Toda alteração vai para a Auditoria.
         </p>
 
-        <div data-tour="acompanhamento-consumo-config-modo">
-          <FormSection
-            title="Modo de lançamento"
-            help="Leitura: a loja digita o número do relógio e o consumo do dia é a diferença para o dia anterior. Consumo: a loja digita o consumo do dia, e a leitura é montada somando à anterior."
-          >
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {UTILIDADES.map((u) => (
-                <div key={u} className="flex flex-col gap-1.5">
-                  <span className="text-sm font-medium text-foreground">{ROTULO_UTILIDADE[u]}</span>
-                  <SegmentedControl
-                    value={f.lancarConsumo[u] ? 'consumo' : 'leitura'}
-                    onChange={(v) =>
-                      setF((x) => ({
-                        ...x,
-                        lancarConsumo: { ...x.lancarConsumo, [u]: v === 'consumo' },
-                      }))
-                    }
-                    ariaLabel={`Modo de lançamento de ${ROTULO_UTILIDADE[u].toLowerCase()}`}
-                    options={[
-                      { value: 'leitura', label: 'Leitura do relógio' },
-                      { value: 'consumo', label: 'Consumo do dia' },
-                    ]}
-                  />
-                </div>
-              ))}
-            </div>
-            <Aviso destaque={modosMudaram}>
-              Mudar o modo vale para os próximos lançamentos: o que já foi gravado não é reescrito.
-            </Aviso>
-          </FormSection>
-        </div>
-
-        <FormSection
-          title="Relógios de água"
-          help="Para a loja com mais de um relógio de água: o diário pede a leitura de cada um, e o total da loja é a soma deles."
-          action={
-            <Switch
-              checked={f.multiAgua}
-              onCheckedChange={(v) => setF((x) => ({ ...x, multiAgua: v }))}
-              aria-label="Somar vários relógios de água"
-            />
-          }
+        <Tabs
+          value={aba}
+          onValueChange={(v) => setAba(v as Aba)}
+          className="flex min-w-0 flex-col gap-4"
         >
-          <Recolhe aberto={f.multiAgua}>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {nomes('nomesAgua', 'Relógio')}
-            </div>
-          </Recolhe>
-          {!f.multiAgua && (
-            <p className="text-xs text-muted-foreground">Desligado: um relógio só de água.</p>
-          )}
-        </FormSection>
-
-        <FormSection
-          title="Relógios de gás de cozinha"
-          help="Para a loja com dois relógios de gás de cozinha: o total é a soma dos dois."
-          action={
-            <Switch
-              checked={f.multiGasCozinha}
-              onCheckedChange={(v) => setF((x) => ({ ...x, multiGasCozinha: v }))}
-              aria-label="Somar dois relógios de gás de cozinha"
-            />
-          }
-        >
-          <Recolhe aberto={f.multiGasCozinha}>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {nomes('nomesGasCozinha', 'Relógio')}
-            </div>
-          </Recolhe>
-          {!f.multiGasCozinha && (
-            <p className="text-xs text-muted-foreground">
-              Desligado: um relógio só de gás de cozinha.
-            </p>
-          )}
-        </FormSection>
-
-        <FormSection
-          title="Medidores internos de energia"
-          help="Para a loja com mais de um medidor de energia (cozinha, bar, shopping…): o diário pede a leitura de cada um, e o total de energia da loja é a soma deles. Os medidores seguem o modo de lançamento da energia."
-          action={
-            <Switch
-              checked={f.multiEnergia}
-              onCheckedChange={(v) => setF((x) => ({ ...x, multiEnergia: v }))}
-              aria-label="Controlar medidores internos de energia"
-            />
-          }
-        >
-          <Recolhe aberto={f.multiEnergia}>
-            <div className="flex flex-col gap-2">
-              {f.medidores.length === 0 && (
-                <p className="text-sm text-muted-foreground">Nenhum medidor cadastrado.</p>
-              )}
-              {f.medidores.map((m) => (
-                <div
-                  key={m.chave}
-                  className={cn(
-                    'flex flex-col gap-3 rounded-lg border border-border p-3 transition-opacity duration-fast',
-                    !m.ativo && 'opacity-60'
+          {/* No celular as 5 abas não cabem: a lista rola para o lado, com rótulos curtos. */}
+          <div className="-mx-1 overflow-x-auto px-1 pb-0.5 [scrollbar-width:thin]">
+            <Tabs.List aria-label="Partes da configuração">
+              {ABAS.map((a) => (
+                <Tabs.Trigger key={a.id} value={a.id}>
+                  <span className="sm:hidden">{a.curto}</span>
+                  <span className="hidden sm:inline">{a.rotulo}</span>
+                  {abasComErro.has(a.id) && (
+                    <span className="h-2 w-2 rounded-full bg-destructive">
+                      <span className="sr-only">(com erro)</span>
+                    </span>
                   )}
-                >
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_6rem]">
-                    <Field label="Nome" error={erro(`medidor.${m.chave}.nome`)}>
-                      {(p) => (
-                        <Input
-                          {...p}
-                          value={m.nome}
-                          maxLength={80}
-                          invalid={!!erro(`medidor.${m.chave}.nome`)}
-                          onChange={(e) => setMedidor(m.chave, { nome: e.target.value })}
-                        />
-                      )}
-                    </Field>
-                    <Field label="Ordem" error={erro(`medidor.${m.chave}.ordem`)}>
-                      {(p) => (
-                        <Input
-                          {...p}
-                          inputMode="numeric"
-                          value={m.ordem}
-                          invalid={!!erro(`medidor.${m.chave}.ordem`)}
-                          onChange={(e) => setMedidor(m.chave, { ordem: e.target.value })}
-                        />
-                      )}
-                    </Field>
-                  </div>
-                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <p className="text-xs text-muted-foreground">
-                      {m.ativo
-                        ? `Modo: ${f.lancarConsumo.energia ? 'consumo do dia' : 'leitura do relógio'}, o mesmo da energia.`
-                        : `Modo: ${m.lancarConsumo ? 'consumo do dia' : 'leitura do relógio'}.`}
-                    </p>
-                    {m.id === undefined ? (
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        className="h-11 sm:h-9"
-                        onClick={() =>
+                </Tabs.Trigger>
+              ))}
+            </Tabs.List>
+          </div>
+
+          <Tabs.Content value="lancamento" className="flex flex-col gap-4">
+            <div data-tour="acompanhamento-consumo-config-modo">
+              <FormSection
+                title="Modo de lançamento"
+                help="Leitura: a loja digita o número do relógio e o consumo do dia é a diferença para o dia anterior. Consumo: a loja digita o consumo do dia, e a leitura é montada somando à anterior."
+              >
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {UTILIDADES.map((u) => (
+                    <div key={u} className="flex flex-col gap-1.5">
+                      <span className="text-sm font-medium text-foreground">
+                        {ROTULO_UTILIDADE[u]}
+                      </span>
+                      <SegmentedControl
+                        value={f.lancarConsumo[u] ? 'consumo' : 'leitura'}
+                        onChange={(v) =>
                           setF((x) => ({
                             ...x,
-                            medidores: x.medidores.filter((y) => y.chave !== m.chave),
+                            lancarConsumo: { ...x.lancarConsumo, [u]: v === 'consumo' },
                           }))
                         }
-                      >
-                        <Trash2 className="h-4 w-4" aria-hidden />
-                        Remover
-                      </Button>
-                    ) : m.ativo ? (
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        className="h-11 sm:h-9"
-                        onClick={() => setMedidor(m.chave, { ativo: false })}
-                      >
-                        <Trash2 className="h-4 w-4" aria-hidden />
-                        Desativar
-                      </Button>
-                    ) : (
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        className="h-11 sm:h-9"
-                        onClick={() => setMedidor(m.chave, { ativo: true })}
-                      >
-                        <Undo2 className="h-4 w-4" aria-hidden />
-                        Reativar
-                      </Button>
-                    )}
-                  </div>
-                  {!m.ativo && (
-                    <p className="text-xs text-muted-foreground">
-                      {m.desativadoEm
-                        ? `Desativado em ${fmtDataHora(m.desativadoEm)}${m.desativadoPor ? ` por ${m.desativadoPor}` : ''}. `
-                        : 'Será desativado ao salvar. '}
-                      As leituras antigas continuam guardadas; o diário deixa de pedir este medidor.
-                    </p>
-                  )}
+                        ariaLabel={`Modo de lançamento de ${ROTULO_UTILIDADE[u].toLowerCase()}`}
+                        options={[
+                          { value: 'leitura', label: 'Leitura do relógio' },
+                          { value: 'consumo', label: 'Consumo do dia' },
+                        ]}
+                      />
+                    </div>
+                  ))}
                 </div>
-              ))}
-              {erro('medidores') && <p className="text-sm text-destructive">{erro('medidores')}</p>}
-              <Button
-                type="button"
-                variant="secondary"
-                className="h-11 self-start sm:h-9"
-                disabled={f.medidores.length >= MAX_MEDIDORES}
-                onClick={() => {
-                  const ordem =
-                    f.medidores.reduce((mx, m) => Math.max(mx, Number(m.ordem) || 0), 0) + 1
-                  setF((x) => ({
-                    ...x,
-                    medidores: [
-                      ...x.medidores,
-                      {
-                        chave: proximaChave,
-                        nome: '',
-                        ordem: String(ordem),
-                        ativo: true,
-                        lancarConsumo: false,
-                        desativadoEm: null,
-                        desativadoPor: null,
-                      },
-                    ],
-                  }))
-                  setProximaChave((k) => k - 1)
-                }}
+                <Aviso destaque={modosMudaram}>
+                  Mudar o modo vale para os próximos lançamentos: o que já foi gravado não é
+                  reescrito.
+                </Aviso>
+              </FormSection>
+            </div>
+          </Tabs.Content>
+
+          <Tabs.Content value="relogios" className="flex flex-col gap-4">
+            <FormSection
+              title="Relógios de água"
+              help="Para a loja com mais de um relógio de água: o diário pede a leitura de cada um, e o total da loja é a soma deles."
+              action={
+                <Switch
+                  checked={f.multiAgua}
+                  onCheckedChange={(v) => setF((x) => ({ ...x, multiAgua: v }))}
+                  aria-label="Somar vários relógios de água"
+                />
+              }
+            >
+              <Recolhe aberto={f.multiAgua}>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {nomes('nomesAgua', 'Relógio')}
+                </div>
+              </Recolhe>
+              {!f.multiAgua && (
+                <p className="text-xs text-muted-foreground">Desligado: um relógio só de água.</p>
+              )}
+            </FormSection>
+
+            <FormSection
+              title="Relógios de gás de cozinha"
+              help="Para a loja com dois relógios de gás de cozinha: o total é a soma dos dois."
+              action={
+                <Switch
+                  checked={f.multiGasCozinha}
+                  onCheckedChange={(v) => setF((x) => ({ ...x, multiGasCozinha: v }))}
+                  aria-label="Somar dois relógios de gás de cozinha"
+                />
+              }
+            >
+              <Recolhe aberto={f.multiGasCozinha}>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {nomes('nomesGasCozinha', 'Relógio')}
+                </div>
+              </Recolhe>
+              {!f.multiGasCozinha && (
+                <p className="text-xs text-muted-foreground">
+                  Desligado: um relógio só de gás de cozinha.
+                </p>
+              )}
+            </FormSection>
+          </Tabs.Content>
+
+          <Tabs.Content value="medidores" className="flex flex-col gap-4">
+            <FormSection
+              title="Medidores internos de energia"
+              help="Para a loja com mais de um medidor de energia (cozinha, bar, shopping…): o diário pede a leitura de cada um, e o total de energia da loja é a soma deles. Os medidores seguem o modo de lançamento da energia."
+              action={
+                <Switch
+                  checked={f.multiEnergia}
+                  onCheckedChange={(v) => setF((x) => ({ ...x, multiEnergia: v }))}
+                  aria-label="Controlar medidores internos de energia"
+                />
+              }
+            >
+              <Recolhe aberto={f.multiEnergia}>
+                <div className="flex flex-col gap-2">
+                  {f.medidores.length === 0 && (
+                    <p className="text-sm text-muted-foreground">Nenhum medidor cadastrado.</p>
+                  )}
+                  {f.medidores.map((m) => (
+                    <div
+                      key={m.chave}
+                      className={cn(
+                        'flex flex-col gap-3 rounded-lg border border-border p-3 transition-opacity duration-fast',
+                        !m.ativo && 'opacity-60'
+                      )}
+                    >
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_6rem]">
+                        <Field label="Nome" error={erro(`medidor.${m.chave}.nome`)}>
+                          {(p) => (
+                            <Input
+                              {...p}
+                              value={m.nome}
+                              maxLength={80}
+                              invalid={!!erro(`medidor.${m.chave}.nome`)}
+                              onChange={(e) => setMedidor(m.chave, { nome: e.target.value })}
+                            />
+                          )}
+                        </Field>
+                        <Field label="Ordem" error={erro(`medidor.${m.chave}.ordem`)}>
+                          {(p) => (
+                            <Input
+                              {...p}
+                              inputMode="numeric"
+                              value={m.ordem}
+                              invalid={!!erro(`medidor.${m.chave}.ordem`)}
+                              onChange={(e) => setMedidor(m.chave, { ordem: e.target.value })}
+                            />
+                          )}
+                        </Field>
+                      </div>
+                      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <p className="text-xs text-muted-foreground">
+                          {m.ativo
+                            ? `Modo: ${f.lancarConsumo.energia ? 'consumo do dia' : 'leitura do relógio'}, o mesmo da energia.`
+                            : `Modo: ${m.lancarConsumo ? 'consumo do dia' : 'leitura do relógio'}.`}
+                        </p>
+                        {m.id === undefined ? (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            className="h-11 sm:h-9"
+                            onClick={() =>
+                              setF((x) => ({
+                                ...x,
+                                medidores: x.medidores.filter((y) => y.chave !== m.chave),
+                              }))
+                            }
+                          >
+                            <Trash2 className="h-4 w-4" aria-hidden />
+                            Remover
+                          </Button>
+                        ) : m.ativo ? (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            className="h-11 sm:h-9"
+                            onClick={() => setMedidor(m.chave, { ativo: false })}
+                          >
+                            <Trash2 className="h-4 w-4" aria-hidden />
+                            Desativar
+                          </Button>
+                        ) : (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            className="h-11 sm:h-9"
+                            onClick={() => setMedidor(m.chave, { ativo: true })}
+                          >
+                            <Undo2 className="h-4 w-4" aria-hidden />
+                            Reativar
+                          </Button>
+                        )}
+                      </div>
+                      {!m.ativo && (
+                        <p className="text-xs text-muted-foreground">
+                          {m.desativadoEm
+                            ? `Desativado em ${fmtDataHora(m.desativadoEm)}${m.desativadoPor ? ` por ${m.desativadoPor}` : ''}. `
+                            : 'Será desativado ao salvar. '}
+                          As leituras antigas continuam guardadas; o diário deixa de pedir este
+                          medidor.
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                  {erro('medidores') && (
+                    <p className="text-sm text-destructive">{erro('medidores')}</p>
+                  )}
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    className="h-11 self-start sm:h-9"
+                    disabled={f.medidores.length >= MAX_MEDIDORES}
+                    onClick={() => {
+                      const ordem =
+                        f.medidores.reduce((mx, m) => Math.max(mx, Number(m.ordem) || 0), 0) + 1
+                      setF((x) => ({
+                        ...x,
+                        medidores: [
+                          ...x.medidores,
+                          {
+                            chave: proximaChave,
+                            nome: '',
+                            ordem: String(ordem),
+                            ativo: true,
+                            lancarConsumo: false,
+                            desativadoEm: null,
+                            desativadoPor: null,
+                          },
+                        ],
+                      }))
+                      setProximaChave((k) => k - 1)
+                    }}
+                  >
+                    <Plus className="h-4 w-4" aria-hidden />
+                    Adicionar medidor
+                  </Button>
+                </div>
+              </Recolhe>
+              {!f.multiEnergia && (
+                <p className="text-xs text-muted-foreground">
+                  Desligado: o diário não pede os medidores internos
+                  {f.medidores.some((m) => m.ativo) ? ' (os cadastrados ficam guardados)' : ''}.
+                </p>
+              )}
+            </FormSection>
+          </Tabs.Content>
+
+          <Tabs.Content value="mapa" className="flex flex-col gap-4">
+            <FormSection
+              title="Referências diárias do mapa de calor"
+              help="O consumo por dia esperado da loja. No mapa de calor, o que passa da referência fica vermelho e o que fica abaixo, verde. 0 = sem referência (sem cor)."
+            >
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                {UTILIDADES.map((u) =>
+                  numeroUtil('referencias', u, `${ROTULO_UTILIDADE[u]} (${UNIDADE[u]}/dia)`)
+                )}
+              </div>
+            </FormSection>
+
+            <FormSection
+              title="Limites de cor (%)"
+              help="A partir de quantos % de diferença para a referência a cor aparece no mapa de calor. Abaixo do limite, a célula fica sem cor. De 0 a 100."
+            >
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                {UTILIDADES.map((u) => numeroUtil('limites', u, `${ROTULO_UTILIDADE[u]} (%)`))}
+              </div>
+            </FormSection>
+          </Tabs.Content>
+
+          <Tabs.Content value="metas" className="flex flex-col gap-4">
+            <div data-tour="acompanhamento-consumo-config-metas">
+              <FormSection
+                title="Metas (%)"
+                help="A meta do mês é o consumo por R$ 1.000 vendidos do último trimestre × este %. Ex.: 95 = consumir 5% menos que no último trimestre. De 0 a 100."
               >
-                <Plus className="h-4 w-4" aria-hidden />
-                Adicionar medidor
-              </Button>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                  {UTILIDADES.map((u) => numeroUtil('metas', u, `${ROTULO_UTILIDADE[u]} (%)`))}
+                </div>
+              </FormSection>
             </div>
-          </Recolhe>
-          {!f.multiEnergia && (
-            <p className="text-xs text-muted-foreground">
-              Desligado: o diário não pede os medidores internos
-              {f.medidores.some((m) => m.ativo) ? ' (os cadastrados ficam guardados)' : ''}.
-            </p>
-          )}
-        </FormSection>
 
-        <FormSection
-          title="Referências diárias do mapa de calor"
-          help="O consumo por dia esperado da loja. No mapa de calor, o que passa da referência fica vermelho e o que fica abaixo, verde. 0 = sem referência (sem cor)."
-        >
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {UTILIDADES.map((u) =>
-              numeroUtil('referencias', u, `${ROTULO_UTILIDADE[u]} (${UNIDADE[u]}/dia)`)
-            )}
-          </div>
-        </FormSection>
-
-        <FormSection
-          title="Limites de cor (%)"
-          help="A partir de quantos % de diferença para a referência a cor aparece no mapa de calor. Abaixo do limite, a célula fica sem cor. De 0 a 100."
-        >
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {UTILIDADES.map((u) => numeroUtil('limites', u, `${ROTULO_UTILIDADE[u]} (%)`))}
-          </div>
-        </FormSection>
-
-        <div data-tour="acompanhamento-consumo-config-metas">
-          <FormSection
-            title="Metas (%)"
-            help="A meta do mês é o consumo por R$ 1.000 vendidos do último trimestre × este %. Ex.: 95 = consumir 5% menos que no último trimestre. De 0 a 100."
-          >
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              {UTILIDADES.map((u) => numeroUtil('metas', u, `${ROTULO_UTILIDADE[u]} (%)`))}
-            </div>
-          </FormSection>
-        </div>
-
-        <FormSection
-          title="Metas diárias"
-          help="Valores de referência por dia usados nas análises de água e de gás de cozinha da loja."
-        >
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            {numeroSimples('aguaMensal', 'Água — visão mensal (m³/dia)')}
-            {numeroSimples('aguaDiario', 'Água — visão diária (m³/dia)')}
-            {numeroSimples('gasCozinhaDiario', 'Gás de cozinha (m³/dia)')}
-          </div>
-        </FormSection>
+            <FormSection
+              title="Metas diárias"
+              help="Valores de referência por dia usados nas análises de água e de gás de cozinha da loja."
+            >
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                {numeroSimples('aguaMensal', 'Água — visão mensal (m³/dia)')}
+                {numeroSimples('aguaDiario', 'Água — visão diária (m³/dia)')}
+                {numeroSimples('gasCozinhaDiario', 'Gás de cozinha (m³/dia)')}
+              </div>
+            </FormSection>
+          </Tabs.Content>
+        </Tabs>
       </FormModal>
 
       <Modal open={erroSalvar !== null} onOpenChange={(o) => !o && setErroSalvar(null)}>
