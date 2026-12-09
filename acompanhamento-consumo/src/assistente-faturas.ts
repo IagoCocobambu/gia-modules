@@ -110,6 +110,15 @@ export function camposDaLeitura(l: LeituraFatura): { campos: CamposFatura; lidos
 }
 
 /**
+ * A pessoa mexeu nos campos depois da leitura: preencheu à mão ou trocou o que a IA leu
+ * (`lidos` perde o campo quando ele muda). Campo lido e apagado não conta — ler de novo o
+ * devolve.
+ */
+export function mexeuNosCampos(f: Pick<FaturaNoAssistente, 'campos' | 'lidos'>): boolean {
+  return CAMPOS_OBRIGATORIOS.some((k) => !f.lidos.includes(k) && String(f.campos[k]).trim() !== '')
+}
+
+/**
  * Erros de uma fatura (vazio = pode confirmar). Campo obrigatório vazio entra como
  * `'falta'`; os outros, com a frase do problema.
  */

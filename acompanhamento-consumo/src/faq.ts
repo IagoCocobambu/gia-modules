@@ -212,7 +212,10 @@ conta é aberto para **editar** (clique na linha); o mês de pagamento não muda
 3. **Um passo por fatura**: a fatura fica à esquerda e os campos à direita. No celular, o
    botão **Campos | Fatura** troca as duas. O que a IA leu tem o ícone ✦; o que ela **não
    leu** fica em branco e destacado em amarelo — no mês, aparece **Escolher o mês**: clique e
-   escolha na grade. **Confira tudo** com a fatura.
+   escolha na grade. **Confira tudo** com a fatura. Para a IA ler a fatura **de novo** (ex.:
+   ela deixou campos em branco), clique em **Ler de novo**, embaixo dos campos. Se você já
+   mudou ou preencheu algum campo, a tela pergunta antes, porque a nova leitura troca o que
+   você fez.
 4. Clique em **Confirmar e próxima**. O botão só liga com todos os campos preenchidos e
    certos. Ele leva à próxima fatura ainda não conferida; a seta **‹** volta.
 5. No último passo, **Revisar e enviar**, as faturas aparecem por **mês de pagamento** (cada
@@ -426,7 +429,7 @@ Sem a permissão, o botão não aparece. Peça ao seu gestor a permissão que fa
       items: [
         {
           q: 'A IA leu a fatura errado. E agora?',
-          a: 'Corrija o campo no passo da fatura antes de confirmar. Nada é gravado antes do Enviar, no último passo, e o que a IA não leu fica em branco e destacado.',
+          a: 'Corrija o campo no passo da fatura antes de confirmar, ou clique em Ler de novo (embaixo dos campos) para a IA ler outra vez. Se você já mudou algum campo, a tela pergunta antes de trocar. Nada é gravado antes do Enviar, no último passo, e o que a IA não leu fica em branco e destacado.',
         },
         {
           q: 'A leitura por IA falhou. Perdi o que já tinha?',

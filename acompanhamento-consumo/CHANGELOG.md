@@ -21,6 +21,8 @@ do DW (`acompanhamento_consumos`).
 - Leitura por IA resistente a pico de uso no Google: modelo padrão `gemini-3.5-flash-lite`,
   reserva `gemini-3.1-flash-lite` quando o principal está sobrecarregado, e o assistente tenta
   de novo sozinho (até 3 vezes) quando a IA responde 503.
+- **Ler de novo** também na fatura já lida (embaixo dos campos); se a pessoa já mudou ou
+  preencheu algum campo, a tela pergunta antes de trocar pelo que a IA ler.
 - Faturamento ausente é avisado, não mostrado como zero.
 - Mês sem nenhum dia lançado no diário fica sem dado no Painel e na Análise de Água, mesmo
   quando o resumo do mês existe só com o faturamento (consumo zerado).

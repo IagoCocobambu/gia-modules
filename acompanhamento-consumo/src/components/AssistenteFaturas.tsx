@@ -31,6 +31,7 @@ import { useContas, useGravarFaturas, useLerFatura } from '../api/acompanhamento
 import {
   CAMPOS_VAZIOS,
   camposDaLeitura,
+  mexeuNosCampos,
   corpoDoEnvio,
   errosDaFatura,
   estadoDoPasso,
@@ -161,6 +162,7 @@ export function AssistenteFaturas({ empresaId, nomeLoja, arquivos, onClose }: Pr
   const [passo, setPasso] = useState(0)
   const [ver, setVer] = useState<'campos' | 'fatura'>('campos')
   const [perguntarFechar, setPerguntarFechar] = useState(false)
+  const [perguntarLerDeNovo, setPerguntarLerDeNovo] = useState<number | null>(null)
   const [erroEnvio, setErroEnvio] = useState<unknown>(null)
   const [erroLeitura, setErroLeitura] = useState<unknown>(null)
   const recusaDeTeste = ehRecusaDeAmbienteDeTeste(erroEnvio)
@@ -296,6 +298,11 @@ export function AssistenteFaturas({ empresaId, nomeLoja, arquivos, onClose }: Pr
   }
 
   /** Troca campos da fatura aberta; o que a pessoa mexeu deixa de ser "lido pela IA". */
+  const lerDeNovo = (id: number) => {
+    atualizar(id, { leitura: 'aguardando', erro: undefined, conferida: false })
+    lerFila()
+  }
+
   const mudarCampos = (patch: Partial<CamposFatura>) => {
     if (!atual) return
     const id = atual.id
@@ -451,8 +458,9 @@ export function AssistenteFaturas({ empresaId, nomeLoja, arquivos, onClose }: Pr
         mesAtual={mesAtual}
         onCampos={mudarCampos}
         onLerDeNovo={() => {
-          atualizar(atual.id, { leitura: 'aguardando', erro: undefined })
-          lerFila()
+          // Fatura já lida em que a pessoa mexeu: pergunta antes de trocar o que ela fez.
+          if (atual.leitura === 'lida' && mexeuNosCampos(atual)) setPerguntarLerDeNovo(atual.id)
+          else lerDeNovo(atual.id)
         }}
         onDetalhes={() => setErroLeitura(atual.erro ?? null)}
         onTirar={() => tirar(atual.id)}
@@ -557,6 +565,19 @@ export function AssistenteFaturas({ empresaId, nomeLoja, arquivos, onClose }: Pr
           />
         </Modal.Content>
       </Modal>
+
+      <ConfirmDialog
+        open={perguntarLerDeNovo !== null}
+        onOpenChange={(o) => !o && setPerguntarLerDeNovo(null)}
+        title="Ler esta fatura de novo?"
+        description="O que você mudou ou preencheu nos campos desta fatura é trocado pelo que a IA ler agora."
+        confirmLabel="Ler de novo"
+        cancelLabel="Manter os campos"
+        onConfirm={() => {
+          if (perguntarLerDeNovo !== null) lerDeNovo(perguntarLerDeNovo)
+          setPerguntarLerDeNovo(null)
+        }}
+      />
 
       <ConfirmDialog
         open={perguntarFechar}
@@ -864,15 +885,28 @@ function CamposDaFatura({
               : `R$ ${fmtNum(t, 4)}${u === 'energia' || u === 'agua' ? `/${UNIDADE[u]}` : ''}`}
           </span>
         </p>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          className="h-11 text-muted-foreground md:h-8"
-          onClick={onTirar}
-        >
-          <Trash2 className="h-4 w-4" aria-hidden /> Tirar do envio
-        </Button>
+        <div className="flex flex-wrap items-center gap-1">
+          {f.leitura === 'lida' && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="h-11 text-muted-foreground md:h-8"
+              onClick={onLerDeNovo}
+            >
+              <RotateCcw className="h-4 w-4" aria-hidden /> Ler de novo
+            </Button>
+          )}
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="h-11 text-muted-foreground md:h-8"
+            onClick={onTirar}
+          >
+            <Trash2 className="h-4 w-4" aria-hidden /> Tirar do envio
+          </Button>
+        </div>
       </div>
     </div>
   )
