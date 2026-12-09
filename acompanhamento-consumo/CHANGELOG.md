@@ -35,6 +35,9 @@ do DW (`acompanhamento_consumos`).
 - Conta do mês (Nova conta, Editar) com **uma aba por utilidade** (Energia, Água, Gás de
   cozinha, Gás do ar), como as Configurações; o mês de pagamento e o total ficam acima das
   abas. Na conta nova, **Próxima** passa pelas utilidades até **Salvar conta**.
+- **Seletor de mês sem passar da borda**: no celular e na coluna estreita dos campos do
+  assistente (tablet em pé), o mês aparece sem as setas `« ‹ › »` (`controls` do `DatePicker`
+  do SDK) e o toque abre a grade de meses; nos campos acima de ~380 px, as setas continuam.
 - **Aviso da leitura pela IA** no assistente de faturas: a fatura lida pela IA mostra, acima dos
   campos, que a IA pode cometer erros e que cada campo tem de ser conferido com a fatura; só é
   confirmada depois de marcar **Conferi os campos com a fatura** (marcação que volta a zero ao

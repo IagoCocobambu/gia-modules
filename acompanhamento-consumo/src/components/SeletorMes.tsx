@@ -13,6 +13,9 @@ type PropsMes = Omit<Extract<DatePickerProps, { mode: 'month' }>, 'mode'>
  * aparece o botão **Escolher o mês**; o clique troca pelo `DatePicker` do SDK já aberto. Fechado
  * sem escolher, volta o botão. Com valor, é o `DatePicker` como o SDK entrega.
  * Provisório até o SDK responder o Q-05 (`docs/questionamentos-sdk/`).
+ *
+ * Setas `« ‹ › »` só de `md:` para cima (`controls="md"` do SDK): no celular, as quatro setas
+ * passavam da borda do campo em duas colunas; o toque no mês abre a grade.
  */
 export function SeletorMes(props: PropsMes) {
   const { value, disabled, invalid, size = 'md', id, className } = props
@@ -66,7 +69,13 @@ export function SeletorMes(props: PropsMes) {
   }
   return (
     <div ref={caixa} className="contents">
-      <DatePicker {...props} mode="month" size={size} defaultOpen={vazio} />
+      <DatePicker
+        {...props}
+        mode="month"
+        size={size}
+        controls={props.controls ?? 'md'}
+        defaultOpen={vazio}
+      />
     </div>
   )
 }

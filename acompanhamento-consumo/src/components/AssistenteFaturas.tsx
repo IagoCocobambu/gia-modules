@@ -65,6 +65,7 @@ import { tarifa } from '../regras'
 import type { ContaMes, LeituraFatura } from '../types'
 import { EtapasFaturas } from './EtapasFaturas'
 import { SeletorMes } from './SeletorMes'
+import { useTamanho } from '../hooks/use-tamanho'
 import { MensagemErro } from './MensagemErro'
 import { PreviaFatura } from './PreviaFatura'
 
@@ -743,6 +744,10 @@ function CamposDaFatura({
   onTirar,
   onConferiuIa,
 }: PropsCampos) {
+  // Setas « ‹ › » do mês só quando a coluna comporta (~172 px cada mês, duas colunas): no
+  // tablet em pé a fatura e os campos ficam lado a lado e a coluna dos campos é estreita.
+  const { ref: raiz, largura } = useTamanho<HTMLDivElement>()
+  const setasDoMes = largura >= 380
   if (lendo)
     return (
       <div className="flex flex-col gap-3" aria-busy="true">
@@ -805,6 +810,7 @@ function CamposDaFatura({
             mes ? (
               <SeletorMes
                 {...p}
+                controls={setasDoMes ? 'md' : false}
                 size="md"
                 max={k === 'mesPagamento' ? mesAtual : undefined}
                 value={c[k]}
@@ -855,7 +861,7 @@ function CamposDaFatura({
   )
 
   return (
-    <div className="flex flex-col gap-3">
+    <div ref={raiz} className="flex flex-col gap-3">
       {f.leitura === 'erro' && (
         <div
           role="alert"
