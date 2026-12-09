@@ -8,7 +8,10 @@ import { defineHandler, getDbClient, HttpError, type ServerContext } from '@gia-
 // lançamentos no diário: soma dos consumos do diário (contrato-dw §10.4). Mês sem nenhum dos
 // dois: consumo `null` (sem dado, não zero — S8). Mês com resumo mas sem nenhum dia no
 // diário também é `null`: o GIA antigo grava o resumo do mês só para guardar o faturamento,
-// com o consumo zerado, e isso viraria um "consumo zero" que a loja não teve.
+// com o consumo zerado, e isso viraria um "consumo zero" que a loja não teve. Pelo mesmo
+// motivo, cada utilidade é `null` no mês em que nenhum dia tem consumo dela (a loja só lançou
+// o gás, ou lançou leituras sem a da véspera, que não dão consumo): o resumo guarda 0, e o
+// zero bateria qualquer meta.
 //
 // Faturamento (provisório, até a P5): o guardado em `consumo_resumo_mensal.faturamento`, que
 // o GIA antigo grava a cada lançamento a partir da API do DW. Zero ou vazio → `null`, e a
@@ -238,7 +241,12 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
            WHERE loc_ref = ${loc} AND ano * 100 + mes BETWEEN ${inicio} AND ${fim}`,
         db<Linha[]>`
           SELECT ano, mes, SUM(energia_consumo) AS energia, SUM(agua_consumo) AS agua,
-                 SUM(gas_cozinha_consumo) AS gas_cozinha, SUM(gas_ar_consumo) AS gas_ar_cond
+                 SUM(gas_cozinha_consumo) AS gas_cozinha, SUM(gas_ar_consumo) AS gas_ar_cond,
+                 -- dias com consumo de cada utilidade: leitura sem a da véspera não tem consumo
+                 COUNT(energia_consumo) AS dias_energia,
+                 COUNT(agua_consumo) AS dias_agua,
+                 COUNT(gas_cozinha_consumo) AS dias_gas_cozinha,
+                 COUNT(gas_ar_consumo) AS dias_gas_ar_cond
             FROM acompanhamento_consumos.consumo_diario
            WHERE loc_ref = ${loc} AND ano * 100 + mes BETWEEN ${inicio} AND ${fim}
            GROUP BY ano, mes`,
@@ -248,15 +256,19 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
       const porMesDiario = new Map(doDiario.map((l) => [chave(l), l]))
       const montar = (mes: string): ResumoMes => {
         // Sem nenhum dia lançado no mês, o resumo só guarda o faturamento (consumo zerado).
-        const r = porMesDiario.has(mes) ? (porMes.get(mes) ?? porMesDiario.get(mes)) : undefined
+        const dias = porMesDiario.get(mes)
+        const r = dias ? (porMes.get(mes) ?? dias) : undefined
         const fat = num(porMes.get(mes)?.faturamento)
+        // Utilidade sem nenhuma leitura no mês: sem dado (`null`), nunca o 0 do resumo.
+        const valor = (coluna: string) =>
+          r && Number(dias?.[`dias_${coluna}`]) > 0 ? (num(r[coluna]) ?? 0) : null
         return {
           mes,
           consumo: {
-            energia: r ? (num(r.energia) ?? 0) : null,
-            agua: r ? (num(r.agua) ?? 0) : null,
-            gasCozinha: r ? (num(r.gas_cozinha) ?? 0) : null,
-            gasAr: r ? (num(r.gas_ar_cond) ?? 0) : null,
+            energia: valor('energia'),
+            agua: valor('agua'),
+            gasCozinha: valor('gas_cozinha'),
+            gasAr: valor('gas_ar_cond'),
           },
           faturamento: fat !== null && fat > 0 ? fat : null,
         }

@@ -171,8 +171,12 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
                   SUM(faturamento) FILTER (WHERE faturamento > 0) AS faturamento
              FROM acompanhamento_consumos.consumo_resumo_mensal r
             WHERE loc_ref = ANY($1::text[]) AND ${filtro(mesResumo)}
+              -- só mês com consumo de água no diário: o resumo guarda 0 na água do mês em
+              -- que a loja não lançou água (ou só leituras sem a da véspera), e o zero não é
+              -- consumo
               AND EXISTS (SELECT 1 FROM acompanhamento_consumos.consumo_diario d
-                           WHERE d.loc_ref = r.loc_ref AND d.ano = r.ano AND d.mes = r.mes)
+                           WHERE d.loc_ref = r.loc_ref AND d.ano = r.ano AND d.mes = r.mes
+                             AND d.agua_consumo IS NOT NULL)
             GROUP BY 1, 2`,
           [arrayRefs, ...faixas]
         ),

@@ -85,7 +85,10 @@ diferença.
 
 ## Mês sem dado e faturamento que faltou
 
-Mês sem nenhum lançamento aparece com **—** (sem dado), nunca como zero. Quando o
+Mês sem nenhum lançamento aparece com **—** (sem dado), nunca como zero. O mesmo vale para
+cada utilidade: se no mês nenhum dia tem consumo dela — a loja não lançou, ou lançou leituras
+soltas, sem a do dia anterior (o consumo do dia é a leitura menos a da véspera) —, ela fica
+**—** e o selo diz **Sem dado**. Quando o
 **faturamento** de um mês não veio, a tela avisa e a razão desse mês fica vazia — ela nunca é
 calculada com zero, como se a loja não tivesse vendido.
       `,
