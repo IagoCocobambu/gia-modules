@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lançar Contas — Propostas</title>
+<style>
+/* Tokens do @gia-cb/ui 0.1.0-alpha.72 (dist/styles.css: @theme = claro, .dark = escuro), os
+   mesmos das outras propostas do módulo. */
+:root, .tl {
+  --bg: oklch(0.965 0.005 250); --sf: oklch(1 0 0); --fg: oklch(0.18 0.02 250);
+  --mu: oklch(0.965 0.005 250); --mf: oklch(0.535 0.02 250); --bd: oklch(0.925 0.008 250);
+  --zebra: oklch(0.972 0.004 250); --gl: oklch(0.9 0.008 250); --in: oklch(0.895 0.01 250);
+  --p: oklch(0.55 0.21 261); --pf: oklch(1 0 0); --p-s: oklch(0.55 0.21 261 / .1);
+  --ok: oklch(0.65 0.15 150); --no: oklch(0.6 0.22 25); --wa: oklch(0.7 0.16 70);
+  --ok-s: oklch(0.982 0.018 155.826); --ok-sf: oklch(0.527 0.154 150.069); --ok-sb: oklch(0.925 0.084 155.995);
+  --no-s: oklch(0.971 0.013 17.38); --no-sf: oklch(0.505 0.213 27.518); --no-sb: oklch(0.885 0.062 18.334);
+  --wa-s: oklch(0.987 0.022 95.277); --wa-sf: oklch(0.555 0.163 48.998); --wa-sb: oklch(0.924 0.12 95.746);
+  --veu: oklch(0.18 0.02 250 / .35); --papel: #fff; --papel-f: 1;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: oklch(0.13 0.018 250); --sf: oklch(0.18 0.02 250); --fg: oklch(0.97 0.005 250);
+  --mu: oklch(0.245 0.02 250); --mf: oklch(0.665 0.02 250); --bd: oklch(0.245 0.02 250);
+  --zebra: oklch(0.208 0.02 250); --gl: oklch(0.325 0.02 250); --in: oklch(0.31 0.02 250);
+  --p: oklch(0.63 0.2 260); --pf: oklch(0.97 0.005 250); --p-s: oklch(0.63 0.2 260 / .16);
+  --ok: oklch(0.7 0.14 150); --no: oklch(0.65 0.22 25); --wa: oklch(0.78 0.16 70);
+  --ok-s: color-mix(in oklab, oklch(0.266 0.065 152.934) 40%, transparent); --ok-sf: oklch(0.871 0.15 154.449); --ok-sb: color-mix(in oklab, oklch(0.448 0.119 151.328) 60%, transparent);
+  --no-s: color-mix(in oklab, oklch(0.258 0.092 26.042) 40%, transparent); --no-sf: oklch(0.808 0.114 19.571); --no-sb: color-mix(in oklab, oklch(0.444 0.177 26.899) 60%, transparent);
+  --wa-s: color-mix(in oklab, oklch(0.279 0.077 45.635) 40%, transparent); --wa-sf: oklch(0.879 0.169 91.605); --wa-sb: color-mix(in oklab, oklch(0.473 0.137 46.201) 60%, transparent);
+  --veu: oklch(0 0 0 / .55); --papel: #f4f4f2; --papel-f: .92;
+  color-scheme: dark; } }
+:root[data-theme="dark"], .td {
+  --bg: oklch(0.13 0.018 250); --sf: oklch(0.18 0.02 250); --fg: oklch(0.97 0.005 250);
+  --mu: oklch(0.245 0.02 250); --mf: oklch(0.665 0.02 250); --bd: oklch(0.245 0.02 250);
+  --zebra: oklch(0.208 0.02 250); --gl: oklch(0.325 0.02 250); --in: oklch(0.31 0.02 250);
+  --p: oklch(0.63 0.2 260); --pf: oklch(0.97 0.005 250); --p-s: oklch(0.63 0.2 260 / .16);
+  --ok: oklch(0.7 0.14 150); --no: oklch(0.65 0.22 25); --wa: oklch(0.78 0.16 70);
+  --ok-s: color-mix(in oklab, oklch(0.266 0.065 152.934) 40%, transparent); --ok-sf: oklch(0.871 0.15 154.449); --ok-sb: color-mix(in oklab, oklch(0.448 0.119 151.328) 60%, transparent);
+  --no-s: color-mix(in oklab, oklch(0.258 0.092 26.042) 40%, transparent); --no-sf: oklch(0.808 0.114 19.571); --no-sb: color-mix(in oklab, oklch(0.444 0.177 26.899) 60%, transparent);
+  --wa-s: color-mix(in oklab, oklch(0.279 0.077 45.635) 40%, transparent); --wa-sf: oklch(0.879 0.169 91.605); --wa-sb: color-mix(in oklab, oklch(0.473 0.137 46.201) 60%, transparent);
+  --veu: oklch(0 0 0 / .55); --papel: #f4f4f2; --papel-f: .92;
+  color-scheme: dark;
+}
+:root { --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --mono: ui-monospace, "SFMono-Regular", Menlo, monospace; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 14px; line-height: 1.5; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 32px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 28px; }
+header h1 { font-size: 26px; font-weight: 650; margin: 0 0 6px; text-wrap: balance; letter-spacing: -0.01em; }
+header p { margin: 0 0 8px; color: var(--mf); max-width: 80ch; }
+header p b { color: var(--fg); }
+.controles { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+.controles label { font-size: 12px; color: var(--mf); margin-right: 8px; }
+.seg { display: inline-flex; background: var(--sf); border: 1px solid var(--bd); border-radius: 8px; padding: 2px; gap: 2px; }
+.seg button { font: inherit; font-size: 12.5px; color: var(--mf); background: transparent; border: 0; border-radius: 6px; padding: 4px 12px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--mu); color: var(--fg); font-weight: 600; box-shadow: 0 1px 2px rgb(0 0 0 / .14); }
+.seg button:focus-visible, .mk button:focus-visible, .mk input:focus-visible { outline: 2px solid var(--p); outline-offset: 1px; }
+.mut { color: var(--mf); }
+
+.bloco { background: var(--sf); border: 1px solid var(--bd); border-radius: 12px; padding: 16px 20px; }
+.bloco h2 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--mf); }
+.bloco ul, .bloco ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; max-width: 92ch; }
+.legenda-est { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 10px; font-size: 12.5px; }
+.legenda-est span { display: inline-flex; align-items: center; gap: 6px; }
+
+.painel { background: var(--sf); border: 1px solid var(--bd); border-radius: 14px; overflow: hidden; }
+.painel-topo { display: flex; gap: 12px; align-items: baseline; padding: 18px 20px 4px; flex-wrap: wrap; }
+.letra { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--sf); background: var(--fg); border-radius: 5px; padding: 1px 7px; }
+.painel h2 { margin: 0; font-size: 17px; font-weight: 650; }
+.tag { font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--mf); border: 1px solid var(--bd); border-radius: 999px; padding: 1px 8px; }
+.tag.sdk { color: var(--ok-sf); border-color: var(--ok-sb); background: var(--ok-s); }
+.tag.novo { color: var(--wa-sf); border-color: var(--wa-sb); background: var(--wa-s); }
+.ideia { padding: 0 20px; margin: 4px 0 0; color: var(--mf); max-width: 86ch; }
+.ficha { margin: 12px 20px 0; display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; font-size: 13px; }
+.ficha dt { color: var(--mf); }
+.ficha dd { margin: 0; }
+.amostras { padding: 16px 20px 18px; display: flex; flex-direction: column; gap: 14px; }
+.celulares { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+.avaliacao { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--bd); }
+.avaliacao > div { padding: 12px 20px 14px; min-width: 0; font-size: 13px; }
+.avaliacao > div + div { border-left: 1px solid var(--bd); }
+.avaliacao h4 { margin: 0 0 4px; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--mf); font-weight: 600; }
+.avaliacao ul { margin: 0; padding-left: 18px; display: grid; gap: 3px; }
+code { font-family: var(--mono); font-size: 12px; background: var(--mu); border-radius: 4px; padding: 0 4px; }
+.recomendacao { background: var(--sf); border: 1px solid var(--bd); border-left: 4px solid var(--p); border-radius: 12px; padding: 16px 20px; }
+.recomendacao h2 { margin: 0 0 6px; font-size: 17px; }
+.recomendacao p { margin: 0 0 8px; max-width: 88ch; }
+.recomendacao ul { margin: 0 0 8px; padding-left: 20px; display: grid; gap: 3px; max-width: 88ch; }
+footer { color: var(--mf); font-size: 12.5px; max-width: 88ch; }
+
+/* ── Moldura ─────────────────────────────────────────────── */
+.amostra { margin: 0; border: 1px solid var(--bd); border-radius: 12px; overflow: hidden; background: var(--bg); min-width: 0; }
+.amostra.cel { width: min(392px, 100%); }
+.amostra figcaption { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--mf); padding: 6px 12px; border-bottom: 1px solid var(--bd); background: var(--sf); }
+.amostra figcaption .alt { font-variant-numeric: tabular-nums; }
+.amostra figcaption .alt.estoura { color: var(--no-sf); font-weight: 600; }
+.palco { position: relative; padding: 24px; background: var(--veu); display: flex; justify-content: center; min-width: 0; overflow-x: auto; }
+.palco.modulo { background: var(--bg); padding: 12px; display: block; }
+.palco > .mk { width: 100%; min-width: 0; display: flex; justify-content: center; }
+.palco.modulo > .mk { display: block; }
+/* A prévia do computador não encolhe na página estreita: rola para o lado dentro da moldura. */
+.amostra:not(.cel) .palco > .mk { min-width: 900px; }
+.amostra:not(.cel) .palco.modulo > .mk { min-width: 1100px; }
+.amostra.cel .palco { padding: 0; background: var(--sf); }
+
+/* ── Peças do mock (o que viria do @gia-cb/ui) ───────────── */
+.mk { font-size: 13px; color: var(--fg); }
+.mk svg.i { width: 16px; height: 16px; flex-shrink: 0; }
+.mk svg.i.p { width: 14px; height: 14px; }
+.mk svg.i.g { width: 20px; height: 20px; }
+.gira { animation: gira 1s linear infinite; }
+@keyframes gira { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .gira { animation: none; } }
+.mod { background: var(--sf); border: 1px solid var(--bd); border-radius: 14px; box-shadow: 0 12px 40px rgb(0 0 0 / .22); display: flex; flex-direction: column; width: 100%; min-width: 0; }
+.amostra.cel .mod { border: 0; border-radius: 0; box-shadow: none; min-height: 760px; }
+.mod-h { display: flex; align-items: flex-start; gap: 10px; padding: 16px 20px 12px; }
+.mod-h h3 { margin: 0; font-size: 16px; font-weight: 650; line-height: 1.3; }
+.mod-h p { margin: 2px 0 0; color: var(--mf); font-size: 12.5px; }
+.mod-h .x { margin-left: auto; }
+.mod-b { padding: 4px 20px 16px; display: flex; flex-direction: column; gap: 12px; flex: 1; min-height: 0; }
+.mod-f { display: flex; align-items: center; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--bd); }
+.mod-f .meio { flex: 1; min-width: 0; text-align: center; color: var(--mf); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.amostra.cel .mod-h { padding: 12px 16px 8px; }
+.amostra.cel .mod-b { padding: 4px 16px 12px; }
+.amostra.cel .mod-f { padding: 10px 16px; }
+
+.btn { height: 36px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 14px; border-radius: 8px; font: inherit; font-size: 13px; font-weight: 500; color: var(--fg); background: var(--sf); border: 1px solid var(--in); white-space: nowrap; cursor: pointer; }
+.btn.pri { background: var(--p); color: var(--pf); border-color: var(--p); }
+.btn.ghost { background: transparent; border-color: transparent; }
+.btn.ico { width: 36px; padding: 0; }
+.btn[disabled] { opacity: .5; cursor: not-allowed; }
+.amostra.cel .btn { height: 44px; }
+.amostra.cel .btn.ico { width: 44px; }
+
+.campos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; align-content: start; min-width: 0; }
+.campo { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.campo.full { grid-column: 1 / -1; }
+.campo > span { font-size: 12px; font-weight: 500; display: flex; align-items: center; gap: 4px; }
+.campo > span .ia { color: var(--p); display: inline-flex; }
+.inp { height: 36px; width: 100%; min-width: 0; border: 1px solid var(--in); border-radius: 8px; padding: 0 10px; font: inherit; font-size: 13px; color: var(--fg); background: var(--sf); font-variant-numeric: tabular-nums; }
+.inp.falta { border-color: var(--wa); background: var(--wa-s); }
+.campo .ajuda { font-size: 11.5px; color: var(--mf); }
+.campo .ajuda.falta { color: var(--wa-sf); }
+.amostra.cel .inp { height: 40px; }
+.tarifa { grid-column: 1 / -1; font-size: 12px; color: var(--mf); }
+.tarifa b { color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
+.chk { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; }
+.chk input { width: 16px; height: 16px; accent-color: var(--p); }
+
+.aviso { display: flex; gap: 8px; align-items: flex-start; border: 1px solid; border-radius: 8px; padding: 8px 10px; font-size: 12.5px; }
+.aviso.wa { background: var(--wa-s); color: var(--wa-sf); border-color: var(--wa-sb); }
+.aviso.no { background: var(--no-s); color: var(--no-sf); border-color: var(--no-sb); }
+.aviso.ok { background: var(--ok-s); color: var(--ok-sf); border-color: var(--ok-sb); }
+.aviso.in { background: var(--p-s); color: var(--fg); border-color: transparent; }
+.aviso svg { margin-top: 1px; }
+.aviso button.lk { font: inherit; color: inherit; text-decoration: underline; background: none; border: 0; padding: 0; cursor: pointer; font-weight: 600; }
+/* B — bolinhas numeradas junto da seta */
+.pontos { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+.ponto { position: relative; width: 28px; height: 28px; border-radius: 999px; border: 1px solid var(--bd); background: var(--sf); font: inherit; font-size: 12px; font-weight: 600; color: var(--mf); cursor: pointer; display: grid; place-items: center; font-variant-numeric: tabular-nums; padding: 0; }
+.ponto.conferida { background: var(--ok); border-color: var(--ok); color: #fff; }
+.ponto.atencao { background: var(--wa-s); border-color: var(--wa); color: var(--wa-sf); }
+.ponto.falhou { background: var(--no-s); border-color: var(--no); color: var(--no-sf); }
+.ponto.pronta { color: var(--p); border-color: color-mix(in oklab, var(--p) 45%, transparent); }
+.ponto[aria-current="step"] { outline: 2px solid var(--p); outline-offset: 2px; }
+.ponto .sp { position: absolute; inset: -1px; }
+.ponto svg { width: 14px; height: 14px; }
+.amostra.cel .ponto { width: 32px; height: 32px; }
+
+/* C — abas */
+.abas { display: flex; gap: 2px; border-bottom: 1px solid var(--bd); padding: 0 20px; overflow-x: auto; scrollbar-width: none; }
+.abas button { position: relative; font: inherit; font-size: 13px; color: var(--mf); background: none; border: 0; padding: 9px 12px; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+.abas button[aria-selected="true"] { color: var(--fg); font-weight: 600; box-shadow: inset 0 -2px 0 var(--p); }
+.abas .marca { width: 7px; height: 7px; border-radius: 999px; background: var(--no); }
+.amostra.cel .abas { padding: 0 8px; }
+.amostra.cel .abas button { padding: 12px 10px; }
+
+.previa { border: 1px solid var(--bd); border-radius: 10px; background: var(--mu); padding: 10px; display: flex; flex-direction: column; gap: 6px; min-width: 0; min-height: 0; }
+.previa .bar { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--mf); min-width: 0; }
+.previa .bar span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.previa .bar .z { margin-left: auto; display: flex; gap: 2px; }
+.papel { background: var(--papel); filter: brightness(var(--papel-f)); color: #1f2937; border-radius: 4px; box-shadow: 0 1px 3px rgb(0 0 0 / .2); padding: 14px 16px; font-size: 10px; line-height: 1.35; flex: 1; min-height: 300px; display: flex; flex-direction: column; gap: 8px; overflow: hidden; }
+.papel .cab { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; border-bottom: 2px solid #9ca3af; padding-bottom: 6px; }
+.papel .logo { width: 54px; height: 22px; border-radius: 4px; background: #d1d5db; }
+.papel h5 { margin: 0; font-size: 11px; letter-spacing: .04em; }
+.papel .ln { height: 6px; border-radius: 3px; background: #e5e7eb; }
+.papel .cx { border: 1px solid #d1d5db; border-radius: 4px; padding: 6px 8px; display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; }
+.papel .cx span { color: #6b7280; }
+.papel .cx b { font-variant-numeric: tabular-nums; text-align: left; }
+.papel .tot { background: #f3f4f6; border-radius: 4px; padding: 6px 8px; display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; }
+.papel .cod { height: 26px; background: repeating-linear-gradient(90deg, #374151 0 2px, transparent 2px 4px, #374151 4px 5px, transparent 5px 8px); opacity: .7; margin-top: auto; }
+.papel.foto { filter: blur(1.6px) brightness(var(--papel-f)); transform: rotate(-3deg) scale(.96); }
+.previa .nota { font-size: 11.5px; color: var(--no-sf); }
+.amostra.cel .papel { min-height: 420px; }
+
+/* ── Peças desta página ─────────────────────────────────── */
+.g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; }
+.mod-b { overflow-y: auto; }
+.mod-b > :not(.duas):not(.d-grade2) { flex-shrink: 0; }
+.barra { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; background: var(--sf); border: 1px solid var(--bd); border-radius: 12px; padding: 10px 12px; position: relative; }
+.barra .tt { font-size: 13px; font-weight: 600; margin-right: auto; }
+.barra .tt small { display: block; font-weight: 400; font-size: 11.5px; color: var(--mf); }
+.amostra.cel .barra { border-radius: 0; border-width: 0 0 1px; }
+.amostra.cel .barra .acoes { display: flex; gap: 8px; width: 100%; }
+.amostra.cel .barra .acoes .btn { flex: 1; }
+.acoes { display: flex; gap: 8px; align-items: center; }
+.btn.sec { background: var(--mu); border-color: transparent; }
+.menu { position: static; margin: 2px 0 0 calc(100% - 300px); width: 300px; background: var(--sf); border: 1px solid var(--bd); border-radius: 10px; box-shadow: 0 10px 30px rgb(0 0 0 / .22); padding: 4px; display: flex; flex-direction: column; }
+.menu button { display: grid; grid-template-columns: 20px 1fr; gap: 2px 10px; text-align: left; font: inherit; color: var(--fg); background: none; border: 0; border-radius: 7px; padding: 8px 10px; cursor: pointer; }
+.menu button:hover { background: var(--mu); }
+.menu button b { font-size: 13px; font-weight: 600; }
+.menu button small { grid-column: 2; font-size: 11.5px; color: var(--mf); line-height: 1.35; }
+.amostra.cel .menu { width: 100%; margin-left: 0; }
+.amostra.cel .menu button { padding: 12px 10px; }
+
+.escolha { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.amostra.cel .escolha { grid-template-columns: minmax(0, 1fr); }
+.opcao { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left; font: inherit; color: var(--fg); background: var(--sf); border: 1px solid var(--bd); border-radius: 12px; padding: 16px; cursor: pointer; }
+.opcao:hover { border-color: var(--p); }
+.opcao .ic { width: 36px; height: 36px; border-radius: 9px; display: grid; place-items: center; background: var(--p-s); color: var(--p); }
+.opcao b { font-size: 14px; }
+.opcao span { font-size: 12.5px; color: var(--mf); }
+.opcao.forte { border-color: color-mix(in oklab, var(--p) 45%, transparent); }
+
+.solta { border: 2px dashed var(--in); border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; padding: 20px; color: var(--mf); font-size: 12.5px; min-height: 0; flex: 1; background: color-mix(in oklab, var(--mu) 60%, transparent); }
+.solta .ic { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--p-s); color: var(--p); }
+.solta b { color: var(--fg); font-size: 14px; }
+.solta.fina { flex: none; flex-direction: row; justify-content: flex-start; text-align: left; padding: 10px 12px; gap: 10px; }
+.solta.fina .ic { width: 32px; height: 32px; border-radius: 8px; }
+.solta.fina > div { flex: 1; min-width: 0; }
+.solta.fina b { font-size: 13px; display: block; }
+
+.duas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; flex: 1; min-height: 0; }
+.amostra.cel .duas { grid-template-columns: minmax(0, 1fr); }
+.amostra.cel .duas > .lado-previa { display: none; }
+.lado { display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; }
+.selo { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; border-radius: 999px; padding: 1px 8px; border: 1px solid; white-space: nowrap; }
+.selo.ia { color: var(--p); border-color: color-mix(in oklab, var(--p) 40%, transparent); background: var(--p-s); }
+.selo.mao { color: var(--mf); border-color: var(--bd); background: var(--mu); }
+.selo.ok { color: var(--ok-sf); border-color: var(--ok-sb); background: var(--ok-s); }
+.linha-sub { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; color: var(--mf); }
+.vercel { display: flex; background: var(--mu); border-radius: 8px; padding: 2px; gap: 2px; }
+.vercel button { flex: 1; font: inherit; font-size: 12.5px; color: var(--mf); background: transparent; border: 0; border-radius: 6px; padding: 8px; }
+.vercel button[aria-pressed="true"] { background: var(--sf); color: var(--fg); font-weight: 600; box-shadow: 0 1px 2px rgb(0 0 0 / .14); }
+.abas-sdk { display: inline-flex; height: 40px; align-items: center; background: var(--mu); border-radius: 8px; padding: 4px; gap: 2px; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.abas-sdk button { font: inherit; font-size: 13px; color: var(--mf); background: transparent; border: 0; border-radius: 6px; padding: 5px 12px; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+.abas-sdk button[aria-selected="true"] { background: var(--sf); color: var(--fg); font-weight: 600; box-shadow: 0 1px 2px rgb(0 0 0 / .14); }
+.abas-sdk .pt { width: 7px; height: 7px; border-radius: 999px; background: var(--ok); }
+.caixa { border: 1px solid var(--bd); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.caixa h5 { margin: 0; font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--mf); }
+.mini-previa { display: flex; align-items: center; gap: 10px; border: 1px solid var(--bd); border-radius: 10px; padding: 8px 10px; font-size: 12.5px; }
+.mini-previa .fl { width: 34px; height: 44px; border-radius: 4px; background: var(--papel); filter: brightness(var(--papel-f)); box-shadow: 0 1px 3px rgb(0 0 0 / .2); flex-shrink: 0; }
+.mini-previa > div { flex: 1; min-width: 0; }
+.mini-previa b { display: block; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mini-previa small { color: var(--mf); }
+.sel { display: flex; align-items: center; justify-content: space-between; height: 36px; border: 1px solid var(--in); border-radius: 8px; padding: 0 10px; background: var(--sf); font-size: 13px; }
+.amostra.cel .sel { height: 40px; }
+.inp.ia { border-color: color-mix(in oklab, var(--p) 45%, transparent); }
+.d-grade2 { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 16px; flex: 1; min-height: 0; }
+.amostra.cel .d-grade2 { grid-template-columns: minmax(0, 1fr); }
+.amostra.cel .d-grade2 > .lado-previa { display: none; }
+.fluxo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12.5px; margin: 10px 20px 0; }
+.fluxo span { border: 1px solid var(--bd); border-radius: 999px; padding: 2px 10px; background: var(--bg); }
+.fluxo i { font-style: normal; color: var(--mf); }
+@media (max-width: 720px) {
+  .avaliacao { grid-template-columns: minmax(0, 1fr); }
+  .avaliacao > div + div { border-left: 0; border-top: 1px solid var(--bd); }
+  .ficha { grid-template-columns: minmax(0, 1fr); }
+  .ficha dt { margin-top: 6px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Lançar contas: cinco formas de juntar “Enviar faturas” e “Nova conta”</h1>
+    <p>Na aba <b>Valores de conta</b>, quem tem <code>acompanhamento-consumo.aprovar</code> tem hoje <b>dois caminhos</b> para a mesma coisa: <b>Enviar faturas</b> (escolhe os arquivos, a IA lê, um passo por fatura, revisão por mês e um envio só) e <b>Nova conta</b> (formulário de um mês, com uma aba por utilidade, digitado à mão). Os campos são os mesmos; muda o jeito de dividir: por <b>fatura</b> no assistente, por <b>mês</b> no formulário.</p>
+    <p>As cinco propostas juntam os dois num caminho só. Exemplo: <b>01.CB GOIANIA</b>, com valores fictícios. <b>As telas funcionam</b>: clique nos botões, nas abas e nas opções para ver o passo seguinte. A janela do computador tem a altura do assistente de hoje (<b>736 px</b>, ou 90% da tela); no celular ela ocupa a tela.</p>
+    <div class="controles">
+      <span><label>Tema</label><span class="seg" role="group" aria-label="Tema"><button type="button" data-tema="light" aria-pressed="false">Claro</button><button type="button" data-tema="dark" aria-pressed="false">Escuro</button></span></span>
+      <span><button type="button" class="btn" data-acao="reiniciar">Recomeçar os exemplos</button></span>
+    </div>
+  </header>
+
+  <section class="bloco" aria-labelledby="comum-t">
+    <h2 id="comum-t">Comum às cinco propostas</h2>
+    <ol>
+      <li><b>Um botão só</b> na barra da aba: <b>Lançar contas</b> (ou <b>Lançar conta</b> na C). Some o <b>Nova conta</b>; a barra fica com um botão a menos, o que ajuda no celular.</li>
+      <li><b>Nada muda no servidor</b>: a leitura continua no <code>ler-fatura</code> (Gemini) e a gravação no <code>gravar-faturas</code> ou no <code>gravar-conta</code>, numa transação, com a trava de teste (padrão 12) e o evento na Auditoria.</li>
+      <li><b>Cadastrar</b> na linha pendente abre o mesmo caminho, já com o <b>mês de pagamento</b> daquela linha.</li>
+      <li><b>Editar</b> (lápis da linha) continua no formulário do mês com as abas por utilidade (o de hoje), exceto na <b>D</b>, em que o editar também vira o assistente.</li>
+      <li><b>Celular</b>: a janela ocupa a tela, os botões têm 44 px e nada depende de dica (padrão 2).</li>
+    </ol>
+  </section>
+
+  <div id="propostas"></div>
+
+  <section class="recomendacao" aria-labelledby="rec-t">
+    <h2 id="rec-t"><span class="letra">E</span> Recomendação</h2>
+    <p><b>E: o assistente abre num passo em branco, com a área para soltar as faturas.</b> Por quê:</p>
+    <ul>
+      <li>É de fato <b>um formulário só</b>: o passo da fatura é o mesmo com ou sem arquivo. Quem tem o PDF solta ou escolhe e a IA preenche; quem não tem digita nos mesmos campos. Não há escolha antes de começar.</li>
+      <li>Mantém tudo o que o assistente já faz (vários arquivos e meses de uma vez, revisão por mês, repetidas, um envio só), e a conta digitada também passa pela revisão.</li>
+      <li>Usa as peças que o módulo já tem (<code>Modal</code> e <code>SegmentedControl</code> do SDK, <code>EtapasFaturas</code>, <code>PreviaFatura</code>); o que é novo é a área de soltar e a fatura sem arquivo, dentro do próprio assistente.</li>
+      <li>Para quem digita as 4 utilidades de um mês, a próxima fatura em branco já vem com o mesmo mês de pagamento.</li>
+    </ul>
+    <p><b>Segunda opção: A</b> (tela de entrada com duas escolhas). Mais explícita para quem chega, ao custo de um clique a mais em todo lançamento.</p>
+    <p class="mut">Ao escolher, registro no <code>docs/conceito.md</code>, atualizo a FAQ, o tour e os critérios de aceite do <code>PRD.md</code>.</p>
+  </section>
+
+  <footer>Documento interno de decisão (não vai para o usuário final). Valores fictícios; nenhum botão grava nada.</footer>
+</div>
+
+<script>
+const ICONE = {
+  x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  esq: '<path d="m15 18-6-6 6-6"/>',
+  dir: '<path d="m9 18 6-6-6-6"/>',
+  baixo: '<path d="m6 9 6 6 6-6"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  mais: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+  upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
+  lapis: '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>',
+  ia: '<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>',
+  doc: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/>',
+  enviar: '<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/>',
+  lista: '<path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/>',
+};
+const svg = (n, cls = 'i') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONE[n]}</svg>`;
+
+// ── Dados (fictícios) ──
+const LOJA = '01.CB GOIANIA';
+const FAT = {
+  energia: { ut: 'Energia', un: 'kWh', arq: 'fatura-energia-nov-2026.pdf', pag: 'nov/2026', ref: 'out/2026', ini: '01/10/2026', fim: '31/10/2026', cons: '48.320', val: '41.870,55', tar: 'R$ 0,8665/kWh' },
+  agua: { ut: 'Água', un: 'm³', arq: 'conta-agua-novembro.jpg', pag: 'nov/2026', ref: 'out/2026', ini: '03/10/2026', fim: '02/11/2026', cons: '812', val: '14.230,10', tar: 'R$ 17,5248/m³' },
+  gasCozinha: { ut: 'Gás de cozinha', un: 'm³', arq: 'boleto-gas-nov.pdf', pag: 'nov/2026', ref: 'out/2026', ini: '05/10/2026', fim: '04/11/2026', cons: '3.410', val: '18.940,00', tar: 'R$ 5,5543/m³' },
+};
+const VAZIO = { ut: 'Escolha', un: '', pag: 'nov/2026', ref: '', ini: '', fim: '', cons: '', val: '', tar: '—' };
+const UTS = [['energia', 'Energia', 'Energia'], ['agua', 'Água', 'Água'], ['gasCozinha', 'Gás de cozinha', 'Gás coz.'], ['gasAr', 'Gás do ar', 'Gás ar']];
+
+// Estado de cada proposta (as telas funcionam).
+const INICIAL = { A: { tela: 'entrada' }, B: { menu: false, tela: 'barra' }, C: { aba: 'energia' }, D: { aba: 'energia' }, E: { tela: 'branco' } };
+let st = JSON.parse(JSON.stringify(INICIAL));
+
+// ── Peças ──
+const btn = (txt, cls = '', acao = '', ico = '', extra = '') => `<button type="button" class="btn ${cls}" ${acao ? `data-acao="${acao}"` : ''} ${extra}>${ico ? svg(ico) : ''}${txt}</button>`;
+const papel = (f) => `<div class="papel"><div class="cab"><div class="logo"></div><div><h5>${f.ut.toUpperCase()}</h5><div class="ln" style="width:90px"></div></div></div>
+  <div class="ln" style="width:70%"></div><div class="ln" style="width:55%"></div>
+  <div class="cx"><span>Referência</span><b>${f.ref}</b><span>Leitura</span><b>${f.ini} a ${f.fim}</b><span>Consumo</span><b>${f.cons} ${f.un}</b></div>
+  <div class="ln" style="width:80%"></div><div class="ln" style="width:62%"></div><div class="ln" style="width:74%"></div>
+  <div class="tot"><span>Total a pagar</span><span>R$ ${f.val}</span></div><div class="cod"></div></div>`;
+const previa = (f) => `<div class="previa" style="flex:1"><div class="bar">${svg('doc', 'i p')}<span>${f.arq}</span></div>${papel(f)}</div>`;
+
+function campo(rot, val, { ia = false, full = false, sel = false } = {}) {
+  const r = `<span>${rot}${ia ? ` <span class="ia" title="">${svg('ia', 'i p')}</span>` : ''}</span>`;
+  const c = sel ? `<div class="sel"><span>${val || '<span class="mut">Escolha</span>'}</span>${svg('baixo', 'i p')}</div>` : `<input class="inp${ia ? ' ia' : ''}" value="${val}" placeholder="${rot.includes('Início') || rot.includes('Fim') ? 'DD/MM/AAAA' : ''}" aria-label="${rot}">`;
+  return `<label class="campo${full ? ' full' : ''}">${r}${c}</label>`;
+}
+function camposFatura(f, ia, { comUtilidade = true } = {}) {
+  return `<div class="campos">
+    ${comUtilidade ? campo('Utilidade', f === VAZIO ? '' : f.ut, { ia, sel: true }) + campo('Mês de pagamento', f.pag, { ia: ia && f !== VAZIO, sel: true }) : ''}
+    ${campo('Mês de referência', f.ref, { ia, sel: true })}<span></span>
+    ${campo('Início da leitura', f.ini, { ia })}
+    ${campo('Fim da leitura', f.fim, { ia })}
+    ${campo(`Consumo${f.un ? ` (${f.un})` : ''}`, f.cons, { ia })}
+    ${campo('Valor (R$)', f.val, { ia })}
+    <p class="tarifa">Tarifa: <b>${f.tar}</b></p>
+  </div>`;
+}
+function pontos(lista, atual, mais = false) {
+  return `<div class="pontos">${lista.map((e, i) => `<button type="button" class="ponto ${e}" ${i === atual ? 'aria-current="step"' : ''} aria-label="Passo ${i + 1}">${e === 'conferida' ? svg('check') : i + 1}</button>`).join('')}${mais ? `<button type="button" class="ponto" aria-label="Mais uma fatura">${svg('mais')}</button>` : ''}</div>`;
+}
+function janela(cel, { titulo, sub, corpo, rodape }) {
+  return `<div class="mod"${cel ? '' : ' style="height:736px"'}>
+    <div class="mod-h"><div><h3>${titulo}</h3><p>${sub}</p></div><button type="button" class="btn ghost ico x" aria-label="Fechar">${svg('x')}</button></div>
+    <div class="mod-b">${corpo}</div>
+    <div class="mod-f">${rodape}</div></div>`;
+}
+const rodapeAssist = (cel, pts, principal) => cel
+  ? `<div style="display:flex;flex-direction:column;gap:10px;width:100%">${pts}<div style="display:flex;gap:8px">${btn('', 'ico', '', 'esq', 'aria-label="Fatura anterior"')}<span style="flex:1;display:flex">${principal.replace('class="btn pri', 'style="flex:1" class="btn pri')}</span></div></div>`
+  : `${btn('', 'ico', '', 'esq', 'aria-label="Fatura anterior"')}<div class="meio">${pts}</div>${principal}`;
+const vercel = (cel, ativo = 'campos') => cel ? `<div class="vercel"><button type="button" aria-pressed="${ativo === 'campos'}">${svg('lista', 'i p')} Campos</button><button type="button" aria-pressed="${ativo === 'fatura'}">${svg('doc', 'i p')} Fatura</button></div>` : '';
+
+// Barra da aba Valores de conta
+function barra(cel, botoes, depois = '') {
+  return `<div class="barra"><div class="tt">Valores de conta<small>12 meses · 3 pendentes</small></div><div class="acoes">${botoes}</div>${depois}</div>`;
+}
+const barraHoje = (cel) => barra(cel, btn('Enviar faturas', 'pri', '', 'upload') + btn('Nova conta', 'sec', '', 'mais'));
+
+// Passo da fatura lida pela IA (o de hoje)
+function passoLido(cel, f, { pts, principal, extra = '' }) {
+  const corpo = `${extra}${vercel(cel)}<div class="duas"><div class="lado lado-previa">${previa(f)}</div><div class="lado"><div class="linha-sub"><span class="selo ia">${svg('ia', 'i p')} Lida pela IA</span><span>${f.arq}</span></div>${camposFatura(f, true)}</div></div>`;
+  return janela(cel, { titulo: 'Conferir faturas', sub: `${LOJA} · confira o que a IA leu; nada é gravado antes de enviar.`, corpo, rodape: rodapeAssist(cel, pts, principal) });
+}
+// Passo da fatura sem arquivo (digitada)
+function passoMao(cel, { pts, principal, esquerda, titulo = 'Lançar contas', sub, extraCampos = '' }) {
+  const corpo = `${cel ? '' : ''}<div class="duas"><div class="lado lado-previa">${esquerda}</div><div class="lado"><div class="linha-sub"><span class="selo mao">${svg('lapis', 'i p')} Digitada, sem fatura</span></div>${extraCampos}${camposFatura(VAZIO, false)}</div></div>`;
+  return janela(cel, { titulo, sub: sub ?? `${LOJA} · nada é gravado antes de enviar.`, corpo, rodape: rodapeAssist(cel, pts, principal) });
+}
+const confirmar = (txt = 'Confirmar e próxima') => `<button type="button" class="btn pri">${txt}${svg('dir')}</button>`;
+
+// ── Propostas ──
+const PROPOSTAS = [
+  {
+    l: 'A', nome: 'Tela de entrada com duas escolhas', tags: [['sdk', 'Modal do SDK'], ['', 'assistente de hoje']],
+    ideia: 'Lançar contas abre o assistente numa tela de entrada: “Tenho as faturas” (escolher os arquivos, a IA lê) ou “Vou digitar” (um passo em branco). Depois, é o assistente de hoje; a fatura digitada é um passo como os outros.',
+    fluxo: ['Lançar contas', 'Tenho as faturas · Vou digitar', 'passos', 'Revisar e enviar'],
+    ficha: [['Entrada', 'uma tela com dois cartões grandes, dentro da janela'], ['Sem fatura', 'passo com os campos em branco; o lado da fatura diz “sem arquivo” e oferece anexar'], ['Conta à mão das 4 utilidades', '4 passos; o “+” no rodapé cria a próxima já com o mês de pagamento'], ['Peças', 'Modal, Button (SDK); EtapasFaturas, PreviaFatura (módulo)']],
+    tela(cel) {
+      if (st.A.tela === 'entrada') {
+        const corpo = `<p class="mut" style="margin:0">Como você quer lançar? Dá para misturar depois: o <b>+</b> no rodapé acrescenta outra fatura, com arquivo ou digitada.</p>
+          <div class="escolha">
+            <button type="button" class="opcao forte" data-acao="A-ler"><span class="ic">${svg('upload', 'i g')}</span><b>Tenho as faturas</b><span>Escolha os PDFs ou fotos (uma ou várias). A IA preenche os campos e você confere.</span></button>
+            <button type="button" class="opcao" data-acao="A-mao"><span class="ic">${svg('lapis', 'i g')}</span><b>Vou digitar</b><span>Sem o arquivo: preencha os campos da fatura à mão, uma utilidade por vez.</span></button>
+          </div>`;
+        return janela(cel, { titulo: 'Lançar contas', sub: `${LOJA} · nada é gravado antes de enviar.`, corpo, rodape: `<span class="mut" style="font-size:12.5px">Escolha um dos dois para começar.</span>` });
+      }
+      if (st.A.tela === 'ler') return passoLido(cel, FAT.energia, { pts: pontos(['atual pronta', 'pronta', 'pronta'], 0, true), principal: confirmar() });
+      return passoMao(cel, { pts: pontos([''], 0, true), principal: confirmar('Confirmar e revisar'),
+        esquerda: `<div class="solta"><span class="ic">${svg('doc', 'i g')}</span><b>Fatura sem arquivo</b><span>Os campos ao lado são digitados.</span>${btn('Anexar a fatura', '', '', 'upload')}<span>Ao anexar, a IA preenche o que estiver em branco.</span></div>` });
+    },
+    barra: (cel) => barra(cel, btn('Lançar contas', 'pri', '', 'mais')),
+    pros: ['Deixa claro, na entrada, que dá para lançar sem a fatura.', 'Depois da entrada, é o assistente de hoje: pouco a reaprender.', 'A fatura digitada passa pela mesma revisão (repetidas, mês que já tem conta).'],
+    contras: ['Um clique a mais em todo lançamento (a tela de escolha).', 'Quem tem os arquivos já sabia o que queria: a escolha é só um degrau.', 'Tela nova no módulo (os dois cartões).'],
+  },
+  {
+    l: 'B', nome: 'Um botão com menu de duas opções', tags: [['novo', 'menu fora do SDK'], ['', 'assistente de hoje']],
+    ideia: 'Lançar contas ▾ abre um menu: “Enviar faturas (a IA lê)” ou “Preencher à mão”. As duas abrem o mesmo assistente; à mão, ele começa com um passo em branco.',
+    fluxo: ['Lançar contas ▾', 'Enviar faturas · Preencher à mão', 'passos', 'Revisar e enviar'],
+    ficha: [['Entrada', 'menu suspenso no próprio botão da barra'], ['Sem fatura', 'passo em branco, como na A'], ['Conta à mão das 4 utilidades', '4 passos, com o “+” no rodapé'], ['Peças', 'o SDK não tem menu suspenso (só o PlanilhaMenu, para planilhas): seria um componente novo ou um questionamento à equipe do SDK']],
+    tela(cel) {
+      if (st.B.tela === 'mao') return passoMao(cel, { pts: pontos([''], 0, true), principal: confirmar('Confirmar e revisar'),
+        esquerda: `<div class="solta"><span class="ic">${svg('doc', 'i g')}</span><b>Fatura sem arquivo</b><span>Os campos ao lado são digitados.</span>${btn('Anexar a fatura', '', '', 'upload')}</div>` });
+      if (st.B.tela === 'ler') return passoLido(cel, FAT.energia, { pts: pontos(['pronta', 'pronta', 'pronta'], 0, true), principal: confirmar() });
+      return `<div class="mod" style="${cel ? '' : 'height:220px;'}display:grid;place-items:center;color:var(--mf);font-size:12.5px;padding:16px;text-align:center"><p style="margin:0">Abra o menu do botão <b style="color:var(--fg)">Lançar contas</b> na barra acima e escolha uma opção.</p></div>`;
+    },
+    barra: (cel) => barra(cel, `<button type="button" class="btn pri" data-acao="B-menu" aria-expanded="${st.B.menu}">${svg('mais')}Lançar contas${svg('baixo')}</button>`,
+      st.B.menu ? `<div class="menu" role="menu"><button type="button" data-acao="B-ler">${svg('upload')}<b>Enviar faturas</b><small>PDFs ou fotos; a IA preenche e você confere.</small></button><button type="button" data-acao="B-mao">${svg('lapis')}<b>Preencher à mão</b><small>Sem o arquivo, uma utilidade por vez.</small></button></div>` : ''),
+    pros: ['A barra fica com um botão só, e as duas formas continuam a um clique.', 'O assistente é o mesmo para as duas.'],
+    contras: ['Peça fora do SDK (menu suspenso): componente novo ou espera pelo SDK.', 'Menu esconde as opções: quem chega não vê que dá para enviar o PDF.', 'No celular, o menu cobre a lista e pede um toque a mais.'],
+  },
+  {
+    l: 'C', nome: 'Formulário do mês, com a IA em cada aba', tags: [['sdk', 'FormModal + Tabs do SDK'], ['', 'por mês']],
+    ideia: 'O contrário: a entrada é o formulário do mês com uma aba por utilidade (o de hoje). Em cada aba, uma faixa “Tem a fatura?” recebe o arquivo, e a IA preenche só aquela aba. O assistente de várias faturas deixa de existir.',
+    fluxo: ['Lançar conta', 'mês de pagamento', 'Energia · Água · Gás coz. · Gás ar', 'Salvar conta'],
+    ficha: [['Entrada', 'o formulário do mês (Nova conta de hoje)'], ['Sem fatura', 'é o padrão: digitar na aba'], ['Várias faturas', 'uma conta (mês) por vez; 9 faturas de 3 meses = abrir 3 vezes'], ['Peças', 'FormModal, Tabs, FormSection (SDK); PreviaFatura (módulo) para ver a fatura anexada']],
+    tela(cel) {
+      const a = st.C.aba, f = FAT[a];
+      const abas = `<div class="abas-sdk" role="tablist">${UTS.map(([k, n, c]) => `<button type="button" role="tab" data-acao="C-aba-${k}" aria-selected="${k === a}">${cel ? c : n}${FAT[k] && k !== 'agua' ? '<span class="pt" aria-hidden="true"></span>' : ''}</button>`).join('')}</div>`;
+      const faixa = f && a !== 'agua'
+        ? `<div class="mini-previa"><span class="fl"></span><div><b>${f.arq}</b><small>Lida pela IA · confira os campos marcados</small></div>${btn('Ver', 'ghost')}</div>`
+        : `<div class="solta fina"><span class="ic">${svg('upload')}</span><div><b>Tem a fatura de ${UTS.find((u) => u[0] === a)[1].toLowerCase()}?</b><span>Solte o PDF ou a foto aqui, ou ${cel ? 'toque em Escolher' : 'clique em Escolher'}: a IA preenche esta aba.</span></div>${btn('Escolher', '')}</div>`;
+      const ff = f && a !== 'agua' ? f : { ...VAZIO, un: UTS.find((u) => u[0] === a)[0] === 'energia' ? 'kWh' : 'm³' };
+      const corpo = `<p class="mut" style="margin:0;font-size:12.5px">${LOJA} · uma fatura por utilidade. A tarifa é o valor ÷ o consumo.</p>
+        <div class="caixa"><h5>Pagamento</h5><div class="g2">${campo('Mês de pagamento', 'nov/2026', { sel: true })}<div class="campo"><span>Total das faturas</span><b style="height:36px;display:flex;align-items:center">R$ 60.810,55</b></div></div></div>
+        ${abas}<div class="caixa">${faixa}${camposFatura(ff, !!(f && a !== 'agua'), { comUtilidade: false })}</div>`;
+      return janela(cel, { titulo: 'Lançar conta do mês', sub: 'Uma conta por vez.', corpo, rodape: `<span style="flex:1"></span>${btn('Cancelar', 'ghost')}${btn('Próxima', 'pri')}` });
+    },
+    barra: (cel) => barra(cel, btn('Lançar conta', 'pri', '', 'mais')),
+    pros: ['Só peças do SDK; o formulário de lançar e o de editar viram o mesmo.', 'Pensa por mês, como a lista da aba.', 'Fácil de entender: uma aba por utilidade.'],
+    contras: ['Perde o envio em lote: várias faturas de vários meses exigem abrir o formulário várias vezes.', 'Perde a revisão por mês (repetidas, conta já gravada) que o assistente faz antes de gravar.', 'A fatura fica pequena (uma faixa) enquanto se confere: menos espaço para comparar com os campos.'],
+  },
+  {
+    l: 'D', nome: 'Assistente por mês, com abas por utilidade', tags: [['novo', 'assistente refeito'], ['sdk', 'Tabs do SDK']],
+    ideia: 'Junta tudo, inclusive o editar: cada passo do assistente é uma conta (um mês de pagamento), com uma aba por utilidade; em cada aba, a fatura daquela utilidade ao lado dos campos, ou a área para soltá-la. As faturas lidas são agrupadas por mês sozinhas.',
+    fluxo: ['Lançar contas', 'faturas lidas e agrupadas por mês', 'passo = mês · abas = utilidades', 'Enviar'],
+    ficha: [['Entrada', 'passo do mês, com a área de soltar em cada aba vazia'], ['Sem fatura', 'digitar na aba'], ['Editar', 'abre o mesmo assistente, com um passo só'], ['Peças', 'Modal, Tabs (SDK); PreviaFatura, EtapasFaturas (módulo); o assistente é refeito por mês']],
+    tela(cel) {
+      const a = st.D.aba, f = FAT[a] && a !== 'gasCozinha' ? FAT[a] : null;
+      const abas = `<div class="abas-sdk" role="tablist">${UTS.map(([k, n, c]) => `<button type="button" role="tab" data-acao="D-aba-${k}" aria-selected="${k === a}">${cel ? c : n}${FAT[k] && k !== 'gasCozinha' ? '<span class="pt" aria-hidden="true"></span>' : ''}</button>`).join('')}</div>`;
+      const esquerda = f ? previa(f) : `<div class="solta"><span class="ic">${svg('upload', 'i g')}</span><b>Sem fatura de ${UTS.find((u) => u[0] === a)[1].toLowerCase()} em nov/2026</b><span>Solte o arquivo aqui para a IA ler, ou digite ao lado. Em branco, a utilidade fica de fora.</span>${btn('Escolher fatura', '', '', 'upload')}</div>`;
+      const ff = f ?? { ...VAZIO, un: a === 'energia' ? 'kWh' : 'm³' };
+      const corpo = `<div class="linha-sub"><b style="color:var(--fg)">Conta de nov/2026</b><span>· 2 de 4 utilidades preenchidas · total R$ 56.100,65</span></div>${abas}
+        ${vercel(cel)}<div class="d-grade2"><div class="lado lado-previa">${esquerda}</div><div class="lado">${f ? `<div class="linha-sub"><span class="selo ia">${svg('ia', 'i p')} Lida pela IA</span></div>` : ''}${camposFatura(ff, !!f, { comUtilidade: false })}</div></div>`;
+      return janela(cel, { titulo: 'Lançar contas', sub: `${LOJA} · 3 faturas em 2 meses; nada é gravado antes de enviar.`, corpo, rodape: rodapeAssist(cel, `<div class="pontos"><button type="button" class="ponto" style="width:auto;padding:0 10px" aria-current="step">nov</button><button type="button" class="ponto pronta" style="width:auto;padding:0 10px">dez</button><button type="button" class="ponto">${svg('mais')}</button></div>`, confirmar('Confirmar e próxima')) });
+    },
+    barra: (cel) => barra(cel, btn('Lançar contas', 'pri', '', 'mais')),
+    pros: ['Um formulário só de verdade: lançar, conferir e editar na mesma tela.', 'Cada passo é uma conta, como a linha da lista.', 'Mostra o que falta no mês (aba sem o ponto).'],
+    contras: ['Maior obra: o assistente é refeito, e o agrupamento depende de a IA ler certo o mês de pagamento (fatura lida no mês errado “muda de passo” ao corrigir).', 'Duas navegações juntas (passos e abas) numa janela: mais coisas para entender.', 'No celular, abas + Campos/Fatura + bolinhas ocupam o topo e o rodapé.'],
+  },
+  {
+    l: 'E', nome: 'Passo em branco, com a área para soltar as faturas', tags: [['', 'assistente de hoje'], ['sdk', 'Modal do SDK']],
+    ideia: 'Lançar contas abre o assistente direto num passo em branco: à direita, os campos para digitar; à esquerda, no lugar da fatura, a área “Solte aqui as faturas ou Escolher faturas”. Soltou ou escolheu: a IA lê e vira um passo por fatura. Não soltou: digita ali mesmo.',
+    fluxo: ['Lançar contas', 'passo em branco (soltar ou digitar)', 'passos', 'Revisar e enviar'],
+    ficha: [['Entrada', 'nenhuma tela extra: o próprio passo da fatura'], ['Sem fatura', 'é o passo em branco; dá para anexar o arquivo depois'], ['Conta à mão das 4 utilidades', '“+” no rodapé cria a próxima já com o mesmo mês de pagamento'], ['Peças', 'Modal, SegmentedControl (SDK); EtapasFaturas, PreviaFatura (módulo); novo só a área de soltar, dentro do assistente']],
+    tela(cel) {
+      if (st.E.tela === 'lidas') return passoLido(cel, FAT.agua, { pts: pontos(['conferida', 'pronta', 'pronta'], 1, true), principal: confirmar(), extra: '' });
+      const area = `<div class="solta"><span class="ic">${svg('upload', 'i g')}</span><b>Solte aqui as faturas</b><span>PDF ou foto, uma ou várias. A IA preenche e cada fatura vira um passo.</span><button type="button" class="btn" data-acao="E-ler">${svg('upload')}Escolher faturas</button><span>Sem o arquivo? Digite ao lado.</span></div>`;
+      const corpo = `${cel ? `<div class="solta fina"><span class="ic">${svg('upload')}</span><div><b>Tem as faturas?</b><span>A IA preenche e cada uma vira um passo.</span></div><button type="button" class="btn" data-acao="E-ler">Escolher</button></div>` : ''}
+        <div class="duas"><div class="lado lado-previa">${area}</div><div class="lado"><div class="linha-sub"><span class="selo mao">${svg('lapis', 'i p')} Digitada, sem fatura</span></div>${camposFatura(VAZIO, false)}</div></div>`;
+      return janela(cel, { titulo: 'Lançar contas', sub: `${LOJA} · com as faturas ou digitando; nada é gravado antes de enviar.`, corpo, rodape: rodapeAssist(cel, pontos([''], 0, true), confirmar('Confirmar e revisar')) });
+    },
+    barra: (cel) => barra(cel, btn('Lançar contas', 'pri', '', 'mais')),
+    pros: ['Um formulário só, sem escolha antes: o passo é o mesmo com ou sem arquivo.', 'Mantém o lote, a revisão por mês e o envio único do assistente; a conta digitada também é revisada.', 'Pouca obra: é o assistente de hoje com a área de soltar e a fatura sem arquivo.', 'No computador, dá para arrastar os PDFs direto da pasta.'],
+    contras: ['Quem tem 9 arquivos vê primeiro um passo em branco (some assim que escolhe as faturas).', 'No celular, a área de soltar vira uma faixa acima dos campos (lá não se arrasta arquivo).', 'Conta das 4 utilidades à mão são 4 passos, não 4 abas.'],
+  },
+];
+
+function render() {
+  const raiz = document.getElementById('propostas');
+  raiz.innerHTML = PROPOSTAS.map((p) => `
+  <section class="painel" data-prop="${p.l}" aria-labelledby="p-${p.l}">
+    <div class="painel-topo"><span class="letra">${p.l}</span><h2 id="p-${p.l}">${p.nome}</h2>${p.tags.map(([c, t]) => `<span class="tag ${c}">${t}</span>`).join('')}</div>
+    <p class="ideia">${p.ideia}</p>
+    <div class="fluxo">${p.fluxo.map((f) => `<span>${f}</span>`).join('<i>→</i>')}</div>
+    <dl class="ficha">${p.ficha.map(([d, t]) => `<dt>${d}</dt><dd>${t}</dd>`).join('')}</dl>
+    <div class="amostras">
+      <figure class="amostra"><figcaption><span>Barra da aba Valores de conta · hoje e com a proposta</span></figcaption>
+        <div class="palco modulo"><div class="mk" style="display:flex;flex-direction:column;gap:10px">${barraHoje(false).replace('class="barra"', 'class="barra" style="opacity:.55"')}${p.barra(false)}</div></div></figure>
+      <figure class="amostra"><figcaption><span>Computador · janela</span><span class="alt">${p.l === 'C' ? '736 px (o corpo rola na aba Energia)' : '736 px (a do assistente de hoje)'}</span></figcaption>
+        <div class="palco"><div class="mk">${p.tela(false)}</div></div></figure>
+      <div class="celulares">
+        <figure class="amostra cel"><figcaption><span>Celular · barra</span></figcaption><div class="palco"><div class="mk" style="display:block;width:100%">${p.barra(true)}</div></div></figure>
+        <figure class="amostra cel"><figcaption><span>Celular · janela</span><span class="alt">tela cheia</span></figcaption><div class="palco"><div class="mk" style="display:block;width:100%">${p.tela(true)}</div></div></figure>
+      </div>
+    </div>
+    <div class="avaliacao"><div><h4>Prós</h4><ul>${p.pros.map((x) => `<li>${x}</li>`).join('')}</ul></div><div><h4>Contras</h4><ul>${p.contras.map((x) => `<li>${x}</li>`).join('')}</ul></div></div>
+  </section>`).join('');
+}
+
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-acao],[data-tema]');
+  if (!t) return;
+  if (t.dataset.tema) { aplicarTema(t.dataset.tema); return; }
+  const a = t.dataset.acao;
+  if (a === 'reiniciar') st = JSON.parse(JSON.stringify(INICIAL));
+  else if (a === 'A-ler') st.A.tela = 'ler';
+  else if (a === 'A-mao') st.A.tela = 'mao';
+  else if (a === 'B-menu') st.B.menu = !st.B.menu;
+  else if (a === 'B-ler' || a === 'B-mao') { st.B.tela = a.slice(2); st.B.menu = false; }
+  else if (a.startsWith('C-aba-')) st.C.aba = a.slice(6);
+  else if (a.startsWith('D-aba-')) st.D.aba = a.slice(6);
+  else if (a === 'E-ler') st.E.tela = 'lidas';
+  else return;
+  render();
+});
+
+function aplicarTema(tema) {
+  document.documentElement.dataset.theme = tema;
+  document.querySelectorAll('[data-tema]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tema === tema)));
+  try { localStorage.setItem('tema-propostas', tema); } catch {}
+}
+let temaIni = null;
+try { temaIni = localStorage.getItem('tema-propostas'); } catch {}
+aplicarTema(temaIni || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+render();
+</script>
+</body>
+</html>
