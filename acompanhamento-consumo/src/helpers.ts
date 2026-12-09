@@ -144,3 +144,47 @@ export function ehRecusaDeAmbienteDeTeste(erro: unknown): string | null {
   const m = erro instanceof Error ? erro.message : (erro as { message?: unknown } | null)?.message
   return typeof m === 'string' && m.includes('Este ambiente é de teste') ? m : null
 }
+
+/**
+ * Barras de rolagem finas e sempre visíveis para tudo que rola dentro da tela (as tabelas, a
+ * trilha das abas, os gráficos): ~4 px de barra, sem as setas de cima/baixo e sem sumir
+ * sozinhas. Cópia da `ROLAGEM_FINA` do Plano de Adega
+ * (`dashboard-plano-adega/src/colunas-do-plano.tsx`, a mesma do Dashboard de Preço) — cópia,
+ * não altere. O `DataReport` do SDK não aplica a `custom-scrollbar` do próprio SDK no corpo da
+ * tabela nem deixa pôr classe nele (`dashboard-preco/docs/questionamentos-sdk/Q-02`). No
+ * Firefox, que não tem `::-webkit-scrollbar`, vale o `scrollbar-width: thin`.
+ */
+export const ROLAGEM_FINA = [
+  '[&_*::-webkit-scrollbar]:size-2',
+  '[&_*::-webkit-scrollbar-button]:hidden',
+  '[&_*::-webkit-scrollbar-track]:rounded-full',
+  '[&_*::-webkit-scrollbar-track]:bg-border/40',
+  '[&_*::-webkit-scrollbar-corner]:bg-transparent',
+  '[&_*::-webkit-scrollbar-thumb]:rounded-full',
+  '[&_*::-webkit-scrollbar-thumb]:border-2',
+  '[&_*::-webkit-scrollbar-thumb]:border-solid',
+  '[&_*::-webkit-scrollbar-thumb]:border-transparent',
+  '[&_*::-webkit-scrollbar-thumb]:bg-clip-padding',
+  '[&_*::-webkit-scrollbar-thumb]:bg-muted-foreground/45',
+  '[&_*::-webkit-scrollbar-thumb:hover]:bg-muted-foreground/70',
+  '[@supports_not_selector(::-webkit-scrollbar)]:[&_*]:[scrollbar-width:thin]',
+  '[@supports_not_selector(::-webkit-scrollbar)]:[&_*]:[scrollbar-color:color-mix(in_oklab,var(--color-muted-foreground)_45%,transparent)_transparent]',
+].join(' ')
+
+// As janelas (Modal, FormModal, ConfirmDialog) e as listas suspensas abrem num portal, fora do
+// contêiner da tela: a `ROLAGEM_FINA` não chega nelas, e o `FormModal` e o `ConfirmDialog` não
+// aceitam `className`. Este CSS, posto na tela enquanto ela está aberta, dá a elas o mesmo
+// desenho (8 px com 2 px de borda transparente = ~4 px de barra).
+const NO_PORTAL =
+  ':is([role="dialog"],[role="alertdialog"],[role="listbox"],[role="menu"],[data-radix-popper-content-wrapper])'
+const ALVO = `:is(${NO_PORTAL},${NO_PORTAL} *)`
+const COR_BARRA = 'var(--color-muted-foreground)'
+export const CSS_ROLAGEM_FINA_JANELAS = [
+  `${ALVO}::-webkit-scrollbar{width:8px;height:8px}`,
+  `${ALVO}::-webkit-scrollbar-button{display:none}`,
+  `${ALVO}::-webkit-scrollbar-track{border-radius:999px;background:color-mix(in oklab,var(--color-border) 40%,transparent)}`,
+  `${ALVO}::-webkit-scrollbar-corner{background:transparent}`,
+  `${ALVO}::-webkit-scrollbar-thumb{border-radius:999px;border:2px solid transparent;background-clip:padding-box;background-color:color-mix(in oklab,${COR_BARRA} 45%,transparent)}`,
+  `${ALVO}::-webkit-scrollbar-thumb:hover{background-color:color-mix(in oklab,${COR_BARRA} 70%,transparent)}`,
+  `@supports not selector(::-webkit-scrollbar){${ALVO}{scrollbar-width:thin;scrollbar-color:color-mix(in oklab,${COR_BARRA} 45%,transparent) transparent}}`,
+].join('\n')

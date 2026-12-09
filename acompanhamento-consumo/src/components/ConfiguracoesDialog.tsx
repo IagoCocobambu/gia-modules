@@ -81,26 +81,6 @@ interface FormConfig {
 
 type Erros = Record<string, string>
 
-/**
- * Barra de rolagem fina e discreta na janela (o corpo do `FormModal` rola quando a aba é alta)
- * e na lista de abas (rola para o lado no celular). O `FormModal` não aceita `className`: o
- * corpo é achado pela marca `data-config-loja` que está dentro dele.
- */
-const ALVO_ROLAGEM =
-  ':is([role="dialog"] .overflow-y-auto:has([data-config-loja]),[data-config-abas])'
-const COR_ROLAGEM = 'color-mix(in oklab,var(--color-muted-foreground) 40%,transparent)'
-// Chrome, Edge e Safari: barra de 6 px, sem as setas, com o polegar arredondado. Firefox (que
-// não tem os pseudo-elementos): `scrollbar-width: thin`. No Chrome, as propriedades padrão
-// desligariam os pseudo-elementos (e as setas voltariam), por isso só no Firefox.
-const CSS_ROLAGEM_FINA = [
-  `${ALVO_ROLAGEM}::-webkit-scrollbar{width:6px;height:6px}`,
-  `${ALVO_ROLAGEM}::-webkit-scrollbar-button{display:none;width:0;height:0}`,
-  `${ALVO_ROLAGEM}::-webkit-scrollbar-track,${ALVO_ROLAGEM}::-webkit-scrollbar-corner{background:transparent}`,
-  `${ALVO_ROLAGEM}::-webkit-scrollbar-thumb{background:${COR_ROLAGEM};border-radius:999px}`,
-  `${ALVO_ROLAGEM}::-webkit-scrollbar-thumb:hover{background:var(--color-muted-foreground)}`,
-  `@supports (-moz-appearance:none){${ALVO_ROLAGEM}{scrollbar-width:thin;scrollbar-color:${COR_ROLAGEM} transparent}}`,
-].join('\n')
-
 /** As abas, na ordem do passo a passo da loja sem configuração. */
 const ABAS = [
   { id: 'lancamento', rotulo: 'Lançamento', curto: 'Lançamento' },
@@ -424,15 +404,13 @@ function Formulario({
           Toda alteração vai para a Auditoria.
         </p>
 
-        <style>{CSS_ROLAGEM_FINA}</style>
         <Tabs
           value={aba}
           onValueChange={(v) => setAba(v as Aba)}
           className="flex min-w-0 flex-col gap-4"
-          data-config-loja=""
         >
           {/* Se as abas não couberem (celular estreito), a lista rola para o lado. */}
-          <div className="-mx-1 overflow-x-auto px-1 pb-0.5" data-config-abas="">
+          <div className="-mx-1 overflow-x-auto px-1 pb-0.5">
             <Tabs.List aria-label="Partes da configuração">
               {ABAS.map((a) => (
                 <Tabs.Trigger key={a.id} value={a.id}>

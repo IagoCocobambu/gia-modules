@@ -10,6 +10,7 @@ import {
   TourReplayButton,
   WidthFrame,
 } from '@gia-cb/ui'
+import { cn } from '@gia-cb/ui/cn'
 import { useTourReplayTrigger } from '@gia-cb/sdk/modules'
 import { useCanAccess, useCanAccessState } from '@gia-cb/sdk/permissions'
 import { useLojas } from '../api/acompanhamento-consumo'
@@ -21,7 +22,16 @@ import { AbaValores } from '../components/AbaValores'
 import { ConfiguracoesDialog } from '../components/ConfiguracoesDialog'
 import { FiltrosBar, type FiltrosValor } from '../components/FiltrosBar'
 import { MensagemErro } from '../components/MensagemErro'
-import { ABAS, MAX_MESES, mesAtualSP, mesesDoPeriodo, MODULE_ID, somarMeses } from '../helpers'
+import {
+  ABAS,
+  CSS_ROLAGEM_FINA_JANELAS,
+  MAX_MESES,
+  mesAtualSP,
+  mesesDoPeriodo,
+  MODULE_ID,
+  ROLAGEM_FINA,
+  somarMeses,
+} from '../helpers'
 import type { AbaId, Consulta, PropsAba } from '../types'
 
 /** Abaixo desta largura (px) da área do módulo, a tela usa o layout de celular. */
@@ -138,7 +148,7 @@ export function AcompanhamentoConsumoView() {
   }
   if (!podeVer) {
     return (
-      <WidthFrame className="h-[calc(100vh-6.5rem)] md:h-[calc(100vh-7.5rem)]">
+      <WidthFrame className={cn('h-[calc(100vh-6.5rem)] md:h-[calc(100vh-7.5rem)]', ROLAGEM_FINA)}>
         <EmptyState
           icon={Lock}
           title="Sem acesso"
@@ -194,7 +204,14 @@ export function AcompanhamentoConsumoView() {
   }
 
   return (
-    <WidthFrame className="flex h-[calc(100vh-6.5rem)] flex-col gap-3 md:h-[calc(100vh-7.5rem)]">
+    <WidthFrame
+      className={cn(
+        'flex h-[calc(100vh-6.5rem)] flex-col gap-3 md:h-[calc(100vh-7.5rem)]',
+        ROLAGEM_FINA
+      )}
+    >
+      {/* Rolagem fina também nas janelas e listas, que abrem fora deste contêiner. */}
+      <style>{CSS_ROLAGEM_FINA_JANELAS}</style>
       <FiltrosBar
         value={filtros}
         onValueChange={setFiltros}

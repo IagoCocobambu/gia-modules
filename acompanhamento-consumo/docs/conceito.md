@@ -225,10 +225,11 @@ com a leitura de faturas por IA.
 - **4 abas**: Lançamento, Medidores (relógios de água e de gás de cozinha e medidores internos
   de energia, juntos a pedido do usuário em 09/12/2026), Mapa de calor (referências e limites
   de cor) e Metas (em % e diárias). No celular, rótulos curtos e a lista rola para o lado.
-- **Rolagem fina**: o corpo do `FormModal` e a lista de abas usam uma barra de 6 px, sem setas
-  (pseudo-elementos `::-webkit-scrollbar`; no Firefox, `scrollbar-width: thin`), por um
-  `<style>` no componente — o `FormModal` não aceita `className`, e o corpo é achado pela marca
-  `data-config-loja`.
+- **Rolagem fina no módulo inteiro** (pedido do usuário em 09/12/2026): a `ROLAGEM_FINA` do
+  Plano de Adega (cópia, em `src/helpers.ts`) no contêiner da tela, e o mesmo desenho, por um
+  `<style>` na tela (`CSS_ROLAGEM_FINA_JANELAS`), nas janelas e listas suspensas que abrem no
+  portal (o `FormModal` e o `ConfirmDialog` não aceitam `className`). O SDK não tem isso pronto:
+  ver o questionamento `dashboard-preco/docs/questionamentos-sdk/Q-02`.
 - **Um Salvar** grava todas as abas (`gravar-configuracoes`, uma transação). Erro de validação
   abre a primeira aba com erro, na ordem das abas, e marca a aba com um ponto vermelho.
 - **Loja sem configuração**: o botão do `FormModal` vira **Próxima** (`saveLabel`) e avança
