@@ -1,6 +1,6 @@
 # Acompanhamento de Consumo (`acompanhamento-consumo`)
 
-Módulo do portal GIA (SDK `@gia-cb` 0.1.0-alpha.72): leituras diárias de energia, água e gás
+Módulo do portal GIA (SDK `@gia-cb` 0.1.0-alpha.73): leituras diárias de energia, água e gás
 das lojas, consumo do dia e do mês, consumo para cada R$ 1.000 vendidos, metas, contas pagas
 (com leitura de faturas por IA), análise de água entre lojas e auditoria. Lê e grava no DW
 (schema `acompanhamento_consumos`).

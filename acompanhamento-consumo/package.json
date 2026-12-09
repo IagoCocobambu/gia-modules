@@ -24,8 +24,8 @@
     "pack": "gia pack"
   },
   "dependencies": {
-    "@gia-cb/sdk": "0.1.0-alpha.72",
-    "@gia-cb/ui": "0.1.0-alpha.72",
+    "@gia-cb/sdk": "0.1.0-alpha.73",
+    "@gia-cb/ui": "0.1.0-alpha.73",
     "@tanstack/react-query": "^5.100.14",
     "exceljs": "^4.4.0",
     "jspdf": "^4.2.1",
@@ -34,8 +34,8 @@
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
-    "@gia-cb/cli": "0.1.0-alpha.72",
-    "@gia-cb/dev-shell": "0.1.0-alpha.72",
+    "@gia-cb/cli": "0.1.0-alpha.73",
+    "@gia-cb/dev-shell": "0.1.0-alpha.73",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "prettier": "^3.8.3",

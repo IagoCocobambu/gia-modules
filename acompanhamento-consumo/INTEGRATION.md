@@ -5,7 +5,7 @@
 - **Módulo**: `acompanhamento-consumo` — Acompanhamento de Consumo
 - **Versão do pacote**: 0.1.0
 - **Autor / contato**: time de tecnologia (módulos GIA)
-- **Versão do SDK usada**: `@gia-cb/*` 0.1.0-alpha.72 (fixada)
+- **Versão do SDK usada**: `@gia-cb/*` 0.1.0-alpha.73 (fixada)
 - **Substitui**: a tela Acompanhamento de Consumos do GIA legado (React no UniGUI, model
   Delphi), nas **mesmas tabelas** do DW.
 

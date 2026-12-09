@@ -29,4 +29,7 @@ do DW (`acompanhamento_consumos`).
 - A loja é a **Empresa**: o módulo busca no cadastro o código TS2 dela, a mesma chave com que
   o DW guarda o histórico (conferido no dump do DW de 08/12/2026). A Análise de Água com a
   rede lista os códigos de loja do DW (handler `lojas-rede`).
-- SDK `0.1.0-alpha.72` fixada.
+- SDK `0.1.0-alpha.73` fixada (subiu da alpha.72 em 09/12/2026). A alpha.73 só acrescenta
+  APIs que o módulo não usa (designar responsável: `useUsuariosComPermissao` com filtros,
+  `ctx.usuariosComPermissao`, `ctx.requireUsuarioElegivel`; `tipo` no `ctx.perfilUsuario()`);
+  nenhum dos questionamentos Q-01 a Q-05 foi atendido por ela.

@@ -1,7 +1,7 @@
 # PRD — Acompanhamento de Consumo (`acompanhamento-consumo`)
 
 - **Versão**: 0.1.0 (em construção — não empacotada)
-- **SDK version mínima**: `@gia-cb/*` 0.1.0-alpha.72 (fixada)
+- **SDK version mínima**: `@gia-cb/*` 0.1.0-alpha.73 (fixada)
 - **Menu**: Controle de Qualidade › Acompanhamento de Consumo (`navGroup: 'controle-de-qualidade'`)
 - **Substitui**: a tela Acompanhamento de Consumos do GIA antigo (React dentro do UniGUI),
   nas mesmas tabelas do DW (`acompanhamento_consumos`).
