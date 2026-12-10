@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gráfico em Tabela — Propostas</title>
+<style>
+/* Tokens do @gia-cb/ui 0.1.0-alpha.74 (dist/styles.css: @theme = claro, .dark = escuro), os
+   mesmos das outras propostas do módulo. Dados INVENTADOS (nenhuma loja real). */
+:root {
+  --bg: oklch(0.965 0.005 250); --sf: oklch(1 0 0); --fg: oklch(0.18 0.02 250);
+  --mu: oklch(0.965 0.005 250); --mf: oklch(0.535 0.02 250); --bd: oklch(0.925 0.008 250);
+  --zebra: oklch(0.982 0.003 250); --in: oklch(0.895 0.01 250); --th: oklch(0.955 0.006 250);
+  --p: oklch(0.55 0.21 261); --pf: oklch(1 0 0); --p-s: oklch(0.55 0.21 261 / .12);
+  --ok: oklch(0.65 0.15 150); --no: oklch(0.6 0.22 25);
+  --ok-sf: oklch(0.527 0.154 150.069); --no-sf: oklch(0.505 0.213 27.518);
+  --ok-s: oklch(0.982 0.018 155.826); --no-s: oklch(0.971 0.013 17.38);
+  --ok-sb: oklch(0.925 0.084 155.995); --no-sb: oklch(0.885 0.062 18.334);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: oklch(0.13 0.018 250); --sf: oklch(0.18 0.02 250); --fg: oklch(0.97 0.005 250);
+  --mu: oklch(0.245 0.02 250); --mf: oklch(0.665 0.02 250); --bd: oklch(0.245 0.02 250);
+  --zebra: oklch(0.195 0.02 250); --in: oklch(0.31 0.02 250); --th: oklch(0.215 0.02 250);
+  --p: oklch(0.63 0.2 260); --pf: oklch(0.97 0.005 250); --p-s: oklch(0.63 0.2 260 / .2);
+  --ok: oklch(0.7 0.14 150); --no: oklch(0.65 0.22 25);
+  --ok-sf: oklch(0.871 0.15 154.449); --no-sf: oklch(0.808 0.114 19.571);
+  --ok-s: color-mix(in oklab, oklch(0.266 0.065 152.934) 40%, transparent); --no-s: color-mix(in oklab, oklch(0.258 0.092 26.042) 40%, transparent);
+  --ok-sb: color-mix(in oklab, oklch(0.448 0.119 151.328) 60%, transparent); --no-sb: color-mix(in oklab, oklch(0.444 0.177 26.899) 60%, transparent);
+  color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: oklch(0.13 0.018 250); --sf: oklch(0.18 0.02 250); --fg: oklch(0.97 0.005 250);
+  --mu: oklch(0.245 0.02 250); --mf: oklch(0.665 0.02 250); --bd: oklch(0.245 0.02 250);
+  --zebra: oklch(0.195 0.02 250); --in: oklch(0.31 0.02 250); --th: oklch(0.215 0.02 250);
+  --p: oklch(0.63 0.2 260); --pf: oklch(0.97 0.005 250); --p-s: oklch(0.63 0.2 260 / .2);
+  --ok: oklch(0.7 0.14 150); --no: oklch(0.65 0.22 25);
+  --ok-sf: oklch(0.871 0.15 154.449); --no-sf: oklch(0.808 0.114 19.571);
+  --ok-s: color-mix(in oklab, oklch(0.266 0.065 152.934) 40%, transparent); --no-s: color-mix(in oklab, oklch(0.258 0.092 26.042) 40%, transparent);
+  --ok-sb: color-mix(in oklab, oklch(0.448 0.119 151.328) 60%, transparent); --no-sb: color-mix(in oklab, oklch(0.444 0.177 26.899) 60%, transparent);
+  color-scheme: dark;
+}
+:root { --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --mono: ui-monospace, "SFMono-Regular", Menlo, monospace; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 14px; line-height: 1.5; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 32px 16px 64px; display: flex; flex-direction: column; gap: 28px; }
+header h1 { font-size: 26px; font-weight: 650; margin: 0 0 6px; letter-spacing: -0.01em; text-wrap: balance; }
+header p { margin: 0 0 8px; color: var(--mf); max-width: 88ch; }
+header p b { color: var(--fg); }
+.controles { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+.controles label { font-size: 12px; color: var(--mf); margin-right: 6px; }
+.seg { display: inline-flex; background: var(--sf); border: 1px solid var(--bd); border-radius: 8px; padding: 2px; gap: 2px; }
+.seg button { font: inherit; font-size: 12.5px; color: var(--mf); background: transparent; border: 0; border-radius: 6px; padding: 4px 12px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--mu); color: var(--fg); font-weight: 600; box-shadow: 0 1px 2px rgb(0 0 0 / .14); }
+.seg button:focus-visible { outline: 2px solid var(--p); outline-offset: 1px; }
+.bloco { background: var(--sf); border: 1px solid var(--bd); border-radius: 12px; padding: 16px 20px; }
+.bloco h2 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--mf); }
+.bloco ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; max-width: 96ch; }
+code { font-family: var(--mono); font-size: 12px; background: var(--mu); border-radius: 4px; padding: 0 4px; }
+
+.painel { background: var(--sf); border: 1px solid var(--bd); border-radius: 14px; overflow: hidden; }
+.painel-topo { display: flex; gap: 12px; align-items: baseline; padding: 18px 20px 4px; flex-wrap: wrap; }
+.letra { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--sf); background: var(--fg); border-radius: 5px; padding: 1px 7px; }
+.painel h2 { margin: 0; font-size: 17px; font-weight: 650; }
+.tag { font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: var(--mf); border: 1px solid var(--bd); border-radius: 999px; padding: 1px 8px; }
+.tag.sdk { color: var(--ok-sf); border-color: var(--ok-sb); background: var(--ok-s); }
+.tag.rec { color: var(--p); border-color: var(--p); background: var(--p-s); }
+.ideia { padding: 0 20px; margin: 4px 0 0; color: var(--mf); max-width: 92ch; }
+.ficha { margin: 12px 20px 0; display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; font-size: 13px; }
+.ficha dt { color: var(--mf); }
+.ficha dd { margin: 0; }
+.amostras { padding: 16px 20px 18px; display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+.avaliacao { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--bd); }
+.avaliacao > div { padding: 12px 20px 14px; min-width: 0; font-size: 13px; }
+.avaliacao > div + div { border-left: 1px solid var(--bd); }
+.avaliacao h4 { margin: 0 0 4px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--mf); font-weight: 600; }
+.avaliacao ul { margin: 0; padding-left: 18px; display: grid; gap: 3px; }
+@media (max-width: 720px) { .avaliacao { grid-template-columns: 1fr; } .avaliacao > div + div { border-left: 0; border-top: 1px solid var(--bd); } }
+.recomendacao { background: var(--sf); border: 1px solid var(--bd); border-left: 4px solid var(--p); border-radius: 12px; padding: 16px 20px; }
+.recomendacao h2 { margin: 0 0 6px; font-size: 17px; }
+.recomendacao p, .recomendacao ul { margin: 0 0 8px; max-width: 92ch; }
+.recomendacao ul { padding-left: 20px; display: grid; gap: 3px; }
+footer { color: var(--mf); font-size: 12.5px; max-width: 92ch; }
+
+/* ── Moldura ─────────────────────────────────────────────── */
+.amostra { margin: 0; border: 1px solid var(--bd); border-radius: 12px; overflow: hidden; background: var(--bg); min-width: 0; flex: 1 1 100%; }
+.amostra.cel { flex: 0 0 auto; width: min(360px, 100%); }
+.amostra figcaption { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--mf); padding: 6px 12px; border-bottom: 1px solid var(--bd); background: var(--sf); }
+.amostra figcaption .alt { font-variant-numeric: tabular-nums; }
+.palco { padding: 12px; overflow-x: auto; }
+.amostra.cel .palco { padding: 8px; max-height: 560px; overflow-y: auto; }
+
+/* ── Mock do DataReport ──────────────────────────────────── */
+.dr { background: var(--sf); border: 1px solid var(--bd); border-radius: 12px; min-width: 980px; font-size: 13px; }
+.amostra.cel .dr { min-width: 0; }
+.dr-top { display: flex; align-items: center; gap: 10px; padding: 12px 16px; flex-wrap: wrap; }
+.dr-top h3 { margin: 0; font-size: 16px; font-weight: 650; }
+.dr-top .sub { font-size: 12px; color: var(--mf); width: 100%; margin-top: -6px; }
+.dr-top .acoes { margin-left: auto; display: flex; gap: 6px; }
+.btn { height: 32px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; border-radius: 8px; font: inherit; font-size: 13px; font-weight: 500; color: var(--fg); background: var(--mu); border: 0; }
+.btn.ico { width: 32px; padding: 0; justify-content: center; background: transparent; }
+.seg.mini button { padding: 3px 10px; }
+table { border-collapse: separate; border-spacing: 0; width: 100%; }
+th, td { text-align: left; white-space: nowrap; padding: 0 12px; border-bottom: 1px solid var(--bd); }
+thead th { background: var(--th); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--mf); height: 38px; }
+thead tr.g th { text-align: center; color: var(--fg); border-left: 1px solid var(--bd); }
+thead tr.g th:first-child { border-left: 0; }
+thead th.ini { border-left: 1px solid var(--bd); }
+thead th .so { opacity: .5; font-size: 10px; margin-left: 3px; }
+tbody td { height: 44px; font-variant-numeric: tabular-nums; }
+tbody tr:nth-child(even) td { background: var(--zebra); }
+tbody td.ini { border-left: 1px solid var(--bd); }
+td.mes { font-weight: 500; }
+td.mu { color: var(--mf); }
+.dr-pe { font-size: 12px; color: var(--mf); padding: 10px 16px; }
+/* Célula escolhida na calculadora (como o DataReport marca a seleção). */
+td.sel { box-shadow: inset 0 0 0 2px var(--p); background: var(--p-s) !important; }
+.calc { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; background: var(--fg); color: var(--sf); border-radius: 8px; padding: 4px 10px; font-variant-numeric: tabular-nums; }
+.calc b { font-weight: 650; }
+
+/* Cor do mapa de calor */
+.fundo-no { background: color-mix(in oklab, var(--no) var(--f), transparent) !important; }
+.fundo-ok { background: color-mix(in oklab, var(--ok) var(--f), transparent) !important; }
+.pct { white-space: nowrap; display: inline-flex; align-items: center; gap: 3px; font-weight: 600; font-size: 12.5px; }
+.pct.no { color: var(--no-sf); } .pct.ok { color: var(--ok-sf); } .pct.ne { color: var(--mf); font-weight: 500; }
+.pilula { white-space: nowrap; display: inline-flex; align-items: center; gap: 3px; border-radius: 6px; padding: 1px 8px; font-weight: 600; font-size: 12.5px; }
+.pilula.no { background: var(--no-s); color: var(--no-sf); box-shadow: inset 0 0 0 1px var(--no-sb); }
+.pilula.ok { background: var(--ok-s); color: var(--ok-sf); box-shadow: inset 0 0 0 1px var(--ok-sb); }
+.pilula.ne { color: var(--mf); }
+.ponto { width: 8px; height: 8px; border-radius: 99px; display: inline-block; margin-right: 6px; vertical-align: 1px; }
+.ponto.no { background: var(--no); } .ponto.ok { background: var(--ok); } .ponto.ne { background: var(--in); }
+
+/* Cartão do celular (renderCard) */
+.cards { display: flex; flex-direction: column; gap: 8px; padding: 8px; }
+.card { border: 1px solid var(--bd); border-radius: 10px; padding: 10px 12px; background: var(--sf); display: flex; flex-direction: column; gap: 6px; }
+.card .t { font-weight: 600; }
+.card .l { display: grid; grid-template-columns: 6.5rem 1fr 1fr; gap: 6px; align-items: center; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.card .l > span:first-child { color: var(--mf); font-size: 12px; }
+.card .l.c4 { grid-template-columns: 6.5rem 1fr; }
+
+/* ── Peças desta proposta ─────────────────────────────────── */
+.cartao { background: var(--sf); border: 1px solid var(--bd); border-radius: 12px; min-width: 860px; }
+.amostra.cel .cartao { min-width: 0; }
+.cartao-topo { display: flex; align-items: flex-start; gap: 10px; padding: 12px 16px 4px; flex-wrap: wrap; }
+.cartao-topo .tit { font-weight: 650; font-size: 14px; }
+.cartao-topo .sub { font-size: 12px; color: var(--mf); }
+.cartao-topo .dir { margin-left: auto; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.btn.real { background: var(--p-s); color: var(--p); box-shadow: inset 0 0 0 1.5px var(--p); }
+.grafico { padding: 0 12px 4px; }
+.grafico svg { width: 100%; height: auto; display: block; }
+.grafico .eixo { stroke: var(--bd); }
+.grafico .l1 { stroke: var(--p); fill: none; stroke-width: 2.2; }
+.grafico .l2 { stroke: var(--mf); fill: none; stroke-width: 1.6; stroke-dasharray: 5 4; }
+.grafico text { fill: var(--mf); font-size: 10px; }
+.cartao-pe { font-size: 12px; color: var(--mf); padding: 4px 16px 12px; }
+.cartao-pe b { color: var(--fg); }
+.mesa { padding: 0 12px 12px; }
+.mesa .dr { min-width: 0; }
+.dr .rolar { max-height: 330px; overflow: auto; }
+tr.pai td { cursor: pointer; }
+tr.pai td.mes { font-weight: 600; }
+tr.filho td { height: 36px; font-size: 12.5px; }
+tr.filho td.mes { padding-left: 40px; color: var(--mf); font-weight: 400; }
+.chev { display: inline-block; width: 16px; color: var(--mf); transition: transform .18s; margin-right: 6px; }
+.chev.ab { transform: rotate(90deg); }
+.cinza { color: var(--mf); }
+/* Moldura de janela (Modal) e de tela cheia */
+.tela { position: relative; background: var(--bg); border-radius: 8px; padding: 12px; min-width: 860px; }
+.amostra.cel .tela { min-width: 0; }
+.tela.escura::after { content: ""; position: absolute; inset: 0; background: rgb(0 0 0 / .45); border-radius: 8px; pointer-events: none; }
+.janela { position: absolute; z-index: 2; left: 50%; top: 20px; transform: translateX(-50%); width: min(920px, 94%); background: var(--sf); border: 1px solid var(--bd); border-radius: 14px; box-shadow: 0 20px 50px rgb(0 0 0 / .35); }
+.amostra.cel .janela { position: relative; left: 0; top: 0; transform: none; width: 100%; }
+.janela-topo { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--bd); }
+.janela-topo h4 { margin: 0; font-size: 15px; }
+.janela-topo .sub { font-size: 12px; color: var(--mf); }
+.janela-topo .x { margin-left: auto; color: var(--mf); font-size: 18px; }
+.fantasma { opacity: .55; }
+.linha-sep { border-top: 1px solid var(--bd); }
+.mini-cards { display: flex; flex-direction: column; gap: 8px; padding: 8px; }
+.mcard { border: 1px solid var(--bd); border-radius: 10px; background: var(--sf); }
+.mcard .cab { display: flex; align-items: center; gap: 8px; padding: 10px 12px; cursor: pointer; }
+.mcard .cab .t { font-weight: 600; }
+.mcard .cab .v { margin-left: auto; font-variant-numeric: tabular-nums; font-weight: 600; }
+.mcard .det { padding: 0 12px 10px; display: grid; grid-template-columns: 1fr auto auto; gap: 4px 10px; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.mcard .det span:nth-child(3n+1) { color: var(--mf); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Gráfico do Painel: expandir em tabela (mês em linha, dia em árvore)</h1>
+    <p>Pedido: um botão de <b>expandir</b> no gráfico que traz os números em <b>tabela</b>. Com a
+      chave <b>Mês</b> do cabeçalho, uma linha por mês. Com <b>Dia</b>, uma <b>árvore</b>: cada mês do
+      período numa linha que abre e mostra os <b>dias</b> lançados. A tabela segue a utilidade
+      escolhida no gráfico e a chave <b>Consumo | Faturamento</b>.</p>
+    <p>Dados <b>inventados</b> (loja de exemplo, energia). Clique numa linha de mês para abrir e
+      fechar os dias.</p>
+    <div class="controles">
+      <span><label>Tema</label><span class="seg" id="tema"><button aria-pressed="true" data-v="auto">Sistema</button><button aria-pressed="false" data-v="light">Claro</button><button aria-pressed="false" data-v="dark">Escuro</button></span></span>
+      <span><label>Mostrar</label><span class="seg" id="medida"><button aria-pressed="true" data-v="consumo">Consumo</button><button aria-pressed="false" data-v="razao">Faturamento</button></span></span>
+      <span><label>Período</label><span class="seg" id="escala"><button aria-pressed="false" data-v="mensal">Mês</button><button aria-pressed="true" data-v="diario">Dia</button></span></span>
+    </div>
+  </header>
+
+  <section class="bloco">
+    <h2>O que vale para todas</h2>
+    <ul>
+      <li>A tabela é o <code>DataReport</code> do SDK. A árvore é montada como o SDK documenta para
+        visão de árvore: linhas de mês e de dia na mesma lista, <code>enableSorting={false}</code>,
+        <code>getRowId</code> + <code>animateRows</code> ao abrir e fechar, e
+        <code>linhaNoIntervalo</code> para a calculadora não somar o mês e os dias dele juntos. Com
+        isso vêm de graça a calculadora, o Exportar (Excel) e os cartões no celular.</li>
+      <li><b>Mês</b>: mês | valor do mês | mesmo mês do ano anterior | diferença | dias lançados
+        (em <b>Faturamento</b>, também o consumo e o faturamento do mês).</li>
+      <li><b>Dia</b>: a linha do mês traz a <b>média por dia</b> (consumo ÷ dias lançados) e abre os
+        dias com o consumo de cada um e o do <b>mesmo dia do ano anterior</b>. O mês em andamento
+        mostra só os dias já lançados.</li>
+      <li>O faturamento é <b>mensal</b>: em <b>Faturamento + Dia</b>, a linha do mês traz a razão e
+        a linha do dia traz o consumo do dia (a razão do dia fica “—”).</li>
+      <li>Os dias do período inteiro são uma consulta nova (um handler de leitura, uma chamada para o
+        período), feita só quando a tabela abre em <b>Dia</b>. Em <b>Mês</b>, os números já vêm com o
+        Painel.</li>
+      <li>Como as propostas mudam <b>onde</b> a tabela aparece, nenhuma cria peça visual nova, exceto
+        a <b>D</b> (moldura de tela cheia própria).</li>
+    </ul>
+  </section>
+
+  <div id="propostas"></div>
+
+  <section class="recomendacao">
+    <h2>Recomendação: A (janela do SDK)</h2>
+    <p>O botão de expandir abre uma janela grande (<code>Modal</code> do SDK) com a tabela. O Painel
+      não muda de tamanho, a tabela ganha quase a tela toda para os 12 meses e os dias abertos, e
+      fechar a janela volta exatamente para onde a pessoa estava. Só usa peças do SDK.</p>
+    <ul>
+      <li>Segunda opção: <b>C</b> (Gráfico | Tabela no próprio cartão), se a área preferir não abrir
+        janela — mas a tabela fica com a altura do gráfico (~300 px, umas 6 linhas à vista).</li>
+      <li><b>E</b> evita uma segunda tabela, mas mistura a grade das quatro utilidades com a árvore de
+        uma só e a deixa bem mais longa no modo Dia.</li>
+    </ul>
+  </section>
+  <footer>Altura na tela: o cartão do gráfico tem ~300 px hoje. Cada linha de mês do
+    <code>DataReport</code> tem ~44 px; a de dia, ~36 px (um mês aberto ≈ 1.100 px).</footer>
+</div>
+
+<script>
+const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const DIAS_MES = [31,28,31,30,31,30,31,31,30,31,30,31];
+const SEM = ['dom','seg','ter','qua','qui','sex','sáb'];
+const nf = (v, d = 2) => v.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
+const pf = (v) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${nf(Math.abs(v * 100), 1)}%`;
+const moeda = (v) => 'R$ ' + nf(v);
+// Série inventada e estável (sem aleatório).
+const meses = MESES.map((m, i) => {
+  const lancados = i === 11 ? 7 : DIAS_MES[i];
+  const dias = Array.from({ length: lancados }, (_, d) => {
+    const dt = new Date(2026, i, d + 1);
+    const base = 1650 + 160 * Math.sin(i * 0.8 + 1) ;
+    const v = Math.round((base * (1 + 0.09 * Math.sin(d * 1.7 + i)) - (dt.getDay() === 1 ? 260 : 0)) * 100) / 100;
+    const ant = Math.round(v * (1.04 + 0.05 * Math.cos(d + i)) * 100) / 100;
+    return { data: `${String(d + 1).padStart(2, '0')}/${String(i + 1).padStart(2, '0')}`, sem: SEM[dt.getDay()], v, ant };
+  });
+  const total = dias.reduce((s, d) => s + d.v, 0);
+  const totAnt = dias.reduce((s, d) => s + d.ant, 0) * (i === 11 ? 31 / 7 : 1);
+  const fat = 2900000 + Math.round(320000 * Math.sin(i * 0.9 + 1)) - (i === 11 ? 2100000 : 0);
+  const fatAnt = 2800000 + Math.round(300000 * Math.sin(i * 0.9 + 1.3));
+  return { mes: `${m}/2026`, lancados, dias, total, totAnt, diasAnt: DIAS_MES[i], fat, fatAnt };
+});
+let medida = 'consumo', escala = 'diario';
+const abertos = new Set([2]);
+
+function valoresMes(m) {
+  if (medida === 'razao') return { v: m.total / m.fat * 1000, ant: m.totAnt / m.fatAnt * 1000 };
+  if (escala === 'diario') return { v: m.total / m.lancados, ant: m.totAnt / m.diasAnt };
+  return { v: m.total, ant: m.totAnt };
+}
+const unidade = () => medida === 'razao' ? 'kWh por R$ 1.000' : escala === 'diario' ? 'kWh/dia' : 'kWh';
+const casas = () => medida === 'razao' ? 4 : 2;
+const dif = (v, a) => { const d = (v - a) / a; const s = Math.abs(d) <= 0.05 ? 'ne' : d > 0 ? 'no' : 'ok'; return `<span class="pct ${s}">${s === 'no' ? '↑' : s === 'ok' ? '↓' : ''}${pf(d)}</span>`; };
+
+function linhas(limite) {
+  let h = '';
+  meses.forEach((m, i) => {
+    if (limite && i >= limite) return;
+    const { v, ant } = valoresMes(m);
+    const arv = escala === 'diario';
+    const ab = arv && abertos.has(i);
+    const extra = medida === 'razao' ? `<td>${nf(m.total)}</td><td>${moeda(m.fat)}</td>` : '';
+    h += `<tr class="${arv ? 'pai' : ''}" data-i="${i}"><td class="mes">${arv ? `<span class="chev ${ab ? 'ab' : ''}">›</span>` : ''}${m.mes}</td><td>${nf(v, casas())}</td><td>${nf(ant, casas())}</td><td>${dif(v, ant)}</td><td class="cinza">${m.lancados} ${m.lancados === 1 ? 'dia' : 'dias'}</td>${extra}</tr>`;
+    if (ab) for (const d of m.dias) {
+      const r = medida === 'razao';
+      h += `<tr class="filho"><td class="mes">${d.sem}, ${d.data}</td><td>${r ? '<span class="cinza">—</span>' : nf(d.v)}</td><td>${r ? '<span class="cinza">—</span>' : nf(d.ant)}</td><td>${r ? '' : dif(d.v, d.ant)}</td><td class="cinza"></td>${r ? `<td>${nf(d.v)}</td><td class="cinza">—</td>` : ''}</tr>`;
+    }
+  });
+  return h;
+}
+function tabela({ titulo = 'Energia — mês a mês', limite = 0, sub = '' } = {}) {
+  const r = medida === 'razao';
+  const cab = `<th>${escala === 'diario' ? 'Mês / dia' : 'Mês'}</th><th>${unidade()}</th><th>Ano anterior</th><th>Diferença</th><th>Lançados</th>${r ? '<th>Consumo (kWh)</th><th>Faturamento</th>' : ''}`;
+  return `<div class="dr"><div class="dr-top"><h3>${titulo}</h3><div class="acoes"><span class="btn ico" title="Calculadora">▦</span><span class="btn ico">⤢</span><span class="btn">↓ Exportar</span></div>${sub ? `<div class="sub">${sub}</div>` : ''}</div><div class="rolar"><table><thead><tr>${cab}</tr></thead><tbody>${linhas(limite)}</tbody></table></div><div class="dr-pe">${escala === 'diario' ? 'Clique no mês para abrir os dias · ' : ''}12 meses</div></div>`;
+}
+function grafico(alt = 150) {
+  const W = 860, H = alt, xs = (i) => 40 + i * ((W - 60) / 11);
+  const vs = meses.map((m) => valoresMes(m)), max = Math.max(...vs.flatMap((x) => [x.v, x.ant])) * 1.1, min = Math.min(...vs.flatMap((x) => [x.v, x.ant])) * 0.85;
+  const y = (v) => H - 20 - (v - min) / (max - min) * (H - 36);
+  const p = (k) => vs.map((x, i) => `${i ? 'L' : 'M'}${xs(i).toFixed(1)},${y(x[k]).toFixed(1)}`).join('');
+  return `<div class="grafico"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfico de exemplo"><line class="eixo" x1="34" x2="${W - 10}" y1="${H - 20}" y2="${H - 20}"/><path class="l2" d="${p('ant')}"/><path class="l1" d="${p('v')}"/>${MESES.map((m, i) => `<text x="${xs(i)}" y="${H - 6}" text-anchor="middle">${m}/26</text>`).join('')}</svg></div>`;
+}
+function cartao({ botoes = '', corpo = '', pe = true } = {}) {
+  const tit = medida === 'razao' ? 'Energia por R$ 1.000 vendidos' : escala === 'diario' ? 'Consumo de energia por dia (média de cada mês)' : 'Consumo de energia no mês';
+  return `<div class="cartao"><div class="cartao-topo"><div><div class="tit">${tit}</div><div class="sub">${unidade()} · jan–dez/2026 × jan–dez/2025</div></div><div class="dir"><span class="seg mini"><button aria-pressed="true">Energia</button><button aria-pressed="false">Água</button><button aria-pressed="false">Gás cozinha</button><button aria-pressed="false">Gás ar</button></span>${botoes}</div></div>${corpo || grafico()}${pe ? '<div class="cartao-pe"><b>dez/2026</b>: 1.702,10 kWh por dia · dez/2025: 1.788,40 (−4,8%) · consumo do mês 11.914,70 kWh</div>' : ''}</div>`;
+}
+function cardsCel(n = 4) {
+  return `<div class="mini-cards">${meses.slice(0, n).map((m, i) => {
+    const { v } = valoresMes(m); const ab = escala === 'diario' && abertos.has(i);
+    const det = ab ? m.dias.slice(0, 6).map((d) => `<span>${d.sem}, ${d.data}</span><span>${nf(d.v)}</span>${dif(d.v, d.ant)}`).join('') + '<span>…</span><span></span><span></span>' : `<span>Ano anterior</span><span>${nf(valoresMes(m).ant, casas())}</span>${dif(v, valoresMes(m).ant)}<span>Lançados</span><span>${m.lancados} dias</span><span></span>`;
+    return `<div class="mcard"><div class="cab pai" data-i="${i}">${escala === 'diario' ? `<span class="chev ${ab ? 'ab' : ''}">›</span>` : ''}<span class="t">${m.mes}</span><span class="v">${nf(v, casas())}</span></div><div class="det">${det}</div></div>`;
+  }).join('')}</div>`;
+}
+const B_EXP = '<span class="btn ico real" title="Expandir em tabela">⤢</span>';
+const P = [
+  { l: 'A', nome: 'Janela do SDK', tags: ['sdk', 'rec'], ideia: 'Botão de expandir (⤢) no cabeçalho do gráfico. Abre o <code>Modal</code> do SDK, tamanho grande, com a tabela. Fechar volta ao Painel como estava.',
+    pecas: '<code>Modal</code> (size xl) + <code>DataReport</code> em árvore + <code>Dica</code> no botão', alt: 'Painel não muda; a janela usa até ~85% da altura da tela',
+    desk: () => `<div class="tela escura"><div class="fantasma">${cartao({ botoes: B_EXP })}</div><div class="janela"><div class="janela-topo"><div><h4>Energia — ${escala === 'diario' ? 'por dia' : 'por mês'}</h4><div class="sub">01.CB EXEMPLO · jan–dez/2026 · ${medida === 'razao' ? 'Faturamento' : 'Consumo'}</div></div><span class="x">×</span></div><div style="padding:12px">${tabela({ titulo: 'Energia', limite: 6 })}</div></div><div style="height:${escala === 'diario' ? 420 : 250}px"></div></div>`,
+    cel: () => `<div class="janela"><div class="janela-topo"><h4>Energia — ${escala === 'diario' ? 'por dia' : 'por mês'}</h4><span class="x">×</span></div>${cardsCel()}</div>`,
+    pros: ['Só peças do SDK.', 'O Painel não muda de altura nem rola.', 'Espaço grande para a árvore aberta.', 'Fechar devolve a pessoa ao mesmo ponto.'],
+    contras: ['Cobre o gráfico: não dá para olhar a linha e a tabela ao mesmo tempo.', 'Mais um clique para fechar.'] },
+  { l: 'B', nome: 'Abre embaixo do gráfico', tags: ['sdk'], ideia: 'Botão “Tabela ▾” no cabeçalho do gráfico. A tabela abre logo abaixo do gráfico, no mesmo cartão, com a animação do <code>PainelExpansivel</code> do SDK.',
+    pecas: '<code>PainelExpansivel</code> + <code>DataReport</code> em árvore', alt: '+ ~560 px no cartão (12 meses); a grade Resumo desce',
+    desk: () => cartao({ botoes: '<span class="btn real">Tabela ▴</span>', corpo: grafico() + `<div class="linha-sep"></div><div class="mesa" style="padding-top:12px">${tabela({ limite: 5 })}</div>`, pe: false }),
+    cel: () => cartao({ botoes: '<span class="btn real">Tabela ▴</span>', corpo: grafico(110) + cardsCel(3), pe: false }),
+    pros: ['Gráfico e tabela juntos na tela.', 'Só peças do SDK.', 'Fecha e abre no lugar, sem janela.'],
+    contras: ['O Painel fica bem mais comprido; a grade Resumo mês a mês desce.', 'Com dias abertos, a página rola bastante.'] },
+  { l: 'C', nome: 'Gráfico | Tabela no cartão', tags: ['sdk'], ideia: 'Uma chave <b>Gráfico | Tabela</b> no cabeçalho do cartão. A tabela ocupa o lugar do gráfico, com a mesma altura, e rola dentro dele.',
+    pecas: '<code>SegmentedControl</code> + <code>DataReport</code> em árvore (altura fixa)', alt: 'Igual a hoje (~300 px); a tabela rola por dentro',
+    desk: () => cartao({ botoes: '<span class="seg mini"><button aria-pressed="false">Gráfico</button><button aria-pressed="true">Tabela</button></span>', corpo: `<div class="mesa">${tabela({ limite: 4 })}</div>`, pe: false }),
+    cel: () => cartao({ botoes: '<span class="seg mini"><button aria-pressed="false">Gráfico</button><button aria-pressed="true">Tabela</button></span>', corpo: cardsCel(3), pe: false }),
+    pros: ['O Painel não muda de altura.', 'Só peças do SDK.', 'Troca rápida entre ver e conferir os números.'],
+    contras: ['Pouca altura: ~6 linhas à vista, a árvore aberta rola muito.', 'Não mostra gráfico e tabela juntos.'] },
+  { l: 'D', nome: 'Tela cheia', tags: [], ideia: 'Botão de expandir leva o cartão para a <b>tela cheia</b> do módulo: o gráfico em cima, menor, e a tabela embaixo, com a altura que sobrar. Esc ou ⤡ volta.',
+    pecas: 'Moldura de tela cheia <b>própria</b> (o SDK só tem a tela cheia do próprio <code>DataReport</code>) + <code>DataReport</code>', alt: 'A área inteira do módulo',
+    desk: () => `<div class="tela">${cartao({ botoes: '<span class="btn ico real">⤡</span>', corpo: grafico(110) + `<div class="mesa">${tabela({ limite: 6 })}</div>`, pe: false })}</div>`,
+    cel: () => cartao({ botoes: '<span class="btn ico real">⤡</span>', corpo: grafico(100) + cardsCel(3), pe: false }),
+    pros: ['Gráfico e tabela juntos, com o máximo de espaço.', 'Bom para monitor grande e apresentação.'],
+    contras: ['Peça nova no módulo (o SDK não tem): precisa da sua autorização e vira cópia a manter.', 'O gráfico fica achatado em monitor pequeno.'] },
+  { l: 'E', nome: 'Na grade Resumo mês a mês', tags: ['sdk'], ideia: 'Sem tabela nova: o botão do gráfico rola até a grade <b>Resumo mês a mês</b>, que no modo <b>Dia</b> vira árvore (meses → dias), com as quatro utilidades.',
+    pecas: '<code>DataReport</code> que já existe (ganha a árvore no modo Dia)', alt: 'Igual a hoje com Mês; no Dia, a grade cresce ao abrir os meses',
+    desk: () => `<div class="dr"><div class="dr-top"><h3>Resumo mês a mês</h3><div class="acoes"><span class="btn ico">▦</span><span class="btn">↓ Exportar</span></div><div class="sub">As 4 utilidades lado a lado · ${escala === 'diario' ? 'abra o mês para ver os dias' : 'um mês por linha'}</div></div><div class="rolar"><table><thead><tr><th>${escala === 'diario' ? 'Mês / dia' : 'Mês'}</th><th>Energia</th><th>vs ref.</th><th>Água</th><th>vs ref.</th><th>Gás coz.</th><th>vs ref.</th><th>Gás ar</th><th>Faturamento</th></tr></thead><tbody>${meses.slice(0, 5).map((m, i) => { const ab = escala === 'diario' && abertos.has(i); const v = valoresMes(m).v; let h = `<tr class="${escala === 'diario' ? 'pai' : ''}" data-i="${i}"><td class="mes">${escala === 'diario' ? `<span class="chev ${ab ? 'ab' : ''}">›</span>` : ''}${m.mes}</td><td>${nf(v, casas())}</td><td>${dif(v, valoresMes(m).ant)}</td><td>${nf(v / 60, casas())}</td><td>${dif(1, 1.02)}</td><td>${nf(v / 14, casas())}</td><td>${dif(1, 0.9)}</td><td class="cinza">0,00</td><td>${moeda(m.fat)}</td></tr>`; if (ab) h += m.dias.slice(0, 8).map((d) => `<tr class="filho"><td class="mes">${d.sem}, ${d.data}</td><td>${nf(d.v)}</td><td></td><td>${nf(d.v / 60)}</td><td></td><td>${nf(d.v / 14)}</td><td></td><td class="cinza">0,00</td><td class="cinza">—</td></tr>`).join('') + '<tr class="filho"><td class="mes">…</td><td colspan="8"></td></tr>'; return h; }).join('')}</tbody></table></div></div>`,
+    cel: () => cardsCel(3),
+    pros: ['Nenhuma tabela nova: uma grade só para os números.', 'Vê as quatro utilidades do dia juntas.'],
+    contras: ['O botão do gráfico só rola a página (não “expande” o gráfico).', 'A grade fica muito longa com meses abertos e mistura dois jeitos de ler.', 'Em Mês, nada muda em relação a hoje.'] },
+];
+function render() {
+  document.getElementById('propostas').innerHTML = P.map((p) => `
+  <article class="painel" id="p${p.l}">
+    <div class="painel-topo"><span class="letra">${p.l}</span><h2>${p.nome}</h2>${p.tags.includes('sdk') ? '<span class="tag sdk">só peças do SDK</span>' : '<span class="tag">peça própria</span>'}${p.tags.includes('rec') ? '<span class="tag rec">recomendada</span>' : ''}</div>
+    <p class="ideia">${p.ideia}</p>
+    <dl class="ficha"><dt>Peças</dt><dd>${p.pecas}</dd><dt>Altura na tela</dt><dd>${p.alt}</dd></dl>
+    <div class="amostras">
+      <figure class="amostra"><figcaption><span>Computador (1440 px)</span><span class="alt">${medida === 'razao' ? 'Faturamento' : 'Consumo'} · ${escala === 'diario' ? 'Dia' : 'Mês'}</span></figcaption><div class="palco">${p.desk()}</div></figure>
+      <figure class="amostra cel"><figcaption><span>Celular (390 px)</span></figcaption><div class="palco">${p.cel()}</div></figure>
+    </div>
+    <div class="avaliacao"><div><h4>Prós</h4><ul>${p.pros.map((x) => `<li>${x}</li>`).join('')}</ul></div><div><h4>Contras</h4><ul>${p.contras.map((x) => `<li>${x}</li>`).join('')}</ul></div></div>
+  </article>`).join('');
+}
+document.addEventListener('click', (e) => {
+  const pai = e.target.closest('.pai[data-i]');
+  if (pai && escala === 'diario') { const i = +pai.dataset.i; abertos.has(i) ? abertos.delete(i) : abertos.add(i); render(); }
+});
+function seg(id, fn) {
+  const el = document.getElementById(id);
+  el.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; el.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); fn(b.dataset.v); });
+}
+seg('tema', (v) => { if (v === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.dataset.theme = v; });
+seg('medida', (v) => { medida = v; render(); });
+seg('escala', (v) => { escala = v; render(); });
+render();
+</script>
+</body>
+</html>
