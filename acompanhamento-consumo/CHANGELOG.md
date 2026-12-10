@@ -9,6 +9,9 @@ do DW (`acompanhamento_consumos`).
   em negrito, o consumo do mês e o do último dia lançado (com a data); o gráfico ganhou a chave
   **Por R$ 1.000 | Consumo** e a frase embaixo dele traz os dois consumos. O handler `painel`
   passou a devolver `ultimoDia` (último dia com consumo de cada utilidade no último mês).
+  A chave **Por R$ 1.000 | Consumo** vale também para os cartões (uma chave só para cartões
+  e gráfico): em Consumo, número grande = consumo do mês, e média, trimestre e evolução sobre
+  o consumo; meta e selo continuam os da razão (escolha do usuário).
 - **Análise de Água desativada por enquanto** (10/12/2026, pedido da diretoria: o módulo
   começa pelas contas de gás). A aba aparece apagada na barra e não abre; o componente, os
   handlers `analise-agua`/`lojas-rede` e a permissão `.ler-rede` continuam no pacote. Para

@@ -280,7 +280,11 @@ Recomendações (07/12/2026) — **escolha adiada pelo usuário** (08/12/2026, �
   do último dia lançado** (com a data), e não a média por dia. No gráfico, uma segunda
   `SegmentedControl` **Por R$ 1.000 | Consumo** troca a linha (o eixo duplo continua fora); o
   eixo do consumo abrevia de 10 mil para cima, porque a `LinhasNoTempo` (cópia, padrão 16) tem
-  margem fixa.
+  margem fixa. Depois, a mesma chave passou a valer para os cartões (uma só, no título
+  "Indicadores de …", estado na `AbaPainel`): em Consumo, `StatCard` com o consumo do mês e
+  média/trimestre/evolução do consumo (`IndicadorUtilidade.consumo`); **meta e selo ficam os
+  da razão** (escolha do usuário, 10/12/2026 — o mês em andamento é parcial), com a linha
+  "por R$ 1.000" à vista.
 - **Grade de resumo — A** (`DataReport` como o SDK entrega; cor num bloco dentro da célula,
   com seta e % em texto). Se a área quiser a média por dia à vista (§10), troca-se para a C só
   no `cell` das colunas.

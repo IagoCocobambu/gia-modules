@@ -24,6 +24,21 @@ function media(v: (number | null)[]): number | null {
 
 export type SituacaoMeta = 'batida' | 'nao-batida' | 'sem-dado'
 
+/** Média, último trimestre e evolução de uma série de meses (R7, R8). */
+export interface Estatisticas {
+  media: number | null
+  trimestre: number | null
+  evolucao: number | null
+}
+
+function estatisticas(valores: (number | null)[]): Estatisticas {
+  const med = media(valores)
+  const tri = media(valores.slice(-3))
+  const evolucao =
+    med === null || tri === null ? null : med === 0 ? (tri === 0 ? 0 : null) : (tri - med) / med
+  return { media: med, trimestre: tri, evolucao }
+}
+
 export interface IndicadorUtilidade {
   utilidade: Utilidade
   /** Total do último mês do período (unidade da utilidade). */
@@ -41,6 +56,11 @@ export interface IndicadorUtilidade {
   situacao: SituacaoMeta
   /** Último mês do período, `AAAA-MM`. */
   mes: string
+  /**
+   * As mesmas contas sobre o consumo do mês (não a razão) — os cartões no modo **Consumo**
+   * (pedido da diretoria, 10/12/2026). A meta e o selo continuam os da razão.
+   */
+  consumo: Estatisticas
 }
 
 /**
@@ -55,10 +75,7 @@ export function indicadores(meses: ResumoMes[], config: Configuracoes): Indicado
   const ultimo = meses[meses.length - 1]
   return UTILIDADES.map((u) => {
     const razoes = meses.map((m) => razao(m.consumo[u], m.faturamento))
-    const med = media(razoes)
-    const tri = media(razoes.slice(-3))
-    const evolucao =
-      med === null || tri === null ? null : med === 0 ? (tri === 0 ? 0 : null) : (tri - med) / med
+    const { media: med, trimestre: tri, evolucao } = estatisticas(razoes)
     const meta = tri === null ? null : tri * (config.metas[u] / 100)
     const razaoMes = razoes[razoes.length - 1] ?? null
     const semServico = meses.every((m) => !m.consumo[u])
@@ -78,6 +95,7 @@ export function indicadores(meses: ResumoMes[], config: Configuracoes): Indicado
       meta,
       situacao,
       mes: ultimo?.mes ?? '',
+      consumo: estatisticas(meses.map((m) => m.consumo[u])),
     }
   })
 }

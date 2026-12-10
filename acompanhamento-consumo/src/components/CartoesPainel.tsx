@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { ArrowDownRight, ArrowUpRight, CircleCheck, CircleMinus, CircleX } from 'lucide-react'
 import { Badge, StatCard, type BadgeProps } from '@gia-cb/ui'
 import { cn } from '@gia-cb/ui/cn'
-import { fmtPct, fmtQtd, ROTULO_UTILIDADE, TRACO } from '../helpers'
+import { fmtNum, fmtPct, fmtQtd, ROTULO_UTILIDADE, TRACO, UNIDADE } from '../helpers'
 import type { IndicadorUtilidade, SituacaoMeta } from '../regras'
 import type { Configuracoes, DiaConsumo } from '../types'
 import { Dica } from './Dica'
@@ -12,6 +12,7 @@ import {
   fmtDiaMes,
   fmtRazao,
   ICONE_UTILIDADE,
+  type Medida,
   unidadeDaRazao,
 } from './painel-comum'
 
@@ -77,63 +78,95 @@ function Cartao({
   ind,
   config,
   dia,
+  medida,
 }: {
   ind: IndicadorUtilidade
   config: Configuracoes
   dia: DiaConsumo | null
+  medida: Medida
 }) {
   const u = ind.utilidade
   const selo = SELO[ind.situacao]
   const IconeSelo = selo.icone
-  const semDado = ind.situacao === 'sem-dado' && ind.razaoMes === null
-  const rotulo = `${ROTULO_UTILIDADE[u]} · ${unidadeDaRazao(u)}`
+  const porConsumo = medida === 'consumo'
+  const semDado = porConsumo
+    ? ind.totalMes === null
+    : ind.situacao === 'sem-dado' && ind.razaoMes === null
+  const rotulo = porConsumo
+    ? `${ROTULO_UTILIDADE[u]} · ${UNIDADE[u]} no mês`
+    : `${ROTULO_UTILIDADE[u]} · ${unidadeDaRazao(u)}`
+  const valorGrande = porConsumo ? fmtNum(ind.totalMes) : fmtRazao(ind.razaoMes)
+  // Média, trimestre e evolução: da razão ou do consumo, conforme a chave.
+  const est = porConsumo
+    ? ind.consumo
+    : { media: ind.media, trimestre: ind.trimestre, evolucao: ind.evolucao }
+  const fmtEst = (v: number | null) => (porConsumo ? fmtQtd(v, u) : fmtRazao(v))
+  const linhaDia = (
+    <Detalhe
+      rotulo={dia ? `consumo em ${fmtDiaMes(dia.data)}` : 'consumo do dia'}
+      valor={<span className="font-semibold">{fmtQtd(dia?.consumo, u)}</span>}
+      dica={DICA_PAINEL.dia}
+      aria={`Consumo do último dia lançado${dia ? `, ${fmtDiaMes(dia.data)}` : ''}: ${fmtQtd(dia?.consumo, u)}`}
+    />
+  )
   return (
     // `1fr` no cartão de cima: na mesma fileira, os cartões ficam da mesma altura mesmo
     // quando um rótulo quebra em duas linhas.
     <div className="grid min-w-0 grid-rows-[1fr_auto] gap-2">
-      <Dica content={DICA_PAINEL.razao}>
+      <Dica content={porConsumo ? DICA_PAINEL.total : DICA_PAINEL.razao}>
         <StatCard
           tabIndex={0}
-          aria-label={`${rotulo}: ${fmtRazao(ind.razaoMes)}`}
+          aria-label={`${rotulo}: ${valorGrande}`}
           icon={ICONE_UTILIDADE[u]}
           iconColor={semDado ? 'slate' : COR_UTILIDADE[u]}
-          value={<span className="tabular-nums">{fmtRazao(ind.razaoMes)}</span>}
+          value={<span className="tabular-nums">{valorGrande}</span>}
           label={rotulo}
           className="h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         />
       </Dica>
       <div className="flex min-w-0 flex-col gap-2 rounded-xl border border-border bg-surface px-3 py-2.5 shadow-sm">
         <dl className="flex flex-col gap-1">
-          <Detalhe
-            rotulo="consumo do mês"
-            valor={<span className="font-semibold">{fmtQtd(ind.totalMes, u)}</span>}
-            dica={DICA_PAINEL.total}
-            aria={`Consumo do mês: ${fmtQtd(ind.totalMes, u)}`}
-          />
-          <Detalhe
-            rotulo={dia ? `consumo em ${fmtDiaMes(dia.data)}` : 'consumo do dia'}
-            valor={<span className="font-semibold">{fmtQtd(dia?.consumo, u)}</span>}
-            dica={DICA_PAINEL.dia}
-            aria={`Consumo do último dia lançado${dia ? `, ${fmtDiaMes(dia.data)}` : ''}: ${fmtQtd(dia?.consumo, u)}`}
-          />
+          {porConsumo ? (
+            linhaDia
+          ) : (
+            <>
+              <Detalhe
+                rotulo="consumo do mês"
+                valor={<span className="font-semibold">{fmtQtd(ind.totalMes, u)}</span>}
+                dica={DICA_PAINEL.total}
+                aria={`Consumo do mês: ${fmtQtd(ind.totalMes, u)}`}
+              />
+              {linhaDia}
+            </>
+          )}
           <Detalhe
             rotulo="média do período"
-            valor={fmtRazao(ind.media)}
-            dica={DICA_PAINEL.media}
-            aria={`Média do período: ${fmtRazao(ind.media)}`}
+            valor={fmtEst(est.media)}
+            dica={porConsumo ? DICA_PAINEL.mediaConsumo : DICA_PAINEL.media}
+            aria={`Média do período: ${fmtEst(est.media)}`}
           />
           <Detalhe
             rotulo="último trimestre"
-            valor={fmtRazao(ind.trimestre)}
-            dica={DICA_PAINEL.trimestre}
-            aria={`Último trimestre: ${fmtRazao(ind.trimestre)}`}
+            valor={fmtEst(est.trimestre)}
+            dica={porConsumo ? DICA_PAINEL.trimestreConsumo : DICA_PAINEL.trimestre}
+            aria={`Último trimestre: ${fmtEst(est.trimestre)}`}
           />
           <Detalhe
             rotulo="evolução"
-            valor={<Evolucao v={ind.evolucao} />}
-            dica={DICA_PAINEL.evolucao}
-            aria={`Evolução: ${fmtPct(ind.evolucao)}`}
+            valor={<Evolucao v={est.evolucao} />}
+            dica={porConsumo ? DICA_PAINEL.evolucaoConsumo : DICA_PAINEL.evolucao}
+            aria={`Evolução: ${fmtPct(est.evolucao)}`}
           />
+          {porConsumo && (
+            // A meta e o selo são da razão (escolha do usuário, 10/12/2026): o consumo do mês
+            // em andamento é parcial e ficaria sempre abaixo de uma meta mensal.
+            <Detalhe
+              rotulo="por R$ 1.000"
+              valor={fmtRazao(ind.razaoMes)}
+              dica={DICA_PAINEL.razao}
+              aria={`Razão do mês por R$ 1.000 vendidos: ${fmtRazao(ind.razaoMes)}`}
+            />
+          )}
           <Detalhe
             rotulo={`meta (${config.metas[u]}%)`}
             valor={fmtRazao(ind.meta)}
@@ -162,15 +195,22 @@ interface Props {
   config: Configuracoes
   /** Último dia lançado de cada utilidade no último mês do período. */
   ultimoDia: Record<IndicadorUtilidade['utilidade'], DiaConsumo | null>
+  medida: Medida
 }
 
 /** Os quatro cartões, um por utilidade: 4 lado a lado no monitor, 2 × 2 e 1 por linha no celular. */
-export function CartoesPainel({ indicadores, config, ultimoDia }: Props) {
+export function CartoesPainel({ indicadores, config, ultimoDia, medida }: Props) {
   return (
     <div className="@container">
       <div className="grid grid-cols-1 gap-3 @sm:grid-cols-2 @4xl:grid-cols-4">
         {indicadores.map((ind) => (
-          <Cartao key={ind.utilidade} ind={ind} config={config} dia={ultimoDia[ind.utilidade]} />
+          <Cartao
+            key={ind.utilidade}
+            ind={ind}
+            config={config}
+            dia={ultimoDia[ind.utilidade]}
+            medida={medida}
+          />
         ))}
       </div>
     </div>

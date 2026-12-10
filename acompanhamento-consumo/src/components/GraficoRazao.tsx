@@ -20,6 +20,8 @@ import { Dica } from './Dica'
 import {
   DICA_PAINEL,
   fmtDiaMes,
+  type Medida,
+  ROTULO_MEDIDA,
   fmtRazao,
   ROTULO_CURTO,
   rotuloDoPeriodo,
@@ -33,9 +35,6 @@ import {
 // A chave "Por R$ 1.000 | Consumo" (pedido da diretoria, 10/12/2026) troca a linha pela soma
 // do consumo do mês, na unidade da utilidade; a linha de leitura mostra o consumo do mês e o
 // do último dia lançado nos dois modos.
-
-type Medida = 'razao' | 'consumo'
-const ROTULO_MEDIDA: Record<Medida, string> = { razao: 'Por R$ 1.000', consumo: 'Consumo' }
 
 function valorDoMes(m: ResumoMes | undefined, u: Utilidade, medida: Medida): number | null {
   if (!m) return null
@@ -67,14 +66,25 @@ interface Props {
   anteriores: Map<string, ResumoMes>
   /** Último dia lançado de cada utilidade no último mês do período. */
   ultimoDia: PorUtilidade<DiaConsumo | null>
+  /** A mesma chave dos cartões (o estado fica na aba Painel). */
+  medida: Medida
+  onMedida: (m: Medida) => void
   de: string
   ate: string
   compacto: boolean
 }
 
-export function GraficoRazao({ meses, anteriores, ultimoDia, de, ate, compacto }: Props) {
+export function GraficoRazao({
+  meses,
+  anteriores,
+  ultimoDia,
+  medida,
+  onMedida,
+  de,
+  ate,
+  compacto,
+}: Props) {
   const [u, setU] = useState<Utilidade>('energia')
-  const [medida, setMedida] = useState<Medida>('razao')
 
   const eixoMeses = useMemo<MesDaLinha[]>(
     () => meses.map((m) => ({ rotulo: fmtMes(m.mes), noPeriodo: false })),
@@ -137,7 +147,7 @@ export function GraficoRazao({ meses, anteriores, ultimoDia, de, ate, compacto }
         <div className={cn('flex flex-wrap items-center gap-2', compacto && 'w-full flex-col')}>
           <SegmentedControl
             value={medida}
-            onChange={setMedida}
+            onChange={onMedida}
             ariaLabel="O que o gráfico mostra"
             className={cn(compacto && 'w-full')}
             options={(['razao', 'consumo'] as const).map((x) => ({

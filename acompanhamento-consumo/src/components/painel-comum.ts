@@ -28,6 +28,10 @@ export const ROTULO_CURTO: Record<Utilidade, string> = {
   gasAr: 'Gás ar',
 }
 
+/** O que o Painel mostra: a razão por R$ 1.000 vendidos ou o consumo (cartões e gráfico). */
+export type Medida = 'razao' | 'consumo'
+export const ROTULO_MEDIDA: Record<Medida, string> = { razao: 'Por R$ 1.000', consumo: 'Consumo' }
+
 /** Unidade da razão: "m³ por R$ 1.000". */
 export function unidadeDaRazao(u: Utilidade): string {
   return `${UNIDADE[u]} por R$ 1.000`
@@ -62,6 +66,12 @@ export const DICA_PAINEL = {
   razao:
     'Razão do mês = consumo do mês ÷ faturamento do mês × 1.000: quanto a loja consumiu para cada R$ 1.000 vendidos. Fica vazia quando o faturamento do mês não veio.',
   total: 'Consumo do mês = soma dos consumos lançados no Diário no último mês do período.',
+  mediaConsumo:
+    'Média = média simples do consumo de cada mês do período. Mês sem lançamento fica fora da conta. O mês em andamento entra com o que já foi lançado.',
+  trimestreConsumo:
+    'Último trimestre = média do consumo dos três últimos meses do período (o mês em andamento entra com o que já foi lançado).',
+  evolucaoConsumo:
+    'Evolução = (último trimestre − média) ÷ média, sobre o consumo. Negativa (verde): a loja passou a consumir menos; positiva (vermelha): mais.',
   dia: 'Consumo do último dia lançado no Diário, no último mês do período (o dia aparece no rótulo). Leitura sem a do dia anterior não tem consumo e não conta.',
   media:
     'Média = média simples das razões dos meses do período. Mês sem lançamento ou sem faturamento fica fora da conta (não conta como zero).',

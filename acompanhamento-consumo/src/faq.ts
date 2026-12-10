@@ -69,6 +69,22 @@ faturamento → 669,99 ÷ 612.000 × 1.000 = **1,0948 m³ por R$ 1.000**.
 
 Exemplo: trimestre 1,1258 × 95% = meta 1,0695; razão do mês 1,0948 é maior → **não batida**.
 
+## Por R$ 1.000 ou Consumo
+
+A chave **Por R$ 1.000 | Consumo**, acima dos cartões, troca os cartões **e** o gráfico
+juntos (trocar no gráfico também troca os cartões).
+
+- **Por R$ 1.000** (padrão): o número grande é a razão do mês, e média, trimestre e evolução
+  são da razão.
+- **Consumo**: o número grande é o **consumo do mês** (kWh, m³); embaixo vêm o consumo do
+  último dia lançado e a **média**, o **último trimestre** e a **evolução** calculados sobre o
+  consumo de cada mês. O mês em andamento entra com o que já foi lançado, então ele puxa a
+  média e o trimestre para baixo até o mês fechar.
+- A **meta** e o selo **Meta batida** são sempre os da razão por R$ 1.000, nos dois modos: o
+  consumo de um mês ainda em andamento ficaria sempre abaixo de uma meta mensal. Por isso, no
+  modo Consumo o cartão mostra também a linha **por R$ 1.000** (a razão do mês), que é o
+  número comparado com a meta.
+
 ## Gráfico
 
 Mostra a razão de cada mês do período (linha forte) contra os mesmos meses do ano anterior
