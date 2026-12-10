@@ -195,7 +195,7 @@ export function FiltrosBar({
           {/* As chaves antes da loja e do período (pedido do usuário, 10/12/2026). */}
           {chaveMedida()}
           {chaveEscala(true)}
-          <div className="w-56 min-w-28 shrink">{seletorLoja({ 'aria-label': 'Loja' })}</div>
+          <div className="w-40 min-w-28 shrink">{seletorLoja({ 'aria-label': 'Loja' })}</div>
           <div className="shrink-0">{seletorPeriodo()}</div>
           <div className="shrink-0">{pesquisar}</div>
           {configuracoes}

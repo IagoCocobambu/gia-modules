@@ -291,7 +291,8 @@ Recomendações (07/12/2026) — **escolha adiada pelo usuário** (08/12/2026, �
   A grade em Consumo tira as colunas Razão (e o Excel também). Para caber, `LARGURA_ENXUTA`
   subiu de 940 para 1.200 px. Depois (pedido do usuário, 10/12/2026): **Consumo | Faturamento**,
   Consumo primeiro e padrão (`useState<Medida>('consumo')`), e o rótulo "Por R$ 1.000" virou
-  **Faturamento** nos dois layouts; "consumo por R$ 1.000 de faturamento" fica na dica.
+  **Faturamento** nos dois layouts; "consumo por R$ 1.000 de faturamento" fica na dica. Na
+  linha enxuta, a loja passou para `w-40` (pedido do usuário), para o título ter mais espaço.
 - **Mensal | Diário** (pedido da diretoria, 10/12/2026, escolhas do usuário): segunda chave no
   cabeçalho, ao lado da primeira. Diário = consumo do mês ÷ **dias com consumo lançado**
   (`ResumoMes.dias`, `porDiaLancado`), não ÷ dias do mês — o mês em andamento vale pelos dias
