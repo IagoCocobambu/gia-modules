@@ -352,6 +352,15 @@ Sem telemetria própria (o portal registra o acesso à tela).
   rolagem do `DataReport` corrigidas na alpha.73; os contornos saíram na 0.1.1 (SDK alpha.74).
 - **Q-03 aberto** (SDK, 10/12/2026): a `custom-scrollbar` não pinta o canto entre as duas barras
   (quadrado branco no tema escuro) — contornado com uma classe no `WidthFrame`.
+- **Gráficos sem componente no SDK** (questionamento Q-01 do `dashboard-plano-adega`,
+  `componentes-de-grafico`, aberto): a devolutiva de 09/12/2026 confirmou que continua em aberto e
+  que as cópias do Dashboard de Contas seguem sendo o caminho. O módulo usa as cópias sem
+  alteração (padrão 16) — `BarrasRanking`, `ColunasAgrupadas`, `LinhasNoTempo`, `Sparkline`,
+  `CartaoKpi`, `DicaGrafico`, `PaginacaoGrafico`, `contexto-grafico`, `paginar`, `graficos.ts`,
+  `use-tamanho`, `use-entrada` e o trecho de `formato.ts` — e um gráfico próprio
+  (`BarrasEmpilhadas`). Risco: melhoria ou correção num gráfico vai primeiro na referência
+  (`dashboard-contas`) e depois é copiada para cá; quando o SDK tiver gráficos, trocar as cópias
+  numa versão nova do módulo.
 - **Checkbox do SDK com "−" desfaz o próprio clique** (Selecionar todas, grupos por estado e
   região): questionamento Q-05 do módulo `dashboard-plano-adega`, aberto; contornado no painel
   das operações. Conferido na subida para a alpha.74 (09/12/2026): o `Checkbox` é o mesmo da
