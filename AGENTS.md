@@ -997,3 +997,63 @@ Contornos que o SDK já resolveu (tire na próxima versão de cada módulo):
 
 Referência: `dashboard-preco` 0.1.1 — `docs/questionamentos-sdk/Q-01-…` e `Q-02-…` (seção 8),
 `CHANGELOG.md` e os riscos do `PRD.md`.
+
+## Padrões de acesso à rede
+
+### 24. Ler lojas fora do acesso (`.ler-rede`): pelo modo de leitura do SDK
+
+Quando parte das pessoas precisa **consultar** lojas fora do próprio acesso (ex.: a diretoria
+compara a rede inteira e a auditoria fica nas lojas dela), a liberação passa pelo SDK, e não por
+uma decisão do módulo: `ctx.requireOperacao(ref, { modo: 'leitura' })`, com a chave
+`<id>.ler-rede` (api-reference §1.12, "Ler a rede sem poder gravar nela").
+
+- **Por que o modo, e não `ctx.hasPermission('<id>.ler-rede')`**: só pelo modo o `gia pack`
+  registra os handlers no `_meta.json` (`leitura_ampla`) e o `gia install` mostra, em vermelho,
+  que o módulo lê fora do acesso. Decidindo com `hasPermission`, o pacote diz que nenhum handler
+  lê a rede, e quem instala não fica sabendo. Para quem usa a tela, os dois dão o mesmo resultado.
+- **A chave**: o nome `<id>.ler-rede` é imposto pelo SDK (e pelas RPCs do portal, abaixo);
+  renomear desliga a ampliação sem aviso. Declare no `permissions.ts` dizendo que é só consulta e
+  que vale junto com a `.ler`. O `requirePermission('<id>.ler')` continua no handler: o modo não o
+  dispensa.
+- **Só onde lê.** Handler que grava usa a chamada estrita (`requireOperacao(ref)`), sempre. Junto
+  com a trava do padrão 12, quando houver.
+- **Uma loja por pedido**: chame o modo com a ref pedida. Ele devolve a `GiaOperacao` com o
+  nome do cadastro.
+- **Muitas lojas por pedido** (comparar a rede): cada chamada do modo busca a tabela inteira de
+  operações do portal, então conferir loja por loja custaria uma busca por loja (~100 na rede).
+  Até o SDK conferir em lote (`dashboard-preco/docs/questionamentos-sdk/Q-04-…`):
+  - as refs do acesso (`ctx.operacoes()`) valem como sempre, com o nome do cadastro;
+  - se sobrar alguma de fora, chame o modo **uma vez por consulta**, na **primeira** delas: sem a
+    chave, 403 (a mesma resposta de loja fora do acesso);
+  - as outras de fora valem com o nome que a tela mandou, **só como rótulo**. A ref serve de chave
+    de busca na fonte externa: ref inventada só não acha dado.
+  Cite o Q-04 do `dashboard-preco` em vez de abrir outro questionamento.
+- **Listar a rede na tela**: o SDK não lista lojas fora do acesso (`ctx.operacoes()` e os hooks
+  de `@gia-cb/sdk/empresas` devolvem só o acesso). A lista vem das RPCs do portal
+  `operacoes_da_rede` e `empresas_da_rede`, que aceitam só chave terminada em `.ler-rede` e
+  conferem que quem chama a tem. Sem elas no ambiente, a tela mostra só o acesso, sem quebrar.
+  Referência: `dashboard-contas/src/api/operacoes.ts` e `dashboard-preco/src/api/dashboard-preco.ts`.
+- **Módulo cuja chave é a Empresa** (e não a operação): o SDK ainda não tem o modo por Empresa
+  (`acompanhamento-consumo/docs/questionamentos-sdk/Q-03-leitura-da-rede-por-empresa.md`). Até a
+  resposta, a decisão fica no módulo com `hasPermission('<id>.ler-rede')`, com comentário
+  apontando esse Q-03. O `INTEGRATION.md` avisa que o `gia install` não vai mostrar a leitura
+  ampla.
+- **O que esperar das ferramentas**:
+  - o `gia validate` dá **1 aviso**, “Leitura FORA do escopo de loja”, com a lista dos handlers.
+    É esperado: explique no `INTEGRATION.md` e no resumo da entrega;
+  - o `gia dev` (até a alpha.74) **não simula** o modo: a persona com poucas lojas **e** a
+    `.ler-rede` recebe 403 nas lojas de fora (Q-04). Teste no `gia dev` a persona de acesso
+    inteiro e a sem a chave; o caso da diretoria entra nos critérios do `PRD.md` como teste na
+    homologação.
+- **Documentos**: o `INTEGRATION.md` lista os handlers que leem fora do acesso e para quem é a
+  chave. A FAQ explica por que uma pessoa vê todas as lojas e outra não. O aviso de entrega
+  sugere o público da `.ler-rede`.
+- **Módulo existente** que decide pela `hasPermission` com chave por operação troca na **próxima
+  versão** dele. Mexer em permissão é decisão: pergunte antes. Para achar:
+
+  ```bash
+  grep -rn "hasPermission(.*ler-rede" */src/server
+  ```
+
+Referência: `dashboard-preco` 0.1.1 (`lojasDaRede` nos cinco handlers de `src/server/`) e, para
+uma loja por pedido, `plano-manutencao-r2/src/server/listar-planos.ts`.
