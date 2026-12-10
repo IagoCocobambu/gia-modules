@@ -293,8 +293,26 @@ Recomendações (07/12/2026) — **escolha adiada pelo usuário** (08/12/2026, �
   cabeçalho, ao lado da primeira. Diário = consumo do mês ÷ **dias com consumo lançado**
   (`ResumoMes.dias`, `porDiaLancado`), não ÷ dias do mês — o mês em andamento vale pelos dias
   com leitura. A razão por dia = consumo por dia ÷ (faturamento ÷ dias) × 1.000 = a razão do
-  mês (o módulo só tem o faturamento mensal); fica igual. O mapa de calor continua pela regra
-  R10 (÷ dias do mês). Linha enxuta: 1.200 px com mouse, 1.320 px no toque.
+  mês (o módulo só tem o faturamento mensal); fica igual. Linha enxuta: 1.200 px com mouse,
+  1.320 px no toque. As chaves ficam **antes** da loja e do período (pedido do usuário, mesmo
+  dia), na barra completa e na linha enxuta.
+- **Mapa de calor pela média dos dias lançados** (pedido do usuário, 10/12/2026): a média por
+  dia que a cor compara com a referência passou de total ÷ dias do mês para total ÷ **dias com
+  consumo lançado** — o mês em andamento (ex.: dez com 10 dias) não fica mais verde por
+  dividir pelos 31 dias. A dica da célula mostra os dias lançados; o Excel leva uma média por
+  dia só (a nova).
+- **Grade e calculadora** (pedido do usuário, 10/12/2026): o valor e o % do mapa de calor ficam
+  num bloco só, e a calculadora do `DataReport` não lê o %. Cinco propostas em
+  `docs/artefatos/grade-calculadora-propostas.html` (A e B: subcoluna "vs ref." no grupo da
+  utilidade; C: métrica em cima; D: transposta; E: uma utilidade por vez) — **a decidir**
+  (recomendada B).
+- **Gás comprado várias vezes no mês** (pergunta do usuário, 10/12/2026): no **Diário**, o
+  consumo do mês é a **soma** dos consumos diários (leitura do dia − leitura da véspera), e
+  compra no meio do mês não muda a conta. Nas **contas pagas**, o DW guarda **uma conta por
+  utilidade por mês** (`consumo_valores_conta`, uma linha por loja e mês;
+  `consumo_valores_conta_fatura`, única por loja, mês e utilidade): uma segunda nota de gás no
+  mesmo mês **substitui** a primeira (no assistente, e também se vierem duas no mesmo envio,
+  vale a última). Como somar várias notas no mês está **a decidir** com o usuário.
 - **Grade de resumo — A** (`DataReport` como o SDK entrega; cor num bloco dentro da célula,
   com seta e % em texto). Se a área quiser a média por dia à vista (§10), troca-se para a C só
   no `cell` das colunas.

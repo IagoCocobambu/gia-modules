@@ -192,11 +192,12 @@ export function FiltrosBar({
           <span className="shrink-0">{tituloExtra}</span>
         </div>
         <div className="ml-auto flex min-w-0 items-center gap-2">
+          {/* As chaves antes da loja e do período (pedido do usuário, 10/12/2026). */}
+          {chaveMedida(true)}
+          {chaveEscala(true)}
           <div className="w-56 min-w-28 shrink">{seletorLoja({ 'aria-label': 'Loja' })}</div>
           <div className="shrink-0">{seletorPeriodo()}</div>
           <div className="shrink-0">{pesquisar}</div>
-          {chaveMedida(true)}
-          {chaveEscala(true)}
           {configuracoes}
         </div>
       </div>
@@ -229,6 +230,20 @@ export function FiltrosBar({
                 : 'flex items-end gap-3'
           }
         >
+          {/* As chaves antes da loja e do período (pedido do usuário, 10/12/2026). */}
+          <Field label="Mostrar" className={compacto ? 'w-full shrink-0 sm:w-auto' : 'shrink-0'}>
+            {() => (
+              <div
+                className={cn(
+                  'flex gap-2',
+                  compacto ? 'w-full flex-col sm:w-auto sm:flex-row' : 'items-center'
+                )}
+              >
+                {chaveMedida(false)}
+                {chaveEscala(false)}
+              </div>
+            )}
+          </Field>
           <Field
             label="Loja"
             className={
@@ -245,19 +260,6 @@ export function FiltrosBar({
             {seletorPeriodo('Período')}
           </div>
           <div className={compacto ? 'w-full shrink-0 sm:w-auto' : 'shrink-0'}>{pesquisar}</div>
-          <Field label="Mostrar" className={compacto ? 'w-full shrink-0 sm:w-auto' : 'shrink-0'}>
-            {() => (
-              <div
-                className={cn(
-                  'flex gap-2',
-                  compacto ? 'w-full flex-col sm:w-auto sm:flex-row' : 'items-center'
-                )}
-              >
-                {chaveMedida(false)}
-                {chaveEscala(false)}
-              </div>
-            )}
-          </Field>
           {configuracoes && (
             <div className={compacto ? 'w-full shrink-0 sm:w-auto' : 'shrink-0'}>
               {configuracoes}

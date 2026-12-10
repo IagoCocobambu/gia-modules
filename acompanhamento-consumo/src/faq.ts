@@ -71,8 +71,8 @@ Exemplo: trimestre 1,1258 × 95% = meta 1,0695; razão do mês 1,0948 é maior �
 
 ## Por R$ 1.000 ou Consumo
 
-A chave **Mostrar: Por R$ 1.000 | Consumo** fica no cabeçalho do módulo, ao lado do botão
-**Pesquisar/Atualizar** (depois da pesquisa, aparece como **R$ 1.000 | Consumo**). Ela vale
+A chave **Mostrar: Por R$ 1.000 | Consumo** fica no cabeçalho do módulo, antes da loja e do
+período (depois da pesquisa, aparece como **R$ 1.000 | Consumo**). Ela vale
 para o módulo inteiro na hora, sem pesquisar de novo: troca os cartões, o gráfico e a grade
 **Resumo mês a mês** juntos. No celular, a barra recolhe ao pesquisar: abra-a pela seta do
 cabeçalho para trocar.
@@ -106,9 +106,9 @@ módulo inteiro, sem pesquisar de novo.
 - A **razão por R$ 1.000** por dia é igual à do mês (consumo ÷ dias sobre faturamento ÷ dias),
   então ela não muda; em **Por R$ 1.000 + Diário**, a linha em negrito do cartão passa a ser a
   **média por dia**.
-- A cor da grade (mapa de calor) não muda com a chave: ela compara o total do mês ÷ dias do
-  mês com a referência diária. Passe o mouse na célula para ver as duas médias.
-- O Excel do **Exportar** traz as duas médias: por dia do mês e por dia lançado.
+- A cor da grade (mapa de calor) não muda com a chave: ela sempre compara a média por dia (a
+  mesma conta) com a referência diária.
+- O Excel do **Exportar** traz o total e a média por dia de cada utilidade.
 
 ## Gráfico
 
@@ -130,11 +130,12 @@ espaço para a grade.
 ## Grade mês a mês e mapa de calor
 
 Cada linha é um mês, com o total de cada utilidade, a razão e o faturamento. A **cor** compara
-a **média por dia** do mês com a **referência diária** da loja: diferença = (média por dia −
+a **média por dia** do mês (total ÷ **dias com consumo lançado** no Diário — o mês em andamento
+vale pelos dias que já têm leitura) com a **referência diária** da loja: diferença = (média por dia −
 referência) ÷ referência. Dentro do limite (padrão 5%), sem cor; **acima** da referência,
 vermelho; **abaixo**, verde — mais forte quanto mais longe (até 20 pontos além do limite).
 Sem referência configurada, sem cor. A seta e a porcentagem na célula dizem o mesmo em texto.
-Passe o mouse na célula para ver o total, a média por dia, os dias do mês, a referência e a
+Passe o mouse na célula para ver o total, a média por dia, os dias lançados, a referência e a
 diferença.
 
 ## Mês sem dado e faturamento que faltou

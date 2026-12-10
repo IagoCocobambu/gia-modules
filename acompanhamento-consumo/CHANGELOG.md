@@ -16,6 +16,10 @@ do DW (`acompanhamento_consumos`).
   gráfico e grade (em Consumo, a grade e o Excel saem sem as colunas de razão). A linha
   enxuta da barra (padrão 8) passou a exigir 1.200 px de área; abaixo disso fica a barra
   completa, em duas linhas.
+- **Mapa de calor pela média dos dias lançados** (10/12/2026, pedido do usuário): a cor da
+  grade compara com a referência o total ÷ dias com consumo lançado (antes, ÷ dias do mês, o
+  que deixava o mês em andamento sempre abaixo da referência). As chaves **Mostrar** ficam
+  antes da loja e do período.
 - **Chave Mensal | Diário** no cabeçalho (10/12/2026, pedido da diretoria): em Diário, média
   por dia = consumo do mês ÷ dias com consumo lançado, nos cartões, no gráfico e na grade
   (coluna kWh/dia); o Excel ganhou a coluna "por dia lançado". O handler `painel` passou a

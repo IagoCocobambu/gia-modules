@@ -89,7 +89,8 @@ e o evento da auditoria (padrão 13). Homologação e produção usam o mesmo DW
    Aceite: trocar a chave muda os três juntos; no celular, a chave fica na barra que recolhe.
    Segunda chave **Mensal | Diário** (pedido da diretoria, 10/12/2026): em Diário, consumo do
    mês ÷ dias com consumo lançado (o handler `painel` devolve `dias` por mês e utilidade) nos
-   cartões, no gráfico e na grade; a razão por dia é a do mês; a cor do mapa de calor não muda.
+   cartões, no gráfico e na grade; a razão por dia é a do mês. O mapa de calor usa a mesma
+   média por dia (÷ dias lançados). As chaves ficam antes da loja e do período.
 6. **Comparar a água da rede**: Análise de Água → escolhe as lojas → Variação ou Redução.
    **Desativada nesta versão** (10/12/2026): a aba aparece apagada e não abre; o módulo começa
    pelas contas de gás. Aceite desta versão: clicar na aba não muda a tela.
@@ -161,6 +162,9 @@ Fonte: **DW**, schema `acompanhamento_consumos` (as mesmas tabelas do GIA antigo
 - **Chave da loja (D05 / P4, resolvida em 08/12/2026)**: o módulo usa o TS2 da Empresa, como o
   GIA antigo. Risco que fica: Empresa sem o TS2 no cadastro do portal não aparece no seletor —
   conferir o cadastro antes da virada.
+- **Gás comprado mais de uma vez no mês (aberto, 10/12/2026)**: as contas pagas guardam uma
+  conta por utilidade por mês; a segunda nota de gás do mesmo mês substitui a primeira. Até a
+  decisão, quem compra gás várias vezes no mês tem de lançar a soma das notas numa conta só.
 - **Virada da tela antiga**: até a data combinada, se as duas telas gravarem o mesmo dia, vale
   a última gravação; gravação da tela antiga não entra na auditoria do módulo com o mesmo
   formato. Depois da virada, desligar a tela antiga (D25).

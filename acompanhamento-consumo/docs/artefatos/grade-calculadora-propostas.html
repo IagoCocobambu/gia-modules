@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grade e Calculadora — Propostas</title>
+<style>
+/* Tokens do @gia-cb/ui 0.1.0-alpha.74 (dist/styles.css: @theme = claro, .dark = escuro), os
+   mesmos das outras propostas do módulo. Dados INVENTADOS (nenhuma loja real). */
+:root {
+  --bg: oklch(0.965 0.005 250); --sf: oklch(1 0 0); --fg: oklch(0.18 0.02 250);
+  --mu: oklch(0.965 0.005 250); --mf: oklch(0.535 0.02 250); --bd: oklch(0.925 0.008 250);
+  --zebra: oklch(0.982 0.003 250); --in: oklch(0.895 0.01 250); --th: oklch(0.955 0.006 250);
+  --p: oklch(0.55 0.21 261); --pf: oklch(1 0 0); --p-s: oklch(0.55 0.21 261 / .12);
+  --ok: oklch(0.65 0.15 150); --no: oklch(0.6 0.22 25);
+  --ok-sf: oklch(0.527 0.154 150.069); --no-sf: oklch(0.505 0.213 27.518);
+  --ok-s: oklch(0.982 0.018 155.826); --no-s: oklch(0.971 0.013 17.38);
+  --ok-sb: oklch(0.925 0.084 155.995); --no-sb: oklch(0.885 0.062 18.334);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: oklch(0.13 0.018 250); --sf: oklch(0.18 0.02 250); --fg: oklch(0.97 0.005 250);
+  --mu: oklch(0.245 0.02 250); --mf: oklch(0.665 0.02 250); --bd: oklch(0.245 0.02 250);
+  --zebra: oklch(0.195 0.02 250); --in: oklch(0.31 0.02 250); --th: oklch(0.215 0.02 250);
+  --p: oklch(0.63 0.2 260); --pf: oklch(0.97 0.005 250); --p-s: oklch(0.63 0.2 260 / .2);
+  --ok: oklch(0.7 0.14 150); --no: oklch(0.65 0.22 25);
+  --ok-sf: oklch(0.871 0.15 154.449); --no-sf: oklch(0.808 0.114 19.571);
+  --ok-s: color-mix(in oklab, oklch(0.266 0.065 152.934) 40%, transparent); --no-s: color-mix(in oklab, oklch(0.258 0.092 26.042) 40%, transparent);
+  --ok-sb: color-mix(in oklab, oklch(0.448 0.119 151.328) 60%, transparent); --no-sb: color-mix(in oklab, oklch(0.444 0.177 26.899) 60%, transparent);
+  color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: oklch(0.13 0.018 250); --sf: oklch(0.18 0.02 250); --fg: oklch(0.97 0.005 250);
+  --mu: oklch(0.245 0.02 250); --mf: oklch(0.665 0.02 250); --bd: oklch(0.245 0.02 250);
+  --zebra: oklch(0.195 0.02 250); --in: oklch(0.31 0.02 250); --th: oklch(0.215 0.02 250);
+  --p: oklch(0.63 0.2 260); --pf: oklch(0.97 0.005 250); --p-s: oklch(0.63 0.2 260 / .2);
+  --ok: oklch(0.7 0.14 150); --no: oklch(0.65 0.22 25);
+  --ok-sf: oklch(0.871 0.15 154.449); --no-sf: oklch(0.808 0.114 19.571);
+  --ok-s: color-mix(in oklab, oklch(0.266 0.065 152.934) 40%, transparent); --no-s: color-mix(in oklab, oklch(0.258 0.092 26.042) 40%, transparent);
+  --ok-sb: color-mix(in oklab, oklch(0.448 0.119 151.328) 60%, transparent); --no-sb: color-mix(in oklab, oklch(0.444 0.177 26.899) 60%, transparent);
+  color-scheme: dark;
+}
+:root { --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --mono: ui-monospace, "SFMono-Regular", Menlo, monospace; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 14px; line-height: 1.5; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 32px 16px 64px; display: flex; flex-direction: column; gap: 28px; }
+header h1 { font-size: 26px; font-weight: 650; margin: 0 0 6px; letter-spacing: -0.01em; text-wrap: balance; }
+header p { margin: 0 0 8px; color: var(--mf); max-width: 88ch; }
+header p b { color: var(--fg); }
+.controles { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+.controles label { font-size: 12px; color: var(--mf); margin-right: 6px; }
+.seg { display: inline-flex; background: var(--sf); border: 1px solid var(--bd); border-radius: 8px; padding: 2px; gap: 2px; }
+.seg button { font: inherit; font-size: 12.5px; color: var(--mf); background: transparent; border: 0; border-radius: 6px; padding: 4px 12px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--mu); color: var(--fg); font-weight: 600; box-shadow: 0 1px 2px rgb(0 0 0 / .14); }
+.seg button:focus-visible { outline: 2px solid var(--p); outline-offset: 1px; }
+.bloco { background: var(--sf); border: 1px solid var(--bd); border-radius: 12px; padding: 16px 20px; }
+.bloco h2 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--mf); }
+.bloco ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; max-width: 96ch; }
+code { font-family: var(--mono); font-size: 12px; background: var(--mu); border-radius: 4px; padding: 0 4px; }
+
+.painel { background: var(--sf); border: 1px solid var(--bd); border-radius: 14px; overflow: hidden; }
+.painel-topo { display: flex; gap: 12px; align-items: baseline; padding: 18px 20px 4px; flex-wrap: wrap; }
+.letra { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--sf); background: var(--fg); border-radius: 5px; padding: 1px 7px; }
+.painel h2 { margin: 0; font-size: 17px; font-weight: 650; }
+.tag { font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: var(--mf); border: 1px solid var(--bd); border-radius: 999px; padding: 1px 8px; }
+.tag.sdk { color: var(--ok-sf); border-color: var(--ok-sb); background: var(--ok-s); }
+.tag.rec { color: var(--p); border-color: var(--p); background: var(--p-s); }
+.ideia { padding: 0 20px; margin: 4px 0 0; color: var(--mf); max-width: 92ch; }
+.ficha { margin: 12px 20px 0; display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; font-size: 13px; }
+.ficha dt { color: var(--mf); }
+.ficha dd { margin: 0; }
+.amostras { padding: 16px 20px 18px; display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+.avaliacao { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--bd); }
+.avaliacao > div { padding: 12px 20px 14px; min-width: 0; font-size: 13px; }
+.avaliacao > div + div { border-left: 1px solid var(--bd); }
+.avaliacao h4 { margin: 0 0 4px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--mf); font-weight: 600; }
+.avaliacao ul { margin: 0; padding-left: 18px; display: grid; gap: 3px; }
+@media (max-width: 720px) { .avaliacao { grid-template-columns: 1fr; } .avaliacao > div + div { border-left: 0; border-top: 1px solid var(--bd); } }
+.recomendacao { background: var(--sf); border: 1px solid var(--bd); border-left: 4px solid var(--p); border-radius: 12px; padding: 16px 20px; }
+.recomendacao h2 { margin: 0 0 6px; font-size: 17px; }
+.recomendacao p, .recomendacao ul { margin: 0 0 8px; max-width: 92ch; }
+.recomendacao ul { padding-left: 20px; display: grid; gap: 3px; }
+footer { color: var(--mf); font-size: 12.5px; max-width: 92ch; }
+
+/* ── Moldura ─────────────────────────────────────────────── */
+.amostra { margin: 0; border: 1px solid var(--bd); border-radius: 12px; overflow: hidden; background: var(--bg); min-width: 0; flex: 1 1 100%; }
+.amostra.cel { flex: 0 0 auto; width: min(360px, 100%); }
+.amostra figcaption { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--mf); padding: 6px 12px; border-bottom: 1px solid var(--bd); background: var(--sf); }
+.amostra figcaption .alt { font-variant-numeric: tabular-nums; }
+.palco { padding: 12px; overflow-x: auto; }
+.amostra.cel .palco { padding: 8px; max-height: 560px; overflow-y: auto; }
+
+/* ── Mock do DataReport ──────────────────────────────────── */
+.dr { background: var(--sf); border: 1px solid var(--bd); border-radius: 12px; min-width: 980px; font-size: 13px; }
+.amostra.cel .dr { min-width: 0; }
+.dr-top { display: flex; align-items: center; gap: 10px; padding: 12px 16px; flex-wrap: wrap; }
+.dr-top h3 { margin: 0; font-size: 16px; font-weight: 650; }
+.dr-top .sub { font-size: 12px; color: var(--mf); width: 100%; margin-top: -6px; }
+.dr-top .acoes { margin-left: auto; display: flex; gap: 6px; }
+.btn { height: 32px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; border-radius: 8px; font: inherit; font-size: 13px; font-weight: 500; color: var(--fg); background: var(--mu); border: 0; }
+.btn.ico { width: 32px; padding: 0; justify-content: center; background: transparent; }
+.seg.mini button { padding: 3px 10px; }
+table { border-collapse: separate; border-spacing: 0; width: 100%; }
+th, td { text-align: left; white-space: nowrap; padding: 0 12px; border-bottom: 1px solid var(--bd); }
+thead th { background: var(--th); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--mf); height: 38px; }
+thead tr.g th { text-align: center; color: var(--fg); border-left: 1px solid var(--bd); }
+thead tr.g th:first-child { border-left: 0; }
+thead th.ini { border-left: 1px solid var(--bd); }
+thead th .so { opacity: .5; font-size: 10px; margin-left: 3px; }
+tbody td { height: 44px; font-variant-numeric: tabular-nums; }
+tbody tr:nth-child(even) td { background: var(--zebra); }
+tbody td.ini { border-left: 1px solid var(--bd); }
+td.mes { font-weight: 500; }
+td.mu { color: var(--mf); }
+.dr-pe { font-size: 12px; color: var(--mf); padding: 10px 16px; }
+/* Célula escolhida na calculadora (como o DataReport marca a seleção). */
+td.sel { box-shadow: inset 0 0 0 2px var(--p); background: var(--p-s) !important; }
+.calc { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; background: var(--fg); color: var(--sf); border-radius: 8px; padding: 4px 10px; font-variant-numeric: tabular-nums; }
+.calc b { font-weight: 650; }
+
+/* Cor do mapa de calor */
+.fundo-no { background: color-mix(in oklab, var(--no) var(--f), transparent) !important; }
+.fundo-ok { background: color-mix(in oklab, var(--ok) var(--f), transparent) !important; }
+.pct { white-space: nowrap; display: inline-flex; align-items: center; gap: 3px; font-weight: 600; font-size: 12.5px; }
+.pct.no { color: var(--no-sf); } .pct.ok { color: var(--ok-sf); } .pct.ne { color: var(--mf); font-weight: 500; }
+.pilula { white-space: nowrap; display: inline-flex; align-items: center; gap: 3px; border-radius: 6px; padding: 1px 8px; font-weight: 600; font-size: 12.5px; }
+.pilula.no { background: var(--no-s); color: var(--no-sf); box-shadow: inset 0 0 0 1px var(--no-sb); }
+.pilula.ok { background: var(--ok-s); color: var(--ok-sf); box-shadow: inset 0 0 0 1px var(--ok-sb); }
+.pilula.ne { color: var(--mf); }
+.ponto { width: 8px; height: 8px; border-radius: 99px; display: inline-block; margin-right: 6px; vertical-align: 1px; }
+.ponto.no { background: var(--no); } .ponto.ok { background: var(--ok); } .ponto.ne { background: var(--in); }
+
+/* Cartão do celular (renderCard) */
+.cards { display: flex; flex-direction: column; gap: 8px; padding: 8px; }
+.card { border: 1px solid var(--bd); border-radius: 10px; padding: 10px 12px; background: var(--sf); display: flex; flex-direction: column; gap: 6px; }
+.card .t { font-weight: 600; }
+.card .l { display: grid; grid-template-columns: 6.5rem 1fr 1fr; gap: 6px; align-items: center; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.card .l > span:first-child { color: var(--mf); font-size: 12px; }
+.card .l.c4 { grid-template-columns: 6.5rem 1fr; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Grade “Resumo mês a mês”: valor e percentual que a calculadora lê</h1>
+    <p>Hoje a célula de consumo junta o <b>valor</b> e a <b>diferença contra a referência</b> num
+      bloco só (o percentual é desenhado por CSS). A calculadora do <code>DataReport</code> lê só o
+      valor, e o percentual não pode ser somado, comparado nem tirado média. As cinco propostas
+      abaixo dão a cada número a <b>sua coluna</b>, sem passar de <b>dois níveis de cabeçalho</b>.</p>
+    <p>Dados <b>inventados</b> (loja de exemplo). A média por dia já segue a regra nova: consumo do
+      mês ÷ <b>dias lançados</b> (dez/2026 com 7 dias). Referências: energia 1.500 kWh/dia, água
+      25 m³/dia, gás de cozinha 115 m³/dia; limite 5%.</p>
+    <div class="controles">
+      <span><label>Tema</label><span class="seg" id="tema"><button aria-pressed="true" data-v="auto">Sistema</button><button aria-pressed="false" data-v="light">Claro</button><button aria-pressed="false" data-v="dark">Escuro</button></span></span>
+      <span><label>Chave “Mostrar”</label><span class="seg" id="medida"><button aria-pressed="true" data-v="razao">Por R$ 1.000</button><button aria-pressed="false" data-v="consumo">Consumo</button></span></span>
+    </div>
+  </header>
+
+  <section class="bloco">
+    <h2>O que vale para todas</h2>
+    <ul>
+      <li>Cada número numa coluna própria, com o formato da calculadora: consumo <code>numero</code>,
+        diferença <code>percentual</code>, razão <code>numero</code>, faturamento <code>moeda</code>.</li>
+      <li>A chave <b>Mostrar</b> continua valendo: em <b>Consumo</b> as colunas de razão saem; em
+        <b>Diário</b> o consumo vira a média por dia. Troque a chave acima para ver.</li>
+      <li>O Excel do Exportar ganha a coluna da diferença (%), que hoje não vai.</li>
+      <li>Nenhuma proposta cria componente novo: é o <code>DataReport</code> com colunas e
+        <code>cell</code> diferentes (A a D) ou com o seletor de utilidade do SDK
+        (<code>SegmentedControl</code>, E).</li>
+    </ul>
+  </section>
+
+  <div id="propostas"></div>
+
+  <section class="recomendacao">
+    <h2>Recomendação: B (cor só na diferença)</h2>
+    <p>Mantém a grade como está hoje (as quatro utilidades lado a lado, dois níveis de cabeçalho) e
+      só abre o bloco em duas colunas: o consumo fica um número limpo e a diferença ganha a
+      cor. A calculadora lê as duas, o Excel leva as duas, e a leitura da cor fica onde está a
+      informação que ela representa (a diferença).</p>
+    <ul>
+      <li>Segunda opção: <b>E</b> (uma utilidade por vez), se a área preferir ver média por dia e
+        referência na grade e não se importar de trocar de utilidade.</li>
+      <li>A e B ocupam a mesma largura; com a chave em <b>Por R$ 1.000</b>, a grade passa a ter 14
+        colunas e rola para o lado em monitor de até ~1.366 px (as primeiras colunas, Mês e Energia,
+        ficam à vista).</li>
+    </ul>
+  </section>
+  <footer>Altura na tela: todas as propostas têm a mesma altura de linha do <code>DataReport</code>
+    (12 meses ≈ 44 px por linha + 2 linhas de cabeçalho), a não ser onde indicado.</footer>
+</div>
+
+<script>
+const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const DIAS_MES = [31,28,31,30,31,30,31,31,30,31,30,31];
+const UT = [
+  { id: 'energia', nome: 'Energia', curto: 'Energia', un: 'kWh', ref: 1500, base: 1580, amp: 140, razaoBase: 17 },
+  { id: 'agua', nome: 'Água', curto: 'Água', un: 'm³', ref: 25, base: 27, amp: 3.5, razaoBase: 0.26 },
+  { id: 'gasCozinha', nome: 'Gás de cozinha', curto: 'Gás coz.', un: 'm³', ref: 115, base: 110, amp: 14, razaoBase: 1.1 },
+  { id: 'gasAr', nome: 'Gás do ar', curto: 'Gás ar', un: 'm³', ref: 50, base: null },
+];
+// Série inventada e estável (sem aleatório): um seno por utilidade.
+const fat = MESES.map((_, i) => 2900000 + Math.round(320000 * Math.sin(i * 0.9 + 1)) + (i === 11 ? -2200000 : 0));
+const dados = MESES.map((m, i) => {
+  const dias = i === 11 ? 7 : DIAS_MES[i];
+  const linha = { mes: `${m}/2026`, dias, fat: fat[i] };
+  for (const u of UT) {
+    if (u.base === null) { linha[u.id] = null; continue; }
+    const porDia = u.base + u.amp * Math.sin(i * 1.3 + u.ref);
+    const total = Math.round(porDia * dias * 100) / 100;
+    linha[u.id] = { total, porDia: total / dias, dif: (total / dias - u.ref) / u.ref, razao: total / fat[i] * 1000 };
+  }
+  return linha;
+});
+const nf = (v, d = 2) => v.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
+const pf = (v) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${nf(Math.abs(v * 100), 1)}%`;
+const moeda = (v) => 'R$ ' + nf(v);
+const sentido = (d) => (Math.abs(d) <= 0.05 ? 'ne' : d > 0 ? 'no' : 'ok');
+const forca = (d) => Math.round(Math.min(60, 15 + Math.max(0, Math.abs(d) - 0.05) / 0.2 * 45));
+const seta = (s) => (s === 'no' ? '↑' : s === 'ok' ? '↓' : '');
+let medida = 'razao';
+
+// Células selecionadas para mostrar a calculadora (linhas 0–2 da diferença de energia).
+const SEL = new Set([0, 1, 2]);
+function calcChip(rotulo, vals, fmt) {
+  const media = vals.reduce((a, b) => a + b, 0) / vals.length;
+  return `<span class="calc">Calculadora · ${rotulo}: ${vals.length} células · média <b>${fmt(media)}</b></span>`;
+}
+
+function topo(titulo, extra = '', sub = '') {
+  return `<div class="dr-top"><h3>${titulo}</h3>${extra}<span class="acoes"><span class="btn ico">▦</span><span class="btn ico">⤢</span><span class="btn">↓ Exportar</span></span>${sub ? `<div class="sub">${sub}</div>` : ''}</div>`;
+}
+const pe = `<div class="dr-pe">Exibindo 1–12 de 12 meses</div>`;
+const so = '<span class="so">↑↓</span>';
+
+/* A e B: grupo por utilidade, subcolunas Consumo | vs ref. | Razão. */
+function gradeUtilidade(estilo) {
+  const comRazao = medida === 'razao';
+  const span = comRazao ? 3 : 2;
+  let h = `<table><thead><tr class="g"><th></th>${UT.map((u) => `<th colspan="${span}">${u.nome}</th>`).join('')}<th></th></tr>`;
+  h += `<tr><th>Mês${so}</th>${UT.map((u) => `<th class="ini">${u.un}${so}</th><th>vs ref.${so}</th>${comRazao ? `<th>Razão${so}</th>` : ''}`).join('')}<th class="ini">Faturamento (R$)${so}</th></tr></thead><tbody>`;
+  dados.forEach((l, i) => {
+    h += `<tr><td class="mes">${l.mes}</td>`;
+    for (const u of UT) {
+      const c = l[u.id];
+      if (!c) { h += `<td class="ini mu">—</td><td class="mu">—</td>${comRazao ? '<td class="mu">—</td>' : ''}`; continue; }
+      const s = sentido(c.dif);
+      const sel = u.id === 'energia' && SEL.has(i) ? ' sel' : '';
+      if (estilo === 'A') {
+        h += `<td class="ini${s !== 'ne' ? ' fundo-' + s : ''}" style="--f:${forca(c.dif)}%">${nf(c.total)}</td><td class="${sel.trim()}"><span class="pct ${s}">${seta(s)} ${pf(c.dif)}</span></td>`;
+      } else {
+        h += `<td class="ini">${nf(c.total)}</td><td class="${sel.trim()}"><span class="pilula ${s}">${seta(s)} ${pf(c.dif)}</span></td>`;
+      }
+      if (comRazao) h += `<td>${nf(c.razao, 4)}</td>`;
+    }
+    h += `<td class="ini">${moeda(l.fat)}</td></tr>`;
+  });
+  return h + '</tbody></table>';
+}
+
+/* C: métrica em cima, utilidades embaixo. */
+function gradeMetrica() {
+  const comRazao = medida === 'razao';
+  const metr = [['Consumo', (c) => nf(c.total), null], ['Diferença contra a referência', null, 'dif']];
+  if (comRazao) metr.push(['Razão por R$ 1.000', (c) => nf(c.razao, 4), null]);
+  let h = `<table><thead><tr class="g"><th></th>${metr.map((m) => `<th colspan="4">${m[0]}</th>`).join('')}<th></th></tr>`;
+  h += `<tr><th>Mês${so}</th>${metr.map(() => UT.map((u, j) => `<th class="${j === 0 ? 'ini' : ''}">${u.curto}${so}</th>`).join('')).join('')}<th class="ini">Faturamento${so}</th></tr></thead><tbody>`;
+  dados.forEach((l, i) => {
+    h += `<tr><td class="mes">${l.mes}</td>`;
+    for (const m of metr) UT.forEach((u, j) => {
+      const c = l[u.id];
+      const ini = j === 0 ? 'ini' : '';
+      if (!c) { h += `<td class="${ini} mu">—</td>`; return; }
+      if (m[2] === 'dif') {
+        const s = sentido(c.dif);
+        const sel = u.id === 'energia' && SEL.has(i) ? ' sel' : '';
+        h += `<td class="${ini}${sel}"><span class="pilula ${s}">${seta(s)} ${pf(c.dif)}</span></td>`;
+      } else h += `<td class="${ini}">${m[1](c)}</td>`;
+    });
+    h += `<td class="ini">${moeda(l.fat)}</td></tr>`;
+  });
+  return h + '</tbody></table>';
+}
+
+/* D: transposta — linhas = utilidade × número, colunas = meses. */
+function gradeTransposta() {
+  const comRazao = medida === 'razao';
+  let h = `<table><thead><tr><th>Utilidade${so}</th><th>Número</th>${MESES.map((m) => `<th class="ini">${m}/26</th>`).join('')}</tr></thead><tbody>`;
+  for (const u of UT) {
+    const linhas = [[`${u.un}`, (c) => nf(c.total, 0)], ['vs ref.', 'dif']];
+    if (comRazao) linhas.push(['Razão', (c) => nf(c.razao, 3)]);
+    linhas.forEach((ln, k) => {
+      h += `<tr><td class="mes">${k === 0 ? u.nome : ''}</td><td class="mu">${ln[0]}</td>`;
+      dados.forEach((l, i) => {
+        const c = l[u.id];
+        if (!c) { h += '<td class="ini mu">—</td>'; return; }
+        if (ln[1] === 'dif') {
+          const s = sentido(c.dif);
+          const sel = u.id === 'energia' && SEL.has(i) ? ' sel' : '';
+          h += `<td class="ini${sel}"><span class="pct ${s}">${pf(c.dif)}</span></td>`;
+        } else h += `<td class="ini">${ln[1](c)}</td>`;
+      });
+      h += '</tr>';
+    });
+  }
+  h += `<tr><td class="mes">Faturamento</td><td class="mu">R$ mil</td>${dados.map((l) => `<td class="ini">${nf(l.fat / 1000, 0)}</td>`).join('')}</tr>`;
+  return h + '</tbody></table>';
+}
+
+/* E: uma utilidade por vez, colunas planas. */
+let utE = 'energia';
+function gradeUma() {
+  const u = UT.find((x) => x.id === utE);
+  const comRazao = medida === 'razao';
+  let h = `<table><thead><tr><th>Mês${so}</th><th class="ini">Consumo (${u.un})${so}</th><th>Dias lançados${so}</th><th>Média por dia${so}</th><th>Referência/dia${so}</th><th>vs ref.${so}</th>${comRazao ? `<th class="ini">Razão${so}</th>` : ''}<th class="ini">Faturamento (R$)${so}</th></tr></thead><tbody>`;
+  dados.forEach((l, i) => {
+    const c = l[u.id];
+    h += `<tr><td class="mes">${l.mes}</td>`;
+    if (!c) h += `<td class="ini mu">—</td><td class="mu">—</td><td class="mu">—</td><td>${nf(u.ref)}</td><td class="mu">—</td>${comRazao ? '<td class="ini mu">—</td>' : ''}`;
+    else {
+      const s = sentido(c.dif);
+      const sel = SEL.has(i) ? ' sel' : '';
+      h += `<td class="ini">${nf(c.total)}</td><td>${l.dias}</td><td>${nf(c.porDia)}</td><td>${nf(u.ref)}</td><td class="${sel.trim()}"><span class="pilula ${s}">${seta(s)} ${pf(c.dif)}</span></td>${comRazao ? `<td class="ini">${nf(c.razao, 4)}</td>` : ''}`;
+    }
+    h += `<td class="ini">${moeda(l.fat)}</td></tr>`;
+  });
+  return h + '</tbody></table>';
+}
+
+/* Cartões do celular (renderCard do DataReport). */
+function cartoes(tipo) {
+  const comRazao = medida === 'razao';
+  return `<div class="cards">${dados.slice(9).map((l) => {
+    const linhas = (tipo === 'E' ? UT.filter((u) => u.id === utE) : UT).map((u) => {
+      const c = l[u.id];
+      if (!c) return `<div class="l"><span>${u.curto} (${u.un})</span><span class="mu">—</span><span></span></div>`;
+      const s = sentido(c.dif);
+      const dif = tipo === 'A' ? `<span class="pct ${s}">${seta(s)} ${pf(c.dif)}</span>` : `<span><span class="pilula ${s}">${seta(s)} ${pf(c.dif)}</span></span>`;
+      const extra = tipo === 'E' ? `<div class="l c4"><span>Média por dia</span><span>${nf(c.porDia)} ${u.un} · ${l.dias} dias</span></div>` : '';
+      return `<div class="l"><span>${u.curto} (${u.un})</span><span>${nf(c.total)}</span>${dif}</div>${comRazao ? `<div class="l c4"><span>por R$ 1.000</span><span class="mu">${nf(c.razao, 4)}</span></div>` : ''}${extra}`;
+    }).join('');
+    return `<div class="card"><span class="t">${l.mes}</span>${linhas}<div class="l c4"><span>Faturamento</span><span>${moeda(l.fat)}</span></div></div>`;
+  }).join('')}</div>`;
+}
+
+const PROPOSTAS = [
+  {
+    letra: 'A', nome: 'Subcoluna “vs ref.” com a cor no fundo do consumo', tags: ['<span class="tag sdk">DataReport como o SDK entrega</span>'],
+    ideia: 'O bloco de hoje vira duas colunas no mesmo grupo da utilidade: o consumo (com a cor de fundo do mapa de calor, como hoje) e a diferença em % ao lado, com seta. Dois níveis de cabeçalho: utilidade → kWh | vs ref. | Razão.',
+    altura: '≈ 630 px (igual à de hoje)', larg: '14 colunas em Por R$ 1.000 (10 em Consumo)', calc: () => calcChip('vs ref. energia', dados.slice(0, 3).map((l) => l.energia.dif * 100), (v) => nf(v, 1) + '%'),
+    grade: () => gradeUtilidade('A'), cel: 'A',
+    pros: ['Quase nada muda para quem já usa: a cor continua no consumo.', 'Calculadora e Excel leem o consumo e o %.', 'Só colunas e <code>cell</code> do DataReport; nada novo.'],
+    contras: ['A cor fica numa coluna e o % que a explica em outra: dá para ler o fundo vermelho sem perceber de onde veio.', 'Mais larga que hoje: rola para o lado em monitor de até ~1.366 px.'],
+  },
+  {
+    letra: 'B', nome: 'Subcoluna “vs ref.” com a cor só na diferença', tags: ['<span class="tag sdk">DataReport como o SDK entrega</span>', '<span class="tag rec">recomendada</span>'],
+    ideia: 'Igual à A, mas o consumo fica um número limpo e a cor vai para a pílula da diferença (verde abaixo, vermelho acima, sem cor dentro do limite). O selo da diferença é um número só, que a calculadora lê.',
+    altura: '≈ 630 px (igual à de hoje)', larg: '14 colunas em Por R$ 1.000 (10 em Consumo)', calc: () => calcChip('vs ref. energia', dados.slice(0, 3).map((l) => l.energia.dif * 100), (v) => nf(v, 1) + '%'),
+    grade: () => gradeUtilidade('B'), cel: 'B',
+    pros: ['A cor fica junto do número que ela explica.', 'Consumo limpo: fácil de somar e de copiar.', 'Calculadora e Excel leem consumo, % e razão.', 'Só colunas e <code>cell</code> do DataReport.'],
+    contras: ['Menos “mapa de calor”: a cor ocupa só a pílula, não a célula toda.', 'Mesma largura da A.'],
+  },
+  {
+    letra: 'C', nome: 'Métrica em cima, utilidades embaixo', tags: ['<span class="tag sdk">DataReport como o SDK entrega</span>'],
+    ideia: 'Os grupos passam a ser os números (Consumo · Diferença contra a referência · Razão) e, dentro de cada um, as quatro utilidades. Continua com dois níveis de cabeçalho.',
+    altura: '≈ 630 px', larg: '14 colunas em Por R$ 1.000 (10 em Consumo)', calc: () => calcChip('diferença energia', dados.slice(0, 3).map((l) => l.energia.dif * 100), (v) => nf(v, 1) + '%'),
+    grade: () => gradeMetrica(), cel: 'B',
+    pros: ['Comparar as utilidades no mesmo número fica lado a lado (ex.: as quatro diferenças de um mês).', 'Calculadora e Excel leem tudo.'],
+    contras: ['Separa o consumo da diferença da mesma utilidade (energia fica em três lugares).', 'Muda a leitura que a área já conhece.', 'Mesma largura da A.'],
+  },
+  {
+    letra: 'D', nome: 'Grade transposta: meses nas colunas', tags: ['<span class="tag sdk">DataReport como o SDK entrega</span>'],
+    ideia: 'Cada linha é uma utilidade e um número (kWh, vs ref., razão); as colunas são os meses, como uma planilha de acompanhamento. Um nível de cabeçalho só.',
+    altura: '≈ 600 px em Por R$ 1.000 (13 linhas); ≈ 440 px em Consumo (9 linhas)', larg: '14 colunas (12 meses)', calc: () => calcChip('vs ref. energia', dados.slice(0, 3).map((l) => l.energia.dif * 100), (v) => nf(v, 1) + '%'),
+    grade: () => gradeTransposta(), cel: 'A',
+    pros: ['A evolução de cada número no ano se lê numa linha só.', 'Um nível de cabeçalho.', 'Calculadora lê cada célula.'],
+    contras: ['Ordenar e filtrar por mês deixam de fazer sentido (o DataReport ordena linhas).', 'Os números de cada mês ficam apertados (12 colunas); o faturamento vai em R$ mil.', 'Período com menos meses deixa a grade estreita e vazia.'],
+  },
+  {
+    letra: 'E', nome: 'Uma utilidade por vez, colunas planas', tags: ['<span class="tag sdk">DataReport + SegmentedControl do SDK</span>'],
+    ideia: 'Um seletor Energia | Água | Gás coz. | Gás ar acima da grade (o mesmo do gráfico). As colunas mostram tudo da utilidade escolhida: consumo, dias lançados, média por dia, referência, diferença e razão. Um nível de cabeçalho.',
+    altura: '≈ 600 px (um cabeçalho a menos)', larg: '8 colunas (7 em Consumo)', calc: () => calcChip('vs ref.', dados.slice(0, 3).map((l) => l.energia.dif * 100), (v) => nf(v, 1) + '%'),
+    grade: () => gradeUma(), cel: 'E', seletor: true,
+    pros: ['Cabe sem rolar em qualquer monitor.', 'Mostra a conta do mapa de calor por inteiro (dias, média por dia, referência): a calculadora refaz qualquer número.', 'Um nível de cabeçalho.'],
+    contras: ['Para comparar as utilidades no mesmo mês, é preciso trocar o seletor.', 'O Exportar leva só a utilidade escolhida (ou todas, se combinarmos).'],
+  },
+];
+
+function render() {
+  document.getElementById('propostas').innerHTML = PROPOSTAS.map((p) => {
+    const seletor = p.seletor ? `<span class="seg mini" data-ut>${UT.map((u) => `<button aria-pressed="${u.id === utE}" data-v="${u.id}">${u.curto}</button>`).join('')}</span>` : '';
+    return `<section class="painel">
+      <div class="painel-topo"><span class="letra">${p.letra}</span><h2>${p.nome}</h2>${p.tags.join('')}</div>
+      <p class="ideia">${p.ideia}</p>
+      <dl class="ficha"><dt>Altura da grade</dt><dd>${p.altura}</dd><dt>Largura</dt><dd>${p.larg}</dd><dt>Calculadora</dt><dd>${p.calc()}</dd></dl>
+      <div class="amostras">
+        <figure class="amostra"><figcaption><span>Computador · 1440 px</span><span class="alt">${p.altura}</span></figcaption>
+          <div class="palco"><div class="dr">${topo('Resumo mês a mês', seletor, 'Cor: diferença da média por dia (consumo ÷ dias lançados) contra a referência diária')}${p.grade()}${pe}</div></div></figure>
+        <figure class="amostra cel"><figcaption><span>Celular · 390 px (out–dez)</span><span class="alt">cartões</span></figcaption>
+          <div class="palco"><div class="dr">${topo('Resumo mês a mês', seletor)}${cartoes(p.cel)}</div></div></figure>
+      </div>
+      <div class="avaliacao"><div><h4>Prós</h4><ul>${p.pros.map((x) => `<li>${x}</li>`).join('')}</ul></div><div><h4>Contras</h4><ul>${p.contras.map((x) => `<li>${x}</li>`).join('')}</ul></div></div>
+    </section>`;
+  }).join('');
+  document.querySelectorAll('[data-ut] button').forEach((b) => b.addEventListener('click', () => { utE = b.dataset.v; render(); }));
+}
+
+function seg(id, cb) {
+  const el = document.getElementById(id);
+  el.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+    el.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    cb(b.dataset.v);
+  }));
+}
+seg('tema', (v) => { if (v === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', v); });
+seg('medida', (v) => { medida = v; render(); });
+render();
+</script>
+</body>
+</html>

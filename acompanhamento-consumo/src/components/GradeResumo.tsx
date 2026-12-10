@@ -3,7 +3,6 @@ import { ArrowDown, ArrowUp } from 'lucide-react'
 import { DataReport, type ColumnDef } from '@gia-cb/ui'
 import { cn } from '@gia-cb/ui/cn'
 import {
-  diasNoMes,
   fmtMes,
   fmtMoeda,
   fmtNum,
@@ -14,7 +13,7 @@ import {
   UTILIDADES,
   type Utilidade,
 } from '../helpers'
-import { corDoCalor, mediaPorDia, porDiaLancado as porDiaLancadoDe, razao } from '../regras'
+import { corDoCalor, porDiaLancado as porDiaLancadoDe, razao } from '../regras'
 import type { Configuracoes, Escala, Medida, ResumoMes } from '../types'
 import { Dica } from './Dica'
 import { DICA_PAINEL, fmtRazao, ROTULO_CURTO, unidadeDaRazao } from './painel-comum'
@@ -52,15 +51,17 @@ function CelulaCalor({
   /** Dias com consumo lançado no mês. */
   dias: number
   /**
-   * Chave **Diário**: a célula mostra a média por dia (total ÷ dias lançados). A cor continua
-   * a do mapa de calor (R10: total ÷ dias do mês contra a referência diária).
+   * Chave **Diário**: a célula mostra a média por dia (total ÷ dias lançados). A cor é sempre
+   * pela média por dia lançado contra a referência diária (R10, mudança de 10/12/2026).
    */
   porDiaLancado: boolean
   config: Configuracoes
 }) {
   if (total === null) return <span className="text-muted-foreground">{TRACO}</span>
   const mostrado = diaria ? porDiaLancadoDe(total, dias) : total
-  const porDia = mediaPorDia(total, mes)
+  // Média por dia pelos dias com consumo lançado (pedido do usuário, 10/12/2026): o mês em
+  // andamento vale pelos dias que já passaram com leitura, e não pelos dias do calendário.
+  const porDia = porDiaLancadoDe(total, dias)
   const referencia = config.referencias[u]
   const cor = corDoCalor(porDia, referencia, config.limites[u])
   const bloco = (
@@ -111,10 +112,7 @@ function CelulaCalor({
             Total do mês: {fmtNum(total)} {un}
           </span>
           <span>
-            Média por dia: {fmtNum(porDia)} {un} ({diasNoMes(mes)} dias)
-          </span>
-          <span>
-            Por dia lançado: {fmtNum(porDiaLancadoDe(total, dias))} {un} ({dias}{' '}
+            Média por dia: {fmtNum(porDia)} {un} ({dias}{' '}
             {dias === 1 ? 'dia lançado' : 'dias lançados'})
           </span>
           <span>
@@ -237,11 +235,6 @@ export function GradeResumo({
         },
         {
           titulo: `${ROTULO_UTILIDADE[u]} (${UNIDADE[u]}/dia)`,
-          valor: (m) => mediaPorDia(m.consumo[u], m.mes),
-          formato: 'numero',
-        },
-        {
-          titulo: `${ROTULO_UTILIDADE[u]} (${UNIDADE[u]}/dia lançado)`,
           valor: (m) => porDiaLancadoDe(m.consumo[u], m.dias[u]),
           formato: 'numero',
         }

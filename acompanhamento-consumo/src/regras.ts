@@ -5,7 +5,7 @@
 // decisões do registro (D12 igual ao legado, D13 variação sobre o período anterior, D14
 // tarifa = valor total ÷ consumo total).
 
-import { anoAnterior, diasNoMes, UTILIDADES, type Utilidade } from './helpers'
+import { anoAnterior, UTILIDADES, type Utilidade } from './helpers'
 import type { Configuracoes, ResumoMes } from './types'
 
 // ── Painel ─────────────────────────────────────────────────────────────────
@@ -136,16 +136,9 @@ export function corDoCalor(
 }
 
 /**
- * Média por dia do mês, para comparar com a referência diária (suposição do conceito, §10:
- * o Painel mostra o total do mês e o mapa de calor compara a média por dia — S3/S4).
- */
-export function mediaPorDia(total: number | null, mes: string): number | null {
-  return total === null ? null : total / diasNoMes(mes)
-}
-
-/**
- * Consumo por dia da chave **Diário**: total do mês ÷ dias com consumo lançado (o mês em
- * andamento vale pelos dias que já têm leitura). Sem dia lançado, `null`.
+ * Média por dia: total do mês ÷ dias com consumo lançado (o mês em andamento vale pelos dias
+ * que já têm leitura). Usada na chave **Diário** e no mapa de calor (R10 — até 10/12/2026 era
+ * total ÷ dias do mês, o que deixava o mês em andamento sempre verde). Sem dia lançado, `null`.
  */
 export function porDiaLancado(total: number | null, dias: number): number | null {
   return total === null || !(dias > 0) ? null : total / dias

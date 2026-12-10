@@ -103,7 +103,7 @@ export const DICA_PAINEL = {
   graficoConsumo:
     'Cada ponto é o consumo do mês (soma do Diário), na unidade da utilidade. A linha cheia é o período pesquisado; a tracejada, o mesmo mês do ano anterior. Mês sem lançamento fica sem ponto.',
   calor:
-    'A cor compara a média por dia do mês (total ÷ dias do mês) com a referência diária da loja. Dentro do limite (padrão 5%), sem cor; acima da referência, vermelho; abaixo, verde. A cor fica mais forte até 20 pontos além do limite. Sem referência, sem cor.',
+    'A cor compara a média por dia do mês (total ÷ dias com consumo lançado) com a referência diária da loja. Dentro do limite (padrão 5%), sem cor; acima da referência, vermelho; abaixo, verde. A cor fica mais forte até 20 pontos além do limite. Sem referência, sem cor.',
   faturamentoAusente:
     'Quando o faturamento de um mês não veio, a razão desse mês fica vazia (nunca zero) e o mês fica fora da média, do trimestre e da meta.',
 } as const
