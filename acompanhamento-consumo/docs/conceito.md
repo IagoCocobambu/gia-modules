@@ -312,6 +312,15 @@ Recomendações (07/12/2026) — **escolha adiada pelo usuário** (08/12/2026, �
   pelo usuário (10/12/2026): no grupo de cada utilidade, consumo (número limpo) | vs ref. (%
   com a cor do mapa de calor, `meta.calculadora: 'percentual'`, valor em fração) | Razão; dois
   níveis de cabeçalho; o Excel ganhou a coluna "vs referência".
+- **Grade em acordeão no Diário** (pedido do usuário, 10/12/2026): com a chave em Diário, cada
+  mês da grade "Resumo mês a mês" abre os dias lançados (consumo do dia, vs ref. do dia contra
+  a mesma referência diária; razão e faturamento só no mês). Árvore no `DataReport` como o SDK
+  documenta (linhas de mês e de dia na mesma lista, `enableSorting={false}`, `getRowId` +
+  `animateRows`, `linhaNoIntervalo`), no jeito da `TabelaEmArvore` do dashboard-preco; Abrir
+  todos / Fechar todos. Desempenho: handler novo `painel-dias` (uma consulta para o período,
+  só em Diário, chave de cache debaixo da do `painel`) e só os meses abertos viram linhas.
+  As 5 propostas de expandir o gráfico em tabela (`grafico-tabela-propostas.html`) ficaram de
+  lado: o usuário preferiu não mudar a estrutura (gráfico + grade).
 - **Gás comprado várias vezes no mês** (pergunta do usuário, 10/12/2026): no **Diário**, o
   consumo do mês é a **soma** dos consumos diários (leitura do dia − leitura da véspera), e
   compra no meio do mês não muda a conta. Nas **contas pagas**, o DW guarda **uma conta por

@@ -58,7 +58,7 @@ Nenhuma no Postgres do portal. O módulo não cria tabela.
 ## 4. Edge functions & secrets
 
 - `edge-functions/acompanhamento-consumo/` — gerada pelo `gia pack` a partir de `src/server/`
-  (`lojas`, `lojas-rede`, `painel`, `diario`, `contas`, `analise-agua`, `auditoria`, `configuracoes`,
+  (`lojas`, `lojas-rede`, `painel`, `painel-dias`, `diario`, `contas`, `analise-agua`, `auditoria`, `configuracoes`,
   `gravar-diario`, `gravar-troca`, `gravar-conta`, `gravar-configuracoes`, `gravar-faturas`,
   `ler-fatura`). O `gravar-faturas` (assistente de faturas) pede `.aprovar`, passa pela trava
   de teste e grava todos os meses enviados numa transação só (até 36 meses e 120 faturas).

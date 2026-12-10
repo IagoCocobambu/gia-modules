@@ -88,6 +88,17 @@ export interface DiaConsumo {
   consumo: number
 }
 
+/** Um dia lançado no período (grade do Painel em Diário, acordeão de meses e dias). */
+export interface DiaDoPainel {
+  /** `AAAA-MM-DD` */
+  data: string
+  consumo: PorUtilidade
+}
+
+export interface RespostaPainelDias {
+  dias: DiaDoPainel[]
+}
+
 export interface RespostaPainel {
   meses: ResumoMes[]
   /** Os mesmos meses, um ano antes. */

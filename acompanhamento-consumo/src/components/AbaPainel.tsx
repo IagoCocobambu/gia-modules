@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ChartPie, Gauge, TriangleAlert } from 'lucide-react'
 import { Button, CardsSkeleton, EmptyState, Skeleton, TableSkeleton } from '@gia-cb/ui'
-import { usePainel } from '../api/acompanhamento-consumo'
+import { usePainel, usePainelDias } from '../api/acompanhamento-consumo'
 import { fmtMes, mesesDoPeriodo, UTILIDADES } from '../helpers'
 import { indicadores } from '../regras'
 import type { PorUtilidade, PropsAba, ResumoMes } from '../types'
@@ -57,6 +57,8 @@ function AvisoSemFaturamento({ meses, total }: { meses: string[]; total: number 
 export function AbaPainel({ consulta, medida, escala, compacto, onTotalRegistros }: PropsAba) {
   const { empresaId, nomeLoja, de, ate } = consulta
   const q = usePainel(empresaId, de, ate)
+  // Os dias do período só com a chave em Diário (o acordeão da grade); em Mensal, nada.
+  const qDias = usePainelDias(empresaId, de, ate, escala === 'diario')
   // `null` = a pessoa ainda não mexeu: aberto fora do celular, fechado no celular (padrão 3).
   const [escolhaTotais, setEscolhaTotais] = useState<boolean | null>(null)
   const totaisAbertos = escolhaTotais ?? !compacto
@@ -194,6 +196,10 @@ export function AbaPainel({ consulta, medida, escala, compacto, onTotalRegistros
           nomeLoja={nomeLoja}
           de={de}
           ate={ate}
+          dias={qDias.data?.dias}
+          carregandoDias={qDias.isFetching}
+          erroDias={qDias.isError}
+          onTentarDiasDeNovo={() => void qDias.refetch()}
         />
       </div>
     </div>

@@ -23,6 +23,10 @@ do DW (`acompanhamento_consumos`).
   Faturamento**: Consumo primeiro e como padrão, e "Por R$ 1.000" passou a se chamar
   **Faturamento** (o "consumo por R$ 1.000 de faturamento" ficou na dica). Na linha enxuta,
   o campo da loja passou de `w-56` para `w-40`, para sobrar espaço ao título.
+- **Grade em acordeão no Diário** (10/12/2026, pedido do usuário): com a chave em Diário, cada
+  mês do "Resumo mês a mês" abre os dias lançados (consumo e vs ref. do dia), com Abrir todos /
+  Fechar todos; o Excel leva todos os dias. Handler novo `painel-dias` (só leitura, buscado só
+  em Diário). Em Mensal, nada muda.
 - **Notas de gás do mês somam** (10/12/2026, decisão do usuário): no Enviar faturas, cada
   nota de gás (cozinha e ar) soma consumo e valor ao mês, em envios separados ou no mesmo
   envio; o período vai da primeira à última nota. A mesma nota reenviada é recusada. Energia e

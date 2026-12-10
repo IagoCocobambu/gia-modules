@@ -102,7 +102,8 @@ módulo inteiro, sem pesquisar de novo.
   = 178,44 kWh por dia). Em **Consumo + Diário**, o número grande do cartão é a média por dia
   do último mês, e média, trimestre e evolução são calculados sobre a média por dia de cada
   mês; o cartão mostra também o consumo do mês e o do último dia lançado. O gráfico mostra a
-  média por dia de cada mês, e a grade mostra a coluna **kWh/dia** (m³/dia).
+  média por dia de cada mês, e a grade mostra a coluna **kWh/dia** (m³/dia) e cada mês abre
+  os dias lançados (veja "Grade mês a mês e mapa de calor").
 - A **razão por R$ 1.000** por dia é igual à do mês (consumo ÷ dias sobre faturamento ÷ dias),
   então ela não muda; em **Faturamento + Diário**, a linha em negrito do cartão passa a ser a
   **média por dia**.
@@ -144,6 +145,15 @@ Cada número tem a sua coluna, então a **calculadora** da grade lê todos: some
 média das diferenças (ex.: clique no % de energia de três meses e a calculadora mostra a soma e
 a média) ou calcule com a razão e o faturamento. O Excel do **Exportar** traz também a coluna
 "vs referência".
+
+**Com a chave em Diário, a grade vira um acordeão.** Cada mês do período fica numa linha (com a
+média por dia e quantos dias foram lançados); clique no mês (ou na seta ao lado dele) para abrir
+os **dias** daquele mês, um por linha, com o consumo do dia e a diferença do dia contra a mesma
+referência diária. Clique de novo para fechar. **Abrir todos** / **Fechar todos** abre ou fecha os
+meses de uma vez. No dia não há razão nem faturamento (o faturamento é do mês). Com um mês
+aberto, a calculadora conta os dias dele e deixa a linha do mês de fora no Shift + clique, para
+não somar o mês e os dias juntos. Em Diário, o Excel leva cada mês seguido de **todos** os dias
+dele, abertos ou não. Em **Mensal**, a grade continua com um mês por linha.
 
 ## Mês sem dado e faturamento que faltou
 

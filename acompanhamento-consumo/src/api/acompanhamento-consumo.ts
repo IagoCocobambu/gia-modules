@@ -21,6 +21,7 @@ import type {
   RespostaGravarDiario,
   RespostaGravarFaturas,
   RespostaPainel,
+  RespostaPainelDias,
   TrocaMedidor,
 } from '../types'
 
@@ -39,6 +40,20 @@ export function usePainel(empresaId: number | null, de: string, ate: string) {
     queryKey: [CHAVE, 'painel', empresaId, de, ate],
     queryFn: () => server.call<RespostaPainel>('painel', { empresaId, de, ate }),
     enabled: empresaId !== null,
+    ...LEITURA,
+  })
+}
+
+/**
+ * Os dias do período (a grade do Painel em **Diário**). Só busca com `ativo` (a chave do
+ * cabeçalho em Diário); a chave começa com a do `painel`, então o que invalida o Painel
+ * (gravar um dia, trocar de loja) invalida os dias junto.
+ */
+export function usePainelDias(empresaId: number | null, de: string, ate: string, ativo: boolean) {
+  return useQuery({
+    queryKey: [CHAVE, 'painel', empresaId, de, ate, 'dias'],
+    queryFn: () => server.call<RespostaPainelDias>('painel-dias', { empresaId, de, ate }),
+    enabled: empresaId !== null && ativo,
     ...LEITURA,
   })
 }

@@ -93,7 +93,11 @@ e o evento da auditoria (padrão 13). Homologação e produção usam o mesmo DW
    cartões, no gráfico e na grade; a razão por dia é a do mês. O mapa de calor usa a mesma
    média por dia (÷ dias lançados). As chaves ficam antes da loja e do período. Na grade, cada
    utilidade tem as colunas consumo | vs ref. (%) | Razão; aceite: a calculadora soma e tira
-   a média do % (pedido do usuário, 10/12/2026).
+   a média do % (pedido do usuário, 10/12/2026). Em Diário, a grade é um acordeão: cada mês
+   abre os dias lançados (consumo do dia e vs ref. do dia), com Abrir todos / Fechar todos; os
+   dias vêm do handler `painel-dias`, buscado só em Diário (pedido do usuário, 10/12/2026).
+   Aceite: em Mensal, um mês por linha; em Diário, abrir e fechar um mês, abrir todos os 12
+   sem travar a tela, e o Excel com todos os dias.
 6. **Comparar a água da rede**: Análise de Água → escolhe as lojas → Variação ou Redução.
    **Desativada nesta versão** (10/12/2026): a aba aparece apagada e não abre; o módulo começa
    pelas contas de gás. Aceite desta versão: clicar na aba não muda a tela.
@@ -147,7 +151,7 @@ Fonte: **DW**, schema `acompanhamento_consumos` (as mesmas tabelas do GIA antigo
 
 ## 8. Integrações
 
-- Handlers (`src/server/`): `lojas`, `lojas-rede`, `painel`, `diario`, `contas`, `analise-agua`, `auditoria`,
+- Handlers (`src/server/`): `lojas`, `lojas-rede`, `painel`, `painel-dias`, `diario`, `contas`, `analise-agua`, `auditoria`,
   `configuracoes` (leitura); `gravar-diario`, `gravar-troca`, `gravar-conta`,
   `gravar-configuracoes`, `gravar-faturas` (gravação, com trava de teste); `ler-fatura` (IA);
   `modo-leitura` (diz à tela se o teste da IA está ligado).
