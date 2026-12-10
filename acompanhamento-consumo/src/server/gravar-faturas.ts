@@ -22,6 +22,14 @@ import {
 //   energia (aí o período gravado fica e só consumo e valor mudam);
 // - evento na auditoria (`tela = 'faturas'`, `origem: 'ia'`), com o antes → depois.
 //
+// Gás (de cozinha e do ar) SOMA (pedido do usuário, 10/12/2026): a loja compra gás mais de uma
+// vez no mês (no início, na metade, por semana). Cada nota de gás do envio é somada ao que o
+// mês já tem (consumo e valor), e várias notas de gás no mesmo envio também somam. A fatura do
+// mês continua uma só por utilidade (o DW não guarda mais de uma): o período vai do início
+// mais cedo ao fim mais tarde, e a referência é a da nota mais recente. Energia e água
+// continuam trocando (a segunda fatura do mês corrige a primeira). Reenviar a única nota já
+// gravada (mesmo período, consumo e valor) é recusado, para não somar em dobro.
+//
 // Tarifas: as mesmas contas do gravar-conta (energia = (conc. + ML) ÷ (conc. + ML), como o
 // legado; consumo ≤ 1e-9 → 0; utilidade sem valor nem consumo → vazio).
 //
@@ -76,6 +84,9 @@ const MAX_CONSUMO = 1e9
 /** Um envio: até 3 anos de contas e 5 faturas por mês (4 utilidades + o mercado livre). */
 const MAX_MESES = 36
 const MAX_FATURAS = 120
+
+/** Utilidades em que as notas do mês somam (o gás é comprado mais de uma vez no mês). */
+const SOMA_NO_MES = (u: Utilidade) => u === 'gasCozinha' || u === 'gasAr'
 
 const pad = (n: number) => String(n).padStart(2, '0')
 const fmtMes = (ano: number, mes: number) => `${pad(mes)}/${ano}`
@@ -148,7 +159,7 @@ function validar(v: unknown): MesValidado[] {
       const ml = u === 'energia' && r.mercadoLivre === true
       const rotulo = `${fmtMes(ano, mes)} · ${ROTULO[u]}${ml ? ' (mercado livre)' : ''}`
       const chave = u + (ml ? ':ml' : '')
-      if (vistas.has(chave))
+      if (vistas.has(chave) && !SOMA_NO_MES(u))
         throw new HttpError(422, `${rotulo}: duas faturas no mesmo mês de pagamento.`)
       vistas.add(chave)
       if (!mesValido(r.mesReferencia))
@@ -228,6 +239,8 @@ interface ContaGravada {
   v: ValoresConta
   /** Utilidades (nome no banco) que já têm fatura no mês. */
   comFatura: Set<string>
+  /** Período gravado de cada fatura do mês (nome no banco). */
+  periodos: Map<string, { inicio: string; fim: string; mesRef: number; anoRef: number }>
 }
 
 async function contaGravada(
@@ -282,6 +295,17 @@ async function contaGravada(
       consumoML: num(c.consuo_energia_ml),
     },
     comFatura: new Set(faturas.map((f) => String(f.utilidade))),
+    periodos: new Map(
+      faturas.map((f) => [
+        String(f.utilidade),
+        {
+          inicio: String(f.inicio),
+          fim: String(f.fim),
+          mesRef: Number(f.mes_referencia ?? mes),
+          anoRef: Number(f.ano_referencia ?? ano),
+        },
+      ])
+    ),
   }
 }
 
@@ -426,6 +450,22 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
           if (f.ml) {
             v.valorML = f.valor
             v.consumoML = f.consumo
+          } else if (SOMA_NO_MES(f.utilidade)) {
+            // Reenvio da única nota já gravada: mesmo período, consumo e valor → recusa.
+            const per = antes?.periodos.get(NO_BANCO[f.utilidade])
+            if (
+              per &&
+              per.inicio === f.inicio &&
+              per.fim === f.fim &&
+              antes?.v.valores[f.utilidade] === f.valor &&
+              antes?.v.consumos[f.utilidade] === f.consumo
+            )
+              throw new HttpError(
+                422,
+                `${fmtMes(m.ano, m.mes)} · ${ROTULO[f.utilidade]}: esta nota já está lançada (mesmo período, consumo e valor). As notas de gás do mês são somadas; tire-a do envio para não contar duas vezes.`
+              )
+            v.valores[f.utilidade] = soma(v.valores[f.utilidade], f.valor)
+            v.consumos[f.utilidade] = soma(v.consumos[f.utilidade], f.consumo)
           } else {
             v.valores[f.utilidade] = f.valor
             v.consumos[f.utilidade] = f.consumo
@@ -489,6 +529,18 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
             continue
           }
           const p = conc ?? fs[0]
+          let { inicio, fim, mesRef, anoRef } = p
+          if (SOMA_NO_MES(u)) {
+            // Notas de gás somadas: o período cobre todas (as gravadas e as do envio), e a
+            // referência é a da nota que termina por último.
+            const per = antes?.periodos.get(NO_BANCO[u])
+            const todas = [...fs, ...(per ? [per] : [])]
+            inicio = todas.map((x) => x.inicio).sort()[0]
+            const ultima = [...todas].sort((a, b) => a.fim.localeCompare(b.fim))[todas.length - 1]
+            fim = ultima.fim
+            mesRef = ultima.mesRef
+            anoRef = ultima.anoRef
+          }
           await tx.unsafe(
             `INSERT INTO acompanhamento_consumos.consumo_valores_conta_fatura
                     (valores_conta_id, loc_ref, ano, mes, utilidade, mes_referencia, ano_referencia,
@@ -508,10 +560,10 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
               m.ano,
               m.mes,
               NO_BANCO[u],
-              p.mesRef,
-              p.anoRef,
-              p.inicio,
-              p.fim,
+              mesRef,
+              anoRef,
+              inicio,
+              fim,
               consumo,
               valor,
               usuario,

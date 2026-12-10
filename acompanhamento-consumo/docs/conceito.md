@@ -313,8 +313,12 @@ Recomendações (07/12/2026) — **escolha adiada pelo usuário** (08/12/2026, �
   compra no meio do mês não muda a conta. Nas **contas pagas**, o DW guarda **uma conta por
   utilidade por mês** (`consumo_valores_conta`, uma linha por loja e mês;
   `consumo_valores_conta_fatura`, única por loja, mês e utilidade): uma segunda nota de gás no
-  mesmo mês **substitui** a primeira (no assistente, e também se vierem duas no mesmo envio,
-  vale a última). Como somar várias notas no mês está **a decidir** com o usuário.
+  mesmo mês substituía a primeira. **Decisão do usuário (10/12/2026): somar.** No
+  `gravar-faturas`, cada nota de gás soma consumo e valor ao que o mês já tem, e várias no
+  mesmo envio também somam; a fatura do mês fica uma só, com o período do início mais cedo ao
+  fim mais tarde e a referência da nota que termina por último. Reenviar a nota idêntica à
+  única gravada é recusado (422). O assistente não acusa gás repetido e mostra "hoje + notas
+  do envio → fica". No formulário manual (Nova conta/Editar), informa-se a soma.
 - **Grade de resumo — A** (`DataReport` como o SDK entrega; cor num bloco dentro da célula,
   com seta e % em texto). Se a área quiser a média por dia à vista (§10), troca-se para a C só
   no `cell` das colunas.

@@ -172,7 +172,13 @@ export function nomeDaFatura(c: CamposFatura): string {
   return ROTULO_UTILIDADE[c.utilidade]
 }
 
-/** Chave que não pode repetir no mesmo mês de pagamento. */
+/**
+ * Utilidades em que as notas do mês **somam** (pedido do usuário, 10/12/2026): o gás é
+ * comprado mais de uma vez no mês. Energia e água: a segunda fatura do mês troca a primeira.
+ */
+export const somaNoMes = (u: CamposFatura['utilidade']) => u === 'gasCozinha' || u === 'gasAr'
+
+/** Chave que não pode repetir no mesmo mês de pagamento (o gás pode: as notas somam). */
 const chaveUtilidade = (c: CamposFatura) =>
   c.utilidade === 'energia' && c.mercadoLivre ? 'energia:ml' : c.utilidade
 
@@ -204,7 +210,7 @@ export function repetidas(faturas: FaturaNoAssistente[]): string[] {
     if (!g.mes) continue
     const vistas = new Map<string, number>()
     for (const { f, indice } of g.itens) {
-      if (!f.campos.utilidade) continue
+      if (!f.campos.utilidade || somaNoMes(f.campos.utilidade)) continue
       const k = chaveUtilidade(f.campos)
       const antes = vistas.get(k)
       if (antes !== undefined)

@@ -298,7 +298,9 @@ export function ContaDialog({
       help={
         u === 'energia'
           ? 'Uma fatura de energia: o período é um só. Marque de quem a loja compra energia — a concessionária, o mercado livre ou os dois — e informe o consumo e o valor de cada um. A escolha fica guardada para a próxima conta.'
-          : 'Deixe em branco se a loja não tem esta conta no mês.'
+          : u === 'gasCozinha' || u === 'gasAr'
+            ? 'Gás comprado mais de uma vez no mês: informe a soma das notas (consumo e valor) e o período do início da primeira ao fim da última. Pelo envio de faturas, cada nota de gás é somada sozinha. Deixe em branco se a loja não tem gás no mês.'
+            : 'Deixe em branco se a loja não tem esta conta no mês.'
       }
     >
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">

@@ -164,9 +164,12 @@ Fonte: **DW**, schema `acompanhamento_consumos` (as mesmas tabelas do GIA antigo
 - **Chave da loja (D05 / P4, resolvida em 08/12/2026)**: o módulo usa o TS2 da Empresa, como o
   GIA antigo. Risco que fica: Empresa sem o TS2 no cadastro do portal não aparece no seletor —
   conferir o cadastro antes da virada.
-- **Gás comprado mais de uma vez no mês (aberto, 10/12/2026)**: as contas pagas guardam uma
-  conta por utilidade por mês; a segunda nota de gás do mesmo mês substitui a primeira. Até a
-  decisão, quem compra gás várias vezes no mês tem de lançar a soma das notas numa conta só.
+- **Gás comprado mais de uma vez no mês (resolvido, 10/12/2026)**: as notas de gás do mês
+  **somam** (decisão do usuário). Risco que fica: o DW guarda uma fatura por utilidade e mês,
+  então as notas somadas não ficam separadas (a auditoria guarda cada envio); quem enviar a
+  mesma nota com um valor diferente soma em dobro — a recusa só pega a nota idêntica à única
+  já gravada. Aceite: duas notas de gás no mesmo envio ou em envios separados somam consumo e
+  valor; a mesma nota enviada de novo é recusada; energia e água continuam trocando.
 - **Virada da tela antiga**: até a data combinada, se as duas telas gravarem o mesmo dia, vale
   a última gravação; gravação da tela antiga não entra na auditoria do módulo com o mesmo
   formato. Depois da virada, desligar a tela antiga (D25).

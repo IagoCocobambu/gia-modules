@@ -16,6 +16,11 @@ do DW (`acompanhamento_consumos`).
   gráfico e grade (em Consumo, a grade e o Excel saem sem as colunas de razão). A linha
   enxuta da barra (padrão 8) passou a exigir 1.200 px de área; abaixo disso fica a barra
   completa, em duas linhas.
+- **Notas de gás do mês somam** (10/12/2026, decisão do usuário): no Enviar faturas, cada
+  nota de gás (cozinha e ar) soma consumo e valor ao mês, em envios separados ou no mesmo
+  envio; o período vai da primeira à última nota. A mesma nota reenviada é recusada. Energia e
+  água continuam trocando. O assistente avisa a soma; o formulário da conta explica que se
+  informa a soma das notas.
 - **Grade com a coluna vs ref.** (10/12/2026, proposta B escolhida pelo usuário): o consumo e
   a diferença contra a referência ficam em colunas separadas no grupo de cada utilidade; a cor
   do mapa de calor vai para o %, e a calculadora do `DataReport` lê os dois. O Excel ganhou a

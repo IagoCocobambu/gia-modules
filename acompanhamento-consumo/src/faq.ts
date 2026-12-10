@@ -263,6 +263,13 @@ leitura**, o **consumo** e o **valor**. A energia tem duas partes: **concession�
 
 **Tarifa = valor ÷ consumo.** Na energia, cada parte é dividida pelo próprio consumo.
 
+**Gás comprado mais de uma vez no mês**: as notas de gás (de cozinha e do ar) do mesmo mês de
+pagamento **somam**. Pelo **Enviar faturas**, cada nota é somada ao que o mês já tem — pode
+enviar uma por vez, conforme chegam, ou várias juntas. O período da conta vai do início da
+primeira nota ao fim da última. Enviar de novo a mesma nota (mesmo período, consumo e valor)
+é recusado, para não contar duas vezes. Na **Nova conta** ou no **Editar**, informe a soma das
+notas. Energia e água continuam com uma fatura por mês: a segunda troca a primeira.
+
 Meses do período sem conta aparecem como **pendentes**. O aviso acima da tabela conta só os
 meses **já fechados**: o mês atual fica Pendente na tabela, porque a conta dele ainda não
 chegou, mas não entra no aviso. Ele some quando todos os meses anteriores ao atual, dentro do
@@ -344,9 +351,11 @@ enviar**. Clique numa delas para ir àquele passo. A cor diz o estado:
 - **o que falta conferir**, com o atalho para cada fatura;
 - **as faturas lidas pela IA**, com o atalho para cada uma: confira de novo os valores antes
   de enviar;
-- **fatura repetida**: duas da mesma utilidade no mesmo mês de pagamento. O envio fica
-  parado até você corrigir o mês de uma delas ou clicar em **Tirar do envio** (lixeira);
-- **mês que já tem conta gravada**: mostra o valor de hoje e o novo de cada fatura.
+- **fatura repetida**: duas de energia (ou duas de água) no mesmo mês de pagamento. O envio
+  fica parado até você corrigir o mês de uma delas ou clicar em **Tirar do envio** (lixeira).
+  Notas de gás no mesmo mês não são repetidas: elas somam;
+- **mês que já tem conta gravada**: mostra o valor de hoje e o novo de cada fatura; no gás,
+  o valor de hoje mais as notas do envio.
 
 **Cada fatura troca só a sua utilidade.** Exemplo: enviar só a fatura de água de nov/2026
 muda a água desse mês. A energia e o gás que já estavam gravados continuam como estavam. Na

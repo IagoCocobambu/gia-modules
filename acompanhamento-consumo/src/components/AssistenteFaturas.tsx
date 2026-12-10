@@ -45,6 +45,7 @@ import {
   nomeDaFatura,
   repetidas,
   ROTULO_CAMPO,
+  somaNoMes,
   type CampoFatura,
   type CamposFatura,
   type EstadoPasso,
@@ -150,6 +151,43 @@ function valorGravado(c: ContaMes, campos: CamposFatura): number | null {
   if (!campos.utilidade) return null
   if (campos.utilidade === 'energia' && campos.mercadoLivre) return c.valorEnergiaML
   return c.valores[campos.utilidade]
+}
+
+/**
+ * O que muda em cada utilidade do mês: energia e água trocam o valor gravado; as notas de
+ * gás somam ao gravado e entre si. Uma frase por utilidade.
+ */
+function mudancasDoMes(
+  itens: { f: FaturaNoAssistente }[],
+  gravada: ContaMes | undefined
+): string[] {
+  const porChave = new Map<string, CamposFatura[]>()
+  for (const { f } of itens) {
+    if (!f.campos.utilidade) continue
+    const k = nomeDaFatura(f.campos)
+    porChave.set(k, [...(porChave.get(k) ?? []), f.campos])
+  }
+  const frases: string[] = []
+  for (const [nome, lista] of porChave) {
+    const hoje = gravada ? valorGravado(gravada, lista[0]) : null
+    const valores = lista.map((c) => lerNumero(c.valor))
+    const novas = valores.reduce<number>((s, v) => s + (typeof v === 'number' ? v : 0), 0)
+    if (somaNoMes(lista[0].utilidade)) {
+      if (hoje === null && lista.length < 2) continue
+      const notas = lista.length === 1 ? '1 nota' : `${lista.length} notas`
+      frases.push(
+        hoje === null
+          ? `${nome}: ${notas} deste envio somadas → ${fmtMoeda(novas)}`
+          : `${nome}: hoje ${fmtMoeda(hoje)} + ${notas} deste envio (${fmtMoeda(novas)}) → fica ${fmtMoeda(hoje + novas)}`
+      )
+    } else if (hoje !== null) {
+      const novo = valores[valores.length - 1]
+      frases.push(
+        `${nome}: hoje ${fmtMoeda(hoje)} → fica ${fmtMoeda(typeof novo === 'number' ? novo : null)}`
+      )
+    }
+  }
+  return frases
 }
 
 /**
@@ -1117,23 +1155,19 @@ function Revisao({
                 <span className="tabular-nums">{fmtMoeda(g.total)}</span>
               </span>
             </header>
-            {gravada && (
-              <p className="rounded-md bg-info-soft px-2 py-1.5 text-xs text-info-soft-foreground">
-                {fmtMes(g.mes)} já tem conta gravada.
-                {g.itens
-                  .map(({ f }) => {
-                    const hoje = valorGravado(gravada, f.campos)
-                    const novo = lerNumero(f.campos.valor)
-                    return hoje === null
-                      ? null
-                      : `${nomeDaFatura(f.campos)}: hoje ${fmtMoeda(hoje)} → fica ${fmtMoeda(typeof novo === 'number' ? novo : null)}`
-                  })
-                  .filter(Boolean)
-                  .map((t) => ` ${t}.`)
-                  .join('')}{' '}
-                As outras utilidades do mês não mudam.
-              </p>
-            )}
+            {(() => {
+              const frases = g.mes ? mudancasDoMes(g.itens, gravada) : []
+              if (!gravada && frases.length === 0) return null
+              const temGas = g.itens.some(({ f }) => somaNoMes(f.campos.utilidade))
+              return (
+                <p className="rounded-md bg-info-soft px-2 py-1.5 text-xs text-info-soft-foreground">
+                  {gravada && `${fmtMes(g.mes)} já tem conta gravada.`}
+                  {frases.map((t) => ` ${t}.`).join('')}
+                  {temGas && ' As notas de gás do mês são somadas.'}
+                  {gravada && ' As outras utilidades do mês não mudam.'}
+                </p>
+              )
+            })()}
             <ul className="flex flex-col divide-y divide-border">
               {g.itens.map(({ f, indice }) => {
                 const c = f.campos
