@@ -5,6 +5,10 @@
 Primeira versão, migrada da tela Acompanhamento de Consumos do GIA antigo, nas mesmas tabelas
 do DW (`acompanhamento_consumos`).
 
+- **Análise de Água desativada por enquanto** (10/12/2026, pedido da diretoria: o módulo
+  começa pelas contas de gás). A aba aparece apagada na barra e não abre; o componente, os
+  handlers `analise-agua`/`lojas-rede` e a permissão `.ler-rede` continuam no pacote. Para
+  ligar, tirar o `emBreve` da aba em `src/helpers.ts`.
 - Tela única em **Controle de Qualidade › Acompanhamento de Consumo**: loja e período (até 12
   meses) e cinco abas embaixo — Painel, Diário, Valores de conta, Análise de Água e Auditoria
   — mais as configurações da loja numa janela.

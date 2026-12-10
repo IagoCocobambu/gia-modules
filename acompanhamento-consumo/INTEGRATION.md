@@ -97,7 +97,9 @@ Nenhuma no Postgres do portal. O módulo não cria tabela.
 - `acompanhamento-consumo.ler-rede` — Análise de Água com a rede inteira (só leitura). **Amplia a
   leitura além do escopo de lojas** (handlers `lojas-rede` e `analise-agua`): quem a tiver
   compara qualquer loja do DW. É conferida no módulo (`ctx.hasPermission`), não pelo
-  `modo: 'leitura'` do SDK, então o `gia install` não a lista (Q-03).
+  `modo: 'leitura'` do SDK, então o `gia install` não a lista (Q-03). **Nesta versão a Análise
+  de Água está desativada** (a aba não abre), então a `.ler-rede` ainda não libera nada na tela;
+  dá para atribuí-la já ou só quando a aba for liberada.
 
 Público sugerido: `PRD.md` §6.
 

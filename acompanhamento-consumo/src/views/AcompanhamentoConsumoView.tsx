@@ -175,7 +175,7 @@ export function AcompanhamentoConsumoView() {
       <EmptyState
         icon={Gauge}
         title="Escolha a loja e o período"
-        description="Depois clique em Pesquisar para ver o painel, o diário, as contas, a análise de água e a auditoria da loja."
+        description="Depois clique em Pesquisar para ver o painel, o diário, as contas e a auditoria da loja."
       />
     )
   } else {
@@ -192,9 +192,11 @@ export function AcompanhamentoConsumoView() {
         {/* Abas EMBAIXO do conteúdo (padrão 7), como o SDK entrega. */}
         <div className="shrink-0" data-tour="acompanhamento-consumo-abas">
           <GridTabsBar
-            tabs={ABAS.map((a) => ({ id: a.id, label: a.label }))}
+            tabs={ABAS.map((a) => ({ id: a.id, label: a.label, disabled: a.emBreve }))}
             activeId={aba}
-            onChange={(id) => setAba(id as AbaId)}
+            onChange={(id) => {
+              if (!ABAS.find((a) => a.id === id)?.emBreve) setAba(id as AbaId)
+            }}
             totalRegistros={totais[aba] ?? 0}
             itensAlterados={0}
           />

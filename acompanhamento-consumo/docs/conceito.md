@@ -73,7 +73,8 @@ Quem pediu o port e quem valida as regras: **P1, em aberto**.
 
      Nada é gravado antes do envio. Também dá para preencher à mão (**Nova conta**, **Editar**).
 
-   - **Análise de Água** — as lojas lado a lado, em quatro séries (consumo do diário, consumo
+   - **Análise de Água** (**desativada por enquanto**, 10/12/2026: o módulo começa pelas contas
+     de gás, a pedido da diretoria; a aba fica apagada na barra) — as lojas lado a lado, em quatro séries (consumo do diário, consumo
      da conta, valor da conta e faturamento), no modo Variação ou Redução, com filtro próprio
      de lojas: as do escopo da pessoa; com `.ler-rede`, todas as lojas da rede (D06).
    - **Auditoria** — quem mudou o quê no diário, nas faturas, nas configurações e nas trocas

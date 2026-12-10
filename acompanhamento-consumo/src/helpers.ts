@@ -126,11 +126,16 @@ export function somarMeses(mes: string, n: number): string {
 /** Máximo de meses de uma pesquisa. */
 export const MAX_MESES = 12
 
-export const ABAS: { id: AbaId; label: string }[] = [
+/**
+ * `emBreve`: aba à vista, mas desativada. A Análise de Água fica desligada por enquanto:
+ * o módulo começa pelas contas de gás (pedido da diretoria, 10/12/2026). Para ligar, tire o
+ * `emBreve` (o componente e a permissão `.ler-rede` continuam prontos).
+ */
+export const ABAS: { id: AbaId; label: string; emBreve?: boolean }[] = [
   { id: 'painel', label: 'Painel' },
   { id: 'diario', label: 'Diário' },
   { id: 'valores', label: 'Valores de conta' },
-  { id: 'agua', label: 'Análise de Água' },
+  { id: 'agua', label: 'Análise de Água', emBreve: true },
   { id: 'auditoria', label: 'Auditoria' },
 ]
 

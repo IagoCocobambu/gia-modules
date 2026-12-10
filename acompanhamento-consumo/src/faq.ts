@@ -28,6 +28,9 @@ As abas ficam **embaixo**, na barra inferior: **Painel**, **Diário**, **Valores
 (o botão de lista à esquerda mostra todas). O contador **Total** à direita mostra quantas
 linhas a aba aberta tem.
 
+A **Análise de Água** aparece apagada e não abre por enquanto: o acompanhamento começa pelas
+contas de **gás**. Ela será liberada numa próxima versão.
+
 ## Configurações da loja
 
 O botão de **engrenagem** na barra de filtros abre as configurações da loja escolhida. Ele só
@@ -327,6 +330,9 @@ anos; mês sem fatura mostra **Sem conta**. Faturas com o mesmo mês de referên
       id: 'agua',
       title: 'Análise de Água',
       content: `
+> **Desativada por enquanto.** O acompanhamento começa pelas contas de gás; esta aba será
+> liberada numa próxima versão. O que está abaixo é como ela vai funcionar.
+
 ## O que compara
 
 Para cada loja escolhida, o período pesquisado contra o **mesmo período do ano anterior**, em

@@ -81,6 +81,8 @@ e o evento da auditoria (padrão 13). Homologação e produção usam o mesmo DW
    até **Salvar conta**; erro abre a aba do problema.
 5. **Acompanhar a meta**: Painel → cartões e grade do período.
 6. **Comparar a água da rede**: Análise de Água → escolhe as lojas → Variação ou Redução.
+   **Desativada nesta versão** (10/12/2026): a aba aparece apagada e não abre; o módulo começa
+   pelas contas de gás. Aceite desta versão: clicar na aba não muda a tela.
 7. **Ver quem alterou**: Auditoria → filtra por tela e ação → abre o antes e o depois.
 8. **Configurar a loja**: engrenagem → 4 abas (Lançamento, Medidores — relógios de água e gás
    e medidores de energia —, Mapa de calor, Metas) e um Salvar para todas; erro abre a aba do problema; loja sem configuração
