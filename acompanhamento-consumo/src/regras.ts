@@ -133,7 +133,10 @@ export function corDoCalor(
   if (valor === null || !referencia) return null
   const diferenca = (valor - referencia) / referencia
   const limite = limitePct / 100
-  if (Math.abs(diferenca) < limite) return { diferenca, sentido: 'neutro', forca: 0 }
+  // Até a tolerância (inclusive) fica sem cor: 5% = "até 5% acima ou abaixo da meta" (FAQ).
+  // O arredondamento evita que 1,25 ÷ 25 caia um fio acima de 0,05.
+  if (Math.round(Math.abs(diferenca) * 1e9) <= Math.round(limite * 1e9))
+    return { diferenca, sentido: 'neutro', forca: 0 }
   const intensidade = Math.min((Math.abs(diferenca) - limite) / 0.2, 1)
   return {
     diferenca,

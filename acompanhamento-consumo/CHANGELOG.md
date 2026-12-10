@@ -29,7 +29,8 @@ do DW (`acompanhamento_consumos`).
   ela, em Consumo e em Faturamento; os dias do acordeão também. Saiu a meta em % sobre o
   último trimestre. Configurações em 3 abas: a aba Mapa de calor e as "metas diárias" de água
   e gás (sem uso) saíram; a aba Metas tem a meta por dia e a tolerância de cor. Sem mudança no
-  banco.
+  banco. A tolerância vale **inclusive**: com 5%, exatamente 5% acima ou abaixo da meta ainda
+  fica sem cor; 6% já pinta.
 - **Grade em acordeão no Diário** (10/12/2026, pedido do usuário): com a chave em Diário, cada
   mês do "Resumo mês a mês" abre os dias lançados (consumo e vs ref. do dia), com Abrir todos /
   Fechar todos; o Excel leva todos os dias. Handler novo `painel-dias` (só leitura, buscado só
