@@ -49,6 +49,7 @@ criar** — não invente o componente por conta própria.
   loja, credencial ou nome interno de terceiros. Os questionamentos em aberto
   entram nos riscos do `PRD.md`. Modelo:
   `.claude/skills/criacao-modulo/references/questionamento-sdk.md`.
+  Quando a equipe responder (a **devolutiva**), siga o **padrão 23**.
 - Os padrões abaixo que já trazem componente próprio (`Dica`, `MensagemErro`,
   `BarraIndicadores`...) continuam valendo: foram criados porque o SDK não tinha.
   Se o SDK passar a ter um equivalente, prefira o do SDK.
@@ -906,3 +907,93 @@ diálogo, cartão ou dica, e o cartão de cada linha no celular.
 - **Módulo existente**: alinha na **próxima versão** dele (vai no `CHANGELOG.md`), não muda
   sozinho no meio de uma versão já entregue.
 - Fora deste padrão: o Excel do Exportar e o PDF (padrão 17), que seguem as regras deles.
+
+## Padrões de rolagem
+
+### 22. Barra de rolagem: a `custom-scrollbar` do SDK, em toda área que rola
+
+A barra de rolagem do módulo é a do SDK: a classe **`custom-scrollbar`** do `@gia-cb/ui`
+(8 px, trilho transparente, barra na cor `--color-border`, que escurece ao passar o mouse).
+Desde a alpha.73 o corpo do `DataReport` (e a lista de cards no celular) já usa essa classe.
+O resto da tela tem de usar a mesma, senão a tela fica com duas barras diferentes.
+
+- **Toda área que rola** (`overflow-auto`, `overflow-y-auto`, `overflow-x-auto`) leva
+  `custom-scrollbar`: estado vazio e de erro (padrão 11), painéis e listas, cartões em tela
+  pequena, faixas que rolam para o lado, conteúdo de diálogo.
+
+  ```tsx
+  <div className="custom-scrollbar flex min-h-0 flex-1 justify-center overflow-y-auto px-4 py-12">
+  ```
+
+- **Nada de barra própria**: sem `[&_*::-webkit-scrollbar…]` montado no módulo (as antigas
+  `ROLAGEM_FINA`, `SCROLLBAR_ELEGANTE`), sem `scrollbar-width`/`scrollbar-color` por conta
+  própria. Barra escondida que ainda rola (faixa de abas no celular): a `no-scrollbar` do SDK.
+- **Canto entre as duas barras, no tema escuro**: a `custom-scrollbar` não pinta o
+  `::-webkit-scrollbar-corner`, e onde a área rola nos dois sentidos (o `DataReport` largo)
+  fica um quadrado branco no canto. Até o SDK responder
+  (`dashboard-preco/docs/questionamentos-sdk/Q-03-custom-scrollbar-canto-no-tema-escuro.md`),
+  ponha no `WidthFrame` da tela, com o comentário:
+
+  ```tsx
+  <WidthFrame
+    // O canto entre as duas barras: a `custom-scrollbar` do SDK não o pinta e, no tema escuro,
+    // fica um quadrado branco no canto do `DataReport` (dashboard-preco Q-03).
+    // Apagar a classe quando o SDK pintar o canto.
+    className="… [&_*::-webkit-scrollbar-corner]:bg-transparent"
+  >
+  ```
+
+  Cite o Q-03 do `dashboard-preco` em vez de abrir outro questionamento.
+- **Confira** no `gia dev`, no claro e no escuro, a tabela larga rolada para os dois lados e
+  cada área que rola. No celular a barra é a do aparelho, e nada muda.
+- **Módulo existente**: troca na **próxima versão** dele, junto com a subida para a alpha.73
+  ou mais nova (subir o SDK é decisão, padrão 15). Barra com comportamento que o SDK não tem
+  (ex.: a que só aparece ao rolar, `validacao-fiscal/src/hooks/useBarraAoRolar.ts`) não troca
+  sozinha: pergunte ao usuário. Para achar as barras próprias:
+
+  ```bash
+  grep -rln -E "webkit-scrollbar|scrollbar-width|scrollbar-color|ROLAGEM_FINA|SCROLLBAR_ELEGANTE" */src
+  ```
+
+Referência: `dashboard-preco` 0.1.1 (`src/views/DashboardPrecoView.tsx` e as áreas em
+`src/components/`).
+
+## Padrões de SDK
+
+### 23. Devolutiva do SDK: registrar, tirar o contorno e avisar os outros módulos
+
+Quando a equipe do SDK responde a um questionamento (regra geral), a resposta vale para o
+módulo que perguntou **e** para todo módulo com o mesmo contorno.
+
+- **Todo contorno tem endereço.** Código que contorna defeito ou falta do SDK leva um comentário
+  com o caminho do questionamento (`docs/questionamentos-sdk/Q-<nn>-…`) e "apagar quando o SDK
+  …". É por ele que se acha o contorno na devolutiva (`grep -rn "Q-0" */src`).
+- **Registre a resposta** no próprio questionamento: `Situação` (`respondido — corrigido na
+  alpha.<n>`, `respondido — não vai mudar`…) e a seção **8. Resposta** (data, decisão, versão do
+  SDK que resolve, o que muda no módulo). Atualize junto o `INTEGRATION.md` (lista dos
+  questionamentos), os riscos do `PRD.md` e o `docs/conceito.md`. Pergunta que continua em
+  aberto **continua nos riscos** do `PRD.md`.
+- **Corrigido no SDK: o contorno sai**, numa **versão nova** do módulo, com o SDK subido para a
+  versão que corrige (padrão 15). Antes de mexer, mostre ao usuário os prints de como está e de
+  como fica com o SDK novo. Depois, teste no `gia dev` o que o contorno tocava, no claro, no
+  escuro e no celular. Retirar o contorno pode expor o que ele escondia (ex.: sem a barra
+  própria, as outras áreas da tela voltaram à barra do navegador, padrão 22). Se aparecer
+  algo que o SDK ainda não cobre, abra um questionamento novo.
+- **No portal a correção já vale**: a `@gia-cb/ui` que roda no portal é a do portal, não a
+  fixada no módulo. Um contorno que brigue com a correção (ex.: `z-index` forçado onde o SDK
+  passou a resolver) atrapalha em produção antes da próxima versão do módulo. Confira e, se
+  atrapalhar, diga ao usuário.
+- **Os outros módulos**: procure o mesmo contorno nos demais (pelo `Q-<nn>` citado e pelo
+  código do contorno) e diga ao usuário quais têm. Cada um tira na **próxima versão** dele
+  (`CHANGELOG.md`), sem versão nova só para isso. Regra que a devolutiva torna geral vira
+  padrão deste arquivo.
+
+Contornos que o SDK já resolveu (tire na próxima versão de cada módulo):
+
+| Contorno | Resolvido em | Questionamento |
+| --- | --- | --- |
+| `[&>td:first-child]:!z-[16]` no `rowClassName` da linha fixa (`linhaFixa`) com coluna fixada (`columnPinning`) | alpha.73 | `dashboard-preco` Q-01 |
+| Barra própria em volta do `DataReport` (`ROLAGEM_FINA` no `WidthFrame`) | alpha.73 (o `DataReport` usa a `custom-scrollbar`; padrão 22) | `dashboard-preco` Q-02 |
+
+Referência: `dashboard-preco` 0.1.1 — `docs/questionamentos-sdk/Q-01-…` e `Q-02-…` (seção 8),
+`CHANGELOG.md` e os riscos do `PRD.md`.
