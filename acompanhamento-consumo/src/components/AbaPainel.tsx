@@ -19,12 +19,14 @@ import { Recolhivel } from './Recolhivel'
 // lista — a grade tem no máximo 12 meses.
 
 const VAZIO: PorUtilidade = Object.fromEntries(UTILIDADES.map((u) => [u, null])) as PorUtilidade
+const SEM_DIAS = Object.fromEntries(UTILIDADES.map((u) => [u, 0])) as PorUtilidade<number>
 
 /** Um resumo por mês do período, em ordem; mês que não veio fica sem dado (nunca zero). */
 function completarMeses(de: string, ate: string, resumos: ResumoMes[]): ResumoMes[] {
   const porMes = new Map(resumos.map((m) => [m.mes, m]))
   return mesesDoPeriodo(de, ate).map(
-    (mes) => porMes.get(mes) ?? { mes, consumo: { ...VAZIO }, faturamento: null }
+    (mes) =>
+      porMes.get(mes) ?? { mes, consumo: { ...VAZIO }, dias: { ...SEM_DIAS }, faturamento: null }
   )
 }
 
@@ -52,7 +54,7 @@ function AvisoSemFaturamento({ meses, total }: { meses: string[]; total: number 
   )
 }
 
-export function AbaPainel({ consulta, medida, compacto, onTotalRegistros }: PropsAba) {
+export function AbaPainel({ consulta, medida, escala, compacto, onTotalRegistros }: PropsAba) {
   const { empresaId, nomeLoja, de, ate } = consulta
   const q = usePainel(empresaId, de, ate)
   // `null` = a pessoa ainda não mexeu: aberto fora do celular, fechado no celular (padrão 3).
@@ -133,8 +135,13 @@ export function AbaPainel({ consulta, medida, compacto, onTotalRegistros }: Prop
         <div className="flex items-center justify-between gap-2">
           <h2 className="truncate text-sm font-semibold text-foreground">
             Indicadores de {fmtMes(ate)}
-            {medida === 'consumo' && (
-              <span className="font-normal text-muted-foreground"> · por consumo</span>
+            {(medida === 'consumo' || escala === 'diario') && (
+              <span className="font-normal text-muted-foreground">
+                {' · '}
+                {[medida === 'consumo' && 'por consumo', escala === 'diario' && 'média por dia']
+                  .filter(Boolean)
+                  .join(', ')}
+              </span>
             )}
           </h2>
           <Dica content={totaisAbertos ? 'Ocultar os cartões' : 'Mostrar os cartões'}>
@@ -156,6 +163,7 @@ export function AbaPainel({ consulta, medida, compacto, onTotalRegistros }: Prop
             config={dados.config}
             ultimoDia={dados.ultimoDia}
             medida={medida}
+            escala={escala}
           />
         </Recolhivel>
       </section>
@@ -166,6 +174,7 @@ export function AbaPainel({ consulta, medida, compacto, onTotalRegistros }: Prop
           anteriores={anteriores}
           ultimoDia={dados.ultimoDia}
           medida={medida}
+          escala={escala}
           de={de}
           ate={ate}
           compacto={compacto}
@@ -176,6 +185,7 @@ export function AbaPainel({ consulta, medida, compacto, onTotalRegistros }: Prop
         <GradeResumo
           meses={meses}
           medida={medida}
+          escala={escala}
           config={dados.config}
           empresaId={empresaId}
           nomeLoja={nomeLoja}

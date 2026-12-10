@@ -289,6 +289,12 @@ Recomendações (07/12/2026) — **escolha adiada pelo usuário** (08/12/2026, �
   estado na view e `medida` em `PropsAba`: vale para o módulo inteiro, sem pesquisar de novo.
   A grade em Consumo tira as colunas Razão (e o Excel também). Para caber, `LARGURA_ENXUTA`
   subiu de 940 para 1.200 px.
+- **Mensal | Diário** (pedido da diretoria, 10/12/2026, escolhas do usuário): segunda chave no
+  cabeçalho, ao lado da primeira. Diário = consumo do mês ÷ **dias com consumo lançado**
+  (`ResumoMes.dias`, `porDiaLancado`), não ÷ dias do mês — o mês em andamento vale pelos dias
+  com leitura. A razão por dia = consumo por dia ÷ (faturamento ÷ dias) × 1.000 = a razão do
+  mês (o módulo só tem o faturamento mensal); fica igual. O mapa de calor continua pela regra
+  R10 (÷ dias do mês). Linha enxuta: 1.200 px com mouse, 1.320 px no toque.
 - **Grade de resumo — A** (`DataReport` como o SDK entrega; cor num bloco dentro da célula,
   com seta e % em texto). Se a área quiser a média por dia à vista (§10), troca-se para a C só
   no `cell` das colunas.

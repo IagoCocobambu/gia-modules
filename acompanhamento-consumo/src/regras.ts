@@ -61,6 +61,10 @@ export interface IndicadorUtilidade {
    * (pedido da diretoria, 10/12/2026). A meta e o selo continuam os da razão.
    */
   consumo: Estatisticas
+  /** Consumo por dia do último mês (total ÷ dias lançados) — chave **Diário**. */
+  porDiaMes: number | null
+  /** Média, trimestre e evolução do consumo por dia de cada mês — Consumo + Diário. */
+  consumoDia: Estatisticas
 }
 
 /**
@@ -96,6 +100,8 @@ export function indicadores(meses: ResumoMes[], config: Configuracoes): Indicado
       situacao,
       mes: ultimo?.mes ?? '',
       consumo: estatisticas(meses.map((m) => m.consumo[u])),
+      porDiaMes: ultimo ? porDiaLancado(ultimo.consumo[u], ultimo.dias[u]) : null,
+      consumoDia: estatisticas(meses.map((m) => porDiaLancado(m.consumo[u], m.dias[u]))),
     }
   })
 }
@@ -135,6 +141,14 @@ export function corDoCalor(
  */
 export function mediaPorDia(total: number | null, mes: string): number | null {
   return total === null ? null : total / diasNoMes(mes)
+}
+
+/**
+ * Consumo por dia da chave **Diário**: total do mês ÷ dias com consumo lançado (o mês em
+ * andamento vale pelos dias que já têm leitura). Sem dia lançado, `null`.
+ */
+export function porDiaLancado(total: number | null, dias: number): number | null {
+  return total === null || !(dias > 0) ? null : total / dias
 }
 
 // ── Desvios (R21) ───────────────────────────────────────────────────────────

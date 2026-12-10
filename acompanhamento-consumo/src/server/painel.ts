@@ -31,6 +31,8 @@ interface Body {
 interface ResumoMes {
   mes: string
   consumo: PorUtilidade
+  /** Dias com consumo lançado no Diário, por utilidade (a média por dia da chave Diário). */
+  dias: PorUtilidade<number>
   faturamento: number | null
 }
 
@@ -298,6 +300,7 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
         // Utilidade sem nenhuma leitura no mês: sem dado (`null`), nunca o 0 do resumo.
         const valor = (coluna: string) =>
           r && Number(dias?.[`dias_${coluna}`]) > 0 ? (num(r[coluna]) ?? 0) : null
+        const nDias = (coluna: string) => Number(dias?.[`dias_${coluna}`] ?? 0) || 0
         return {
           mes,
           consumo: {
@@ -305,6 +308,12 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
             agua: valor('agua'),
             gasCozinha: valor('gas_cozinha'),
             gasAr: valor('gas_ar_cond'),
+          },
+          dias: {
+            energia: nDias('energia'),
+            agua: nDias('agua'),
+            gasCozinha: nDias('gas_cozinha'),
+            gasAr: nDias('gas_ar_cond'),
           },
           faturamento: fat !== null && fat > 0 ? fat : null,
         }

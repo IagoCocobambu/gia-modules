@@ -11,8 +11,8 @@ import {
 } from '@gia-cb/ui'
 import { cn } from '@gia-cb/ui/cn'
 import { NOME_MODULO } from '../helpers'
-import type { LojaOpcao, Medida } from '../types'
-import { ROTULO_MEDIDA } from './painel-comum'
+import type { Escala, LojaOpcao, Medida } from '../types'
+import { ROTULO_ESCALA, ROTULO_MEDIDA } from './painel-comum'
 import { Dica } from './Dica'
 
 export interface FiltrosValor {
@@ -39,6 +39,9 @@ interface FiltrosBarProps {
    */
   medida: Medida
   onMedida: (m: Medida) => void
+  /** Mensal ou Diário (média por dia): também vale na hora, para o módulo inteiro. */
+  escala: Escala
+  onEscala: (e: Escala) => void
   /** Layout de celular: campos empilhados, a barra recolhe ao pesquisar (padrão 1). */
   compacto: boolean
   /** Área estreita: sem subtítulo, para os campos caberem numa linha (padrão 19). */
@@ -64,6 +67,8 @@ export function FiltrosBar({
   onConfiguracoes,
   medida,
   onMedida,
+  escala,
+  onEscala,
   compacto,
   estreito,
   empilhado,
@@ -158,6 +163,22 @@ export function FiltrosBar({
       </div>
     </Dica>
   )
+  const chaveEscala = (curto: boolean) => (
+    <Dica content="Mensal: o mês inteiro. Diário: média por dia (consumo do mês ÷ dias lançados no Diário). Vale para o módulo inteiro, sem pesquisar de novo.">
+      <div className={cn(compacto ? 'w-full sm:w-auto' : 'shrink-0')}>
+        <SegmentedControl
+          value={escala}
+          onChange={onEscala}
+          ariaLabel="Mostrar por mês ou por dia"
+          className={cn(compacto && 'w-full', '[@media(hover:none)]:h-11')}
+          options={(['mensal', 'diario'] as const).map((x) => ({
+            value: x,
+            label: ROTULO_ESCALA[x][curto ? 1 : 0],
+          }))}
+        />
+      </div>
+    </Dica>
+  )
 
   if (enxuto && !compacto) {
     return (
@@ -175,6 +196,7 @@ export function FiltrosBar({
           <div className="shrink-0">{seletorPeriodo()}</div>
           <div className="shrink-0">{pesquisar}</div>
           {chaveMedida(true)}
+          {chaveEscala(true)}
           {configuracoes}
         </div>
       </div>
@@ -224,7 +246,17 @@ export function FiltrosBar({
           </div>
           <div className={compacto ? 'w-full shrink-0 sm:w-auto' : 'shrink-0'}>{pesquisar}</div>
           <Field label="Mostrar" className={compacto ? 'w-full shrink-0 sm:w-auto' : 'shrink-0'}>
-            {() => chaveMedida(false)}
+            {() => (
+              <div
+                className={cn(
+                  'flex gap-2',
+                  compacto ? 'w-full flex-col sm:w-auto sm:flex-row' : 'items-center'
+                )}
+              >
+                {chaveMedida(false)}
+                {chaveEscala(false)}
+              </div>
+            )}
           </Field>
           {configuracoes && (
             <div className={compacto ? 'w-full shrink-0 sm:w-auto' : 'shrink-0'}>

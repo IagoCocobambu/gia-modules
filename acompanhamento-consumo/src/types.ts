@@ -75,6 +75,8 @@ export interface ResumoMes {
   mes: string
   /** Total do mês por utilidade; `null` = mês sem lançamento. */
   consumo: PorUtilidade
+  /** Dias com consumo lançado no Diário, por utilidade (a média por dia da chave Diário). */
+  dias: PorUtilidade<number>
   /** Faturamento do mês (R$); `null` = não veio (R24). */
   faturamento: number | null
 }
@@ -381,10 +383,18 @@ export type AbaId = 'painel' | 'diario' | 'valores' | 'agua' | 'auditoria'
  */
 export type Medida = 'razao' | 'consumo'
 
+/**
+ * Mensal (o mês inteiro) ou Diário (média por dia: consumo do mês ÷ dias lançados). Segunda
+ * chave do cabeçalho (pedido da diretoria, 10/12/2026).
+ */
+export type Escala = 'mensal' | 'diario'
+
 export interface PropsAba {
   consulta: Consulta
   /** A chave do cabeçalho: Por R$ 1.000 ou Consumo. */
   medida: Medida
+  /** A segunda chave do cabeçalho: Mensal ou Diário. */
+  escala: Escala
   /** Layout de celular (área do módulo < 768 px). */
   compacto: boolean
   /** Quantas linhas a aba mostra agora (contador da barra de abas — padrão 7). */

@@ -91,6 +91,25 @@ cabeçalho para trocar.
   colunas **Razão** saem, também do Excel do **Exportar**); em **Por R$ 1.000**, o consumo e a
   razão aparecem lado a lado.
 
+## Mensal ou Diário
+
+Ao lado, a chave **Mensal | Diário** (depois da pesquisa, **Mês | Dia**) também vale para o
+módulo inteiro, sem pesquisar de novo.
+
+- **Mensal** (padrão): o consumo do mês inteiro.
+- **Diário**: a **média por dia** = consumo do mês ÷ **dias com consumo lançado** no Diário.
+  O mês em andamento vale pelos dias que já têm leitura (ex.: 1.249,05 kWh em 7 dias lançados
+  = 178,44 kWh por dia). Em **Consumo + Diário**, o número grande do cartão é a média por dia
+  do último mês, e média, trimestre e evolução são calculados sobre a média por dia de cada
+  mês; o cartão mostra também o consumo do mês e o do último dia lançado. O gráfico mostra a
+  média por dia de cada mês, e a grade mostra a coluna **kWh/dia** (m³/dia).
+- A **razão por R$ 1.000** por dia é igual à do mês (consumo ÷ dias sobre faturamento ÷ dias),
+  então ela não muda; em **Por R$ 1.000 + Diário**, a linha em negrito do cartão passa a ser a
+  **média por dia**.
+- A cor da grade (mapa de calor) não muda com a chave: ela compara o total do mês ÷ dias do
+  mês com a referência diária. Passe o mouse na célula para ver as duas médias.
+- O Excel do **Exportar** traz as duas médias: por dia do mês e por dia lançado.
+
 ## Gráfico
 
 Mostra a razão de cada mês do período (linha forte) contra os mesmos meses do ano anterior

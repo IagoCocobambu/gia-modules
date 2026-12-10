@@ -14,8 +14,8 @@ import {
   UTILIDADES,
   type Utilidade,
 } from '../helpers'
-import { corDoCalor, mediaPorDia, razao } from '../regras'
-import type { Configuracoes, Medida, ResumoMes } from '../types'
+import { corDoCalor, mediaPorDia, porDiaLancado as porDiaLancadoDe, razao } from '../regras'
+import type { Configuracoes, Escala, Medida, ResumoMes } from '../types'
 import { Dica } from './Dica'
 import { DICA_PAINEL, fmtRazao, ROTULO_CURTO, unidadeDaRazao } from './painel-comum'
 import { baixarPlanilha, periodoDoArquivo, type ColunaPlanilha } from './planilha-da-aba'
@@ -29,6 +29,8 @@ interface Props {
   meses: ResumoMes[]
   /** A chave do cabeçalho do módulo: em Consumo, sem as colunas de razão. */
   medida: Medida
+  /** Em Diário, a coluna do consumo mostra a média por dia (total ÷ dias lançados). */
+  escala: Escala
   config: Configuracoes
   empresaId: number
   nomeLoja: string
@@ -40,14 +42,24 @@ function CelulaCalor({
   mes,
   u,
   total,
+  dias,
+  porDiaLancado: diaria,
   config,
 }: {
   mes: string
   u: Utilidade
   total: number | null
+  /** Dias com consumo lançado no mês. */
+  dias: number
+  /**
+   * Chave **Diário**: a célula mostra a média por dia (total ÷ dias lançados). A cor continua
+   * a do mapa de calor (R10: total ÷ dias do mês contra a referência diária).
+   */
+  porDiaLancado: boolean
   config: Configuracoes
 }) {
   if (total === null) return <span className="text-muted-foreground">{TRACO}</span>
+  const mostrado = diaria ? porDiaLancadoDe(total, dias) : total
   const porDia = mediaPorDia(total, mes)
   const referencia = config.referencias[u]
   const cor = corDoCalor(porDia, referencia, config.limites[u])
@@ -63,7 +75,7 @@ function CelulaCalor({
           style={{ opacity: cor.forca }}
         />
       )}
-      {fmtNum(total)}
+      {fmtNum(mostrado)}
       {cor && (
         <span
           data-dif={fmtPct(cor.diferenca)}
@@ -102,6 +114,10 @@ function CelulaCalor({
             Média por dia: {fmtNum(porDia)} {un} ({diasNoMes(mes)} dias)
           </span>
           <span>
+            Por dia lançado: {fmtNum(porDiaLancadoDe(total, dias))} {un} ({dias}{' '}
+            {dias === 1 ? 'dia lançado' : 'dias lançados'})
+          </span>
+          <span>
             Referência: {fmtNum(referencia)} {un}/dia
           </span>
           <span>
@@ -124,7 +140,17 @@ function Faturamento({ v }: { v: number | null }) {
   )
 }
 
-export function GradeResumo({ meses, medida, config, empresaId, nomeLoja, de, ate }: Props) {
+export function GradeResumo({
+  meses,
+  medida,
+  escala,
+  config,
+  empresaId,
+  nomeLoja,
+  de,
+  ate,
+}: Props) {
+  const porDia = escala === 'diario'
   // Chave do cabeçalho em Consumo: a grade fica só com o consumo (a coluna Razão e a razão
   // nos cartões do celular saem). Em Por R$ 1.000, as duas: o mapa de calor é do consumo.
   const comRazao = medida === 'razao'
@@ -148,19 +174,23 @@ export function GradeResumo({ meses, medida, config, empresaId, nomeLoja, de, at
         columns: [
           {
             id: `${u}-total`,
-            accessorFn: (m) => m.consumo[u],
-            header: UNIDADE[u],
+            accessorFn: (m) => (porDia ? porDiaLancadoDe(m.consumo[u], m.dias[u]) : m.consumo[u]),
+            header: porDia ? `${UNIDADE[u]}/dia` : UNIDADE[u],
             cell: ({ row }) => (
               <CelulaCalor
                 mes={row.original.mes}
                 u={u}
                 total={row.original.consumo[u]}
+                dias={row.original.dias[u]}
+                porDiaLancado={porDia}
                 config={config}
               />
             ),
             meta: {
               calculadora: 'numero',
-              label: `${ROTULO_UTILIDADE[u]} — total (${UNIDADE[u]})`,
+              label: porDia
+                ? `${ROTULO_UTILIDADE[u]} — por dia (${UNIDADE[u]}/dia)`
+                : `${ROTULO_UTILIDADE[u]} — total (${UNIDADE[u]})`,
             },
           },
           ...(comRazao
@@ -192,7 +222,7 @@ export function GradeResumo({ meses, medida, config, empresaId, nomeLoja, de, at
       meta: { calculadora: 'moeda', label: 'Faturamento (R$)' },
     })
     return cols
-  }, [config, comRazao])
+  }, [config, comRazao, porDia])
 
   const exportar = (linhas: ResumoMes[]) => {
     const colunas: ColunaPlanilha<ResumoMes>[] = [
@@ -208,6 +238,11 @@ export function GradeResumo({ meses, medida, config, empresaId, nomeLoja, de, at
         {
           titulo: `${ROTULO_UTILIDADE[u]} (${UNIDADE[u]}/dia)`,
           valor: (m) => mediaPorDia(m.consumo[u], m.mes),
+          formato: 'numero',
+        },
+        {
+          titulo: `${ROTULO_UTILIDADE[u]} (${UNIDADE[u]}/dia lançado)`,
+          valor: (m) => porDiaLancadoDe(m.consumo[u], m.dias[u]),
           formato: 'numero',
         }
       )
@@ -289,10 +324,18 @@ export function GradeResumo({ meses, medida, config, empresaId, nomeLoja, de, at
               className="grid grid-cols-[minmax(0,7rem)_minmax(0,1fr)] items-center gap-x-2"
             >
               <span className="truncate text-xs text-muted-foreground">
-                {ROTULO_CURTO[u]} ({UNIDADE[u]})
+                {ROTULO_CURTO[u]} ({UNIDADE[u]}
+                {porDia ? '/dia' : ''})
               </span>
               <span className="flex min-w-0 flex-wrap items-center gap-x-2">
-                <CelulaCalor mes={m.mes} u={u} total={m.consumo[u]} config={config} />
+                <CelulaCalor
+                  mes={m.mes}
+                  u={u}
+                  total={m.consumo[u]}
+                  dias={m.dias[u]}
+                  porDiaLancado={porDia}
+                  config={config}
+                />
                 {comRazao && razao(m.consumo[u], m.faturamento) !== null && (
                   <span className="text-xs tabular-nums text-muted-foreground">
                     {fmtRazao(razao(m.consumo[u], m.faturamento))} por R$ 1.000

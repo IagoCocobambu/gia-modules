@@ -32,18 +32,20 @@ import {
   ROLAGEM_FINA,
   somarMeses,
 } from '../helpers'
-import type { AbaId, Consulta, Medida, PropsAba } from '../types'
+import type { AbaId, Consulta, Escala, Medida, PropsAba } from '../types'
 
 /** Abaixo desta largura (px) da área do módulo, a tela usa o layout de celular. */
 const LARGURA_COMPACTA = 768
 /** Abaixo desta largura (px), a barra de filtros fica sem o subtítulo (padrão 19). */
 const LARGURA_ESTREITA = 900
 /**
- * Abaixo desta largura (px), depois da pesquisa, a linha enxuta (padrão 8) não cabe. Com a
- * chave Por R$ 1.000 | Consumo no cabeçalho (10/12/2026), a linha precisa de ~1.190 px no
- * toque (Configurações com rótulo); abaixo disso fica a barra completa, em duas linhas.
+ * Abaixo desta largura (px), depois da pesquisa, a linha enxuta (padrão 8) não cabe. Com as
+ * chaves Por R$ 1.000 | Consumo e Mês | Dia no cabeçalho (10/12/2026), a linha precisa de
+ * ~1.200 px com mouse e ~1.320 px no toque (Configurações com rótulo, padrão 2); abaixo disso
+ * fica a barra completa, em duas linhas.
  */
 const LARGURA_ENXUTA = 1200
+const LARGURA_ENXUTA_TOQUE = 1320
 /** Abaixo desta largura (px), o título da barra completa fica em cima dos campos. */
 const LARGURA_EMPILHADA = 1400
 
@@ -94,6 +96,13 @@ export function AcompanhamentoConsumoView() {
   // Por R$ 1.000 ou Consumo, no cabeçalho: vale para o módulo inteiro (pedido da diretoria,
   // 10/12/2026). Só muda a apresentação; não pesquisa de novo.
   const [medida, setMedida] = useState<Medida>('razao')
+  const [escala, setEscala] = useState<Escala>('mensal')
+  // A linha enxuta (padrão 8) com as duas chaves: no toque, o Configurações leva o rótulo
+  // (padrão 2, `[@media(hover:none)]:inline`) e a linha precisa de mais largura. Mesma
+  // consulta do CSS que mostra o rótulo.
+  const [comRotulo] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(hover: none)').matches
+  )
   const [totais, setTotais] = useState<Partial<Record<AbaId, number>>>({})
   const [configAberta, setConfigAberta] = useState(false)
 
@@ -101,7 +110,7 @@ export function AcompanhamentoConsumoView() {
   const compacto = useMenorQue(area, LARGURA_COMPACTA)
   const estreito = useMenorQue(area, LARGURA_ESTREITA)
   const empilhado = useMenorQue(area, LARGURA_EMPILHADA)
-  const semLinhaEnxuta = useMenorQue(area, LARGURA_ENXUTA)
+  const semLinhaEnxuta = useMenorQue(area, comRotulo ? LARGURA_ENXUTA_TOQUE : LARGURA_ENXUTA)
 
   const consultando = useIsFetching({ queryKey: [MODULE_ID] }) > 0
   const mesmaPesquisa =
@@ -193,6 +202,7 @@ export function AcompanhamentoConsumoView() {
             key={aba}
             consulta={consulta}
             medida={medida}
+            escala={escala}
             compacto={compacto}
             onTotalRegistros={aoMudarTotal(aba)}
           />
@@ -233,6 +243,8 @@ export function AcompanhamentoConsumoView() {
         onConfiguracoes={podeConfigurar ? () => setConfigAberta(true) : undefined}
         medida={medida}
         onMedida={setMedida}
+        escala={escala}
+        onEscala={setEscala}
         compacto={compacto}
         estreito={estreito}
         empilhado={empilhado}

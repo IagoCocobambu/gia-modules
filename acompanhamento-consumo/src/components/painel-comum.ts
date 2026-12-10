@@ -28,8 +28,13 @@ export const ROTULO_CURTO: Record<Utilidade, string> = {
   gasAr: 'Gás ar',
 }
 
-import type { Medida } from '../types'
-export type { Medida }
+import type { Escala, Medida } from '../types'
+export type { Escala, Medida }
+/** [rótulo, rótulo curto da linha enxuta]. */
+export const ROTULO_ESCALA: Record<Escala, [string, string]> = {
+  mensal: ['Mensal', 'Mês'],
+  diario: ['Diário', 'Dia'],
+}
 export const ROTULO_MEDIDA: Record<Medida, string> = { razao: 'Por R$ 1.000', consumo: 'Consumo' }
 
 /** Unidade da razão: "m³ por R$ 1.000". */
@@ -66,12 +71,24 @@ export const DICA_PAINEL = {
   razao:
     'Razão do mês = consumo do mês ÷ faturamento do mês × 1.000: quanto a loja consumiu para cada R$ 1.000 vendidos. Fica vazia quando o faturamento do mês não veio.',
   total: 'Consumo do mês = soma dos consumos lançados no Diário no último mês do período.',
-  mediaConsumo:
-    'Média = média simples do consumo de cada mês do período. Mês sem lançamento fica fora da conta. O mês em andamento entra com o que já foi lançado.',
-  trimestreConsumo:
-    'Último trimestre = média do consumo dos três últimos meses do período (o mês em andamento entra com o que já foi lançado).',
-  evolucaoConsumo:
-    'Evolução = (último trimestre − média) ÷ média, sobre o consumo. Negativa (verde): a loja passou a consumir menos; positiva (vermelha): mais.',
+  consumoMensal: {
+    media:
+      'Média = média simples do consumo de cada mês do período. Mês sem lançamento fica fora da conta. O mês em andamento entra com o que já foi lançado.',
+    trimestre:
+      'Último trimestre = média do consumo dos três últimos meses do período (o mês em andamento entra com o que já foi lançado).',
+    evolucao:
+      'Evolução = (último trimestre − média) ÷ média, sobre o consumo. Negativa (verde): a loja passou a consumir menos; positiva (vermelha): mais.',
+  },
+  consumoPorDia: {
+    media:
+      'Média = média simples do consumo por dia de cada mês do período (consumo do mês ÷ dias lançados). Mês sem lançamento fica fora da conta.',
+    trimestre:
+      'Último trimestre = média do consumo por dia dos três últimos meses do período (consumo do mês ÷ dias lançados).',
+    evolucao:
+      'Evolução = (último trimestre − média) ÷ média, sobre o consumo por dia. Negativa (verde): a loja passou a consumir menos por dia; positiva (vermelha): mais.',
+  },
+  porDia:
+    'Média por dia = consumo do mês ÷ dias com consumo lançado no Diário. O mês em andamento vale pelos dias que já têm leitura.',
   dia: 'Consumo do último dia lançado no Diário, no último mês do período (o dia aparece no rótulo). Leitura sem a do dia anterior não tem consumo e não conta.',
   media:
     'Média = média simples das razões dos meses do período. Mês sem lançamento ou sem faturamento fica fora da conta (não conta como zero).',

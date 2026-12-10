@@ -87,6 +87,9 @@ e o evento da auditoria (padrão 13). Homologação e produção usam o mesmo DW
    grade, sem pesquisar de novo); em Consumo, média, trimestre e evolução são do consumo, a
    grade e o Excel ficam sem as colunas de razão, e a meta e o selo continuam os da razão.
    Aceite: trocar a chave muda os três juntos; no celular, a chave fica na barra que recolhe.
+   Segunda chave **Mensal | Diário** (pedido da diretoria, 10/12/2026): em Diário, consumo do
+   mês ÷ dias com consumo lançado (o handler `painel` devolve `dias` por mês e utilidade) nos
+   cartões, no gráfico e na grade; a razão por dia é a do mês; a cor do mapa de calor não muda.
 6. **Comparar a água da rede**: Análise de Água → escolhe as lojas → Variação ou Redução.
    **Desativada nesta versão** (10/12/2026): a aba aparece apagada e não abre; o módulo começa
    pelas contas de gás. Aceite desta versão: clicar na aba não muda a tela.

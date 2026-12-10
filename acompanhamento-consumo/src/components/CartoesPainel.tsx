@@ -12,6 +12,7 @@ import {
   fmtDiaMes,
   fmtRazao,
   ICONE_UTILIDADE,
+  type Escala,
   type Medida,
   unidadeDaRazao,
 } from './painel-comum'
@@ -79,28 +80,57 @@ function Cartao({
   config,
   dia,
   medida,
+  escala,
 }: {
   ind: IndicadorUtilidade
   config: Configuracoes
   dia: DiaConsumo | null
   medida: Medida
+  escala: Escala
 }) {
   const u = ind.utilidade
   const selo = SELO[ind.situacao]
   const IconeSelo = selo.icone
   const porConsumo = medida === 'consumo'
+  const porDia = escala === 'diario'
+  // Consumo do mês ou por dia (total ÷ dias lançados), conforme a chave Mensal | Diário.
+  const consumoGrande = porDia ? ind.porDiaMes : ind.totalMes
   const semDado = porConsumo
-    ? ind.totalMes === null
+    ? consumoGrande === null
     : ind.situacao === 'sem-dado' && ind.razaoMes === null
   const rotulo = porConsumo
-    ? `${ROTULO_UTILIDADE[u]} · ${UNIDADE[u]} no mês`
+    ? `${ROTULO_UTILIDADE[u]} · ${UNIDADE[u]} ${porDia ? 'por dia' : 'no mês'}`
     : `${ROTULO_UTILIDADE[u]} · ${unidadeDaRazao(u)}`
-  const valorGrande = porConsumo ? fmtNum(ind.totalMes) : fmtRazao(ind.razaoMes)
-  // Média, trimestre e evolução: da razão ou do consumo, conforme a chave.
+  const valorGrande = porConsumo ? fmtNum(consumoGrande) : fmtRazao(ind.razaoMes)
+  // Média, trimestre e evolução: da razão, do consumo do mês ou do consumo por dia. A razão
+  // por dia é a do mês (consumo ÷ dias sobre faturamento ÷ dias), então não muda.
   const est = porConsumo
-    ? ind.consumo
+    ? porDia
+      ? ind.consumoDia
+      : ind.consumo
     : { media: ind.media, trimestre: ind.trimestre, evolucao: ind.evolucao }
+  const dicaEst = porConsumo
+    ? porDia
+      ? DICA_PAINEL.consumoPorDia
+      : DICA_PAINEL.consumoMensal
+    : DICA_PAINEL
   const fmtEst = (v: number | null) => (porConsumo ? fmtQtd(v, u) : fmtRazao(v))
+  const linhaMes = (
+    <Detalhe
+      rotulo="consumo do mês"
+      valor={<span className="font-semibold">{fmtQtd(ind.totalMes, u)}</span>}
+      dica={DICA_PAINEL.total}
+      aria={`Consumo do mês: ${fmtQtd(ind.totalMes, u)}`}
+    />
+  )
+  const linhaPorDia = (
+    <Detalhe
+      rotulo="média por dia"
+      valor={<span className="font-semibold">{fmtQtd(ind.porDiaMes, u)}</span>}
+      dica={DICA_PAINEL.porDia}
+      aria={`Média por dia no mês: ${fmtQtd(ind.porDiaMes, u)}`}
+    />
+  )
   const linhaDia = (
     <Detalhe
       rotulo={dia ? `consumo em ${fmtDiaMes(dia.data)}` : 'consumo do dia'}
@@ -113,7 +143,9 @@ function Cartao({
     // `1fr` no cartão de cima: na mesma fileira, os cartões ficam da mesma altura mesmo
     // quando um rótulo quebra em duas linhas.
     <div className="grid min-w-0 grid-rows-[1fr_auto] gap-2">
-      <Dica content={porConsumo ? DICA_PAINEL.total : DICA_PAINEL.razao}>
+      <Dica
+        content={porConsumo ? (porDia ? DICA_PAINEL.porDia : DICA_PAINEL.total) : DICA_PAINEL.razao}
+      >
         <StatCard
           tabIndex={0}
           aria-label={`${rotulo}: ${valorGrande}`}
@@ -126,35 +158,26 @@ function Cartao({
       </Dica>
       <div className="flex min-w-0 flex-col gap-2 rounded-xl border border-border bg-surface px-3 py-2.5 shadow-sm">
         <dl className="flex flex-col gap-1">
-          {porConsumo ? (
-            linhaDia
-          ) : (
-            <>
-              <Detalhe
-                rotulo="consumo do mês"
-                valor={<span className="font-semibold">{fmtQtd(ind.totalMes, u)}</span>}
-                dica={DICA_PAINEL.total}
-                aria={`Consumo do mês: ${fmtQtd(ind.totalMes, u)}`}
-              />
-              {linhaDia}
-            </>
-          )}
+          {/* Em negrito, o consumo que o número grande não mostra: do mês, por dia e do
+              último dia lançado. */}
+          {porConsumo ? (porDia ? linhaMes : null) : porDia ? linhaPorDia : linhaMes}
+          {linhaDia}
           <Detalhe
             rotulo="média do período"
             valor={fmtEst(est.media)}
-            dica={porConsumo ? DICA_PAINEL.mediaConsumo : DICA_PAINEL.media}
+            dica={dicaEst.media}
             aria={`Média do período: ${fmtEst(est.media)}`}
           />
           <Detalhe
             rotulo="último trimestre"
             valor={fmtEst(est.trimestre)}
-            dica={porConsumo ? DICA_PAINEL.trimestreConsumo : DICA_PAINEL.trimestre}
+            dica={dicaEst.trimestre}
             aria={`Último trimestre: ${fmtEst(est.trimestre)}`}
           />
           <Detalhe
             rotulo="evolução"
             valor={<Evolucao v={est.evolucao} />}
-            dica={porConsumo ? DICA_PAINEL.evolucaoConsumo : DICA_PAINEL.evolucao}
+            dica={dicaEst.evolucao}
             aria={`Evolução: ${fmtPct(est.evolucao)}`}
           />
           {porConsumo && (
@@ -196,10 +219,11 @@ interface Props {
   /** Último dia lançado de cada utilidade no último mês do período. */
   ultimoDia: Record<IndicadorUtilidade['utilidade'], DiaConsumo | null>
   medida: Medida
+  escala: Escala
 }
 
 /** Os quatro cartões, um por utilidade: 4 lado a lado no monitor, 2 × 2 e 1 por linha no celular. */
-export function CartoesPainel({ indicadores, config, ultimoDia, medida }: Props) {
+export function CartoesPainel({ indicadores, config, ultimoDia, medida, escala }: Props) {
   return (
     <div className="@container">
       <div className="grid grid-cols-1 gap-3 @sm:grid-cols-2 @4xl:grid-cols-4">
@@ -210,6 +234,7 @@ export function CartoesPainel({ indicadores, config, ultimoDia, medida }: Props)
             config={config}
             dia={ultimoDia[ind.utilidade]}
             medida={medida}
+            escala={escala}
           />
         ))}
       </div>

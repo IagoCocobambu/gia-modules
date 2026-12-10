@@ -16,6 +16,11 @@ do DW (`acompanhamento_consumos`).
   gráfico e grade (em Consumo, a grade e o Excel saem sem as colunas de razão). A linha
   enxuta da barra (padrão 8) passou a exigir 1.200 px de área; abaixo disso fica a barra
   completa, em duas linhas.
+- **Chave Mensal | Diário** no cabeçalho (10/12/2026, pedido da diretoria): em Diário, média
+  por dia = consumo do mês ÷ dias com consumo lançado, nos cartões, no gráfico e na grade
+  (coluna kWh/dia); o Excel ganhou a coluna "por dia lançado". O handler `painel` passou a
+  devolver `dias` por mês e utilidade. A linha enxuta passa a exigir 1.200 px com mouse e
+  1.320 px no toque (o Configurações leva o rótulo).
 - **Análise de Água desativada por enquanto** (10/12/2026, pedido da diretoria: o módulo
   começa pelas contas de gás). A aba aparece apagada na barra e não abre; o componente, os
   handlers `analise-agua`/`lojas-rede` e a permissão `.ler-rede` continuam no pacote. Para
