@@ -12,7 +12,7 @@ export const tour = defineTour({
       screen: '/acompanhamento-consumo',
       target: '[data-tour="acompanhamento-consumo-filtros"]',
       title: 'Loja e período',
-      body: 'Escolha a **loja** e o **período** (até 12 meses, sem passar do mês atual). A loja e o período valem para todas as abas. Em **Mostrar**, escolha ver os números **por R$ 1.000** vendidos ou pelo **consumo** (kWh, m³), e **Mensal** ou **Diário** (média por dia): vale para o módulo inteiro, sem pesquisar de novo. No celular, a barra recolhe ao pesquisar; a seta do cabeçalho reabre.',
+      body: 'Escolha a **loja** e o **período** (até 12 meses, sem passar do mês atual). A loja e o período valem para todas as abas. Em **Mostrar**, escolha ver o **consumo** (kWh, m³) ou o **faturamento** (consumo por R$ 1.000 vendidos), e **Mensal** ou **Diário** (média por dia): vale para o módulo inteiro, sem pesquisar de novo. No celular, a barra recolhe ao pesquisar; a seta do cabeçalho reabre.',
       placement: 'bottom',
     },
     {

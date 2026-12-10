@@ -35,7 +35,8 @@ export const ROTULO_ESCALA: Record<Escala, [string, string]> = {
   mensal: ['Mensal', 'Mês'],
   diario: ['Diário', 'Dia'],
 }
-export const ROTULO_MEDIDA: Record<Medida, string> = { razao: 'Por R$ 1.000', consumo: 'Consumo' }
+/** "Faturamento" = consumo por R$ 1.000 de faturamento (a razão); o nome técnico fica na dica. */
+export const ROTULO_MEDIDA: Record<Medida, string> = { consumo: 'Consumo', razao: 'Faturamento' }
 
 /** Unidade da razão: "m³ por R$ 1.000". */
 export function unidadeDaRazao(u: Utilidade): string {

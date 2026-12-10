@@ -85,7 +85,7 @@ export function AcompanhamentoConsumoView() {
   const [aba, setAba] = useState<AbaId>('painel')
   // Por R$ 1.000 ou Consumo, no cabeçalho: vale para o módulo inteiro (pedido da diretoria,
   // 10/12/2026). Só muda a apresentação; não pesquisa de novo.
-  const [medida, setMedida] = useState<Medida>('razao')
+  const [medida, setMedida] = useState<Medida>('consumo')
   const [escala, setEscala] = useState<Escala>('mensal')
   // A linha enxuta (padrão 8) com as duas chaves: no toque, o Configurações leva o rótulo
   // (padrão 2, `[@media(hover:none)]:inline`) e a linha precisa de mais largura. Mesma

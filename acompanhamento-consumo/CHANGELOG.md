@@ -15,7 +15,9 @@ do DW (`acompanhamento_consumos`).
   para o **cabeçalho do módulo** (campo **Mostrar**) e vale para o módulo inteiro: cartões,
   gráfico e grade (em Consumo, a grade e o Excel saem sem as colunas de razão). A linha
   enxuta da barra (padrão 8) passou a exigir 1.200 px de área; abaixo disso fica a barra
-  completa, em duas linhas.
+  completa, em duas linhas. Depois (pedido do usuário), a chave virou **Consumo |
+  Faturamento**: Consumo primeiro e como padrão, e "Por R$ 1.000" passou a se chamar
+  **Faturamento** (o "consumo por R$ 1.000 de faturamento" ficou na dica).
 - **Notas de gás do mês somam** (10/12/2026, decisão do usuário): no Enviar faturas, cada
   nota de gás (cozinha e ar) soma consumo e valor ao mês, em envios separados ou no mesmo
   envio; o período vai da primeira à última nota. A mesma nota reenviada é recusada. Energia e

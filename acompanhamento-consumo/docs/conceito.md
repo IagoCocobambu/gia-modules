@@ -286,10 +286,12 @@ Recomendações (07/12/2026) — **escolha adiada pelo usuário** (08/12/2026, �
   média/trimestre/evolução do consumo (`IndicadorUtilidade.consumo`); **meta e selo ficam os
   da razão** (escolha do usuário, 10/12/2026 — o mês em andamento é parcial), com a linha
   "por R$ 1.000" à vista. Por último (mesmo dia, pedido do usuário), a chave foi para o
-  **cabeçalho** (`FiltrosBar`, campo "Mostrar"; na linha enxuta, rótulo "R$ 1.000"), com o
+  **cabeçalho** (`FiltrosBar`, campo "Mostrar"; hoje rótulo "Faturamento"), com o
   estado na view e `medida` em `PropsAba`: vale para o módulo inteiro, sem pesquisar de novo.
   A grade em Consumo tira as colunas Razão (e o Excel também). Para caber, `LARGURA_ENXUTA`
-  subiu de 940 para 1.200 px.
+  subiu de 940 para 1.200 px. Depois (pedido do usuário, 10/12/2026): **Consumo | Faturamento**,
+  Consumo primeiro e padrão (`useState<Medida>('consumo')`), e o rótulo "Por R$ 1.000" virou
+  **Faturamento** nos dois layouts; "consumo por R$ 1.000 de faturamento" fica na dica.
 - **Mensal | Diário** (pedido da diretoria, 10/12/2026, escolhas do usuário): segunda chave no
   cabeçalho, ao lado da primeira. Diário = consumo do mês ÷ **dias com consumo lançado**
   (`ResumoMes.dias`, `porDiaLancado`), não ÷ dias do mês — o mês em andamento vale pelos dias

@@ -69,26 +69,26 @@ faturamento → 669,99 ÷ 612.000 × 1.000 = **1,0948 m³ por R$ 1.000**.
 
 Exemplo: trimestre 1,1258 × 95% = meta 1,0695; razão do mês 1,0948 é maior → **não batida**.
 
-## Por R$ 1.000 ou Consumo
+## Consumo ou Faturamento
 
-A chave **Mostrar: Por R$ 1.000 | Consumo** fica no cabeçalho do módulo, antes da loja e do
-período (depois da pesquisa, aparece como **R$ 1.000 | Consumo**). Ela vale
+A chave **Mostrar: Consumo | Faturamento** fica no cabeçalho do módulo, antes da loja e do
+período. **Faturamento** é o consumo **por R$ 1.000 de faturamento** (a razão). Ela vale
 para o módulo inteiro na hora, sem pesquisar de novo: troca os cartões, o gráfico e a grade
 **Resumo mês a mês** juntos. No celular, a barra recolhe ao pesquisar: abra-a pela seta do
 cabeçalho para trocar.
 
-- **Por R$ 1.000** (padrão): o número grande é a razão do mês, e média, trimestre e evolução
-  são da razão.
-- **Consumo**: o número grande é o **consumo do mês** (kWh, m³); embaixo vêm o consumo do
+- **Consumo** (padrão): o número grande é o **consumo do mês** (kWh, m³); embaixo vêm o consumo do
   último dia lançado e a **média**, o **último trimestre** e a **evolução** calculados sobre o
   consumo de cada mês. O mês em andamento entra com o que já foi lançado, então ele puxa a
   média e o trimestre para baixo até o mês fechar.
+- **Faturamento**: o número grande é a razão do mês (consumo por R$ 1.000 de faturamento), e
+  média, trimestre e evolução são da razão.
 - A **meta** e o selo **Meta batida** são sempre os da razão por R$ 1.000, nos dois modos: o
   consumo de um mês ainda em andamento ficaria sempre abaixo de uma meta mensal. Por isso, no
   modo Consumo o cartão mostra também a linha **por R$ 1.000** (a razão do mês), que é o
   número comparado com a meta.
 - Na grade **Resumo mês a mês**, o modo **Consumo** mostra só o consumo de cada utilidade (as
-  colunas **Razão** saem, também do Excel do **Exportar**); em **Por R$ 1.000**, o consumo e a
+  colunas **Razão** saem, também do Excel do **Exportar**); em **Faturamento**, o consumo e a
   razão aparecem lado a lado.
 
 ## Mensal ou Diário
@@ -104,7 +104,7 @@ módulo inteiro, sem pesquisar de novo.
   mês; o cartão mostra também o consumo do mês e o do último dia lançado. O gráfico mostra a
   média por dia de cada mês, e a grade mostra a coluna **kWh/dia** (m³/dia).
 - A **razão por R$ 1.000** por dia é igual à do mês (consumo ÷ dias sobre faturamento ÷ dias),
-  então ela não muda; em **Por R$ 1.000 + Diário**, a linha em negrito do cartão passa a ser a
+  então ela não muda; em **Faturamento + Diário**, a linha em negrito do cartão passa a ser a
   **média por dia**.
 - A cor da grade (mapa de calor) não muda com a chave: ela sempre compara a média por dia (a
   mesma conta) com a referência diária.
@@ -112,10 +112,10 @@ módulo inteiro, sem pesquisar de novo.
 
 ## Gráfico
 
-Mostra a razão de cada mês do período (linha forte) contra os mesmos meses do ano anterior
-(linha clara). Escolha a utilidade acima do gráfico. A chave **Por R$ 1.000 | Consumo** do
-cabeçalho troca a linha: **Consumo** mostra quanto a loja consumiu em cada mês (kWh, m³), também contra o ano
-anterior. No eixo, valores de 10 mil para cima aparecem abreviados ("12,3 mil").
+Mostra o valor de cada mês do período (linha forte) contra os mesmos meses do ano anterior
+(linha clara). Escolha a utilidade acima do gráfico. A chave **Consumo | Faturamento** do
+cabeçalho troca a linha: **Consumo** mostra quanto a loja consumiu em cada mês (kWh, m³);
+**Faturamento**, a razão (consumo por R$ 1.000 de faturamento). No eixo, valores de 10 mil para cima aparecem abreviados ("12,3 mil").
 
 A frase embaixo do gráfico traz o último mês do período: o valor contra o do ano anterior,
 o **consumo do mês**, o **consumo do último dia lançado** e o faturamento.
@@ -131,7 +131,7 @@ espaço para a grade.
 
 Cada linha é um mês. Em cada utilidade há três colunas: o **consumo** (kWh, m³; em **Diário**,
 a média por dia), a **vs ref.** (a diferença contra a referência, em %) e a **Razão** (só em
-**Por R$ 1.000**). Por último, o faturamento. A coluna **vs ref.** compara
+**Faturamento**). Por último, o faturamento. A coluna **vs ref.** compara
 a **média por dia** do mês (total ÷ **dias com consumo lançado** no Diário — o mês em andamento
 vale pelos dias que já têm leitura) com a **referência diária** da loja: diferença = (média por dia −
 referência) ÷ referência. Dentro do limite (padrão 5%), sem cor; **acima** da referência,

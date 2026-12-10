@@ -147,17 +147,17 @@ export function FiltrosBar({
   ) : null
 
   // Na linha enxuta, rótulo curto ("R$ 1.000"): o título e os campos precisam do espaço.
-  const chaveMedida = (curto: boolean) => (
-    <Dica content="Mostrar os números por R$ 1.000 vendidos ou pelo consumo (kWh, m³). Vale para o módulo inteiro, sem pesquisar de novo.">
+  const chaveMedida = () => (
+    <Dica content="Consumo: quanto a loja consumiu (kWh, m³). Faturamento: consumo por R$ 1.000 de faturamento (a razão, comparada com a meta). Vale para o módulo inteiro, sem pesquisar de novo.">
       <div className={cn(compacto ? 'w-full sm:w-auto' : 'shrink-0')}>
         <SegmentedControl
           value={medida}
           onChange={onMedida}
-          ariaLabel="Mostrar por R$ 1.000 ou por consumo"
+          ariaLabel="Mostrar por consumo ou por faturamento"
           className={cn(compacto && 'w-full', '[@media(hover:none)]:h-11')}
-          options={(['razao', 'consumo'] as const).map((x) => ({
+          options={(['consumo', 'razao'] as const).map((x) => ({
             value: x,
-            label: curto && x === 'razao' ? 'R$ 1.000' : ROTULO_MEDIDA[x],
+            label: ROTULO_MEDIDA[x],
           }))}
         />
       </div>
@@ -193,7 +193,7 @@ export function FiltrosBar({
         </div>
         <div className="ml-auto flex min-w-0 items-center gap-2">
           {/* As chaves antes da loja e do período (pedido do usuário, 10/12/2026). */}
-          {chaveMedida(true)}
+          {chaveMedida()}
           {chaveEscala(true)}
           <div className="w-56 min-w-28 shrink">{seletorLoja({ 'aria-label': 'Loja' })}</div>
           <div className="shrink-0">{seletorPeriodo()}</div>
@@ -239,7 +239,7 @@ export function FiltrosBar({
                   compacto ? 'w-full flex-col sm:w-auto sm:flex-row' : 'items-center'
                 )}
               >
-                {chaveMedida(false)}
+                {chaveMedida()}
                 {chaveEscala(false)}
               </div>
             )}
