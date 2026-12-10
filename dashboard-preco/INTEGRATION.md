@@ -78,9 +78,10 @@ Módulo **só leitura** — não cria tabela nem migration no portal e não grav
   `.ler-rede` e conferem que quem chama tem a chave). Sem elas no ambiente, o campo Operações
   mostra só o escopo — a tela não quebra. Público (aviso de 07/12/2026): diretores; a auditoria fica
   só com a `.ler` (as lojas do seu acesso). No `gia install`, os cinco handlers de leitura aparecem
-  como **leitura fora do escopo** (ampliada só para quem tem esta chave; nenhum grava). Na
-  homologação, testar com uma pessoa que tenha poucas lojas **e** esta chave: o `gia dev` da
-  alpha.74 não simula o modo de leitura e responde 403 nesse caso (Q-04).
+  como **leitura fora do escopo** (ampliada só para quem tem esta chave; nenhum grava) — conferido
+  no dry-run do `gia install` em 10/12/2026. O `gia dev` da alpha.74 não simula o modo de leitura
+  (Q-04): o caso de uma pessoa com poucas lojas **e** esta chave foi testado com o modo simulado
+  localmente (PRD, critérios de aceite). Na homologação falta só a lista da rede (as RPCs acima).
 - `dashboard-preco.exportar` — **reservada**: não libera nada (não precisa atribuir). Só existe
   porque o `gia validate` exige uma chave de ação.
 
@@ -141,6 +142,7 @@ banco do DW), 504 (DW passou de 30 s). O detalhe técnico fica no log com o pref
 
 - **Q-04**: o `requireOperacao` em modo leitura confere uma loja por chamada (cada uma busca a
   tabela de operações inteira) e o dev-shell não simula o modo. Aberto, não bloqueia: uma checagem
-  por consulta, na primeira loja de fora do escopo; o caso da diretoria se testa na homologação.
+  por consulta, na primeira loja de fora do escopo; o caso da diretoria foi testado com o modo
+  simulado localmente (Q-04 §6).
 
 Vale também o Q-03 do `couvert` (chave de ação em módulo só de leitura).

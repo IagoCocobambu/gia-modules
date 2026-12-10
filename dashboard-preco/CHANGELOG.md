@@ -29,8 +29,9 @@
   vez por consulta**, na primeira loja pedida de fora do escopo (escolha do usuário: conferir loja
   por loja custaria uma busca da tabela de operações por loja). O `_meta.json` lista os cinco
   handlers, o `gia validate` dá 1 aviso por isso e o `gia install` mostra antes de instalar. Para
-  quem usa, nada muda. No `gia dev` a persona com poucas lojas **e** a `.ler-rede` passa a receber
-  403 nas lojas de fora (o dev-shell da alpha.74 não simula o modo) — testar na homologação. Q-04
+  quem usa, nada muda. O `gia dev` da alpha.74 não simula o modo (a persona com poucas lojas **e** a
+  `.ler-rede` recebe 403 nas lojas de fora); o caso foi testado com o `gia dev` com o modo simulado — cópia local, desfeita depois, do trecho do wrapper de produção no `requireOperacao` do dev-shell (Q-04 §5): respostas iguais às
+  do acesso inteiro, 94 lojas na tela, e o aviso no dry-run do `gia install`. Q-04
   ao SDK (`docs/questionamentos-sdk/Q-04-modo-leitura-em-lote-e-no-gia-dev.md`).
 - **Revisão de entrega (10/12/2026)**: conferência contra as docs do SDK alpha.74 e os padrões do
   workspace. O `conceito.md` passou a citar a alpha.74 e a 2ª chave reservada (a alpha.74 ainda

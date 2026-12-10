@@ -54,7 +54,22 @@ mostre que o módulo lê fora do escopo.
   `acompanhamento-consumo` e dispensaria as RPCs `operacoes_da_rede`/`empresas_da_rede` na tela.
 - **Dev-shell (qualquer das três)**: o `requireOperacao` do `gia-dev-bff.ts` respeitar
   `opcoes.modo === 'leitura'` com a permissão `<id>.ler-rede` da persona, alcançando todas as
-  `operacoes` do `gia.config.ts` (como o wrapper de prod alcança todas as do portal).
+  `operacoes` do `gia.config.ts` (como o wrapper de prod alcança todas as do portal). Testado no
+  módulo em 10/12/2026, como cópia local temporária do trecho do wrapper de prod (`@gia-cb/cli`
+  alpha.74), no começo do `requireOperacao` de `buildDevContext`:
+
+  ```ts
+  const requireOperacao = async (ref: string, opcoes?: { modo?: 'leitura' }) => {
+    const alvo = normRef(ref)
+    if (!alvo) throw httpError(400, 'loja não informada')
+    if (opcoes?.modo === 'leitura' && moduleId && (await hasPermission(`${moduleId}.ler-rede`))) {
+      ops ??= loadDevOperacoes(server)
+      const achada = (await ops).find((o) => normRef(o.ref) === alvo)
+      if (achada) return achada
+      throw httpError(403, `loja "${ref}" fora do seu escopo de acesso`)
+    }
+    // … segue o caminho estrito de hoje
+  ```
 
 ## 6. Solução provisória no módulo
 
@@ -66,8 +81,10 @@ existe só não acha plano no DW). Escolha do usuário em 10/12/2026. Trocar é 
 refs quando houver **A**, **B** ou **C**.
 
 No `gia dev`, o caso da diretoria (persona com poucas lojas + `ler-rede`) recebe 403 até o
-dev-shell respeitar o modo; testa-se com a persona de escopo inteiro (todas as lojas no escopo)
-e, o caso da diretoria, na homologação.
+dev-shell respeitar o modo. Em 10/12/2026 ele foi testado com a simulação da seção 5 aplicada
+localmente e desfeita em seguida: os cinco handlers devolveram, para a diretoria, a mesma resposta
+de quem tem o acesso inteiro; na tela, 94 lojas sem erro (sem a chave, as 3 do acesso). O dry-run
+do `gia install` mostrou o aviso dos cinco handlers.
 
 ## 7. Perguntas
 

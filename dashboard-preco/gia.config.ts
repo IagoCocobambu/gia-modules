@@ -15,7 +15,8 @@
 // todas as lojas, mas as de fora desta lista ficam sem estado e região. `null` = todas as Empresas.
 // ⚠️ Desde a 0.1.1 (modo de leitura do SDK): com a `.ler-rede` e o acesso reduzido, a lista mostra
 // a rede, mas a pesquisa com loja de fora dá 403 no `gia dev` — o dev-shell da alpha.74 não simula
-// o `requireOperacao(…, { modo: 'leitura' })` (docs/questionamentos-sdk/Q-04). No portal passa.
+// o `requireOperacao(…, { modo: 'leitura' })` (docs/questionamentos-sdk/Q-04). No portal passa. Para
+// testar aqui, a simulação temporária do Q-04 §5 (desfazer depois).
 // 23 = 01.CB GOIANIA; 39 = 17 RECIFE (17 cb e 17 vst).
 const LOJAS_DE_TESTE: number[] | null = [23, 39]
 

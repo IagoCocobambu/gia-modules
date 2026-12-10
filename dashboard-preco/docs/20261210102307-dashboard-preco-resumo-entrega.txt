@@ -3,7 +3,7 @@ Dashboard de Preço 0.1.1 - revisão SDK, alpha.74 e devolutiva do SDK - 10/12/2
 Entrega
 - Módulo: dashboard-preco ("Dashboard de Preço")
 - Versão: 0.1.0 → 0.1.1
-- Pacote: modules-dashboard-preco-0.1.1.tgz (231,1 kB, 69 arquivos, sem .env nem segredos)
+- Pacote: modules-dashboard-preco-0.1.1.tgz (231,4 kB, 69 arquivos, sem .env nem segredos)
 - Menu: Dashboards › Planos › Dashboard de Preço
 - Permissões: dashboard-preco.ler, dashboard-preco.ler-rede e dashboard-preco.exportar (reservada) - sem chave nova; nada muda no que cada uma libera
 - Validação SDK: gia validate 56/57, 0 erros, 1 aviso (ESLint do host e tsc sem erros). O aviso é esperado: "Leitura FORA do escopo de loja" lista os cinco handlers de leitura que usam o modo de leitura do SDK (nenhum grava)
@@ -46,7 +46,13 @@ Testes
    - loja de fora sem a .ler-rede → 403;
    - sem a .ler → 403.
   Na tela, com a persona de escopo inteiro, as três abas carregaram sem erro.
-- Falta conferir (homologação): uma pessoa com poucas lojas no acesso e a dashboard-preco.ler-rede consultando lojas de fora (deve dar 200). No gia dev esse caso dá 403, porque o dev-shell da alpha.74 não simula o modo de leitura (Q-04). Também falta conferir a lista da rede (funções do portal) e o aviso dos cinco handlers no gia install.
+- Caso da diretoria (poucas lojas no acesso e a dashboard-preco.ler-rede): o dev-shell da alpha.74 não simula o modo de leitura (Q-04). Por isso o trecho do wrapper de produção foi copiado no gia dev, testado e desfeito em seguida (o arquivo voltou idêntico ao original).
+   - Persona com 2 Empresas no acesso e a chave, pedindo uma loja do acesso e uma de fora: nos cinco handlers, a resposta saiu idêntica, byte a byte, à de quem tem o acesso inteiro.
+   - A mesma persona sem a chave → 403.
+   - Loja que não existe no cadastro → 403.
+   - Na tela, a mesma persona com a chave comparou as 94 lojas, sem erro; sem a chave, ficou nas 3 do acesso.
+- gia install (dry-run, sem gravar nada): mostrou em vermelho "LÊ FORA DO ESCOPO do usuário em 5 handler(s)", só para quem tiver dashboard-preco.ler-rede.
+- Falta conferir (homologação): a lista da rede no campo Operações, que depende das funções operacoes_da_rede e empresas_da_rede do portal. No gia dev ela foi conferida com as funções simuladas.
 
 Arquivos alterados
 - src/server/ (consumo, grafico-lojas, item-meses, por-indice, visao-geral)
@@ -57,6 +63,6 @@ Arquivos alterados
 - edge-functions/dashboard-preco/ (gerada pelo gia pack)
 
 Pendências com outros times
-- Time GIA: na instalação, o gia install vai mostrar os cinco handlers como leitura fora do escopo. É esperado: a ampliação vale só para quem tem a dashboard-preco.ler-rede, e nenhum desses handlers grava. Testar na homologação com uma pessoa de poucas lojas e a .ler-rede.
+- Time GIA: na instalação, o gia install vai mostrar os cinco handlers como leitura fora do escopo. É esperado: a ampliação vale só para quem tem a dashboard-preco.ler-rede, e nenhum desses handlers grava. Conferir que o ambiente tem as funções operacoes_da_rede e empresas_da_rede.
 - Time do SDK: enviar o Q-03 (canto da custom-scrollbar no tema escuro) e o Q-04 (modo de leitura em lote e no gia dev). Seguem em aberto o Q-01 do dashboard-plano-adega (gráficos), o Q-05 do dashboard-plano-adega (Checkbox com "−") e o Q-03 do couvert (chave de ação em módulo só de leitura).
 - Enviar modules-dashboard-preco-0.1.1.tgz ao time do Portal GIA pelo canal combinado.
