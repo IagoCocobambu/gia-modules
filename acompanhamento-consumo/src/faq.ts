@@ -62,12 +62,15 @@ faturamento → 669,99 ÷ 612.000 × 1.000 = **1,0948 m³ por R$ 1.000**.
 - **Último trimestre**: média das razões dos três últimos meses do período.
 - **Evolução**: (último trimestre − média) ÷ média. Negativa = a loja está gastando menos do
   que a média do período.
-- **Meta**: último trimestre × % da meta da loja (padrão 95%).
-- **Selo**: **Meta batida** quando a razão do último mês é menor ou igual à meta; **Não
-  batida** quando passa; **Sem dado** quando falta consumo ou faturamento para a conta (ou a
-  loja não usa aquela utilidade).
+- **Meta por dia**: o consumo por dia que a loja quer não passar (ex.: energia 1.500 kWh/dia),
+  configurado na aba **Metas**. É um número fixo: não muda de um mês para o outro.
+- **Selo**: **Meta batida** quando a **média por dia** do último mês (consumo do mês ÷ dias com
+  consumo lançado) é menor ou igual à meta por dia; **Não batida** quando passa; **Sem dado**
+  quando não há lançamento no mês, quando a loja não usa aquela utilidade ou quando a meta é 0.
 
-Exemplo: trimestre 1,1258 × 95% = meta 1,0695; razão do mês 1,0948 é maior → **não batida**.
+Exemplo: meta de água 25 m³/dia; no mês, 203 m³ em 7 dias lançados = 29 m³/dia, maior que a
+meta → **não batida**. A comparação é sempre por dia, para o mês em andamento valer pelos dias
+que já têm leitura.
 
 ## Consumo ou Faturamento
 
@@ -83,10 +86,10 @@ cabeçalho para trocar.
   média e o trimestre para baixo até o mês fechar.
 - **Faturamento**: o número grande é a razão do mês (consumo por R$ 1.000 de faturamento), e
   média, trimestre e evolução são da razão.
-- A **meta** e o selo **Meta batida** são sempre os da razão por R$ 1.000, nos dois modos: o
-  consumo de um mês ainda em andamento ficaria sempre abaixo de uma meta mensal. Por isso, no
-  modo Consumo o cartão mostra também a linha **por R$ 1.000** (a razão do mês), que é o
-  número comparado com a meta.
+- A **meta por dia** e o selo **Meta batida** são os mesmos nos dois modos: sempre o consumo
+  por dia contra a meta por dia. Por isso o cartão mostra sempre a **média por dia** do mês. No
+  modo Consumo, o cartão mostra também a linha **por R$ 1.000** (a razão do mês), só como
+  informação.
 - Na grade **Resumo mês a mês**, o modo **Consumo** mostra só o consumo de cada utilidade (as
   colunas **Razão** saem, também do Excel do **Exportar**); em **Faturamento**, o consumo e a
   razão aparecem lado a lado.
@@ -108,7 +111,7 @@ módulo inteiro, sem pesquisar de novo.
   então ela não muda; em **Faturamento + Diário**, a linha em negrito do cartão passa a ser a
   **média por dia**.
 - A cor da grade (mapa de calor) não muda com a chave: ela sempre compara a média por dia (a
-  mesma conta) com a referência diária.
+  mesma conta) com a meta por dia.
 - O Excel do **Exportar** traz o total e a média por dia de cada utilidade.
 
 ## Gráfico
@@ -131,25 +134,25 @@ espaço para a grade.
 ## Grade mês a mês e mapa de calor
 
 Cada linha é um mês. Em cada utilidade há três colunas: o **consumo** (kWh, m³; em **Diário**,
-a média por dia), a **vs ref.** (a diferença contra a referência, em %) e a **Razão** (só em
-**Faturamento**). Por último, o faturamento. A coluna **vs ref.** compara
+a média por dia), a **vs meta** (a diferença contra a meta por dia, em %) e a **Razão** (só em
+**Faturamento**). Por último, o faturamento. A coluna **vs meta** compara
 a **média por dia** do mês (total ÷ **dias com consumo lançado** no Diário — o mês em andamento
-vale pelos dias que já têm leitura) com a **referência diária** da loja: diferença = (média por dia −
-referência) ÷ referência. Dentro do limite (padrão 5%), sem cor; **acima** da referência,
-vermelho; **abaixo**, verde — mais forte quanto mais longe (até 20 pontos além do limite).
-Sem referência configurada, a coluna fica com **—**. A seta e a porcentagem dizem o mesmo que a
+vale pelos dias que já têm leitura) com a **meta por dia** da loja: diferença = (média por dia −
+meta) ÷ meta. Dentro da tolerância (padrão 5%), sem cor; **acima** da meta,
+vermelho; **abaixo**, verde — mais forte quanto mais longe (até 20 pontos além da tolerância).
+Sem meta configurada (0), a coluna fica com **—**. A seta e a porcentagem dizem o mesmo que a
 cor, em texto. Passe o mouse no % para ver o total, a média por dia, os dias lançados, a
-referência e a diferença.
+meta e a diferença.
 
 Cada número tem a sua coluna, então a **calculadora** da grade lê todos: some consumos, tire a
 média das diferenças (ex.: clique no % de energia de três meses e a calculadora mostra a soma e
 a média) ou calcule com a razão e o faturamento. O Excel do **Exportar** traz também a coluna
-"vs referência".
+"vs meta".
 
 **Com a chave em Diário, a grade vira um acordeão.** Cada mês do período fica numa linha (com a
 média por dia e quantos dias foram lançados); clique no mês (ou na seta ao lado dele) para abrir
 os **dias** daquele mês, um por linha, com o consumo do dia e a diferença do dia contra a mesma
-referência diária. Clique de novo para fechar. **Abrir todos** / **Fechar todos** abre ou fecha os
+meta por dia. Clique de novo para fechar. **Abrir todos** / **Fechar todos** abre ou fecha os
 meses de uma vez. No dia não há razão nem faturamento (o faturamento é do mês). Com um mês
 aberto, a calculadora conta os dias dele e deixa a linha do mês de fora no Shift + clique, para
 não somar o mês e os dias juntos. Em Diário, o Excel leva cada mês seguido de **todos** os dias
@@ -464,8 +467,8 @@ de 1.000 registros, a lista mostra os mais novos e avisa.
       content: `
 ## As abas
 
-As configurações ficam em **4 abas**: **Lançamento**, **Medidores** (relógios de água e de gás
-de cozinha e medidores internos de energia), **Mapa de calor** e **Metas** (no celular, os
+As configurações ficam em **3 abas**: **Lançamento**, **Medidores** (relógios de água e de gás
+de cozinha e medidores internos de energia) e **Metas** (no celular, os
 nomes encurtam e as abas rolam para o lado). Mude
 o que precisar em qualquer aba e clique em **Salvar** uma vez só: ele grava todas as abas
 juntas. Se algum campo estiver errado, a tela abre a aba do problema, e a aba ganha um ponto
@@ -481,12 +484,13 @@ Na **loja sem configuração**, o botão principal vira **Próxima** e leva de a
 - **Medidores internos de energia**: nome, ordem e ativo. Ligados, o total de energia da loja
   passa a ser a **soma** dos medidores ativos, e eles seguem o modo de lançamento da energia.
   Remover um medidor o **desativa** (o histórico continua).
-- **Referências diárias** do mapa de calor (padrão: energia 1.500 kWh, água 25 m³, gás de
-  cozinha 115 m³, gás do ar 50 m³).
-- **Limites de cor** do mapa de calor (padrão 5%).
-- **Metas** (padrão 95% do último trimestre).
+- **Meta por dia** de cada utilidade (padrão: energia 1.500 kWh, água 25 m³, gás de cozinha
+  115 m³, gás do ar 50 m³). É com ela que o selo **Meta batida** e as cores da grade comparam
+  a média por dia de cada mês. 0 = sem meta (sem cor e sem selo).
+- **Tolerância de cor** (padrão 5%): até quantos % acima ou abaixo da meta a célula da grade
+  fica sem cor.
 
-Metas e limites vão de 0 a 100%; referências não podem ser negativas. Toda alteração fica na
+A tolerância vai de 0 a 100%; a meta não pode ser negativa. Toda alteração fica na
 Auditoria.
       `,
     },

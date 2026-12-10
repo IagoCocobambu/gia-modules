@@ -96,15 +96,14 @@ export const DICA_PAINEL = {
   trimestre: 'Último trimestre = média das razões dos três últimos meses do período.',
   evolucao:
     'Evolução = (último trimestre − média) ÷ média. Negativa (verde): a loja passou a consumir menos por venda; positiva (vermelha): mais.',
-  meta: (pct: number) =>
-    `Meta = último trimestre × ${fmtNum(pct).replace(/,00$/, '')}% (a porcentagem da meta vem das configurações da loja).`,
-  selo: 'Meta batida quando a razão do último mês fica igual ou abaixo da meta. Sem dado quando falta o consumo ou o faturamento do último mês, ou quando a loja não tem lançamento dessa utilidade no período.',
+  meta: 'Meta por dia = o consumo por dia que a loja quer não passar (Configurações, aba Metas). É um número fixo: não muda com o tempo.',
+  selo: 'Meta batida quando a média por dia do último mês (consumo ÷ dias lançados) fica igual ou abaixo da meta por dia. Sem dado quando a loja não tem lançamento dessa utilidade no mês ou não tem meta configurada.',
   grafico:
     'Cada ponto é a razão do mês (consumo ÷ faturamento × 1.000). A linha cheia é o período pesquisado; a tracejada, o mesmo mês do ano anterior. Mês sem lançamento ou sem faturamento fica sem ponto (a linha é interrompida).',
   graficoConsumo:
     'Cada ponto é o consumo do mês (soma do Diário), na unidade da utilidade. A linha cheia é o período pesquisado; a tracejada, o mesmo mês do ano anterior. Mês sem lançamento fica sem ponto.',
   calor:
-    'A cor compara a média por dia do mês (total ÷ dias com consumo lançado) com a referência diária da loja. Dentro do limite (padrão 5%), sem cor; acima da referência, vermelho; abaixo, verde. A cor fica mais forte até 20 pontos além do limite. Sem referência, sem cor.',
+    'A cor compara a média por dia do mês (total ÷ dias com consumo lançado) — ou o consumo do dia, na linha do dia — com a meta por dia da loja. Dentro da tolerância (padrão 5%), sem cor; acima da meta, vermelho; abaixo, verde. A cor fica mais forte até 20 pontos além da tolerância. Sem meta, sem cor.',
   faturamentoAusente:
     'Quando o faturamento de um mês não veio, a razão desse mês fica vazia (nunca zero) e o mês fica fora da média, do trimestre e da meta.',
 } as const

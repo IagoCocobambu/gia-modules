@@ -4,7 +4,7 @@ import { Badge, StatCard, type BadgeProps } from '@gia-cb/ui'
 import { cn } from '@gia-cb/ui/cn'
 import { fmtNum, fmtPct, fmtQtd, ROTULO_UTILIDADE, TRACO, UNIDADE } from '../helpers'
 import type { IndicadorUtilidade, SituacaoMeta } from '../regras'
-import type { Configuracoes, DiaConsumo } from '../types'
+import type { DiaConsumo } from '../types'
 import { Dica } from './Dica'
 import {
   COR_UTILIDADE,
@@ -77,13 +77,11 @@ function Evolucao({ v }: { v: number | null }) {
 
 function Cartao({
   ind,
-  config,
   dia,
   medida,
   escala,
 }: {
   ind: IndicadorUtilidade
-  config: Configuracoes
   dia: DiaConsumo | null
   medida: Medida
   escala: Escala
@@ -160,7 +158,10 @@ function Cartao({
         <dl className="flex flex-col gap-1">
           {/* Em negrito, o consumo que o número grande não mostra: do mês, por dia e do
               último dia lançado. */}
-          {porConsumo ? (porDia ? linhaMes : null) : porDia ? linhaPorDia : linhaMes}
+          {/* A média por dia sempre à vista: é ela que o selo compara com a meta por dia. */}
+          {porConsumo && porDia ? linhaMes : null}
+          {!porConsumo && linhaMes}
+          {!(porConsumo && porDia) && linhaPorDia}
           {linhaDia}
           <Detalhe
             rotulo="média do período"
@@ -181,8 +182,7 @@ function Cartao({
             aria={`Evolução: ${fmtPct(est.evolucao)}`}
           />
           {porConsumo && (
-            // A meta e o selo são da razão (escolha do usuário, 10/12/2026): o consumo do mês
-            // em andamento é parcial e ficaria sempre abaixo de uma meta mensal.
+            // A razão do mês, como informação (a meta é por dia, em consumo).
             <Detalhe
               rotulo="por R$ 1.000"
               valor={fmtRazao(ind.razaoMes)}
@@ -191,10 +191,10 @@ function Cartao({
             />
           )}
           <Detalhe
-            rotulo={`meta (${config.metas[u]}%)`}
-            valor={fmtRazao(ind.meta)}
-            dica={DICA_PAINEL.meta(config.metas[u])}
-            aria={`Meta: ${fmtRazao(ind.meta)}`}
+            rotulo="meta por dia"
+            valor={ind.meta === null ? TRACO : `${fmtQtd(ind.meta, u)}/dia`}
+            dica={DICA_PAINEL.meta}
+            aria={`Meta por dia: ${ind.meta === null ? 'sem meta' : `${fmtQtd(ind.meta, u)} por dia`}`}
           />
         </dl>
         <Dica content={DICA_PAINEL.selo}>
@@ -215,7 +215,6 @@ function Cartao({
 
 interface Props {
   indicadores: IndicadorUtilidade[]
-  config: Configuracoes
   /** Último dia lançado de cada utilidade no último mês do período. */
   ultimoDia: Record<IndicadorUtilidade['utilidade'], DiaConsumo | null>
   medida: Medida
@@ -223,7 +222,7 @@ interface Props {
 }
 
 /** Os quatro cartões, um por utilidade: 4 lado a lado no monitor, 2 × 2 e 1 por linha no celular. */
-export function CartoesPainel({ indicadores, config, ultimoDia, medida, escala }: Props) {
+export function CartoesPainel({ indicadores, ultimoDia, medida, escala }: Props) {
   return (
     <div className="@container">
       <div className="grid grid-cols-1 gap-3 @sm:grid-cols-2 @4xl:grid-cols-4">
@@ -231,7 +230,6 @@ export function CartoesPainel({ indicadores, config, ultimoDia, medida, escala }
           <Cartao
             key={ind.utilidade}
             ind={ind}
-            config={config}
             dia={ultimoDia[ind.utilidade]}
             medida={medida}
             escala={escala}

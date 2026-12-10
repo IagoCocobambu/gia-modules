@@ -23,6 +23,13 @@ do DW (`acompanhamento_consumos`).
   Faturamento**: Consumo primeiro e como padrão, e "Por R$ 1.000" passou a se chamar
   **Faturamento** (o "consumo por R$ 1.000 de faturamento" ficou na dica). Na linha enxuta,
   o campo da loja passou de `w-56` para `w-40`, para sobrar espaço ao título.
+- **Meta por dia** (10/12/2026, decisão do usuário): a meta passa a ser um número fixo por dia
+  de cada utilidade (a antiga referência diária do mapa de calor). O selo **Meta batida** e o
+  mapa de calor da grade (coluna **vs meta**, antes **vs ref.**) comparam a média por dia com
+  ela, em Consumo e em Faturamento; os dias do acordeão também. Saiu a meta em % sobre o
+  último trimestre. Configurações em 3 abas: a aba Mapa de calor e as "metas diárias" de água
+  e gás (sem uso) saíram; a aba Metas tem a meta por dia e a tolerância de cor. Sem mudança no
+  banco.
 - **Grade em acordeão no Diário** (10/12/2026, pedido do usuário): com a chave em Diário, cada
   mês do "Resumo mês a mês" abre os dias lançados (consumo e vs ref. do dia), com Abrir todos /
   Fechar todos; o Excel leva todos os dias. Handler novo `painel-dias` (só leitura, buscado só

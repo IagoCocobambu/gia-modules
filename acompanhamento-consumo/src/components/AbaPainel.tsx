@@ -165,7 +165,6 @@ export function AbaPainel({ consulta, medida, escala, compacto, onTotalRegistros
         <Recolhivel visivel={totaisAbertos}>
           <CartoesPainel
             indicadores={inds}
-            config={dados.config}
             ultimoDia={dados.ultimoDia}
             medida={medida}
             escala={escala}

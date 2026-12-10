@@ -28,7 +28,7 @@ export const tour = defineTour({
       screen: '/acompanhamento-consumo',
       target: '[data-tour="acompanhamento-consumo-configuracoes"]',
       title: 'Configurações da loja',
-      body: 'Para o time central, em 4 abas: modo de lançamento (leitura ou consumo), medidores (relógios extras de água e gás e medidores internos de energia), mapa de calor (referências e limites de cor) e metas. Um Salvar grava todas as abas.',
+      body: 'Para o time central, em 3 abas: modo de lançamento (leitura ou consumo), medidores (relógios extras de água e gás e medidores internos de energia) e metas (a meta por dia de cada utilidade e a tolerância de cor). Um Salvar grava todas as abas.',
       placement: 'bottom',
     },
     {

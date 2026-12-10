@@ -85,7 +85,6 @@ type Erros = Record<string, string>
 const ABAS = [
   { id: 'lancamento', rotulo: 'Lançamento', curto: 'Lançamento' },
   { id: 'medidores', rotulo: 'Medidores', curto: 'Medidores' },
-  { id: 'mapa', rotulo: 'Mapa de calor', curto: 'Mapa' },
   { id: 'metas', rotulo: 'Metas', curto: 'Metas' },
 ] as const
 type Aba = (typeof ABAS)[number]['id']
@@ -98,7 +97,6 @@ function abaDoCampo(chave: string): Aba {
     chave.startsWith('medidor')
   )
     return 'medidores'
-  if (chave.startsWith('referencias') || chave.startsWith('limites')) return 'mapa'
   return 'metas'
 }
 
@@ -336,25 +334,6 @@ function Formulario({
           value={f[grupo][u]}
           invalid={!!erro(`${grupo}.${u}`)}
           onChange={(e) => setF((x) => ({ ...x, [grupo]: { ...x[grupo], [u]: e.target.value } }))}
-        />
-      )}
-    </Field>
-  )
-
-  const numeroSimples = (
-    chave: 'aguaMensal' | 'aguaDiario' | 'gasCozinhaDiario',
-    rotulo: string,
-    help?: string
-  ) => (
-    <Field label={rotulo} error={erro(chave)} help={help}>
-      {(p) => (
-        <Input
-          {...p}
-          inputMode="decimal"
-          autoComplete="off"
-          value={f[chave]}
-          invalid={!!erro(chave)}
-          onChange={(e) => setF((x) => ({ ...x, [chave]: e.target.value }))}
         />
       )}
     </Field>
@@ -655,48 +634,31 @@ function Formulario({
             </FormSection>
           </Tabs.Content>
 
-          <Tabs.Content value="mapa" className="flex flex-col gap-4">
-            <FormSection
-              title="Referências diárias do mapa de calor"
-              help="O consumo por dia esperado da loja. No mapa de calor, o que passa da referência fica vermelho e o que fica abaixo, verde. 0 = sem referência (sem cor)."
-            >
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                {UTILIDADES.map((u) =>
-                  numeroUtil('referencias', u, `${ROTULO_UTILIDADE[u]} (${UNIDADE[u]}/dia)`)
-                )}
-              </div>
-            </FormSection>
-
-            <FormSection
-              title="Limites de cor (%)"
-              help="A partir de quantos % de diferença para a referência a cor aparece no mapa de calor. Abaixo do limite, a célula fica sem cor. De 0 a 100."
-            >
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                {UTILIDADES.map((u) => numeroUtil('limites', u, `${ROTULO_UTILIDADE[u]} (%)`))}
-              </div>
-            </FormSection>
-          </Tabs.Content>
-
+          {/* Metas (decisão do usuário, 10/12/2026): a meta é um número FIXO por dia (a coluna
+              da antiga "referência diária"), e o mapa de calor e o selo Meta batida comparam
+              com ela. A meta em % sobre o trimestre, as "metas diárias" de água e gás e a aba
+              Mapa de calor saíram da tela; os valores seguem no formulário e são gravados como
+              estão (as colunas continuam no banco, que a tela antiga usa). */}
           <Tabs.Content value="metas" className="flex flex-col gap-4">
             <div data-tour="acompanhamento-consumo-config-metas">
               <FormSection
-                title="Metas (%)"
-                help="A meta do mês é o consumo por R$ 1.000 vendidos do último trimestre × este %. Ex.: 95 = consumir 5% menos que no último trimestre. De 0 a 100."
+                title="Meta por dia"
+                help="O consumo por dia que a loja quer não passar. O selo Meta batida e as cores da grade comparam a média por dia de cada mês (consumo ÷ dias lançados) com esta meta: acima, vermelho; abaixo, verde. 0 = sem meta (sem cor e sem selo)."
               >
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                  {UTILIDADES.map((u) => numeroUtil('metas', u, `${ROTULO_UTILIDADE[u]} (%)`))}
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 sm:items-end">
+                  {UTILIDADES.map((u) =>
+                    numeroUtil('referencias', u, `${ROTULO_UTILIDADE[u]} (${UNIDADE[u]}/dia)`)
+                  )}
                 </div>
               </FormSection>
             </div>
 
             <FormSection
-              title="Metas diárias"
-              help="Valores de referência por dia usados nas análises de água e de gás de cozinha da loja."
+              title="Tolerância de cor (%)"
+              help="Quantos % de diferença para a meta ainda ficam sem cor na grade. Ex.: 5 = até 5% acima ou abaixo da meta, sem cor. De 0 a 100."
             >
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                {numeroSimples('aguaMensal', 'Água — visão mensal (m³/dia)')}
-                {numeroSimples('aguaDiario', 'Água — visão diária (m³/dia)')}
-                {numeroSimples('gasCozinhaDiario', 'Gás de cozinha (m³/dia)')}
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                {UTILIDADES.map((u) => numeroUtil('limites', u, `${ROTULO_UTILIDADE[u]} (%)`))}
               </div>
             </FormSection>
           </Tabs.Content>

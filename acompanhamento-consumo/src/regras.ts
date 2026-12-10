@@ -51,7 +51,11 @@ export interface IndicadorUtilidade {
   trimestre: number | null
   /** (trimestre − média) ÷ média (R8). */
   evolucao: number | null
-  /** trimestre × % da meta (R9). */
+  /**
+   * Meta por dia da utilidade (unidade/dia) — a "referência diária" das configurações, que
+   * virou a meta (decisão do usuário, 10/12/2026: meta fixa, não mais trimestre × %). `null`
+   * sem meta (0 ou vazia).
+   */
   meta: number | null
   situacao: SituacaoMeta
   /** Último mês do período, `AAAA-MM`. */
@@ -80,13 +84,16 @@ export function indicadores(meses: ResumoMes[], config: Configuracoes): Indicado
   return UTILIDADES.map((u) => {
     const razoes = meses.map((m) => razao(m.consumo[u], m.faturamento))
     const { media: med, trimestre: tri, evolucao } = estatisticas(razoes)
-    const meta = tri === null ? null : tri * (config.metas[u] / 100)
+    const meta = config.referencias[u] > 0 ? config.referencias[u] : null
     const razaoMes = razoes[razoes.length - 1] ?? null
     const semServico = meses.every((m) => !m.consumo[u])
+    // Meta batida: a média por dia do último mês (consumo ÷ dias lançados — o mês em andamento
+    // vale pelos dias que já têm leitura) fica igual ou abaixo da meta por dia.
+    const porDiaMes = ultimo ? porDiaLancado(ultimo.consumo[u], ultimo.dias[u]) : null
     const situacao: SituacaoMeta =
-      semServico || razaoMes === null || meta === null
+      semServico || porDiaMes === null || meta === null
         ? 'sem-dado'
-        : razaoMes <= meta
+        : porDiaMes <= meta
           ? 'batida'
           : 'nao-batida'
     return {
@@ -100,7 +107,7 @@ export function indicadores(meses: ResumoMes[], config: Configuracoes): Indicado
       situacao,
       mes: ultimo?.mes ?? '',
       consumo: estatisticas(meses.map((m) => m.consumo[u])),
-      porDiaMes: ultimo ? porDiaLancado(ultimo.consumo[u], ultimo.dias[u]) : null,
+      porDiaMes,
       consumoDia: estatisticas(meses.map((m) => porDiaLancado(m.consumo[u], m.dias[u]))),
     }
   })

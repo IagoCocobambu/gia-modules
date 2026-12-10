@@ -26,7 +26,7 @@ export const acompanhamentoConsumoPermissions = definePermissions({
     {
       key: 'acompanhamento-consumo.configurar',
       description:
-        'Configurar a loja: modo de lançamento, relógios, medidores internos, referências, limites de cor e metas',
+        'Configurar a loja: modo de lançamento, relógios, medidores internos, meta por dia e tolerância de cor',
       groupPath: ['Controle de Qualidade', 'Acompanhamento de Consumo'],
     },
     {

@@ -23,13 +23,13 @@ import { baixarPlanilha, periodoDoArquivo, type ColunaPlanilha } from './planilh
 // Grade de resumo do Painel — proposta A (docs/artefatos/grade-resumo-propostas.html): o
 // `DataReport` do SDK, um mês por linha. Desde 10/12/2026 (proposta B de
 // docs/artefatos/grade-calculadora-propostas.html, escolha do usuário), o consumo e a
-// diferença contra a referência ficam em colunas separadas, dentro do grupo da utilidade
+// diferença contra a meta por dia ficam em colunas separadas, dentro do grupo da utilidade
 // (dois níveis de cabeçalho): a calculadora lê os dois. A cor do mapa de calor (R10) fica no
 // selo do % (o SDK não tem cor por célula), com a seta e o % em texto — a cor nunca vai sozinha.
 //
 // Com a chave **Diário** do cabeçalho (pedido do usuário, 10/12/2026), a grade vira um
 // ACORDEÃO: cada mês do período é uma linha (média por dia) que abre os dias lançados dele
-// (consumo do dia, e a diferença do dia contra a mesma referência diária). É a árvore como o
+// (consumo do dia, e a diferença do dia contra a mesma meta por dia). É a árvore como o
 // SDK documenta para o `DataReport` (linhas de mês e de dia na mesma lista, sem ordenação,
 // `getRowId` + `animateRows`, `linhaNoIntervalo` na calculadora) — o mesmo jeito da
 // `TabelaEmArvore` do dashboard-preco. Desempenho: os dias vêm de uma consulta só para o
@@ -66,7 +66,7 @@ function fmtDiaDaSemana(data: string): string {
   return `${SEMANA[d.getDay()]}, ${data.slice(8, 10)}/${data.slice(5, 7)}`
 }
 
-/** Média por dia (÷ dias lançados) contra a referência diária (R10); `null` sem dado. */
+/** Média por dia (÷ dias lançados) contra a meta por dia (R10); `null` sem dado. */
 function diferencaDoMes(m: ResumoMes, u: Utilidade, config: Configuracoes) {
   return corDoCalor(
     porDiaLancadoDe(m.consumo[u], m.dias[u]),
@@ -75,7 +75,7 @@ function diferencaDoMes(m: ResumoMes, u: Utilidade, config: Configuracoes) {
   )
 }
 
-/** O consumo de um dia contra a mesma referência diária (R10). */
+/** O consumo de um dia contra a mesma meta por dia (R10). */
 function diferencaDoDia(v: number | null, u: Utilidade, config: Configuracoes) {
   return corDoCalor(v, config.referencias[u], config.limites[u])
 }
@@ -100,7 +100,7 @@ function Consumo({ v }: { v: number | null }) {
 }
 
 /**
- * A diferença contra a referência (R10), numa coluna própria — proposta B
+ * A diferença contra a meta por dia (R10), numa coluna própria — proposta B
  * (docs/artefatos/grade-calculadora-propostas.html): a cor fica no selo do %, e o % é o
  * texto da célula, que a calculadora lê (`meta.calculadora: 'percentual'`, valor em fração).
  */
@@ -142,17 +142,17 @@ function SeloDiferenca({
 
 function situacao(cor: NonNullable<ReturnType<typeof corDoCalor>>, limite: number) {
   return cor.sentido === 'neutro'
-    ? `dentro do limite de ${limite}%`
+    ? `dentro da tolerância de ${limite}%`
     : cor.sentido === 'acima'
-      ? 'acima da referência'
-      : 'abaixo da referência'
+      ? 'acima da meta'
+      : 'abaixo da meta'
 }
 
 function CelulaDiferenca({ l, u, config }: { l: LinhaGrade; u: Utilidade; config: Configuracoes }) {
   const cor = diferencaDaLinha(l, u, config)
   if (!cor) return <span className="text-muted-foreground">{TRACO}</span>
   const un = UNIDADE[u]
-  const referencia = config.referencias[u]
+  const meta = config.referencias[u]
   if (l.tipo === 'dia')
     return (
       <SeloDiferenca
@@ -166,7 +166,7 @@ function CelulaDiferenca({ l, u, config }: { l: LinhaGrade; u: Utilidade; config
               Consumo do dia: {fmtNum(l.consumo[u])} {un}
             </span>
             <span>
-              Referência: {fmtNum(referencia)} {un}/dia
+              Meta por dia: {fmtNum(meta)} {un}/dia
             </span>
             <span>
               Diferença: {fmtPct(cor.diferenca)} ({situacao(cor, config.limites[u])})
@@ -194,7 +194,7 @@ function CelulaDiferenca({ l, u, config }: { l: LinhaGrade; u: Utilidade; config
             {dias === 1 ? 'dia lançado' : 'dias lançados'})
           </span>
           <span>
-            Referência: {fmtNum(referencia)} {un}/dia
+            Meta por dia: {fmtNum(meta)} {un}/dia
           </span>
           <span>
             Diferença: {fmtPct(cor.diferenca)} ({situacao(cor, config.limites[u])})
@@ -354,11 +354,11 @@ export function GradeResumo({
           {
             id: `${u}-ref`,
             accessorFn: (l) => diferencaDaLinha(l, u, config)?.diferenca ?? null,
-            header: 'vs ref.',
+            header: 'vs meta',
             cell: ({ row }) => <CelulaDiferenca l={row.original} u={u} config={config} />,
             meta: {
               calculadora: 'percentual',
-              label: `${ROTULO_UTILIDADE[u]} — diferença contra a referência diária`,
+              label: `${ROTULO_UTILIDADE[u]} — diferença contra a meta por dia`,
             },
           },
           ...(comRazao
@@ -428,7 +428,7 @@ export function GradeResumo({
           formato: 'numero',
         },
         {
-          titulo: `${ROTULO_UTILIDADE[u]} (vs referência)`,
+          titulo: `${ROTULO_UTILIDADE[u]} (vs meta)`,
           valor: (l) =>
             (l.mes
               ? diferencaDoMes(l.mes, u, config)
@@ -458,10 +458,10 @@ export function GradeResumo({
       contexto: [
         `Loja: ${nomeLoja}`,
         `Período: ${fmtMes(de)} a ${fmtMes(ate)}`,
-        'Razão = consumo ÷ faturamento × 1.000. vs referência = (média por dia − referência diária) ÷ referência; média por dia = consumo ÷ dias lançados. Célula vazia = sem dado (não é zero).',
+        'Razão = consumo ÷ faturamento × 1.000. vs meta = (média por dia − meta por dia) ÷ meta; média por dia = consumo ÷ dias lançados. Célula vazia = sem dado (não é zero).',
         ...(arvore
           ? [
-              'Diário: cada mês vem seguido dos dias lançados; no dia, o consumo é o do dia e o vs referência compara o dia com a referência diária.',
+              'Diário: cada mês vem seguido dos dias lançados; no dia, o consumo é o do dia e o vs meta compara o consumo do dia com a meta por dia.',
             ]
           : []),
       ],
@@ -497,8 +497,8 @@ export function GradeResumo({
               ))}
             </span>
             <span>
-              vs ref.: média por dia × referência diária (verde abaixo, vermelho acima; dentro do
-              limite, sem cor)
+              vs meta: média por dia × meta por dia (verde abaixo, vermelho acima; dentro da
+              tolerância, sem cor)
               {arvore && ' · abra o mês para ver os dias'}
             </span>
           </span>

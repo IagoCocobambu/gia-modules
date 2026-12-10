@@ -12,7 +12,7 @@
 
 A loja lança todo dia a leitura dos relógios de **energia, água, gás de cozinha e gás do ar**.
 O módulo calcula o consumo do dia, o total do mês e o **consumo para cada R$ 1.000 vendidos**,
-compara com a média do período, com o último trimestre e com a **meta** da loja, mostra o mapa
+compara com a média do período, com o último trimestre e com a **meta por dia** da loja, mostra o mapa
 de calor do mês, as **contas pagas** (faturas) com os desvios contra o ano anterior, a
 **análise de água** entre lojas e a **auditoria** de tudo o que foi alterado. As faturas podem
 ser lidas por **IA** (Gemini, do Google AI Studio): a pessoa envia o arquivo, confere o que foi
@@ -86,7 +86,17 @@ e o evento da auditoria (padrão 13). Homologação e produção usam o mesmo DW
    Consumo | Faturamento** (Consumo é o padrão)
    fica no **cabeçalho do módulo** e vale para o módulo inteiro na hora (cartões, gráfico e
    grade, sem pesquisar de novo); em Consumo, média, trimestre e evolução são do consumo, a
-   grade e o Excel ficam sem as colunas de razão, e a meta e o selo continuam os da razão.
+   grade e o Excel ficam sem as colunas de razão.
+   **Meta por dia** (decisão do usuário, 10/12/2026): a meta é um número **fixo** por dia de
+   cada utilidade (ex.: energia 1.500 kWh/dia), na aba Metas das Configurações. O selo **Meta
+   batida** compara a média por dia do último mês (consumo ÷ dias lançados) com ela, e o mapa de
+   calor da grade (coluna **vs meta**) pinta cada mês — e cada dia, no Diário — contra a mesma
+   meta, com a tolerância de cor (padrão 5%). Vale igual em Consumo e em Faturamento. Saíram da
+   tela a meta em % sobre o trimestre (uma meta que anda: a loja que bate a meta passa a ser
+   cobrada sobre um número menor todo mês), as "metas diárias" de água e gás (sem uso em
+   nenhuma conta) e a aba Mapa de calor. Sem mudança no banco: a meta por dia usa a coluna da
+   antiga referência diária, e as outras colunas continuam gravadas como estão. Aceite: meta
+   0 = sem selo e sem cor; selo e cor da grade dizem a mesma coisa para o mês.
    Aceite: trocar a chave muda os três juntos; no celular, a chave fica na barra que recolhe.
    Segunda chave **Mensal | Diário** (pedido da diretoria, 10/12/2026): em Diário, consumo do
    mês ÷ dias com consumo lançado (o handler `painel` devolve `dias` por mês e utilidade) nos
@@ -102,8 +112,8 @@ e o evento da auditoria (padrão 13). Homologação e produção usam o mesmo DW
    **Desativada nesta versão** (10/12/2026): a aba aparece apagada e não abre; o módulo começa
    pelas contas de gás. Aceite desta versão: clicar na aba não muda a tela.
 7. **Ver quem alterou**: Auditoria → filtra por tela e ação → abre o antes e o depois.
-8. **Configurar a loja**: engrenagem → 4 abas (Lançamento, Medidores — relógios de água e gás
-   e medidores de energia —, Mapa de calor, Metas) e um Salvar para todas; erro abre a aba do problema; loja sem configuração
+8. **Configurar a loja**: engrenagem → 3 abas (Lançamento, Medidores — relógios de água e gás
+   e medidores de energia —, Metas: meta por dia e tolerância de cor) e um Salvar para todas; erro abre a aba do problema; loja sem configuração
    vai de aba em aba com Próxima.
 
 ## 6. Permissões
@@ -113,7 +123,7 @@ e o evento da auditoria (padrão 13). Homologação e produção usam o mesmo DW
 | `acompanhamento-consumo.ler`        | abrir a tela: Painel, Diário, Valores de conta, Análise de Água (lojas do escopo) e Auditoria; **Exportar** e **PDF** (padrão 20) | todos que usam a tela                |
 | `acompanhamento-consumo.lancar`     | novo lançamento, editar e excluir um dia, importar planilha, trocas de medidor                                                    | gerentes e equipe das lojas          |
 | `acompanhamento-consumo.aprovar`    | enviar faturas (assistente com leitura por IA), conferir, gravar e editar as contas                                               | contas a pagar / financeiro          |
-| `acompanhamento-consumo.configurar` | configurações da loja: modo leitura × consumo, relógios, medidores internos, referências, limites de cor e metas                  | Controle de Qualidade (time central) |
+| `acompanhamento-consumo.configurar` | configurações da loja: modo leitura × consumo, relógios, medidores internos, meta por dia e tolerância de cor                     | Controle de Qualidade (time central) |
 | `acompanhamento-consumo.ler-rede`   | Análise de Água com todas as lojas da rede, além das do escopo (só leitura; nome imposto pela SDK)                                | Controle de Qualidade e diretoria    |
 
 ## 7. Dados
@@ -188,6 +198,13 @@ Fonte: **DW**, schema `acompanhamento_consumos` (as mesmas tabelas do GIA antigo
   mais lento). Faltam faturas de exemplo de **energia e água** — as de 09/12/2026 são todas de
   gás. A biblioteca de PDF pesa ≈ 500 kB (gzip) num pedaço separado, carregado só ao ler o
   primeiro PDF; conferir no `gia pack` se a regra de tamanho conta só o bundle inicial.
+- **Pergunta aos gestores — meta da loja (a fazer)**: hoje a meta compara a loja **com ela
+  mesma** (o que se espera de consumo por dia daquela loja). Perguntar aos gestores, depois de
+  um tempo de uso: (1) a meta deve continuar por loja ou existir uma **referência de nível** da
+  rede (lojas parecidas, por m² ou por cliente)? (2) deve haver uma meta **por R$ 1.000 de
+  faturamento**, além da meta de consumo? (exigiria coluna nova no banco, hoje fora de
+  questão); (3) a meta deve mudar com a estação (verão × inverno no ar e na energia)? (4)
+  quem define e revisa a meta de cada loja, e de quanto em quanto tempo?
 - **Questionamentos ao SDK em aberto**: Q-03 (leitura da rede por Empresa), Q-01 (histórico em banco externo), Q-02 (leitura de
   arquivo por IA), Q-04 (assistente passo a passo e prévia do arquivo) e Q-05 (mês vazio no `DatePicker`) — `docs/questionamentos-sdk/`.
   A escolha **Compra de energia** guardada no navegador usa o `createPersistedStore` do SDK,
@@ -243,7 +260,8 @@ conta (enviar faturas) → Análise de Água → Auditoria. Ver `src/tour.ts`.
 - [ ] Pesquisa exige loja e período de até 12 meses, sem passar do mês atual; no celular a
       barra recolhe ao pesquisar e a seta reabre (padrão 1); fora do celular, com resultado,
       a barra vira uma linha (padrão 8).
-- [ ] Painel: os números batem com o exemplo do conceito (R6–R9); mês sem lançamento fica
+- [ ] Painel: os números batem com o exemplo do conceito (R6–R9); selo e cor da grade comparam a
+      média por dia com a meta por dia; mês sem lançamento fica
       sem dado (não zero); faturamento ausente é avisado e a razão fica vazia (R24).
 - [ ] Diário: consumo em 24 h e evolução como R1–R3; relógios somados (R4); com os medidores
       internos de energia ligados, o total de energia é a soma deles (campo do total à vista,
