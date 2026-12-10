@@ -416,7 +416,7 @@ export function AbaValores({ consulta, onTotalRegistros }: PropsAba) {
   let conteudo
   if (q.error) {
     conteudo = (
-      <div className="flex min-h-0 flex-1 justify-center overflow-y-auto px-4 py-12">
+      <div className="custom-scrollbar flex min-h-0 flex-1 justify-center overflow-y-auto px-4 py-12">
         <MensagemErro
           erro={q.error}
           origem="Contas da loja"

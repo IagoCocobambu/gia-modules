@@ -599,7 +599,7 @@ export function AssistenteFaturas({ empresaId, nomeLoja, arquivos, onClose }: Pr
           </div>
           <div
             className={cn(
-              'min-h-0 flex-1 overflow-y-auto p-1',
+              'custom-scrollbar min-h-0 flex-1 overflow-y-auto p-1',
               ver === 'campos' ? 'block' : 'hidden',
               'md:block'
             )}
@@ -1093,7 +1093,7 @@ function Revisao({
 }: PropsRevisao) {
   return (
     <div
-      className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-1"
+      className="custom-scrollbar flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-1"
       data-tour="acompanhamento-consumo-assistente-revisar"
     >
       {pendentes.length > 0 && (

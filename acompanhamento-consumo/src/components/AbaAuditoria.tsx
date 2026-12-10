@@ -209,7 +209,7 @@ export function AbaAuditoria({ consulta, onTotalRegistros }: PropsAba) {
 
   if (q.error) {
     return (
-      <div className="flex min-h-0 flex-1 justify-center overflow-y-auto px-4 py-12">
+      <div className="custom-scrollbar flex min-h-0 flex-1 justify-center overflow-y-auto px-4 py-12">
         <MensagemErro
           erro={q.error}
           origem="Auditoria da loja"

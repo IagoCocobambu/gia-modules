@@ -438,7 +438,7 @@ export function ContaDialog({
           className="flex min-w-0 flex-col gap-4"
         >
           {/* Se as abas não couberem (celular estreito), a lista rola para o lado. */}
-          <div className="-mx-1 overflow-x-auto px-1 pb-0.5">
+          <div className="custom-scrollbar -mx-1 overflow-x-auto px-1 pb-0.5">
             <Tabs.List aria-label="Faturas da conta">
               {ABAS.map((a) => (
                 <Tabs.Trigger key={a.id} value={a.id}>

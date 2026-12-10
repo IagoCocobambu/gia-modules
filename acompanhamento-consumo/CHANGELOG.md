@@ -90,8 +90,11 @@ do DW (`acompanhamento_consumos`).
   **Mercado livre** — no lugar do switch: aparece o par de cada uma marcada (uma, outra ou as
   duas; ao menos uma). A escolha fica no navegador (`createPersistedStore` do SDK) e vale para a próxima conta
   nova; conta já gravada abre com o que tem. Só a energia; água e gás não mudam.
-- Barras de rolagem finas (~4 px, sem setas) no módulo inteiro: tabelas, abas, gráficos,
-  janelas e listas suspensas (a `ROLAGEM_FINA` do Plano de Adega).
+- Barra de rolagem do SDK (padrão 22, decisão do usuário em 10/12/2026): a `custom-scrollbar`
+  do `@gia-cb/ui` em toda área do módulo que rola (o `DataReport` já a usa desde a alpha.73).
+  Saíram a `ROLAGEM_FINA` e o CSS das janelas (`CSS_ROLAGEM_FINA_JANELAS`). O canto entre as
+  duas barras fica transparente no `WidthFrame` até o SDK pintá-lo
+  (`dashboard-preco/docs/questionamentos-sdk/Q-03`).
 - **Ler de novo** também na fatura já lida (embaixo dos campos); se a pessoa já mudou ou
   preencheu algum campo, a tela pergunta antes de trocar pelo que a IA ler.
 - Faturamento ausente é avisado, não mostrado como zero.

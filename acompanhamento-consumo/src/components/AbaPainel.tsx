@@ -87,7 +87,7 @@ export function AbaPainel({ consulta, medida, escala, compacto, onTotalRegistros
 
   if (q.error) {
     return (
-      <div className="flex min-h-0 flex-1 justify-center overflow-y-auto px-4 py-12">
+      <div className="custom-scrollbar flex min-h-0 flex-1 justify-center overflow-y-auto px-4 py-12">
         <MensagemErro
           erro={q.error}
           origem="Painel da loja"
@@ -99,7 +99,10 @@ export function AbaPainel({ consulta, medida, escala, compacto, onTotalRegistros
 
   if (!dados) {
     return (
-      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto" aria-busy="true">
+      <div
+        className="custom-scrollbar flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto"
+        aria-busy="true"
+      >
         <CardsSkeleton count={4} />
         <Skeleton className="h-64 w-full shrink-0 rounded-xl" />
         <TableSkeleton rows={6} columns={6} />
@@ -122,7 +125,7 @@ export function AbaPainel({ consulta, medida, escala, compacto, onTotalRegistros
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pb-1">
+    <div className="custom-scrollbar flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pb-1">
       {semFaturamento.length > 0 && (
         <AvisoSemFaturamento meses={semFaturamento} total={meses.length} />
       )}

@@ -350,7 +350,7 @@ export function AbaAnaliseAgua({ consulta, compacto, onTotalRegistros }: PropsAb
         description="Use o filtro de lojas acima para escolher quais lojas entram na comparação."
       />
     ) : q.error ? (
-      <div className="flex min-h-0 flex-1 justify-center overflow-y-auto px-4 py-12">
+      <div className="custom-scrollbar flex min-h-0 flex-1 justify-center overflow-y-auto px-4 py-12">
         <MensagemErro
           erro={q.error}
           origem="Análise de Água"
@@ -473,7 +473,12 @@ export function AbaAnaliseAgua({ consulta, compacto, onTotalRegistros }: PropsAb
   // No celular a aba rola inteira (os cartões de total e a lista de lojas); no monitor, a
   // tabela ocupa a altura que sobra e rola por dentro.
   return (
-    <div className={cn('flex min-h-0 flex-1 flex-col gap-3', compacto && 'overflow-y-auto')}>
+    <div
+      className={cn(
+        'flex min-h-0 flex-1 flex-col gap-3',
+        compacto && 'custom-scrollbar overflow-y-auto'
+      )}
+    >
       <div
         className={cn(
           'flex shrink-0 gap-2',

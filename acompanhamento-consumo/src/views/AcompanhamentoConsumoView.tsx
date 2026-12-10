@@ -10,7 +10,6 @@ import {
   TourReplayButton,
   WidthFrame,
 } from '@gia-cb/ui'
-import { cn } from '@gia-cb/ui/cn'
 import { useTourReplayTrigger } from '@gia-cb/sdk/modules'
 import { useCanAccess, useCanAccessState } from '@gia-cb/sdk/permissions'
 import { useLojas } from '../api/acompanhamento-consumo'
@@ -22,16 +21,7 @@ import { AbaValores } from '../components/AbaValores'
 import { ConfiguracoesDialog } from '../components/ConfiguracoesDialog'
 import { FiltrosBar, type FiltrosValor } from '../components/FiltrosBar'
 import { MensagemErro } from '../components/MensagemErro'
-import {
-  ABAS,
-  CSS_ROLAGEM_FINA_JANELAS,
-  MAX_MESES,
-  mesAtualSP,
-  mesesDoPeriodo,
-  MODULE_ID,
-  ROLAGEM_FINA,
-  somarMeses,
-} from '../helpers'
+import { ABAS, MAX_MESES, mesAtualSP, mesesDoPeriodo, MODULE_ID, somarMeses } from '../helpers'
 import type { AbaId, Consulta, Escala, Medida, PropsAba } from '../types'
 
 /** Abaixo desta largura (px) da área do módulo, a tela usa o layout de celular. */
@@ -164,7 +154,7 @@ export function AcompanhamentoConsumoView() {
   }
   if (!podeVer) {
     return (
-      <WidthFrame className={cn('h-[calc(100vh-6.5rem)] md:h-[calc(100vh-7.5rem)]', ROLAGEM_FINA)}>
+      <WidthFrame className="h-[calc(100vh-6.5rem)] md:h-[calc(100vh-7.5rem)]">
         <EmptyState
           icon={Lock}
           title="Sem acesso"
@@ -178,7 +168,7 @@ export function AcompanhamentoConsumoView() {
   let conteudo
   if (lojas.error) {
     conteudo = (
-      <div className="flex min-h-0 flex-1 justify-center overflow-y-auto px-4 py-12">
+      <div className="custom-scrollbar flex min-h-0 flex-1 justify-center overflow-y-auto px-4 py-12">
         <MensagemErro
           erro={lojas.error}
           origem="Lista de lojas"
@@ -225,13 +215,11 @@ export function AcompanhamentoConsumoView() {
 
   return (
     <WidthFrame
-      className={cn(
-        'flex h-[calc(100vh-6.5rem)] flex-col gap-3 md:h-[calc(100vh-7.5rem)]',
-        ROLAGEM_FINA
-      )}
+      // O canto entre as duas barras: a `custom-scrollbar` do SDK não o pinta e, no tema escuro,
+      // fica um quadrado branco no canto do `DataReport` (dashboard-preco Q-03).
+      // Apagar a classe quando o SDK pintar o canto.
+      className="flex h-[calc(100vh-6.5rem)] flex-col gap-3 md:h-[calc(100vh-7.5rem)] [&_*::-webkit-scrollbar-corner]:bg-transparent"
     >
-      {/* Rolagem fina também nas janelas e listas, que abrem fora deste contêiner. */}
-      <style>{CSS_ROLAGEM_FINA_JANELAS}</style>
       <FiltrosBar
         value={filtros}
         onValueChange={setFiltros}

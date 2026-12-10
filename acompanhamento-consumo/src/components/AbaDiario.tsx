@@ -377,7 +377,7 @@ export function AbaDiario({ consulta, compacto, onTotalRegistros }: PropsAba) {
   )
 
   const estadoVazio = q.error ? (
-    <div className="flex min-h-0 flex-1 justify-center overflow-y-auto px-4 py-12">
+    <div className="custom-scrollbar flex min-h-0 flex-1 justify-center overflow-y-auto px-4 py-12">
       <MensagemErro
         erro={q.error}
         origem={`Diário de ${fmtMes(mes)}`}
