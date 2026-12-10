@@ -79,7 +79,10 @@ e o evento da auditoria (padrão 13). Homologação e produção usam o mesmo DW
    **Cadastrar** na linha pendente → mês de pagamento no alto e uma aba por utilidade
    (Energia, Água, Gás de cozinha, Gás do ar); a conta nova vai de aba em aba com **Próxima**
    até **Salvar conta**; erro abre a aba do problema.
-5. **Acompanhar a meta**: Painel → cartões e grade do período.
+5. **Acompanhar a meta**: Painel → cartões e grade do período. Cada cartão mostra, em
+   negrito, o **consumo do mês** e o **consumo do último dia lançado** (com a data); o gráfico
+   troca entre **Por R$ 1.000** e **Consumo** do mês, e a frase embaixo dele traz os dois
+   consumos (pedido da diretoria, 10/12/2026).
 6. **Comparar a água da rede**: Análise de Água → escolhe as lojas → Variação ou Redução.
    **Desativada nesta versão** (10/12/2026): a aba aparece apagada e não abre; o módulo começa
    pelas contas de gás. Aceite desta versão: clicar na aba não muda a tela.

@@ -9,15 +9,17 @@ import {
   fmtPct,
   fmtQtd,
   ROTULO_UTILIDADE,
+  UNIDADE,
   UTILIDADES,
   type Utilidade,
 } from '../helpers'
 import { razao } from '../regras'
-import type { ResumoMes } from '../types'
+import type { DiaConsumo, PorUtilidade, ResumoMes } from '../types'
 import { LinhasNoTempo, type MesDaLinha, type SerieDeLinha } from './graficos/LinhasNoTempo'
 import { Dica } from './Dica'
 import {
   DICA_PAINEL,
+  fmtDiaMes,
   fmtRazao,
   ROTULO_CURTO,
   rotuloDoPeriodo,
@@ -28,8 +30,32 @@ import {
 // (consumo ÷ faturamento × 1.000), o período contra o mesmo período do ano anterior, um eixo.
 // O desenho é a cópia idêntica da `LinhasNoTempo` do `dashboard-contas` (padrão 16); o cartão,
 // o seletor, a legenda e a linha de leitura são do módulo. Mês sem dado fica sem ponto.
+// A chave "Por R$ 1.000 | Consumo" (pedido da diretoria, 10/12/2026) troca a linha pela soma
+// do consumo do mês, na unidade da utilidade; a linha de leitura mostra o consumo do mês e o
+// do último dia lançado nos dois modos.
+
+type Medida = 'razao' | 'consumo'
+const ROTULO_MEDIDA: Record<Medida, string> = { razao: 'Por R$ 1.000', consumo: 'Consumo' }
+
+function valorDoMes(m: ResumoMes | undefined, u: Utilidade, medida: Medida): number | null {
+  if (!m) return null
+  return medida === 'razao' ? razao(m.consumo[u], m.faturamento) : m.consumo[u]
+}
 
 const RAZAO_FMT = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 4 })
+
+// Consumo no eixo e no ponto: o eixo da `LinhasNoTempo` (cópia, padrão 16) tem largura fixa,
+// e "200.000,00" não cabe. De 10 mil para cima, abreviado ("12,3 mil"); os números exatos
+// ficam na linha de leitura e na grade.
+const CONSUMO_CURTO = new Intl.NumberFormat('pt-BR', {
+  notation: 'compact',
+  maximumFractionDigits: 1,
+})
+const CONSUMO_FMT = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 })
+function formatarConsumo(v: number | null): string {
+  if (v === null || !Number.isFinite(v)) return '—'
+  return Math.abs(v) >= 10_000 ? CONSUMO_CURTO.format(v) : CONSUMO_FMT.format(v)
+}
 
 function formatar(v: number | null): string {
   return v === null || !Number.isFinite(v) ? '—' : RAZAO_FMT.format(v)
@@ -39,13 +65,16 @@ interface Props {
   meses: ResumoMes[]
   /** O mesmo mês, um ano antes (pela chave `AAAA-MM`). */
   anteriores: Map<string, ResumoMes>
+  /** Último dia lançado de cada utilidade no último mês do período. */
+  ultimoDia: PorUtilidade<DiaConsumo | null>
   de: string
   ate: string
   compacto: boolean
 }
 
-export function GraficoRazao({ meses, anteriores, de, ate, compacto }: Props) {
+export function GraficoRazao({ meses, anteriores, ultimoDia, de, ate, compacto }: Props) {
   const [u, setU] = useState<Utilidade>('energia')
+  const [medida, setMedida] = useState<Medida>('razao')
 
   const eixoMeses = useMemo<MesDaLinha[]>(
     () => meses.map((m) => ({ rotulo: fmtMes(m.mes), noPeriodo: false })),
@@ -56,18 +85,15 @@ export function GraficoRazao({ meses, anteriores, de, ate, compacto }: Props) {
       {
         id: 'atual',
         nome: 'Período atual',
-        valores: meses.map((m) => razao(m.consumo[u], m.faturamento)),
+        valores: meses.map((m) => valorDoMes(m, u, medida)),
       },
       {
         id: 'anterior',
         nome: 'Ano anterior',
-        valores: meses.map((m) => {
-          const a = anteriores.get(anoAnterior(m.mes))
-          return a ? razao(a.consumo[u], a.faturamento) : null
-        }),
+        valores: meses.map((m) => valorDoMes(anteriores.get(anoAnterior(m.mes)), u, medida)),
       },
     ],
-    [meses, anteriores, u]
+    [meses, anteriores, u, medida]
   )
 
   const temDado = series.some((s) => s.valores.some((v) => v !== null))
@@ -75,8 +101,11 @@ export function GraficoRazao({ meses, anteriores, de, ate, compacto }: Props) {
   // Linha de leitura: o último mês do período, com o consumo e o faturamento escritos.
   const ultimo = meses[meses.length - 1]
   const antUltimo = ultimo ? anteriores.get(anoAnterior(ultimo.mes)) : undefined
-  const rAtual = ultimo ? razao(ultimo.consumo[u], ultimo.faturamento) : null
-  const rAnterior = antUltimo ? razao(antUltimo.consumo[u], antUltimo.faturamento) : null
+  const rAtual = valorDoMes(ultimo, u, medida)
+  const rAnterior = valorDoMes(antUltimo, u, medida)
+  const fmtValor = (v: number | null) =>
+    medida === 'razao' ? `${fmtRazao(v)} ${unidadeDaRazao(u)}` : fmtQtd(v, u)
+  const dia = ultimoDia[u]
   const variacao =
     rAtual !== null && rAnterior !== null && rAnterior > 0 ? (rAtual - rAnterior) / rAnterior : null
 
@@ -90,25 +119,40 @@ export function GraficoRazao({ meses, anteriores, de, ate, compacto }: Props) {
     >
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
-          <Dica content={DICA_PAINEL.grafico}>
+          <Dica content={medida === 'razao' ? DICA_PAINEL.grafico : DICA_PAINEL.graficoConsumo}>
             <h2
               tabIndex={0}
               className="w-fit rounded-sm text-sm font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              {ROTULO_UTILIDADE[u]} por R$ 1.000 vendidos
+              {medida === 'razao'
+                ? `${ROTULO_UTILIDADE[u]} por R$ 1.000 vendidos`
+                : `Consumo de ${ROTULO_UTILIDADE[u].toLowerCase()} por mês`}
             </h2>
           </Dica>
           <p className="text-xs text-muted-foreground">
-            {unidadeDaRazao(u)} · {periodoAtual} × {periodoAnterior}
+            {medida === 'razao' ? unidadeDaRazao(u) : UNIDADE[u]} · {periodoAtual} ×{' '}
+            {periodoAnterior}
           </p>
         </div>
-        <SegmentedControl
-          value={u}
-          onChange={setU}
-          ariaLabel="Utilidade do gráfico"
-          className={cn(compacto && 'w-full')}
-          options={UTILIDADES.map((x) => ({ value: x, label: ROTULO_CURTO[x] }))}
-        />
+        <div className={cn('flex flex-wrap items-center gap-2', compacto && 'w-full flex-col')}>
+          <SegmentedControl
+            value={medida}
+            onChange={setMedida}
+            ariaLabel="O que o gráfico mostra"
+            className={cn(compacto && 'w-full')}
+            options={(['razao', 'consumo'] as const).map((x) => ({
+              value: x,
+              label: ROTULO_MEDIDA[x],
+            }))}
+          />
+          <SegmentedControl
+            value={u}
+            onChange={setU}
+            ariaLabel="Utilidade do gráfico"
+            className={cn(compacto && 'w-full')}
+            options={UTILIDADES.map((x) => ({ value: x, label: ROTULO_CURTO[x] }))}
+          />
+        </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
@@ -138,7 +182,7 @@ export function GraficoRazao({ meses, anteriores, de, ate, compacto }: Props) {
         <LinhasNoTempo
           meses={eixoMeses}
           series={series}
-          formatar={formatar}
+          formatar={medida === 'razao' ? formatar : formatarConsumo}
           altura={compacto ? 210 : 230}
         />
       ) : (
@@ -146,17 +190,18 @@ export function GraficoRazao({ meses, anteriores, de, ate, compacto }: Props) {
           className="flex items-center justify-center rounded-lg border border-dashed border-border px-4 text-center text-sm text-muted-foreground"
           style={{ height: compacto ? 210 : 230 }}
         >
-          Sem razão para desenhar: falta o consumo de {ROTULO_UTILIDADE[u].toLowerCase()} ou o
-          faturamento em todos os meses dos dois períodos.
+          {medida === 'razao'
+            ? `Sem razão para desenhar: falta o consumo de ${ROTULO_UTILIDADE[u].toLowerCase()} ou o faturamento em todos os meses dos dois períodos.`
+            : `Sem consumo para desenhar: nenhum mês dos dois períodos tem lançamento de ${ROTULO_UTILIDADE[u].toLowerCase()}.`}
         </div>
       )}
 
       {ultimo && (
         <p className="text-xs tabular-nums text-muted-foreground">
           <span className="font-medium text-foreground">{fmtMes(ultimo.mes)}</span>:{' '}
-          {fmtRazao(rAtual)} {unidadeDaRazao(u)}
+          {fmtValor(rAtual)}
           {' · '}
-          {fmtMes(anoAnterior(ultimo.mes))}: {fmtRazao(rAnterior)}
+          {fmtMes(anoAnterior(ultimo.mes))}: {fmtValor(rAnterior)}
           {variacao !== null && (
             <>
               {' '}
@@ -169,8 +214,10 @@ export function GraficoRazao({ meses, anteriores, de, ate, compacto }: Props) {
               )
             </>
           )}
-          {' · consumo '}
-          {fmtQtd(ultimo.consumo[u], u)}
+          {' · consumo do mês '}
+          <span className="font-medium text-foreground">{fmtQtd(ultimo.consumo[u], u)}</span>
+          {dia ? ` · consumo em ${fmtDiaMes(dia.data)} ` : ' · consumo do dia '}
+          <span className="font-medium text-foreground">{fmtQtd(dia?.consumo, u)}</span>
           {' · faturamento '}
           {ultimo.faturamento === null ? 'não veio' : fmtMoeda(ultimo.faturamento)}
         </p>

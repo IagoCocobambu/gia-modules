@@ -2,13 +2,14 @@ import type { ReactNode } from 'react'
 import { ArrowDownRight, ArrowUpRight, CircleCheck, CircleMinus, CircleX } from 'lucide-react'
 import { Badge, StatCard, type BadgeProps } from '@gia-cb/ui'
 import { cn } from '@gia-cb/ui/cn'
-import { fmtMes, fmtPct, fmtQtd, ROTULO_UTILIDADE, TRACO } from '../helpers'
+import { fmtPct, fmtQtd, ROTULO_UTILIDADE, TRACO } from '../helpers'
 import type { IndicadorUtilidade, SituacaoMeta } from '../regras'
-import type { Configuracoes } from '../types'
+import type { Configuracoes, DiaConsumo } from '../types'
 import { Dica } from './Dica'
 import {
   COR_UTILIDADE,
   DICA_PAINEL,
+  fmtDiaMes,
   fmtRazao,
   ICONE_UTILIDADE,
   unidadeDaRazao,
@@ -17,7 +18,8 @@ import {
 // Cartões do Painel — proposta B (docs/artefatos/cartoes-painel-propostas.html): o
 // `StatCard` do SDK como ele vem (ícone + razão do mês) e, logo abaixo, os detalhes (total,
 // média, trimestre, evolução, meta) e o selo de meta no `Badge` do SDK. Nada depende da
-// dica: os seis números e o selo ficam à vista, também no toque.
+// dica: os números e o selo ficam à vista, também no toque. O consumo do mês e o do último dia
+// lançado vêm primeiro, em negrito (pedido da diretoria, 10/12/2026).
 
 const SELO: Record<
   SituacaoMeta,
@@ -29,7 +31,7 @@ const SELO: Record<
 }
 
 const LINHA =
-  'grid grid-cols-[minmax(0,6.5rem)_minmax(0,1fr)] items-baseline gap-x-2 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+  'grid grid-cols-[minmax(0,8rem)_minmax(0,1fr)] items-baseline gap-x-2 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
 
 function Detalhe({
   rotulo,
@@ -71,7 +73,15 @@ function Evolucao({ v }: { v: number | null }) {
   )
 }
 
-function Cartao({ ind, config }: { ind: IndicadorUtilidade; config: Configuracoes }) {
+function Cartao({
+  ind,
+  config,
+  dia,
+}: {
+  ind: IndicadorUtilidade
+  config: Configuracoes
+  dia: DiaConsumo | null
+}) {
   const u = ind.utilidade
   const selo = SELO[ind.situacao]
   const IconeSelo = selo.icone
@@ -95,10 +105,16 @@ function Cartao({ ind, config }: { ind: IndicadorUtilidade; config: Configuracoe
       <div className="flex min-w-0 flex-col gap-2 rounded-xl border border-border bg-surface px-3 py-2.5 shadow-sm">
         <dl className="flex flex-col gap-1">
           <Detalhe
-            rotulo={`total de ${ind.mes ? fmtMes(ind.mes) : 'mês'}`}
-            valor={fmtQtd(ind.totalMes, u)}
+            rotulo="consumo do mês"
+            valor={<span className="font-semibold">{fmtQtd(ind.totalMes, u)}</span>}
             dica={DICA_PAINEL.total}
-            aria={`Total do mês: ${fmtQtd(ind.totalMes, u)}`}
+            aria={`Consumo do mês: ${fmtQtd(ind.totalMes, u)}`}
+          />
+          <Detalhe
+            rotulo={dia ? `consumo em ${fmtDiaMes(dia.data)}` : 'consumo do dia'}
+            valor={<span className="font-semibold">{fmtQtd(dia?.consumo, u)}</span>}
+            dica={DICA_PAINEL.dia}
+            aria={`Consumo do último dia lançado${dia ? `, ${fmtDiaMes(dia.data)}` : ''}: ${fmtQtd(dia?.consumo, u)}`}
           />
           <Detalhe
             rotulo="média do período"
@@ -144,15 +160,17 @@ function Cartao({ ind, config }: { ind: IndicadorUtilidade; config: Configuracoe
 interface Props {
   indicadores: IndicadorUtilidade[]
   config: Configuracoes
+  /** Último dia lançado de cada utilidade no último mês do período. */
+  ultimoDia: Record<IndicadorUtilidade['utilidade'], DiaConsumo | null>
 }
 
 /** Os quatro cartões, um por utilidade: 4 lado a lado no monitor, 2 × 2 e 1 por linha no celular. */
-export function CartoesPainel({ indicadores, config }: Props) {
+export function CartoesPainel({ indicadores, config, ultimoDia }: Props) {
   return (
     <div className="@container">
       <div className="grid grid-cols-1 gap-3 @sm:grid-cols-2 @4xl:grid-cols-4">
         {indicadores.map((ind) => (
-          <Cartao key={ind.utilidade} ind={ind} config={config} />
+          <Cartao key={ind.utilidade} ind={ind} config={config} dia={ultimoDia[ind.utilidade]} />
         ))}
       </div>
     </div>

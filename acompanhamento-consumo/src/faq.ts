@@ -53,6 +53,11 @@ faturamento → 669,99 ÷ 612.000 × 1.000 = **1,0948 m³ por R$ 1.000**.
 ## Os números de cada cartão
 
 - **Razão do mês**: a do último mês do período.
+- **Consumo do mês** (em negrito): a soma dos consumos lançados no Diário no último mês do
+  período, na unidade da utilidade (kWh, m³).
+- **Consumo em dd/mm** (em negrito): o consumo do **último dia lançado** no Diário nesse mês;
+  o rótulo diz qual dia. Leitura sem a do dia anterior não tem consumo e não conta. Sem
+  nenhum dia lançado no mês, aparece **—**.
 - **Média**: média simples das razões dos meses do período (mês sem lançamento não entra).
 - **Último trimestre**: média das razões dos três últimos meses do período.
 - **Evolução**: (último trimestre − média) ÷ média. Negativa = a loja está gastando menos do
@@ -67,7 +72,12 @@ Exemplo: trimestre 1,1258 × 95% = meta 1,0695; razão do mês 1,0948 é maior �
 ## Gráfico
 
 Mostra a razão de cada mês do período (linha forte) contra os mesmos meses do ano anterior
-(linha clara). Escolha a utilidade acima do gráfico.
+(linha clara). Escolha a utilidade acima do gráfico. A chave **Por R$ 1.000 | Consumo** troca
+a linha: **Consumo** mostra quanto a loja consumiu em cada mês (kWh, m³), também contra o ano
+anterior. No eixo, valores de 10 mil para cima aparecem abreviados ("12,3 mil").
+
+A frase embaixo do gráfico traz o último mês do período: o valor contra o do ano anterior,
+o **consumo do mês**, o **consumo do último dia lançado** e o faturamento.
 A linha cheia é o período pesquisado; a tracejada, o mesmo mês do ano anterior. Mês sem
 lançamento ou sem faturamento fica sem ponto, e a linha é interrompida.
 

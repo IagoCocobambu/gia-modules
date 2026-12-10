@@ -45,6 +45,11 @@ export function rotuloDoPeriodo(de: string, ate: string): string {
   return `${fmtMes(de)}–${fmtMes(ate)}`
 }
 
+/** `2026-12-09` → `09/12`. */
+export function fmtDiaMes(iso: string): string {
+  return `${iso.slice(8, 10)}/${iso.slice(5, 7)}`
+}
+
 /** Junta uma lista em português: "jan/2026, fev/2026 e mar/2026". */
 export function listaEmPortugues(itens: string[]): string {
   if (itens.length <= 1) return itens[0] ?? TRACO
@@ -56,7 +61,8 @@ export function listaEmPortugues(itens: string[]): string {
 export const DICA_PAINEL = {
   razao:
     'Razão do mês = consumo do mês ÷ faturamento do mês × 1.000: quanto a loja consumiu para cada R$ 1.000 vendidos. Fica vazia quando o faturamento do mês não veio.',
-  total: 'Total do mês = soma dos consumos lançados no Diário no último mês do período.',
+  total: 'Consumo do mês = soma dos consumos lançados no Diário no último mês do período.',
+  dia: 'Consumo do último dia lançado no Diário, no último mês do período (o dia aparece no rótulo). Leitura sem a do dia anterior não tem consumo e não conta.',
   media:
     'Média = média simples das razões dos meses do período. Mês sem lançamento ou sem faturamento fica fora da conta (não conta como zero).',
   trimestre: 'Último trimestre = média das razões dos três últimos meses do período.',
@@ -67,6 +73,8 @@ export const DICA_PAINEL = {
   selo: 'Meta batida quando a razão do último mês fica igual ou abaixo da meta. Sem dado quando falta o consumo ou o faturamento do último mês, ou quando a loja não tem lançamento dessa utilidade no período.',
   grafico:
     'Cada ponto é a razão do mês (consumo ÷ faturamento × 1.000). A linha cheia é o período pesquisado; a tracejada, o mesmo mês do ano anterior. Mês sem lançamento ou sem faturamento fica sem ponto (a linha é interrompida).',
+  graficoConsumo:
+    'Cada ponto é o consumo do mês (soma do Diário), na unidade da utilidade. A linha cheia é o período pesquisado; a tracejada, o mesmo mês do ano anterior. Mês sem lançamento fica sem ponto.',
   calor:
     'A cor compara a média por dia do mês (total ÷ dias do mês) com a referência diária da loja. Dentro do limite (padrão 5%), sem cor; acima da referência, vermelho; abaixo, verde. A cor fica mais forte até 20 pontos além do limite. Sem referência, sem cor.',
   faturamentoAusente:

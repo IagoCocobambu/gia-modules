@@ -148,12 +148,19 @@ export function AbaPainel({ consulta, compacto, onTotalRegistros }: PropsAba) {
           </Dica>
         </div>
         <Recolhivel visivel={totaisAbertos}>
-          <CartoesPainel indicadores={inds} config={dados.config} />
+          <CartoesPainel indicadores={inds} config={dados.config} ultimoDia={dados.ultimoDia} />
         </Recolhivel>
       </section>
 
       <div className="shrink-0" data-tour="acompanhamento-consumo-grafico">
-        <GraficoRazao meses={meses} anteriores={anteriores} de={de} ate={ate} compacto={compacto} />
+        <GraficoRazao
+          meses={meses}
+          anteriores={anteriores}
+          ultimoDia={dados.ultimoDia}
+          de={de}
+          ate={ate}
+          compacto={compacto}
+        />
       </div>
 
       <div className="shrink-0" data-tour="acompanhamento-consumo-grade">

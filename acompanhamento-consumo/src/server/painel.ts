@@ -52,10 +52,18 @@ interface Configuracoes {
   atualizadoEm: string | null
 }
 
+/** Consumo do último dia lançado de uma utilidade no último mês do período. */
+interface DiaConsumo {
+  /** `AAAA-MM-DD` */
+  data: string
+  consumo: number
+}
+
 interface Resposta {
   meses: ResumoMes[]
   anteriores: ResumoMes[]
   config: Configuracoes
+  ultimoDia: PorUtilidade<DiaConsumo | null>
 }
 
 type Linha = Record<string, unknown>
@@ -233,7 +241,9 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
       const db = (await getDbClient()) as unknown as Sql
       const inicio = Number(anteriores[0].slice(0, 4)) * 100 + Number(anteriores[0].slice(5))
       const fim = Number(ate.slice(0, 4)) * 100 + Number(ate.slice(5))
-      const [config, resumos, doDiario] = await Promise.all([
+      const anoFim = Number(ate.slice(0, 4))
+      const mesFim = Number(ate.slice(5))
+      const [config, resumos, doDiario, dias] = await Promise.all([
         lerConfig(db, loc),
         db<Linha[]>`
           SELECT ano, mes, energia, agua, gas_cozinha, gas_ar_cond, faturamento
@@ -250,6 +260,32 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
             FROM acompanhamento_consumos.consumo_diario
            WHERE loc_ref = ${loc} AND ano * 100 + mes BETWEEN ${inicio} AND ${fim}
            GROUP BY ano, mes`,
+        // Último dia com consumo de cada utilidade no último mês do período (o "consumo do
+        // dia" dos cartões e do gráfico). Um SELECT por coluna: cada utilidade tem o seu dia.
+        db<Linha[]>`
+          (SELECT 'energia' AS u, data_registro::text AS data, energia_consumo AS consumo
+             FROM acompanhamento_consumos.consumo_diario
+            WHERE loc_ref = ${loc} AND ano = ${anoFim} AND mes = ${mesFim}
+              AND energia_consumo IS NOT NULL
+            ORDER BY dia DESC LIMIT 1)
+          UNION ALL
+          (SELECT 'agua', data_registro::text, agua_consumo
+             FROM acompanhamento_consumos.consumo_diario
+            WHERE loc_ref = ${loc} AND ano = ${anoFim} AND mes = ${mesFim}
+              AND agua_consumo IS NOT NULL
+            ORDER BY dia DESC LIMIT 1)
+          UNION ALL
+          (SELECT 'gasCozinha', data_registro::text, gas_cozinha_consumo
+             FROM acompanhamento_consumos.consumo_diario
+            WHERE loc_ref = ${loc} AND ano = ${anoFim} AND mes = ${mesFim}
+              AND gas_cozinha_consumo IS NOT NULL
+            ORDER BY dia DESC LIMIT 1)
+          UNION ALL
+          (SELECT 'gasAr', data_registro::text, gas_ar_consumo
+             FROM acompanhamento_consumos.consumo_diario
+            WHERE loc_ref = ${loc} AND ano = ${anoFim} AND mes = ${mesFim}
+              AND gas_ar_consumo IS NOT NULL
+            ORDER BY dia DESC LIMIT 1)`,
       ])
       const chave = (l: Linha) => `${Number(l.ano)}-${pad(Number(l.mes))}`
       const porMes = new Map(resumos.map((l) => [chave(l), l]))
@@ -273,7 +309,23 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
           faturamento: fat !== null && fat > 0 ? fat : null,
         }
       }
-      return { meses: meses.map(montar), anteriores: anteriores.map(montar), config }
+      const ultimoDia: PorUtilidade<DiaConsumo | null> = {
+        energia: null,
+        agua: null,
+        gasCozinha: null,
+        gasAr: null,
+      }
+      for (const d of dias) {
+        const consumo = num(d.consumo)
+        if (consumo !== null)
+          ultimoDia[d.u as Utilidade] = { data: String(d.data).slice(0, 10), consumo }
+      }
+      return {
+        meses: meses.map(montar),
+        anteriores: anteriores.map(montar),
+        config,
+        ultimoDia,
+      }
     })
   } catch (e) {
     erroDeBanco(e)

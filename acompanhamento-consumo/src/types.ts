@@ -79,11 +79,20 @@ export interface ResumoMes {
   faturamento: number | null
 }
 
+/** Consumo do último dia lançado de uma utilidade (no último mês do período). */
+export interface DiaConsumo {
+  /** `AAAA-MM-DD` */
+  data: string
+  consumo: number
+}
+
 export interface RespostaPainel {
   meses: ResumoMes[]
   /** Os mesmos meses, um ano antes. */
   anteriores: ResumoMes[]
   config: Configuracoes
+  /** Último dia com consumo de cada utilidade no último mês do período (`null` = nenhum). */
+  ultimoDia: PorUtilidade<DiaConsumo | null>
 }
 
 // ── Diário ─────────────────────────────────────────────────────────────────

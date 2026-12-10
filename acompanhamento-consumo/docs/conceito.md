@@ -275,6 +275,12 @@ Recomendações (07/12/2026) — **escolha adiada pelo usuário** (08/12/2026, �
   consumo e faturamento e é o número da meta; evita o eixo duplo. Ressalva: o eixo começa no
   zero e as linhas dos dois anos ficam próximas. A `MolduraGrafico` não entra (tem a permissão
   do `dashboard-contas` fixa no código).
+- **Consumo do mês e do dia** (pedido da diretoria, 10/12/2026, escolhas do usuário): nos
+  cartões, as duas primeiras linhas dos detalhes, em negrito: **consumo do mês** e **consumo
+  do último dia lançado** (com a data), e não a média por dia. No gráfico, uma segunda
+  `SegmentedControl` **Por R$ 1.000 | Consumo** troca a linha (o eixo duplo continua fora); o
+  eixo do consumo abrevia de 10 mil para cima, porque a `LinhasNoTempo` (cópia, padrão 16) tem
+  margem fixa.
 - **Grade de resumo — A** (`DataReport` como o SDK entrega; cor num bloco dentro da célula,
   com seta e % em texto). Se a área quiser a média por dia à vista (§10), troca-se para a C só
   no `cell` das colunas.
