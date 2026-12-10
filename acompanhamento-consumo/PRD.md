@@ -264,7 +264,8 @@ conta (enviar faturas) → Análise de Água → Auditoria. Ver `src/tour.ts`.
       fatura**, o **Confirmar** avisa e não avança; o **Revisar e enviar** lista as faturas lidas
       pela IA.
 - [ ] Revisar e enviar: agrupa por mês de pagamento; fatura repetida (mesma utilidade no mesmo
-      mês) trava o envio; mês com conta gravada mostra hoje → depois; arquivo recusado (tipo ou
+      mês; no gás, a mesma nota — período, consumo e valor — duas vezes) trava o envio, e o
+      servidor recusa também (422); mês com conta gravada mostra hoje → depois; arquivo recusado (tipo ou
       tamanho) listado. **Enviar** grava todos os meses numa transação, cada fatura troca só a
       sua utilidade (a do mercado livre sozinha não muda o período da energia) e a Auditoria
       registra um evento por mês com origem IA. Fechar antes de enviar pede **Descartar**.

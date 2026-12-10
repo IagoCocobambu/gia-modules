@@ -267,7 +267,7 @@ leitura**, o **consumo** e o **valor**. A energia tem duas partes: **concession�
 pagamento **somam**. Pelo **Enviar faturas**, cada nota é somada ao que o mês já tem — pode
 enviar uma por vez, conforme chegam, ou várias juntas. O período da conta vai do início da
 primeira nota ao fim da última. Enviar de novo a mesma nota (mesmo período, consumo e valor)
-é recusado, para não contar duas vezes. Na **Nova conta** ou no **Editar**, informe a soma das
+é recusado, para não contar duas vezes — e a mesma nota duas vezes no mesmo envio também. Na **Nova conta** ou no **Editar**, informe a soma das
 notas. Energia e água continuam com uma fatura por mês: a segunda troca a primeira.
 
 Meses do período sem conta aparecem como **pendentes**. O aviso acima da tabela conta só os
@@ -353,7 +353,9 @@ enviar**. Clique numa delas para ir àquele passo. A cor diz o estado:
   de enviar;
 - **fatura repetida**: duas de energia (ou duas de água) no mesmo mês de pagamento. O envio
   fica parado até você corrigir o mês de uma delas ou clicar em **Tirar do envio** (lixeira).
-  Notas de gás no mesmo mês não são repetidas: elas somam;
+  Notas de gás no mesmo mês não são repetidas: elas somam. Mas **a mesma nota de gás duas
+  vezes** no envio (mesmo período, consumo e valor) também para o envio, com o aviso das duas
+  faturas: tire uma delas, senão ela contaria em dobro;
 - **mês que já tem conta gravada**: mostra o valor de hoje e o novo de cada fatura; no gás,
   o valor de hoje mais as notas do envio.
 

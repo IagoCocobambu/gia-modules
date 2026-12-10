@@ -4,7 +4,7 @@
 // (handler `gravar-faturas`). Funções puras: estado de cada passo, validação, grupos por mês
 // de pagamento e o corpo do envio.
 
-import { fmtMes, ROTULO_UTILIDADE, type Utilidade } from './helpers'
+import { fmtData, fmtMes, fmtMoeda, ROTULO_UTILIDADE, type Utilidade } from './helpers'
 import { lerNumero, numeroParaTexto } from './numero-digitado'
 import type { CorpoGravarFaturas, LeituraFatura } from './types'
 
@@ -203,7 +203,13 @@ export function gruposPorMes(faturas: FaturaNoAssistente[]): GrupoDoMes[] {
   return [...mapa.values()].sort((a, b) => (b.mes || '0').localeCompare(a.mes || '0'))
 }
 
-/** Faturas repetidas: mesma utilidade (e parcela da energia) no mesmo mês de pagamento. */
+/**
+ * Faturas repetidas que travam o envio:
+ * - energia e água: mesma utilidade (e parcela da energia) no mesmo mês de pagamento;
+ * - gás: a MESMA nota duas vezes (mesma utilidade, início, fim, consumo e valor), em qualquer
+ *   mês do envio — as notas de gás somam, e a repetida contaria em dobro. É a mesma regra que
+ *   o servidor aplica a uma nota já gravada (gravar-faturas).
+ */
 export function repetidas(faturas: FaturaNoAssistente[]): string[] {
   const avisos: string[] = []
   for (const g of gruposPorMes(faturas)) {
@@ -220,6 +226,23 @@ export function repetidas(faturas: FaturaNoAssistente[]): string[] {
       else vistas.set(k, indice)
     }
   }
+  const notasDeGas = new Map<string, number>()
+  faturas.forEach((f, indice) => {
+    const c = f.campos
+    if (!somaNoMes(c.utilidade)) return
+    const consumo = lerNumero(c.consumo)
+    const valor = lerNumero(c.valor)
+    if (!c.inicio || !c.fim || typeof consumo !== 'number' || typeof valor !== 'number') return
+    const k = [c.utilidade, c.inicio, c.fim, consumo, valor].join('|')
+    const antes = notasDeGas.get(k)
+    if (antes === undefined) {
+      notasDeGas.set(k, indice)
+      return
+    }
+    avisos.push(
+      `Faturas ${antes + 1} e ${indice + 1}: a mesma nota de ${nomeDaFatura(c).toLowerCase()} (${fmtData(c.inicio)} a ${fmtData(c.fim)}, ${fmtMoeda(valor)}) está duas vezes no envio. As notas de gás são somadas — tire uma delas para não contar em dobro.`
+    )
+  })
   return avisos
 }
 

@@ -28,7 +28,8 @@ import {
 // mês continua uma só por utilidade (o DW não guarda mais de uma): o período vai do início
 // mais cedo ao fim mais tarde, e a referência é a da nota mais recente. Energia e água
 // continuam trocando (a segunda fatura do mês corrige a primeira). Reenviar a única nota já
-// gravada (mesmo período, consumo e valor) é recusado, para não somar em dobro.
+// gravada (mesmo período, consumo e valor) é recusado, para não somar em dobro — e a mesma
+// nota duas vezes no mesmo envio também (pedido do usuário, 10/12/2026).
 //
 // Tarifas: as mesmas contas do gravar-conta (energia = (conc. + ML) ÷ (conc. + ML), como o
 // legado; consumo ≤ 1e-9 → 0; utilidade sem valor nem consumo → vazio).
@@ -138,7 +139,11 @@ function validar(v: unknown): MesValidado[] {
     throw new HttpError(422, `Envie no máximo ${MAX_MESES} meses de pagamento de cada vez.`)
   let total = 0
   const vistosMes = new Set<string>()
-  return v.map((m): MesValidado => {
+  // A mesma nota de gás duas vezes no envio (mesma utilidade, período, consumo e valor), em
+  // qualquer mês: somaria em dobro. A tela já trava; aqui é a garantia (o navegador não é
+  // confiável). Mesma regra da nota já gravada, mais abaixo.
+  const notasDeGas = new Set<string>()
+  const meses = v.map((m): MesValidado => {
     const o = (m && typeof m === 'object' ? m : {}) as Record<string, unknown>
     if (!mesValido(o.mes))
       throw new HttpError(422, 'Mês de pagamento inválido (AAAA-MM, mês de 1 a 12).')
@@ -182,8 +187,19 @@ function validar(v: unknown): MesValidado[] {
         valor: numero(r.valor, `${rotulo} - valor`, MAX_VALOR),
       }
     })
+    for (const f of faturas) {
+      if (!SOMA_NO_MES(f.utilidade)) continue
+      const k = [f.utilidade, f.inicio, f.fim, f.consumo, f.valor].join('|')
+      if (notasDeGas.has(k))
+        throw new HttpError(
+          422,
+          `${fmtMes(ano, mes)} · ${ROTULO[f.utilidade]}: a mesma nota (mesmo período, consumo e valor) está duas vezes no envio. As notas de gás são somadas; tire uma delas para não contar em dobro.`
+        )
+      notasDeGas.add(k)
+    }
     return { ano, mes, faturas }
   })
+  return meses
 }
 
 // ── Contas ─────────────────────────────────────────────────────────────────

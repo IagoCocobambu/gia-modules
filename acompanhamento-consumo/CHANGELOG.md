@@ -5,6 +5,10 @@
 Primeira versão, migrada da tela Acompanhamento de Consumos do GIA antigo, nas mesmas tabelas
 do DW (`acompanhamento_consumos`).
 
+- **Nota de gás repetida no envio** (10/12/2026): a mesma nota de gás (mesma utilidade, período,
+  consumo e valor) duas vezes no **Enviar faturas** — em qualquer mês do envio — trava o
+  **Revisar e enviar** com o aviso das duas faturas, e o `gravar-faturas` recusa (422) antes de
+  tocar o banco. Antes ela era somada duas vezes. Notas de gás diferentes continuam somando.
 - **Consumo do mês e do dia no Painel** (10/12/2026, pedido da diretoria): cada cartão mostra,
   em negrito, o consumo do mês e o do último dia lançado (com a data); o gráfico ganhou a chave
   **Por R$ 1.000 | Consumo** e a frase embaixo dele traz os dois consumos. O handler `painel`
