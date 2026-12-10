@@ -17,6 +17,11 @@
     resumo das colunas (Comparativos), os estados vazios e de erro e a página no celular —, que a
     `ROLAGEM_FINA` também deixava finas, passaram a usar a mesma `custom-scrollbar` do SDK (sem ela
     voltavam à barra do navegador, com setas). Conferido no `gia dev` na alpha.74.
+- **Canto da barra no tema escuro (10/12/2026)**: conferido no escuro e no celular (390 px). A
+  `custom-scrollbar` do SDK não pinta o canto entre a barra vertical e a horizontal, e no escuro a
+  tabela que rola nas duas direções mostrava um quadrado branco de 8 px. O `WidthFrame` leva
+  `[&_*::-webkit-scrollbar-corner]:bg-transparent` (escolha do usuário) e foi aberto o Q-03 ao SDK
+  (`docs/questionamentos-sdk/Q-03-custom-scrollbar-canto-no-tema-escuro.md`).
 
 ## 0.1.0 — 30/11/2026
 

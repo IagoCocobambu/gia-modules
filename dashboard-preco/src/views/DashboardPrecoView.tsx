@@ -212,7 +212,10 @@ export function DashboardPrecoView() {
 
   return (
     <WidthFrame
-      className="h-[calc(100vh-6.5rem)] md:h-[calc(100vh-7.5rem)]"
+      // O canto entre as duas barras: a `custom-scrollbar` do SDK não o pinta e, no tema escuro,
+      // ele fica um quadrado branco no canto do `DataReport` (docs/questionamentos-sdk/Q-03).
+      // Apagar a classe quando o SDK pintar o canto.
+      className="h-[calc(100vh-6.5rem)] md:h-[calc(100vh-7.5rem)] [&_*::-webkit-scrollbar-corner]:bg-transparent"
       data-tour="dashboard-preco-frame"
     >
       {/* No celular a página tem UMA rolagem só (esta div) e a lista cresce com o

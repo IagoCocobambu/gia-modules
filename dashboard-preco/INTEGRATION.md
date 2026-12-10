@@ -129,4 +129,8 @@ banco do DW), 504 (DW passou de 30 s). O detalhe técnico fica no log com o pref
 - **Q-02**: as barras de rolagem do corpo do `DataReport` não tinham o estilo do SDK.
   **Respondido**: corrigido na alpha.73 (`custom-scrollbar`); a `ROLAGEM_FINA` saiu na 0.1.1.
 
+- **Q-03**: a `custom-scrollbar` não pinta o canto entre as duas barras; no tema escuro fica um
+  quadrado branco no canto do `DataReport`. Aberto, não bloqueia:
+  `[&_*::-webkit-scrollbar-corner]:bg-transparent` no `WidthFrame` — apagar quando o SDK corrigir.
+
 Vale também o Q-03 do `couvert` (chave de ação em módulo só de leitura).

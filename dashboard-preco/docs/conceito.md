@@ -145,11 +145,12 @@ Ajustes da implementação (30/11/2026), vistos na tela com dado real:
 
 ## 9. Questionamentos ao SDK
 
-| Nº   | Tema                                                                                                                     | Situação                                                                                 | Solução provisória             |
-| ---- | ------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- | ------------------------------ |
-| Q-01 | `DataReport`: célula fixada da `linhaFixa` por baixo das outras ao rolar para o lado (`docs/questionamentos-sdk/Q-01-…`) | respondido: corrigido na alpha.73                                                        | saiu na 0.1.1 (SDK alpha.74)   |
-| Q-02 | `DataReport`: barras de rolagem do corpo da tabela sem o estilo do SDK (`docs/questionamentos-sdk/Q-02-…`)               | respondido: corrigido na alpha.73                                                        | saiu na 0.1.1 (SDK alpha.74)   |
-| —    | `gia validate` exige 2ª permissão em módulo só de leitura                                                                | aberto, citado de `couvert/docs/questionamentos-sdk/Q-03-permissao-modulo-so-leitura.md` | 2ª chave reservada (padrão 20) |
+| Nº   | Tema                                                                                                                     | Situação                                                                                 | Solução provisória                                               |
+| ---- | ------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Q-01 | `DataReport`: célula fixada da `linhaFixa` por baixo das outras ao rolar para o lado (`docs/questionamentos-sdk/Q-01-…`) | respondido: corrigido na alpha.73                                                        | saiu na 0.1.1 (SDK alpha.74)                                     |
+| Q-02 | `DataReport`: barras de rolagem do corpo da tabela sem o estilo do SDK (`docs/questionamentos-sdk/Q-02-…`)               | respondido: corrigido na alpha.73                                                        | saiu na 0.1.1 (SDK alpha.74)                                     |
+| Q-03 | `custom-scrollbar`: canto entre as duas barras branco no tema escuro (`docs/questionamentos-sdk/Q-03-…`)                 | aberto                                                                                   | `[&_*::-webkit-scrollbar-corner]:bg-transparent` no `WidthFrame` |
+| —    | `gia validate` exige 2ª permissão em módulo só de leitura                                                                | aberto, citado de `couvert/docs/questionamentos-sdk/Q-03-permissao-modulo-so-leitura.md` | 2ª chave reservada (padrão 20)                                   |
 
 ## 10. Perguntas em aberto
 

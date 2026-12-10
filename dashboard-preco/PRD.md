@@ -350,6 +350,8 @@ Sem telemetria própria (o portal registra o acesso à tela).
   homologação e em produção (informado em 07/12/2026).
 - **Q-01 e Q-02 respondidos** (SDK, 09/12/2026): célula fixada da `linhaFixa` e barras de
   rolagem do `DataReport` corrigidas na alpha.73; os contornos saíram na 0.1.1 (SDK alpha.74).
+- **Q-03 aberto** (SDK, 10/12/2026): a `custom-scrollbar` não pinta o canto entre as duas barras
+  (quadrado branco no tema escuro) — contornado com uma classe no `WidthFrame`.
 - **Checkbox do SDK com "−" desfaz o próprio clique** (Selecionar todas, grupos por estado e
   região): questionamento Q-05 do módulo `dashboard-plano-adega`, aberto; contornado no painel
   das operações. Conferido na subida para a alpha.74 (09/12/2026): o `Checkbox` é o mesmo da
