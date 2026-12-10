@@ -1,0 +1,62 @@
+Dashboard de Preço 0.1.1 - revisão SDK, alpha.74 e devolutiva do SDK - 10/12/2026
+
+Entrega
+- Módulo: dashboard-preco ("Dashboard de Preço")
+- Versão: 0.1.0 → 0.1.1
+- Pacote: modules-dashboard-preco-0.1.1.tgz (231,1 kB, 69 arquivos, sem .env nem segredos)
+- Menu: Dashboards › Planos › Dashboard de Preço
+- Permissões: dashboard-preco.ler, dashboard-preco.ler-rede e dashboard-preco.exportar (reservada) - sem chave nova; nada muda no que cada uma libera
+- Validação SDK: gia validate 56/57, 0 erros, 1 aviso (ESLint do host e tsc sem erros). O aviso é esperado: "Leitura FORA do escopo de loja" lista os cinco handlers de leitura que usam o modo de leitura do SDK (nenhum grava)
+- SDK: @gia-cb 0.1.0-alpha.74, fixada nos quatro pacotes (era a alpha.72 na 0.1.0)
+- Tipo: só leitura do DW (schemas plano_preco e plano_conta), sem migration nem trava de teste
+
+Mudanças pedidas (devolutiva do SDK)
+1. SDK subida para a alpha.74 (a devolutiva pedia a alpha.73 ou mais nova). Package.json e lock, INTEGRATION ("Versão do SDK usada"), PRD ("SDK version mínima") e conceito atualizados.
+2. Q-01 (célula fixada na linha fixa do DataReport): corrigido na alpha.73. Saiu o contorno [&>td:first-child]:!z-[16] da linha fixa nos Comparativos e na árvore em tela cheia. Conferido: o nome do item continua visível na linha fixa ao rolar para o lado.
+3. Q-02 (barras de rolagem): o DataReport passou a usar a custom-scrollbar. Saiu o contorno ROLAGEM_FINA (helpers.ts). As áreas de rolagem do próprio módulo (estado vazio e de erro, Visão geral, cartões do resumo, cartão em tela pequena, escolha de operações) passaram a usar a classe custom-scrollbar do SDK.
+4. Canto entre as duas barras no tema escuro: a custom-scrollbar não pinta o canto e ele ficava um quadrado branco no DataReport. Contorno no módulo (canto transparente, no WidthFrame da tela) e questionamento Q-03 ao SDK, por escolha do usuário.
+5. A pergunta dos gráficos, que segue em aberto na devolutiva (Q-01 do dashboard-plano-adega), entrou nos riscos do PRD.
+
+Incongruências encontradas e corrigidas
+1. A leitura das lojas da rede (dashboard-preco.ler-rede) era liberada pelo próprio módulo, com ctx.hasPermission, e o pacote declarava que nenhum handler lia fora do escopo (leitura_ampla vazio no _meta.json). Com isso, o gia install não mostraria ao administrador que o módulo lê a rede inteira. Agora a porta é o modo de leitura do SDK, ctx.requireOperacao(ref, { modo: 'leitura' }), nos cinco handlers de leitura. A checagem é feita uma vez por consulta, na primeira loja pedida de fora do escopo; sem a chave, a resposta é 403. O _meta.json lista os cinco handlers. Pela escolha do usuário, as lojas não são conferidas uma a uma: cada conferência busca a tabela inteira de operações do portal, o que daria ~100 buscas por consulta. O nome e a região das lojas de fora continuam vindo da tela e servem só de rótulo. Para quem usa, nada muda. Fonte: dev-shell/docs/api-reference.md §1.12 ("Ler a rede sem poder gravar nela"); packaging.md (_meta.json, leitura_ampla).
+2. O conceito citava a alpha.72 e não dizia por que a 2ª chave continua exigida. Agora cita a alpha.74, e a exigência do gia validate foi conferida de novo nesta versão. Fonte: AGENTS.md padrões 15 e 20.
+3. Os questionamentos Q-01 e Q-02 continuavam "aberto" no conceito, no INTEGRATION e no PRD. Agora estão como respondidos, com a resposta registrada na seção 8 de cada um. Os novos Q-03 e Q-04 entraram nos riscos do PRD. Fonte: AGENTS.md, regra geral (questionamentos em aberto entram nos riscos do PRD).
+
+Conferido e já de acordo
+- SDK fixada sem ^ nos quatro pacotes, lock junto: AGENTS.md padrão 15.
+- Nenhuma cópia de componente alterada (Dica, MensagemErro, gráficos, DicaDaGrade, Escolha, janela de colunas); a EscolhaDeOperacoes é derivada e só ganhou a classe do SDK: AGENTS.md padrão 16.
+- Handlers: requirePermission em todos, erro técnico só no log com o prefixo [dashboard-preco], tempo limite de 30 s: dados-externos.md; AGENTS.md padrão 14.
+- FAQ e tour sem citar o sistema antigo: AGENTS.md padrão 4.
+- Tabelas alinhadas à esquerda: AGENTS.md padrão 21.
+- Exportar pela .ler, com a .exportar reservada (o gia validate da alpha.74 ainda exige a chave de ação): AGENTS.md padrão 20.
+- Layout nas larguras do padrão 19 (1440, 1280, 1024, 900, 820, 768, 640 e 390 px), antes e depois da pesquisa, claro e escuro: sem rolagem lateral, mesma disposição da 0.1.0. No celular, a barra de filtros recolhe ao pesquisar: AGENTS.md padrões 1, 8 e 19.
+- Fontes lidas: docs do @gia-cb 0.1.0-alpha.74 (delivery-checklists.md e conventions.md inteiros; api-reference.md §1.12, packaging.md e dados-externos.md nas partes usadas), AGENTS.md da raiz e do módulo.
+
+Não corrigido (decisão ou fora do escopo)
+- Linha "Média das linhas" (summaryRow) na aba Por índice, contra o padrão 3 - decisão do usuário em 04/12/2026, registrada no conceito.
+- Abas em cima (Tabs do SDK), fora do padrão 7 - decisão do usuário, como no Plano de Adega.
+- Conferir cada loja da rede no cadastro, com o nome vindo de lá - fica para quando o SDK tiver conferência em lote (Q-04).
+
+Testes
+- gia validate: 56/57, 0 erros, 1 aviso (o da leitura fora do escopo, esperado).
+- gia dev, devolutiva: linha fixa dos Comparativos e da árvore em tela cheia, barras de rolagem e canto, em 1366/1440 px claro e escuro e no celular (390 px, toque), com dado real do DW.
+- gia dev, leitura da rede (chamada direta aos cinco handlers):
+   - escopo inteiro com a .ler → 200;
+   - acesso a uma loja com a .ler, só lojas do acesso → 200;
+   - loja de fora sem a .ler-rede → 403;
+   - sem a .ler → 403.
+  Na tela, com a persona de escopo inteiro, as três abas carregaram sem erro.
+- Falta conferir (homologação): uma pessoa com poucas lojas no acesso e a dashboard-preco.ler-rede consultando lojas de fora (deve dar 200). No gia dev esse caso dá 403, porque o dev-shell da alpha.74 não simula o modo de leitura (Q-04). Também falta conferir a lista da rede (funções do portal) e o aviso dos cinco handlers no gia install.
+
+Arquivos alterados
+- src/server/ (consumo, grafico-lojas, item-meses, por-indice, visao-geral)
+- src/components/ (AbaComparativos, TabelaEmArvore, AbaPorIndice, AbaVisaoGeral, CartaoPainel, CartoesDoResumo, EscolhaDeOperacoes), src/views/DashboardPrecoView.tsx, src/helpers.ts, src/module.ts
+- package.json, package-lock.json, gia.config.ts
+- PRD.md, INTEGRATION.md, CHANGELOG.md, docs/conceito.md
+- docs/questionamentos-sdk/ (Q-01 e Q-02 respondidos; Q-03 e Q-04 novos)
+- edge-functions/dashboard-preco/ (gerada pelo gia pack)
+
+Pendências com outros times
+- Time GIA: na instalação, o gia install vai mostrar os cinco handlers como leitura fora do escopo. É esperado: a ampliação vale só para quem tem a dashboard-preco.ler-rede, e nenhum desses handlers grava. Testar na homologação com uma pessoa de poucas lojas e a .ler-rede.
+- Time do SDK: enviar o Q-03 (canto da custom-scrollbar no tema escuro) e o Q-04 (modo de leitura em lote e no gia dev). Seguem em aberto o Q-01 do dashboard-plano-adega (gráficos), o Q-05 do dashboard-plano-adega (Checkbox com "−") e o Q-03 do couvert (chave de ação em módulo só de leitura).
+- Enviar modules-dashboard-preco-0.1.1.tgz ao time do Portal GIA pelo canal combinado.

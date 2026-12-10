@@ -31,11 +31,14 @@ Módulo **só leitura** — não cria tabela nem migration no portal e não grav
 - **Por operação**: os handlers recebem `operacoes` (as refs escolhidas no campo Operações),
   conferem contra o `ctx.operacoes()` (fora do escopo → 403; nenhuma → 422) e filtram os
   planos pela **`loc_ref`, que é a própria ref da operação** (`01 cb`, `36 conc`, `17 vst`).
-  O nome da loja na tela é o do cadastro do portal. Com `dashboard-preco.ler-rede`
-  (`ctx.hasPermission`), aceitam também as refs de fora do escopo que vierem em `lojas` (ref,
-  nome e região, mandados pela tela a partir das RPCs do portal) — o escopo ganha quando a ref
-  está nos dois. O `leitura_ampla` do `_meta.json` fica vazio: o módulo não usa o
-  `requireOperacao(…, { modo: 'leitura' })` (cada chamada buscaria todas as operações). O **menor preço** do gasto a mais e a
+  O nome da loja na tela é o do cadastro do portal. Com `dashboard-preco.ler-rede`, aceitam
+  também as refs de fora do escopo que vierem em `lojas` (ref, nome e região, mandados pela tela a
+  partir das RPCs do portal) — o escopo ganha quando a ref está nos dois. Desde a 0.1.1 a porta é o
+  modo de leitura do SDK: **uma** chamada `ctx.requireOperacao(ref, { modo: 'leitura' })` por
+  consulta, na primeira loja pedida de fora do escopo (sem a chave, 403). Por isso o
+  `leitura_ampla` do `_meta.json` lista os cinco handlers de leitura, o `gia validate` dá **1 aviso**
+  (“Leitura FORA do escopo de loja”) e o `gia install` mostra a lista antes de instalar. Conferir
+  loja por loja custaria uma busca da tabela de operações por loja (Q-04). O **menor preço** do gasto a mais e a
   média da rede continuam os da rede inteira.
 - Ficam fora a loja de teste (`999 …`), as linhas de categoria e de total (`is_group`) e, nos
   planos das lojas Coco Bambu, os itens do cardápio Vasto (zerados).
@@ -74,7 +77,10 @@ Módulo **só leitura** — não cria tabela nem migration no portal e não grav
   **`public.empresas_da_rede`** (as mesmas do Dashboard de Contas; aceitam só chaves terminadas em
   `.ler-rede` e conferem que quem chama tem a chave). Sem elas no ambiente, o campo Operações
   mostra só o escopo — a tela não quebra. Público (aviso de 07/12/2026): diretores; a auditoria fica
-  só com a `.ler` (as lojas do seu acesso).
+  só com a `.ler` (as lojas do seu acesso). No `gia install`, os cinco handlers de leitura aparecem
+  como **leitura fora do escopo** (ampliada só para quem tem esta chave; nenhum grava). Na
+  homologação, testar com uma pessoa que tenha poucas lojas **e** esta chave: o `gia dev` da
+  alpha.74 não simula o modo de leitura e responde 403 nesse caso (Q-04).
 - `dashboard-preco.exportar` — **reservada**: não libera nada (não precisa atribuir). Só existe
   porque o `gia validate` exige uma chave de ação.
 
@@ -132,5 +138,9 @@ banco do DW), 504 (DW passou de 30 s). O detalhe técnico fica no log com o pref
 - **Q-03**: a `custom-scrollbar` não pinta o canto entre as duas barras; no tema escuro fica um
   quadrado branco no canto do `DataReport`. Aberto, não bloqueia:
   `[&_*::-webkit-scrollbar-corner]:bg-transparent` no `WidthFrame` — apagar quando o SDK corrigir.
+
+- **Q-04**: o `requireOperacao` em modo leitura confere uma loja por chamada (cada uma busca a
+  tabela de operações inteira) e o dev-shell não simula o modo. Aberto, não bloqueia: uma checagem
+  por consulta, na primeira loja de fora do escopo; o caso da diretoria se testa na homologação.
 
 Vale também o Q-03 do `couvert` (chave de ação em módulo só de leitura).

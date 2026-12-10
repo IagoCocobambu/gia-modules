@@ -15,7 +15,13 @@
   "public_routes": [],
   "leitura_ampla": {
     "permissao": "dashboard-preco.ler-rede",
-    "handlers": []
+    "handlers": [
+      "consumo",
+      "grafico-lojas",
+      "item-meses",
+      "por-indice",
+      "visao-geral"
+    ]
   },
   "escrita_ecs": {
     "permissao": "dashboard-preco.ecs-tipo",

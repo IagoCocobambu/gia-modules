@@ -1,6 +1,6 @@
 # Dashboard de Preço — conceito
 
-> Módulo `dashboard-preco` · SDK `0.1.0-alpha.72` · template `rich-api` (leitura do DW por handler)
+> Módulo `dashboard-preco` · SDK `0.1.0-alpha.74` (até a 0.1.0, alpha.72) · template `rich-api` (leitura do DW por handler)
 > Situação: **confirmado em 30/11/2026** (ok para implementar); Plano Consolidado implementado na 0.1.0.
 > Marque com **(suposição)** tudo que não veio do usuário.
 
@@ -98,10 +98,10 @@ nivel_1`, ex.: “1 CAMARÃO”) com preço e quantidade **zero** e o `total` da
 
 ## 6. Permissões
 
-| Chave                 | O que libera                                                                                               |
-| --------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `dashboard-preco.ler` | abrir a tela, consultar o plano das operações do seu escopo e **Exportar** o Excel (padrão 20)             |
-| 2ª chave reservada    | exigida pelo `gia validate` até a alpha.72 (padrão 20, Q-03 do `couvert`); não libera nada **(suposição)** |
+| Chave                 | O que libera                                                                                                        |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `dashboard-preco.ler` | abrir a tela, consultar o plano das operações do seu escopo e **Exportar** o Excel (padrão 20)                      |
+| 2ª chave reservada    | exigida pelo `gia validate` (conferido na alpha.74) (padrão 20, Q-03 do `couvert`); não libera nada **(suposição)** |
 
 ## 7. Fora do escopo
 
@@ -150,6 +150,7 @@ Ajustes da implementação (30/11/2026), vistos na tela com dado real:
 | Q-01 | `DataReport`: célula fixada da `linhaFixa` por baixo das outras ao rolar para o lado (`docs/questionamentos-sdk/Q-01-…`) | respondido: corrigido na alpha.73                                                        | saiu na 0.1.1 (SDK alpha.74)                                     |
 | Q-02 | `DataReport`: barras de rolagem do corpo da tabela sem o estilo do SDK (`docs/questionamentos-sdk/Q-02-…`)               | respondido: corrigido na alpha.73                                                        | saiu na 0.1.1 (SDK alpha.74)                                     |
 | Q-03 | `custom-scrollbar`: canto entre as duas barras branco no tema escuro (`docs/questionamentos-sdk/Q-03-…`)                 | aberto                                                                                   | `[&_*::-webkit-scrollbar-corner]:bg-transparent` no `WidthFrame` |
+| Q-04 | `requireOperacao` em modo leitura: uma loja por chamada e sem simulação no `gia dev` (`docs/questionamentos-sdk/Q-04-…`) | aberto                                                                                   | uma checagem por consulta (a 1ª loja de fora do escopo)          |
 | —    | `gia validate` exige 2ª permissão em módulo só de leitura                                                                | aberto, citado de `couvert/docs/questionamentos-sdk/Q-03-permissao-modulo-so-leitura.md` | 2ª chave reservada (padrão 20)                                   |
 
 ## 10. Perguntas em aberto

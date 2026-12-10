@@ -130,9 +130,9 @@ const FORA_DO_PADRAO = 0.4
 /**
  * As operações pedidas: as refs (a `loc_ref` dos planos — docs/conceito.md §20) e o nome de cada
  * uma. Valem as do escopo do usuário (`ctx.operacoes()`, com o nome do cadastro) e, só para quem
- * tem `dashboard-preco.ler-rede` (`rede` não nulo), as de fora dele, com o nome que a tela mandou
- * em `lojas` — a lista da rede vem das RPCs do portal, porque a SDK não tem modo amplo para
- * LISTAR (o mesmo caminho do Dashboard de Contas). Ref inventada não abre nada: é só chave de
+ * tem `dashboard-preco.ler-rede` (`rede` não nulo, conferido pelo modo de leitura do SDK em
+ * `lojasDaRede`), as de fora dele, com o nome que a tela mandou em `lojas` — a lista da rede vem
+ * das RPCs do portal, porque a SDK não tem modo amplo para LISTAR. Ref inventada não abre nada: é só chave de
  * busca no DW, que não acha plano. Nenhuma → 422; alguma fora do alcance → 403.
  *
  * ⚠️ DUPLICADA nos cinco handlers de propósito (cada um é empacotado sozinho): mudou aqui, muda
@@ -159,14 +159,29 @@ function operacoesEscolhidas(
 }
 
 /**
- * As lojas que a tela mandou (`lojas`), pela ref normalizada — só para quem tem
- * `dashboard-preco.ler-rede`; sem a chave, `null`, e a consulta fica no escopo.
+ * As lojas de fora do escopo que a tela mandou (`lojas`), pela ref normalizada — só para quem tem
+ * `dashboard-preco.ler-rede`. A porta é o modo de leitura do SDK (`requireOperacao` com
+ * `modo: 'leitura'`, api-reference §1.12): sem a chave ele responde 403, como a uma loja fora do
+ * acesso, e o `gia pack` registra este handler no `_meta.json` (o `gia install` mostra que o módulo
+ * lê a rede). Uma checagem por consulta, na primeira loja pedida de fora do escopo: cada chamada
+ * busca a lista inteira de operações do portal, e conferir as ~100 da rede seriam ~100 buscas
+ * (docs/questionamentos-sdk/Q-04). O nome e a região das de fora vêm da tela — só rótulo. Sem
+ * loja de fora do escopo, `null`.
  */
-async function lojasDaRede(ctx: {
-  body: { lojas?: unknown } | undefined
-  hasPermission: (permission: string) => Promise<boolean>
-}): Promise<Map<string, LojaDoPedido> | null> {
-  if (!(await ctx.hasPermission('dashboard-preco.ler-rede'))) return null
+async function lojasDaRede(
+  ctx: {
+    body: { lojas?: unknown } | undefined
+    requireOperacao: (ref: string, opcoes?: { modo?: 'leitura' }) => Promise<unknown>
+  },
+  pedidas: unknown,
+  escopo: Array<{ ref: string }>
+): Promise<Map<string, LojaDoPedido> | null> {
+  const doEscopo = new Set(escopo.map((o) => o.ref.trim().toLowerCase()))
+  const fora = (Array.isArray(pedidas) ? pedidas : [])
+    .map((p) => String(p).trim())
+    .find((ref) => ref !== '' && !doEscopo.has(ref.toLowerCase()))
+  if (fora === undefined) return null
+  await ctx.requireOperacao(fora, { modo: 'leitura' })
   const out = new Map<string, LojaDoPedido>()
   for (const l of Array.isArray(ctx.body?.lojas) ? ctx.body.lojas : []) {
     const ref = String((l as { ref?: unknown })?.ref ?? '')
@@ -233,11 +248,8 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
   const indiceDesde = anoDe * 12 + (mesDe - 1) - Math.max(12, tamanho)
   const desde = Math.floor(indiceDesde / 12) * 100 + (indiceDesde % 12) + 1
 
-  const [escopo, empresas, rede] = await Promise.all([
-    ctx.operacoes(),
-    ctx.empresas(),
-    lojasDaRede(ctx),
-  ])
+  const [escopo, empresas] = await Promise.all([ctx.operacoes(), ctx.empresas()])
+  const rede = await lojasDaRede(ctx, ctx.body?.operacoes, escopo)
   const escolha = operacoesEscolhidas(ctx.body?.operacoes, escopo, rede)
   // A região da rede de cada operação escolhida: a da Empresa dela no cadastro do portal.
   const regiaoDaEmpresa = new Map(empresas.map((e) => [e.id, e.regiaoCb ?? '']))

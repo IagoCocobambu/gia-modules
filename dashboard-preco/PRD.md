@@ -272,8 +272,12 @@ As regras completas, com exemplos, estão no `docs/conceito.md` §5 e §21.2. Em
 - [x] Com `dashboard-preco.ler-rede`: o campo Operações lista as lojas da rede e os 5 handlers
       aceitam as de fora do escopo (200); sem ela, as mesmas → 403. Nome e região de uma loja do
       escopo são sempre os do cadastro (conferido no `gia dev` em 07/12/2026, com as RPCs
-      simuladas).
-- [ ] Com `.ler-rede` na homologação: o campo lista a rede inteira (depende das RPCs do portal).
+      simuladas). Desde a 0.1.1 a porta é o `requireOperacao` em modo leitura: no `gia dev`
+      (10/12/2026) escopo inteiro e só lojas do escopo → 200, loja de fora sem a chave → 403, sem a
+      `.ler` → 403; loja de fora **com** a chave dá 403 no `gia dev` (o dev-shell não simula o modo,
+      Q-04) — conferir na homologação.
+- [ ] Com `.ler-rede` na homologação: o campo lista a rede inteira (depende das RPCs do portal) e
+      uma pessoa com poucas lojas no acesso consulta as de fora (200).
 - [x] Painel, todas as operações, 01–11/2026 × 01–11/2025: pago R$ 278,5 mi (+6,5% nas
       mesmas lojas), gasto a mais R$ 97,5 mi, 53,9% acima do melhor preço, 6,22% do faturamento;
       Período anterior compara com 02–12/2025.
@@ -352,6 +356,10 @@ Sem telemetria própria (o portal registra o acesso à tela).
   rolagem do `DataReport` corrigidas na alpha.73; os contornos saíram na 0.1.1 (SDK alpha.74).
 - **Q-03 aberto** (SDK, 10/12/2026): a `custom-scrollbar` não pinta o canto entre as duas barras
   (quadrado branco no tema escuro) — contornado com uma classe no `WidthFrame`.
+- **Q-04 aberto** (SDK, 10/12/2026): o `requireOperacao` em modo leitura confere uma loja por
+  chamada (cada uma busca a tabela de operações inteira) e o `gia dev` não simula o modo. O módulo
+  confere só a primeira loja de fora do escopo em cada consulta (decisão do usuário); o caso da
+  diretoria só é testável na homologação.
 - **Gráficos sem componente no SDK** (questionamento Q-01 do `dashboard-plano-adega`,
   `componentes-de-grafico`, aberto): a devolutiva de 09/12/2026 confirmou que continua em aberto e
   que as cópias do Dashboard de Contas seguem sendo o caminho. O módulo usa as cópias sem
@@ -464,3 +472,15 @@ Pedido do usuário: os diretores consultam todas as lojas; a auditoria, só as d
 Chave nova `dashboard-preco.ler-rede` (§5.2), no modelo do Dashboard de Contas: a lista da rede
 vem das RPCs do portal e os handlers aceitam as lojas de fora do escopo só com a chave. RF-1,
 critérios de aceite e riscos ajustados.
+
+### 2026-12-10 — 0.1.1: SDK alpha.74 e devolutiva do SDK
+
+Devolutiva da equipe do SDK (09/12/2026): Q-01 (célula fixada da linha fixa) e Q-02 (barra de
+rolagem do `DataReport`) corrigidos na alpha.73. O módulo subiu para a alpha.74 e tirou os dois
+contornos (`z-[16]` e `ROLAGEM_FINA`); as áreas que rolam usam a `custom-scrollbar` do SDK. No
+tema escuro apareceu o canto branco entre as barras: contornado no `WidthFrame` e perguntado no
+Q-03. O questionamento dos gráficos (Q-01 do `dashboard-plano-adega`) entrou nos riscos. Na revisão de
+entrega, a porta da `.ler-rede` passou a ser o modo de leitura do SDK (`requireOperacao` com
+`modo: 'leitura'`, uma checagem por consulta — decisão do usuário), para o `gia install` mostrar
+que o módulo lê fora do escopo; Q-04 ao SDK. Nada muda nas regras, nos números nem no que cada
+permissão libera.

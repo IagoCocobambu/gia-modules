@@ -1,6 +1,6 @@
 # Changelog — Dashboard de Preço (`dashboard-preco`)
 
-## 0.1.1 — em andamento
+## 0.1.1 — 10/12/2026
 
 - **SDK alpha.74 (09/12/2026)**: os quatro pacotes `@gia-cb/*` passaram de `0.1.0-alpha.72` para
   `0.1.0-alpha.74` (fixados), depois da devolutiva da equipe do SDK sobre o Q-01 e o Q-02. As docs da
@@ -22,6 +22,20 @@
   tabela que rola nas duas direções mostrava um quadrado branco de 8 px. O `WidthFrame` leva
   `[&_*::-webkit-scrollbar-corner]:bg-transparent` (escolha do usuário) e foi aberto o Q-03 ao SDK
   (`docs/questionamentos-sdk/Q-03-custom-scrollbar-canto-no-tema-escuro.md`).
+- **Leitura da rede pelo modo do SDK (10/12/2026)**: achado da revisão de entrega
+  (api-reference §1.12). Os cinco handlers de leitura liberavam as lojas de fora do escopo com
+  `ctx.hasPermission('dashboard-preco.ler-rede')`, e o pacote dizia que nenhum handler lia a rede
+  (`leitura_ampla` vazio). Agora a porta é `ctx.requireOperacao(ref, { modo: 'leitura' })`, **uma
+  vez por consulta**, na primeira loja pedida de fora do escopo (escolha do usuário: conferir loja
+  por loja custaria uma busca da tabela de operações por loja). O `_meta.json` lista os cinco
+  handlers, o `gia validate` dá 1 aviso por isso e o `gia install` mostra antes de instalar. Para
+  quem usa, nada muda. No `gia dev` a persona com poucas lojas **e** a `.ler-rede` passa a receber
+  403 nas lojas de fora (o dev-shell da alpha.74 não simula o modo) — testar na homologação. Q-04
+  ao SDK (`docs/questionamentos-sdk/Q-04-modo-leitura-em-lote-e-no-gia-dev.md`).
+- **Revisão de entrega (10/12/2026)**: conferência contra as docs do SDK alpha.74 e os padrões do
+  workspace. O `conceito.md` passou a citar a alpha.74 e a 2ª chave reservada (a alpha.74 ainda
+  exige uma chave de ação no `gia validate`, padrão 20). Layout conferido de 1440 a 390 px, antes e
+  depois da pesquisa (padrão 19), no claro e no escuro.
 
 ## 0.1.0 — 30/11/2026
 
