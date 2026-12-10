@@ -16,6 +16,10 @@ do DW (`acompanhamento_consumos`).
   gráfico e grade (em Consumo, a grade e o Excel saem sem as colunas de razão). A linha
   enxuta da barra (padrão 8) passou a exigir 1.200 px de área; abaixo disso fica a barra
   completa, em duas linhas.
+- **Grade com a coluna vs ref.** (10/12/2026, proposta B escolhida pelo usuário): o consumo e
+  a diferença contra a referência ficam em colunas separadas no grupo de cada utilidade; a cor
+  do mapa de calor vai para o %, e a calculadora do `DataReport` lê os dois. O Excel ganhou a
+  coluna "vs referência".
 - **Mapa de calor pela média dos dias lançados** (10/12/2026, pedido do usuário): a cor da
   grade compara com a referência o total ÷ dias com consumo lançado (antes, ÷ dias do mês, o
   que deixava o mês em andamento sempre abaixo da referência). As chaves **Mostrar** ficam

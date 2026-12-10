@@ -304,8 +304,10 @@ Recomendações (07/12/2026) — **escolha adiada pelo usuário** (08/12/2026, �
 - **Grade e calculadora** (pedido do usuário, 10/12/2026): o valor e o % do mapa de calor ficam
   num bloco só, e a calculadora do `DataReport` não lê o %. Cinco propostas em
   `docs/artefatos/grade-calculadora-propostas.html` (A e B: subcoluna "vs ref." no grupo da
-  utilidade; C: métrica em cima; D: transposta; E: uma utilidade por vez) — **a decidir**
-  (recomendada B).
+  utilidade; C: métrica em cima; D: transposta; E: uma utilidade por vez). **Escolhida a B**
+  pelo usuário (10/12/2026): no grupo de cada utilidade, consumo (número limpo) | vs ref. (%
+  com a cor do mapa de calor, `meta.calculadora: 'percentual'`, valor em fração) | Razão; dois
+  níveis de cabeçalho; o Excel ganhou a coluna "vs referência".
 - **Gás comprado várias vezes no mês** (pergunta do usuário, 10/12/2026): no **Diário**, o
   consumo do mês é a **soma** dos consumos diários (leitura do dia − leitura da véspera), e
   compra no meio do mês não muda a conta. Nas **contas pagas**, o DW guarda **uma conta por

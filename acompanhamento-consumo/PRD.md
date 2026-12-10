@@ -90,7 +90,9 @@ e o evento da auditoria (padrão 13). Homologação e produção usam o mesmo DW
    Segunda chave **Mensal | Diário** (pedido da diretoria, 10/12/2026): em Diário, consumo do
    mês ÷ dias com consumo lançado (o handler `painel` devolve `dias` por mês e utilidade) nos
    cartões, no gráfico e na grade; a razão por dia é a do mês. O mapa de calor usa a mesma
-   média por dia (÷ dias lançados). As chaves ficam antes da loja e do período.
+   média por dia (÷ dias lançados). As chaves ficam antes da loja e do período. Na grade, cada
+   utilidade tem as colunas consumo | vs ref. (%) | Razão; aceite: a calculadora soma e tira
+   a média do % (pedido do usuário, 10/12/2026).
 6. **Comparar a água da rede**: Análise de Água → escolhe as lojas → Variação ou Redução.
    **Desativada nesta versão** (10/12/2026): a aba aparece apagada e não abre; o módulo começa
    pelas contas de gás. Aceite desta versão: clicar na aba não muda a tela.

@@ -20,9 +20,11 @@ import { DICA_PAINEL, fmtRazao, ROTULO_CURTO, unidadeDaRazao } from './painel-co
 import { baixarPlanilha, periodoDoArquivo, type ColunaPlanilha } from './planilha-da-aba'
 
 // Grade de resumo do Painel — proposta A (docs/artefatos/grade-resumo-propostas.html): o
-// `DataReport` do SDK, um mês por linha. O mapa de calor (R10) é um bloco pintado dentro da
-// célula (o SDK não tem cor por célula), com a seta e o % em texto — a cor nunca vai sozinha.
-// O % entra por CSS (`data-dif`), fora do texto da célula: a calculadora lê só o total.
+// `DataReport` do SDK, um mês por linha. Desde 10/12/2026 (proposta B de
+// docs/artefatos/grade-calculadora-propostas.html, escolha do usuário), o consumo e a
+// diferença contra a referência ficam em colunas separadas, dentro do grupo da utilidade
+// (dois níveis de cabeçalho): a calculadora lê os dois. A cor do mapa de calor (R10) fica no
+// selo do % (o SDK não tem cor por célula), com a seta e o % em texto — a cor nunca vai sozinha.
 
 interface Props {
   meses: ResumoMes[]
@@ -37,36 +39,51 @@ interface Props {
   ate: string
 }
 
-function CelulaCalor({
-  mes,
-  u,
-  total,
-  dias,
-  porDiaLancado: diaria,
-  config,
-}: {
-  mes: string
-  u: Utilidade
-  total: number | null
-  /** Dias com consumo lançado no mês. */
-  dias: number
-  /**
-   * Chave **Diário**: a célula mostra a média por dia (total ÷ dias lançados). A cor é sempre
-   * pela média por dia lançado contra a referência diária (R10, mudança de 10/12/2026).
-   */
-  porDiaLancado: boolean
-  config: Configuracoes
-}) {
-  if (total === null) return <span className="text-muted-foreground">{TRACO}</span>
-  const mostrado = diaria ? porDiaLancadoDe(total, dias) : total
-  // Média por dia pelos dias com consumo lançado (pedido do usuário, 10/12/2026): o mês em
-  // andamento vale pelos dias que já passaram com leitura, e não pelos dias do calendário.
+/** Média por dia (÷ dias lançados) contra a referência diária (R10); `null` sem dado. */
+function diferencaDoMes(m: ResumoMes, u: Utilidade, config: Configuracoes) {
+  return corDoCalor(
+    porDiaLancadoDe(m.consumo[u], m.dias[u]),
+    config.referencias[u],
+    config.limites[u]
+  )
+}
+
+/** O consumo da célula: o total do mês, ou a média por dia na chave **Diário**. */
+function consumoDaCelula(m: ResumoMes, u: Utilidade, porDia: boolean): number | null {
+  return porDia ? porDiaLancadoDe(m.consumo[u], m.dias[u]) : m.consumo[u]
+}
+
+function Consumo({ v }: { v: number | null }) {
+  return v === null ? (
+    <span className="text-muted-foreground">{TRACO}</span>
+  ) : (
+    <span className="tabular-nums">{fmtNum(v)}</span>
+  )
+}
+
+/**
+ * A diferença contra a referência (R10), numa coluna própria — proposta B
+ * (docs/artefatos/grade-calculadora-propostas.html): a cor fica no selo do %, e o % é o
+ * texto da célula, que a calculadora lê (`meta.calculadora: 'percentual'`, valor em fração).
+ */
+function CelulaDiferenca({ m, u, config }: { m: ResumoMes; u: Utilidade; config: Configuracoes }) {
+  const total = m.consumo[u]
+  const cor = diferencaDoMes(m, u, config)
+  if (total === null || !cor) return <span className="text-muted-foreground">{TRACO}</span>
+  const dias = m.dias[u]
   const porDia = porDiaLancadoDe(total, dias)
   const referencia = config.referencias[u]
-  const cor = corDoCalor(porDia, referencia, config.limites[u])
   const bloco = (
-    <span className="relative isolate inline-flex items-center gap-2 rounded-md px-2 py-0.5 tabular-nums text-foreground">
-      {cor && cor.sentido !== 'neutro' && (
+    <span
+      tabIndex={0}
+      className={cn(
+        'relative isolate inline-flex items-center gap-0.5 whitespace-nowrap rounded-md px-2 py-0.5 text-xs font-semibold tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        cor.sentido === 'acima' && 'text-destructive-soft-foreground',
+        cor.sentido === 'abaixo' && 'text-success-soft-foreground',
+        cor.sentido === 'neutro' && 'font-medium text-muted-foreground'
+      )}
+    >
+      {cor.sentido !== 'neutro' && (
         <span
           aria-hidden
           className={cn(
@@ -76,24 +93,11 @@ function CelulaCalor({
           style={{ opacity: cor.forca }}
         />
       )}
-      {fmtNum(mostrado)}
-      {cor && (
-        <span
-          data-dif={fmtPct(cor.diferenca)}
-          className={cn(
-            'inline-flex items-center gap-0.5 text-xs font-semibold after:content-[attr(data-dif)]',
-            cor.sentido === 'acima' && 'text-destructive-soft-foreground',
-            cor.sentido === 'abaixo' && 'text-success-soft-foreground',
-            cor.sentido === 'neutro' && 'font-medium text-muted-foreground'
-          )}
-        >
-          {cor.sentido === 'acima' && <ArrowUp aria-hidden className="h-3 w-3" />}
-          {cor.sentido === 'abaixo' && <ArrowDown aria-hidden className="h-3 w-3" />}
-        </span>
-      )}
+      {cor.sentido === 'acima' && <ArrowUp aria-hidden className="h-3 w-3" />}
+      {cor.sentido === 'abaixo' && <ArrowDown aria-hidden className="h-3 w-3" />}
+      {fmtPct(cor.diferenca)}
     </span>
   )
-  if (!cor) return bloco
   const un = UNIDADE[u]
   const situacao =
     cor.sentido === 'neutro'
@@ -106,7 +110,7 @@ function CelulaCalor({
       content={
         <span className="flex flex-col gap-0.5 tabular-nums">
           <span className="font-medium">
-            {ROTULO_UTILIDADE[u]} · {fmtMes(mes)}
+            {ROTULO_UTILIDADE[u]} · {fmtMes(m.mes)}
           </span>
           <span>
             Total do mês: {fmtNum(total)} {un}
@@ -172,23 +176,24 @@ export function GradeResumo({
         columns: [
           {
             id: `${u}-total`,
-            accessorFn: (m) => (porDia ? porDiaLancadoDe(m.consumo[u], m.dias[u]) : m.consumo[u]),
+            accessorFn: (m) => consumoDaCelula(m, u, porDia),
             header: porDia ? `${UNIDADE[u]}/dia` : UNIDADE[u],
-            cell: ({ row }) => (
-              <CelulaCalor
-                mes={row.original.mes}
-                u={u}
-                total={row.original.consumo[u]}
-                dias={row.original.dias[u]}
-                porDiaLancado={porDia}
-                config={config}
-              />
-            ),
+            cell: ({ row }) => <Consumo v={consumoDaCelula(row.original, u, porDia)} />,
             meta: {
               calculadora: 'numero',
               label: porDia
                 ? `${ROTULO_UTILIDADE[u]} — por dia (${UNIDADE[u]}/dia)`
                 : `${ROTULO_UTILIDADE[u]} — total (${UNIDADE[u]})`,
+            },
+          },
+          {
+            id: `${u}-ref`,
+            accessorFn: (m) => diferencaDoMes(m, u, config)?.diferenca ?? null,
+            header: 'vs ref.',
+            cell: ({ row }) => <CelulaDiferenca m={row.original} u={u} config={config} />,
+            meta: {
+              calculadora: 'percentual',
+              label: `${ROTULO_UTILIDADE[u]} — diferença contra a referência diária`,
             },
           },
           ...(comRazao
@@ -237,6 +242,12 @@ export function GradeResumo({
           titulo: `${ROTULO_UTILIDADE[u]} (${UNIDADE[u]}/dia)`,
           valor: (m) => porDiaLancadoDe(m.consumo[u], m.dias[u]),
           formato: 'numero',
+        },
+        {
+          titulo: `${ROTULO_UTILIDADE[u]} (vs referência)`,
+          valor: (m) => diferencaDoMes(m, u, config)?.diferenca ?? null,
+          formato: 'pct',
+          largura: 18,
         }
       )
       if (comRazao)
@@ -259,7 +270,7 @@ export function GradeResumo({
       contexto: [
         `Loja: ${nomeLoja}`,
         `Período: ${fmtMes(de)} a ${fmtMes(ate)}`,
-        'Razão = consumo ÷ faturamento × 1.000. Célula vazia = sem dado (não é zero).',
+        'Razão = consumo ÷ faturamento × 1.000. vs referência = (média por dia − referência diária) ÷ referência; média por dia = consumo ÷ dias lançados. Célula vazia = sem dado (não é zero).',
       ],
       colunas,
       linhas,
@@ -293,7 +304,7 @@ export function GradeResumo({
               ))}
             </span>
             <span>
-              Cor: média por dia × referência diária (verde abaixo, vermelho acima; dentro do
+              vs ref.: média por dia × referência diária (verde abaixo, vermelho acima; dentro do
               limite, sem cor)
             </span>
           </span>
@@ -321,14 +332,10 @@ export function GradeResumo({
                 {porDia ? '/dia' : ''})
               </span>
               <span className="flex min-w-0 flex-wrap items-center gap-x-2">
-                <CelulaCalor
-                  mes={m.mes}
-                  u={u}
-                  total={m.consumo[u]}
-                  dias={m.dias[u]}
-                  porDiaLancado={porDia}
-                  config={config}
-                />
+                <span className="px-2">
+                  <Consumo v={consumoDaCelula(m, u, porDia)} />
+                </span>
+                <CelulaDiferenca m={m} u={u} config={config} />
                 {comRazao && razao(m.consumo[u], m.faturamento) !== null && (
                   <span className="text-xs tabular-nums text-muted-foreground">
                     {fmtRazao(razao(m.consumo[u], m.faturamento))} por R$ 1.000

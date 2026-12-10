@@ -129,14 +129,21 @@ espaço para a grade.
 
 ## Grade mês a mês e mapa de calor
 
-Cada linha é um mês, com o total de cada utilidade, a razão e o faturamento. A **cor** compara
+Cada linha é um mês. Em cada utilidade há três colunas: o **consumo** (kWh, m³; em **Diário**,
+a média por dia), a **vs ref.** (a diferença contra a referência, em %) e a **Razão** (só em
+**Por R$ 1.000**). Por último, o faturamento. A coluna **vs ref.** compara
 a **média por dia** do mês (total ÷ **dias com consumo lançado** no Diário — o mês em andamento
 vale pelos dias que já têm leitura) com a **referência diária** da loja: diferença = (média por dia −
 referência) ÷ referência. Dentro do limite (padrão 5%), sem cor; **acima** da referência,
 vermelho; **abaixo**, verde — mais forte quanto mais longe (até 20 pontos além do limite).
-Sem referência configurada, sem cor. A seta e a porcentagem na célula dizem o mesmo em texto.
-Passe o mouse na célula para ver o total, a média por dia, os dias lançados, a referência e a
-diferença.
+Sem referência configurada, a coluna fica com **—**. A seta e a porcentagem dizem o mesmo que a
+cor, em texto. Passe o mouse no % para ver o total, a média por dia, os dias lançados, a
+referência e a diferença.
+
+Cada número tem a sua coluna, então a **calculadora** da grade lê todos: some consumos, tire a
+média das diferenças (ex.: clique no % de energia de três meses e a calculadora mostra a soma e
+a média) ou calcule com a razão e o faturamento. O Excel do **Exportar** traz também a coluna
+"vs referência".
 
 ## Mês sem dado e faturamento que faltou
 
