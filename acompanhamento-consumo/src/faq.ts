@@ -443,7 +443,7 @@ sem o número em um deles fica fora do total daquela série.
 O filtro de lojas da aba começa com a loja da pesquisa. Você pode escolher outras lojas do seu
 acesso; quem tem a permissão de ver a rede pode comparar **todas as lojas da rede** (somente
 leitura).
-As lojas de fora do seu acesso aparecem com o selo **rede** e pelo código da loja (ex.: 35 cb pa). A tabela é atualizada logo depois
+As lojas de fora do seu acesso aparecem com o selo **rede** e pelo código da loja no sistema de consumo. A tabela é atualizada logo depois
 que você termina de marcar as lojas.
       `,
     },
@@ -570,7 +570,7 @@ Sem a permissão, o botão não aparece. Peça ao seu gestor a permissão que fa
         },
         {
           q: 'O que é "Sem dado" no selo da meta?',
-          a: 'Não há consumo ou faturamento suficiente para comparar com a meta, ou a loja não usa aquela utilidade no período.',
+          a: 'Não há consumo lançado no último mês do período, a loja não usa aquela utilidade ou a meta por dia dela é 0 (sem meta). Configure a meta na aba Metas das Configurações.',
         },
       ],
     },

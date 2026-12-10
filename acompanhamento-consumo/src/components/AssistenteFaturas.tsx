@@ -104,7 +104,8 @@ const ACCEPT = [...new Set(Object.values(TIPOS_FATURA))].join(',')
  * aparecer através do texto. O `ConfirmDialog` e o `Modal` da `MensagemErro` (cópia, padrão 16)
  * não recebem classe, então a regra vale para toda janela de vidro **que não seja o próprio
  * assistente** (o cabeçalho do portal, que também usa o vidro, fica de fora), só enquanto ele
- * está aberto. Provisório até o SDK ter a variante sólida (Q-04).
+ * está aberto. Provisório até o SDK ter a variante sólida
+ * (`docs/questionamentos-sdk/Q-04-assistente-passo-a-passo.md`): apagar quando o SDK a tiver.
  */
 const MARCA_ASSISTENTE = 'data-assistente-faturas'
 const CSS_JANELAS_SOLIDAS = `.glass-modal:is([role="dialog"],[role="alertdialog"]):not([${MARCA_ASSISTENTE}]){background-color:var(--color-surface);-webkit-backdrop-filter:none;backdrop-filter:none}`

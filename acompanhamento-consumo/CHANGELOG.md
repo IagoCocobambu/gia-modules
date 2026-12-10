@@ -1,6 +1,6 @@
 # Changelog — Acompanhamento de Consumo
 
-## 0.1.0 — em construção (08/12/2026)
+## 0.1.0 — 10/12/2026 (1ª entrega)
 
 Primeira versão, migrada da tela Acompanhamento de Consumos do GIA antigo, nas mesmas tabelas
 do DW (`acompanhamento_consumos`).
@@ -15,7 +15,7 @@ do DW (`acompanhamento_consumos`).
   passou a devolver `ultimoDia` (último dia com consumo de cada utilidade no último mês).
   A chave **Por R$ 1.000 | Consumo** vale também para os cartões (uma chave só para cartões
   e gráfico): em Consumo, número grande = consumo do mês, e média, trimestre e evolução sobre
-  o consumo; meta e selo continuam os da razão (escolha do usuário). Por fim, a chave foi
+  o consumo (a meta virou depois a **meta por dia**, abaixo). Por fim, a chave foi
   para o **cabeçalho do módulo** (campo **Mostrar**) e vale para o módulo inteiro: cartões,
   gráfico e grade (em Consumo, a grade e o Excel saem sem as colunas de razão). A linha
   enxuta da barra (padrão 8) passou a exigir 1.200 px de área; abaixo disso fica a barra
@@ -32,7 +32,7 @@ do DW (`acompanhamento_consumos`).
   banco. A tolerância vale **inclusive**: com 5%, exatamente 5% acima ou abaixo da meta ainda
   fica sem cor; 6% já pinta.
 - **Grade em acordeão no Diário** (10/12/2026, pedido do usuário): com a chave em Diário, cada
-  mês do "Resumo mês a mês" abre os dias lançados (consumo e vs ref. do dia), com Abrir todos /
+  mês do "Resumo mês a mês" abre os dias lançados (consumo e vs meta do dia), com Abrir todos /
   Fechar todos; o Excel leva todos os dias. Handler novo `painel-dias` (só leitura, buscado só
   em Diário). Em Mensal, nada muda.
 - **Notas de gás do mês somam** (10/12/2026, decisão do usuário): no Enviar faturas, cada
@@ -40,12 +40,12 @@ do DW (`acompanhamento_consumos`).
   envio; o período vai da primeira à última nota. A mesma nota reenviada é recusada. Energia e
   água continuam trocando. O assistente avisa a soma; o formulário da conta explica que se
   informa a soma das notas.
-- **Grade com a coluna vs ref.** (10/12/2026, proposta B escolhida pelo usuário): o consumo e
-  a diferença contra a referência ficam em colunas separadas no grupo de cada utilidade; a cor
-  do mapa de calor vai para o %, e a calculadora do `DataReport` lê os dois. O Excel ganhou a
-  coluna "vs referência".
+- **Grade com a coluna vs meta** (10/12/2026, proposta B escolhida pelo usuário): o consumo e
+  a diferença contra a meta por dia ficam em colunas separadas no grupo de cada utilidade; a
+  cor do mapa de calor vai para o %, e a calculadora do `DataReport` lê os dois. O Excel ganhou
+  a coluna "vs meta".
 - **Mapa de calor pela média dos dias lançados** (10/12/2026, pedido do usuário): a cor da
-  grade compara com a referência o total ÷ dias com consumo lançado (antes, ÷ dias do mês, o
+  grade compara com a meta por dia o total ÷ dias com consumo lançado (antes, ÷ dias do mês, o
   que deixava o mês em andamento sempre abaixo da referência). As chaves **Mostrar** ficam
   antes da loja e do período.
 - **Chave Mensal | Diário** no cabeçalho (10/12/2026, pedido da diretoria): em Diário, média
@@ -80,8 +80,8 @@ do DW (`acompanhamento_consumos`).
 - Leitura por IA resistente a pico de uso no Google: modelo padrão `gemini-3.5-flash-lite`,
   reserva `gemini-3.1-flash-lite` quando o principal está sobrecarregado, e o assistente tenta
   de novo sozinho (até 3 vezes) quando a IA responde 503.
-- Configurações da loja em **4 abas** do SDK (Lançamento, Medidores — relógios de água e gás e
-  medidores de energia —, Mapa de calor, Metas), escolha C das propostas. Um Salvar grava
+- Configurações da loja em **3 abas** do SDK (Lançamento, Medidores — relógios de água e gás e
+  medidores de energia —, Metas), escolha C das propostas. Um Salvar grava
   todas; erro abre a aba do problema; na loja sem configuração, **Próxima** leva de aba em aba
   até **Salvar configuração**.
 - Conta do mês (Nova conta, Editar) com **uma aba por utilidade** (Energia, Água, Gás de

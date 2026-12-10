@@ -1,0 +1,69 @@
+Acompanhamento de Consumo 0.1.0 - revisão SDK e 1ª entrega - 10/12/2026
+
+Entrega
+- Módulo: acompanhamento-consumo ("Acompanhamento de Consumo")
+- Versão: 0.1.0 (1ª entrega, nunca empacotada antes)
+- Pacote: modules-acompanhamento-consumo-0.1.0.tgz (293,7 kB, 83 arquivos, sem .env nem segredos)
+- Menu: Controle de Qualidade › Acompanhamento de Consumo
+- Permissões: acompanhamento-consumo.ler, .lancar, .aprovar, .configurar e .ler-rede (todas novas, 1ª versão)
+- Validação SDK: gia validate 56/56 no pack, 0 erros, 0 avisos (ESLint do host, Prettier e tsc sem erros)
+- SDK: @gia-cb 0.1.0-alpha.74 (a mesma do dashboard-preco; os outros módulos estão em versões mais antigas; a alpha.75 já existe e não foi adotada)
+- Tipo: lê e grava no schema acompanhamento_consumos do DW (diário, trocas de medidor, contas, faturas e configurações), com a trava ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE
+
+Incongruências encontradas e corrigidas
+1. Edge Function gerada com erro de sintaxe: nos 5 handlers que gravam, o import do SDK ocupava várias linhas, e o gia pack só retira o import escrito numa linha só → o import foi dividido em duas linhas (valores e import type). O pack reprovava na verificação "Sintaxe TS válida (esbuild)". Fonte: packaging.md (handler auto-contido, só importa de @gia-cb/sdk/server) e o gia pack alpha.74.
+2. Erro sem código do Postgres (ex.: secret do banco ausente, conexão que cai antes da consulta) chegava cru ao usuário, com status 500 → em 12 handlers vira 503 "O banco do acompanhamento de consumo não está disponível agora…", com o detalhe só no log. Fonte: AGENTS.md padrão 14.
+3. Área de toque pequena no celular: bolinhas das etapas do Enviar faturas com 32 px e seta do mês no Resumo mês a mês com 36 px → área de toque de 46 px e 44 px (o tamanho visível não mudou; no monitor, nada muda). Fonte: delivery-checklists.md §H e conventions.md §10.
+4. FAQ: "Sem dado" no selo da meta ainda falava em faturamento → agora diz que falta consumo no último mês, que a loja não usa a utilidade ou que a meta por dia é 0. Fonte: conventions.md §14 e delivery-checklists.md §E.
+5. FAQ citava um código real de loja como exemplo → texto genérico ("pelo código da loja no sistema de consumo"). Fonte: AGENTS.md (sem dado de loja nos documentos).
+6. Tour descrevia o Painel como "consumo por R$ 1.000, meta e mapa de calor" → "consumo ou faturamento, meta por dia e o resumo mês a mês". Fonte: delivery-checklists.md §F e §P.
+7. PRD com a tela anterior à meta por dia (referências, "vs ref.", gráfico só da razão) e a virada contradizendo a INTEGRATION sobre a auditoria da tela antiga → atualizado; seção 12 com 16 perguntas numeradas e seção 13 na tabela # | Tela | Target | Mensagem. Fonte: prd-template.md, delivery-checklists.md §A e AGENTS.md padrão 13.
+8. CHANGELOG da 0.1.0 com estados que mudaram dentro da versão ("meta e selo continuam os da razão", "vs ref.", Configurações em 4 abas) → corrigido para a meta por dia, "vs meta" e 3 abas; cabeçalho com a data da entrega. Fonte: delivery-checklists.md §P.
+9. INTEGRATION §4 sem o handler modo-leitura na lista da Edge Function → incluído. Fonte: delivery-checklists.md §P.
+10. Período sem nome acessível na linha enxuta da barra de filtros → o campo fica num grupo "Período" (o SeletorDeCompetencia do SDK não aceita aria-label). Fonte: AGENTS.md padrão 8.
+11. "não veio" (faturamento ausente) com a dica num texto que o teclado não alcança → passou a receber foco. Fonte: AGENTS.md padrão 2.
+12. Contornos do SDK citando só "Q-02", "Q-04" e "Q-05" → comentário com o caminho do questionamento e quando apagar. Fonte: AGENTS.md padrão 23.
+13. Comentários de código com a meta antiga (regras.ts, types.ts) → atualizados para a meta por dia.
+
+Conferido e já de acordo
+- Permissão em todo handler (.ler na leitura, .lancar no diário e trocas, .aprovar em contas e faturas, .configurar nas configurações) e escopo da Empresa antes do banco (delivery-checklists.md §M/§N).
+- Trava de teste nos 5 handlers que gravam, logo depois da permissão e do escopo, com envOptional fora do config.secrets, 403 e 503 (AGENTS.md padrão 12); .env.example, INTEGRATION, PRD e FAQ com a trava.
+- Uma transação por gravação, corpo validado antes (422 com linha e campo), auditoria com antes e depois dentro da transação, tabela faltando → 503 (AGENTS.md padrão 13; conventions.md §16).
+- Tempo limite de 25 s nas leituras e statement_timeout nas gravações; IA com AbortSignal.timeout; status 422/403/424/502/503/504 com sentido (AGENTS.md padrão 14).
+- Entrada de cálculo do servidor (código da loja pelo cadastro, tarifas, modo de lançamento), nunca do body (conventions.md §17).
+- FAQ e tour sem citar o sistema anterior (grep do AGENTS.md padrão 4 sem ocorrência); FAQ com 9 seções e 18 perguntas; tour com 5 passos e targets existentes.
+- Sem title= nativo, cor raw, duration fixa, console.log, localStorage, any exportado ou import default; staleTime em todas as consultas (conventions.md §7, §13; delivery-checklists.md §G/§K).
+- Tabelas alinhadas à esquerda (AGENTS.md padrão 21); custom-scrollbar em toda área que rola (padrão 22); Tooltip só pelo Dica (padrão 2); GridTabsBar como o SDK entrega (padrão 7); sem summaryRow (padrão 3); barra recolhe no celular ao pesquisar (padrão 1).
+- MensagemErro, Dica e Recolhivel iguais às referências (AGENTS.md padrão 16).
+- Versões: package.json, package-lock.json, module.ts, INTEGRATION, PRD e CHANGELOG em 0.1.0; os 4 pacotes @gia-cb fixos e iguais em alpha.74 (AGENTS.md padrão 15).
+- Pacote sem .env, node_modules nem docs/; _meta.json com os 16 handlers, o secret GIA_SERVER_DATABASE_URL e a integração gemini (packaging.md).
+- Fontes lidas: docs do @gia-cb 0.1.0-alpha.74 (conventions, delivery-checklists, packaging, dados-externos, api-reference §1.12, prd-template), AGENTS.md da raiz e do módulo.
+
+Não corrigido (decisão ou fora do escopo)
+- Fila das gravações pela trava consultiva (pg_advisory_xact_lock) em vez de FOR UPDATE no registro-pai - no diário e nas trocas não há registro-pai; a fila não alcança a tela antiga, que grava nas mesmas tabelas (ver virada no INTEGRATION §7).
+- Leitura de fatura tenta o modelo reserva da IA depois do tempo limite do principal (até 45 s no pior caso) - decisão registrada no INTEGRATION §2.2 para os picos de uso do Google; o padrão 14 pede 504 sem nova tentativa.
+- Importação de planilha grava até 1.000 dias numa transação, com tempo limite por comando e não da transação inteira - ainda não houve demora; acompanhar em homologação.
+- Totais da Análise de Água em cartões soltos, fora da barra de indicadores (AGENTS.md padrões 3 e 10) - a aba está desligada ("em breve"); ajustar quando for ligada.
+- Editar e Excluir da tabela do Diário só com ícone em tablet com toque (AGENTS.md padrão 2) - no celular aparecem com rótulo no cartão; mudança visível, fica para a próxima versão.
+- Destaque do gráfico de linhas sem checar o tipo de ponteiro (AGENTS.md padrão 2) - o componente é cópia do dashboard-contas; a correção vai primeiro lá (padrão 16).
+- bg-muted/N em 4 sub-superfícies (prévia da fatura, importar planilha, configurações, lançamento) - aviso do delivery-checklists.md §G; mudança visual, fica para a próxima versão.
+- AssistenteFaturas.tsx com 1.260 linhas (conventions.md §13 pede até 800) - dividir é refatoração grande; fica para a próxima versão.
+- Prefixo do log "[acompanhamento-consumo/<handler>]" em vez de "[acompanhamento-consumo]" - quem procura pelo id do módulo acha igual.
+
+Testes
+- gia validate: 52/52 e, no pack, 56/56, 0 erros, 0 avisos.
+- Edge Function gerada: sintaxe conferida com esbuild.
+- gia dev (leitura, 01.CB GOIANIA e 999.CB TECH HOMOLOG): seta do mês no Resumo mês a mês com área de 44 px em 1024 px com toque e 1440 px com mouse; bolinha das etapas com área de 46 px em 390 px com toque e sem área extra em 1440 px; console sem erros.
+- Falta conferir: as bolinhas dentro do Enviar faturas com faturas escolhidas (medidas num elemento de teste com as mesmas classes); o grupo "Período" na linha enxuta (a linha enxuta não apareceu na largura testada); a mensagem 503 com o secret do banco ausente.
+
+Arquivos alterados
+- src/server/: os 12 handlers que falam com o banco (erro sem código → 503) e os 5 que gravam (import em duas linhas)
+- src/components/: EtapasFaturas.tsx, GradeResumo.tsx, FiltrosBar.tsx, AssistenteFaturas.tsx, SeletorMes.tsx
+- src/api/acompanhamento-consumo.ts, src/faq.ts, src/tour.ts, src/regras.ts, src/types.ts
+- PRD.md, CHANGELOG.md, INTEGRATION.md
+
+Pendências com outros times
+- Time GIA: cadastrar o código TS2 de cada Empresa; integração gemini no hub com chave paga; definir a variável ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE em homologação (não em produção); combinar a data da virada da tela antiga; fonte do faturamento no DW (P5).
+- Time do SDK: questionamentos Q-01 a Q-05 em docs/questionamentos-sdk/ (histórico em banco externo, leitura de fatura por IA, leitura da rede por Empresa, assistente passo a passo, DatePicker de mês vazio).
+- Gestores: perguntas sobre a meta da loja (PRD, riscos) e validação com faturas de energia e água (só as de gás foram testadas).
+- Enviar modules-acompanhamento-consumo-0.1.0.tgz ao time do Portal GIA pelo canal combinado.

@@ -20,11 +20,11 @@ export type PorUtilidade<T = number | null> = Record<Utilidade, T>
 export interface Configuracoes {
   /** A loja já tem configuração gravada (sem ela, valem os padrões). */
   existe: boolean
-  /** % da meta sobre o último trimestre (R9). Padrão 95. */
+  /** % da meta sobre o último trimestre (antiga R9). Fora da tela desde 10/12/2026; regravado como está. */
   metas: PorUtilidade<number>
-  /** Referência diária do mapa de calor (R10), na unidade da utilidade. 0 = sem referência. */
+  /** Meta por dia (R9/R10), na unidade da utilidade — a coluna da antiga referência diária. 0 = sem meta. */
   referencias: PorUtilidade<number>
-  /** Limite do mapa de calor, em % (R10). Padrão 5. */
+  /** Tolerância de cor do mapa de calor, em % (R10). Padrão 5. */
   limites: PorUtilidade<number>
   /** `true` = a loja digita o consumo; `false` = digita a leitura (R1/R2). */
   lancarConsumo: PorUtilidade<boolean>

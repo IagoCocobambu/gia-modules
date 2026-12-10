@@ -196,7 +196,11 @@ export function FiltrosBar({
           {chaveMedida()}
           {chaveEscala(true)}
           <div className="w-40 min-w-28 shrink">{seletorLoja({ 'aria-label': 'Loja' })}</div>
-          <div className="shrink-0">{seletorPeriodo()}</div>
+          {/* Sem rótulo visível na linha enxuta, o período ganha nome pelo grupo: o
+              `SeletorDeCompetencia` do SDK não aceita `aria-label` (padrão 8). */}
+          <div className="shrink-0" role="group" aria-label="Período">
+            {seletorPeriodo()}
+          </div>
           <div className="shrink-0">{pesquisar}</div>
           {configuracoes}
         </div>

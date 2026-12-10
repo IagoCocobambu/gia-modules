@@ -62,7 +62,7 @@ export interface IndicadorUtilidade {
   mes: string
   /**
    * As mesmas contas sobre o consumo do mês (não a razão) — os cartões no modo **Consumo**
-   * (pedido da diretoria, 10/12/2026). A meta e o selo continuam os da razão.
+   * (pedido da diretoria, 10/12/2026). A meta e o selo são os da meta por dia (`meta`).
    */
   consumo: Estatisticas
   /** Consumo por dia do último mês (total ÷ dias lançados) — chave **Diário**. */

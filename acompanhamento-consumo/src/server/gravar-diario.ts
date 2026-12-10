@@ -1,10 +1,7 @@
-import {
-  defineHandler,
-  envOptional,
-  getDbClient,
-  HttpError,
-  type ServerContext,
-} from '@gia-cb/sdk/server'
+// Uma linha por import: o `gia pack` só tira da Edge Function o import do SDK escrito numa
+// linha só (com tudo numa linha, o Prettier a quebraria em várias).
+import { defineHandler, envOptional, getDbClient, HttpError } from '@gia-cb/sdk/server'
+import type { ServerContext } from '@gia-cb/sdk/server'
 
 // Grava o diário da loja no DW (`acompanhamento_consumos.consumo_diario`), nas mesmas
 // tabelas do GIA antigo (docs/contrato-dw.md §11):
@@ -633,7 +630,15 @@ function travaDeTeste(empresaId: number): void {
 function erroDeBanco(e: unknown): never {
   if (e instanceof HttpError) throw e
   const err = e as { code?: string; constraint_name?: string; message?: string }
-  if (typeof err?.code !== 'string') throw e
+  if (typeof err?.code !== 'string') {
+    // Erro sem código do Postgres (ex.: o secret do banco não está definido, ou a conexão
+    // caiu antes da consulta): o detalhe fica só no log (AGENTS.md, padrão 14).
+    console.error(`${MODULO} falha antes de chegar ao banco:`, e)
+    throw new HttpError(
+      503,
+      'O banco do acompanhamento de consumo não está disponível agora. Tente de novo em alguns minutos; se continuar, avise o suporte.'
+    )
+  }
   console.error(`${MODULO} erro ao gravar o diário no DW:`, e)
   if (err.code === '42P01' || err.code === '42703')
     throw new HttpError(

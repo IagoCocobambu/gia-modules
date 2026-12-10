@@ -90,7 +90,15 @@ async function comTempoLimite<T>(consulta: () => Promise<T>): Promise<T> {
 function erroDeBanco(e: unknown): never {
   if (e instanceof HttpError) throw e
   const err = e as { code?: string }
-  if (typeof err?.code !== 'string') throw e
+  if (typeof err?.code !== 'string') {
+    // Erro sem código do Postgres (ex.: o secret do banco não está definido, ou a conexão
+    // caiu antes da consulta): o detalhe fica só no log (AGENTS.md, padrão 14).
+    console.error(`${MODULO} falha antes de chegar ao banco:`, e)
+    throw new HttpError(
+      503,
+      'O banco do acompanhamento de consumo não está disponível agora. Tente de novo em alguns minutos; se continuar, avise o suporte.'
+    )
+  }
   console.error(`${MODULO} erro ao consultar o DW:`, e)
   if (err.code === '42P01' || err.code === '42703')
     throw new HttpError(

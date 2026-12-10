@@ -1,6 +1,6 @@
 # PRD — Acompanhamento de Consumo (`acompanhamento-consumo`)
 
-- **Versão**: 0.1.0 (em construção — não empacotada)
+- **Versão**: 0.1.0 (1ª entrega, 10/12/2026)
 - **SDK version mínima**: `@gia-cb/*` 0.1.0-alpha.74 (fixada)
 - **Menu**: Controle de Qualidade › Acompanhamento de Consumo (`navGroup: 'controle-de-qualidade'`)
 - **Substitui**: a tela Acompanhamento de Consumos do GIA antigo (React dentro do UniGUI),
@@ -41,8 +41,8 @@ e o evento da auditoria (padrão 13). Homologação e produção usam o mesmo DW
 
 - **Gerente / equipe da loja** — lança a leitura do dia, corrige, importa planilha, registra
   troca de medidor (`.ler` + `.lancar`).
-- **Controle de Qualidade (time central)** — configura as lojas (modo, relógios, referências,
-  metas), acompanha a rede na Análise de Água (`.ler` + `.configurar` + `.ler-rede`).
+- **Controle de Qualidade (time central)** — configura as lojas (modo, relógios e medidores,
+  meta por dia e tolerância de cor), acompanha a rede na Análise de Água (`.ler` + `.configurar` + `.ler-rede`).
 - **Contas a pagar / financeiro** — cadastra e aprova as faturas pagas (`.ler` + `.aprovar`).
 - **Diretoria / supervisão** — consulta e exporta (`.ler`; `.ler-rede` para a rede inteira).
 
@@ -51,8 +51,9 @@ e o evento da auditoria (padrão 13). Homologação e produção usam o mesmo DW
 ### 5.1 Mapa de telas
 
 - `/acompanhamento-consumo` — tela única com as abas:
-  - **Painel**: cartões por utilidade (razão do mês, média, último trimestre, evolução, meta,
-    selo), gráfico da razão contra o ano anterior e grade mês a mês com mapa de calor.
+  - **Painel**: cartões por utilidade (consumo ou razão do mês, média, último trimestre,
+    evolução, meta por dia, selo), gráfico de consumo ou faturamento contra o ano anterior e a
+    grade Resumo mês a mês (coluna vs meta; acordeão no Diário).
   - **Diário**: lançamentos do mês (leitura, consumo em 24 h, evolução), novo/editar/excluir,
     importar planilha, trocas de medidor, Exportar e PDF.
   - **Valores de conta**: contas por mês de pagamento e Desvios contra o ano anterior; cadastro
@@ -102,9 +103,9 @@ e o evento da auditoria (padrão 13). Homologação e produção usam o mesmo DW
    mês ÷ dias com consumo lançado (o handler `painel` devolve `dias` por mês e utilidade) nos
    cartões, no gráfico e na grade; a razão por dia é a do mês. O mapa de calor usa a mesma
    média por dia (÷ dias lançados). As chaves ficam antes da loja e do período. Na grade, cada
-   utilidade tem as colunas consumo | vs ref. (%) | Razão; aceite: a calculadora soma e tira
+   utilidade tem as colunas consumo | vs meta (%) | Razão; aceite: a calculadora soma e tira
    a média do % (pedido do usuário, 10/12/2026). Em Diário, a grade é um acordeão: cada mês
-   abre os dias lançados (consumo do dia e vs ref. do dia), com Abrir todos / Fechar todos; os
+   abre os dias lançados (consumo do dia e vs meta do dia), com Abrir todos / Fechar todos; os
    dias vêm do handler `painel-dias`, buscado só em Diário (pedido do usuário, 10/12/2026).
    Aceite: em Mensal, um mês por linha; em Diário, abrir e fechar um mês, abrir todos os 12
    sem travar a tela, e o Excel com todos os dias.
@@ -186,8 +187,8 @@ Fonte: **DW**, schema `acompanhamento_consumos` (as mesmas tabelas do GIA antigo
   já gravada. Aceite: duas notas de gás no mesmo envio ou em envios separados somam consumo e
   valor; a mesma nota enviada de novo é recusada; energia e água continuam trocando.
 - **Virada da tela antiga**: até a data combinada, se as duas telas gravarem o mesmo dia, vale
-  a última gravação; gravação da tela antiga não entra na auditoria do módulo com o mesmo
-  formato. Depois da virada, desligar a tela antiga (D25).
+  a última gravação. A tela antiga grava a auditoria no mesmo formato, mas sem as
+  configurações e as trocas. Depois da virada, desligar a tela antiga (D25).
 - **Faturamento (P5)**: enquanto a fonte direta no DW não é definida, o módulo depende do
   faturamento que o GIA antigo grava no resumo; sem o GIA antigo, os meses novos ficam sem
   faturamento.
@@ -247,13 +248,36 @@ anterior faltando, substituir um dia, excluir, importar planilha (formato), troc
 (só registro), contas e tarifas, Desvios e variação, leitura de faturas por IA (o que ela lê,
 conferir e aprovar, o que fazer quando falha), Análise de Água (Variação × Redução, lojas da
 rede), auditoria, configurações, permissões, Exportar e PDF, celular, recusa "Este ambiente é
-de teste". Ver `src/faq.ts`.
+de teste". Perguntas que a FAQ responde (`src/faq.ts`):
+
+1. Como lanço a leitura do dia?
+2. Como o consumo do dia é calculado (leitura ou consumo, relógios somados, medidores internos)?
+3. O que acontece quando falta a leitura do dia anterior ou a leitura fica menor?
+4. Como importo a planilha do mês?
+5. O que significam os números dos cartões do Painel (média, último trimestre, evolução)?
+6. Como funciona a meta por dia e o selo Meta batida?
+7. O que muda nas chaves Consumo | Faturamento e Mensal | Diário?
+8. Como leio a grade Resumo mês a mês e as cores do vs meta?
+9. Como envio as faturas pagas e confiro a leitura automática?
+10. Por que as notas de gás do mês somam e as de energia e água substituem?
+11. O que são os Desvios contra o ano anterior?
+12. Como vejo quem alterou um lançamento (Auditoria)?
+13. Como configuro a loja (modo, relógios, medidores, metas)?
+14. Qual permissão libera cada ação, e o Exportar e o PDF?
+15. Por que aparece "Este ambiente é de teste" ao gravar?
+16. Como uso o módulo no celular?
 
 ## 13. Insumos pra tour
 
-Barra de filtros (loja, período, Pesquisar, configurações) → abas embaixo → Painel (cartões,
-gráfico, grade) → Diário (mês, novo lançamento, importar, trocas, exportar/PDF) → Valores de
-conta (enviar faturas) → Análise de Água → Auditoria. Ver `src/tour.ts`.
+| #   | Tela             | Target                                 | Mensagem                                                                      |
+| --- | ---------------- | -------------------------------------- | ----------------------------------------------------------------------------- |
+| 1   | Barra de filtros | `acompanhamento-consumo-filtros`       | Mostrar (Consumo/Faturamento, Mensal/Diário), loja e período                  |
+| 2   | Barra de filtros | `acompanhamento-consumo-pesquisar`     | Pesquisar: carrega o período da loja                                          |
+| 3   | Barra de filtros | `acompanhamento-consumo-configuracoes` | Configurações da loja em 3 abas (time central)                                |
+| 4   | Conteúdo         | `acompanhamento-consumo-conteudo`      | As abas embaixo: Painel, Diário, Valores de conta, Análise de Água, Auditoria |
+| 5   | —                | —                                      | A FAQ explica cada número e regra                                             |
+
+Ver `src/tour.ts`.
 
 ## 14. Critérios de aceite
 

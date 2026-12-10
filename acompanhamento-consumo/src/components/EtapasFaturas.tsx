@@ -36,7 +36,9 @@ export function EtapasFaturas({ passos, atual, onIr, className }: Props) {
   return (
     <nav
       aria-label="Passos do envio"
-      className={cn('flex flex-wrap justify-center gap-1.5', className)}
+      // No celular, 12 px entre as bolinhas: a área de toque de cada uma (44 px, abaixo) não
+      // invade a da vizinha.
+      className={cn('flex flex-wrap justify-center gap-3 md:gap-1.5', className)}
     >
       {passos.map((p, i) => {
         const rotulo = `${i + 1}. ${p.nome}: ${ROTULO_ESTADO[p.estado]}`
@@ -48,7 +50,8 @@ export function EtapasFaturas({ passos, atual, onIr, className }: Props) {
               aria-current={atual === i ? 'step' : undefined}
               onClick={() => onIr(i)}
               className={cn(
-                'relative grid h-8 w-8 shrink-0 place-items-center rounded-full border text-xs font-semibold tabular-nums transition-colors duration-fast md:h-7 md:w-7',
+                // 32 px de bolinha e 44 px de área de toque no celular (delivery-checklists §H).
+                'relative grid h-8 w-8 shrink-0 place-items-center rounded-full border text-xs font-semibold tabular-nums transition-colors duration-fast md:h-7 md:w-7 before:absolute before:-inset-2 md:before:hidden',
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface',
                 COR[p.estado],
                 atual === i && 'ring-2 ring-primary ring-offset-2 ring-offset-surface'
@@ -73,7 +76,7 @@ export function EtapasFaturas({ passos, atual, onIr, className }: Props) {
           aria-current={atual === fim ? 'step' : undefined}
           onClick={() => onIr(fim)}
           className={cn(
-            'grid h-8 w-8 shrink-0 place-items-center rounded-full border border-border bg-muted text-muted-foreground transition-colors duration-fast md:h-7 md:w-7',
+            'relative grid h-8 w-8 shrink-0 place-items-center rounded-full border border-border bg-muted text-muted-foreground transition-colors duration-fast md:h-7 md:w-7 before:absolute before:-inset-2 md:before:hidden',
             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface',
             atual === fim && 'ring-2 ring-primary ring-offset-2 ring-offset-surface'
           )}

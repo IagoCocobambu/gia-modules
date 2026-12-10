@@ -209,7 +209,12 @@ function Faturamento({ v }: { v: number | null }) {
   if (v !== null) return <span className="tabular-nums">{fmtMoeda(v)}</span>
   return (
     <Dica content={DICA_PAINEL.faturamentoAusente}>
-      <span className="text-sm text-warning-soft-foreground">não veio</span>
+      <span
+        tabIndex={0}
+        className="rounded-sm text-sm text-warning-soft-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        não veio
+      </span>
     </Dica>
   )
 }
@@ -298,7 +303,8 @@ export function GradeResumo({
               {podeAbrir ? (
                 <button
                   type="button"
-                  className="-my-1 -ml-1 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors duration-fast ease-default hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [@media(hover:none)]:h-9 [@media(hover:none)]:w-9"
+                  // No toque, 36 px de botão e 44 px de área de toque (delivery-checklists §H).
+                  className="relative -my-1 -ml-1 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors duration-fast ease-default hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [@media(hover:none)]:h-9 [@media(hover:none)]:w-9 [@media(hover:none)]:before:absolute [@media(hover:none)]:before:-inset-1 [@media(hover:none)]:before:content-['']"
                   aria-expanded={l.aberto}
                   aria-label={`${l.aberto ? 'Fechar' : 'Abrir'} os dias de ${fmtMes(l.m.mes)}`}
                   onClick={(e) => {

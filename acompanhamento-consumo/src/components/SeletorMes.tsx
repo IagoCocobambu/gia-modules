@@ -12,7 +12,9 @@ type PropsMes = Omit<Extract<DatePickerProps, { mode: 'month' }>, 'mode'>
  * de exemplo: o campo parecia preenchido ("Dez/26") com o aviso "Preencha." embaixo. Vazio, aqui
  * aparece o botão **Escolher o mês**; o clique troca pelo `DatePicker` do SDK já aberto. Fechado
  * sem escolher, volta o botão. Com valor, é o `DatePicker` como o SDK entrega.
- * Provisório até o SDK responder o Q-05 (`docs/questionamentos-sdk/`).
+ * Provisório até o SDK responder
+ * `docs/questionamentos-sdk/Q-05-datepicker-mes-vazio.md`: apagar quando o `DatePicker` aceitar
+ * começar vazio no modo mês.
  *
  * Setas `« ‹ › »` só de `md:` para cima (`controls="md"` do SDK): no celular, as quatro setas
  * passavam da borda do campo em duas colunas; o toque no mês abre a grade.

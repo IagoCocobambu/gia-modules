@@ -169,7 +169,9 @@ export function useGravarFaturas() {
  * copia e baixa no diagnóstico. Com a fatura, isso levaria o arquivo inteiro em base64 (dados
  * do cliente e do fornecedor). Troca o conteúdo por um aviso com o tamanho; nome e tipo ficam
  * (ajudam o suporte). O console do navegador ainda mostra o corpo na hora da falha (o SDK
- * escreve antes de devolver o erro). Provisório até o SDK responder o Q-02 (pergunta 7).
+ * escreve antes de devolver o erro). Provisório até o SDK responder
+ * `docs/questionamentos-sdk/Q-02-leitura-de-fatura-por-ia.md` (pergunta 7): apagar quando o SDK
+ * deixar de escrever o corpo do pedido no console.
  */
 function semConteudoDaFatura(erro: unknown): unknown {
   const req = (erro as { requisicao?: { corpoEnviado: string | null } } | null)?.requisicao
