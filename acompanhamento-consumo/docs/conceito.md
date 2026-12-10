@@ -284,7 +284,11 @@ Recomendações (07/12/2026) — **escolha adiada pelo usuário** (08/12/2026, �
   "Indicadores de …", estado na `AbaPainel`): em Consumo, `StatCard` com o consumo do mês e
   média/trimestre/evolução do consumo (`IndicadorUtilidade.consumo`); **meta e selo ficam os
   da razão** (escolha do usuário, 10/12/2026 — o mês em andamento é parcial), com a linha
-  "por R$ 1.000" à vista.
+  "por R$ 1.000" à vista. Por último (mesmo dia, pedido do usuário), a chave foi para o
+  **cabeçalho** (`FiltrosBar`, campo "Mostrar"; na linha enxuta, rótulo "R$ 1.000"), com o
+  estado na view e `medida` em `PropsAba`: vale para o módulo inteiro, sem pesquisar de novo.
+  A grade em Consumo tira as colunas Razão (e o Excel também). Para caber, `LARGURA_ENXUTA`
+  subiu de 940 para 1.200 px.
 - **Grade de resumo — A** (`DataReport` como o SDK entrega; cor num bloco dentro da célula,
   com seta e % em texto). Se a área quiser a média por dia à vista (§10), troca-se para a C só
   no `cell` das colunas.

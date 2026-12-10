@@ -21,7 +21,6 @@ import {
   DICA_PAINEL,
   fmtDiaMes,
   type Medida,
-  ROTULO_MEDIDA,
   fmtRazao,
   ROTULO_CURTO,
   rotuloDoPeriodo,
@@ -66,24 +65,14 @@ interface Props {
   anteriores: Map<string, ResumoMes>
   /** Último dia lançado de cada utilidade no último mês do período. */
   ultimoDia: PorUtilidade<DiaConsumo | null>
-  /** A mesma chave dos cartões (o estado fica na aba Painel). */
+  /** A chave do cabeçalho do módulo: Por R$ 1.000 ou Consumo. */
   medida: Medida
-  onMedida: (m: Medida) => void
   de: string
   ate: string
   compacto: boolean
 }
 
-export function GraficoRazao({
-  meses,
-  anteriores,
-  ultimoDia,
-  medida,
-  onMedida,
-  de,
-  ate,
-  compacto,
-}: Props) {
+export function GraficoRazao({ meses, anteriores, ultimoDia, medida, de, ate, compacto }: Props) {
   const [u, setU] = useState<Utilidade>('energia')
 
   const eixoMeses = useMemo<MesDaLinha[]>(
@@ -144,25 +133,13 @@ export function GraficoRazao({
             {periodoAnterior}
           </p>
         </div>
-        <div className={cn('flex flex-wrap items-center gap-2', compacto && 'w-full flex-col')}>
-          <SegmentedControl
-            value={medida}
-            onChange={onMedida}
-            ariaLabel="O que o gráfico mostra"
-            className={cn(compacto && 'w-full')}
-            options={(['razao', 'consumo'] as const).map((x) => ({
-              value: x,
-              label: ROTULO_MEDIDA[x],
-            }))}
-          />
-          <SegmentedControl
-            value={u}
-            onChange={setU}
-            ariaLabel="Utilidade do gráfico"
-            className={cn(compacto && 'w-full')}
-            options={UTILIDADES.map((x) => ({ value: x, label: ROTULO_CURTO[x] }))}
-          />
-        </div>
+        <SegmentedControl
+          value={u}
+          onChange={setU}
+          ariaLabel="Utilidade do gráfico"
+          className={cn(compacto && 'w-full')}
+          options={UTILIDADES.map((x) => ({ value: x, label: ROTULO_CURTO[x] }))}
+        />
       </div>
 
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">

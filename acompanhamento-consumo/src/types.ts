@@ -375,8 +375,16 @@ export interface Consulta {
 export type AbaId = 'painel' | 'diario' | 'valores' | 'agua' | 'auditoria'
 
 /** O que toda aba recebe da tela. */
+/**
+ * O que o módulo mostra: a razão por R$ 1.000 vendidos ou o consumo. Uma chave só, no
+ * cabeçalho do módulo (pedido da diretoria, 10/12/2026).
+ */
+export type Medida = 'razao' | 'consumo'
+
 export interface PropsAba {
   consulta: Consulta
+  /** A chave do cabeçalho: Por R$ 1.000 ou Consumo. */
+  medida: Medida
   /** Layout de celular (área do módulo < 768 px). */
   compacto: boolean
   /** Quantas linhas a aba mostra agora (contador da barra de abas — padrão 7). */

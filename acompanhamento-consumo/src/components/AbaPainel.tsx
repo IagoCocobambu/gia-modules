@@ -1,13 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ChartPie, Gauge, TriangleAlert } from 'lucide-react'
-import {
-  Button,
-  CardsSkeleton,
-  EmptyState,
-  SegmentedControl,
-  Skeleton,
-  TableSkeleton,
-} from '@gia-cb/ui'
+import { Button, CardsSkeleton, EmptyState, Skeleton, TableSkeleton } from '@gia-cb/ui'
 import { usePainel } from '../api/acompanhamento-consumo'
 import { fmtMes, mesesDoPeriodo, UTILIDADES } from '../helpers'
 import { indicadores } from '../regras'
@@ -17,7 +10,7 @@ import { Dica } from './Dica'
 import { GradeResumo } from './GradeResumo'
 import { GraficoRazao } from './GraficoRazao'
 import { MensagemErro } from './MensagemErro'
-import { listaEmPortugues, type Medida, ROTULO_MEDIDA } from './painel-comum'
+import { listaEmPortugues } from './painel-comum'
 import { Recolhivel } from './Recolhivel'
 
 // Aba Painel (conceito §3): os quatro cartões (proposta B), o gráfico da razão contra o ano
@@ -59,14 +52,11 @@ function AvisoSemFaturamento({ meses, total }: { meses: string[]; total: number 
   )
 }
 
-export function AbaPainel({ consulta, compacto, onTotalRegistros }: PropsAba) {
+export function AbaPainel({ consulta, medida, compacto, onTotalRegistros }: PropsAba) {
   const { empresaId, nomeLoja, de, ate } = consulta
   const q = usePainel(empresaId, de, ate)
   // `null` = a pessoa ainda não mexeu: aberto fora do celular, fechado no celular (padrão 3).
   const [escolhaTotais, setEscolhaTotais] = useState<boolean | null>(null)
-  // Por R$ 1.000 ou Consumo: uma chave só para os cartões e o gráfico (pedido da diretoria,
-  // 10/12/2026). Trocar num lugar troca no outro.
-  const [medida, setMedida] = useState<Medida>('razao')
   const totaisAbertos = escolhaTotais ?? !compacto
 
   const dados = q.data
@@ -140,19 +130,13 @@ export function AbaPainel({ consulta, compacto, onTotalRegistros }: PropsAba) {
         className="flex shrink-0 flex-col gap-3"
         data-tour="acompanhamento-consumo-cartoes"
       >
-        <div className="flex flex-wrap items-center gap-2">
-          <h2 className="mr-auto truncate text-sm font-semibold text-foreground">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="truncate text-sm font-semibold text-foreground">
             Indicadores de {fmtMes(ate)}
+            {medida === 'consumo' && (
+              <span className="font-normal text-muted-foreground"> · por consumo</span>
+            )}
           </h2>
-          <SegmentedControl
-            value={medida}
-            onChange={setMedida}
-            ariaLabel="O que os cartões e o gráfico mostram"
-            options={(['razao', 'consumo'] as const).map((x) => ({
-              value: x,
-              label: ROTULO_MEDIDA[x],
-            }))}
-          />
           <Dica content={totaisAbertos ? 'Ocultar os cartões' : 'Mostrar os cartões'}>
             <Button
               variant={totaisAbertos ? 'default' : 'outline'}
@@ -182,7 +166,6 @@ export function AbaPainel({ consulta, compacto, onTotalRegistros }: PropsAba) {
           anteriores={anteriores}
           ultimoDia={dados.ultimoDia}
           medida={medida}
-          onMedida={setMedida}
           de={de}
           ate={ate}
           compacto={compacto}
@@ -192,6 +175,7 @@ export function AbaPainel({ consulta, compacto, onTotalRegistros }: PropsAba) {
       <div className="shrink-0" data-tour="acompanhamento-consumo-grade">
         <GradeResumo
           meses={meses}
+          medida={medida}
           config={dados.config}
           empresaId={empresaId}
           nomeLoja={nomeLoja}

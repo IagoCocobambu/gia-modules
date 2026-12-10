@@ -15,7 +15,7 @@ import {
   type Utilidade,
 } from '../helpers'
 import { corDoCalor, mediaPorDia, razao } from '../regras'
-import type { Configuracoes, ResumoMes } from '../types'
+import type { Configuracoes, Medida, ResumoMes } from '../types'
 import { Dica } from './Dica'
 import { DICA_PAINEL, fmtRazao, ROTULO_CURTO, unidadeDaRazao } from './painel-comum'
 import { baixarPlanilha, periodoDoArquivo, type ColunaPlanilha } from './planilha-da-aba'
@@ -27,6 +27,8 @@ import { baixarPlanilha, periodoDoArquivo, type ColunaPlanilha } from './planilh
 
 interface Props {
   meses: ResumoMes[]
+  /** A chave do cabeçalho do módulo: em Consumo, sem as colunas de razão. */
+  medida: Medida
   config: Configuracoes
   empresaId: number
   nomeLoja: string
@@ -122,7 +124,10 @@ function Faturamento({ v }: { v: number | null }) {
   )
 }
 
-export function GradeResumo({ meses, config, empresaId, nomeLoja, de, ate }: Props) {
+export function GradeResumo({ meses, medida, config, empresaId, nomeLoja, de, ate }: Props) {
+  // Chave do cabeçalho em Consumo: a grade fica só com o consumo (a coluna Razão e a razão
+  // nos cartões do celular saem). Em Por R$ 1.000, as duas: o mapa de calor é do consumo.
+  const comRazao = medida === 'razao'
   const columns = useMemo<ColumnDef<ResumoMes, unknown>[]>(() => {
     const cols: ColumnDef<ResumoMes, unknown>[] = [
       {
@@ -158,20 +163,24 @@ export function GradeResumo({ meses, config, empresaId, nomeLoja, de, ate }: Pro
               label: `${ROTULO_UTILIDADE[u]} — total (${UNIDADE[u]})`,
             },
           },
-          {
-            id: `${u}-razao`,
-            accessorFn: (m) => razao(m.consumo[u], m.faturamento),
-            header: 'Razão',
-            cell: ({ row }) => (
-              <span className="tabular-nums">
-                {fmtRazao(razao(row.original.consumo[u], row.original.faturamento))}
-              </span>
-            ),
-            meta: {
-              calculadora: 'numero',
-              label: `${ROTULO_UTILIDADE[u]} — ${unidadeDaRazao(u)}`,
-            },
-          },
+          ...(comRazao
+            ? [
+                {
+                  id: `${u}-razao`,
+                  accessorFn: (m) => razao(m.consumo[u], m.faturamento),
+                  header: 'Razão',
+                  cell: ({ row }) => (
+                    <span className="tabular-nums">
+                      {fmtRazao(razao(row.original.consumo[u], row.original.faturamento))}
+                    </span>
+                  ),
+                  meta: {
+                    calculadora: 'numero',
+                    label: `${ROTULO_UTILIDADE[u]} — ${unidadeDaRazao(u)}`,
+                  },
+                } satisfies ColumnDef<ResumoMes, unknown>,
+              ]
+            : []),
         ],
       })
     }
@@ -183,7 +192,7 @@ export function GradeResumo({ meses, config, empresaId, nomeLoja, de, ate }: Pro
       meta: { calculadora: 'moeda', label: 'Faturamento (R$)' },
     })
     return cols
-  }, [config])
+  }, [config, comRazao])
 
   const exportar = (linhas: ResumoMes[]) => {
     const colunas: ColunaPlanilha<ResumoMes>[] = [
@@ -200,14 +209,15 @@ export function GradeResumo({ meses, config, empresaId, nomeLoja, de, ate }: Pro
           titulo: `${ROTULO_UTILIDADE[u]} (${UNIDADE[u]}/dia)`,
           valor: (m) => mediaPorDia(m.consumo[u], m.mes),
           formato: 'numero',
-        },
-        {
+        }
+      )
+      if (comRazao)
+        colunas.push({
           titulo: `${ROTULO_UTILIDADE[u]} (${unidadeDaRazao(u)})`,
           valor: (m) => razao(m.consumo[u], m.faturamento),
           formato: 'numero4',
           largura: 20,
-        }
-      )
+        })
     }
     colunas.push({
       titulo: 'Faturamento (R$)',
@@ -283,7 +293,7 @@ export function GradeResumo({ meses, config, empresaId, nomeLoja, de, ate }: Pro
               </span>
               <span className="flex min-w-0 flex-wrap items-center gap-x-2">
                 <CelulaCalor mes={m.mes} u={u} total={m.consumo[u]} config={config} />
-                {razao(m.consumo[u], m.faturamento) !== null && (
+                {comRazao && razao(m.consumo[u], m.faturamento) !== null && (
                   <span className="text-xs tabular-nums text-muted-foreground">
                     {fmtRazao(razao(m.consumo[u], m.faturamento))} por R$ 1.000
                   </span>

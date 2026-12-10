@@ -28,8 +28,8 @@ export const ROTULO_CURTO: Record<Utilidade, string> = {
   gasAr: 'Gás ar',
 }
 
-/** O que o Painel mostra: a razão por R$ 1.000 vendidos ou o consumo (cartões e gráfico). */
-export type Medida = 'razao' | 'consumo'
+import type { Medida } from '../types'
+export type { Medida }
 export const ROTULO_MEDIDA: Record<Medida, string> = { razao: 'Por R$ 1.000', consumo: 'Consumo' }
 
 /** Unidade da razão: "m³ por R$ 1.000". */

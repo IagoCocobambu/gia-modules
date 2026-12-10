@@ -71,8 +71,11 @@ Exemplo: trimestre 1,1258 × 95% = meta 1,0695; razão do mês 1,0948 é maior �
 
 ## Por R$ 1.000 ou Consumo
 
-A chave **Por R$ 1.000 | Consumo**, acima dos cartões, troca os cartões **e** o gráfico
-juntos (trocar no gráfico também troca os cartões).
+A chave **Mostrar: Por R$ 1.000 | Consumo** fica no cabeçalho do módulo, ao lado do botão
+**Pesquisar/Atualizar** (depois da pesquisa, aparece como **R$ 1.000 | Consumo**). Ela vale
+para o módulo inteiro na hora, sem pesquisar de novo: troca os cartões, o gráfico e a grade
+**Resumo mês a mês** juntos. No celular, a barra recolhe ao pesquisar: abra-a pela seta do
+cabeçalho para trocar.
 
 - **Por R$ 1.000** (padrão): o número grande é a razão do mês, e média, trimestre e evolução
   são da razão.
@@ -84,12 +87,15 @@ juntos (trocar no gráfico também troca os cartões).
   consumo de um mês ainda em andamento ficaria sempre abaixo de uma meta mensal. Por isso, no
   modo Consumo o cartão mostra também a linha **por R$ 1.000** (a razão do mês), que é o
   número comparado com a meta.
+- Na grade **Resumo mês a mês**, o modo **Consumo** mostra só o consumo de cada utilidade (as
+  colunas **Razão** saem, também do Excel do **Exportar**); em **Por R$ 1.000**, o consumo e a
+  razão aparecem lado a lado.
 
 ## Gráfico
 
 Mostra a razão de cada mês do período (linha forte) contra os mesmos meses do ano anterior
-(linha clara). Escolha a utilidade acima do gráfico. A chave **Por R$ 1.000 | Consumo** troca
-a linha: **Consumo** mostra quanto a loja consumiu em cada mês (kWh, m³), também contra o ano
+(linha clara). Escolha a utilidade acima do gráfico. A chave **Por R$ 1.000 | Consumo** do
+cabeçalho troca a linha: **Consumo** mostra quanto a loja consumiu em cada mês (kWh, m³), também contra o ano
 anterior. No eixo, valores de 10 mil para cima aparecem abreviados ("12,3 mil").
 
 A frase embaixo do gráfico traz o último mês do período: o valor contra o do ano anterior,

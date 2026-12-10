@@ -5,12 +5,14 @@ import {
   Field,
   ListHeader,
   SearchableSelect,
+  SegmentedControl,
   SeletorDeCompetencia,
   type PeriodoDeMeses,
 } from '@gia-cb/ui'
 import { cn } from '@gia-cb/ui/cn'
 import { NOME_MODULO } from '../helpers'
-import type { LojaOpcao } from '../types'
+import type { LojaOpcao, Medida } from '../types'
+import { ROTULO_MEDIDA } from './painel-comum'
 import { Dica } from './Dica'
 
 export interface FiltrosValor {
@@ -31,6 +33,12 @@ interface FiltrosBarProps {
   mesmaPesquisa: boolean
   /** Configurações da loja (só com `.configurar` e com a loja escolhida). */
   onConfiguracoes?: () => void
+  /**
+   * Por R$ 1.000 ou Consumo: vale para o módulo inteiro na hora, sem pesquisar de novo
+   * (pedido da diretoria, 10/12/2026).
+   */
+  medida: Medida
+  onMedida: (m: Medida) => void
   /** Layout de celular: campos empilhados, a barra recolhe ao pesquisar (padrão 1). */
   compacto: boolean
   /** Área estreita: sem subtítulo, para os campos caberem numa linha (padrão 19). */
@@ -54,6 +62,8 @@ export function FiltrosBar({
   onPesquisar,
   mesmaPesquisa,
   onConfiguracoes,
+  medida,
+  onMedida,
   compacto,
   estreito,
   empilhado,
@@ -131,6 +141,24 @@ export function FiltrosBar({
     </Dica>
   ) : null
 
+  // Na linha enxuta, rótulo curto ("R$ 1.000"): o título e os campos precisam do espaço.
+  const chaveMedida = (curto: boolean) => (
+    <Dica content="Mostrar os números por R$ 1.000 vendidos ou pelo consumo (kWh, m³). Vale para o módulo inteiro, sem pesquisar de novo.">
+      <div className={cn(compacto ? 'w-full sm:w-auto' : 'shrink-0')}>
+        <SegmentedControl
+          value={medida}
+          onChange={onMedida}
+          ariaLabel="Mostrar por R$ 1.000 ou por consumo"
+          className={cn(compacto && 'w-full', '[@media(hover:none)]:h-11')}
+          options={(['razao', 'consumo'] as const).map((x) => ({
+            value: x,
+            label: curto && x === 'razao' ? 'R$ 1.000' : ROTULO_MEDIDA[x],
+          }))}
+        />
+      </div>
+    </Dica>
+  )
+
   if (enxuto && !compacto) {
     return (
       <div
@@ -138,14 +166,15 @@ export function FiltrosBar({
         data-tour="acompanhamento-consumo-filtros"
       >
         {/* O título fica com a sobra: os campos têm a largura que precisam. */}
-        <div className="flex min-w-8 flex-1 basis-0 items-center gap-1">
+        <div className="flex min-w-28 flex-1 basis-0 items-center gap-1">
           <h1 className="truncate text-sm font-semibold text-foreground">{NOME_MODULO}</h1>
           <span className="shrink-0">{tituloExtra}</span>
         </div>
         <div className="ml-auto flex min-w-0 items-center gap-2">
-          <div className="w-64 min-w-28 shrink">{seletorLoja({ 'aria-label': 'Loja' })}</div>
+          <div className="w-56 min-w-28 shrink">{seletorLoja({ 'aria-label': 'Loja' })}</div>
           <div className="shrink-0">{seletorPeriodo()}</div>
           <div className="shrink-0">{pesquisar}</div>
+          {chaveMedida(true)}
           {configuracoes}
         </div>
       </div>
@@ -194,6 +223,9 @@ export function FiltrosBar({
             {seletorPeriodo('Período')}
           </div>
           <div className={compacto ? 'w-full shrink-0 sm:w-auto' : 'shrink-0'}>{pesquisar}</div>
+          <Field label="Mostrar" className={compacto ? 'w-full shrink-0 sm:w-auto' : 'shrink-0'}>
+            {() => chaveMedida(false)}
+          </Field>
           {configuracoes && (
             <div className={compacto ? 'w-full shrink-0 sm:w-auto' : 'shrink-0'}>
               {configuracoes}

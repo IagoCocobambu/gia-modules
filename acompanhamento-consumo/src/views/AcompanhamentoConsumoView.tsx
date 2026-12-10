@@ -32,14 +32,18 @@ import {
   ROLAGEM_FINA,
   somarMeses,
 } from '../helpers'
-import type { AbaId, Consulta, PropsAba } from '../types'
+import type { AbaId, Consulta, Medida, PropsAba } from '../types'
 
 /** Abaixo desta largura (px) da área do módulo, a tela usa o layout de celular. */
 const LARGURA_COMPACTA = 768
 /** Abaixo desta largura (px), a barra de filtros fica sem o subtítulo (padrão 19). */
 const LARGURA_ESTREITA = 900
-/** Abaixo desta largura (px), depois da pesquisa, a linha enxuta (padrão 8) não cabe. */
-const LARGURA_ENXUTA = 940
+/**
+ * Abaixo desta largura (px), depois da pesquisa, a linha enxuta (padrão 8) não cabe. Com a
+ * chave Por R$ 1.000 | Consumo no cabeçalho (10/12/2026), a linha precisa de ~1.190 px no
+ * toque (Configurações com rótulo); abaixo disso fica a barra completa, em duas linhas.
+ */
+const LARGURA_ENXUTA = 1200
 /** Abaixo desta largura (px), o título da barra completa fica em cima dos campos. */
 const LARGURA_EMPILHADA = 1400
 
@@ -87,6 +91,9 @@ export function AcompanhamentoConsumoView() {
   }))
   const [consulta, setConsulta] = useState<Consulta | null>(null)
   const [aba, setAba] = useState<AbaId>('painel')
+  // Por R$ 1.000 ou Consumo, no cabeçalho: vale para o módulo inteiro (pedido da diretoria,
+  // 10/12/2026). Só muda a apresentação; não pesquisa de novo.
+  const [medida, setMedida] = useState<Medida>('razao')
   const [totais, setTotais] = useState<Partial<Record<AbaId, number>>>({})
   const [configAberta, setConfigAberta] = useState(false)
 
@@ -185,6 +192,7 @@ export function AcompanhamentoConsumoView() {
           <Aba
             key={aba}
             consulta={consulta}
+            medida={medida}
             compacto={compacto}
             onTotalRegistros={aoMudarTotal(aba)}
           />
@@ -223,6 +231,8 @@ export function AcompanhamentoConsumoView() {
         onPesquisar={pesquisar}
         mesmaPesquisa={mesmaPesquisa}
         onConfiguracoes={podeConfigurar ? () => setConfigAberta(true) : undefined}
+        medida={medida}
+        onMedida={setMedida}
         compacto={compacto}
         estreito={estreito}
         empilhado={empilhado}

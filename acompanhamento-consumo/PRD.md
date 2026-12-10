@@ -82,9 +82,11 @@ e o evento da auditoria (padrão 13). Homologação e produção usam o mesmo DW
 5. **Acompanhar a meta**: Painel → cartões e grade do período. Cada cartão mostra, em
    negrito, o **consumo do mês** e o **consumo do último dia lançado** (com a data); o gráfico
    troca entre **Por R$ 1.000** e **Consumo** do mês, e a frase embaixo dele traz os dois
-   consumos (pedido da diretoria, 10/12/2026). A chave **Por R$ 1.000 | Consumo** acima dos
-   cartões vale para os cartões e o gráfico juntos; em Consumo, média, trimestre e evolução
-   são do consumo, e a meta e o selo continuam os da razão.
+   consumos (pedido da diretoria, 10/12/2026). A chave **Mostrar: Por R$ 1.000 | Consumo**
+   fica no **cabeçalho do módulo** e vale para o módulo inteiro na hora (cartões, gráfico e
+   grade, sem pesquisar de novo); em Consumo, média, trimestre e evolução são do consumo, a
+   grade e o Excel ficam sem as colunas de razão, e a meta e o selo continuam os da razão.
+   Aceite: trocar a chave muda os três juntos; no celular, a chave fica na barra que recolhe.
 6. **Comparar a água da rede**: Análise de Água → escolhe as lojas → Variação ou Redução.
    **Desativada nesta versão** (10/12/2026): a aba aparece apagada e não abre; o módulo começa
    pelas contas de gás. Aceite desta versão: clicar na aba não muda a tela.
