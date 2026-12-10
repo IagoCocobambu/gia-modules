@@ -1042,9 +1042,17 @@ uma decisão do módulo: `ctx.requireOperacao(ref, { modo: 'leitura' })`, com a 
   - o `gia validate` dá **1 aviso**, “Leitura FORA do escopo de loja”, com a lista dos handlers.
     É esperado: explique no `INTEGRATION.md` e no resumo da entrega;
   - o `gia dev` (até a alpha.74) **não simula** o modo: a persona com poucas lojas **e** a
-    `.ler-rede` recebe 403 nas lojas de fora (Q-04). Teste no `gia dev` a persona de acesso
-    inteiro e a sem a chave; o caso da diretoria entra nos critérios do `PRD.md` como teste na
-    homologação.
+    `.ler-rede` recebe 403 nas lojas de fora (Q-04). Para testar esse caso, copie no
+    `requireOperacao` do `node_modules/@gia-cb/dev-shell/gia-dev-bff.ts` o trecho do wrapper de
+    produção (está no Q-04 do `dashboard-preco`, seção 5). Guarde uma cópia do arquivo antes e
+    reinicie o `gia dev`. No painel, desmarque "Todas as empresas" e marque a `.ler-rede`. Prove
+    que a resposta dessa persona é **igual** à de quem tem o acesso inteiro pedindo as mesmas
+    lojas, e que sem a chave dá 403. Depois **restaure o arquivo** (confira o `md5sum`) e
+    reinicie. Diga no resumo da entrega que o teste foi com o modo simulado;
+  - o aviso do `gia install` se confere sem portal: `gia install <tgz> --target-dir <pasta>` sem
+    `--apply` é só simulação (dry-run) e exige apenas uma pasta com `package.json` e
+    `src/modules/`. A linha “LÊ FORA DO ESCOPO … em N handler(s)” tem de listar todos os
+    handlers que leem fora do acesso.
 - **Documentos**: o `INTEGRATION.md` lista os handlers que leem fora do acesso e para quem é a
   chave. A FAQ explica por que uma pessoa vê todas as lojas e outra não. O aviso de entrega
   sugere o público da `.ler-rede`.
