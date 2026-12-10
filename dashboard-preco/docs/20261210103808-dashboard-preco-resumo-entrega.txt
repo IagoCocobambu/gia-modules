@@ -3,7 +3,7 @@ Dashboard de Preço 0.1.1 - revisão SDK, alpha.74 e devolutiva do SDK - 10/12/2
 Entrega
 - Módulo: dashboard-preco ("Dashboard de Preço")
 - Versão: 0.1.0 → 0.1.1
-- Pacote: modules-dashboard-preco-0.1.1.tgz (231,4 kB, 69 arquivos, sem .env nem segredos)
+- Pacote: modules-dashboard-preco-0.1.1.tgz (231,5 kB, 69 arquivos, sem .env nem segredos; gerado de novo na segunda revisão, mantendo a 0.1.1 a pedido do usuário)
 - Menu: Dashboards › Planos › Dashboard de Preço
 - Permissões: dashboard-preco.ler, dashboard-preco.ler-rede e dashboard-preco.exportar (reservada) - sem chave nova; nada muda no que cada uma libera
 - Validação SDK: gia validate 56/57, 0 erros, 1 aviso (ESLint do host e tsc sem erros). O aviso é esperado: "Leitura FORA do escopo de loja" lista os cinco handlers de leitura que usam o modo de leitura do SDK (nenhum grava)
@@ -21,6 +21,7 @@ Incongruências encontradas e corrigidas
 1. A leitura das lojas da rede (dashboard-preco.ler-rede) era liberada pelo próprio módulo, com ctx.hasPermission, e o pacote declarava que nenhum handler lia fora do escopo (leitura_ampla vazio no _meta.json). Com isso, o gia install não mostraria ao administrador que o módulo lê a rede inteira. Agora a porta é o modo de leitura do SDK, ctx.requireOperacao(ref, { modo: 'leitura' }), nos cinco handlers de leitura. A checagem é feita uma vez por consulta, na primeira loja pedida de fora do escopo; sem a chave, a resposta é 403. O _meta.json lista os cinco handlers. Pela escolha do usuário, as lojas não são conferidas uma a uma: cada conferência busca a tabela inteira de operações do portal, o que daria ~100 buscas por consulta. O nome e a região das lojas de fora continuam vindo da tela e servem só de rótulo. Para quem usa, nada muda. Fonte: dev-shell/docs/api-reference.md §1.12 ("Ler a rede sem poder gravar nela"); packaging.md (_meta.json, leitura_ampla).
 2. O conceito citava a alpha.72 e não dizia por que a 2ª chave continua exigida. Agora cita a alpha.74, e a exigência do gia validate foi conferida de novo nesta versão. Fonte: AGENTS.md padrões 15 e 20.
 3. Os questionamentos Q-01 e Q-02 continuavam "aberto" no conceito, no INTEGRATION e no PRD. Agora estão como respondidos, com a resposta registrada na seção 8 de cada um. Os novos Q-03 e Q-04 entraram nos riscos do PRD. Fonte: AGENTS.md, regra geral (questionamentos em aberto entram nos riscos do PRD).
+4. Segunda revisão (padrões novos do workspace): o INTEGRATION dizia só "os cinco handlers de leitura" ao falar do aviso do gia install → passou a listá-los por nome (consumo, grafico-lojas, item-meses, por-indice e visao-geral; o operacoes não lê fora do acesso). Fonte: AGENTS.md padrão 24 (o INTEGRATION lista os handlers que leem fora do acesso).
 
 Conferido e já de acordo
 - SDK fixada sem ^ nos quatro pacotes, lock junto: AGENTS.md padrão 15.
@@ -30,15 +31,21 @@ Conferido e já de acordo
 - Tabelas alinhadas à esquerda: AGENTS.md padrão 21.
 - Exportar pela .ler, com a .exportar reservada (o gia validate da alpha.74 ainda exige a chave de ação): AGENTS.md padrão 20.
 - Layout nas larguras do padrão 19 (1440, 1280, 1024, 900, 820, 768, 640 e 390 px), antes e depois da pesquisa, claro e escuro: sem rolagem lateral, mesma disposição da 0.1.0. No celular, a barra de filtros recolhe ao pesquisar: AGENTS.md padrões 1, 8 e 19.
-- Fontes lidas: docs do @gia-cb 0.1.0-alpha.74 (delivery-checklists.md e conventions.md inteiros; api-reference.md §1.12, packaging.md e dados-externos.md nas partes usadas), AGENTS.md da raiz e do módulo.
+- Barra de rolagem: as áreas que rolam no código do módulo usam a custom-scrollbar do SDK (a exceção é a cópia MensagemErro, abaixo); nenhuma barra própria; o canto do tema escuro tem o contorno com o Q-03 citado: AGENTS.md padrão 22.
+- Devolutiva: Q-01 e Q-02 com a seção 8 preenchida; contornos que sobraram (canto, Q-03; Checkbox, Q-05 do dashboard-plano-adega; chave reservada, Q-03 do couvert; leitura da rede, Q-04) com o questionamento citado no código: AGENTS.md padrão 23.
+- Leitura da rede: requireOperacao com modo 'leitura' nos cinco handlers de leitura, requirePermission da .ler mantido, nenhum handler grava, descrição da chave diz que é só consulta, FAQ explica quem vê a rede inteira: AGENTS.md padrão 24.
+- Fontes lidas: docs do @gia-cb 0.1.0-alpha.74 (delivery-checklists.md e conventions.md inteiros; api-reference.md §1.12, packaging.md e dados-externos.md nas partes usadas), AGENTS.md da raiz (com os padrões 22, 23 e 24, novos) e do módulo.
 
 Não corrigido (decisão ou fora do escopo)
 - Linha "Média das linhas" (summaryRow) na aba Por índice, contra o padrão 3 - decisão do usuário em 04/12/2026, registrada no conceito.
 - Abas em cima (Tabs do SDK), fora do padrão 7 - decisão do usuário, como no Plano de Adega.
+- Três blocos de texto técnico da MensagemErro ("Ver detalhes técnicos") rolam sem a custom-scrollbar, contra o padrão 22 - a MensagemErro é cópia idêntica da referência (fechamento-ifood-mensal) e não se altera no módulo (padrão 16); a melhoria vai primeiro na referência e depois para todas as cópias.
+- Outros módulos com contornos que o SDK já resolveu (padrão 23), fora deste pacote: o dashboard-plano-adega ainda tem o z-[16] da linha fixa e a ROLAGEM_FINA; acompanhamento-consumo e plano-manutencao têm a ROLAGEM_FINA; fechamento-maestro e reports-maestro, a SCROLLBAR_ELEGANTE; outros têm barra própria na tela (padrão 22). Cada um troca na próxima versão dele.
+- O dashboard-contas libera a leitura da rede com hasPermission (padrão 24) - troca na próxima versão dele, com o ok do usuário.
 - Conferir cada loja da rede no cadastro, com o nome vindo de lá - fica para quando o SDK tiver conferência em lote (Q-04).
 
 Testes
-- gia validate: 56/57, 0 erros, 1 aviso (o da leitura fora do escopo, esperado).
+- gia validate: 56/57, 0 erros, 1 aviso (o da leitura fora do escopo, esperado), na primeira e na segunda revisão.
 - gia dev, devolutiva: linha fixa dos Comparativos e da árvore em tela cheia, barras de rolagem e canto, em 1366/1440 px claro e escuro e no celular (390 px, toque), com dado real do DW.
 - gia dev, leitura da rede (chamada direta aos cinco handlers):
    - escopo inteiro com a .ler → 200;

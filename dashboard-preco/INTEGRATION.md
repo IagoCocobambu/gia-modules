@@ -77,8 +77,9 @@ Módulo **só leitura** — não cria tabela nem migration no portal e não grav
   **`public.empresas_da_rede`** (as mesmas do Dashboard de Contas; aceitam só chaves terminadas em
   `.ler-rede` e conferem que quem chama tem a chave). Sem elas no ambiente, o campo Operações
   mostra só o escopo — a tela não quebra. Público (aviso de 07/12/2026): diretores; a auditoria fica
-  só com a `.ler` (as lojas do seu acesso). No `gia install`, os cinco handlers de leitura aparecem
-  como **leitura fora do escopo** (ampliada só para quem tem esta chave; nenhum grava) — conferido
+  só com a `.ler` (as lojas do seu acesso). No `gia install`, os cinco handlers de leitura
+  (`consumo`, `grafico-lojas`, `item-meses`, `por-indice` e `visao-geral`; o `operacoes` não)
+  aparecem como **leitura fora do escopo** (ampliada só para quem tem esta chave; nenhum grava) — conferido
   no dry-run do `gia install` em 10/12/2026. O `gia dev` da alpha.74 não simula o modo de leitura
   (Q-04): o caso de uma pessoa com poucas lojas **e** esta chave foi testado com o modo simulado
   localmente (PRD, critérios de aceite). Na homologação falta só a lista da rede (as RPCs acima).

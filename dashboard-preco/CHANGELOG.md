@@ -36,7 +36,9 @@
 - **Revisão de entrega (10/12/2026)**: conferência contra as docs do SDK alpha.74 e os padrões do
   workspace. O `conceito.md` passou a citar a alpha.74 e a 2ª chave reservada (a alpha.74 ainda
   exige uma chave de ação no `gia validate`, padrão 20). Layout conferido de 1440 a 390 px, antes e
-  depois da pesquisa (padrão 19), no claro e no escuro.
+  depois da pesquisa (padrão 19), no claro e no escuro. Segunda revisão no mesmo dia, contra os
+  padrões novos do workspace (22 barra de rolagem, 23 devolutiva do SDK, 24 leitura da rede): o
+  INTEGRATION passou a listar por nome os handlers que leem fora do acesso.
 
 ## 0.1.0 — 30/11/2026
 
