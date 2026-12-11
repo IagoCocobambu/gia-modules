@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Detalhamentos — Propostas</title>
+<meta name="claude:search" content="Cinco propostas de layout para trazer dois detalhamentos de contas de consumo para uma aba de relatório: energia do mercado livre contra a da concessionária e o consumo de cada utilidade ao lado do faturamento. Cada proposta mostra a tela no computador e no celular, com dados de exemplo, altura na tela, prós e contras. Tem tema claro e escuro.">
+<style>
+/* Tokens do @gia-cb/ui 0.1.0-alpha.74 (dist/styles.css: @theme = claro, .dark = escuro), os
+   mesmos das outras propostas do módulo. Dados INVENTADOS (nenhuma loja real). */
+:root {
+  --bg: oklch(0.965 0.005 250); --sf: oklch(1 0 0); --fg: oklch(0.18 0.02 250);
+  --mu: oklch(0.965 0.005 250); --mf: oklch(0.535 0.02 250); --bd: oklch(0.925 0.008 250);
+  --zebra: oklch(0.982 0.003 250); --in: oklch(0.895 0.01 250); --th: oklch(0.955 0.006 250);
+  --p: oklch(0.55 0.21 261); --pf: oklch(1 0 0); --p-s: oklch(0.55 0.21 261 / .12);
+  --ok: oklch(0.65 0.15 150); --no: oklch(0.6 0.22 25);
+  --ok-sf: oklch(0.527 0.154 150.069); --no-sf: oklch(0.505 0.213 27.518);
+  --ok-s: oklch(0.982 0.018 155.826); --no-s: oklch(0.971 0.013 17.38);
+  --ok-sb: oklch(0.925 0.084 155.995); --no-sb: oklch(0.885 0.062 18.334);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: oklch(0.13 0.018 250); --sf: oklch(0.18 0.02 250); --fg: oklch(0.97 0.005 250);
+  --mu: oklch(0.245 0.02 250); --mf: oklch(0.665 0.02 250); --bd: oklch(0.245 0.02 250);
+  --zebra: oklch(0.195 0.02 250); --in: oklch(0.31 0.02 250); --th: oklch(0.215 0.02 250);
+  --p: oklch(0.63 0.2 260); --pf: oklch(0.97 0.005 250); --p-s: oklch(0.63 0.2 260 / .2);
+  --ok: oklch(0.7 0.14 150); --no: oklch(0.65 0.22 25);
+  --ok-sf: oklch(0.871 0.15 154.449); --no-sf: oklch(0.808 0.114 19.571);
+  --ok-s: color-mix(in oklab, oklch(0.266 0.065 152.934) 40%, transparent); --no-s: color-mix(in oklab, oklch(0.258 0.092 26.042) 40%, transparent);
+  --ok-sb: color-mix(in oklab, oklch(0.448 0.119 151.328) 60%, transparent); --no-sb: color-mix(in oklab, oklch(0.444 0.177 26.899) 60%, transparent);
+  color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: oklch(0.13 0.018 250); --sf: oklch(0.18 0.02 250); --fg: oklch(0.97 0.005 250);
+  --mu: oklch(0.245 0.02 250); --mf: oklch(0.665 0.02 250); --bd: oklch(0.245 0.02 250);
+  --zebra: oklch(0.195 0.02 250); --in: oklch(0.31 0.02 250); --th: oklch(0.215 0.02 250);
+  --p: oklch(0.63 0.2 260); --pf: oklch(0.97 0.005 250); --p-s: oklch(0.63 0.2 260 / .2);
+  --ok: oklch(0.7 0.14 150); --no: oklch(0.65 0.22 25);
+  --ok-sf: oklch(0.871 0.15 154.449); --no-sf: oklch(0.808 0.114 19.571);
+  --ok-s: color-mix(in oklab, oklch(0.266 0.065 152.934) 40%, transparent); --no-s: color-mix(in oklab, oklch(0.258 0.092 26.042) 40%, transparent);
+  --ok-sb: color-mix(in oklab, oklch(0.448 0.119 151.328) 60%, transparent); --no-sb: color-mix(in oklab, oklch(0.444 0.177 26.899) 60%, transparent);
+  color-scheme: dark;
+}
+:root { --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --mono: ui-monospace, "SFMono-Regular", Menlo, monospace; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 14px; line-height: 1.5; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 32px 16px 64px; display: flex; flex-direction: column; gap: 28px; }
+header h1 { font-size: 26px; font-weight: 650; margin: 0 0 6px; letter-spacing: -0.01em; text-wrap: balance; }
+header p { margin: 0 0 8px; color: var(--mf); max-width: 88ch; }
+header p b { color: var(--fg); }
+.controles { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+.controles label { font-size: 12px; color: var(--mf); margin-right: 6px; }
+.seg { display: inline-flex; background: var(--sf); border: 1px solid var(--bd); border-radius: 8px; padding: 2px; gap: 2px; }
+.seg button { font: inherit; font-size: 12.5px; color: var(--mf); background: transparent; border: 0; border-radius: 6px; padding: 4px 12px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--mu); color: var(--fg); font-weight: 600; box-shadow: 0 1px 2px rgb(0 0 0 / .14); }
+.seg button:focus-visible { outline: 2px solid var(--p); outline-offset: 1px; }
+.bloco { background: var(--sf); border: 1px solid var(--bd); border-radius: 12px; padding: 16px 20px; }
+.bloco h2 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--mf); }
+.bloco ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; max-width: 96ch; }
+code { font-family: var(--mono); font-size: 12px; background: var(--mu); border-radius: 4px; padding: 0 4px; }
+
+.painel { background: var(--sf); border: 1px solid var(--bd); border-radius: 14px; overflow: hidden; }
+.painel-topo { display: flex; gap: 12px; align-items: baseline; padding: 18px 20px 4px; flex-wrap: wrap; }
+.letra { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--sf); background: var(--fg); border-radius: 5px; padding: 1px 7px; }
+.painel h2 { margin: 0; font-size: 17px; font-weight: 650; }
+.tag { font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: var(--mf); border: 1px solid var(--bd); border-radius: 999px; padding: 1px 8px; }
+.tag.sdk { color: var(--ok-sf); border-color: var(--ok-sb); background: var(--ok-s); }
+.tag.rec { color: var(--p); border-color: var(--p); background: var(--p-s); }
+.ideia { padding: 0 20px; margin: 4px 0 0; color: var(--mf); max-width: 92ch; }
+.ficha { margin: 12px 20px 0; display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; font-size: 13px; }
+.ficha dt { color: var(--mf); }
+.ficha dd { margin: 0; }
+.amostras { padding: 16px 20px 18px; display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+.avaliacao { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--bd); }
+.avaliacao > div { padding: 12px 20px 14px; min-width: 0; font-size: 13px; }
+.avaliacao > div + div { border-left: 1px solid var(--bd); }
+.avaliacao h4 { margin: 0 0 4px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--mf); font-weight: 600; }
+.avaliacao ul { margin: 0; padding-left: 18px; display: grid; gap: 3px; }
+@media (max-width: 720px) { .avaliacao { grid-template-columns: 1fr; } .avaliacao > div + div { border-left: 0; border-top: 1px solid var(--bd); } }
+.recomendacao { background: var(--sf); border: 1px solid var(--bd); border-left: 4px solid var(--p); border-radius: 12px; padding: 16px 20px; }
+.recomendacao h2 { margin: 0 0 6px; font-size: 17px; }
+.recomendacao p, .recomendacao ul { margin: 0 0 8px; max-width: 92ch; }
+.recomendacao ul { padding-left: 20px; display: grid; gap: 3px; }
+footer { color: var(--mf); font-size: 12.5px; max-width: 92ch; }
+
+/* ── Moldura ─────────────────────────────────────────────── */
+.amostra { margin: 0; border: 1px solid var(--bd); border-radius: 12px; overflow: hidden; background: var(--bg); min-width: 0; flex: 1 1 100%; }
+.amostra.cel { flex: 0 0 auto; width: min(360px, 100%); }
+.amostra figcaption { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--mf); padding: 6px 12px; border-bottom: 1px solid var(--bd); background: var(--sf); }
+.amostra figcaption .alt { font-variant-numeric: tabular-nums; }
+.palco { padding: 12px; overflow-x: auto; }
+.amostra.cel .palco { padding: 8px; max-height: 560px; overflow-y: auto; }
+
+/* ── Mock do DataReport ──────────────────────────────────── */
+.dr { background: var(--sf); border: 1px solid var(--bd); border-radius: 12px; min-width: 980px; font-size: 13px; }
+.amostra.cel .dr { min-width: 0; }
+.dr-top { display: flex; align-items: center; gap: 10px; padding: 12px 16px; flex-wrap: wrap; }
+.dr-top h3 { margin: 0; font-size: 16px; font-weight: 650; }
+.dr-top .sub { font-size: 12px; color: var(--mf); width: 100%; margin-top: -6px; }
+.dr-top .acoes { margin-left: auto; display: flex; gap: 6px; }
+.btn { height: 32px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; border-radius: 8px; font: inherit; font-size: 13px; font-weight: 500; color: var(--fg); background: var(--mu); border: 0; }
+.btn.ico { width: 32px; padding: 0; justify-content: center; background: transparent; }
+.seg.mini button { padding: 3px 10px; }
+table { border-collapse: separate; border-spacing: 0; width: 100%; }
+th, td { text-align: left; white-space: nowrap; padding: 0 12px; border-bottom: 1px solid var(--bd); }
+thead th { background: var(--th); font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--mf); height: 38px; }
+thead tr.g th { text-align: center; color: var(--fg); border-left: 1px solid var(--bd); }
+thead tr.g th:first-child { border-left: 0; }
+thead th.ini { border-left: 1px solid var(--bd); }
+thead th .so { opacity: .5; font-size: 10px; margin-left: 3px; }
+tbody td { height: 44px; font-variant-numeric: tabular-nums; }
+tbody tr:nth-child(even) td { background: var(--zebra); }
+tbody td.ini { border-left: 1px solid var(--bd); }
+td.mes { font-weight: 500; }
+td.mu { color: var(--mf); }
+.dr-pe { font-size: 12px; color: var(--mf); padding: 10px 16px; }
+
+
+/* Cartão do celular (renderCard) */
+.cards { display: flex; flex-direction: column; gap: 8px; padding: 8px; }
+.card { border: 1px solid var(--bd); border-radius: 10px; padding: 10px 12px; background: var(--sf); display: flex; flex-direction: column; gap: 6px; }
+.card .t { font-weight: 600; }
+.card .l { display: grid; grid-template-columns: 6.5rem 1fr 1fr; gap: 6px; align-items: center; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.card .l > span:first-child { color: var(--mf); font-size: 12px; }
+.card .l.c4 { grid-template-columns: 6.5rem 1fr; }
+/* ── Desta página ────────────────────────────────────────── */
+:root { --wa: oklch(0.7 0.16 70); --in-c: oklch(0.6 0.118 184.7); }
+.aba { display: flex; flex-direction: column; gap: 8px; min-width: 980px; }
+.amostra.cel .aba { min-width: 0; }
+.barra { background: var(--sf); border: 1px solid var(--bd); border-radius: 12px; padding: 6px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; box-shadow: 0 1px 2px rgb(0 0 0 / .05); }
+.amostra.cel .barra { grid-template-columns: 1fr; }
+.ind { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 8px; min-width: 0; }
+.ind .q { width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; font-size: 13px; flex: none; background: var(--mu); color: var(--mf); }
+.ind .q.p { background: var(--p-s); color: var(--p); }
+.ind .q.ok { background: var(--ok-s); color: var(--ok-sf); }
+.ind .q.wa { background: color-mix(in oklab, var(--wa) 16%, transparent); color: var(--wa); }
+.ind b { display: block; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.ind small { display: block; font-size: 11.5px; color: var(--mf); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dr-top .barra-sel { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-left: auto; }
+.dr-top .acoes { margin-left: 0; }
+.btn.pri { background: var(--p); color: var(--pf); }
+td.tot { font-weight: 600; }
+td.sub { color: var(--mf); font-size: 12px; }
+.lado { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.lado .dr { min-width: 0; }
+.lado h4 { margin: 0; font-size: 14px; font-weight: 650; }
+.selo { display: inline-block; font-size: 10.5px; letter-spacing: .05em; text-transform: uppercase; color: var(--mf); border: 1px solid var(--bd); border-radius: 999px; padding: 0 7px; margin-left: 6px; vertical-align: 2px; }
+.acc { background: var(--sf); border: 1px solid var(--bd); border-radius: 12px; }
+.acc + .acc { margin-top: 0; }
+.acc-t { display: flex; align-items: center; gap: 10px; padding: 12px 16px; font-weight: 600; }
+.acc-t .ch { margin-left: auto; color: var(--mf); }
+.acc .dr { border: 0; border-top: 1px solid var(--bd); border-radius: 0 0 12px 12px; min-width: 0; }
+.nota { font-size: 12px; color: var(--mf); padding: 0 2px; }
+.aba .dr, .acc .dr { overflow-x: auto; }
+.amostra.cel .ind b { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pilula { white-space: nowrap; display: inline-flex; align-items: center; border-radius: 6px; padding: 1px 8px; font-weight: 600; font-size: 12px; }
+.pilula.ok { background: var(--ok-s); color: var(--ok-sf); box-shadow: inset 0 0 0 1px var(--ok-sb); }
+.pilula.ne { color: var(--mf); }
+.col-nova { background: color-mix(in oklab, var(--p) 7%, transparent) !important; }
+thead th.col-nova { color: var(--p); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Valores de conta: os dois detalhamentos que faltam</h1>
+    <p>No sistema anterior, a tela de valores tem três blocos: <b>Desvios de Consumo e Financeiro</b>
+      (já no módulo, visão <b>Desvios</b>), <b>Detalhamento de Consumo – Mercado Livre vs
+      concessionária</b> e <b>Detalhamento Consumos</b>. Hoje os números dos dois últimos estão
+      espalhados nas colunas da visão <b>Contas</b>; falta vê-los juntos, com os totais. As cinco
+      propostas abaixo trazem os dois, cada uma de um jeito.</p>
+    <p>Dados <b>inventados</b> (loja de exemplo, jan–dez/2026). Gás do ar sem consumo (a loja não
+      usa). Faturamento do mês igual ao do Painel.</p>
+    <div class="controles">
+      <span><label>Tema</label><span class="seg" id="tema"><button aria-pressed="true" data-v="auto">Sistema</button><button aria-pressed="false" data-v="light">Claro</button><button aria-pressed="false" data-v="dark">Escuro</button></span></span>
+    </div>
+  </header>
+
+  <section class="bloco">
+    <h2>O que vale para todas</h2>
+    <ul>
+      <li><b>Mercado Livre × concessionária</b>: só energia. Por mês de referência: consumo (kWh), valor
+        (R$) e tarifa (R$/kWh) de cada mercado. Totais: consumo e valor somados; tarifa média = valor
+        total ÷ consumo total (a mesma regra dos Desvios, D14 — no sistema anterior era a média das
+        tarifas de cada mês).</li>
+      <li><b>Detalhamento Consumos</b>: por mês de referência, o <b>faturamento</b> e, de cada utilidade, o
+        consumo e o valor das contas. Energia = concessionária + mercado livre.</li>
+      <li><b>Total nunca dentro da tabela</b> (padrão 3): o “TOTAL / MÉDIA” do sistema anterior vira
+        cards na barra de indicadores, acima da tabela.</li>
+      <li>Tudo à esquerda (padrão 21), Exportar de cada tabela, cartões no celular. Só leitura: nada muda
+        no Enviar faturas, na Nova conta nem no banco.</li>
+      <li>Nenhuma proposta cria componente novo do zero: <code>SegmentedControl</code> + <code>DataReport</code>
+        do SDK; a B usa o <code>Recolhivel</code> já copiado no módulo.</li>
+    </ul>
+  </section>
+
+  <div id="propostas"></div>
+
+  <section class="recomendacao">
+    <h2>Recomendação: A (duas visões novas no seletor)</h2>
+    <p>Segue o que a aba já faz com <b>Contas</b> e <b>Desvios</b>: o mesmo seletor ganha
+      <b>Mercados</b> e <b>Detalhamento</b>, cada um com a sua tabela, os seus cards de total e o seu
+      Exportar. A tabela continua ocupando a altura toda, e quem conhece o sistema anterior acha os
+      mesmos três blocos, com os mesmos nomes.</p>
+    <ul>
+      <li>Segunda opção: <b>C</b> (colunas a mais na visão Contas), se a área preferir não ter mais
+        visões — mas a lista de Contas é por mês de <b>pagamento</b>, e o detalhamento do sistema
+        anterior é por mês de <b>referência</b>.</li>
+      <li>A <b>B</b> (acordeões) é a mais parecida com o sistema anterior, mas empilha três tabelas numa
+        aba que rola: perde a altura da tabela e a regra das 5 linhas (padrão 10).</li>
+    </ul>
+  </section>
+  <footer>Altura na tela: medida num monitor de 1440 × 900, com a barra de filtros enxuta (padrão 8) e
+    a barra de abas embaixo. Cada linha do <code>DataReport</code> tem ≈ 44 px.</footer>
+</div>
+
+<script>
+const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const sen = (i, f, a, b) => b + a * Math.sin(i * f + 1);
+// Série inventada e estável (sem aleatório).
+const D = MESES.map((m, i) => {
+  const conc = Math.round(sen(i, 0.8, 4200, 38500));
+  const ml = Math.round(sen(i, 1.1, 1800, 14200));
+  const vConc = Math.round(conc * sen(i, 0.5, 0.05, 0.93) * 100) / 100;
+  const vMl = Math.round(ml * sen(i, 0.7, 0.03, 0.41) * 100) / 100;
+  const agua = Math.round(sen(i, 1.3, 90, 760) * 100) / 100;
+  const gc = Math.round(sen(i, 0.9, 380, 3300) * 100) / 100;
+  return { mes: `${m}/2026`, fat: Math.round(sen(i, 0.9, 320000, 2900000)), conc, ml, vConc, vMl,
+    agua, vAgua: Math.round(agua * 18.4 * 100) / 100, gc, vGc: Math.round(gc * 8.46 * 100) / 100 };
+});
+D[11] = { ...D[11], conc: null, ml: null, vConc: null, vMl: null, agua: null, vAgua: null, gc: null, vGc: null }; // dez sem conta
+const nf = (v, d = 2) => v === null ? '—' : v.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
+const rs = (v) => v === null ? '—' : 'R$ ' + nf(v);
+const tar = (v, c) => v === null || !c ? null : v / c;
+const soma = (k) => D.reduce((s, l) => s + (l[k] ?? 0), 0);
+const so = '<span class="so">↑↓</span>';
+const T = { conc: soma('conc'), ml: soma('ml'), vConc: soma('vConc'), vMl: soma('vMl'), fat: soma('fat'), agua: soma('agua'), vAgua: soma('vAgua'), gc: soma('gc'), vGc: soma('vGc') };
+
+function ind(icone, tom, valor, rotulo) { return `<div class="ind"><span class="q ${tom}">${icone}</span><span style="min-width:0"><b>${valor}</b><small>${rotulo}</small></span></div>`; }
+const barraMercados = () => `<div class="barra">${ind('⚡', '', rs(T.vConc), 'valor concessionária')}${ind('⚡', 'ok', rs(T.vMl), 'valor mercado livre')}${ind('R$', '', 'R$ ' + nf(T.vConc / T.conc, 4), 'tarifa média conc. (R$/kWh)')}${ind('R$', 'ok', 'R$ ' + nf(T.vMl / T.ml, 4), 'tarifa média ML (R$/kWh)')}</div>`;
+const barraDetalhe = () => `<div class="barra">${ind('$', 'p', rs(T.fat), 'faturamento')}${ind('⚡', '', nf(T.conc + T.ml, 0) + ' kWh', 'energia (conc. + ML)')}${ind('R$', '', rs(T.vConc + T.vMl + T.vAgua + T.vGc), 'valor das contas')}${ind('%', 'wa', nf((T.vConc + T.vMl + T.vAgua + T.vGc) / T.fat * 100, 2) + '%', 'contas ÷ faturamento')}</div>`;
+
+const ACOES = '<span class="btn pri">⤒ Enviar faturas</span><span class="btn">+ Nova conta</span><span class="btn">↓ Exportar</span>';
+function topo(sel, extra = '') { return `<div class="dr-top"><span class="barra-sel">${sel}${extra}<span class="btn ico">⚲</span><span class="btn ico">⤢</span>${ACOES}</span></div>`; }
+const segVisoes = (atual, lista) => `<span class="seg mini">${lista.map((v) => `<button aria-pressed="${v === atual}">${v}</button>`).join('')}</span>`;
+const pe = (n = 12) => `<div class="dr-pe">Exibindo 1–${n} de ${n} meses</div>`;
+
+function tabelaMercados(compacta = false) {
+  let h = `<table><thead><tr class="g"><th></th><th colspan="3">Concessionária</th><th colspan="3">Mercado livre</th>${compacta ? '' : '<th colspan="2">Total</th>'}</tr>`;
+  h += `<tr><th>Mês de referência${so}</th><th class="ini">kWh${so}</th><th>R$${so}</th><th>R$/kWh${so}</th><th class="ini">kWh${so}</th><th>R$${so}</th><th>R$/kWh${so}</th>${compacta ? '' : `<th class="ini">kWh${so}</th><th>R$${so}</th>`}</tr></thead><tbody>`;
+  for (const l of D) h += `<tr><td class="mes">${l.mes}</td><td class="ini">${nf(l.conc, 0)}</td><td>${rs(l.vConc)}</td><td>${nf(tar(l.vConc, l.conc), 4)}</td><td class="ini">${nf(l.ml, 0)}</td><td>${rs(l.vMl)}</td><td>${nf(tar(l.vMl, l.ml), 4)}</td>${compacta ? '' : `<td class="ini tot">${l.conc === null ? '—' : nf(l.conc + l.ml, 0)}</td><td class="tot">${l.vConc === null ? '—' : rs(l.vConc + l.vMl)}</td>`}</tr>`;
+  return h + '</tbody></table>';
+}
+function tabelaUmMercado(qual) {
+  const c = qual === 'conc' ? ['conc', 'vConc'] : ['ml', 'vMl'];
+  let h = `<table><thead><tr><th>Mês ref.${so}</th><th>kWh${so}</th><th>R$/kWh${so}</th><th>R$${so}</th></tr></thead><tbody>`;
+  for (const l of D) h += `<tr><td class="mes">${l.mes}</td><td>${nf(l[c[0]], 0)}</td><td>${nf(tar(l[c[1]], l[c[0]]), 4)}</td><td>${rs(l[c[1]])}</td></tr>`;
+  return h + '</tbody></table>';
+}
+function tabelaDetalhe() {
+  let h = `<table><thead><tr class="g"><th></th><th></th><th colspan="4">Consumo</th><th colspan="4">Valor das contas (R$)</th></tr>`;
+  h += `<tr><th>Mês de referência${so}</th><th class="ini">Faturamento (R$)${so}</th><th class="ini">Energia (kWh)${so}</th><th>Água (m³)${so}</th><th>Gás coz. (m³)${so}</th><th>Gás ar (m³)${so}</th><th class="ini">Energia${so}</th><th>Água${so}</th><th>Gás coz.${so}</th><th>Gás ar${so}</th></tr></thead><tbody>`;
+  for (const l of D) h += `<tr><td class="mes">${l.mes}</td><td class="ini">${rs(l.fat)}</td><td class="ini">${l.conc === null ? '—' : nf(l.conc + l.ml, 0)}</td><td>${nf(l.agua)}</td><td>${nf(l.gc)}</td><td class="mu">—</td><td class="ini">${l.vConc === null ? '—' : rs(l.vConc + l.vMl)}</td><td>${rs(l.vAgua)}</td><td>${rs(l.vGc)}</td><td class="mu">—</td></tr>`;
+  return h + '</tbody></table>';
+}
+function tabelaContasMais() {
+  // Visão Contas de hoje (resumida) + colunas novas marcadas.
+  let h = `<table><thead><tr><th>Mês de pagamento${so}</th><th>Situação</th><th class="ini">Energia conc. (kWh)${so}</th><th>Energia conc. (R$)${so}</th><th>Mercado livre (kWh)${so}</th><th>Mercado livre (R$)${so}</th><th class="ini col-nova">Energia total (kWh)${so}</th><th class="col-nova">Energia total (R$)${so}</th><th class="ini">Água (m³)${so}</th><th>Água (R$)${so}</th><th class="ini">Gás coz. (m³)${so}</th><th>Gás coz. (R$)${so}</th><th class="ini col-nova">Faturamento (R$)${so}</th></tr></thead><tbody>`;
+  D.forEach((l, i) => {
+    const pend = l.conc === null;
+    h += `<tr><td class="mes">${MESES[(i + 1) % 12]}/${i === 11 ? 2027 : 2026}</td><td>${pend ? '<span class="pilula ne" style="box-shadow:inset 0 0 0 1px var(--bd)">Pendente</span>' : '<span class="pilula ok">Cadastrada</span>'}</td><td class="ini">${nf(l.conc, 0)}</td><td>${rs(l.vConc)}</td><td>${nf(l.ml, 0)}</td><td>${rs(l.vMl)}</td><td class="ini col-nova">${pend ? '—' : nf(l.conc + l.ml, 0)}</td><td class="col-nova">${pend ? '—' : rs(l.vConc + l.vMl)}</td><td class="ini">${nf(l.agua)}</td><td>${rs(l.vAgua)}</td><td class="ini">${nf(l.gc)}</td><td>${rs(l.vGc)}</td><td class="ini col-nova">${rs(l.fat)}</td></tr>`;
+  });
+  return h + '</tbody></table>';
+}
+
+function cartoesMercados() {
+  return `<div class="cards">${D.slice(8, 11).map((l) => `<div class="card"><span class="t">${l.mes}</span><div class="l"><span>Concessionária</span><span>${nf(l.conc, 0)} kWh</span><span>${rs(l.vConc)}</span></div><div class="l c4"><span></span><span class="mu">${nf(tar(l.vConc, l.conc), 4)} R$/kWh</span></div><div class="l"><span>Mercado livre</span><span>${nf(l.ml, 0)} kWh</span><span>${rs(l.vMl)}</span></div><div class="l c4"><span></span><span class="mu">${nf(tar(l.vMl, l.ml), 4)} R$/kWh</span></div></div>`).join('')}</div>`;
+}
+function cartoesDetalhe() {
+  return `<div class="cards">${D.slice(8, 11).map((l) => `<div class="card"><span class="t">${l.mes}</span><div class="l c4"><span>Faturamento</span><span>${rs(l.fat)}</span></div><div class="l"><span>Energia</span><span>${nf(l.conc + l.ml, 0)} kWh</span><span>${rs(l.vConc + l.vMl)}</span></div><div class="l"><span>Água</span><span>${nf(l.agua)} m³</span><span>${rs(l.vAgua)}</span></div><div class="l"><span>Gás coz.</span><span>${nf(l.gc)} m³</span><span>${rs(l.vGc)}</span></div></div>`).join('')}</div>`;
+}
+
+const V4 = ['Contas', 'Desvios', 'Mercados', 'Detalhamento'];
+const PROPOSTAS = [
+  {
+    letra: 'A', nome: 'Duas visões novas no seletor: Mercados e Detalhamento', tags: ['<span class="tag sdk">SegmentedControl + DataReport como o SDK entrega</span>', '<span class="tag rec">recomendada</span>'],
+    ideia: 'O seletor da aba passa de Contas | Desvios para Contas | Desvios | Mercados | Detalhamento. Cada visão nova é uma tabela com os seus cards de total em cima e o seu Exportar, como a visão Desvios já é. As duas amostras abaixo são a mesma aba, com o seletor em cada visão nova.',
+    altura: '≈ 700 px (cards 56 px + tabela de 12 meses com 2 níveis de cabeçalho)',
+    amostras: () => [
+      ['Computador · 1440 px · visão Mercados', `<div class="aba">${barraMercados()}<div class="dr">${topo(segVisoes('Mercados', V4))}${tabelaMercados()}${pe()}</div></div>`],
+      ['Computador · 1440 px · visão Detalhamento', `<div class="aba">${barraDetalhe()}<div class="dr">${topo(segVisoes('Detalhamento', V4))}${tabelaDetalhe()}${pe()}</div></div>`],
+    ],
+    cel: () => `<div class="aba">${barraMercados()}<div class="dr">${topo(segVisoes('Mercados', V4))}${cartoesMercados()}</div></div>`,
+    pros: ['Mesmo jeito das visões que a aba já tem: nada novo para aprender.', 'Tabela com a altura toda; vale a regra das 5 linhas.', 'Cada visão com os seus cards e o seu Exportar.', 'Os três blocos do sistema anterior têm lugar, com os mesmos nomes.'],
+    contras: ['Quatro opções no seletor: no celular ele quebra em duas linhas (ou vira lista).', 'Para ver mercados e detalhamento juntos, troca-se de visão.'],
+  },
+  {
+    letra: 'B', nome: 'Acordeões, como no sistema anterior', tags: ['<span class="tag sdk">DataReport + Recolhivel do módulo</span>'],
+    ideia: 'A aba vira uma página que rola, com três blocos que abrem e fecham: Desvios de Consumo e Financeiro, Detalhamento de Consumo – Mercado Livre vs concessionária e Detalhamento Consumos. A visão Contas fica em cima.',
+    altura: '≈ 1.900 px com os três abertos (rola); ≈ 230 px fechados',
+    amostras: () => [['Computador · 1440 px · Mercados aberto', `<div class="aba"><div class="acc"><div class="acc-t">↗ Desvios de Consumo e Financeiro<span class="ch">⌄</span></div></div><div class="acc"><div class="acc-t">⚡ Detalhamento de Consumo – Mercado Livre vs concessionária<span class="ch">⌃</span></div>${barraMercados().replace('class="barra"', 'class="barra" style="margin:0 12px 10px;box-shadow:none"')}<div class="dr">${tabelaMercados()}</div></div><div class="acc"><div class="acc-t">▦ Detalhamento Consumos<span class="ch">⌄</span></div></div></div>`]],
+    cel: () => `<div class="aba"><div class="acc"><div class="acc-t">⚡ Mercado Livre vs concessionária<span class="ch">⌃</span></div><div class="dr">${cartoesMercados()}</div></div><div class="acc"><div class="acc-t">▦ Detalhamento Consumos<span class="ch">⌄</span></div></div></div>`,
+    pros: ['A mais parecida com o sistema anterior: quem usa reconhece na hora.', 'Dá para abrir dois blocos e ver um embaixo do outro.'],
+    contras: ['Três tabelas numa página que rola: a tabela perde a altura da tela e a barra de abas some ao rolar.', 'Fora do padrão das outras abas (tabela que ocupa a altura toda, regra das 5 linhas — padrão 10).', 'Cada bloco precisa do próprio Exportar e da própria barra de busca.'],
+  },
+  {
+    letra: 'C', nome: 'Colunas a mais na visão Contas, totais nos cards', tags: ['<span class="tag sdk">DataReport como o SDK entrega</span>'],
+    ideia: 'Sem visão nova. A lista de Contas ganha Energia total (kWh e R$) e Faturamento (destacadas abaixo); os totais de cada mercado e a tarifa média de cada um vão para uma barra de cards acima da lista.',
+    altura: '≈ 700 px (cards + lista de hoje)',
+    amostras: () => [['Computador · 1440 px · visão Contas', `<div class="aba">${barraMercados()}<div class="dr">${topo(segVisoes('Contas', ['Contas', 'Desvios']))}${tabelaContasMais()}${pe()}</div></div>`]],
+    cel: () => `<div class="aba">${barraMercados()}<div class="dr">${topo(segVisoes('Contas', ['Contas', 'Desvios']))}${cartoesDetalhe()}</div></div>`,
+    nota: 'Na lista de Contas, cada linha é o <b>mês de pagamento</b>; o faturamento ao lado é o desse mês, não o do consumo da fatura.',
+    pros: ['Nada novo na tela: só colunas e cards.', 'Tudo de uma conta numa linha só.'],
+    contras: ['A lista já é larga e fica mais (rola para o lado em quase todo monitor).', 'Mês de pagamento ≠ mês de referência: o faturamento ao lado não é o do mês que a fatura cobra (no sistema anterior, o detalhamento é por mês de referência).', 'Mercados lado a lado não ficam juntos: as colunas de cada um se espalham.'],
+  },
+  {
+    letra: 'D', nome: 'Mercados lado a lado, como no sistema anterior', tags: ['<span class="tag sdk">SegmentedControl + DataReport como o SDK entrega</span>'],
+    ideia: 'Igual à A, mas a visão Mercados mostra duas tabelas estreitas lado a lado — Concessionária (regulada) e Mercado livre —, cada uma com mês, kWh, tarifa e valor. O Detalhamento fica como na A.',
+    altura: '≈ 700 px',
+    amostras: () => [['Computador · 1440 px · visão Mercados', `<div class="aba">${barraMercados()}<div class="dr" style="min-width:0">${topo(segVisoes('Mercados', V4))}<div class="lado" style="padding:0 12px 12px"><div class="dr"><div class="dr-top"><h4>Energia concessionária<span class="selo">regulada</span></h4></div>${tabelaUmMercado('conc')}</div><div class="dr"><div class="dr-top"><h4>Energia mercado livre<span class="selo">livre</span></h4></div>${tabelaUmMercado('ml')}</div></div></div></div>`]],
+    cel: () => `<div class="aba">${barraMercados()}<div class="dr">${topo(segVisoes('Mercados', V4))}${cartoesMercados()}</div></div>`,
+    pros: ['O mesmo desenho do sistema anterior para os mercados.', 'Cada tabela estreita: cabe sem rolar para o lado.'],
+    contras: ['Duas tabelas = duas buscas, dois filtros e duas ordenações separadas; um mês ordenado numa não acompanha a outra.', 'O Exportar precisa juntar as duas.', 'No celular as duas viram uma lista só de cartões (igual à A).'],
+  },
+  {
+    letra: 'E', nome: 'Uma visão Detalhamento, com o recorte dentro', tags: ['<span class="tag sdk">SegmentedControl + DataReport como o SDK entrega</span>'],
+    ideia: 'O seletor da aba ganha só uma opção: Contas | Desvios | Detalhamento. Dentro dela, um segundo seletor escolhe Utilidades (o Detalhamento Consumos) ou Energia: conc. × ML (os mercados). Os cards mudam com o recorte.',
+    altura: '≈ 700 px',
+    amostras: () => [['Computador · 1440 px · Detalhamento → Energia: conc. × ML', `<div class="aba">${barraMercados()}<div class="dr">${topo(segVisoes('Detalhamento', ['Contas', 'Desvios', 'Detalhamento']), segVisoes('Energia: conc. × ML', ['Utilidades', 'Energia: conc. × ML']))}${tabelaMercados()}${pe()}</div></div>`]],
+    cel: () => `<div class="aba">${barraDetalhe()}<div class="dr">${topo(segVisoes('Detalhamento', ['Contas', 'Desvios', 'Detalhamento']), segVisoes('Utilidades', ['Utilidades', 'Energia']))}${cartoesDetalhe()}</div></div>`,
+    pros: ['Seletor da aba curto (3 opções): cabe numa linha no celular.', 'Os dois detalhamentos ficam juntos, como “uma análise”.'],
+    contras: ['Dois seletores, um dentro do outro: mais um clique e mais difícil de explicar na FAQ.', 'Os mercados ficam “escondidos” dentro do Detalhamento.'],
+  },
+];
+
+function render() {
+  document.getElementById('propostas').innerHTML = PROPOSTAS.map((p) => `<section class="painel">
+      <div class="painel-topo"><span class="letra">${p.letra}</span><h2>${p.nome}</h2>${p.tags.join('')}</div>
+      <p class="ideia">${p.ideia}</p>
+      <dl class="ficha"><dt>Altura na tela</dt><dd>${p.altura}</dd>${p.nota ? `<dt>Atenção</dt><dd>${p.nota}</dd>` : ''}</dl>
+      <div class="amostras">
+        ${p.amostras().map(([cap, html]) => `<figure class="amostra"><figcaption><span>${cap}</span><span class="alt">${p.altura.split(' (')[0]}</span></figcaption><div class="palco">${html}</div></figure>`).join('')}
+        <figure class="amostra cel"><figcaption><span>Celular · 390 px (set–nov)</span><span class="alt">cartões</span></figcaption><div class="palco">${p.cel()}</div></figure>
+      </div>
+      <div class="avaliacao"><div><h4>Prós</h4><ul>${p.pros.map((x) => `<li>${x}</li>`).join('')}</ul></div><div><h4>Contras</h4><ul>${p.contras.map((x) => `<li>${x}</li>`).join('')}</ul></div></div>
+    </section>`).join('');
+}
+function seg(id, cb) {
+  const el = document.getElementById(id);
+  el.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+    el.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    cb(b.dataset.v);
+  }));
+}
+seg('tema', (v) => { if (v === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', v); });
+render();
+</script>
+</body>
+</html>
