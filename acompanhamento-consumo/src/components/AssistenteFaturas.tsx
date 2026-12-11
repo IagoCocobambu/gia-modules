@@ -951,7 +951,14 @@ function CamposDaFatura({
       {f.leitura === 'lida' && pelaIa && (
         <div
           data-aviso-ia
-          className="flex flex-col gap-2 rounded-lg border border-info-soft-border bg-info-soft px-3 py-2 text-sm text-info-soft-foreground"
+          // Amarelo do SDK (warning-soft) e um contorno que pulsa até a pessoa marcar "Conferi os
+          // campos com a fatura" (pedido do usuário, 11/12/2026). O pulso fica só no contorno
+          // (::before), para o texto não piscar; sem pulso com movimento reduzido.
+          className={cn(
+            'relative flex flex-col gap-2 rounded-lg border border-warning-soft-border bg-warning-soft px-3 py-2 text-sm text-warning-soft-foreground',
+            f.conferiuIa !== true &&
+              'before:pointer-events-none before:absolute before:inset-0 before:animate-pulse before:rounded-lg before:ring-2 before:ring-inset before:ring-warning motion-reduce:before:animate-none'
+          )}
         >
           <p className="flex items-start gap-2">
             <Sparkles className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />

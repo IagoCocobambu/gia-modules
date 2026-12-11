@@ -5,6 +5,10 @@
 Primeira versão, migrada da tela Acompanhamento de Consumos do GIA antigo, nas mesmas tabelas
 do DW (`acompanhamento_consumos`).
 
+- **Aviso dos campos lidos pela IA em amarelo** (11/12/2026, pedido do usuário): no Enviar
+  faturas, o aviso “Campos lidos pela IA” passou do azul para o amarelo do SDK (`warning-soft`),
+  com um contorno que pulsa até a pessoa marcar **Conferi os campos com a fatura** (sem pulso
+  com movimento reduzido). O texto não mudou.
 - **Nota de gás repetida no envio** (10/12/2026): a mesma nota de gás (mesma utilidade, período,
   consumo e valor) duas vezes no **Enviar faturas** — em qualquer mês do envio — trava o
   **Revisar e enviar** com o aviso das duas faturas, e o `gravar-faturas` recusa (422) antes de
