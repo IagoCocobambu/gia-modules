@@ -140,7 +140,7 @@ function colunasDaMedida(
   ]
 }
 
-/** Plano Consolidado: o ano inteiro, somando as lojas. */
+/** Plano Consolidado: o período inteiro, somando as lojas. */
 export function colunasPorcionamentoConsolidado(): Coluna<ItemPorcionamento>[] {
   const lib = TEXTO_PORCIONAMENTO.liberado
   return [
@@ -188,14 +188,13 @@ export type MedidaIndividual = (typeof MEDIDAS_INDIVIDUAL)[number]['id']
 /** Plano Individual: uma medida, mês a mês. */
 export function colunasPorcionamentoIndividual(
   medida: MedidaIndividual,
-  meses: number[],
-  ano: number
+  meses: number[]
 ): Coluna<ItemPorcionamento>[] {
   return meses.flatMap((m) =>
     colunasDaMedida(
       medida,
       `m${m}-`,
-      { id: `m${m}`, titulo: mesCurto(m, ano) },
+      { id: `m${m}`, titulo: mesCurto(m) },
       (i) => i.por.get(m),
       (itens) => somasNo(itens, m)
     )
@@ -381,17 +380,14 @@ function colunasDoGrupo(
 }
 
 /** Plano Individual do desperdício: quantidade, valor e custo médio mês a mês. */
-export function colunasDesperdicioIndividual(
-  meses: number[],
-  ano: number
-): Coluna<ItemDesperdicio>[] {
+export function colunasDesperdicioIndividual(meses: number[]): Coluna<ItemDesperdicio>[] {
   return [
     colunaMedida,
-    ...meses.flatMap((m) => colunasDoGrupo(m, { id: `m${m}`, titulo: mesCurto(m, ano) }, true)),
+    ...meses.flatMap((m) => colunasDoGrupo(m, { id: `m${m}`, titulo: mesCurto(m) }, true)),
   ]
 }
 
-/** Comparativo Anos: quantidade e valor em cada ano. */
+/** Comparativo Anos: quantidade e valor em cada ano, nos mesmos meses do período. */
 export function colunasDesperdicioAnos(anos: number[]): Coluna<ItemDesperdicio>[] {
   return [
     colunaMedida,

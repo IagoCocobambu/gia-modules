@@ -2,11 +2,12 @@ import { defineHandler, HttpError, sql } from '@gia-cb/sdk/server'
 
 // O plano de desperdícios das lojas escolhidas, na forma de uma das 4 visões do Superset
 // (conceito §3):
-//   - consolidado: uma linha por item no ano, com a menor perda, a perda média e a maior perda
+//   - consolidado: uma linha por item no período, com a menor perda, a perda média e a maior perda
 //     entre as lojas, e a loja de cada uma (R8);
-//   - individual:  uma linha por item e mês do ano;
-//   - lojas:       uma linha por item e loja no ano (Comparativo › Lojas);
-//   - anos:        uma linha por item e ano, em TODOS os anos (Comparativo › Anos, R10).
+//   - individual:  uma linha por item e mês do período (AAAAMM);
+//   - lojas:       uma linha por item e loja no período (Comparativo › Lojas);
+//   - anos:        uma linha por item e ano, em TODOS os anos, nos mesmos meses do período
+//                  (Comparativo › Anos, R10).
 //
 // Fonte: `planos_superset.fato_desperdicio_mat` (uma linha por loja × mês × item). `valor` é a
 // QUANTIDADE jogada fora, `tipo_valor` a medida dela (KG, L, UNIDADE, FATIA…), `custo` o custo
@@ -16,8 +17,8 @@ import { defineHandler, HttpError, sql } from '@gia-cb/sdk/server'
 //   - Valor desperdiçado = quantidade × custo, em TODAS as categorias (R6). O Superset só
 //     contava a categoria DESPERDÍCIO.
 //   - Quantidade só se soma no item (a medida é dele); a conta e o total levam só o valor (R7).
-//   - Menor, média e maior perda: o valor desperdiçado de cada loja no item, no ano e nas lojas
-//     da consulta, só entre as lojas que perderam algo (como no Superset) — R8. O Superset
+//   - Menor, média e maior perda: o valor desperdiçado de cada loja no item, no período e nas
+//     lojas da consulta, só entre as lojas que perderam algo (como no Superset) — R8. O Superset
 //     calculava sobre a tabela inteira, de todos os anos.
 //   - Sem o filtro de atributo "Aproveitamento Real (%)" do painel do Superset, que esvaziava
 //     estas abas (R5).
@@ -29,8 +30,9 @@ import { defineHandler, HttpError, sql } from '@gia-cb/sdk/server'
 type Visao = 'consolidado' | 'individual' | 'lojas' | 'anos'
 
 interface Body {
-  /** O ano da consulta (ignorado na visão `anos`, que traz todos). */
-  ano: number
+  /** Meses `AAAA-MM`, as duas pontas incluídas. Na visão `anos`, valem os MESMOS meses do ano
+   *  em todos os anos (pedido do usuário em 11/12/2026). */
+  periodo: { de: string; ate: string }
   /** Números das lojas (o prefixo do nome). */
   lojas: number[]
   visao: Visao
@@ -64,7 +66,8 @@ interface Linha {
 }
 
 interface Resposta {
-  ano: number
+  /** O período da consulta, `AAAA-MM`. */
+  periodo: { de: string; ate: string }
   visao: Visao
   linhas: Linha[]
 }
@@ -132,11 +135,34 @@ const num = (v: unknown): number => {
   return Number.isFinite(n) ? n : 0
 }
 
+/** `AAAA-MM` → AAAAMM (`2026-03` → 202603), a chave do mês nas contas; `null` se inválido. */
+function chaveDoMes(v: unknown): number | null {
+  const m = /^(\d{4})-(\d{2})$/.exec(String(v ?? ''))
+  if (!m) return null
+  const ano = Number(m[1])
+  const mes = Number(m[2])
+  return ano >= 2000 && ano <= 2100 && mes >= 1 && mes <= 12 ? ano * 100 + mes : null
+}
+
+/** O período do corpo (um mês, ou de um mês até outro), validado — 422 se vier errado. */
+function periodoDoCorpo(p: unknown): { de: number; ate: number } {
+  const corpo = (p ?? {}) as { de?: unknown; ate?: unknown }
+  const de = chaveDoMes(corpo.de)
+  const ate = chaveDoMes(corpo.ate ?? corpo.de)
+  if (de === null || ate === null)
+    throw new HttpError(422, 'Escolha o período (mês inicial e final).')
+  if (de > ate) throw new HttpError(422, 'O mês inicial vem depois do final.')
+  return { de, ate }
+}
+
+/** AAAAMM → `AAAA-MM`. */
+const textoDoMes = (chave: number) =>
+  `${Math.floor(chave / 100)}-${String(chave % 100).padStart(2, '0')}`
+
 export default defineHandler<Body, Resposta>(async (ctx) => {
   await ctx.requirePermission(`${MODULO}.ler`)
   const body = ctx.body ?? ({} as Body)
-  const ano = Number(body.ano)
-  if (!Number.isInteger(ano) || ano < 2000 || ano > 2100) throw new HttpError(422, 'Escolha o ano.')
+  const periodo = periodoDoCorpo(body.periodo)
   if (!VISOES.includes(body.visao)) throw new HttpError(422, 'Visão inválida.')
   const lojas = [...new Set((Array.isArray(body.lojas) ? body.lojas : []).map(Number))]
   if (lojas.length === 0 || lojas.some((n) => !Number.isInteger(n) || n < 0))
@@ -150,6 +176,13 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
 
   const visao = body.visao
   const todosOsAnos = visao === 'anos'
+  // Comparativo Anos: os meses do ano que o período cobre (jan–mar/2026 → jan, fev e mar de
+  // cada ano). Período de 12 meses ou mais cobre o ano todo.
+  const mesesDoAno: number[] = []
+  for (let k = periodo.de; k <= periodo.ate && mesesDoAno.length < 12;) {
+    if (!mesesDoAno.includes(k % 100)) mesesDoAno.push(k % 100)
+    k = k % 100 === 12 ? k + 89 : k + 1
+  }
 
   const linhas = await consultar(
     `desperdício (${visao})`,
@@ -157,11 +190,14 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
       with base as (
         select
           nullif(substring(loja from '^ *([0-9]+) *[.]'), '')::int as loja,
-          ano, mes, conta, trim(item) as item, atributo as categoria, tipo_valor as medida,
+          ano, ano * 100 + mes as mes, conta, trim(item) as item, atributo as categoria, tipo_valor as medida,
           coalesce(valor, 0) as quantidade,
           coalesce(valor, 0) * coalesce(custo, 0) as valor
         from planos_superset.fato_desperdicio_mat
-        where (${todosOsAnos} or ano = ${ano})
+        where (
+            (${todosOsAnos} and mes = any(${mesesDoAno}))
+            or (not ${todosOsAnos} and (ano * 100 + mes) between ${periodo.de} and ${periodo.ate})
+          )
           and nullif(substring(loja from '^ *([0-9]+) *[.]'), '')::int = any(${lojas})
       ),
       por_loja as (
@@ -201,7 +237,7 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
   )
 
   return {
-    ano,
+    periodo: { de: textoDoMes(periodo.de), ate: textoDoMes(periodo.ate) },
     visao,
     linhas: linhas.map((l) => ({
       conta: String(l.conta),

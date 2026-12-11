@@ -1,6 +1,6 @@
 import { defineHandler, HttpError, sql } from '@gia-cb/sdk/server'
 
-// As lojas e os anos da barra de filtros.
+// As lojas da barra de filtros e os meses com dado de cada plano.
 //
 // A LOJA É O NÚMERO antes do ponto no nome (`01.CB GOIANIA` → 1). As duas tabelas do DW
 // (`planos_superset.fato_porcionamento_mat` e `fato_desperdicio_mat`) não têm o id da Empresa,
@@ -24,6 +24,11 @@ import { defineHandler, HttpError, sql } from '@gia-cb/sdk/server'
 // REGRA: handler auto-contido — só importa de @gia-cb/sdk/server. Os trechos `consultar`,
 // `numeroDaLoja` e `lojasDoAcesso` são os mesmos do porcionamento.ts e do desperdicio.ts.
 
+interface Meses {
+  de: string
+  ate: string
+}
+
 interface LojaDoPlano {
   /** O número da loja (o prefixo do nome). É a chave da loja em todo o módulo. */
   numero: number
@@ -39,8 +44,8 @@ interface LojaDoPlano {
 
 interface Resposta {
   lojas: LojaDoPlano[]
-  /** Os anos com dado em cada plano, do mais novo para o mais velho. */
-  anos: { porcionamento: number[]; desperdicio: number[] }
+  /** O primeiro e o último mês (`AAAA-MM`) com dado em cada plano; `null` sem dado. */
+  meses: { porcionamento: Meses | null; desperdicio: Meses | null }
   /** O usuário vê a rede inteira (escopo total ou `.ler-rede`). */
   rede: boolean
 }
@@ -102,7 +107,7 @@ export default defineHandler<Record<string, never>, Resposta>(async (ctx) => {
   await ctx.requirePermission(`${MODULO}.ler`)
   const acesso = await lojasDoAcesso(ctx)
 
-  const [lojasDw, anosDw] = await Promise.all([
+  const [lojasDw, mesesDw] = await Promise.all([
     consultar(
       'lojas do DW',
       () => sql<Array<{ loja: string; regiao: string | null; plano: 'p' | 'd' }>>`
@@ -114,11 +119,13 @@ export default defineHandler<Record<string, never>, Resposta>(async (ctx) => {
       `
     ),
     consultar(
-      'anos do DW',
-      () => sql<Array<{ ano: number; plano: 'p' | 'd' }>>`
-        select distinct ano, 'p' as plano from planos_superset.fato_porcionamento_mat
-        union
-        select distinct ano, 'd' as plano from planos_superset.fato_desperdicio_mat
+      'meses do DW',
+      () => sql<Array<{ de: number; ate: number; plano: 'p' | 'd' }>>`
+        select min(ano * 100 + mes) as de, max(ano * 100 + mes) as ate, 'p' as plano
+          from planos_superset.fato_porcionamento_mat
+        union all
+        select min(ano * 100 + mes), max(ano * 100 + mes), 'd'
+          from planos_superset.fato_desperdicio_mat
       `
     ),
   ])
@@ -155,15 +162,17 @@ export default defineHandler<Record<string, never>, Resposta>(async (ctx) => {
     }))
     .sort((a, b) => a.numero - b.numero)
 
-  const anos = (plano: 'p' | 'd') =>
-    anosDw
-      .filter((a) => a.plano === plano)
-      .map((a) => Number(a.ano))
-      .sort((a, b) => b - a)
+  const texto = (k: number) => `${Math.floor(k / 100)}-${String(k % 100).padStart(2, '0')}`
+  const meses = (plano: 'p' | 'd'): Meses | null => {
+    const m = mesesDw.find((x) => x.plano === plano)
+    return m && m.de != null && m.ate != null
+      ? { de: texto(Number(m.de)), ate: texto(Number(m.ate)) }
+      : null
+  }
 
   return {
     lojas,
-    anos: { porcionamento: anos('p'), desperdicio: anos('d') },
+    meses: { porcionamento: meses('p'), desperdicio: meses('d') },
     rede: acesso.todas,
   }
 })

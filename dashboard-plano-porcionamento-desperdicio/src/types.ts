@@ -21,9 +21,16 @@ export interface LojaDoPlano {
   doAcesso: boolean
 }
 
+/** Meses `AAAA-MM`, as duas pontas incluídas (o `PeriodoDeMeses` do SDK). */
+export interface Meses {
+  de: string
+  ate: string
+}
+
 export interface LojasResposta {
   lojas: LojaDoPlano[]
-  anos: { porcionamento: number[]; desperdicio: number[] }
+  /** O primeiro e o último mês com dado em cada plano; `null` sem dado. */
+  meses: { porcionamento: Meses | null; desperdicio: Meses | null }
   rede: boolean
 }
 
@@ -43,11 +50,12 @@ export interface LinhaPorcionamento extends SomasPorcionamento {
   conta: string
   item: string
   loja?: number
+  /** AAAAMM (202603): o período pode cruzar o ano. */
   mes?: number
 }
 
 export interface PorcionamentoResposta {
-  ano: number
+  periodo: Meses
   visao: VisaoPorcionamento
   linhas: LinhaPorcionamento[]
 }
@@ -75,14 +83,15 @@ export interface LinhaDesperdicio {
 }
 
 export interface DesperdicioResposta {
-  ano: number
+  periodo: Meses
   visao: VisaoDesperdicio
   linhas: LinhaDesperdicio[]
 }
 
 /** A foto do clique em Consultar: o que a tela mostra. */
 export interface Consulta {
-  ano: number
+  /** Um mês (`de` = `ate`) ou de um mês até outro. */
+  periodo: Meses
   /** Números das lojas, em ordem. */
   lojas: number[]
 }

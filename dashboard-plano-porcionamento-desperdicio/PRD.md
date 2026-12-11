@@ -48,13 +48,14 @@ caminho e torna os números confiáveis.
 
 ### 2.2 Cenários primários
 
-1. Escolher o plano, as lojas e o ano e consultar o Plano Consolidado (ano inteiro, conta → item).
+1. Escolher o plano, as lojas e o período (um mês ou de um mês até outro) e consultar o Plano
+   Consolidado (o período inteiro, conta → item).
 2. Ver uma medida mês a mês (Plano Individual) ou uma loja contra a outra (comparativos).
 3. Baixar a aba em Excel para conferir ou cruzar com outra planilha.
 
 ### 2.3 Edge cases / Cenários secundários
 
-- Lojas sem plano no ano (ex.: desperdício antes de 2025): a aba mostra “Nada para mostrar”, com o
+- Lojas sem plano no período (ex.: desperdício antes de 2025, ou o mês atual ainda sem dado): a aba mostra “Nada para mostrar”, com o
   motivo.
 - Item sem Kg liberado num mês: o % fica “—” (não há divisão por zero).
 - Lançamentos fora da curva (mar/2025 com R$ 2,39 mi de desperdício): aparecem como vêm (§10).
@@ -65,8 +66,9 @@ caminho e torna os números confiáveis.
 ### RF-1: Filtros
 
 Plano (Porcionamento | Desperdícios), lojas (várias, busca, Por loja / Por região, sem a 999 no
-“Selecionar todas”) e ano (só os anos com dado). Abre com as lojas do acesso e o ano mais
-recente. Trocar o plano ou a aba não pede nova consulta. Barra completa antes da consulta, uma
+“Selecionar todas”) e período (um mês ou de um mês até outro, `SeletorDeCompetencia` do SDK —
+pedido do usuário em 11/12/2026, no lugar do ano). Abre com as lojas do acesso e de janeiro até
+o mês atual, como os outros dashboards de plano. Trocar o plano ou a aba não pede nova consulta. Barra completa antes da consulta, uma
 linha depois (padrão 8); no celular recolhe ao consultar (padrão 1).
 
 ### RF-2: Visões do porcionamento
@@ -84,7 +86,8 @@ linha depois (padrão 8); no celular recolhe ao consultar (padrão 1).
 - **Plano Consolidado**: medida, categoria, menor perda (e loja), perda média, maior perda (e
   loja), total em R$ e em quantidade.
 - **Plano Individual**: por mês, quantidade, valor e custo médio.
-- **Comparativo Anos**: por ano (todos os anos com dado), quantidade e valor.
+- **Comparativo Anos**: por ano (todos os anos com dado), quantidade e valor, nos mesmos meses do
+  período (jan–mar/2026 → jan–mar de cada ano; decisão do usuário, 11/12/2026).
 - **Comparativo Lojas**: por loja, valor e quantidade.
 
 ### RF-4: Tabela
@@ -151,8 +154,8 @@ Detalhe e confirmações em `docs/conceito.md` §5.
 - Aproveitamento Real = Nobre + Secundário; Global = Real + Subproduto.
 - **R6**: valor do desperdício = quantidade × custo, em todas as categorias.
 - **R7**: acima do item (conta), só o valor em R$ é somado no desperdício.
-- **R8**: menor/média/maior perda no ano e nas lojas da consulta, entre as lojas que perderam algo.
-- **R10**: Comparativo Anos com todos os anos com dado, lado a lado.
+- **R8**: menor/média/maior perda no período e nas lojas da consulta, entre as lojas que perderam algo.
+- **R10**: Comparativo Anos com todos os anos com dado, lado a lado, nos mesmos meses do período.
 - Loja casada pelo número (prefixo do nome); a 999 fica fora do “Selecionar todas”.
 
 ## 7. Critérios de aceite (obrigatório)
@@ -206,7 +209,7 @@ Não há telemetria própria.
 
 ## 12. Insumo pra FAQ (obrigatório)
 
-Plano, lojas (busca, Por região, a 999 fora do “Selecionar todas”) e ano; Consultar; as abas
+Plano, lojas (busca, Por região, a 999 fora do “Selecionar todas”) e período; Consultar; as abas
 embaixo e o contador Total; contas e itens (abrir e fechar, busca); como as contas são feitas
 (% pela soma dos Kg, Aproveitamento Real e Global, Preço de Compra ponderado e Preço Real, valor
 do desperdício em todas as categorias, só R$ na conta, menor/média/maior perda); o que é cada
@@ -215,7 +218,7 @@ e outra a rede inteira.
 
 ## 13. Insumo pra Tour (obrigatório)
 
-Plano → lojas → ano → tabela (contas e itens, dicas, Exportar) → abas embaixo da tabela.
+Plano → lojas → período → tabela (contas e itens, dicas, Exportar) → abas embaixo da tabela.
 
 ## 14. Histórico
 

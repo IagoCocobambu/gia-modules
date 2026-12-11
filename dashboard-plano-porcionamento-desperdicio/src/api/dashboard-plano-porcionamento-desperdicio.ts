@@ -35,10 +35,17 @@ export function usePorcionamento(
   ativa: boolean
 ) {
   return useQuery({
-    queryKey: [CHAVE, 'porcionamento', visao, consulta?.ano, consulta?.lojas.join(',')],
+    queryKey: [
+      CHAVE,
+      'porcionamento',
+      visao,
+      consulta?.periodo.de,
+      consulta?.periodo.ate,
+      consulta?.lojas.join(','),
+    ],
     queryFn: () =>
       server.call<PorcionamentoResposta>('porcionamento', {
-        ano: consulta!.ano,
+        periodo: consulta!.periodo,
         lojas: consulta!.lojas,
         visao,
       }),
@@ -51,19 +58,20 @@ export function usePorcionamento(
   })
 }
 
-/** Uma visão do desperdício (a de `anos` ignora o ano e traz todos). */
+/** Uma visão do desperdício (a de `anos` traz todos os anos, nos mesmos meses do período). */
 export function useDesperdicio(consulta: Consulta | null, visao: VisaoDesperdicio, ativa: boolean) {
   return useQuery({
     queryKey: [
       CHAVE,
       'desperdicio',
       visao,
-      visao === 'anos' ? 'todos' : consulta?.ano,
+      consulta?.periodo.de,
+      consulta?.periodo.ate,
       consulta?.lojas.join(','),
     ],
     queryFn: () =>
       server.call<DesperdicioResposta>('desperdicio', {
-        ano: consulta!.ano,
+        periodo: consulta!.periodo,
         lojas: consulta!.lojas,
         visao,
       }),

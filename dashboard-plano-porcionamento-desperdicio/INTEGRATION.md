@@ -13,7 +13,7 @@ Módulo **só leitura** — não cria tabela nem migration no portal e não grav
 
 | Handler (`src/server/`) | Fonte                                                                                                                                                                                                                                                          | Acesso                    |
 | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
-| `lojas.ts`              | as lojas e os anos com dado nas duas tabelas abaixo (número, nome e região `regiao_cb`), cruzados com `ctx.empresas()` para o nome do cadastro e para marcar as do acesso                                                                                      | `GIA_SERVER_DATABASE_URL` |
+| `lojas.ts`              | as lojas e o primeiro e o último mês com dado nas duas tabelas abaixo (número, nome e região `regiao_cb`), cruzados com `ctx.empresas()` para o nome do cadastro e para marcar as do acesso                                                                    | `GIA_SERVER_DATABASE_URL` |
 | `porcionamento.ts`      | `planos_superset.fato_porcionamento_mat`: por conta e item (e por loja e/ou mês, conforme a visão) as somas em Kg da Quantidade Liberada, dos aproveitamentos e dos rendimentos, e o Preço de Compra × Kg liberado (para o preço médio ponderado)              | `GIA_SERVER_DATABASE_URL` |
 | `desperdicio.ts`        | `planos_superset.fato_desperdicio_mat`: por conta e item (e por loja, mês ou ano) a quantidade e o valor (quantidade × custo, em todas as categorias); no Consolidado, a menor, a média e a maior perda entre as lojas da consulta, com a loja de cada extremo | `GIA_SERVER_DATABASE_URL` |
 
@@ -25,6 +25,9 @@ Módulo **só leitura** — não cria tabela nem migration no portal e não grav
   Os nomes não são iguais entre as tabelas e o cadastro (`46.CB SJRP` × `46.CB SÃO JOSE DO RIO
 PRETO`, `98. CB JOINVILLE` com espaço), e o número é o que casa. O nome mostrado é o do
   cadastro do portal quando a loja está nele.
+- **Período**: um mês ou de um mês até outro (`{ de, ate }` em `AAAA-MM`, pedido do usuário em
+  11/12/2026, no lugar do ano). No Comparativo Anos de desperdícios valem os mesmos meses do
+  ano em todos os anos.
 - **Uma visão por chamada** (padrão 14): a tela pede só a aba aberta. Tempo medido no `gia dev`
   em 11/12/2026, com as 91 lojas de 2026: de 0,6 s (lojas) a 8,4 s (Comparativo Anos de
   desperdícios, todos os anos). Tempo limite de 30 s por consulta.
@@ -76,7 +79,7 @@ PRETO`, `98. CB JOINVILLE` com espaço), e o número é o que casa. O nome mostr
 
 Grupo na árvore de Grupos e Papéis: Planos › Dashboards de Porcionamento e Desperdícios.
 
-**Erros do handler**: 422 (ano ausente ou inválido, visão inválida, nenhuma loja, lojas demais),
+**Erros do handler**: 422 (período ausente ou inválido, mês inicial depois do final, visão inválida, nenhuma loja, lojas demais),
 403 (sem permissão; loja fora do acesso sem a `.ler-rede`), 503 (falha no banco do DW), 504 (DW
 passou de 30 s). O detalhe técnico fica no log com o prefixo
 `[dashboard-plano-porcionamento-desperdicio]`.
@@ -96,7 +99,7 @@ passou de 30 s). O detalhe técnico fica no log com o prefixo
   - as abas de desperdício do Superset saíam vazias (o filtro nativo do painel “Aproveitamento
     Real (%)” valia também para a tabela de desperdício, que não tem esse atributo); aqui elas
     têm dado;
-  - menor/maior perda calculadas no ano e nas lojas da consulta (o Superset usava a tabela
+  - menor/maior perda calculadas no período e nas lojas da consulta (o Superset usava a tabela
     inteira, de todos os anos);
   - acima do item (conta), só o valor em R$ é somado no desperdício.
 - Excel gerado no navegador com `exceljs` (import dinâmico).

@@ -1,4 +1,4 @@
-import type { LojaDoPlano, Plano, SomasPorcionamento, Visao } from './types'
+import type { LojaDoPlano, Meses, Plano, SomasPorcionamento, Visao } from './types'
 
 export const NOME_MODULO = 'Dashboards de Porcionamento e Desperdícios'
 export const MODULO_ID = 'dashboard-plano-porcionamento-desperdicio'
@@ -14,7 +14,7 @@ export const ABAS: Record<Plano, { id: Visao; nome: string; dica: string }[]> = 
     {
       id: 'consolidado',
       nome: 'Plano Consolidado',
-      dica: 'Cada item no ano inteiro, somando as lojas escolhidas.',
+      dica: 'Cada item no período inteiro, somando as lojas escolhidas.',
     },
     {
       id: 'individual',
@@ -36,15 +36,15 @@ export const ABAS: Record<Plano, { id: Visao; nome: string; dica: string }[]> = 
     {
       id: 'consolidado',
       nome: 'Plano Consolidado',
-      dica: 'Cada item no ano, com a menor, a média e a maior perda entre as lojas.',
+      dica: 'Cada item no período, com a menor, a média e a maior perda entre as lojas.',
     },
     { id: 'individual', nome: 'Plano Individual', dica: 'Cada item mês a mês.' },
     {
       id: 'anos',
       nome: 'Comparativo Anos',
-      dica: 'Cada item em todos os anos com dado, lado a lado.',
+      dica: 'Cada item em todos os anos com dado, nos mesmos meses do período, lado a lado.',
     },
-    { id: 'lojas', nome: 'Comparativo Lojas', dica: 'Cada item loja a loja, no ano.' },
+    { id: 'lojas', nome: 'Comparativo Lojas', dica: 'Cada item loja a loja, no período.' },
   ],
 }
 
@@ -63,9 +63,46 @@ export const MESES_CURTOS = [
   'dez',
 ]
 
-/** `jan/26`. */
-export function mesCurto(mes: number, ano: number): string {
-  return `${MESES_CURTOS[mes - 1] ?? mes}/${String(ano).slice(-2)}`
+/** O mês AAAAMM (202601) como `jan/26`. */
+export function mesCurto(chave: number): string {
+  const mes = chave % 100
+  return `${MESES_CURTOS[mes - 1] ?? mes}/${String(Math.floor(chave / 100)).slice(-2)}`
+}
+
+/** `AAAA-MM` → `jan/2026`. */
+export function mesPorExtenso(mes: string): string {
+  const [a, m] = mes.split('-')
+  return `${MESES_CURTOS[Number(m) - 1] ?? m}/${a}`
+}
+
+/** `mar/2026` (um mês) ou `jan/2026 a mar/2026`. */
+export function textoDoPeriodo(p: Meses): string {
+  return p.de === p.ate ? mesPorExtenso(p.de) : `${mesPorExtenso(p.de)} a ${mesPorExtenso(p.ate)}`
+}
+
+/** O mês corrente `AAAA-MM`, no horário de São Paulo. */
+function mesAtualSp(): string {
+  const partes = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Sao_Paulo',
+    year: 'numeric',
+    month: '2-digit',
+  }).format(new Date())
+  return partes.slice(0, 7)
+}
+
+/** A tela abre de janeiro até o mês corrente, como os outros dashboards de plano; o usuário
+ *  troca no seletor (pedido do usuário em 11/12/2026). */
+export function periodoInicial(): Meses {
+  const ate = mesAtualSp()
+  return { de: `${ate.slice(0, 4)}-01`, ate }
+}
+
+/** Os meses do período, AAAAMM, em ordem. */
+export function mesesDoPeriodo(p: Meses): number[] {
+  const chave = (m: string) => Number(m.slice(0, 4)) * 100 + Number(m.slice(5, 7))
+  const saida: number[] = []
+  for (let k = chave(p.de); k <= chave(p.ate); k = k % 100 === 12 ? k + 89 : k + 1) saida.push(k)
+  return saida
 }
 
 // ── Números (pt-BR) ───────────────────────────────────────────────────────
@@ -207,7 +244,7 @@ export const TEXTO_DESPERDICIO = {
   },
   menor: {
     nome: 'Menor perda',
-    dica: 'O menor valor jogado fora no item por uma loja, no ano, entre as lojas que perderam algo.',
+    dica: 'O menor valor jogado fora no item por uma loja, no período, entre as lojas que perderam algo.',
   },
   lojaMenor: { nome: 'Loja de menor perda', dica: 'A loja da Menor perda.' },
   media: {
@@ -216,7 +253,7 @@ export const TEXTO_DESPERDICIO = {
   },
   maior: {
     nome: 'Maior perda',
-    dica: 'O maior valor jogado fora no item por uma loja, no ano.',
+    dica: 'O maior valor jogado fora no item por uma loja, no período.',
   },
   lojaMaior: { nome: 'Loja de maior perda', dica: 'A loja da Maior perda.' },
 } as const

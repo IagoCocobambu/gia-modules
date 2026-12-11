@@ -18,16 +18,17 @@ export const faq: ModuleFaq = {
       id: 'como-usar',
       title: 'Como consultar',
       content: `
-## Plano, lojas e ano
+## Plano, lojas e período
 
 1. No alto, escolha o **plano**: **Porcionamento** ou **Desperdícios**.
 2. Em **Selecionar lojas**, marque as lojas. Dá para buscar pelo nome, pelo número ou pela
    região, e marcar uma região inteira em **Por região**. A loja de teste (999) não entra no
    **Selecionar todas**.
-3. Escolha o **ano** (só os anos com dado no plano aparecem) e clique em **Consultar**.
+3. Escolha o **período**: um mês, ou de um mês até outro — o botão de calendário ao lado do
+   mês abre o **até** e, de novo, volta para um mês só. Depois, clique em **Consultar**.
 
-A tela abre com as lojas do seu acesso marcadas e o ano mais recente. Trocar o plano ou a aba
-**não** pede nova consulta: o ano e as lojas valem para os dois planos. Depois da primeira
+A tela abre com as lojas do seu acesso marcadas e o período de janeiro até o mês atual. Trocar
+o plano ou a aba **não** pede nova consulta: o período e as lojas valem para os dois planos. Depois da primeira
 consulta, a barra de filtros fica numa linha só, para sobrar espaço para a tabela.
 
 ## As abas, embaixo da tabela
@@ -36,13 +37,14 @@ Cada plano tem quatro visões, nas abas da barra **embaixo** da tabela. À direi
 contador **Total** diz quantos itens (ou linhas) a aba mostra. Só a aba aberta é buscada; ao
 voltar a uma aba já vista, ela aparece na hora.
 
-- **Porcionamento**: **Plano Consolidado** (o ano inteiro), **Plano Individual** (uma medida
+- **Porcionamento**: **Plano Consolidado** (o período inteiro), **Plano Individual** (uma medida
   mês a mês — escolha a medida no seletor **Medida**, na barra da tabela), **Plano
   Comparativo** (o Aproveitamento Real em % e Kg, loja a loja) e **BD Porcionamento** (a lista
   por loja, mês e item, para buscar, filtrar e exportar).
-- **Desperdícios**: **Plano Consolidado** (o ano, com a menor, a média e a maior perda entre as
-  lojas), **Plano Individual** (mês a mês), **Comparativo Anos** (todos os anos com dado, lado
-  a lado) e **Comparativo Lojas** (loja a loja).
+- **Desperdícios**: **Plano Consolidado** (o período, com a menor, a média e a maior perda entre
+  as lojas), **Plano Individual** (mês a mês), **Comparativo Anos** (todos os anos com dado, lado
+  a lado, sempre nos **mesmos meses** do período: escolhendo jan a mar/2026, cada ano mostra o
+  seu jan a mar) e **Comparativo Lojas** (loja a loja).
 
 ## Contas e itens
 
@@ -79,7 +81,7 @@ percentual junta todos os itens dela do mesmo jeito.
 - Na linha da **conta**, só o **valor em R$** é somado: a conta junta itens em medidas
   diferentes (Kg, litro, unidade, fatia), e somar as quantidades não faria sentido.
 - **Menor perda**, **Perda média** e **Maior perda** são calculadas entre as lojas da consulta
-  que perderam algo do item, **no ano escolhido**. A média é o total do item ÷ essas lojas.
+  que perderam algo do item, **no período escolhido**. A média é o total do item ÷ essas lojas.
 - Os valores aparecem como estão lançados no plano: um mês com valor muito acima dos outros
   costuma ser lançamento a conferir na loja.
       `,
@@ -156,7 +158,7 @@ No celular não aparecem as dicas dos títulos e dos botões: a explicação de 
         },
         {
           q: 'A aba apareceu vazia. O que houve?',
-          a: 'As lojas escolhidas não têm plano lançado naquele ano. O porcionamento tem dado desde 2024 (em 2024, de poucas lojas) e o desperdício desde 2025. Troque o ano ou as lojas e consulte de novo.',
+          a: 'As lojas escolhidas não têm plano lançado no período. O porcionamento tem dado desde 2024 (em 2024, de poucas lojas) e o desperdício desde 2025; o mês atual costuma ainda não ter dado. A própria mensagem diz até que mês há dado. Troque o período ou as lojas e consulte de novo.',
         },
         {
           q: 'Apareceu uma mensagem de erro. O que faço?',

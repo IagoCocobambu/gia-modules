@@ -1,9 +1,10 @@
 import { defineHandler, HttpError, sql } from '@gia-cb/sdk/server'
 
-// O plano de porcionamento das lojas escolhidas num ano, na forma de uma das 4 visões do
-// Superset (conceito §3):
-//   - consolidado: uma linha por item, somando o ano e as lojas;
-//   - individual:  uma linha por item e mês;
+// O plano de porcionamento das lojas escolhidas num PERÍODO (um mês, ou de um mês até outro —
+// pedido do usuário em 11/12/2026, no lugar do ano), na forma de uma das 4 visões do Superset
+// (conceito §3):
+//   - consolidado: uma linha por item, somando o período e as lojas;
+//   - individual:  uma linha por item e mês (o mês vem como AAAAMM: o período pode cruzar o ano);
 //   - comparativo: uma linha por item e loja;
 //   - base:        uma linha por loja, mês e item com liberado ou aproveitamento (o BD).
 //
@@ -24,7 +25,8 @@ import { defineHandler, HttpError, sql } from '@gia-cb/sdk/server'
 type Visao = 'consolidado' | 'individual' | 'comparativo' | 'base'
 
 interface Body {
-  ano: number
+  /** Meses `AAAA-MM`, as duas pontas incluídas. */
+  periodo: { de: string; ate: string }
   /** Números das lojas (o prefixo do nome). */
   lojas: number[]
   visao: Visao
@@ -54,7 +56,8 @@ interface Linha extends Somas {
 }
 
 interface Resposta {
-  ano: number
+  /** O período da consulta, `AAAA-MM`. */
+  periodo: { de: string; ate: string }
   visao: Visao
   linhas: Linha[]
 }
@@ -122,11 +125,34 @@ const num = (v: unknown): number => {
   return Number.isFinite(n) ? n : 0
 }
 
+/** `AAAA-MM` → AAAAMM (`2026-03` → 202603), a chave do mês nas contas; `null` se inválido. */
+function chaveDoMes(v: unknown): number | null {
+  const m = /^(\d{4})-(\d{2})$/.exec(String(v ?? ''))
+  if (!m) return null
+  const ano = Number(m[1])
+  const mes = Number(m[2])
+  return ano >= 2000 && ano <= 2100 && mes >= 1 && mes <= 12 ? ano * 100 + mes : null
+}
+
+/** O período do corpo (um mês, ou de um mês até outro), validado — 422 se vier errado. */
+function periodoDoCorpo(p: unknown): { de: number; ate: number } {
+  const corpo = (p ?? {}) as { de?: unknown; ate?: unknown }
+  const de = chaveDoMes(corpo.de)
+  const ate = chaveDoMes(corpo.ate ?? corpo.de)
+  if (de === null || ate === null)
+    throw new HttpError(422, 'Escolha o período (mês inicial e final).')
+  if (de > ate) throw new HttpError(422, 'O mês inicial vem depois do final.')
+  return { de, ate }
+}
+
+/** AAAAMM → `AAAA-MM`. */
+const textoDoMes = (chave: number) =>
+  `${Math.floor(chave / 100)}-${String(chave % 100).padStart(2, '0')}`
+
 export default defineHandler<Body, Resposta>(async (ctx) => {
   await ctx.requirePermission(`${MODULO}.ler`)
   const body = ctx.body ?? ({} as Body)
-  const ano = Number(body.ano)
-  if (!Number.isInteger(ano) || ano < 2000 || ano > 2100) throw new HttpError(422, 'Escolha o ano.')
+  const periodo = periodoDoCorpo(body.periodo)
   if (!VISOES.includes(body.visao)) throw new HttpError(422, 'Visão inválida.')
   const lojas = [...new Set((Array.isArray(body.lojas) ? body.lojas : []).map(Number))]
   if (lojas.length === 0 || lojas.some((n) => !Number.isInteger(n) || n < 0))
@@ -147,7 +173,7 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
       with base as (
         select
           nullif(substring(loja from '^ *([0-9]+) *[.]'), '')::int as loja,
-          mes, conta, item,
+          ano * 100 + mes as mes, conta, item,
           sum(valor) filter (where atributo = 'Quantidade Liberada (Kg)') as liberado,
           sum(valor) filter (where atributo = 'Aproveitamento Global (Kg)') as global,
           sum(valor) filter (where atributo = 'Aproveitamento Real (Kg)') as real,
@@ -156,7 +182,7 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
           sum(valor) filter (where atributo = 'Rendimento Subproduto (Kg)') as subproduto,
           max(valor) filter (where atributo = 'Preço de Compra (R$)') as compra
         from planos_superset.fato_porcionamento_mat
-        where ano = ${ano}
+        where (ano * 100 + mes) between ${periodo.de} and ${periodo.ate}
           and item ~ '^ *[0-9]+[.][0-9]+'
           and nullif(substring(loja from '^ *([0-9]+) *[.]'), '')::int = any(${lojas})
         group by 1, 2, 3, 4
@@ -181,7 +207,7 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
   )
 
   return {
-    ano,
+    periodo: { de: textoDoMes(periodo.de), ate: textoDoMes(periodo.ate) },
     visao: body.visao,
     linhas: linhas.map((l) => ({
       conta: String(l.conta),
