@@ -5,6 +5,28 @@
 Primeira versão, migrada da tela Acompanhamento de Consumos do GIA antigo, nas mesmas tabelas
 do DW (`acompanhamento_consumos`).
 
+- **Seletor de visão fixo em Valores de conta** (11/12/2026): o seletor Contas / Desvios /
+  Mercados / Detalhamento e os botões **Enviar faturas** e **Nova conta** ficam numa linha
+  própria no alto da aba, no mesmo lugar nas quatro visões. Antes cada visão os punha num lugar
+  (na barra da tabela, abaixo do aviso de pendentes ou dos totais; em Mercados, entre os totais e
+  as tabelas), e eles mudavam de posição a cada troca.
+- **Valores de conta: visões Mercados e Detalhamento** (11/12/2026, pedido do usuário; proposta
+  A com a visão Mercados no desenho da D, `docs/artefatos/detalhamentos-propostas.html`): o
+  seletor da aba passou a ter **Contas | Desvios | Mercados | Detalhamento**, trazendo os dois
+  blocos que faltavam do GIA antigo.
+  - **Mercados**: energia da concessionária e do mercado livre em duas tabelas lado a lado,
+    uma linha por conta com energia paga no período, pelo mês de referência da fatura de
+    energia (como no legado). Cards com o valor e a tarifa média de cada mercado. Diferenças
+    do legado: cada mercado com o próprio consumo e tarifa = valor ÷ esse consumo (o legado
+    repete o consumo total da fatura nas duas tabelas e divide cada valor por ele); tarifa
+    média = valor total ÷ consumo total (D14), não a média das tarifas; total nos cards, não
+    numa linha da tabela (padrão 3).
+  - **Detalhamento**: por mês de pagamento, o faturamento do mês (o do Painel — o handler
+    `painel`, buscado só nesta visão) e o consumo e o valor de cada utilidade, com a energia
+    somando concessionária e mercado livre. Cards de faturamento, energia, valor das contas e
+    contas ÷ faturamento. Mesmas linhas do legado; o total sai da tabela para os cards.
+  - O indicador da barra de totais virou um componente próprio (`Indicador.tsx`), usado nas
+    três visões.
 - **Trocas de medidor: formulário sem clique** (11/12/2026): o **Registrar troca** (e o
   **Editar**) abria por cima da lista e nenhum campo recebia o clique — a Utilidade parecia
   desabilitada. A lista agora sai da tela enquanto o formulário está aberto e volta ao salvar ou

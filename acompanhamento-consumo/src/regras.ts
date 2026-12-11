@@ -6,7 +6,7 @@
 // tarifa = valor total ÷ consumo total).
 
 import { anoAnterior, UTILIDADES, type Utilidade } from './helpers'
-import type { Configuracoes, ResumoMes } from './types'
+import type { Configuracoes, ContaMes, ResumoMes } from './types'
 
 // ── Painel ─────────────────────────────────────────────────────────────────
 
@@ -212,4 +212,20 @@ export function ehBom(modo: ModoAnalise, serie: SerieAgua, v: number): boolean {
 /** O mesmo período, um ano antes. */
 export function periodoAnterior(de: string, ate: string): { de: string; ate: string } {
   return { de: anoAnterior(de), ate: anoAnterior(ate) }
+}
+
+// ── Valores de conta: Mercados ─────────────────────────────────────────────
+
+/**
+ * A conta entra na visão Mercados quando tem energia: fatura de energia ou algum valor ou
+ * consumo da concessionária ou do mercado livre (conta só de gás fica de fora, como no legado).
+ */
+export function contaTemEnergia(c: ContaMes): boolean {
+  return (
+    c.faturas.some((f) => f.utilidade === 'energia') ||
+    c.consumos.energia !== null ||
+    c.valores.energia !== null ||
+    c.consumoEnergiaML !== null ||
+    c.valorEnergiaML !== null
+  )
 }

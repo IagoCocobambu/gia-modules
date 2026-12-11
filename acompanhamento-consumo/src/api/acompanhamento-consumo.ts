@@ -35,11 +35,12 @@ const LEITURA = { refetchOnWindowFocus: false, retry: false, staleTime: 60_000 }
 
 // ── Consultas ──────────────────────────────────────────────────────────────
 
-export function usePainel(empresaId: number | null, de: string, ate: string) {
+/** `ativo = false` não busca (a visão Detalhamento da aba Valores usa o faturamento daqui). */
+export function usePainel(empresaId: number | null, de: string, ate: string, ativo = true) {
   return useQuery({
     queryKey: [CHAVE, 'painel', empresaId, de, ate],
     queryFn: () => server.call<RespostaPainel>('painel', { empresaId, de, ate }),
-    enabled: empresaId !== null,
+    enabled: empresaId !== null && ativo,
     ...LEITURA,
   })
 }

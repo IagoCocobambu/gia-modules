@@ -56,8 +56,13 @@ e o evento da auditoria (padrão 13). Homologação e produção usam o mesmo DW
     grade Resumo mês a mês (coluna vs meta; acordeão no Diário).
   - **Diário**: lançamentos do mês (leitura, consumo em 24 h, evolução), novo/editar/excluir,
     importar planilha, trocas de medidor, Exportar e PDF.
-  - **Valores de conta**: contas por mês de pagamento e Desvios contra o ano anterior; cadastro
-    manual ou por leitura de faturas por IA.
+  - **Valores de conta**: contas por mês de pagamento, Desvios contra o ano anterior, Mercados
+    (concessionária e mercado livre lado a lado) e Detalhamento (faturamento, consumo e valor
+    de cada utilidade por mês); cadastro manual ou por leitura de faturas por IA.
+    Na visão **Mercados**, as duas tabelas usam `mobileLayout="table"` quando a área tem 640 px
+    ou mais: cada uma tem só 4 colunas e cabe em ~320 px, mas o `DataReport` vira cartões
+    abaixo de ~768 px de largura própria, e cada metade da tela fica abaixo disso. No celular
+    (área abaixo de 640 px), cartões, uma tabela embaixo da outra.
   - **Análise de Água**: lojas lado a lado (consumo do diário, consumo e valor da conta,
     faturamento), Variação ou Redução.
   - **Auditoria**: quem mudou o quê, com o antes e o depois.
@@ -260,7 +265,7 @@ de teste". Perguntas que a FAQ responde (`src/faq.ts`):
 8. Como leio a grade Resumo mês a mês e as cores do vs meta?
 9. Como envio as faturas pagas e confiro a leitura automática?
 10. Por que as notas de gás do mês somam e as de energia e água substituem?
-11. O que são os Desvios contra o ano anterior?
+11. O que são os Desvios contra o ano anterior, e o que mostram Mercados e Detalhamento?
 12. Como vejo quem alterou um lançamento (Auditoria)?
 13. Como configuro a loja (modo, relógios, medidores, metas)?
 14. Qual permissão libera cada ação, e o Exportar e o PDF?
@@ -296,6 +301,12 @@ Ver `src/tour.ts`.
       já lançado pede confirmação; data futura é recusada (R13).
 - [ ] Importação: prévia, confirmação do ano, tudo ou nada (R23).
 - [ ] Contas: tarifa calculada; Desvios com a variação sobre o período anterior (R21).
+- [ ] Mercados: duas tabelas lado a lado (concessionária e mercado livre), uma linha por conta
+      com energia paga no período, tarifa de cada mercado pelo próprio consumo; cards com o
+      valor e a tarifa média (valor total ÷ consumo total) de cada um.
+- [ ] Detalhamento: por mês de pagamento, faturamento (o do Painel), consumo e valor de cada
+      utilidade (energia = conc. + ML); cards de faturamento, energia, valor das contas e
+      contas ÷ faturamento (só meses com os dois).
 - [ ] Leitura pelo modelo: as faturas de exemplo de Comgás, Bahiagás, Ultragaz e NF-e de GLP
       saem preenchidas sem chamar a IA ("lidos do PDF pelo modelo …"); fatura escaneada, sem
       texto ou de concessionária sem modelo vai para a IA; número trocado no texto (consumo,

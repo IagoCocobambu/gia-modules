@@ -1,4 +1,4 @@
-import { useMemo, type ComponentType, type ReactNode } from 'react'
+import { useMemo, type ReactNode } from 'react'
 import { ArrowDownRight, Gauge, Receipt, TrendingDown } from 'lucide-react'
 import { Badge, DataReport, SegmentedControl, type ColumnDef } from '@gia-cb/ui'
 import { cn } from '@gia-cb/ui/cn'
@@ -17,7 +17,7 @@ import {
 import { baixarPlanilha } from '../planilha-tabela'
 import { tarifa, variacaoDosDesvios, type LinhaDesvio } from '../regras'
 import type { Consulta, FaturaComPagamento } from '../types'
-import { Dica } from './Dica'
+import { Indicador, type Tom } from './Indicador'
 
 /** Uma linha dos Desvios: um mês de referência contra o mesmo mês do ano anterior (R21). */
 interface LinhaDesvioTela {
@@ -40,10 +40,6 @@ interface Props {
   loading: boolean
   utilidade: Utilidade
   onUtilidadeChange: (u: Utilidade) => void
-  /** O seletor Contas × Desvios (vai na barra da tabela). */
-  seletorVisao: ReactNode
-  /** Botões da aba (Enviar faturas, Nova conta). */
-  acoes?: ReactNode
   emptyState?: ReactNode
 }
 
@@ -147,8 +143,6 @@ export function TabelaDesvios({
   loading,
   utilidade,
   onUtilidadeChange,
-  seletorVisao,
-  acoes,
   emptyState,
 }: Props) {
   const u = utilidade
@@ -338,17 +332,13 @@ export function TabelaDesvios({
           data={linhas}
           getRowId={(l) => l.mes}
           filters={
-            <div className="flex flex-wrap items-center gap-2">
-              {seletorVisao}
-              <SegmentedControl
-                value={u}
-                onChange={onUtilidadeChange}
-                ariaLabel="Utilidade"
-                options={UTILIDADES.map((x) => ({ value: x, label: ROTULO_UTILIDADE[x] }))}
-              />
-            </div>
+            <SegmentedControl
+              value={u}
+              onChange={onUtilidadeChange}
+              ariaLabel="Utilidade"
+              options={UTILIDADES.map((x) => ({ value: x, label: ROTULO_UTILIDADE[x] }))}
+            />
           }
-          actions={acoes}
           countNoun="meses"
           pageSize={50}
           onExport={exportar}
@@ -360,63 +350,7 @@ export function TabelaDesvios({
   )
 }
 
-type Tom = 'neutro' | 'success' | 'destructive' | 'info'
-
 function tomVariacao(v: number | null): Tom {
   if (v === null || v === 0) return 'neutro'
   return v > 0 ? 'success' : 'destructive'
-}
-
-const COR: Record<Tom, { caixa: string; texto: string }> = {
-  neutro: { caixa: 'bg-muted text-muted-foreground', texto: 'text-foreground' },
-  success: { caixa: 'bg-success/10 text-success', texto: 'text-success' },
-  destructive: { caixa: 'bg-destructive/10 text-destructive', texto: 'text-destructive' },
-  info: { caixa: 'bg-info/10 text-info', texto: 'text-info' },
-}
-
-function Indicador({
-  icone: Icone,
-  tom,
-  valor,
-  rotulo,
-  dica,
-  carregando,
-}: {
-  icone: ComponentType<{ className?: string }>
-  tom: Tom
-  valor: string
-  rotulo: string
-  dica: string
-  carregando: boolean
-}) {
-  return (
-    <Dica content={dica}>
-      <div
-        tabIndex={0}
-        className="flex min-w-0 items-center gap-2 rounded-lg px-2 py-1.5 outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        <span
-          className={cn(
-            'flex h-8 w-8 shrink-0 items-center justify-center rounded-md',
-            COR[tom].caixa
-          )}
-          aria-hidden
-        >
-          <Icone className="h-4 w-4" />
-        </span>
-        <span className="flex min-w-0 flex-col">
-          <span
-            className={cn(
-              'text-base font-semibold tabular-nums transition-opacity duration-fast',
-              COR[tom].texto,
-              carregando && 'opacity-40'
-            )}
-          >
-            {carregando ? '…' : valor}
-          </span>
-          <span className="truncate text-xs text-muted-foreground">{rotulo}</span>
-        </span>
-      </div>
-    </Dica>
-  )
 }

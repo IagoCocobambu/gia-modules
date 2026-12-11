@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Eye, Pencil, Plus, Upload } from 'lucide-react'
 import { Badge, Button, DataReport, EmptyState, SegmentedControl, type ColumnDef } from '@gia-cb/ui'
 import { useCanAccess } from '@gia-cb/sdk/permissions'
-import { useContas } from '../api/acompanhamento-consumo'
+import { useContas, usePainel } from '../api/acompanhamento-consumo'
 import { TIPOS_FATURA } from '../form-conta'
 import {
   fmtData,
@@ -17,14 +17,16 @@ import {
   type Utilidade,
 } from '../helpers'
 import { baixarPlanilha, type ColunaPlanilha } from '../planilha-tabela'
-import { tarifa } from '../regras'
+import { contaTemEnergia, tarifa } from '../regras'
 import type { ContaMes, PropsAba } from '../types'
 import { AssistenteFaturas } from './AssistenteFaturas'
 import { ContaDialog } from './ContaDialog'
 import { MensagemErro } from './MensagemErro'
 import { TabelaDesvios } from './TabelaDesvios'
+import { TabelaDetalhamento } from './TabelaDetalhamento'
+import { TabelaMercados } from './TabelaMercados'
 
-type Visao = 'contas' | 'desvios'
+type Visao = 'contas' | 'desvios' | 'mercados' | 'detalhamento'
 
 /** Uma linha da visão Contas: um mês de pagamento do período, com ou sem conta. */
 interface LinhaConta {
@@ -162,8 +164,10 @@ const NUMERICAS: {
 const INICIAIS_OCULTAS = { usuario: false, alteradoEm: false }
 
 /**
- * Aba Valores de conta: as contas pagas por mês de pagamento (Contas) e a comparação de cada
- * mês de referência com o mesmo mês do ano anterior (Desvios — R21). Cadastro e edição com
+ * Aba Valores de conta: as contas pagas por mês de pagamento (Contas), a comparação de cada
+ * mês de referência com o mesmo mês do ano anterior (Desvios — R21), a energia da
+ * concessionária ao lado da do mercado livre (Mercados) e o faturamento ao lado do consumo e do
+ * valor de cada utilidade (Detalhamento). Cadastro e edição com
  * `.aprovar`: à mão (Nova conta, Editar) ou pelo assistente de faturas com leitura por IA
  * (Enviar faturas — R19, R20).
  */
@@ -171,6 +175,8 @@ export function AbaValores({ consulta, onTotalRegistros }: PropsAba) {
   const podeEditar = useCanAccess('acompanhamento-consumo.aprovar')
   const q = useContas(consulta.empresaId, consulta.de, consulta.ate)
   const [visao, setVisao] = useState<Visao>('contas')
+  // Faturamento por mês (o mesmo do Painel, mesma chave de cache): só na visão Detalhamento.
+  const painel = usePainel(consulta.empresaId, consulta.de, consulta.ate, visao === 'detalhamento')
   const [utilidade, setUtilidade] = useState<Utilidade>('energia')
   const [dialogo, setDialogo] = useState<Dialogo | null>(null)
   const [chaveDialogo, setChaveDialogo] = useState(0)
@@ -192,8 +198,15 @@ export function AbaValores({ consulta, onTotalRegistros }: PropsAba) {
   const mesCorrente = mesAtualSP()
   const pendentes = linhas.filter((l) => !l.conta && l.mes < mesCorrente).length
 
+  // Mercados: as contas com energia (o mesmo número nas duas tabelas); as outras visões, um mês
+  // por linha.
+  const contasComEnergia = (q.data?.contas ?? []).filter(contaTemEnergia).length
   const totalVisao =
-    visao === 'contas' ? linhas.length : mesesDoPeriodo(consulta.de, consulta.ate).length
+    visao === 'contas'
+      ? linhas.length
+      : visao === 'mercados'
+        ? contasComEnergia
+        : mesesDoPeriodo(consulta.de, consulta.ate).length
   useEffect(() => {
     onTotalRegistros(q.data ? totalVisao : 0)
   }, [onTotalRegistros, q.data, totalVisao])
@@ -361,6 +374,8 @@ export function AbaValores({ consulta, onTotalRegistros }: PropsAba) {
         options={[
           { value: 'contas', label: 'Contas' },
           { value: 'desvios', label: 'Desvios' },
+          { value: 'mercados', label: 'Mercados' },
+          { value: 'detalhamento', label: 'Detalhamento' },
         ]}
       />
     </div>
@@ -432,8 +447,21 @@ export function AbaValores({ consulta, onTotalRegistros }: PropsAba) {
         loading={q.isLoading}
         utilidade={utilidade}
         onUtilidadeChange={setUtilidade}
-        seletorVisao={seletorVisao}
-        acoes={acoes}
+        emptyState={vazio}
+      />
+    )
+  } else if (visao === 'mercados') {
+    conteudo = (
+      <TabelaMercados consulta={consulta} contas={q.data?.contas ?? []} loading={q.isLoading} />
+    )
+  } else if (visao === 'detalhamento') {
+    conteudo = (
+      <TabelaDetalhamento
+        consulta={consulta}
+        contas={q.data?.contas ?? []}
+        meses={painel.data?.meses ?? []}
+        loading={q.isLoading}
+        carregandoFaturamento={painel.isLoading}
         emptyState={vazio}
       />
     )
@@ -458,8 +486,6 @@ export function AbaValores({ consulta, onTotalRegistros }: PropsAba) {
             columns={colunas}
             data={linhas}
             getRowId={(l) => l.mes}
-            filters={seletorVisao}
-            actions={acoes}
             onRowClick={abrirLinha}
             rowClassName={(l) => (l.conta ? undefined : 'bg-warning/5')}
             columnVisibilityToggle
@@ -477,7 +503,18 @@ export function AbaValores({ consulta, onTotalRegistros }: PropsAba) {
 
   return (
     <>
-      {conteudo}
+      <div className="flex min-h-0 flex-1 flex-col gap-2">
+        {/*
+          Seletor da visão e botões numa linha fixa, no alto da aba: o mesmo lugar nas quatro
+          visões (pedido do usuário, 11/12/2026). Dentro da barra de cada tabela ele pulava de
+          altura com o aviso de pendentes e com os totais, que mudam de uma visão para outra.
+        */}
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
+          {seletorVisao}
+          {acoes && <div className="ml-auto flex flex-wrap items-center gap-2">{acoes}</div>}
+        </div>
+        {conteudo}
+      </div>
       {dialogo && (
         <ContaDialog
           key={chaveDialogo}

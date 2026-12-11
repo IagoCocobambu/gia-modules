@@ -265,8 +265,15 @@ do mês para imprimir, com a loja e o mês no cabeçalho.
     },
     {
       id: 'valores',
-      title: 'Valores de conta: faturas, tarifas e desvios',
+      title: 'Valores de conta: faturas, tarifas, desvios e detalhamentos',
       content: `
+O seletor no alto da aba (com **Enviar faturas** e **Nova conta** à direita, no mesmo lugar
+em todas as visões) troca entre quatro visões: **Contas** (as contas pagas, para
+cadastrar e editar), **Desvios** (cada mês contra o mesmo mês do ano anterior), **Mercados**
+(energia da concessionária ao lado da do mercado livre) e **Detalhamento** (faturamento,
+consumo e valor de cada utilidade por mês). O contador **Total** conta os meses; em
+**Mercados**, as contas de energia.
+
 ## Contas
 
 As contas são cadastradas pelo **mês de pagamento**, com **uma fatura por utilidade**. Cada
@@ -407,6 +414,36 @@ Compara cada **mês de referência** do período com o **mesmo mês do ano anter
 
 Escolha a utilidade acima da tabela. A variação considera só os meses que têm conta nos dois
 anos; mês sem fatura mostra **Sem conta**. Faturas com o mesmo mês de referência são somadas.
+
+## Mercados (concessionária × mercado livre)
+
+Duas tabelas lado a lado, só de energia: **Concessionária** (mercado regulado) à esquerda e
+**Mercado livre** à direita. Cada linha é uma **conta paga no período**, pelo **mês de
+referência** da fatura de energia (o Exportar traz também o mês de pagamento). Conta só de gás
+ou de água não entra.
+
+- Cada tabela mostra o **consumo (kWh)**, a **tarifa** e o **valor** daquele mercado.
+- **Tarifa** = valor do mercado ÷ consumo do próprio mercado.
+- Os **cards** de cima trazem o **valor** e a **tarifa média** de cada mercado. Tarifa média =
+  valor total ÷ consumo total, só das contas com os dois preenchidos.
+- Cada tabela tem a **sua busca, ordenação e Exportar**: ordenar ou filtrar uma não muda a
+  outra. No celular, as duas ficam uma embaixo da outra, em cartões.
+
+## Detalhamento
+
+Uma linha por **mês de pagamento**: o **faturamento** do mês (o mesmo do Painel) e, de cada
+utilidade, o **consumo** e o **valor da conta**. A **energia** é a soma da concessionária com o
+mercado livre. Mês sem conta aparece apagado, com "—".
+
+Os **cards** de cima mostram:
+
+- **faturamento**: soma do faturamento dos meses do período;
+- **energia (conc. + ML)**: soma do consumo de energia das contas;
+- **valor das contas**: soma de todas as utilidades;
+- **contas ÷ faturamento**: valor das contas ÷ faturamento, só dos meses que têm os dois. Ex.:
+  R$ 93.475,77 de contas num mês de R$ 3.501.000,00 = **2,67%**.
+
+Mês sem faturamento mostra "—" na coluna e fica fora da porcentagem.
       `,
     },
     {
