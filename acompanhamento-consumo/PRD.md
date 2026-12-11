@@ -333,7 +333,8 @@ Ver `src/tour.ts`.
       não some.
 - [ ] Dados do Diário: botão **Dados** abre e fecha a seção (fechada ao abrir a aba); os números,
       as cores e os gráficos batem com a seção Dados do legado para a mesma loja e mês (exceto o
-      faturamento por dia, P5); com a seção aberta em tela baixa a aba rola e a tabela não some.
+      faturamento por dia, P5); em tela baixa (com ou sem a seção aberta) a tabela do Diário guarda
+      espaço para pelo menos 5 linhas, medido na própria tabela, e a aba rola.
 - [ ] Leitura pelo modelo: as faturas de exemplo de Comgás, Bahiagás, Ultragaz e NF-e de GLP
       saem preenchidas sem chamar a IA ("lidos do PDF pelo modelo …"); fatura escaneada, sem
       texto ou de concessionária sem modelo vai para a IA; número trocado no texto (consumo,

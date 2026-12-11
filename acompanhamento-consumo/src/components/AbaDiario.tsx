@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { ColumnDef } from '@tanstack/react-table'
 import { ArrowLeftRight, ChartColumn, FileText, Pencil, Plus, Trash2, Upload } from 'lucide-react'
 import {
@@ -137,6 +137,40 @@ export function AbaDiario({ consulta, compacto, onTotalRegistros }: PropsAba) {
   // como no sistema anterior; o botão Dados abre e fecha.
   const [dadosAbertos, setDadosAbertos] = useState(false)
   const gravar = useGravarDiario()
+
+  // A tabela mostra pelo menos 5 linhas (pedido do usuário, 11/12/2026): quando a janela fica
+  // baixa (ou a seção Dados está aberta), a altura mínima da tabela segura 5 linhas e a aba rola.
+  // Medido na própria tabela — moldura do DataReport (título, barra, rodapé, barra lateral) +
+  // cabeçalho + 5 linhas —, sem número fixo: a barra quebra em 2 linhas em área estreita. A
+  // moldura não muda com a altura da tabela, então a medida não se realimenta. No celular a
+  // tabela vira cartões e a regra não vale.
+  const caixaTabela = useRef<HTMLDivElement>(null)
+  const [alturaMinima, setAlturaMinima] = useState<number | null>(null)
+  const nLinhas = Math.min(linhas.length, 5)
+  useEffect(() => {
+    const caixa = caixaTabela.current
+    if (!caixa || compacto || nLinhas === 0) return
+    const medir = () => {
+      const tabela = caixa.querySelector('table')
+      const rolagem = tabela?.parentElement
+      const linha = tabela?.querySelector('tbody tr')
+      if (!tabela || !rolagem || !linha) return
+      const moldura = caixa.offsetHeight - rolagem.clientHeight
+      const cabecalho = tabela.querySelector('thead')?.offsetHeight ?? 0
+      const precisa = Math.ceil(
+        moldura + cabecalho + nLinhas * linha.getBoundingClientRect().height
+      )
+      setAlturaMinima((a) => (a === precisa ? a : precisa))
+    }
+    const observador = new ResizeObserver(medir)
+    observador.observe(caixa)
+    const tabela = caixa.querySelector('table')
+    if (tabela) observador.observe(tabela)
+    // Sem chamar `medir()` aqui: o ResizeObserver já mede ao começar a observar (e o ESLint do
+    // host reprova setState no corpo do effect).
+    return () => observador.disconnect()
+  }, [compacto, nLinhas, colunas, q.isLoading])
+  const usarAlturaMinima = !compacto && nLinhas > 0 && !q.isLoading
 
   useEffect(() => {
     onTotalRegistros(linhas.length)
@@ -428,13 +462,15 @@ export function AbaDiario({ consulta, compacto, onTotalRegistros }: PropsAba) {
 
   return (
     <>
-      {/* Com a seção Dados aberta, a coluna rola e a tabela guarda uma altura mínima. */}
+      {/* A coluna rola quando a tabela não caberia com 5 linhas (com ou sem a seção Dados). */}
       <div className="custom-scrollbar flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto">
         <Recolhivel visivel={dadosAbertos}>
           <DadosDiario consulta={consulta} mes={mes} dados={dados} aberta={dadosAbertos} />
         </Recolhivel>
         <div
-          className={cn('flex min-h-0 flex-1 flex-col', dadosAbertos && 'min-h-[22rem]')}
+          ref={caixaTabela}
+          className="flex min-h-0 flex-1 flex-col"
+          style={usarAlturaMinima && alturaMinima ? { minHeight: alturaMinima } : undefined}
           data-tour="acompanhamento-consumo-tabela-diario"
         >
           <DataReport

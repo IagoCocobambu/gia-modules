@@ -5,6 +5,9 @@
 Primeira versão, migrada da tela Acompanhamento de Consumos do GIA antigo, nas mesmas tabelas
 do DW (`acompanhamento_consumos`).
 
+- **Diário com pelo menos 5 linhas** (11/12/2026, pedido do usuário): em tela baixa, com ou sem a
+  seção Dados aberta, a tabela do Diário guarda altura para 5 linhas (medida na própria tabela:
+  moldura, cabeçalho e altura da linha) e a aba rola, em vez de espremer a tabela em 3 linhas.
 - **Dados no Diário** (11/12/2026, pedido do usuário: a seção Dados do sistema anterior,
   batendo exatamente com o código dele): botão **Dados** na barra da tabela abre, acima dela, os
   quadros **Água - Mensal** (consumo, dias do mês, m³/dia e faturamento de cada mês; gráfico com
