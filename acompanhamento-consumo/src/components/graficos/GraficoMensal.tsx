@@ -27,9 +27,22 @@ import { DicaGrafico, LinhaDica } from './DicaGrafico'
 // - `linhas`: uma linha por série, cada uma com a sua cor (a tarifa de cada mercado).
 //
 // Um eixo só, que começa no zero. Legenda sempre que há 2 séries ou mais, para a cor nunca ir
-// sozinha. O ponteiro mira o MÊS em qualquer altura da área. A dica abre só com mouse (padrão
+// sozinha. O ponteiro mira o MÊS em qualquer altura da área.
+//
+// `fundo` (só na seção Dados do Diário, que repete o gráfico do sistema anterior a pedido do
+// usuário em 11/12/2026): colunas claras ao fundo com eixo próprio à direita (o faturamento do
+// mês atrás da linha de m³/dia). Os dois eixos levam a unidade nos rótulos. A dica abre só com mouse (padrão
 // 2 do workspace): no toque, o "mouse" emulado a abriria sozinho. Todo número dela também está
 // na tabela logo abaixo.
+
+/** Colunas claras ao fundo, com eixo próprio à direita (ex.: o faturamento do mês). */
+export interface FundoMensal {
+  nome: string
+  cor: string
+  valores: Array<number | null>
+  formatarEixo: (v: number) => string
+  formatarValor: (v: number | null) => string
+}
 
 export interface SerieMensal {
   id: string
@@ -54,6 +67,7 @@ interface Props {
   /** O que o gráfico mostra, para o leitor de tela. */
   descricao: string
   altura?: number
+  fundo?: FundoMensal
 }
 
 const MARGEM = { topo: 8, direita: 8, base: 22 }
@@ -68,6 +82,7 @@ export function GraficoMensal({
   rodapeDica,
   descricao,
   altura = 150,
+  fundo,
 }: Props) {
   const { ref, largura } = useTamanho<HTMLDivElement>()
   const [indice, setIndice] = useState<number | null>(null)
@@ -81,19 +96,48 @@ export function GraficoMensal({
     return eixoComZero(valores, 4)
   }, [meses, series, tipo])
 
+  const eixoFundo = useMemo(
+    () =>
+      fundo
+        ? eixoComZero(
+            fundo.valores.filter((v): v is number => v != null),
+            4
+          )
+        : null,
+    [fundo]
+  )
+
   const esquerda =
     Math.ceil(Math.max(...eixo.marcas.map((m) => larguraDoTexto(formatarEixo(m))))) + 10
-  const util = Math.max(largura - esquerda - MARGEM.direita, 1)
+  const direita =
+    fundo && eixoFundo
+      ? Math.ceil(Math.max(...eixoFundo.marcas.map((m) => larguraDoTexto(fundo.formatarEixo(m))))) +
+        10
+      : MARGEM.direita
+  const util = Math.max(largura - esquerda - direita, 1)
   const faixa = util / Math.max(meses.length, 1)
   const cx = (i: number) => esquerda + faixa * (i + 0.5)
   const py = escala(eixo.inicio, eixo.fim, altura - MARGEM.base, MARGEM.topo)
+  const pyFundo = eixoFundo
+    ? escala(eixoFundo.inicio, eixoFundo.fim, altura - MARGEM.base, MARGEM.topo)
+    : null
   const rotulados = useMemo(() => mesesRotulados(meses.length, util), [meses.length, util])
   const coluna = Math.max(Math.min(faixa * 0.6, 28), 3)
 
   return (
     <div className="flex flex-col gap-1">
-      {series.length > 1 && (
+      {series.length + (fundo ? 1 : 0) > 1 && (
         <div className="flex flex-wrap gap-x-3.5 gap-y-1 text-xs text-muted-foreground">
+          {fundo && (
+            <span className="inline-flex items-center gap-1.5">
+              <span
+                aria-hidden
+                className="h-2.5 w-2.5 rounded-sm border"
+                style={{ borderColor: fundo.cor, background: fundo.cor, opacity: 0.45 }}
+              />
+              {fundo.nome}
+            </span>
+          )}
           {series.map((s) => (
             <span key={s.id} className="inline-flex items-center gap-1.5">
               <span
@@ -138,7 +182,7 @@ export function GraficoMensal({
               <g key={t}>
                 <line
                   x1={esquerda}
-                  x2={largura - MARGEM.direita}
+                  x2={largura - direita}
                   y1={py(t)}
                   y2={py(t)}
                   stroke={COR.recessiva}
@@ -155,6 +199,42 @@ export function GraficoMensal({
                 </text>
               </g>
             ))}
+
+            {fundo &&
+              eixoFundo &&
+              pyFundo &&
+              eixoFundo.marcas.map((t) => (
+                <text
+                  key={`f${t}`}
+                  x={largura - direita + 6}
+                  y={pyFundo(t)}
+                  textAnchor="start"
+                  dominantBaseline="middle"
+                  className="fill-muted-foreground text-[10px] tabular-nums"
+                >
+                  {fundo.formatarEixo(t)}
+                </text>
+              ))}
+
+            {fundo &&
+              pyFundo &&
+              fundo.valores.map((v, i) => {
+                if (v == null || v <= 0) return null
+                const larg = Math.max(Math.min(faixa * 0.7, 40), 3)
+                const topo = pyFundo(v)
+                return (
+                  <path
+                    key={`fundo${meses[i]}`}
+                    data-marca="coluna"
+                    d={barraArredondada(cx(i) - larg / 2, topo, larg, pyFundo(0) - topo, 4, false)}
+                    fill={fundo.cor}
+                    fillOpacity={0.22}
+                    stroke={fundo.cor}
+                    strokeOpacity={0.7}
+                    strokeWidth={1}
+                  />
+                )
+              })}
 
             {tipo === 'pilha'
               ? meses.map((m, i) => {
@@ -271,6 +351,13 @@ export function GraficoMensal({
         {indice != null && (
           <DicaGrafico x={cx(indice)} y={MARGEM.topo} larguraContainer={largura}>
             <p className="mb-1 font-medium text-foreground">{(mesesPorExtenso ?? meses)[indice]}</p>
+            {fundo && (
+              <LinhaDica
+                cor={fundo.cor}
+                rotulo={fundo.nome}
+                valor={fundo.formatarValor(fundo.valores[indice])}
+              />
+            )}
             {series.map((s) => (
               <LinhaDica
                 key={s.id}

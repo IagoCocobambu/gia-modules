@@ -187,6 +187,25 @@ Consumo negativo aparece em vermelho; campo vazio é **—**, nunca zero. Com a 
 lançada por consumo, a coluna de leitura vira **Leitura calculada**. A evolução de cada
 relógio começa escondida (mostre pelo menu de colunas).
 
+## Dados: água e gás de cozinha em tabela e gráfico
+
+O botão **Dados**, na barra da tabela, abre uma seção acima dela com três quadros (escolha no
+seletor). Ela começa fechada; o mesmo botão fecha.
+
+- **Água – mensal**: um mês do período por linha — **consumo** de água do mês, **dias** com
+  consumo lançado, **m³/dia** (consumo ÷ dias lançados) e **faturamento** do mês (o mesmo do
+  Painel). O gráfico mostra o faturamento em colunas ao fundo (escala à direita, em R$) e a
+  média m³/dia em linha (escala à esquerda).
+- **Água – diário** e **Gás coz. – diário**: um dia do mês escolhido no seletor da aba por
+  linha — **leitura anterior** (a do dia lançado antes; no 1º dia, a do último dia do mês
+  anterior), **leitura atual** e **consumo** do dia. O gráfico mostra o consumo de cada dia em
+  colunas.
+
+A cor do m³/dia e do consumo do dia é a mesma do mapa de calor da grade: compara com a **meta
+por dia** da utilidade (aba Metas das Configurações). Dentro da tolerância, sem cor; acima,
+vermelho; abaixo, verde. Sem meta, sem cor. Dia ou mês sem lançamento aparece como **—**.
+O faturamento por dia ainda não aparece nos quadros diários.
+
 ## Leitura ou consumo
 
 Cada utilidade pode ser lançada de dois jeitos, conforme a configuração da loja:
@@ -575,6 +594,11 @@ período estiver errado, a barra continua aberta para você corrigir.
 
 Em Mercados e Detalhamento, os gráficos começam **fechados**. Toque em **Gráfico** para
 abri-los acima das tabelas. No toque não há dica sobre o mês: os números estão na tabela.
+
+## Dados do Diário
+
+No Diário, toque em **Dados** para abrir a água mês a mês e a água e o gás de cozinha dia a
+dia. As tabelas da seção rolam para o lado quando não cabem.
 
 ## Tabelas em cartões
 

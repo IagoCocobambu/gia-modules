@@ -55,7 +55,15 @@ e o evento da auditoria (padrão 13). Homologação e produção usam o mesmo DW
     evolução, meta por dia, selo), gráfico de consumo ou faturamento contra o ano anterior e a
     grade Resumo mês a mês (coluna vs meta; acordeão no Diário).
   - **Diário**: lançamentos do mês (leitura, consumo em 24 h, evolução), novo/editar/excluir,
-    importar planilha, trocas de medidor, Exportar e PDF.
+    importar planilha, trocas de medidor, Exportar e PDF. Botão **Dados** (pedido do usuário,
+    11/12/2026: "igual ao legado, sem inventar"): seção recolhível acima da tabela, fechada ao
+    abrir, com três quadros — **Água – mensal** (mês, consumo, dias lançados, m³/dia,
+    faturamento; gráfico com o faturamento em colunas ao fundo e o m³/dia em linha, dois
+    eixos), **Água – diário** e **Gás coz. – diário** (data, leitura anterior, leitura atual,
+    consumo; gráfico de colunas por dia). Diferenças do legado: o mapa de calor usa a meta por
+    dia (R10) — as referências água mensal / água diário / gás diário saíram das Configurações
+    em 10/12 —; m³/dia = consumo ÷ dias lançados (R10), não ÷ dias do mês; sem faturamento por
+    dia (vinha da API `total-daily` do DW; fonte direta em aberto, P5).
   - **Valores de conta**: contas por mês de pagamento, Desvios contra o ano anterior, Mercados
     (concessionária e mercado livre lado a lado) e Detalhamento (faturamento, consumo e valor
     de cada utilidade por mês); cadastro manual ou por leitura de faturas por IA.
@@ -315,6 +323,11 @@ Ver `src/tour.ts`.
       enquanto a tabela mostra 5 linhas, fechados no celular, botão **Gráfico** abre e fecha (a
       escolha vale até recarregar); dica só com mouse; em tela baixa a visão rola e a tabela
       não some.
+- [ ] Dados do Diário: botão **Dados** abre e fecha a seção (fechada ao abrir a aba); Água –
+      mensal bate com o consumo e o faturamento do Painel e m³/dia = consumo ÷ dias lançados;
+      os quadros diários seguem o mês do seletor da aba, com a leitura anterior do 1º dia vinda
+      do mês anterior; cor igual à coluna vs meta da grade; com a seção aberta em tela baixa a
+      aba rola e a tabela não some.
 - [ ] Leitura pelo modelo: as faturas de exemplo de Comgás, Bahiagás, Ultragaz e NF-e de GLP
       saem preenchidas sem chamar a IA ("lidos do PDF pelo modelo …"); fatura escaneada, sem
       texto ou de concessionária sem modelo vai para a IA; número trocado no texto (consumo,

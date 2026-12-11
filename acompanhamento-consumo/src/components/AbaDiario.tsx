@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { ColumnDef } from '@tanstack/react-table'
-import { ArrowLeftRight, FileText, Pencil, Plus, Trash2, Upload } from 'lucide-react'
+import { ArrowLeftRight, ChartColumn, FileText, Pencil, Plus, Trash2, Upload } from 'lucide-react'
 import {
   Button,
   ConfirmDialog,
@@ -34,11 +34,13 @@ import {
 import { exportarDiarioXlsx } from '../planilha-diario'
 import { exportarPdfDiario } from '../pdf-diario'
 import type { PropsAba } from '../types'
+import { DadosDiario } from './DadosDiario'
 import { Dica } from './Dica'
 import { ErroAoGravar } from './ErroAoGravar'
 import { ImportarPlanilha } from './ImportarPlanilha'
 import { LancamentoDialog } from './LancamentoDialog'
 import { MensagemErro } from './MensagemErro'
+import { Recolhivel } from './Recolhivel'
 import { TrocasDialog } from './TrocasDialog'
 
 const LANCAR = 'acompanhamento-consumo.lancar'
@@ -53,6 +55,7 @@ function BotaoBarra({
   variante = 'ghost',
   sempreRotulo,
   disabled,
+  expandido,
   onClick,
 }: {
   icone: ReactNode
@@ -64,14 +67,17 @@ function BotaoBarra({
   /** Mostra o rótulo em qualquer largura (a ação principal); as outras, só em área larga ou no toque. */
   sempreRotulo?: boolean
   disabled?: boolean
+  /** Botão que abre e fecha uma seção: `aria-expanded` e destaque quando aberta. */
+  expandido?: boolean
   onClick: () => void
 }) {
   return (
     <Dica content={dica}>
       <Button
-        variant={variante}
+        variant={expandido ? 'secondary' : variante}
         data-tour={tour}
         aria-label={rotulo}
+        aria-expanded={expandido}
         disabled={disabled}
         onClick={onClick}
         className={cn('px-2.5 @2xl:px-3', compacto && 'h-11 px-3')}
@@ -127,6 +133,9 @@ export function AbaDiario({ consulta, compacto, onTotalRegistros }: PropsAba) {
   const [importando, setImportando] = useState(false)
   const [trocasAbertas, setTrocasAbertas] = useState(false)
   const [gerandoPdf, setGerandoPdf] = useState(false)
+  // Seção Dados (água mês a mês, água e gás de cozinha dia a dia): fechada ao abrir a aba,
+  // como no sistema anterior; o botão Dados abre e fecha.
+  const [dadosAbertos, setDadosAbertos] = useState(false)
   const gravar = useGravarDiario()
 
   useEffect(() => {
@@ -321,6 +330,19 @@ export function AbaDiario({ consulta, compacto, onTotalRegistros }: PropsAba) {
 
   const acoes = (
     <>
+      <BotaoBarra
+        icone={<ChartColumn className="h-4 w-4" aria-hidden />}
+        rotulo="Dados"
+        dica={
+          dadosAbertos
+            ? 'Ocultar os dados de água e gás'
+            : 'Água mês a mês e água e gás de cozinha dia a dia, com gráfico'
+        }
+        compacto={compacto}
+        tour="acompanhamento-consumo-botao-dados"
+        expandido={dadosAbertos}
+        onClick={() => setDadosAbertos((v) => !v)}
+      />
       {podeLancar && (
         <BotaoBarra
           icone={<Plus className="h-4 w-4" aria-hidden />}
@@ -406,41 +428,47 @@ export function AbaDiario({ consulta, compacto, onTotalRegistros }: PropsAba) {
 
   return (
     <>
-      <div
-        className="flex min-h-0 flex-1 flex-col"
-        data-tour="acompanhamento-consumo-tabela-diario"
-      >
-        <DataReport
-          // Remonta quando as colunas mudam (configuração da loja): a visibilidade inicial
-          // (evolução dos relógios escondida) só vale na montagem.
-          key={(vazia ? 'vazia|' : '') + colunas.map((c) => c.id).join('|')}
-          title="Diário"
-          subtitle={`${consulta.nomeLoja} · ${fmtMes(mes)}`}
-          columns={vazia ? colunasVazia : colunasTabela}
-          data={linhas}
-          loading={q.isLoading}
-          filters={seletorMes}
-          actions={acoes}
-          toolbarTourId="acompanhamento-consumo-exportar"
-          getRowId={(l) => String(l.id)}
-          fillHeight
-          pageSize={50}
-          countNoun="dias"
-          columnVisibilityToggle
-          initialColumnVisibility={visiveisNoInicio}
-          columnPinning={{ left: ['data'], right: podeLancar ? ['acoes'] : [] }}
-          calculadora={{ grade: 'diario', rotulo: 'Diário', contexto: `${chaveConsulta}|${mes}` }}
-          emptyState={estadoVazio}
-          renderCard={renderCard}
-          onExport={async (visiveis) => {
-            try {
-              await exportarDiarioXlsx(visiveis, linhas.length, colunas, consulta.nomeLoja, mes)
-            } catch (e) {
-              console.error('[acompanhamento-consumo] Excel do diário:', e)
-              toast.error('Não foi possível gerar a planilha. Tente de novo.')
-            }
-          }}
-        />
+      {/* Com a seção Dados aberta, a coluna rola e a tabela guarda uma altura mínima. */}
+      <div className="custom-scrollbar flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto">
+        <Recolhivel visivel={dadosAbertos}>
+          <DadosDiario consulta={consulta} mes={mes} dados={dados} aberta={dadosAbertos} />
+        </Recolhivel>
+        <div
+          className={cn('flex min-h-0 flex-1 flex-col', dadosAbertos && 'min-h-[22rem]')}
+          data-tour="acompanhamento-consumo-tabela-diario"
+        >
+          <DataReport
+            // Remonta quando as colunas mudam (configuração da loja): a visibilidade inicial
+            // (evolução dos relógios escondida) só vale na montagem.
+            key={(vazia ? 'vazia|' : '') + colunas.map((c) => c.id).join('|')}
+            title="Diário"
+            subtitle={`${consulta.nomeLoja} · ${fmtMes(mes)}`}
+            columns={vazia ? colunasVazia : colunasTabela}
+            data={linhas}
+            loading={q.isLoading}
+            filters={seletorMes}
+            actions={acoes}
+            toolbarTourId="acompanhamento-consumo-exportar"
+            getRowId={(l) => String(l.id)}
+            fillHeight
+            pageSize={50}
+            countNoun="dias"
+            columnVisibilityToggle
+            initialColumnVisibility={visiveisNoInicio}
+            columnPinning={{ left: ['data'], right: podeLancar ? ['acoes'] : [] }}
+            calculadora={{ grade: 'diario', rotulo: 'Diário', contexto: `${chaveConsulta}|${mes}` }}
+            emptyState={estadoVazio}
+            renderCard={renderCard}
+            onExport={async (visiveis) => {
+              try {
+                await exportarDiarioXlsx(visiveis, linhas.length, colunas, consulta.nomeLoja, mes)
+              } catch (e) {
+                console.error('[acompanhamento-consumo] Excel do diário:', e)
+                toast.error('Não foi possível gerar a planilha. Tente de novo.')
+              }
+            }}
+          />
+        </div>
       </div>
 
       {lancamento && dados && (

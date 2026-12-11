@@ -5,6 +5,13 @@
 Primeira versão, migrada da tela Acompanhamento de Consumos do GIA antigo, nas mesmas tabelas
 do DW (`acompanhamento_consumos`).
 
+- **Dados no Diário** (11/12/2026, pedido do usuário: a seção Dados do sistema anterior, igual):
+  botão **Dados** na barra da tabela abre, acima dela, os quadros **Água – mensal** (consumo,
+  dias lançados, m³/dia e faturamento de cada mês, com gráfico do faturamento ao fundo e do
+  m³/dia em linha), **Água – diário** e **Gás coz. – diário** (leitura anterior, leitura atual e
+  consumo de cada dia do mês, com gráfico de colunas). Mapa de calor pela meta por dia (R10);
+  sem faturamento por dia até a P5. `DadosDiario.tsx`; o `GraficoMensal` ganhou colunas de fundo
+  com eixo à direita (`fundo`).
 - **Gráficos em Mercados e Detalhamento** (11/12/2026, pedido do usuário; proposta C de
   `docs/artefatos/graficos-valores-propostas.html`): dois gráficos mês a mês acima das tabelas
   de cada visão — em Mercados, o consumo por mercado (colunas empilhadas) e a tarifa de cada um
