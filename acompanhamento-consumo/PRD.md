@@ -56,14 +56,19 @@ e o evento da auditoria (padrão 13). Homologação e produção usam o mesmo DW
     grade Resumo mês a mês (coluna vs meta; acordeão no Diário).
   - **Diário**: lançamentos do mês (leitura, consumo em 24 h, evolução), novo/editar/excluir,
     importar planilha, trocas de medidor, Exportar e PDF. Botão **Dados** (pedido do usuário,
-    11/12/2026: "igual ao legado, sem inventar"): seção recolhível acima da tabela, fechada ao
-    abrir, com três quadros — **Água – mensal** (mês, consumo, dias lançados, m³/dia,
-    faturamento; gráfico com o faturamento em colunas ao fundo e o m³/dia em linha, dois
-    eixos), **Água – diário** e **Gás coz. – diário** (data, leitura anterior, leitura atual,
-    consumo; gráfico de colunas por dia). Diferenças do legado: o mapa de calor usa a meta por
-    dia (R10) — as referências água mensal / água diário / gás diário saíram das Configurações
-    em 10/12 —; m³/dia = consumo ÷ dias lançados (R10), não ÷ dias do mês; sem faturamento por
-    dia (vinha da API `total-daily` do DW; fonte direta em aberto, P5).
+    11/12/2026: "precisa bater exatamente com o legado", contas e gráficos — código de
+    referência `DadosSection.tsx`): seção recolhível acima da tabela, fechada ao abrir, com três
+    quadros — **Água - Mensal** (mês, consumo = soma dos dias, dias do mês no calendário,
+    m³/dia = consumo ÷ dias do mês, faturamento; mês sem lançamento = 0; gráfico com o
+    faturamento em colunas verdes ao fundo, eixo à direita `R$ …k`, e o m³/dia em linha laranja
+    suave), **Água - Diário** e **Gás Coz - Diário** (data, leitura anterior — no 1º dia, a do
+    último dia do mês anterior, senão 0 —, leitura atual, consumo vazio = 0, faturamento;
+    gráfico de colunas consumo | faturamento). Cor contra as referências `agua_mensal`,
+    `agua_diario` e `gas_cozinha_diario` (padrões 25/25/115) com a tolerância `heatmap_*`, na
+    regra do legado (diferença < tolerância = sem cor). Ainda não bate: o **faturamento por
+    dia** (o legado lê a API `total-daily` do DW; sem fonte no módulo até a P5 — coluna "—",
+    gráfico sem a barra verde). As referências não aparecem nas Configurações (saíram em 10/12):
+    valem as gravadas para a loja ou o padrão.
   - **Valores de conta**: contas por mês de pagamento, Desvios contra o ano anterior, Mercados
     (concessionária e mercado livre lado a lado) e Detalhamento (faturamento, consumo e valor
     de cada utilidade por mês); cadastro manual ou por leitura de faturas por IA.
@@ -323,11 +328,9 @@ Ver `src/tour.ts`.
       enquanto a tabela mostra 5 linhas, fechados no celular, botão **Gráfico** abre e fecha (a
       escolha vale até recarregar); dica só com mouse; em tela baixa a visão rola e a tabela
       não some.
-- [ ] Dados do Diário: botão **Dados** abre e fecha a seção (fechada ao abrir a aba); Água –
-      mensal bate com o consumo e o faturamento do Painel e m³/dia = consumo ÷ dias lançados;
-      os quadros diários seguem o mês do seletor da aba, com a leitura anterior do 1º dia vinda
-      do mês anterior; cor igual à coluna vs meta da grade; com a seção aberta em tela baixa a
-      aba rola e a tabela não some.
+- [ ] Dados do Diário: botão **Dados** abre e fecha a seção (fechada ao abrir a aba); os números,
+      as cores e os gráficos batem com a seção Dados do legado para a mesma loja e mês (exceto o
+      faturamento por dia, P5); com a seção aberta em tela baixa a aba rola e a tabela não some.
 - [ ] Leitura pelo modelo: as faturas de exemplo de Comgás, Bahiagás, Ultragaz e NF-e de GLP
       saem preenchidas sem chamar a IA ("lidos do PDF pelo modelo …"); fatura escaneada, sem
       texto ou de concessionária sem modelo vai para a IA; número trocado no texto (consumo,

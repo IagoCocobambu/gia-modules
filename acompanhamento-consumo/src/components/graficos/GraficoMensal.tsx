@@ -5,6 +5,7 @@
 // `../../graficos`, a dica (`DicaGrafico`), a medida (`useTamanho`) e a entrada
 // (`useAnimarMarcas`).
 import { useMemo, useState, type ReactNode } from 'react'
+import { cn } from '@gia-cb/ui/cn'
 import {
   COR,
   barraArredondada,
@@ -42,6 +43,10 @@ export interface FundoMensal {
   valores: Array<number | null>
   formatarEixo: (v: number) => string
   formatarValor: (v: number | null) => string
+  /** Opacidade do preenchimento (padrão 0,22). */
+  opacidade?: number
+  /** Com `tipo="pilha"`: a coluna fica AO LADO da série, não atrás (consumo | faturamento). */
+  aoLado?: boolean
 }
 
 export interface SerieMensal {
@@ -49,6 +54,10 @@ export interface SerieMensal {
   nome: string
   cor: string
   valores: Array<number | null>
+  /** Opacidade da coluna (padrão 1). */
+  opacidade?: number
+  /** Espessura da linha (padrão 2). */
+  espessura?: number
 }
 
 interface Props {
@@ -68,6 +77,56 @@ interface Props {
   descricao: string
   altura?: number
   fundo?: FundoMensal
+  /**
+   * Desenho do gráfico da seção Dados do Diário, igual ao do sistema anterior: grade
+   * tracejada, colunas de canto reto, linha suave sem pontos e legenda embaixo.
+   */
+  legado?: boolean
+}
+
+/** Curva monótona (a `monotone` do gráfico do sistema anterior), com buracos onde falta dado. */
+function caminhoSuave(pontos: Array<{ x: number; y: number | null }>): string {
+  const trechos: Array<Array<{ x: number; y: number }>> = []
+  let atual: Array<{ x: number; y: number }> = []
+  for (const p of pontos) {
+    if (p.y === null) {
+      if (atual.length) trechos.push(atual)
+      atual = []
+    } else atual.push({ x: p.x, y: p.y })
+  }
+  if (atual.length) trechos.push(atual)
+  return trechos
+    .map((t) => {
+      const n = t.length
+      if (n < 2) return `M${t[0].x} ${t[0].y}`
+      const dx = t.slice(1).map((q, i) => q.x - t[i].x)
+      const m = t.slice(1).map((q, i) => (q.y - t[i].y) / dx[i])
+      const tg = t.map((_, i) =>
+        i === 0 ? m[0] : i === n - 1 ? m[n - 2] : m[i - 1] * m[i] <= 0 ? 0 : (m[i - 1] + m[i]) / 2
+      )
+      for (let i = 0; i < n - 1; i++) {
+        if (m[i] === 0) {
+          tg[i] = 0
+          tg[i + 1] = 0
+          continue
+        }
+        const a = tg[i] / m[i]
+        const b = tg[i + 1] / m[i]
+        const q = a * a + b * b
+        if (q > 9) {
+          const tau = 3 / Math.sqrt(q)
+          tg[i] = tau * a * m[i]
+          tg[i + 1] = tau * b * m[i]
+        }
+      }
+      let d = `M${t[0].x} ${t[0].y}`
+      for (let i = 0; i < n - 1; i++) {
+        const h = dx[i] / 3
+        d += `C${t[i].x + h} ${t[i].y + tg[i] * h} ${t[i + 1].x - h} ${t[i + 1].y - tg[i + 1] * h} ${t[i + 1].x} ${t[i + 1].y}`
+      }
+      return d
+    })
+    .join('')
 }
 
 const MARGEM = { topo: 8, direita: 8, base: 22 }
@@ -83,6 +142,7 @@ export function GraficoMensal({
   descricao,
   altura = 150,
   fundo,
+  legado = false,
 }: Props) {
   const { ref, largura } = useTamanho<HTMLDivElement>()
   const [indice, setIndice] = useState<number | null>(null)
@@ -121,35 +181,55 @@ export function GraficoMensal({
   const pyFundo = eixoFundo
     ? escala(eixoFundo.inicio, eixoFundo.fim, altura - MARGEM.base, MARGEM.topo)
     : null
-  const rotulados = useMemo(() => mesesRotulados(meses.length, util), [meses.length, util])
-  const coluna = Math.max(Math.min(faixa * 0.6, 28), 3)
+  // Rótulo comprido (ex.: `01/12/2026`) pede mais espaço entre os rótulos mostrados.
+  const porRotulo = Math.max(44, ...meses.map((m) => larguraDoTexto(m) + 12))
+  const rotulados = useMemo(
+    () => mesesRotulados(meses.length, util, porRotulo),
+    [meses.length, util, porRotulo]
+  )
+  const aoLado = !!fundo?.aoLado && tipo === 'pilha'
+  const coluna = aoLado
+    ? Math.max(Math.min(faixa * 0.38, 20), 2)
+    : Math.max(Math.min(faixa * 0.6, 28), 3)
+  // Coluna de canto reto no desenho do sistema anterior.
+  const raio = legado ? 0 : 4
+  // Legenda: no desenho do sistema anterior vai embaixo, na ordem das marcas.
+  const temLegenda = series.length + (fundo ? 1 : 0) > 1
+  const itemFundo = fundo && (
+    <span className="inline-flex items-center gap-1.5">
+      <span
+        aria-hidden
+        className="h-2.5 w-2.5 rounded-sm border"
+        style={{ borderColor: fundo.cor, background: fundo.cor, opacity: 0.45 }}
+      />
+      {fundo.nome}
+    </span>
+  )
+  const legenda = temLegenda && (
+    <div
+      className={cn(
+        'flex flex-wrap gap-x-3.5 gap-y-1 text-xs text-muted-foreground',
+        legado && 'justify-center'
+      )}
+    >
+      {!aoLado && itemFundo}
+      {series.map((s) => (
+        <span key={s.id} className="inline-flex items-center gap-1.5">
+          <span
+            aria-hidden
+            className={tipo === 'pilha' ? 'h-2.5 w-2.5 rounded-sm' : 'h-0.5 w-3.5 rounded-full'}
+            style={{ background: s.cor, opacity: s.opacidade }}
+          />
+          {s.nome}
+        </span>
+      ))}
+      {aoLado && itemFundo}
+    </div>
+  )
 
   return (
     <div className="flex flex-col gap-1">
-      {series.length + (fundo ? 1 : 0) > 1 && (
-        <div className="flex flex-wrap gap-x-3.5 gap-y-1 text-xs text-muted-foreground">
-          {fundo && (
-            <span className="inline-flex items-center gap-1.5">
-              <span
-                aria-hidden
-                className="h-2.5 w-2.5 rounded-sm border"
-                style={{ borderColor: fundo.cor, background: fundo.cor, opacity: 0.45 }}
-              />
-              {fundo.nome}
-            </span>
-          )}
-          {series.map((s) => (
-            <span key={s.id} className="inline-flex items-center gap-1.5">
-              <span
-                aria-hidden
-                className={tipo === 'pilha' ? 'h-2.5 w-2.5 rounded-sm' : 'h-0.5 w-3.5 rounded-full'}
-                style={{ background: s.cor }}
-              />
-              {s.nome}
-            </span>
-          ))}
-        </div>
-      )}
+      {!legado && legenda}
       <div ref={ref} className="relative w-full" style={{ height: altura }}>
         {largura > 0 && (
           <svg
@@ -187,6 +267,7 @@ export function GraficoMensal({
                   y2={py(t)}
                   stroke={COR.recessiva}
                   strokeWidth={t === 0 ? 1.5 : 1}
+                  strokeDasharray={legado && t !== 0 ? '3 3' : undefined}
                 />
                 <text
                   x={esquerda - 6}
@@ -220,16 +301,17 @@ export function GraficoMensal({
               pyFundo &&
               fundo.valores.map((v, i) => {
                 if (v == null || v <= 0) return null
-                const larg = Math.max(Math.min(faixa * 0.7, 40), 3)
+                const larg = aoLado ? coluna : Math.max(Math.min(faixa * 0.7, 40), 3)
+                const x = aoLado ? cx(i) + 1 : cx(i) - larg / 2
                 const topo = pyFundo(v)
                 return (
                   <path
                     key={`fundo${meses[i]}`}
                     data-marca="coluna"
-                    d={barraArredondada(cx(i) - larg / 2, topo, larg, pyFundo(0) - topo, 4, false)}
+                    d={barraArredondada(x, topo, larg, pyFundo(0) - topo, raio, false)}
                     fill={fundo.cor}
-                    fillOpacity={0.22}
-                    stroke={fundo.cor}
+                    fillOpacity={fundo.opacidade ?? 0.22}
+                    stroke={aoLado ? undefined : fundo.cor}
                     strokeOpacity={0.7}
                     strokeWidth={1}
                   />
@@ -239,10 +321,15 @@ export function GraficoMensal({
             {tipo === 'pilha'
               ? meses.map((m, i) => {
                   const partes = series
-                    .map((s) => ({ id: s.id, cor: s.cor, v: Math.max(s.valores[i] ?? 0, 0) }))
+                    .map((s) => ({
+                      id: s.id,
+                      cor: s.cor,
+                      opacidade: s.opacidade,
+                      v: Math.max(s.valores[i] ?? 0, 0),
+                    }))
                     .filter((p) => p.v > 0)
                   let acumulado = 0
-                  const x = cx(i) - coluna / 2
+                  const x = aoLado ? cx(i) - coluna - 1 : cx(i) - coluna / 2
                   return (
                     <g key={m} data-marca="coluna">
                       {partes.map((p, k) => {
@@ -255,11 +342,20 @@ export function GraficoMensal({
                         return ultima ? (
                           <path
                             key={p.id}
-                            d={barraArredondada(x, topo, coluna, h, 4, false)}
+                            d={barraArredondada(x, topo, coluna, h, raio, false)}
                             fill={p.cor}
+                            fillOpacity={p.opacidade}
                           />
                         ) : (
-                          <rect key={p.id} x={x} y={topo} width={coluna} height={h} fill={p.cor} />
+                          <rect
+                            key={p.id}
+                            x={x}
+                            y={topo}
+                            width={coluna}
+                            height={h}
+                            fill={p.cor}
+                            fillOpacity={p.opacidade}
+                          />
                         )
                       })}
                     </g>
@@ -271,22 +367,27 @@ export function GraficoMensal({
                     y: v == null ? null : py(v),
                   }))
                   // Ponto marcado: o último de cada série e o mês solto (sem vizinho para a linha).
+                  // No desenho do sistema anterior, só o mês solto (a linha não tem pontos).
+                  const solto = (k: number) =>
+                    (k === 0 || pontos[k - 1].y === null) &&
+                    (k === pontos.length - 1 || pontos[k + 1].y === null)
                   const marcados = pontos.filter(
                     (p, k) =>
                       p.y !== null &&
-                      (k === pontos.length - 1 ||
-                        pontos.slice(k + 1).every((q) => q.y === null) ||
-                        ((k === 0 || pontos[k - 1].y === null) &&
-                          (k === pontos.length - 1 || pontos[k + 1].y === null)))
+                      (legado
+                        ? solto(k)
+                        : k === pontos.length - 1 ||
+                          pontos.slice(k + 1).every((q) => q.y === null) ||
+                          solto(k))
                   )
                   return (
                     <g key={s.id}>
                       <path
                         data-marca="linha"
-                        d={caminhoDeLinha(pontos)}
+                        d={legado ? caminhoSuave(pontos) : caminhoDeLinha(pontos)}
                         fill="none"
                         stroke={s.cor}
-                        strokeWidth={2}
+                        strokeWidth={s.espessura ?? 2}
                         strokeLinecap="round"
                         strokeLinejoin="round"
                       />
@@ -370,6 +471,7 @@ export function GraficoMensal({
           </DicaGrafico>
         )}
       </div>
+      {legado && legenda}
     </div>
   )
 }

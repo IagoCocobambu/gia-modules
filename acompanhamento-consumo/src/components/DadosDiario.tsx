@@ -1,34 +1,45 @@
-// Seção Dados da aba Diário: a mesma seção do sistema anterior, a pedido do usuário em
-// 11/12/2026 ("igual ao que está lá, sem inventar"). Três quadros, cada um com tabela e gráfico:
+// Seção Dados da aba Diário: a mesma seção do sistema anterior (`DadosSection.tsx` do código
+// legado), a pedido do usuário em 11/12/2026 — "precisa bater exatamente com o legado", nas
+// contas e nos gráficos. Três quadros, cada um com tabela e gráfico:
 //
-// - Água – mensal: um mês do período por linha — consumo de água, dias com consumo lançado,
-//   m³/dia e faturamento. Gráfico: o faturamento em colunas ao fundo e o m³/dia em linha.
-// - Água – diário e Gás coz. – diário: um dia do mês aberto no Diário por linha — leitura
-//   anterior, leitura atual e consumo. Gráfico: o consumo de cada dia em colunas.
+// - Água – Mensal: um mês do período por linha. Consumo = soma do consumo de água dos dias do
+//   mês; Dias = dias do mês no calendário; m³/dia = consumo ÷ dias do mês; faturamento do mês.
+//   Mês sem lançamento fica com 0 (como no legado). Cor: m³/dia contra a referência "água
+//   mensal" da loja (`agua_mensal`, padrão 25), com a tolerância de cor da água.
+//   Gráfico: faturamento em colunas verdes ao fundo (eixo à direita, `R$ 600k`) e média m³/dia
+//   em linha laranja suave.
+// - Água – Diário e Gás Coz – Diário: um dia lançado do mês aberto no Diário por linha. Leitura
+//   anterior = a do dia lançado antes; no 1º dia, a do último dia lançado no mês anterior (sem
+//   ele, 0). Consumo vazio = 0. Cor: consumo contra a referência "água diário" (`agua_diario`,
+//   25) ou "gás cozinha diário" (`gas_cozinha_diario`, 115). Gráfico: consumo (laranja) e
+//   faturamento (verde, eixo à direita, `R$ 13.5k`) lado a lado em cada dia.
 //
-// Diferenças do sistema anterior (no PRD):
-// - mapa de calor contra a **meta por dia** da utilidade (R10, a mesma da grade do Painel): as
-//   referências próprias desta seção (água mensal, água diário, gás diário) saíram das
-//   Configurações em 10/12/2026;
-// - m³/dia = consumo ÷ dias com consumo lançado (R10), não ÷ dias do mês: com os dias do mês, o
-//   mês em andamento ficava sempre verde;
-// - sem faturamento por dia: ele dependia de outra consulta ao DW, e a fonte direta ainda não
-//   foi definida (P5). O faturamento do mês é o mesmo do Painel.
+// O que ainda não bate (no PRD): o faturamento por dia. O legado o busca na API `total-daily`
+// do DW; o módulo ainda não tem essa fonte (P5), então a coluna mostra "—" e o gráfico só o
+// consumo. O faturamento do mês é o mesmo do Painel (`consumo_resumo_mensal`, até a P5).
+// Diferença de forma, não de número: tudo alinhado à esquerda (padrão 21 do workspace).
 import { useMemo, useState, type ReactNode } from 'react'
 import { SegmentedControl } from '@gia-cb/ui'
 import { cn } from '@gia-cb/ui/cn'
 import { usePainel } from '../api/acompanhamento-consumo'
-import { COR_UTILIDADE_GRAFICO } from '../cores-graficos'
-import { fmtData, fmtEixo, fmtMes, fmtMesCurto, fmtMoeda, fmtNum, TRACO, UNIDADE } from '../helpers'
-import { corDoCalor, porDiaLancado } from '../regras'
+import { diasNoMes, fmtData, fmtMesCurto, fmtMoeda, somarMeses, TRACO } from '../helpers'
 import type { Consulta, LancamentoDia, RespostaDiario } from '../types'
 import { CartaoGrafico, GraficoMensal } from './graficos/GraficoMensal'
 import { MensagemErro } from './MensagemErro'
 
 type Quadro = 'aguaMensal' | 'aguaDiario' | 'gasDiario'
 
-/** Faturamento ao fundo do gráfico mensal (o verde do faturamento do sistema anterior). */
+/** Cores do gráfico do sistema anterior: faturamento (verde) e consumo (laranja). */
 const COR_FATURAMENTO = '#10b981'
+const COR_CONSUMO = '#f59e0b'
+
+/** Número como no legado: 2 casas no mínimo, até 3 (`1,558`). */
+const NUM = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 3 })
+const num = (v: number) => NUM.format(v)
+/** Moeda como no legado: sem faturamento, `R$ 0,00`. */
+const moeda = (v: number | null) => fmtMoeda(v ?? 0)
+/** Eixo de número do gráfico (o recharts do legado mostra o número cru). */
+const eixoNum = (v: number) => v.toLocaleString('pt-BR')
 
 interface Props {
   consulta: Consulta
@@ -36,14 +47,38 @@ interface Props {
   mes: string
   /** Resposta do diário do mês (dias, último lançamento antes do mês, configuração). */
   dados: RespostaDiario | undefined
-  /** Só busca o faturamento mensal com a seção aberta. */
+  /** Só busca o consumo e o faturamento por mês com a seção aberta. */
   aberta: boolean
 }
 
-/** Valor com o fundo do mapa de calor (R10): vermelho acima da meta, verde abaixo. */
-function ValorComCalor({ v, meta, limite }: { v: number | null; meta: number; limite: number }) {
-  if (v === null) return <span className="text-muted-foreground">{TRACO}</span>
-  const cor = corDoCalor(v, meta, limite)
+/**
+ * Cor do mapa de calor como no legado (`getHeatmapColor`): sem referência, sem cor; diferença
+ * MENOR que a tolerância, sem cor (no limite exato já pinta); acima, vermelho; abaixo, verde,
+ * mais forte até 20 pontos além da tolerância.
+ */
+function calorLegado(v: number, referencia: number, limitePct: number) {
+  if (!referencia) return null
+  const diferenca = (v - referencia) / referencia
+  const limite = limitePct / 100
+  if (Math.abs(diferenca) < limite) return { sentido: 'neutro' as const, forca: 0 }
+  const intensidade = Math.min((Math.abs(diferenca) - limite) / 0.2, 1)
+  return {
+    sentido: diferenca > 0 ? ('acima' as const) : ('abaixo' as const),
+    forca: 0.15 + intensidade * 0.45,
+  }
+}
+
+/** Valor com o fundo do mapa de calor: vermelho acima da referência, verde abaixo. */
+function ValorComCalor({
+  v,
+  referencia,
+  limite,
+}: {
+  v: number
+  referencia: number
+  limite: number
+}) {
+  const cor = calorLegado(v, referencia, limite)
   const pintado = cor && cor.sentido !== 'neutro'
   return (
     <span
@@ -63,7 +98,7 @@ function ValorComCalor({ v, meta, limite }: { v: number | null; meta: number; li
           style={{ opacity: cor.forca }}
         />
       )}
-      {fmtNum(v)}
+      {num(v)}
     </span>
   )
 }
@@ -81,7 +116,7 @@ function Tabela({
   children: ReactNode
 }) {
   return (
-    <div className="custom-scrollbar max-h-[22rem] min-w-0 overflow-auto rounded-xl border border-border bg-surface shadow-sm">
+    <div className="custom-scrollbar max-h-[31rem] min-w-0 overflow-auto rounded-xl border border-border bg-surface shadow-sm">
       <table className="w-full text-left text-sm">
         <thead className="sticky top-0 z-10 bg-muted text-xs text-muted-foreground">
           <tr>
@@ -115,29 +150,37 @@ function Tabela({
 
 interface LinhaDia {
   data: string
-  anterior: number | null
-  atual: number | null
-  consumo: number | null
+  anterior: number
+  atual: number
+  consumo: number
+  /** Faturamento do dia: ainda sem fonte (P5). */
+  faturamento: number | null
 }
 
-/** Leitura anterior, leitura atual e consumo de cada dia lançado (o 1º dia usa o último antes do mês). */
+/**
+ * Como o legado: leitura anterior = a do dia lançado antes; no 1º dia, a do último dia lançado no
+ * mês ANTERIOR (o último lançamento antes do mês, se ele for desse mês); sem ela, 0.
+ */
 function linhasDoDia(
   dias: LancamentoDia[],
   anterior: LancamentoDia | null,
+  mes: string,
   u: 'agua' | 'gasCozinha'
 ): LinhaDia[] {
   const ordenados = [...dias].sort((a, b) => a.data.localeCompare(b.data))
+  const doMesAnterior = anterior?.data.startsWith(somarMeses(mes, -1)) ? anterior : null
   return ordenados.map((d, i) => ({
     data: d.data,
-    anterior: (i === 0 ? anterior : ordenados[i - 1])?.leitura[u] ?? null,
-    atual: d.leitura[u],
-    consumo: d.consumo[u],
+    anterior: (i === 0 ? doMesAnterior?.leitura[u] : ordenados[i - 1].leitura[u]) ?? 0,
+    atual: d.leitura[u] ?? 0,
+    consumo: d.consumo[u] ?? 0,
+    faturamento: null,
   }))
 }
 
 export function DadosDiario({ consulta, mes, dados, aberta }: Props) {
   const [quadro, setQuadro] = useState<Quadro>('aguaMensal')
-  // Faturamento e consumo de cada mês: o mesmo do Painel (mesma chave de cache).
+  // Consumo e faturamento de cada mês: o mesmo do Painel (mesma chave de cache).
   const painel = usePainel(
     consulta.empresaId,
     consulta.de,
@@ -148,22 +191,26 @@ export function DadosDiario({ consulta, mes, dados, aberta }: Props) {
 
   const mensal = useMemo(
     () =>
-      (painel.data?.meses ?? []).map((m) => ({
-        mes: m.mes,
-        consumo: m.consumo.agua,
-        dias: m.dias.agua,
-        porDia: porDiaLancado(m.consumo.agua, m.dias.agua),
-        faturamento: m.faturamento,
-      })),
+      (painel.data?.meses ?? []).map((m) => {
+        const dias = diasNoMes(m.mes)
+        const consumo = m.consumo.agua ?? 0
+        return {
+          mes: m.mes,
+          consumo,
+          dias,
+          porDia: consumo / dias,
+          faturamento: m.faturamento,
+        }
+      }),
     [painel.data]
   )
   const diasAgua = useMemo(
-    () => (dados ? linhasDoDia(dados.dias, dados.anterior, 'agua') : []),
-    [dados]
+    () => (dados ? linhasDoDia(dados.dias, dados.anterior, mes, 'agua') : []),
+    [dados, mes]
   )
   const diasGas = useMemo(
-    () => (dados ? linhasDoDia(dados.dias, dados.anterior, 'gasCozinha') : []),
-    [dados]
+    () => (dados ? linhasDoDia(dados.dias, dados.anterior, mes, 'gasCozinha') : []),
+    [dados, mes]
   )
 
   const seletor = (
@@ -172,16 +219,16 @@ export function DadosDiario({ consulta, mes, dados, aberta }: Props) {
       onChange={setQuadro}
       ariaLabel="Dados"
       options={[
-        { value: 'aguaMensal', label: 'Água – mensal' },
-        { value: 'aguaDiario', label: 'Água – diário' },
-        { value: 'gasDiario', label: 'Gás coz. – diário' },
+        { value: 'aguaMensal', label: 'Água - Mensal' },
+        { value: 'aguaDiario', label: 'Água - Diário' },
+        { value: 'gasDiario', label: 'Gás Coz - Diário' },
       ]}
     />
   )
 
   let conteudo: ReactNode
   if (quadro === 'aguaMensal') {
-    const meta = config?.referencias.agua ?? 0
+    const ref = config?.aguaMensal ?? 25
     const limite = config?.limites.agua ?? 5
     conteudo = painel.error ? (
       <div className="flex justify-center py-6">
@@ -195,7 +242,7 @@ export function DadosDiario({ consulta, mes, dados, aberta }: Props) {
       <div className="grid grid-cols-1 gap-3 @4xl:grid-cols-2">
         <Tabela
           titulo="Água"
-          colunas={['Mês', 'Consumo (m³)', 'Dias', 'm³/dia', 'Faturamento']}
+          colunas={['Mês', 'Consumo (m³)', 'Dias', 'm³/Dia', 'Faturamento']}
           vazio={
             painel.isLoading ? 'Carregando…' : mensal.length === 0 ? 'Sem meses no período.' : null
           }
@@ -205,46 +252,43 @@ export function DadosDiario({ consulta, mes, dados, aberta }: Props) {
               <td className="whitespace-nowrap px-3 py-1.5 font-medium text-foreground">
                 {fmtMesCurto(l.mes)}
               </td>
-              <td className="px-3 py-1.5 font-semibold">
-                {l.consumo === null ? TRACO : fmtNum(l.consumo)}
-              </td>
-              <td className="px-3 py-1.5">{l.dias || TRACO}</td>
+              <td className="px-3 py-1.5 font-semibold">{num(l.consumo)}</td>
+              <td className="px-3 py-1.5">{l.dias}</td>
               <td className="px-1 py-1">
-                <ValorComCalor v={l.porDia} meta={meta} limite={limite} />
+                <ValorComCalor v={l.porDia} referencia={ref} limite={limite} />
               </td>
               <td className="whitespace-nowrap px-3 py-1.5 text-muted-foreground">
-                {fmtMoeda(l.faturamento)}
+                {moeda(l.faturamento)}
               </td>
             </tr>
           ))}
         </Tabela>
-        <CartaoGrafico
-          titulo="Consumo de água (m³/dia)"
-          resumo="Média por dia lançado e faturamento de cada mês"
-        >
+        <CartaoGrafico titulo="Consumo de Água (m³/dia)" resumo={null}>
           <GraficoMensal
+            legado
             meses={mensal.map((l) => fmtMesCurto(l.mes))}
-            mesesPorExtenso={mensal.map((l) => fmtMes(l.mes))}
             tipo="linhas"
             series={[
               {
                 id: 'porDia',
                 nome: 'Média m³/dia',
-                cor: COR_UTILIDADE_GRAFICO.agua,
+                cor: COR_CONSUMO,
+                espessura: 3,
                 valores: mensal.map((l) => l.porDia),
               },
             ]}
             fundo={{
               nome: 'Faturamento',
               cor: COR_FATURAMENTO,
-              valores: mensal.map((l) => l.faturamento),
-              formatarEixo: (v) => `R$ ${fmtEixo(v)}`,
-              formatarValor: fmtMoeda,
+              opacidade: 0.2,
+              valores: mensal.map((l) => l.faturamento ?? 0),
+              formatarEixo: (v) => `R$ ${(v / 1000).toFixed(0)}k`,
+              formatarValor: moeda,
             }}
-            formatarEixo={(v) => `${fmtEixo(v)} m³`}
-            formatarValor={(v) => (v === null ? TRACO : `${fmtNum(v)} m³/dia`)}
-            descricao="Média de água por dia lançado em cada mês, em linha, com o faturamento do mês em colunas ao fundo."
-            altura={260}
+            formatarEixo={eixoNum}
+            formatarValor={(v) => (v === null ? TRACO : num(v))}
+            descricao="Média de água por dia em cada mês, em linha, com o faturamento do mês em colunas ao fundo."
+            altura={400}
           />
         </CartaoGrafico>
       </div>
@@ -252,50 +296,62 @@ export function DadosDiario({ consulta, mes, dados, aberta }: Props) {
   } else {
     const u = quadro === 'aguaDiario' ? 'agua' : 'gasCozinha'
     const linhas = u === 'agua' ? diasAgua : diasGas
-    const titulo = u === 'agua' ? 'Água' : 'Gás de cozinha'
-    const meta = config?.referencias[u] ?? 0
+    const titulo = u === 'agua' ? 'Água' : 'Gás de Cozinha'
+    const ref =
+      (u === 'agua' ? config?.aguaDiario : config?.gasCozinhaDiario) ?? (u === 'agua' ? 25 : 115)
     const limite = config?.limites[u] ?? 5
-    const un = UNIDADE[u]
     conteudo = (
       <div className="grid grid-cols-1 gap-3 @4xl:grid-cols-2">
         <Tabela
-          titulo={`${titulo} · ${fmtMes(mes)}`}
-          colunas={['Data', 'Leit. anterior', 'Leit. atual', `Consumo (${un})`]}
-          vazio={!dados ? 'Carregando…' : linhas.length === 0 ? 'Sem lançamentos neste mês.' : null}
+          titulo={titulo}
+          colunas={['Data', 'Leit. Anterior', 'Leit. Atual', 'Consumo', 'Faturamento']}
+          vazio={
+            !dados ? 'Carregando…' : linhas.length === 0 ? 'Sem dados diários neste mês' : null
+          }
         >
           {linhas.map((l) => (
             <tr key={l.data} className="tabular-nums">
               <td className="whitespace-nowrap px-3 py-1.5 font-medium text-foreground">
                 {fmtData(l.data)}
               </td>
-              <td className="px-3 py-1.5">{l.anterior === null ? TRACO : fmtNum(l.anterior)}</td>
-              <td className="px-3 py-1.5">{l.atual === null ? TRACO : fmtNum(l.atual)}</td>
+              <td className="px-3 py-1.5">{num(l.anterior)}</td>
+              <td className="px-3 py-1.5">{num(l.atual)}</td>
               <td className="px-1 py-1">
-                <ValorComCalor v={l.consumo} meta={meta} limite={limite} />
+                <ValorComCalor v={l.consumo} referencia={ref} limite={limite} />
+              </td>
+              <td className="whitespace-nowrap px-3 py-1.5 text-muted-foreground">
+                {fmtMoeda(l.faturamento)}
               </td>
             </tr>
           ))}
         </Tabela>
-        <CartaoGrafico
-          titulo={`${titulo} – diário`}
-          resumo={`Consumo de cada dia lançado em ${fmtMes(mes)}`}
-        >
+        <CartaoGrafico titulo={`${titulo} - Diário`} resumo={null}>
           <GraficoMensal
-            meses={linhas.map((l) => `${l.data.slice(8, 10)}/${l.data.slice(5, 7)}`)}
-            mesesPorExtenso={linhas.map((l) => fmtData(l.data))}
+            legado
+            meses={linhas.map((l) => fmtData(l.data))}
             tipo="pilha"
             series={[
               {
                 id: 'consumo',
                 nome: 'Consumo',
-                cor: COR_UTILIDADE_GRAFICO[u],
+                cor: COR_CONSUMO,
+                opacidade: 0.6,
                 valores: linhas.map((l) => l.consumo),
               },
             ]}
-            formatarEixo={(v) => `${fmtEixo(v)} ${un}`}
-            formatarValor={(v) => (v === null ? TRACO : `${fmtNum(v)} ${un}`)}
-            descricao={`Consumo de ${titulo.toLowerCase()} em cada dia lançado de ${fmtMes(mes)}, em colunas.`}
-            altura={260}
+            fundo={{
+              nome: 'Faturamento',
+              cor: COR_FATURAMENTO,
+              opacidade: 0.35,
+              aoLado: true,
+              valores: linhas.map((l) => l.faturamento),
+              formatarEixo: (v) => `R$ ${(v / 1000).toFixed(1)}k`,
+              formatarValor: fmtMoeda,
+            }}
+            formatarEixo={eixoNum}
+            formatarValor={(v) => (v === null ? TRACO : num(v))}
+            descricao={`Consumo de ${titulo.toLowerCase()} em cada dia lançado, em colunas.`}
+            altura={400}
           />
         </CartaoGrafico>
       </div>

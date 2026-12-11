@@ -192,19 +192,20 @@ relógio começa escondida (mostre pelo menu de colunas).
 O botão **Dados**, na barra da tabela, abre uma seção acima dela com três quadros (escolha no
 seletor). Ela começa fechada; o mesmo botão fecha.
 
-- **Água – mensal**: um mês do período por linha — **consumo** de água do mês, **dias** com
-  consumo lançado, **m³/dia** (consumo ÷ dias lançados) e **faturamento** do mês (o mesmo do
-  Painel). O gráfico mostra o faturamento em colunas ao fundo (escala à direita, em R$) e a
-  média m³/dia em linha (escala à esquerda).
-- **Água – diário** e **Gás coz. – diário**: um dia do mês escolhido no seletor da aba por
-  linha — **leitura anterior** (a do dia lançado antes; no 1º dia, a do último dia do mês
-  anterior), **leitura atual** e **consumo** do dia. O gráfico mostra o consumo de cada dia em
-  colunas.
+- **Água - Mensal**: um mês do período por linha — **consumo** de água do mês (soma dos dias),
+  **dias** do mês no calendário, **m³/dia** (consumo ÷ dias do mês) e **faturamento** do mês.
+  Mês sem lançamento aparece com 0. O gráfico mostra o faturamento em colunas verdes ao fundo
+  (escala à direita, em R$ mil) e a média m³/dia numa linha laranja (escala à esquerda).
+- **Água - Diário** e **Gás Coz - Diário**: um dia lançado do mês escolhido no seletor da aba
+  por linha — **leitura anterior** (a do dia lançado antes; no 1º dia, a do último dia lançado
+  no mês anterior, ou 0 se não houver), **leitura atual**, **consumo** do dia e
+  **faturamento**. O gráfico mostra o consumo de cada dia em colunas laranja.
 
-A cor do m³/dia e do consumo do dia é a mesma do mapa de calor da grade: compara com a **meta
-por dia** da utilidade (aba Metas das Configurações). Dentro da tolerância, sem cor; acima,
-vermelho; abaixo, verde. Sem meta, sem cor. Dia ou mês sem lançamento aparece como **—**.
-O faturamento por dia ainda não aparece nos quadros diários.
+A cor do m³/dia e do consumo do dia compara com as **referências da loja**: água no mês
+(padrão 25 m³/dia), água por dia (padrão 25 m³) e gás de cozinha por dia (padrão 115 m³), com
+a tolerância de cor de cada utilidade (padrão 5%). Diferença menor que a tolerância, sem cor;
+acima da referência, vermelho; abaixo, verde, mais forte quanto maior a diferença. Sem
+referência, sem cor. O faturamento por dia ainda não está disponível: a coluna mostra **—**.
 
 ## Leitura ou consumo
 
