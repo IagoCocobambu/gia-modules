@@ -5,6 +5,10 @@
 Primeira versão, migrada da tela Acompanhamento de Consumos do GIA antigo, nas mesmas tabelas
 do DW (`acompanhamento_consumos`).
 
+- **Trocas de medidor: formulário sem clique** (11/12/2026): o **Registrar troca** (e o
+  **Editar**) abria por cima da lista e nenhum campo recebia o clique — a Utilidade parecia
+  desabilitada. A lista agora sai da tela enquanto o formulário está aberto e volta ao salvar ou
+  cancelar (Q-06).
 - **Aviso dos campos lidos pela IA em amarelo** (11/12/2026, pedido do usuário): no Enviar
   faturas, o aviso “Campos lidos pela IA” passou do azul para um amarelo neutro (o `warning` do
   SDK com transparência, texto na cor normal, ícone em amarelo). Até a pessoa marcar **Conferi

@@ -207,7 +207,7 @@ Fonte: **DW**, schema `acompanhamento_consumos` (as mesmas tabelas do GIA antigo
   questão); (3) a meta deve mudar com a estação (verão × inverno no ar e na energia)? (4)
   quem define e revisa a meta de cada loja, e de quanto em quanto tempo?
 - **Questionamentos ao SDK em aberto**: Q-03 (leitura da rede por Empresa), Q-01 (histórico em banco externo), Q-02 (leitura de
-  arquivo por IA), Q-04 (assistente passo a passo e prévia do arquivo) e Q-05 (mês vazio no `DatePicker`) — `docs/questionamentos-sdk/`.
+  arquivo por IA), Q-04 (assistente passo a passo e prévia do arquivo) e Q-05 (mês vazio no `DatePicker`) e Q-06 (`FormModal` sobre `Modal` sem clique) — `docs/questionamentos-sdk/`.
   A escolha **Compra de energia** guardada no navegador usa o `createPersistedStore` do SDK,
   provisório até a resposta do `couvert/docs/questionamentos-sdk/Q-02-lembrar-ultima-loja.md`
   (mesma dúvida: se módulo pode guardar preferência de tela).

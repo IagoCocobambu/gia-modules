@@ -294,7 +294,14 @@ export function TrocasDialog({
 
   return (
     <>
-      <Modal open={open} onOpenChange={onOpenChange}>
+      {/*
+        A lista sai da tela enquanto o formulário está aberto: o `Modal` (Radix) trava o clique
+        fora dele (`pointer-events: none` no body) e o `FormModal` abre por portal fora dele —
+        com os dois abertos, nenhum campo do formulário recebe o clique. Volta ao salvar ou
+        cancelar. Apagar quando o SDK permitir `FormModal` sobre `Modal`
+        (docs/questionamentos-sdk/Q-06-formmodal-sobre-modal.md).
+      */}
+      <Modal open={open && editando === null} onOpenChange={onOpenChange}>
         <Modal.Content size="2xl">
           <Modal.Header>
             <Modal.Title>Trocas de medidor · {nomeLoja}</Modal.Title>
