@@ -108,6 +108,14 @@ const ACCEPT = [...new Set(Object.values(TIPOS_FATURA))].join(',')
  * (`docs/questionamentos-sdk/Q-04-assistente-passo-a-passo.md`): apagar quando o SDK a tiver.
  */
 const MARCA_ASSISTENTE = 'data-assistente-faturas'
+/**
+ * Aviso "Campos lidos pela IA" (pedido do usuário, 11/12/2026): enquanto a pessoa não marca
+ * "Conferi os campos com a fatura", um halo amarelo cresce para fora e um brilho suave aparece por
+ * dentro, devagar, como uma respiração. Cor só do token `--color-warning` do SDK. O halo vai até
+ * 4 px, a folga (`p-1`) da coluna dos campos, que rola. Sem animação com movimento reduzido.
+ */
+const CSS_AVISO_IA = `[data-aviso-ia][data-pulsando]{animation:aviso-ia-respira 2.8s cubic-bezier(.45,0,.55,1) infinite}@keyframes aviso-ia-respira{0%,100%{box-shadow:0 0 0 0 color-mix(in oklab,var(--color-warning) 0%,transparent),inset 0 0 0 0 color-mix(in oklab,var(--color-warning) 0%,transparent)}50%{box-shadow:0 0 0 4px color-mix(in oklab,var(--color-warning) 18%,transparent),inset 0 0 16px color-mix(in oklab,var(--color-warning) 14%,transparent)}}@media (prefers-reduced-motion:reduce){[data-aviso-ia][data-pulsando]{animation:none}}`
+
 const CSS_JANELAS_SOLIDAS = `.glass-modal:is([role="dialog"],[role="alertdialog"]):not([${MARCA_ASSISTENTE}]){background-color:var(--color-surface);-webkit-backdrop-filter:none;backdrop-filter:none}`
 
 interface Recusado {
@@ -624,7 +632,7 @@ export function AssistenteFaturas({ empresaId, nomeLoja, arquivos, onClose }: Pr
 
   return (
     <>
-      <style>{CSS_JANELAS_SOLIDAS}</style>
+      <style>{CSS_JANELAS_SOLIDAS + CSS_AVISO_IA}</style>
       <Modal open onOpenChange={(o) => !o && fechar()}>
         <Modal.Content
           {...{ [MARCA_ASSISTENTE]: '' }}
@@ -951,17 +959,13 @@ function CamposDaFatura({
       {f.leitura === 'lida' && pelaIa && (
         <div
           data-aviso-ia
-          // Amarelo do SDK (warning-soft) e um contorno que pulsa até a pessoa marcar "Conferi os
-          // campos com a fatura" (pedido do usuário, 11/12/2026). O pulso fica só no contorno
-          // (::before), para o texto não piscar; sem pulso com movimento reduzido.
-          className={cn(
-            'relative flex flex-col gap-2 rounded-lg border border-warning-soft-border bg-warning-soft px-3 py-2 text-sm text-warning-soft-foreground',
-            f.conferiuIa !== true &&
-              'before:pointer-events-none before:absolute before:inset-0 before:animate-pulse before:rounded-lg before:ring-2 before:ring-inset before:ring-warning motion-reduce:before:animate-none'
-          )}
+          data-pulsando={f.conferiuIa !== true ? '' : undefined}
+          // Amarelo neutro (pedido do usuário, 11/12/2026): fundo e borda do `warning` do SDK com
+          // transparência, texto na cor normal; o pulso está em `CSS_AVISO_IA`.
+          className="flex flex-col gap-2 rounded-lg border border-warning/30 bg-warning/[0.07] px-3 py-2 text-sm text-foreground dark:border-warning/40 dark:bg-warning/[0.11]"
         >
           <p className="flex items-start gap-2">
-            <Sparkles className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+            <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-warning" aria-hidden />
             <span>
               <strong>Campos lidos pela IA — ela pode cometer erros.</strong> Confira cada campo com
               a fatura (utilidade, meses, datas da leitura, consumo e valor) e corrija o que estiver
