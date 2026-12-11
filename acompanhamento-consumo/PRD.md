@@ -1,6 +1,6 @@
 # PRD — Acompanhamento de Consumo (`acompanhamento-consumo`)
 
-- **Versão**: 0.1.0 (1ª entrega, 10/12/2026)
+- **Versão**: 0.2.0 (11/12/2026; a 0.1.0 foi a 1ª entrega, em 10/12/2026)
 - **SDK version mínima**: `@gia-cb/*` 0.1.0-alpha.74 (fixada)
 - **Menu**: Controle de Qualidade › Acompanhamento de Consumo (`navGroup: 'controle-de-qualidade'`)
 - **Substitui**: a tela Acompanhamento de Consumos do GIA antigo (React dentro do UniGUI),
@@ -232,7 +232,7 @@ Fonte: **DW**, schema `acompanhamento_consumos` (as mesmas tabelas do GIA antigo
   questão); (3) a meta deve mudar com a estação (verão × inverno no ar e na energia)? (4)
   quem define e revisa a meta de cada loja, e de quanto em quanto tempo?
 - **Questionamentos ao SDK em aberto**: Q-03 (leitura da rede por Empresa), Q-01 (histórico em banco externo), Q-02 (leitura de
-  arquivo por IA), Q-04 (assistente passo a passo e prévia do arquivo) e Q-05 (mês vazio no `DatePicker`) e Q-06 (`FormModal` sobre `Modal` sem clique) — `docs/questionamentos-sdk/`.
+  arquivo por IA), Q-04 (assistente passo a passo e prévia do arquivo), Q-05 (mês vazio no `DatePicker`) e Q-06 (`FormModal` sobre `Modal` sem clique) — `docs/questionamentos-sdk/`.
   A escolha **Compra de energia** guardada no navegador usa o `createPersistedStore` do SDK,
   provisório até a resposta do `couvert/docs/questionamentos-sdk/Q-02-lembrar-ultima-loja.md`
   (mesma dúvida: se módulo pode guardar preferência de tela).
@@ -367,6 +367,14 @@ Ver `src/tour.ts`.
 gravação; teste de gravação só na 999.
 
 ## 15. Histórico
+
+### 11/12/2026 — 0.2.0
+
+Valores de conta ganhou as visões **Mercados** e **Detalhamento** (com gráficos mês a mês) e o
+seletor de visão fixo no alto; o Diário ganhou a seção **Dados** (água mensal, água e gás de
+cozinha diários, com as contas e os gráficos da tela anterior, menos o consumo do mês × dias) e
+guarda pelo menos 5 linhas na tabela em tela baixa. Trocas de medidor voltaram a receber clique
+(Q-06). Sem mudança no banco, nas permissões nem no SDK.
 
 ### 08/12/2026 — 0.1.0 (em construção)
 

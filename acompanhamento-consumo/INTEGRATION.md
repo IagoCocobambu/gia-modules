@@ -3,7 +3,7 @@
 ## 1. Identificação
 
 - **Módulo**: `acompanhamento-consumo` — Acompanhamento de Consumo
-- **Versão do pacote**: 0.1.0
+- **Versão do pacote**: 0.2.0
 - **Autor / contato**: time de tecnologia (módulos GIA)
 - **Versão do SDK usada**: `@gia-cb/*` 0.1.0-alpha.74 (fixada; era a alpha.73 até 09/12/2026)
 - **Substitui**: a tela Acompanhamento de Consumos do GIA legado (React no UniGUI, model

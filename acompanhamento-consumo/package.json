@@ -1,6 +1,6 @@
 {
   "name": "@modules/acompanhamento-consumo",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Acompanhamento de Consumo — módulo GIA (leituras de energia, água e gás por loja, consumo × faturamento e metas, no DW)",
   "private": true,
   "type": "module",

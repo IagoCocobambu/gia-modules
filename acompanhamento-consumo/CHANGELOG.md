@@ -1,9 +1,9 @@
 # Changelog — Acompanhamento de Consumo
 
-## 0.1.0 — 10/12/2026 (1ª entrega)
+## 0.2.0 — 11/12/2026
 
-Primeira versão, migrada da tela Acompanhamento de Consumos do GIA antigo, nas mesmas tabelas
-do DW (`acompanhamento_consumos`).
+Recursos novos em Valores de conta e no Diário, depois da 1ª entrega. Sem mudança no banco,
+nas permissões nem na versão do SDK (`@gia-cb/*` 0.1.0-alpha.74).
 
 - **Diário com pelo menos 5 linhas** (11/12/2026, pedido do usuário): em tela baixa, com ou sem a
   seção Dados aberta, a tabela do Diário guarda altura para 5 linhas (medida na própria tabela:
@@ -13,10 +13,10 @@ do DW (`acompanhamento_consumos`).
   quadros **Água - Mensal** (consumo, dias do mês, m³/dia e faturamento de cada mês; gráfico com
   o faturamento em colunas ao fundo e o m³/dia em linha suave) e **Água - Diário** / **Gás Coz -
   Diário** (leitura anterior, leitura atual, consumo e faturamento de cada dia; gráfico de
-  colunas consumo | faturamento), com as mesmas contas, cores e referências do legado — menos o erro do legado que, sem os dias
-  carregados, mostrava o consumo do mês × dias (aqui o consumo é sempre a soma dos dias) — e números
-  com 2 casas (decisão do usuário). Falta só
-  o faturamento por dia (P5). `DadosDiario.tsx`; o `GraficoMensal` ganhou `fundo` (colunas com
+  colunas consumo | faturamento), com as mesmas contas, cores e referências do legado — menos o
+  erro do legado que, sem os dias carregados, mostrava o consumo do mês × dias (aqui o consumo é
+  sempre a soma dos dias) — e números com 2 casas (decisão do usuário). Falta só o faturamento
+  por dia (P5). `DadosDiario.tsx`; o `GraficoMensal` ganhou `fundo` (colunas com
   eixo à direita, atrás ou ao lado) e `legado` (grade tracejada, canto reto, linha suave,
   legenda embaixo).
 - **Gráficos em Mercados e Detalhamento** (11/12/2026, pedido do usuário; proposta C de
@@ -60,6 +60,12 @@ do DW (`acompanhamento_consumos`).
   SDK com transparência, texto na cor normal, ícone em amarelo). Até a pessoa marcar **Conferi
   os campos com a fatura**, um halo amarelo cresce em volta e um brilho suave aparece por
   dentro, devagar (2,8 s por ciclo); sem animação com movimento reduzido. O texto não mudou.
+
+## 0.1.0 — 10/12/2026 (1ª entrega)
+
+Primeira versão, migrada da tela Acompanhamento de Consumos do GIA antigo, nas mesmas tabelas
+do DW (`acompanhamento_consumos`).
+
 - **Nota de gás repetida no envio** (10/12/2026): a mesma nota de gás (mesma utilidade, período,
   consumo e valor) duas vezes no **Enviar faturas** — em qualquer mês do envio — trava o
   **Revisar e enviar** com o aviso das duas faturas, e o `gravar-faturas` recusa (422) antes de

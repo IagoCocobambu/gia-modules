@@ -1,0 +1,63 @@
+Acompanhamento de Consumo 0.2.0 - revisão SDK e recursos novos em Valores de conta e no Diário - 11/12/2026
+
+Entrega
+- Módulo: acompanhamento-consumo ("Acompanhamento de Consumo")
+- Versão: 0.1.0 → 0.2.0 (recurso novo, sem mudança no banco nem nas permissões)
+- Pacote: modules-acompanhamento-consumo-0.2.0.tgz (318,2 kB, 90 arquivos, sem .env nem segredos)
+- Menu: Controle de Qualidade › Acompanhamento de Consumo
+- Permissões: acompanhamento-consumo.ler, .lancar, .aprovar, .configurar e .ler-rede (sem chave nova)
+- Validação SDK: gia validate 56/56 no pack, 0 erros, 0 avisos (ESLint do host, Prettier e tsc sem erros)
+- SDK: @gia-cb 0.1.0-alpha.74 (a mesma da 0.1.0 e do dashboard-preco; a alpha.75 já existe e não foi adotada)
+- Tipo: lê e grava no schema acompanhamento_consumos do DW, com a trava ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE
+
+O que muda para quem usa
+1. Valores de conta: visões Mercados (energia da concessionária ao lado da do mercado livre) e Detalhamento (faturamento, consumo e valor de cada utilidade por mês de pagamento), com cards de totais e dois gráficos mês a mês em cada uma.
+2. Valores de conta: o seletor Contas / Desvios / Mercados / Detalhamento e os botões Enviar faturas e Nova conta ficam numa linha fixa no alto da aba.
+3. Diário: botão Dados abre os quadros Água - Mensal, Água - Diário e Gás Coz - Diário, cada um com tabela e gráfico, nas mesmas contas da tela anterior, menos o consumo do mês multiplicado pelos dias (aqui o consumo do mês é sempre a soma dos dias); números com 2 casas.
+4. Diário: em tela baixa, a tabela guarda espaço para pelo menos 5 linhas e a aba rola.
+5. Trocas de medidor: o formulário Registrar troca / Editar voltou a receber clique.
+6. Enviar faturas: o aviso "Campos lidos pela IA" ficou amarelo, com um halo suave até a pessoa marcar a conferência.
+
+Incongruências encontradas e corrigidas
+1. CHANGELOG com os recursos de 11/12/2026 dentro da 0.1.0, que já tinha sido entregue → as entradas foram para a seção nova 0.2.0. Fonte: packaging.md §7.4 (changelog por release) e delivery-checklists.md §P.
+2. Versão 0.1.0 depois da entrega, com recurso novo → 0.2.0 no package.json, package-lock.json, src/module.ts, INTEGRATION.md e PRD.md, e histórico da 0.2.0 no PRD. Fonte: packaging.md §7.1 (SemVer: recurso novo é minor).
+3. FAQ sem dizer que a aba Diário rola e guarda 5 linhas na tabela quando a seção Dados está aberta ou a tela é baixa → frase incluída na seção Dados. Fonte: conventions.md §14 e delivery-checklists.md §E (FAQ cobre todas as funcionalidades).
+4. PRD com a lista dos questionamentos ao SDK mal emendada ("Q-04 ... e Q-05 ... e Q-06") → corrigida. Fonte: delivery-checklists.md §P.
+
+Conferido e já de acordo
+- Sem title= nativo (os title= encontrados são props de DataReport, EmptyState, FormSection e diálogos do SDK), sem any exportado, console.log, import default ou localStorage nos arquivos novos (conventions.md §13; delivery-checklists.md §D, §G, §K).
+- Tabelas novas alinhadas à esquerda (AGENTS.md padrão 21); custom-scrollbar em toda área que rola (padrão 22); sem summaryRow, totais nos cards (padrão 3).
+- Gráfico: destaque só com mouse (pointerType), sem dica no toque (AGENTS.md padrão 2); cores fixas justificadas no código (cores-graficos.ts validado para daltonismo nos dois temas; verde e laranja da seção Dados iguais aos da tela anterior), como permite a exceção do conventions.md §7.
+- Animações: sem duração fixa; o halo do aviso da IA e o pulso da leitura param com movimento reduzido (conventions.md §8; delivery-checklists.md §J).
+- Seções recolhíveis acima das tabelas pela regra das 5 linhas (AGENTS.md padrão 10, use-cabe-secao.ts) e a tabela do Diário com altura mínima de 5 linhas medida na própria tabela.
+- Consultas novas com staleTime (delivery-checklists.md §K).
+- FAQ e tour sem citar o sistema anterior (grep do AGENTS.md padrão 4 sem ocorrência); alvos do tour existem nas telas.
+- MensagemErro igual à referência; Dica igual à do fechamento-maestro; Recolhivel igual à referência, só com o comentário de origem (AGENTS.md padrão 16).
+- Handlers do servidor sem mudança desde a 0.1.0: a Edge Function gerada é a mesma.
+- Versões: package.json, package-lock.json, module.ts, INTEGRATION, PRD e CHANGELOG em 0.2.0; os 4 pacotes @gia-cb fixos e iguais em alpha.74 (AGENTS.md padrão 15).
+- Pacote sem .env, node_modules nem docs/ (packaging.md).
+- Fontes lidas: docs do @gia-cb 0.1.0-alpha.74 (conventions §6, §7, §8, §13; delivery-checklists §D a §K, §O a §Q; packaging §7), AGENTS.md da raiz e do módulo. A revisão completa do módulo foi feita na 0.1.0 (10/12/2026); esta conferiu o que entrou depois dela.
+
+Não corrigido (decisão ou fora do escopo)
+- Faturamento por dia na seção Dados mostra "—" - depende da fonte do faturamento diário no DW (P5).
+- Barra negativa do gráfico diário (consumo negativo) não desce abaixo do zero como no sistema anterior - aparece só no número da tabela; ajustar se os gestores pedirem.
+- AssistenteFaturas.tsx com 1.272 linhas (conventions.md §13 pede até 800) - refatoração grande, já pendente desde a 0.1.0.
+- Os demais itens já registrados no resumo da 0.1.0 (fila das gravações, reserva da IA depois do tempo limite, Análise de Água desligada, bg-muted/N, Editar/Excluir só com ícone em tablet) continuam como estavam.
+
+Testes
+- gia validate: 56/56 antes e no pack, 0 erros, 0 avisos.
+- gia dev (leitura, banco local com o dump do DW): seção Dados em 1440×1100 no claro e no escuro, 1024×768 e 390 px (celular); comparação com a tela anterior (mock) nos três quadros; tabela do Diário com 5 linhas inteiras em 1440×768 e 1440×700 com a seção Dados aberta (loja 82.CB MORUMBI); 2 casas decimais conferidas na loja 78.CB BOURBON.
+- Mercados e Detalhamento: conferidos em 1440 e 1024×768 no dia da implementação.
+- Falta conferir: Safari/WebKit na regra das 5 linhas; a seção Dados com faturamento diário (P5); celular de verdade.
+
+Arquivos alterados
+- src/components/: DadosDiario.tsx, TabelaMercados.tsx, TabelaDetalhamento.tsx, Indicador.tsx e graficos/GraficoMensal.tsx (novos); AbaDiario.tsx, AbaValores.tsx, TabelaDesvios.tsx, TrocasDialog.tsx, AssistenteFaturas.tsx
+- src/hooks/use-cabe-secao.ts e src/cores-graficos.ts (novos); src/helpers.ts, src/regras.ts, src/api/acompanhamento-consumo.ts, src/faq.ts, src/tour.ts, src/module.ts
+- PRD.md, CHANGELOG.md, INTEGRATION.md, docs/conceito.md, docs/questionamentos-sdk/Q-06-formmodal-sobre-modal.md (novo)
+- package.json, package-lock.json; gia.config.ts (só o gia dev: lojas do banco local)
+
+Pendências com outros times
+- Time GIA: cadastrar o código TS2 de cada Empresa; integração gemini no hub com chave paga; ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE em homologação (não em produção); data da virada da tela antiga; fonte do faturamento no DW (P5), que também falta para o faturamento por dia da seção Dados.
+- Time do SDK: questionamentos Q-01 a Q-06 em docs/questionamentos-sdk/ (o Q-06 é novo: FormModal aberto sobre um Modal não recebe clique).
+- Gestores: perguntas sobre a meta da loja (PRD, riscos) e validação com faturas de energia e água.
+- Enviar modules-acompanhamento-consumo-0.2.0.tgz ao time do Portal GIA pelo canal combinado.

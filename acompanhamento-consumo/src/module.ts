@@ -5,7 +5,7 @@ import { acompanhamentoConsumoRoutes } from './routes'
 export const acompanhamentoConsumoModule = defineModule({
   id: 'acompanhamento-consumo',
   label: 'Acompanhamento de Consumo',
-  version: '0.1.0',
+  version: '0.2.0',
   description:
     'Leituras diárias de energia, água e gás de cada loja: consumo do dia e do mês, consumo por faturamento, metas, contas pagas e comparação com o ano anterior.',
   icon: 'gauge',

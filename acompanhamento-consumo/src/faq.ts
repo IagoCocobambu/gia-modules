@@ -190,7 +190,8 @@ relógio começa escondida (mostre pelo menu de colunas).
 ## Dados: água e gás de cozinha em tabela e gráfico
 
 O botão **Dados**, na barra da tabela, abre uma seção acima dela com três quadros (escolha no
-seletor). Ela começa fechada; o mesmo botão fecha.
+seletor). Ela começa fechada; o mesmo botão fecha. Com a seção aberta, ou em tela baixa, a aba
+**rola**: a tabela do Diário guarda espaço para pelo menos 5 linhas.
 
 - **Água - Mensal**: um mês do período por linha — **consumo** de água do mês (soma dos dias),
   **dias** do mês no calendário, **m³/dia** (consumo ÷ dias do mês) e **faturamento** do mês.
