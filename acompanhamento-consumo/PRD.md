@@ -62,7 +62,11 @@ e o evento da auditoria (padrão 13). Homologação e produção usam o mesmo DW
     Na visão **Mercados**, as duas tabelas usam `mobileLayout="table"` quando a área tem 640 px
     ou mais: cada uma tem só 4 colunas e cabe em ~320 px, mas o `DataReport` vira cartões
     abaixo de ~768 px de largura própria, e cada metade da tela fica abaixo disso. No celular
-    (área abaixo de 640 px), cartões, uma tabela embaixo da outra.
+    (área abaixo de 640 px), cartões, uma tabela embaixo da outra. Mercados e Detalhamento
+    têm dois gráficos mês a mês acima das tabelas (Mercados: consumo por mercado e tarifa de
+    cada um; Detalhamento: valor das contas por utilidade e contas ÷ faturamento), numa seção
+    que o botão **Gráfico** abre e fecha e que recolhe sozinha pela regra das 5 linhas
+    (padrão 10).
   - **Análise de Água**: lojas lado a lado (consumo do diário, consumo e valor da conta,
     faturamento), Variação ou Redução.
   - **Auditoria**: quem mudou o quê, com o antes e o depois.
@@ -307,6 +311,10 @@ Ver `src/tour.ts`.
 - [ ] Detalhamento: por mês de pagamento, faturamento (o do Painel), consumo e valor de cada
       utilidade (energia = conc. + ML); cards de faturamento, energia, valor das contas e
       contas ÷ faturamento (só meses com os dois).
+- [ ] Gráficos de Mercados e Detalhamento: dois por visão, iguais aos números da tabela; abertos
+      enquanto a tabela mostra 5 linhas, fechados no celular, botão **Gráfico** abre e fecha (a
+      escolha vale até recarregar); dica só com mouse; em tela baixa a visão rola e a tabela
+      não some.
 - [ ] Leitura pelo modelo: as faturas de exemplo de Comgás, Bahiagás, Ultragaz e NF-e de GLP
       saem preenchidas sem chamar a IA ("lidos do PDF pelo modelo …"); fatura escaneada, sem
       texto ou de concessionária sem modelo vai para a IA; número trocado no texto (consumo,

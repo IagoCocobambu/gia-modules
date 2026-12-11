@@ -63,6 +63,19 @@ export function fmtMes(mes: string): string {
   return m ? `${MESES[Number(m[2]) - 1]}/${m[1]}` : mes
 }
 
+/** `2026-11` → `nov/26` (eixo dos gráficos). */
+export function fmtMesCurto(mes: string): string {
+  const m = /^(\d{4})-(\d{2})$/.exec(mes)
+  return m ? `${MESES[Number(m[2]) - 1]}/${m[1].slice(2)}` : mes
+}
+
+const EIXO = new Intl.NumberFormat('pt-BR', { notation: 'compact', maximumFractionDigits: 1 })
+
+/** Marca do eixo de um gráfico, curta: `40 mil`, `1,2 mi`, `250`. */
+export function fmtEixo(v: number): string {
+  return EIXO.format(v).replace(/\u00a0|\u202f/g, ' ')
+}
+
 /** `2026-11-02` → `02/11/2026`. */
 export function fmtData(iso: string | null | undefined): string {
   if (!iso) return TRACO

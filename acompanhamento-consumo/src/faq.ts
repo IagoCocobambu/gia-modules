@@ -429,6 +429,17 @@ ou de água não entra.
 - Cada tabela tem a **sua busca, ordenação e Exportar**: ordenar ou filtrar uma não muda a
   outra. No celular, as duas ficam uma embaixo da outra, em cartões.
 
+Acima das tabelas, **dois gráficos** mês a mês, pelo mês de referência:
+
+- **Consumo por mercado**: uma coluna por mês, com a parte da **concessionária** (âmbar)
+  embaixo e a do **mercado livre** (verde) em cima. O texto acima do gráfico diz quanto do
+  consumo do período veio do mercado livre (ex.: "mercado livre = 26,5% do total").
+- **Tarifa de cada mercado**: uma linha por mercado, em R$/kWh. O texto diz quanto o mercado
+  livre saiu **mais barato** (ou mais caro) que a concessionária no período, pelas tarifas
+  médias dos cards. Ex.: R$ 0,4110 ÷ R$ 0,9279 → **55,7% mais barato**.
+
+Duas contas com o mesmo mês de referência somam no mesmo mês do gráfico.
+
 ## Detalhamento
 
 Uma linha por **mês de pagamento**: o **faturamento** do mês (o mesmo do Painel) e, de cada
@@ -444,6 +455,25 @@ Os **cards** de cima mostram:
   R$ 93.475,77 de contas num mês de R$ 3.501.000,00 = **2,67%**.
 
 Mês sem faturamento mostra "—" na coluna e fica fora da porcentagem.
+
+Acima da tabela, **dois gráficos** mês a mês, pelo mês de pagamento:
+
+- **De onde vem o valor das contas**: uma coluna por mês, dividida por utilidade (energia em
+  âmbar, água em azul, gás de cozinha em rosa, gás do ar em violeta). O texto diz qual
+  utilidade pesa mais no período (ex.: "energia = 71,1% do total").
+- **Contas ÷ faturamento**: a porcentagem de cada mês, numa linha. Mês sem conta ou sem
+  faturamento fica sem ponto.
+
+## Gráficos de Mercados e Detalhamento
+
+- O botão **Gráfico**, ao lado das visões, abre e fecha os gráficos. Ele vale para as duas
+  visões.
+- Com o botão intocado, os gráficos ficam **abertos enquanto a tabela ainda mostra umas 5
+  linhas**. Em tela mais baixa, eles fecham sozinhos e voltam quando o espaço volta. Depois que
+  você usa o botão, vale a sua escolha até recarregar a página.
+- Passe o mouse num mês para ver os números dele. Os mesmos números estão na tabela.
+- Em tela muito baixa, cada tabela guarda uma altura mínima e a visão **rola** para mostrar o
+  resto.
       `,
     },
     {
@@ -540,6 +570,11 @@ Auditoria.
 No celular, ao pesquisar, a barra de filtros **recolhe** e a tela fica para o resultado. Toque
 na **seta** do cabeçalho para reabrir os filtros e fazer outra pesquisa. Se faltar a loja ou o
 período estiver errado, a barra continua aberta para você corrigir.
+
+## Gráficos
+
+Em Mercados e Detalhamento, os gráficos começam **fechados**. Toque em **Gráfico** para
+abri-los acima das tabelas. No toque não há dica sobre o mês: os números estão na tabela.
 
 ## Tabelas em cartões
 

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Eye, Pencil, Plus, Upload } from 'lucide-react'
+import { ChartColumn, Eye, Pencil, Plus, Upload } from 'lucide-react'
 import { Badge, Button, DataReport, EmptyState, SegmentedControl, type ColumnDef } from '@gia-cb/ui'
 import { useCanAccess } from '@gia-cb/sdk/permissions'
 import { useContas, usePainel } from '../api/acompanhamento-consumo'
@@ -21,6 +21,7 @@ import { contaTemEnergia, tarifa } from '../regras'
 import type { ContaMes, PropsAba } from '../types'
 import { AssistenteFaturas } from './AssistenteFaturas'
 import { ContaDialog } from './ContaDialog'
+import { Dica } from './Dica'
 import { MensagemErro } from './MensagemErro'
 import { TabelaDesvios } from './TabelaDesvios'
 import { TabelaDetalhamento } from './TabelaDetalhamento'
@@ -171,13 +172,19 @@ const INICIAIS_OCULTAS = { usuario: false, alteradoEm: false }
  * `.aprovar`: à mão (Nova conta, Editar) ou pelo assistente de faturas com leitura por IA
  * (Enviar faturas — R19, R20).
  */
-export function AbaValores({ consulta, onTotalRegistros }: PropsAba) {
+export function AbaValores({ consulta, compacto, onTotalRegistros }: PropsAba) {
   const podeEditar = useCanAccess('acompanhamento-consumo.aprovar')
   const q = useContas(consulta.empresaId, consulta.de, consulta.ate)
   const [visao, setVisao] = useState<Visao>('contas')
   // Faturamento por mês (o mesmo do Painel, mesma chave de cache): só na visão Detalhamento.
   const painel = usePainel(consulta.empresaId, consulta.de, consulta.ate, visao === 'detalhamento')
   const [utilidade, setUtilidade] = useState<Utilidade>('energia')
+  // Gráficos de Mercados e Detalhamento (padrão 10): abertos enquanto a tabela ainda mostra 5
+  // linhas; no celular, fechados. Depois do botão Gráfico, vale a escolha do usuário (nas duas
+  // visões) até recarregar a página.
+  const [escolhaGrafico, setEscolhaGrafico] = useState<boolean | null>(null)
+  const [cabeGrafico, setCabeGrafico] = useState(true)
+  const graficoAberto = escolhaGrafico ?? (cabeGrafico && !compacto)
   const [dialogo, setDialogo] = useState<Dialogo | null>(null)
   const [chaveDialogo, setChaveDialogo] = useState(0)
   /** Faturas escolhidas em "Enviar faturas": abre o assistente. */
@@ -381,6 +388,24 @@ export function AbaValores({ consulta, onTotalRegistros }: PropsAba) {
     </div>
   )
 
+  const botaoGrafico =
+    visao === 'mercados' || visao === 'detalhamento' ? (
+      <Dica content={graficoAberto ? 'Ocultar os gráficos' : 'Mostrar os gráficos'}>
+        <Button
+          type="button"
+          variant={graficoAberto ? 'default' : 'outline'}
+          size="sm"
+          className="h-9 gap-1.5 [@media(hover:none)]:h-11"
+          aria-expanded={graficoAberto}
+          data-tour="acompanhamento-consumo-valores-botao-grafico"
+          onClick={() => setEscolhaGrafico(!graficoAberto)}
+        >
+          <ChartColumn aria-hidden className="h-4 w-4" />
+          Gráfico
+        </Button>
+      </Dica>
+    ) : null
+
   const acoes = podeEditar ? (
     <>
       <Button
@@ -452,7 +477,13 @@ export function AbaValores({ consulta, onTotalRegistros }: PropsAba) {
     )
   } else if (visao === 'mercados') {
     conteudo = (
-      <TabelaMercados consulta={consulta} contas={q.data?.contas ?? []} loading={q.isLoading} />
+      <TabelaMercados
+        consulta={consulta}
+        contas={q.data?.contas ?? []}
+        loading={q.isLoading}
+        graficoAberto={graficoAberto}
+        onCabeGrafico={setCabeGrafico}
+      />
     )
   } else if (visao === 'detalhamento') {
     conteudo = (
@@ -463,6 +494,8 @@ export function AbaValores({ consulta, onTotalRegistros }: PropsAba) {
         loading={q.isLoading}
         carregandoFaturamento={painel.isLoading}
         emptyState={vazio}
+        graficoAberto={graficoAberto}
+        onCabeGrafico={setCabeGrafico}
       />
     )
   } else {
@@ -508,9 +541,12 @@ export function AbaValores({ consulta, onTotalRegistros }: PropsAba) {
           Seletor da visão e botões numa linha fixa, no alto da aba: o mesmo lugar nas quatro
           visões (pedido do usuário, 11/12/2026). Dentro da barra de cada tabela ele pulava de
           altura com o aviso de pendentes e com os totais, que mudam de uma visão para outra.
+          No toque a linha já tem a altura do botão Gráfico (h-11, só em Mercados e
+          Detalhamento): sem isso ela crescia nessas visões e o seletor descia 4 px.
         */}
-        <div className="flex shrink-0 flex-wrap items-center gap-2">
+        <div className="flex shrink-0 flex-wrap items-center gap-2 [@media(hover:none)]:min-h-11">
           {seletorVisao}
+          {botaoGrafico}
           {acoes && <div className="ml-auto flex flex-wrap items-center gap-2">{acoes}</div>}
         </div>
         {conteudo}

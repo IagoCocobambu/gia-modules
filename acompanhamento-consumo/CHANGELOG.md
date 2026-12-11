@@ -5,6 +5,16 @@
 Primeira versão, migrada da tela Acompanhamento de Consumos do GIA antigo, nas mesmas tabelas
 do DW (`acompanhamento_consumos`).
 
+- **Gráficos em Mercados e Detalhamento** (11/12/2026, pedido do usuário; proposta C de
+  `docs/artefatos/graficos-valores-propostas.html`): dois gráficos mês a mês acima das tabelas
+  de cada visão — em Mercados, o consumo por mercado (colunas empilhadas) e a tarifa de cada um
+  (linhas); em Detalhamento, o valor das contas por utilidade (colunas empilhadas) e contas ÷
+  faturamento (linha). Seção recolhível com o botão **Gráfico** e a regra das 5 linhas
+  (padrão 10, `use-cabe-secao.ts`). Componente novo `graficos/GraficoMensal.tsx` (a cópia da
+  `LinhasNoTempo` não recebe cor por série nem empilha); cores validadas para daltonismo nos
+  dois temas (`cores-graficos.ts`). Em tela baixa (visto em 1024 × 768), as tabelas das duas
+  visões guardam uma altura mínima e a visão rola, em vez de espremer a tabela até não mostrar
+  nenhuma linha.
 - **Seletor de visão fixo em Valores de conta** (11/12/2026): o seletor Contas / Desvios /
   Mercados / Detalhamento e os botões **Enviar faturas** e **Nova conta** ficam numa linha
   própria no alto da aba, no mesmo lugar nas quatro visões. Antes cada visão os punha num lugar
