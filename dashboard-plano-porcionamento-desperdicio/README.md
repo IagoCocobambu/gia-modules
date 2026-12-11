@@ -1,0 +1,29 @@
+# Dashboards de Porcionamento e Desperdícios
+
+Módulo GIA (`dashboard-plano-porcionamento-desperdicio`) — menu **Dashboards › Planos ›
+Dashboards de Porcionamento e Desperdícios**. Mostra, por loja e por mês, o porcionamento das
+proteínas (aproveitamento, rendimentos e preço real do Kg) e o desperdício (quantidade e R$),
+lidos do DW. Só leitura.
+
+- O que o módulo é e as regras: [`docs/conceito.md`](docs/conceito.md) e [`PRD.md`](PRD.md).
+- Instalação (DW, permissões, menu): [`INTEGRATION.md`](INTEGRATION.md).
+- Contexto para a IA: `AGENTS.md` (do módulo e da raiz do workspace).
+
+## Desenvolver
+
+```bash
+npm install
+cp .env.example .env   # GIA_SERVER_DATABASE_URL do DW (leitura)
+npm run dev            # gia dev — http://localhost:6010
+npm run validate       # gia validate
+npm run pack           # gia pack — gera o .tgz (+ Edge Functions dos handlers)
+```
+
+## Peças
+
+- `src/server/lojas.ts`, `porcionamento.ts`, `desperdicio.ts` — os handlers (uma visão por chamada).
+- `src/views/DashboardPlanoPorcionamentoDesperdicioView.tsx` — a tela: filtros, abas e tabela.
+- `src/components/TabelaPorConta.tsx` — a tabela em árvore conta → item sobre o `DataReport`.
+- `src/colunas.ts` — as colunas de cada visão; `src/helpers.ts` — contas e textos das dicas
+  (os mesmos da FAQ).
+- `src/exportar.ts` — o Excel de cada aba.

@@ -1,0 +1,248 @@
+import type { LojaDoPlano, Plano, SomasPorcionamento, Visao } from './types'
+
+export const NOME_MODULO = 'Dashboards de Porcionamento e Desperdícios'
+export const MODULO_ID = 'dashboard-plano-porcionamento-desperdicio'
+
+export const NOME_PLANO: Record<Plano, string> = {
+  porcionamento: 'Porcionamento',
+  desperdicio: 'Desperdícios',
+}
+
+/** As abas de cada plano, com os nomes do Superset (estrutura A, conceito §8). */
+export const ABAS: Record<Plano, { id: Visao; nome: string; dica: string }[]> = {
+  porcionamento: [
+    {
+      id: 'consolidado',
+      nome: 'Plano Consolidado',
+      dica: 'Cada item no ano inteiro, somando as lojas escolhidas.',
+    },
+    {
+      id: 'individual',
+      nome: 'Plano Individual',
+      dica: 'Uma medida por vez, mês a mês.',
+    },
+    {
+      id: 'comparativo',
+      nome: 'Plano Comparativo',
+      dica: 'O Aproveitamento Real de cada item, loja a loja.',
+    },
+    {
+      id: 'base',
+      nome: 'BD Porcionamento',
+      dica: 'A lista por loja, mês e item, para buscar, filtrar e exportar.',
+    },
+  ],
+  desperdicio: [
+    {
+      id: 'consolidado',
+      nome: 'Plano Consolidado',
+      dica: 'Cada item no ano, com a menor, a média e a maior perda entre as lojas.',
+    },
+    { id: 'individual', nome: 'Plano Individual', dica: 'Cada item mês a mês.' },
+    {
+      id: 'anos',
+      nome: 'Comparativo Anos',
+      dica: 'Cada item em todos os anos com dado, lado a lado.',
+    },
+    { id: 'lojas', nome: 'Comparativo Lojas', dica: 'Cada item loja a loja, no ano.' },
+  ],
+}
+
+export const MESES_CURTOS = [
+  'jan',
+  'fev',
+  'mar',
+  'abr',
+  'mai',
+  'jun',
+  'jul',
+  'ago',
+  'set',
+  'out',
+  'nov',
+  'dez',
+]
+
+/** `jan/26`. */
+export function mesCurto(mes: number, ano: number): string {
+  return `${MESES_CURTOS[mes - 1] ?? mes}/${String(ano).slice(-2)}`
+}
+
+// ── Números (pt-BR) ───────────────────────────────────────────────────────
+
+const f2 = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+const moeda = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
+
+export const formatKg = (v: number | null) => (v === null ? '—' : f2.format(v))
+/** `v` em fração (0,8378 → 83,78%). */
+export const formatPct = (v: number | null) => (v === null ? '—' : `${f2.format(v * 100)}%`)
+export const formatMoeda = (v: number | null) =>
+  v === null ? '—' : moeda.format(v).replace(/\u00a0/g, ' ')
+export const formatQtd = (v: number | null) => (v === null ? '—' : f2.format(v))
+
+/** `R$ 3,5 mi`, `R$ 681 mil` — o total curto ao lado do nome do grupo. */
+export function moedaCurta(v: number): string {
+  const a = Math.abs(v)
+  if (a >= 1e6) return `R$ ${(v / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mi`
+  if (a >= 1e3) return `R$ ${(v / 1e3).toLocaleString('pt-BR', { maximumFractionDigits: 0 })} mil`
+  return formatMoeda(v)
+}
+
+// ── Contas do porcionamento (conceito §5) ─────────────────────────────────
+
+export const SOMAS_ZERO: SomasPorcionamento = {
+  liberado: 0,
+  global: 0,
+  real: 0,
+  nobre: 0,
+  secundario: 0,
+  subproduto: 0,
+  compraVezesLiberado: 0,
+  liberadoComPreco: 0,
+}
+
+export function somar(lista: readonly SomasPorcionamento[]): SomasPorcionamento {
+  const s = { ...SOMAS_ZERO }
+  for (const l of lista) {
+    s.liberado += l.liberado
+    s.global += l.global
+    s.real += l.real
+    s.nobre += l.nobre
+    s.secundario += l.secundario
+    s.subproduto += l.subproduto
+    s.compraVezesLiberado += l.compraVezesLiberado
+    s.liberadoComPreco += l.liberadoComPreco
+  }
+  return s
+}
+
+/** As medidas em Kg do porcionamento (as que têm % sobre o liberado). */
+export type MedidaKg = 'global' | 'real' | 'nobre' | 'secundario' | 'subproduto'
+
+/** R1: soma do Kg ÷ soma da Quantidade Liberada; `null` sem nada liberado. */
+export function percentual(s: SomasPorcionamento, medida: MedidaKg): number | null {
+  return s.liberado > 0 ? s[medida] / s.liberado : null
+}
+
+/** R2: Preço de Compra do Kg, ponderado pelo liberado; `null` sem preço. */
+export function precoCompra(s: SomasPorcionamento): number | null {
+  return s.liberadoComPreco > 0 ? s.compraVezesLiberado / s.liberadoComPreco : null
+}
+
+/** R2: Preço Real do Kg = Preço de Compra ÷ Aproveitamento Real. */
+export function precoReal(s: SomasPorcionamento): number | null {
+  const compra = precoCompra(s)
+  const real = percentual(s, 'real')
+  return compra !== null && real !== null && real > 0 ? compra / real : null
+}
+
+// ── Textos das colunas (padrão 25): os mesmos na dica do título e na FAQ ──
+
+export const TEXTO_PORCIONAMENTO = {
+  liberado: {
+    titulo: 'Liberado',
+    nome: 'Quantidade Liberada',
+    dica: 'O que saiu para porcionar, em Kg (a matéria-prima que entrou na cozinha).',
+  },
+  global: {
+    titulo: 'Aprov. Global',
+    nome: 'Aproveitamento Global',
+    dica: 'Tudo o que foi aproveitado: Aproveitamento Real + Subproduto. O %: Kg aproveitado ÷ Kg liberado.',
+  },
+  real: {
+    titulo: 'Aprov. Real',
+    nome: 'Aproveitamento Real',
+    dica: 'O que virou porção: Rendimento Nobre + Secundário. O %: Kg aproveitado ÷ Kg liberado.',
+  },
+  nobre: {
+    titulo: 'Rend. Nobre',
+    nome: 'Rendimento Nobre',
+    dica: 'O que virou a porção principal do item. O %: Kg ÷ Kg liberado.',
+  },
+  secundario: {
+    titulo: 'Rend. Secundário',
+    nome: 'Rendimento Secundário',
+    dica: 'O que virou porção secundária (aparas aproveitadas em outros pratos). O %: Kg ÷ Kg liberado.',
+  },
+  subproduto: {
+    titulo: 'Rend. Subproduto',
+    nome: 'Rendimento Subproduto',
+    dica: 'O que virou subproduto (caldo, base). O %: Kg ÷ Kg liberado.',
+  },
+  compra: {
+    titulo: 'Compra',
+    nome: 'Preço de Compra do Kg',
+    dica: 'O preço do Kg comprado. Com mais de uma loja ou mês: média ponderada pelo Kg liberado.',
+  },
+  precoReal: {
+    titulo: 'Real',
+    nome: 'Preço Real do Kg',
+    dica: 'Quanto custa o Kg que virou porção. Conta: Preço de Compra ÷ Aproveitamento Real (%).',
+  },
+} as const
+
+export const TEXTO_PCT =
+  'Conta: soma do Kg ÷ soma do Kg liberado, nas lojas e meses da linha (nunca a soma dos percentuais).'
+
+export const TEXTO_DESPERDICIO = {
+  categoria: {
+    nome: 'Categoria',
+    dica: 'O tipo do item no plano: DESPERDÍCIO, INSUMO, ITEM DE PRODUÇÃO ou SOBREMESA.',
+  },
+  medida: {
+    nome: 'Medida',
+    dica: 'A unidade da quantidade do item (KG, L, UNIDADE, FATIA…).',
+  },
+  quantidade: {
+    nome: 'Quantidade',
+    dica: 'Quanto foi jogado fora, na medida do item. Só se soma no item: a conta junta medidas diferentes.',
+  },
+  valor: {
+    nome: 'Valor',
+    dica: 'Quanto custou o que foi jogado fora. Conta: Quantidade × custo da unidade, em todas as categorias.',
+  },
+  custo: {
+    nome: 'Custo médio',
+    dica: 'O custo médio de uma unidade da medida. Conta: Valor ÷ Quantidade.',
+  },
+  menor: {
+    nome: 'Menor perda',
+    dica: 'O menor valor jogado fora no item por uma loja, no ano, entre as lojas que perderam algo.',
+  },
+  lojaMenor: { nome: 'Loja de menor perda', dica: 'A loja da Menor perda.' },
+  media: {
+    nome: 'Perda média',
+    dica: 'Conta: soma do valor jogado fora no item ÷ lojas que perderam algo.',
+  },
+  maior: {
+    nome: 'Maior perda',
+    dica: 'O maior valor jogado fora no item por uma loja, no ano.',
+  },
+  lojaMaior: { nome: 'Loja de maior perda', dica: 'A loja da Maior perda.' },
+} as const
+
+// ── Lojas ─────────────────────────────────────────────────────────────────
+
+/** A loja de teste (999) fica fora do "Selecionar todas". */
+export function ehDeTeste(l: { numero: number }): boolean {
+  return l.numero === 999
+}
+
+export function quantasLojas(n: number): string {
+  return n === 1 ? '1 loja' : `${n.toLocaleString('pt-BR')} lojas`
+}
+
+export function quantosItens(n: number): string {
+  return n === 1 ? '1 item' : `${n.toLocaleString('pt-BR')} itens`
+}
+
+/** O nome da loja pelo número (da lista do handler `lojas`). */
+export function nomeDaLoja(lojas: ReadonlyMap<number, LojaDoPlano>, numero: number): string {
+  return lojas.get(numero)?.nome ?? String(numero).padStart(2, '0')
+}
+
+/** Nome curto para o título de coluna: `01.CB GOIANIA` → `01 · GOIANIA`. */
+export function nomeCurtoDaLoja(nome: string): string {
+  const m = /^\s*(\d+)\s*\.\s*(?:CB\s+)?(.*)$/i.exec(nome)
+  return m ? `${m[1].padStart(2, '0')} ${m[2]}` : nome
+}

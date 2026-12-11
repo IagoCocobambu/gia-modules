@@ -1,0 +1,225 @@
+# PRD — Dashboards de Porcionamento e Desperdícios (`dashboard-plano-porcionamento-desperdicio`)
+
+## Metadata (obrigatório)
+
+| Campo                  | Valor                                                                                                              |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| **module_id**          | `dashboard-plano-porcionamento-desperdicio`                                                                        |
+| **Label visível**      | Dashboards de Porcionamento e Desperdícios (menu Dashboards › Planos › Dashboards de Porcionamento e Desperdícios) |
+| **Categoria**          | outros                                                                                                             |
+| **Autor**              | Iago Pereira                                                                                                       |
+| **Versão do PRD**      | 1.0                                                                                                                |
+| **Status**             | em-review                                                                                                          |
+| **Última atualização** | 2026-12-11                                                                                                         |
+| **SDK version mínima** | `@gia-cb/*` `0.1.0-alpha.74` (fixada)                                                                              |
+
+> O entendimento completo e as decisões com data ficam em `docs/conceito.md`, no repositório do
+> módulo (não vai no pacote). Este PRD resume e aponta para ele.
+
+## 1. Problema / Contexto (obrigatório)
+
+### 1.1 Qual o problema?
+
+O acompanhamento do **porcionamento** (quanto da proteína liberada vira porção, e quanto custa o
+Kg que virou porção) e do **desperdício** das lojas (o que vai para o lixo, em quantidade e em R$)
+fica num painel do Superset fora do portal, com contas erradas: percentuais de lojas somados (o
+Filé mignon aparece com “636,33%” de aproveitamento em 2026), uma coluna “R$” que repete o
+percentual e as quatro visões de desperdício vazias.
+
+### 1.2 Como é feito hoje?
+
+No painel **Plano de Porcionamento e Desperdícios** do Superset, com 8 visões (4 de cada plano) e
+filtros de ano, loja e atributo (`docs/conceito.md` §1 e §3).
+
+### 1.3 Por que vale a pena resolver?
+
+O dado já está no DW e é lido por quem decide compra e padrão de cozinha. Trazer para o portal,
+com as contas certas e o mesmo acesso por loja dos outros dashboards de plano, tira o Superset do
+caminho e torna os números confiáveis.
+
+## 2. Personas e cenários (obrigatório)
+
+### 2.1 Personas
+
+- **Gerente / chef da loja** (`.ler`, as lojas do acesso): acompanha o aproveitamento e o
+  desperdício da própria loja, mês a mês.
+- **Regional / controladoria / diretoria** (`.ler` + `.ler-rede`): compara as lojas da rede, os
+  anos e o preço real do Kg.
+
+### 2.2 Cenários primários
+
+1. Escolher o plano, as lojas e o ano e consultar o Plano Consolidado (ano inteiro, conta → item).
+2. Ver uma medida mês a mês (Plano Individual) ou uma loja contra a outra (comparativos).
+3. Baixar a aba em Excel para conferir ou cruzar com outra planilha.
+
+### 2.3 Edge cases / Cenários secundários
+
+- Lojas sem plano no ano (ex.: desperdício antes de 2025): a aba mostra “Nada para mostrar”, com o
+  motivo.
+- Item sem Kg liberado num mês: o % fica “—” (não há divisão por zero).
+- Lançamentos fora da curva (mar/2025 com R$ 2,39 mi de desperdício): aparecem como vêm (§10).
+- Celular: filtros empilhados que recolhem ao consultar; tabela rola para o lado.
+
+## 3. Requisitos funcionais (obrigatório)
+
+### RF-1: Filtros
+
+Plano (Porcionamento | Desperdícios), lojas (várias, busca, Por loja / Por região, sem a 999 no
+“Selecionar todas”) e ano (só os anos com dado). Abre com as lojas do acesso e o ano mais
+recente. Trocar o plano ou a aba não pede nova consulta. Barra completa antes da consulta, uma
+linha depois (padrão 8); no celular recolhe ao consultar (padrão 1).
+
+### RF-2: Visões do porcionamento
+
+- **Plano Consolidado**: Liberado (Kg), Aproveitamento Global, Real, Rendimento Nobre,
+  Secundário e Subproduto (Kg e %), Preço do Kg (Compra e Real).
+- **Plano Individual**: o seletor **Medida** (abre em Aproveitamento Real) e, por mês, a medida
+  em Kg e % (preços em R$/Kg).
+- **Plano Comparativo**: o Aproveitamento Real em % e Kg, por loja.
+- **BD Porcionamento**: lista plana por loja, mês e item, com busca, filtros por coluna e
+  ordenação.
+
+### RF-3: Visões do desperdício
+
+- **Plano Consolidado**: medida, categoria, menor perda (e loja), perda média, maior perda (e
+  loja), total em R$ e em quantidade.
+- **Plano Individual**: por mês, quantidade, valor e custo médio.
+- **Comparativo Anos**: por ano (todos os anos com dado), quantidade e valor.
+- **Comparativo Lojas**: por loja, valor e quantidade.
+
+### RF-4: Tabela
+
+Árvore conta → item (contas abertas; clique fecha e abre; Abrir/Fechar todas), busca no nome do
+item e da conta, coluna do item fixa, dica em cada título com o que mostra e a conta (padrão 25),
+tudo alinhado à esquerda (padrão 21). Abas embaixo (`GridTabsBar`, padrão 7) com o total de itens.
+
+### RF-5: Exportar
+
+Excel da aba aberta (uma linha por item, com a conta numa coluna; valores numéricos com formato
+de Kg, % e R$), com a permissão `.ler` (padrão 20).
+
+## 4. Telas e fluxos (obrigatório)
+
+### 4.1 Mapa de telas
+
+Uma tela (`/dashboard-plano-porcionamento-desperdicio`): barra de filtros → tabela → barra de
+abas. Desenho escolhido: proposta **A** de `docs/artefatos/estrutura-propostas.html`.
+
+### 4.2 Fluxos principais
+
+Filtros → Consultar → tabela da aba aberta → troca de aba (busca só a aba nova) → Exportar.
+
+### 4.3 Wireframes / Mockups
+
+`docs/artefatos/estrutura-propostas.html` (5 propostas, claro e escuro, celular).
+
+## 5. Requisitos técnicos
+
+### 5.1 Schema de banco
+
+Nenhum no portal. Lê `planos_superset.fato_porcionamento_mat` e `fato_desperdicio_mat` no DW
+(`INTEGRATION.md` §2).
+
+### 5.2 Permissões (obrigatório)
+
+| Chave                                                | O que libera                                                           |
+| ---------------------------------------------------- | ---------------------------------------------------------------------- |
+| `dashboard-plano-porcionamento-desperdicio.ler`      | abrir a tela, consultar as lojas do acesso e exportar o Excel          |
+| `dashboard-plano-porcionamento-desperdicio.ler-rede` | junto com a `.ler`, consultar todas as lojas da rede (só leitura)      |
+| `dashboard-plano-porcionamento-desperdicio.exportar` | reservada — não libera nada (o `gia validate` exige uma chave de ação) |
+
+### 5.3 Integrações externas
+
+DW (Postgres) pelo `GIA_SERVER_DATABASE_URL`, nos handlers `lojas`, `porcionamento` e
+`desperdicio` — uma visão por chamada, tempo limite de 30 s.
+
+### 5.4 BFF / processamento em segundo plano
+
+Não há.
+
+### 5.5 Realtime
+
+Não há.
+
+## 6. Regras de negócio (obrigatório)
+
+Detalhe e confirmações em `docs/conceito.md` §5.
+
+- **R1**: % de várias lojas ou meses = soma do Kg ÷ soma da Quantidade Liberada.
+- **R2**: a coluna “R$” do Superset vira Preço de Compra (média ponderada pelo liberado) e Preço
+  Real = Compra ÷ Aproveitamento Real (%).
+- Aproveitamento Real = Nobre + Secundário; Global = Real + Subproduto.
+- **R6**: valor do desperdício = quantidade × custo, em todas as categorias.
+- **R7**: acima do item (conta), só o valor em R$ é somado no desperdício.
+- **R8**: menor/média/maior perda no ano e nas lojas da consulta, entre as lojas que perderam algo.
+- **R10**: Comparativo Anos com todos os anos com dado, lado a lado.
+- Loja casada pelo número (prefixo do nome); a 999 fica fora do “Selecionar todas”.
+
+## 7. Critérios de aceite (obrigatório)
+
+- [x] Filé mignon 2026, rede inteira: Aproveitamento Global 89,87%, Real 83,78%; 1 CARNES 80,53% /
+      76,52%; Aproveitamento Real da rede 77,23% (conferido no `gia dev` contra o DW em 11/12/2026).
+- [x] Desperdício 2026 da rede: R$ 3,5 mi; Comparativo Anos com 2025 e 2026 (gia dev, 11/12/2026).
+- [x] BD Porcionamento 2026: 8.498 linhas.
+- [x] As 8 visões abrem sem erro e só a aba aberta é buscada (de 0,6 s a 8,4 s com a rede).
+- [x] Leitor com 2 Empresas vê só as 2 lojas; loja fora → 403; com a `.ler-rede`, as 91 lojas e
+      a loja de fora → 200; sem a `.ler` → 403; sem loja → 422 (gia dev, persona pelo cabeçalho,
+      11/12/2026).
+- [x] Excel da aba com os mesmos números da tela, % em fração com formato de %.
+- [x] Filtros: barra completa antes, uma linha depois; no celular recolhe ao consultar e a seta
+      reabre (padrões 1 e 8); FAQ explica.
+- [x] Sem rolagem lateral da página em 1440, 1280, 1024, 900, 820, 768, 640 e 390 px, antes e
+      depois de consultar; Consultar sempre dentro da barra (padrão 19). Tema claro e escuro.
+- [x] Dica em cada título de coluna e seção “O que é cada coluna” na FAQ (padrão 25).
+- [x] FAQ e tour sem menção ao sistema anterior (padrão 4).
+- [ ] Na homologação: a mesma conferência de números com uma loja e com a rede.
+
+## 8. Fora de escopo
+
+Gravar ou editar o plano (é do sistema de lançamento), gráficos (o painel de origem só tem
+tabelas), PDF, cards de totais (padrão 3: o painel de origem não tem totais).
+
+## 9. Métricas / Telemetria
+
+Não há telemetria própria.
+
+## 10. Riscos e mitigações
+
+- **Fonte auxiliar do Superset** (`planos_superset`): se a carga dessas tabelas parar, a tela fica
+  sem os meses novos. Mitigação: trocar pelas tabelas de origem numa versão futura (decisão do
+  usuário: “inicialmente”).
+- **Lançamentos fora da curva** (desperdício de mar/2025 R$ 2,39 mi, mai/2025 R$ 1,04 mi, jun/2026
+  R$ 539 mil): aparecem como vêm. Mitigação: a FAQ diz para conferir na loja.
+- **Leitura da rede fora do `gia install`**: a `.ler-rede` é decidida com `hasPermission` porque o
+  SDK ainda não tem o modo de leitura por Empresa
+  (`acompanhamento-consumo` Q-03, **aberto**); o `gia install` não mostra a leitura ampla.
+  Mitigação: aviso no `INTEGRATION.md` §4.
+- **Canto da barra de rolagem no escuro** (`dashboard-preco` Q-03, **aberto**): contorno no
+  `WidthFrame`.
+- **Chave de ação reservada** (`couvert` Q-03, **aberto**): a `.exportar` não libera nada.
+
+## 11. Dependências
+
+- DW com as tabelas `planos_superset.fato_porcionamento_mat` e `fato_desperdicio_mat` e o secret
+  `GIA_SERVER_DATABASE_URL` (o mesmo dos outros dashboards de plano).
+- `NAV_TREE` do host com o sub-grupo Planos em Dashboards.
+
+## 12. Insumo pra FAQ (obrigatório)
+
+Plano, lojas (busca, Por região, a 999 fora do “Selecionar todas”) e ano; Consultar; as abas
+embaixo e o contador Total; contas e itens (abrir e fechar, busca); como as contas são feitas
+(% pela soma dos Kg, Aproveitamento Real e Global, Preço de Compra ponderado e Preço Real, valor
+do desperdício em todas as categorias, só R$ na conta, menor/média/maior perda); o que é cada
+coluna; Exportar; celular (filtros recolhem, sem dicas); por que uma pessoa vê só as lojas dela
+e outra a rede inteira.
+
+## 13. Insumo pra Tour (obrigatório)
+
+Plano → lojas → ano → tabela (contas e itens, dicas, Exportar) → abas embaixo da tabela.
+
+## 14. Histórico
+
+### 2026-12-11 — v1.0 inicial
+
+As 8 visões do Superset em dois planos (estrutura A), com as contas corrigidas (R1, R2, R6, R7,
+R8, R10 do `docs/conceito.md`).

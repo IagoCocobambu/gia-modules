@@ -1,0 +1,180 @@
+# Dashboards de Porcionamento e Desperdícios — conceito
+
+> Módulo `dashboard-plano-porcionamento-desperdicio` · SDK `0.1.0-alpha.74` · template `rich-api` (leitura do DW por handler)
+> Situação: **confirmado em 11/12/2026** (ok para implementar)
+> Marque com **(suposição)** tudo que não veio do usuário.
+
+## 1. Para que serve
+
+Traz para o portal o painel **“Plano de Porcionamento e Desperdícios”** do Superset. São
+dois planos:
+
+- **Porcionamento**: quanto de cada proteína (filé, bacalhau, camarão…) liberada para a
+  cozinha virou porção (aproveitamento e rendimentos), em Kg e em %, e o preço real do Kg
+  depois da perda.
+- **Desperdícios**: quanto se jogou fora de cada item (proteínas, molhos, guarnições,
+  sobremesas, bebidas…), em quantidade e em R$, e qual loja perde mais e menos.
+
+O painel vem **com as contas corrigidas** (seção 5): o Superset soma percentuais de loja
+com loja (aparece “Aproveitamento Global 636,33%”) e as quatro abas de desperdício saem
+vazias por causa de um filtro.
+
+## 2. Quem usa
+
+| Perfil                                 | Para quê                                                      | Onde                 |
+| -------------------------------------- | ------------------------------------------------------------- | -------------------- |
+| Diretoria / operações **(suposição)**  | comparar o aproveitamento e o desperdício entre lojas e meses | computador           |
+| Gerente da loja e chef **(suposição)** | acompanhar o porcionamento e o desperdício da própria loja    | computador e celular |
+| Controladoria / custos **(suposição)** | conferir o preço real do Kg e o valor desperdiçado            | computador           |
+
+## 3. Fluxo de uso
+
+1. Abre o módulo em **Dashboards › Planos › Dashboards de Porcionamento e Desperdícios**.
+2. Escolhe o **ano** (abre no ano atual) e as **lojas** (todas as do acesso, por padrão,
+   ou só algumas). O filtro de atributo do Superset sai (R5). **Confirmado em 11/12/2026.**
+3. **Consultar**: abre a aba escolhida. As abas são as do Superset, nos dois planos:
+
+   | Plano         | Aba (Superset)            | O que mostra                                                                                                                                                                         |
+   | ------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+   | Porcionamento | Plano Consolidado (`[M]`) | conta → item nas linhas; cada atributo (aproveitamento, rendimentos, liberado) nas colunas, no ano                                                                                   |
+   | Porcionamento | Plano Individual          | uma **medida** por vez (seletor na barra da tabela; abre no Aproveitamento Real), com os **meses** nas colunas: Kg e % da medida em cada mês (preço: R$/Kg). Escolhido em 11/12/2026 |
+   | Porcionamento | Plano Comparativo         | Aproveitamento Real de cada item em **%** e **Kg**, com as **lojas** nas colunas (o R$ falso sai). Escolhido em 11/12/2026                                                           |
+   | Porcionamento | BD Porcionamento          | a lista crua: loja, mês, conta, item, atributo e valor — para buscar, filtrar e exportar                                                                                             |
+   | Desperdícios  | Plano Consolidado         | por item: menor perda e a loja, perda média, maior perda e a loja, total em R$ e em quantidade                                                                                       |
+   | Desperdícios  | Plano Individual          | por item e **mês**: quantidade, medida, valor e custo                                                                                                                                |
+   | Desperdícios  | Comparativo › Anos        | por item e **ano**: quantidade e valor desperdiçados                                                                                                                                 |
+   | Desperdícios  | Comparativo › Lojas       | por item e **loja**: quantidade e valor desperdiçados                                                                                                                                |
+
+4. Ordena, busca, filtra pelas colunas e **Exportar** baixa o Excel do que está na tela.
+
+No celular: a barra de filtros recolhe ao consultar (padrão 1) e a tabela vira cartões.
+As tabelas com lojas ou meses nas colunas são largas; no celular rolam para o lado
+**(suposição)**.
+
+## 4. Dados
+
+| Dado             | Fonte                                                                        | Chave e período                        | Lê ou grava |
+| ---------------- | ---------------------------------------------------------------------------- | -------------------------------------- | ----------- |
+| Porcionamento    | DW, `planos_superset.fato_porcionamento_mat`, pelo `GIA_SERVER_DATABASE_URL` | `loja` (nome) + `data` (1º dia do mês) | só lê       |
+| Desperdícios     | DW, `planos_superset.fato_desperdicio_mat`                                   | `loja` (nome) + `data` (1º dia do mês) | só lê       |
+| Lojas do seletor | cadastro de Empresas do portal (`ctx.empresas()`, escopo do usuário)         | número da loja antes do ponto          | só lê       |
+
+- **Não grava nada.** Sem trava de teste (padrão 12 não se aplica) e sem migrations.
+- **Fonte “inicialmente”** o `planos_superset` (palavra do usuário, 11/12/2026): as tabelas
+  do Superset. Se depois a fonte mudar para a origem do plano (como no Plano de Adega, que
+  passou do `planos_superset` para o `plano_adega`), só os handlers mudam.
+- **Loja ↔ Empresa** pelo número antes do ponto (`01.CB GOIANIA` → Empresa 01), como no
+  Plano de Adega. Uma grafia foge: `98. CB JOINVILLE` (com espaço). **(suposição: casar
+  pelo número resolve as duas)**.
+
+### O que há no DW (medido em 11/12/2026)
+
+| Tabela        | Anos                                        | Lojas | Linhas (2026) |
+| ------------- | ------------------------------------------- | ----- | ------------- |
+| Porcionamento | 2024 (só 1 loja, fev), 2025, 2026 (jan–nov) | 89    | 275 mil       |
+| Desperdícios  | 2025, 2026 (jan–nov)                        | 92    | 438 mil       |
+
+**Porcionamento** — uma linha por loja × mês × item × atributo (sem repetição). 7 contas
+(`1 CARNES` … `7 OUTROS`), 50 itens em 2026. Atributos:
+
+| Atributo                                        | Unidade | Como é na linha da loja                                  |
+| ----------------------------------------------- | ------- | -------------------------------------------------------- |
+| Quantidade Liberada (Kg)                        | Kg      | o que saiu para porcionar                                |
+| Rendimento Nobre / Secundário / Subproduto (Kg) | Kg      | o que virou cada tipo de porção                          |
+| Aproveitamento Real (Kg)                        | Kg      | = Nobre + Secundário (16.359 de 16.359 linhas)           |
+| Aproveitamento Global (Kg)                      | Kg      | = Real + Subproduto (16.359 de 16.359)                   |
+| cada um dos acima em **(%)**                    | fração  | = Kg ÷ Quantidade Liberada (8.497 de 8.498 com liberado) |
+| Preço de Compra (R$)                            | R$/Kg   | o preço do Kg comprado                                   |
+| Preço Real (R$)                                 | R$/Kg   | = Preço de Compra ÷ Aproveitamento Real (%)              |
+
+- Há linhas de **grupo** (item = nome da conta, ex.: item `1 CARNES`), todas zeradas. O
+  Superset tira as de 1 a 5, mas esquece `6 CAMARÕES` e `7 OUTROS`. O módulo tira todas.
+- Cerca de metade das linhas de 2026 tem **liberado zero** (o item não foi porcionado
+  naquele mês na loja).
+- 17 linhas de 2026 têm % acima de 100% (ex.: Subproduto 126,6), e há valores fora da
+  curva (Alcatra, 85.CB Estação BH, jun/2026: 4.840 Kg liberados). O módulo mostra como
+  vem.
+
+**Desperdícios** — uma linha por loja × mês × item. 9 contas (`1 PROTEÍNAS` … `9 LEITES E
+MANTEIGAS`), 454 itens. Colunas: `valor` = **quantidade** desperdiçada, `tipo_valor` = a
+**medida** dela (KG, L, UNIDADE, FATIA, INTEIRO, PORÇÃO, “200 g”…), `custo` = custo de uma
+unidade dessa medida, e `atributo` = a **categoria** do item (cada item tem uma só):
+
+| Categoria        | Contas                                                      |
+| ---------------- | ----------------------------------------------------------- |
+| DESPERDÍCIO      | proteínas, pré-preparos, bebidas                            |
+| INSUMO           | proteínas (queijos…), guarnições, hortifruti, grãos, leites |
+| ITEM DE PRODUÇÃO | molhos, guarnições, pré-preparos, hortifruti                |
+| SOBREMESA        | sobremesas prontas                                          |
+
+- Meses fora da curva: mar/2025 (R$ 2,39 mi), mai/2025 (R$ 1,04 mi) e jun/2026
+  (R$ 539 mil), contra ~R$ 200 mil nos outros. O módulo mostra como vem **(suposição)**.
+
+## 5. Regras de negócio
+
+| #   | Regra                                                                                                                                                                                                                                                                                                                                                                               | Exemplo                                                                                                                                                                                            | Origem                    |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| R1  | **Percentual de mais de uma loja ou mês = soma dos Kg ÷ soma do liberado**, nunca a soma dos percentuais. O Superset soma as frações de cada loja e de cada mês. **Confirmado em 11/12/2026.**                                                                                                                                                                                      | Filé mignon, 2026: Aproveitamento Global = 277.761,71 ÷ 309.065,22 = **89,87%**. O Superset mostra 636,33%. Jan/2026, Aproveitamento Real = 23.781,85 ÷ 28.496,30 = **83,46%** (Superset: 54,71%). | análise do DW, 11/12/2026 |
+| R2  | A coluna **R$** do Superset repete o número do % com R$ na frente (54,71% → R$ 54,71) e não é dinheiro. Os preços de verdade (**Preço de Compra** e **Preço Real**, R$/Kg) existem e o Superset não os mostra. **Confirmado em 11/12/2026: a coluna R$ sai e entram Preço de Compra e Preço Real.** Preço de vários meses ou lojas = média ponderada pelo liberado **(suposição)**. | Goiânia, jan/2026, filé: compra R$ 75,56/Kg; com 84,66% de aproveitamento, o Kg aproveitado sai a R$ 89,25.                                                                                        | análise do DW             |
+| R3  | Linhas de grupo (item = nome da conta) saem de todas as abas.                                                                                                                                                                                                                                                                                                                       | `1 CARNES`, `6 CAMARÕES`, `7 OUTROS`                                                                                                                                                               | query do Superset + DW    |
+| R4  | Comparativo e BD do porcionamento mostram só o **Aproveitamento Real**, como no Superset.                                                                                                                                                                                                                                                                                           | —                                                                                                                                                                                                  | query do Superset         |
+| R5  | As abas de desperdício **não usam o filtro de atributo** “Aproveitamento Real (%)”. Ele é do porcionamento, o painel o aplica em todas as abas, e por isso as quatro saem vazias (a tabela de desperdício não tem esse atributo).                                                                                                                                                   | 2026: 438 mil linhas de desperdício; com o filtro, zero.                                                                                                                                           | análise do DW             |
+| R6  | **Valor desperdiçado = quantidade × custo**. O Superset só conta no valor os itens da categoria DESPERDÍCIO; insumos, itens de produção e sobremesas entram na quantidade mas não no valor. **Confirmado em 11/12/2026: todas as categorias contam.**                                                                                                                               | out/2026, Goiânia: purê de macaxeira 47,16 Kg × R$ 5,70 = R$ 268,81, que hoje fica fora do valor.                                                                                                  | análise do DW             |
+| R7  | **Quantidade só se soma na mesma medida.** O Superset soma Kg com litro, unidade e fatia. O total em quantidade fica por item (cada item tem uma medida); acima do item (conta e total), só o valor em R$. **Confirmado em 11/12/2026.**                                                                                                                                            | —                                                                                                                                                                                                  | análise do DW             |
+| R8  | **Menor perda, maior perda, perda média e as lojas**: calculadas por item, entre as lojas da consulta, **no ano escolhido**, em R$ com todas as categorias (R6). **Confirmado em 11/12/2026.** O Superset calcula sobre a tabela inteira (todos os anos, todas as lojas) e só com a categoria DESPERDÍCIO, e ignora lojas sem perda.                                                | —                                                                                                                                                                                                  | query do Superset         |
+| R9  | **Custo** no Plano Individual de desperdício = custo médio da unidade (valor ÷ quantidade) **(suposição)**. O Superset soma o custo unitário de loja com loja.                                                                                                                                                                                                                      | —                                                                                                                                                                                                  | query do Superset         |
+| R10 | **Comparativo › Anos** compara os anos que existem (2025 × 2026), lado a lado, sem o ano do filtro nesta aba. **Confirmado em 11/12/2026.** No Superset, o filtro de ano deixa um ano só.                                                                                                                                                                                           | —                                                                                                                                                                                                  | query do Superset         |
+
+## 6. Permissões
+
+| Chave                                                | O que libera                                                                                                                                                  |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `dashboard-plano-porcionamento-desperdicio.ler`      | ver o módulo e exportar o Excel (padrão 20), nas lojas do próprio acesso                                                                                      |
+| `dashboard-plano-porcionamento-desperdicio.ler-rede` | consultar todas as lojas da rede (comparativos). **Confirmado em 11/12/2026.** Decidida no handler com `hasPermission` (Q-03 do `acompanhamento-consumo`, §9) |
+
+## 7. Fora do escopo
+
+- Gravar ou editar o plano (é do sistema de lançamento).
+- Gráficos: o painel do Superset só tem tabelas.
+- PDF **(suposição)**.
+
+## 8. Componentes
+
+Inventário feito em 11/12/2026 contra o `@gia-cb/ui`/`@gia-cb/sdk` alpha.74, os padrões do
+`AGENTS.md` e os dashboards de plano já feitos.
+
+| Peça                                                     | Onde existe                                                                          | Decisão                                                                                                                                                                                                                                                      | Artefato                             |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------ |
+| Estrutura da tela (como passar entre as 8 visões)        | composição de peças do SDK                                                           | **proposta A, escolhida em 11/12/2026**: plano no `SegmentedControl` da barra de filtros, as 4 visões do Superset no `GridTabsBar` embaixo                                                                                                                   | `artefatos/estrutura-propostas.html` |
+| Barra de filtros (completa → enxuta, recolhe no celular) | SDK — `ListHeader`; workspace — padrões 1, 8 e 19                                    | usar do SDK, como nos outros dashboards                                                                                                                                                                                                                      | —                                    |
+| Ano                                                      | SDK — `Select` (o `DatePicker` só tem dia e mês)                                     | `Select` com os anos que têm dado (2025, 2026)                                                                                                                                                                                                               | —                                    |
+| Lojas (várias, por região)                               | módulo `dashboard-plano-adega` — `EscolhaDeLojas` (por Empresa)                      | **derivado** em `EscolhaDeLojasDoPlano` (implementação, 11/12/2026): a chave é o número da loja do DW e o DW não tem estado (fica Por loja / Por região); outro nome, por não ser cópia (padrão 16)                                                          | —                                    |
+| Plano (Porcionamento / Desperdícios)                     | SDK — `SegmentedControl`                                                             | usar do SDK, na barra de filtros (estrutura A)                                                                                                                                                                                                               | —                                    |
+| Abas das visões                                          | SDK — `GridTabsBar` (padrão 7, embaixo)                                              | usar do SDK, como entregue: Porcionamento = Plano Consolidado, Plano Individual, Plano Comparativo, BD Porcionamento; Desperdícios = Plano Consolidado, Plano Individual, Comparativo Anos, Comparativo Lojas                                                | —                                    |
+| Tabela (conta → item, grupos de colunas, colunas fixas)  | SDK — `DataReport` (`linhaFixa`, `columnPinning`, `secaoDaLinha`)                    | usar do SDK; a árvore numa composição própria, `TabelaPorConta` (simplificação da `TabelaEmArvore` do `dashboard-preco`: dois níveis, contas abertas). No celular, a tabela rola para o lado com o item fixo (sem cartões: as visões têm dezenas de colunas) | —                                    |
+| Dica no título de cada coluna                            | workspace — padrão 25 + `Dica` (padrão 2)                                            | cópia da referência                                                                                                                                                                                                                                          | —                                    |
+| Mensagem de erro                                         | workspace — padrão 11, `MensagemErro`                                                | cópia da referência                                                                                                                                                                                                                                          | —                                    |
+| Estado vazio (“Escolha o ano e as lojas”)                | SDK — `EmptyState`                                                                   | usar do SDK                                                                                                                                                                                                                                                  | —                                    |
+| Exportar (Excel)                                         | SDK — `nomeArquivoExport` + exceljs, como nos outros                                 | `.ler` libera (padrão 20)                                                                                                                                                                                                                                    | —                                    |
+| Barra de rolagem                                         | SDK — `custom-scrollbar` (padrão 22) + contorno do canto (Q-03 do `dashboard-preco`) | usar do SDK                                                                                                                                                                                                                                                  | —                                    |
+| Cards de totais (padrão 3)                               | workspace — `BarraIndicadores`                                                       | **fora por ora**: o Superset não tem totais; a estrutura A não os pede                                                                                                                                                                                       | —                                    |
+
+## 9. Questionamentos ao SDK
+
+Nenhum novo. Os que valem para este módulo já foram abertos por outros:
+
+| Nº                            | Tema                                                                   | Situação | Solução provisória                                                                                                                                                                   |
+| ----------------------------- | ---------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `acompanhamento-consumo` Q-03 | leitura da rede **por Empresa** (o modo leitura do SDK é por operação) | aberto   | a `.ler-rede` decidida no handler com `ctx.hasPermission`, com comentário apontando o Q-03 (padrão 24); o `INTEGRATION.md` avisa que o `gia install` não vai mostrar a leitura ampla |
+| `dashboard-preco` Q-03        | canto entre as barras de rolagem no tema escuro                        | aberto   | classe no `WidthFrame` (padrão 22)                                                                                                                                                   |
+| `dashboard-preco` Q-04        | `gia dev` não simula o modo leitura da rede                            | aberto   | testar a `.ler-rede` com o trecho do wrapper, como no padrão 24                                                                                                                      |
+
+## 10. Perguntas em aberto
+
+- [x] R1 — percentual pela soma dos Kg ÷ liberado (11/12/2026).
+- [x] R2 — coluna R$ trocada por Preço de Compra e Preço Real (11/12/2026).
+- [x] R6 — valor desperdiçado contando todas as categorias (11/12/2026).
+- [x] Permissão `.ler-rede` para comparar a rede (11/12/2026).
+- [x] Filtros: ano + lojas (11/12/2026).
+- [x] R7, R8 e R10 (11/12/2026).
+- [ ] Suposições que restam: R9 (custo médio), perfis de uso, celular, outliers mostrados como vêm, PDF fora.

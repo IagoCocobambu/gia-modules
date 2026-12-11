@@ -1,0 +1,932 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dashboards de Porcionamento e Desperdícios — estrutura da tela (5 propostas)</title>
+    <style>
+      /* Cada proposta é desenhada uma vez (<template>) e o script a repete no tema claro e no
+         escuro, com os tokens do @gia-cb/ui alpha.74. Números reais do DW (2026, jan–nov), já
+         com as regras do conceito (R1, R2, R6). */
+      :root {
+        --page: oklch(0.945 0.006 250);
+        --card: oklch(1 0 0);
+        --ink: oklch(0.18 0.02 250);
+        --ink2: oklch(0.45 0.02 250);
+        --rule: oklch(0.89 0.008 250);
+        --pri: oklch(0.5 0.21 261);
+        --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --page: oklch(0.1 0.015 250);
+          --card: oklch(0.16 0.02 250);
+          --ink: oklch(0.97 0.005 250);
+          --ink2: oklch(0.74 0.02 250);
+          --rule: oklch(0.28 0.02 250);
+          --pri: oklch(0.74 0.15 260);
+          color-scheme: dark;
+        }
+      }
+      .tl {
+        --bg: oklch(0.965 0.005 250);
+        --sf: oklch(1 0 0);
+        --fg: oklch(0.18 0.02 250);
+        --mu: oklch(0.955 0.006 250);
+        --mf: oklch(0.535 0.02 250);
+        --bd: oklch(0.925 0.008 250);
+        --p: oklch(0.55 0.21 261);
+        --pf: oklch(1 0 0);
+        --ok: oklch(0.6 0.15 150);
+        --wa: oklch(0.6 0.16 70);
+        --de: oklch(0.6 0.22 25);
+        color-scheme: light;
+      }
+      .td {
+        --bg: oklch(0.13 0.018 250);
+        --sf: oklch(0.18 0.02 250);
+        --fg: oklch(0.97 0.005 250);
+        --mu: oklch(0.245 0.02 250);
+        --mf: oklch(0.665 0.02 250);
+        --bd: oklch(0.29 0.02 250);
+        --p: oklch(0.68 0.18 260);
+        --pf: oklch(1 0 0);
+        --ok: oklch(0.7 0.14 150);
+        --wa: oklch(0.78 0.16 70);
+        --de: oklch(0.65 0.22 25);
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--page);
+        color: var(--ink);
+        font: 15px/1.5 var(--font);
+      }
+      .w {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 32px 16px 64px;
+      }
+      h1 {
+        font-size: 26px;
+        line-height: 1.2;
+        margin: 0 0 6px;
+      }
+      h2 {
+        font-size: 20px;
+        margin: 0 0 4px;
+      }
+      .lead {
+        color: var(--ink2);
+        max-width: 900px;
+        margin: 0 0 24px;
+      }
+      .prop {
+        background: var(--card);
+        border: 1px solid var(--rule);
+        border-radius: 14px;
+        padding: 20px;
+        margin: 0 0 28px;
+      }
+      .prop.rec {
+        outline: 2px solid var(--pri);
+      }
+      .tag {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 1px 8px;
+        border-radius: 99px;
+        background: var(--pri);
+        color: #fff;
+        margin-left: 8px;
+        vertical-align: 2px;
+      }
+      .meta {
+        color: var(--ink2);
+        font-size: 14px;
+        margin: 0 0 14px;
+      }
+      .pair {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+      .pair > div {
+        min-width: 0;
+      }
+      .pair.desk {
+        grid-template-columns: 1fr;
+      }
+      @media (max-width: 1100px) {
+        .pair {
+          grid-template-columns: 1fr;
+        }
+      }
+      .cap {
+        font-size: 12px;
+        color: var(--ink2);
+        margin: 0 0 4px;
+      }
+      .pc {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        margin-top: 14px;
+        font-size: 14px;
+      }
+      .pc ul {
+        margin: 4px 0 0;
+        padding-left: 18px;
+      }
+      .pc b {
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--ink2);
+      }
+      table.q {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 14px;
+        margin-top: 8px;
+      }
+      table.q th,
+      table.q td {
+        text-align: left;
+        padding: 6px 8px;
+        border-bottom: 1px solid var(--rule);
+        vertical-align: top;
+      }
+
+      /* ---------- a tela do módulo (escala da tela real) ---------- */
+      .scr {
+        background: var(--bg);
+        color: var(--fg);
+        border: 1px solid var(--bd);
+        border-radius: 10px;
+        padding: 10px;
+        font-size: 12px;
+        line-height: 1.35;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        overflow: hidden;
+      }
+      .scr.mob {
+        width: 360px;
+      }
+      .bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--sf);
+        border: 1px solid var(--bd);
+        border-radius: 8px;
+        padding: 6px 10px;
+        flex-wrap: nowrap;
+      }
+      .bar h3 {
+        margin: 0;
+        font-size: 13px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .sp {
+        margin-left: auto;
+      }
+      .fld {
+        border: 1px solid var(--bd);
+        background: var(--sf);
+        border-radius: 6px;
+        padding: 3px 8px;
+        white-space: nowrap;
+        color: var(--fg);
+      }
+      .btn {
+        border-radius: 6px;
+        padding: 3px 10px;
+        background: var(--p);
+        color: var(--pf);
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .gh {
+        border-radius: 6px;
+        padding: 3px 8px;
+        color: var(--fg);
+        white-space: nowrap;
+        border: 1px solid transparent;
+      }
+      .seg {
+        display: inline-flex;
+        background: var(--mu);
+        border-radius: 7px;
+        padding: 2px;
+        gap: 2px;
+      }
+      .seg span {
+        padding: 2px 9px;
+        border-radius: 5px;
+        color: var(--mf);
+        white-space: nowrap;
+      }
+      .seg span.on {
+        background: var(--sf);
+        color: var(--fg);
+        font-weight: 600;
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+      }
+      .card {
+        background: var(--sf);
+        border: 1px solid var(--bd);
+        border-radius: 8px;
+        overflow: hidden;
+      }
+      .tbar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 8px;
+        border-bottom: 1px solid var(--bd);
+      }
+      .tbar .t {
+        font-weight: 600;
+      }
+      table.g {
+        border-collapse: collapse;
+        width: 100%;
+        font-variant-numeric: tabular-nums;
+      }
+      table.g th,
+      table.g td {
+        text-align: left;
+        padding: 3px 6px;
+        border-bottom: 1px solid var(--bd);
+        white-space: nowrap;
+      }
+      table.g thead th {
+        color: var(--mf);
+        font-weight: 600;
+        font-size: 11px;
+        background: var(--sf);
+      }
+      table.g thead tr.grp th {
+        color: var(--fg);
+        border-bottom: 1px solid var(--bd);
+      }
+      table.g tr.cta td {
+        font-weight: 600;
+        background: var(--mu);
+      }
+      table.g td.it {
+        padding-left: 16px;
+      }
+      .tabs {
+        display: flex;
+        align-items: stretch;
+        background: var(--sf);
+        border: 1px solid var(--bd);
+        border-radius: 8px;
+        overflow: hidden;
+        font-size: 11px;
+      }
+      .tabs .ar {
+        padding: 5px 6px;
+        color: var(--mf);
+        border-right: 1px solid var(--bd);
+      }
+      .tabs .tb {
+        padding: 5px 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        font-weight: 600;
+        color: var(--mf);
+        border-right: 1px solid var(--bd);
+        white-space: nowrap;
+      }
+      .tabs .tb.on {
+        color: var(--p);
+        box-shadow: inset 0 -2px 0 var(--p);
+      }
+      .tabs .cnt {
+        margin-left: auto;
+        padding: 5px 10px;
+        color: var(--mf);
+        white-space: nowrap;
+      }
+      .kpis {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+        background: var(--sf);
+        border: 1px solid var(--bd);
+        border-radius: 8px;
+        padding: 5px;
+      }
+      .kpi {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        padding: 3px 4px;
+      }
+      .kpi i {
+        width: 22px;
+        height: 22px;
+        border-radius: 6px;
+        flex: none;
+        background: color-mix(in oklch, var(--c, var(--p)) 15%, transparent);
+      }
+      .kpi b {
+        display: block;
+        font-size: 13px;
+        color: var(--c, var(--fg));
+      }
+      .kpi small {
+        color: var(--mf);
+        font-size: 10.5px;
+      }
+      .tabtop {
+        display: flex;
+        gap: 2px;
+        border-bottom: 1px solid var(--bd);
+      }
+      .tabtop span {
+        padding: 4px 10px;
+        color: var(--mf);
+      }
+      .tabtop span.on {
+        color: var(--fg);
+        font-weight: 600;
+        box-shadow: inset 0 -2px 0 var(--p);
+      }
+      .ex {
+        border: 1px solid var(--bd);
+        background: var(--sf);
+        border-radius: 8px;
+      }
+      .ex .h {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 8px;
+      }
+      .ex .h b {
+        font-weight: 600;
+      }
+      .ex .h small {
+        color: var(--mf);
+      }
+      .mf {
+        color: var(--mf);
+      }
+      .ok {
+        color: var(--ok);
+      }
+      .wa {
+        color: var(--wa);
+      }
+      .de {
+        color: var(--de);
+      }
+      .mc {
+        background: var(--sf);
+        border: 1px solid var(--bd);
+        border-radius: 8px;
+        padding: 6px 8px;
+      }
+      .mc .r {
+        display: flex;
+        justify-content: space-between;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="w">
+      <h1>Estrutura da tela — 5 propostas</h1>
+      <p class="lead">
+        O painel do Superset tem <b>8 visões</b> em dois planos: Porcionamento (Plano Consolidado,
+        Plano Individual, Plano Comparativo, BD Porcionamento) e Desperdícios (Plano Consolidado,
+        Plano Individual, Comparativo › Anos, Comparativo › Lojas). A escolha aqui é
+        <b>como a pessoa passa de uma para outra</b>. Em todas, a barra de filtros é a enxuta do
+        padrão 8 (ano + lojas + Consultar + Exportar), a tabela é o <code>DataReport</code> do SDK
+        (conta → item em árvore, grupos de colunas) e os números são reais (2026, jan–nov), já com
+        as contas corrigidas do conceito. Os desenhos mostram a área do módulo em ~1280 px; a altura
+        é a das peças acima e abaixo da tabela.
+      </p>
+
+      <div id="lista"></div>
+
+      <div class="prop">
+        <h2>Recomendação</h2>
+        <p>
+          <b>A — Plano no filtro, abas do Superset embaixo.</b> É migração: quem usa já conhece as
+          quatro visões de cada plano pelo nome, e elas continuam lá. Usa só peças do SDK
+          (<code>SegmentedControl</code>, <code>GridTabsBar</code>, <code>DataReport</code>) no
+          lugar que o padrão 7 manda (abas embaixo), e a barra de abas fica com 4, sem rolar. Se a
+          preferência for menos abas, a <b>D</b> é a alternativa: as mesmas tabelas, trocando
+          "Consolidado / Individual / Comparativo" por um "Ver por: Ano · Mês · Loja".
+        </p>
+        <table class="q">
+          <tr>
+            <th>Proposta</th>
+            <th>Altura fora da tabela</th>
+            <th>Peças novas</th>
+            <th>Fiel ao Superset</th>
+          </tr>
+          <tr>
+            <td>A</td>
+            <td>~96 px (filtros 48 + abas 32 + folgas)</td>
+            <td>nenhuma</td>
+            <td>sim, 4 + 4 abas</td>
+          </tr>
+          <tr>
+            <td>B</td>
+            <td>~88 px</td>
+            <td>nenhuma</td>
+            <td>sim, 8 abas numa fila</td>
+          </tr>
+          <tr>
+            <td>C</td>
+            <td>~150 px na Visão geral</td>
+            <td>cartões do painel (cópia do dashboard-preco)</td>
+            <td>não — reorganiza</td>
+          </tr>
+          <tr>
+            <td>D</td>
+            <td>~96 px</td>
+            <td>nenhuma</td>
+            <td>as mesmas tabelas, outros nomes</td>
+          </tr>
+          <tr>
+            <td>E</td>
+            <td>a página rola; cada cartão ~44 px fechado</td>
+            <td>cartão que expande (cópia do dashboard-preco 0.1.0)</td>
+            <td>sim, como a página do Superset</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- ===================== peças repetidas ===================== -->
+    <template id="tab-porc">
+      <div class="card" style="flex: 1">
+        <div class="tbar">
+          <span class="t">Plano Consolidado · 2026</span><span class="mf">89 lojas · 50 itens</span
+          ><span class="sp"></span><span class="gh">Totais</span><span class="gh">Colunas</span>
+        </div>
+        <table class="g">
+          <thead>
+            <tr class="grp">
+              <th></th>
+              <th>Liberado</th>
+              <th colspan="2">Aprov. Global</th>
+              <th colspan="2">Aprov. Real</th>
+              <th colspan="2">Preço do Kg</th>
+            </tr>
+            <tr>
+              <th>Conta / item</th>
+              <th>Kg</th>
+              <th>Kg</th>
+              <th>%</th>
+              <th>Kg</th>
+              <th>%</th>
+              <th>Compra</th>
+              <th>Real</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="cta">
+              <td>1 CARNES</td>
+              <td>494.577</td>
+              <td>398.295</td>
+              <td>80,53%</td>
+              <td>378.438</td>
+              <td>76,52%</td>
+              <td>R$ 65,92</td>
+              <td>R$ 86,16</td>
+            </tr>
+            <tr>
+              <td class="it">1.1 FILÉ MIGNON</td>
+              <td>309.065</td>
+              <td>277.762</td>
+              <td>89,87%</td>
+              <td>258.925</td>
+              <td>83,78%</td>
+              <td>R$ 77,54</td>
+              <td>R$ 92,56</td>
+            </tr>
+            <tr>
+              <td class="it">1.2 PATINHO (CARNE DE SOL)</td>
+              <td>121.580</td>
+              <td>67.666</td>
+              <td>55,66%</td>
+              <td>67.637</td>
+              <td>55,63%</td>
+              <td>R$ 35,93</td>
+              <td>R$ 64,58</td>
+            </tr>
+            <tr>
+              <td class="it">1.3 PICANHA</td>
+              <td>18.711</td>
+              <td>17.231</td>
+              <td>92,09%</td>
+              <td>17.212</td>
+              <td>91,99%</td>
+              <td>R$ 119,65</td>
+              <td>R$ 130,07</td>
+            </tr>
+            <tr class="cta">
+              <td>2 PEIXES</td>
+              <td>354.428</td>
+              <td>290.552</td>
+              <td>81,98%</td>
+              <td>285.179</td>
+              <td>80,46%</td>
+              <td>R$ 64,32</td>
+              <td>R$ 79,94</td>
+            </tr>
+            <tr>
+              <td class="it">2.1 BACALHAU LOMBO</td>
+              <td>33.711</td>
+              <td>22.022</td>
+              <td>65,33%</td>
+              <td>21.904</td>
+              <td>64,98%</td>
+              <td>R$ 158,65</td>
+              <td>R$ 244,16</td>
+            </tr>
+            <tr>
+              <td class="it">2.4 PESCADA AMARELA</td>
+              <td>149.283</td>
+              <td>122.877</td>
+              <td>82,31%</td>
+              <td>118.245</td>
+              <td>79,21%</td>
+              <td>R$ 59,63</td>
+              <td>R$ 75,29</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </template>
+    <template id="filtros">
+      <div class="bar">
+        <h3>Dashboards de Porcionamento e Desperdícios</h3>
+        <span class="mf">(?)</span><span class="sp"></span><span class="fld">Ano: 2026 ▾</span
+        ><span class="fld">Lojas: todas (89) ▾</span><span class="btn">Consultar</span
+        ><span class="gh">⤓ Exportar</span>
+      </div>
+    </template>
+
+    <!-- A -->
+    <template id="A">
+      <div class="bar">
+        <h3>Dashboards de Porcionamento e Desperdícios</h3>
+        <span class="seg"><span class="on">Porcionamento</span><span>Desperdícios</span></span
+        ><span class="sp"></span><span class="fld">Ano: 2026 ▾</span
+        ><span class="fld">Lojas: todas (89) ▾</span><span class="btn">Consultar</span
+        ><span class="gh">⤓ Exportar</span>
+      </div>
+      <slot data-t="tab-porc"></slot>
+      <div class="tabs">
+        <span class="ar">☰</span><span class="tb on">Plano Consolidado</span
+        ><span class="tb">Plano Individual</span><span class="tb">Plano Comparativo</span
+        ><span class="tb">BD Porcionamento</span><span class="cnt">Registros 50</span>
+      </div>
+    </template>
+    <!-- B -->
+    <template id="B">
+      <slot data-t="filtros"></slot>
+      <slot data-t="tab-porc"></slot>
+      <div class="tabs">
+        <span class="ar">☰</span><span class="ar">‹</span
+        ><span class="tb on">Porc. · Consolidado</span><span class="tb">Porc. · Individual</span
+        ><span class="tb">Porc. · Comparativo</span><span class="tb">BD Porcionamento</span
+        ><span class="tb">Desp. · Consolidado</span><span class="ar">›</span
+        ><span class="cnt">Registros 50</span>
+      </div>
+    </template>
+    <!-- C -->
+    <template id="C">
+      <slot data-t="filtros"></slot>
+      <div class="tabtop">
+        <span class="on">Visão geral</span><span>Comparativos</span><span>Base</span>
+      </div>
+      <div class="kpis">
+        <div class="kpi" style="--c: var(--ok)">
+          <i></i>
+          <div><b>77,23%</b><small>aproveitamento real da rede</small></div>
+        </div>
+        <div class="kpi">
+          <i></i>
+          <div><b>R$ 79,12</b><small>preço real médio do Kg</small></div>
+        </div>
+        <div class="kpi" style="--c: var(--de)">
+          <i></i>
+          <div><b>R$ 3,54 mi</b><small>valor desperdiçado</small></div>
+        </div>
+        <div class="kpi" style="--c: var(--wa)">
+          <i></i>
+          <div><b>Camarão 36/40</b><small>item que mais perde · R$ 681 mil</small></div>
+        </div>
+      </div>
+      <div class="ex">
+        <div class="h">
+          <b>Porcionamento por item</b><small>aproveitamento real e preço do Kg · 50 itens</small
+          ><span class="sp"></span><span class="gh">Abrir ▾</span>
+        </div>
+      </div>
+      <div class="ex">
+        <div class="h">
+          <b>Desperdício por item</b
+          ><small>menor, média e maior perda entre as lojas · 454 itens</small
+          ><span class="sp"></span><span class="gh">Abrir ▾</span>
+        </div>
+      </div>
+      <div class="ex">
+        <div class="h">
+          <b>Mês a mês</b><small>aproveitamento real e valor desperdiçado por mês</small
+          ><span class="sp"></span><span class="gh">Abrir ▾</span>
+        </div>
+      </div>
+    </template>
+    <!-- D -->
+    <template id="D">
+      <slot data-t="filtros"></slot>
+      <div class="card" style="flex: 1">
+        <div class="tbar">
+          <span class="t">Porcionamento · 2026</span><span class="sp"></span
+          ><span class="mf">Ver por</span
+          ><span class="seg"
+            ><span class="on">Ano</span><span>Mês</span><span>Loja</span><span>Lista</span></span
+          ><span class="gh">Colunas</span>
+        </div>
+        <table class="g">
+          <thead>
+            <tr class="grp">
+              <th></th>
+              <th>Liberado</th>
+              <th colspan="2">Aprov. Real</th>
+              <th colspan="2">Preço do Kg</th>
+            </tr>
+            <tr>
+              <th>Conta / item</th>
+              <th>Kg</th>
+              <th>Kg</th>
+              <th>%</th>
+              <th>Compra</th>
+              <th>Real</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="cta">
+              <td>1 CARNES</td>
+              <td>494.577</td>
+              <td>378.438</td>
+              <td>76,52%</td>
+              <td>R$ 65,92</td>
+              <td>R$ 86,16</td>
+            </tr>
+            <tr>
+              <td class="it">1.1 FILÉ MIGNON</td>
+              <td>309.065</td>
+              <td>258.925</td>
+              <td>83,78%</td>
+              <td>R$ 77,54</td>
+              <td>R$ 92,56</td>
+            </tr>
+            <tr>
+              <td class="it">1.5 ALCATRA</td>
+              <td>44.389</td>
+              <td>34.415</td>
+              <td>77,53%</td>
+              <td>R$ 43,75</td>
+              <td>R$ 56,43</td>
+            </tr>
+            <tr class="cta">
+              <td>2 PEIXES</td>
+              <td>354.428</td>
+              <td>285.179</td>
+              <td>80,46%</td>
+              <td>R$ 64,32</td>
+              <td>R$ 79,94</td>
+            </tr>
+            <tr>
+              <td class="it">2.7 TILÁPIA</td>
+              <td>80.826</td>
+              <td>74.530</td>
+              <td>92,21%</td>
+              <td>R$ 37,17</td>
+              <td>R$ 40,31</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="tabs">
+        <span class="ar">☰</span><span class="tb on">Porcionamento</span
+        ><span class="tb">Desperdícios</span><span class="cnt">Registros 50</span>
+      </div>
+    </template>
+    <!-- E -->
+    <template id="E">
+      <slot data-t="filtros"></slot>
+      <div class="ex">
+        <div class="h">
+          <b>Porcionamento</b><small>· Plano Consolidado</small><span class="sp"></span
+          ><span class="gh">Fechar ▴</span>
+        </div>
+        <table class="g">
+          <thead>
+            <tr>
+              <th>Conta / item</th>
+              <th>Liberado Kg</th>
+              <th>Aprov. Real %</th>
+              <th>Preço real</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="cta">
+              <td>1 CARNES</td>
+              <td>494.577</td>
+              <td>76,52%</td>
+              <td>R$ 86,16</td>
+            </tr>
+            <tr>
+              <td class="it">1.1 FILÉ MIGNON</td>
+              <td>309.065</td>
+              <td>83,78%</td>
+              <td>R$ 92,56</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="ex">
+        <div class="h">
+          <b>Porcionamento</b><small>· Plano Individual (mês a mês)</small><span class="sp"></span
+          ><span class="gh">Abrir ▾</span>
+        </div>
+      </div>
+      <div class="ex">
+        <div class="h">
+          <b>Porcionamento</b><small>· Plano Comparativo (lojas)</small><span class="sp"></span
+          ><span class="gh">Abrir ▾</span>
+        </div>
+      </div>
+      <div class="ex">
+        <div class="h">
+          <b>Desperdícios</b><small>· Plano Consolidado</small><span class="sp"></span
+          ><span class="gh">Abrir ▾</span>
+        </div>
+      </div>
+      <div class="ex">
+        <div class="h">
+          <b>Desperdícios</b><small>· mais 3 cartões…</small><span class="sp"></span
+          ><span class="gh">Abrir ▾</span>
+        </div>
+      </div>
+    </template>
+    <!-- A no celular -->
+    <template id="Amob">
+      <div class="bar">
+        <h3 style="font-size: 12px">Porcionamento e Desperdícios</h3>
+        <span class="sp"></span><span class="gh">▾</span>
+      </div>
+      <span class="seg" style="align-self: stretch; justify-content: stretch"
+        ><span class="on" style="flex: 1; text-align: center">Porcionamento</span
+        ><span style="flex: 1; text-align: center">Desperdícios</span></span
+      >
+      <div class="mc">
+        <b>1.1 FILÉ MIGNON</b> <span class="mf">· 1 CARNES</span>
+        <div class="r"><span class="mf">Liberado</span><span>309.065 Kg</span></div>
+        <div class="r">
+          <span class="mf">Aproveitamento real</span><span>83,78% · 258.925 Kg</span>
+        </div>
+        <div class="r">
+          <span class="mf">Preço do Kg (compra → real)</span><span>R$ 77,54 → R$ 92,56</span>
+        </div>
+      </div>
+      <div class="mc">
+        <b>1.2 PATINHO (CARNE DE SOL)</b> <span class="mf">· 1 CARNES</span>
+        <div class="r"><span class="mf">Liberado</span><span>121.580 Kg</span></div>
+        <div class="r">
+          <span class="mf">Aproveitamento real</span><span>55,63% · 67.637 Kg</span>
+        </div>
+      </div>
+      <div class="tabs" style="overflow: hidden">
+        <span class="ar">☰</span><span class="tb on">Consolidado</span
+        ><span class="tb">Individual</span><span class="ar">›</span>
+      </div>
+    </template>
+
+    <script>
+      const PROPOSTAS = [
+        {
+          id: 'A',
+          rec: true,
+          titulo: 'A — Plano no filtro, abas do Superset embaixo',
+          frase:
+            '“Porcionamento | Desperdícios” num SegmentedControl na barra de filtros; as 4 visões do plano escolhido no GridTabsBar embaixo da tabela (padrão 7), com os nomes do Superset.',
+          altura:
+            'Fora da tabela: ~96 px (barra enxuta 48 + abas 32 + folgas). A tabela fica com o resto.',
+          pros: [
+            'As 8 visões do Superset continuam, com os mesmos nomes — quem usa reconhece.',
+            'Só peças do SDK, no lugar do padrão 7; a barra de abas tem 4 e não rola.',
+            'Trocar de plano mantém ano e lojas.',
+          ],
+          contras: [
+            'Dois níveis de escolha (plano + aba).',
+            'Os nomes do Superset (“Plano Individual” = mês a mês) não explicam sozinhos — a dica e a FAQ explicam.',
+          ],
+          mob: true,
+        },
+        {
+          id: 'B',
+          titulo: 'B — 8 abas numa fila só',
+          frase: 'As 8 visões no GridTabsBar, uma depois da outra, com o plano no nome da aba.',
+          altura: 'Fora da tabela: ~88 px.',
+          pros: ['Um nível só, sem o seletor de plano.', 'Só SDK, padrão 7.'],
+          contras: [
+            'Em 1280 px cabem ~5 abas: as outras ficam atrás das setas ou da lista ☰.',
+            'Nomes longos e repetidos (“Plano Individual” existe nos dois planos).',
+          ],
+        },
+        {
+          id: 'C',
+          titulo: 'C — Modelo do Dashboard de Preço: Visão geral, Comparativos, Base',
+          frase:
+            'Reorganiza como o dashboard-preco 0.1.1 e o Dashboard de Manutenção: indicadores no alto e cartões que abrem as tabelas.',
+          altura: 'Visão geral: ~150 px de indicadores e cartões antes da 1ª tabela.',
+          pros: [
+            'Mesmo desenho dos outros dashboards de plano já migrados.',
+            'Os números que importam (aproveitamento da rede, valor desperdiçado) aparecem sem abrir nada.',
+          ],
+          contras: [
+            'Não é o Superset: quem usa precisa reaprender onde está cada tabela.',
+            'Mais peças (cartões, indicadores) — cópias do dashboard-preco (padrão 16) e mais tempo de entrega.',
+          ],
+        },
+        {
+          id: 'D',
+          titulo: 'D — Uma tabela por plano, com “Ver por”',
+          frase:
+            'Duas abas (Porcionamento | Desperdícios). Na tabela, “Ver por: Ano · Mês · Loja · Lista” troca o que vai nas colunas — é o Consolidado, o Individual, o Comparativo e o BD do Superset.',
+          altura: 'Fora da tabela: ~96 px.',
+          pros: [
+            'Menos abas, e o nome diz o que muda (ano, mês, loja).',
+            'Só SDK (SegmentedControl na barra do DataReport).',
+          ],
+          contras: [
+            'Os nomes do Superset somem.',
+            'No Desperdício “Ver por Ano” é o quadro de menor/maior perda — colunas diferentes de Mês e Loja, o que pode confundir.',
+          ],
+        },
+        {
+          id: 'E',
+          titulo: 'E — Página única com cartões que expandem',
+          frase:
+            'Como a página do Superset: cada visão é um cartão empilhado, que abre a tabela dentro dele (o desenho do dashboard-preco 0.1.0).',
+          altura: 'A página rola; cada cartão fechado ~44 px, aberto ~420 px.',
+          pros: [
+            'Vê duas visões ao mesmo tempo (ex.: Consolidado e Comparativo abertos).',
+            'Fiel ao jeito de rolar do Superset.',
+          ],
+          contras: [
+            'Tabela dentro de cartão fica baixa e a página rola em dois lugares.',
+            'O padrão 10 (tabela com 5 linhas visíveis) e o 7 não se aplicam bem.',
+            'Cópia do cartão do dashboard-preco 0.1.0 (padrão 16).',
+          ],
+        },
+      ]
+      const tpl = (id) => document.getElementById(id).content.cloneNode(true)
+      function montar(id, tema, mob) {
+        const s = document.createElement('div')
+        s.className = 'scr ' + tema + (mob ? ' mob' : '')
+        s.style.height = mob ? '430px' : '330px'
+        s.appendChild(tpl(id))
+        s.querySelectorAll('slot').forEach((sl) => sl.replaceWith(tpl(sl.dataset.t)))
+        return s
+      }
+      const lista = document.getElementById('lista')
+      for (const p of PROPOSTAS) {
+        const el = document.createElement('div')
+        el.className = 'prop' + (p.rec ? ' rec' : '')
+        el.innerHTML = `<h2>${p.titulo}${p.rec ? '<span class="tag">recomendada</span>' : ''}</h2>
+          <p class="meta">${p.frase}<br>${p.altura}</p>
+          <div class="pair desk"><div><p class="cap">Claro</p><div data-l></div></div><div><p class="cap">Escuro</p><div data-d></div></div></div>
+          ${p.mob ? '<div class="pair" style="margin-top:14px"><div><p class="cap">Celular (390 px), claro — filtros recolhidos depois de consultar, tabela em cartões</p><div data-ml></div></div><div><p class="cap">Celular, escuro</p><div data-md></div></div></div>' : ''}
+          <div class="pc"><div><b>Prós</b><ul>${p.pros.map((x) => `<li>${x}</li>`).join('')}</ul></div><div><b>Contras</b><ul>${p.contras.map((x) => `<li>${x}</li>`).join('')}</ul></div></div>`
+        el.querySelector('[data-l]').appendChild(montar(p.id, 'tl'))
+        el.querySelector('[data-d]').appendChild(montar(p.id, 'td'))
+        if (p.mob) {
+          el.querySelector('[data-ml]').appendChild(montar(p.id + 'mob', 'tl', true))
+          el.querySelector('[data-md]').appendChild(montar(p.id + 'mob', 'td', true))
+        }
+        lista.appendChild(el)
+      }
+    </script>
+  </body>
+</html>
