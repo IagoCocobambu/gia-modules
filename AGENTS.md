@@ -1065,3 +1065,62 @@ uma decisão do módulo: `ctx.requireOperacao(ref, { modo: 'leitura' })`, com a 
 
 Referência: `dashboard-preco` 0.1.1 (`lojasDaRede` nos cinco handlers de `src/server/`) e, para
 uma loja por pedido, `plano-manutencao-r2/src/server/listar-planos.ts`.
+
+## Padrões de cabeçalho
+
+### 25. Toda coluna de tabela tem dica: o que ela mostra e, se for calculada, a conta
+
+Cada coluna de tabela do módulo tem uma **dica no título** que diz o que ela mostra. Se o valor
+é calculado, a dica traz também a **conta**, curta e fácil de entender. Quem abre a tela não
+precisa adivinhar o que é “Média/dia” ou “Desvio”.
+
+- **Vale para todas as colunas**: no `DataReport` (lista e árvore), em tabela simples dentro de
+  diálogo ou cartão, e no título do **grupo de colunas** quando o grupo tem sentido próprio
+  (ex.: “Ano anterior”). Coluna óbvia (Loja, Data) também leva dica, mesmo que de uma linha.
+- **O que escrever**:
+  - **uma frase** com o que a coluna mostra, nas palavras de quem usa a tela, sem nome de
+    campo, tabela ou API: “Consumo de energia lançado no dia, em kWh.”;
+  - **a conta**, quando há uma, depois de “Conta:”, com os nomes das colunas **como aparecem
+    na tela**: “Conta: Consumo do mês ÷ dias com leitura.”,
+    “Conta: (Realizado − Meta) ÷ Meta × 100.”;
+  - a **unidade** e a **origem**, quando não são óbvias (“vem da fatura”, “do Maestro”);
+  - o que a **cor** ou o **sinal** quer dizer, quando a coluna usa cor (“vermelho = acima da
+    meta”);
+  - **curta**: uma ou duas linhas (~150 caracteres). O detalhe e as exceções vão para a FAQ.
+- **Como fazer no `DataReport`**: o SDK não tem uma prop de dica no cabeçalho, mas o `header`
+  aceita um componente, e a própria doc do `meta.label` prevê o “cabeçalho com tooltip”. O título
+  vai dentro do `Dica` (padrão 2: a dica só aparece com mouse), e o **`meta.label`** leva o nome
+  em texto. Sem ele, o menu de colunas mostra o `id` (`media_dia`) no lugar do nome:
+
+  ```tsx
+  // Título da coluna com a dica (padrão 25). A dica só aparece com mouse (padrão 2).
+  const comDica = (titulo: string, dica: string) => () => (
+    <Dica content={dica}>
+      <span className="[@media(hover:hover)]:cursor-help">{titulo}</span>
+    </Dica>
+  )
+
+  const colunas: ColumnDef<Linha>[] = [
+    {
+      accessorKey: 'mediaDia',
+      header: comDica('Média/dia', 'Consumo médio por dia. Conta: Consumo do mês ÷ dias com leitura.'),
+      meta: { label: 'Média/dia', calculadora: 'numero' },
+    },
+  ]
+  ```
+
+  Grade muito grande, que já usa a `DicaDaGrade` (uma dica para a grade toda, por `data-dica`):
+  o título leva o texto em `data-dica`, como em `dashboard-preco/src/components/AbaComparativos.tsx`
+  (`tituloComDica`). A referência da `DicaDaGrade` é a do `dashboard-contas` (padrão 16).
+- **No celular não há dica** (padrão 2): a FAQ explica **cada coluna** e cada conta, numa seção
+  própria (“O que é cada coluna”). O mais prático é escrever os textos **uma vez**, numa
+  constante do módulo, usada pela coluna e pela FAQ, assim as duas não ficam diferentes.
+- **Teste** no `gia dev`: passe o mouse em cada título e confira o texto; abra o menu de colunas
+  e veja os nomes (não os `id`s); no celular, confira que a FAQ cobre as colunas.
+- **Fora deste padrão**: o Excel do Exportar e o PDF (padrão 17). Os cards de totais já têm a dica
+  deles (padrão 3).
+- **Módulo existente**: as dicas entram na **próxima versão** dele (vai no `CHANGELOG.md`), não
+  numa versão já entregue.
+
+Referência: `dashboard-preco` 0.1.1 (`tituloComDica` em `src/components/AbaComparativos.tsx`) e,
+para o `meta.label`, `dashboard-plano-adega/src/colunas-do-plano.tsx`.
