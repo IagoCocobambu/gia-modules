@@ -10,7 +10,9 @@ do DW (`acompanhamento_consumos`).
   quadros **Água - Mensal** (consumo, dias do mês, m³/dia e faturamento de cada mês; gráfico com
   o faturamento em colunas ao fundo e o m³/dia em linha suave) e **Água - Diário** / **Gás Coz -
   Diário** (leitura anterior, leitura atual, consumo e faturamento de cada dia; gráfico de
-  colunas consumo | faturamento), com as mesmas contas, cores e referências do legado. Falta só
+  colunas consumo | faturamento), com as mesmas contas, cores e referências do legado — menos o erro do legado que, sem os dias
+  carregados, mostrava o consumo do mês × dias (aqui o consumo é sempre a soma dos dias) — e números
+  com 2 casas (decisão do usuário). Falta só
   o faturamento por dia (P5). `DadosDiario.tsx`; o `GraficoMensal` ganhou `fundo` (colunas com
   eixo à direita, atrás ou ao lado) e `legado` (grade tracejada, canto reto, linha suave,
   legenda embaixo).

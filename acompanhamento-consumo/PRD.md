@@ -65,7 +65,10 @@ e o evento da auditoria (padrão 13). Homologação e produção usam o mesmo DW
     último dia do mês anterior, senão 0 —, leitura atual, consumo vazio = 0, faturamento;
     gráfico de colunas consumo | faturamento). Cor contra as referências `agua_mensal`,
     `agua_diario` e `gas_cozinha_diario` (padrões 25/25/115) com a tolerância `heatmap_*`, na
-    regra do legado (diferença < tolerância = sem cor). Ainda não bate: o **faturamento por
+    regra do legado (diferença < tolerância = sem cor). Diferenças decididas pelo usuário (11/12/2026): consumo do mês = soma dos dias sempre — a tela
+    do legado, sem os dias carregados, lê o total do resumo como média por dia e mostra total ×
+    dias (232,85 m³ virava 7.218,35 m³) —, e números com 2 casas (o legado mostra até 3, e
+    `7,511` parecia sete mil). Ainda não bate: o **faturamento por
     dia** (o legado lê a API `total-daily` do DW; sem fonte no módulo até a P5 — coluna "—",
     gráfico sem a barra verde). As referências não aparecem nas Configurações (saíram em 10/12):
     valem as gravadas para a loja ou o padrão.

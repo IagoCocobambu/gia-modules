@@ -17,7 +17,12 @@
 // O que ainda não bate (no PRD): o faturamento por dia. O legado o busca na API `total-daily`
 // do DW; o módulo ainda não tem essa fonte (P5), então a coluna mostra "—" e o gráfico só o
 // consumo. O faturamento do mês é o mesmo do Painel (`consumo_resumo_mensal`, até a P5).
-// Diferença de forma, não de número: tudo alinhado à esquerda (padrão 21 do workspace).
+// Diferenças do legado, decididas pelo usuário em 11/12/2026:
+// - Consumo do mês = soma dos dias, sempre. A tela do legado lê o total do resumo como se
+//   fosse média por dia e, sem os dias carregados, mostra total × dias (ex.: 232,85 m³ virava
+//   7.218,35 m³). Aqui fica o número certo.
+// - Números com 2 casas (o legado mostra até 3, e `7,511` parecia sete mil).
+// - Tudo alinhado à esquerda (padrão 21 do workspace).
 import { useMemo, useState, type ReactNode } from 'react'
 import { SegmentedControl } from '@gia-cb/ui'
 import { cn } from '@gia-cb/ui/cn'
@@ -33,8 +38,8 @@ type Quadro = 'aguaMensal' | 'aguaDiario' | 'gasDiario'
 const COR_FATURAMENTO = '#10b981'
 const COR_CONSUMO = '#f59e0b'
 
-/** Número como no legado: 2 casas no mínimo, até 3 (`1,558`). */
-const NUM = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 3 })
+/** Número com 2 casas (`7,51`): com 3, `7,511` parecia sete mil (decisão do usuário, 11/12/2026). */
+const NUM = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 const num = (v: number) => NUM.format(v)
 /** Moeda como no legado: sem faturamento, `R$ 0,00`. */
 const moeda = (v: number | null) => fmtMoeda(v ?? 0)
