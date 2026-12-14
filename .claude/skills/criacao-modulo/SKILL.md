@@ -277,7 +277,8 @@ Em resumo, para não esquecer na hora de criar:
 - nome: id do módulo em maiúsculas, `-` → `_`, mais `_EMPRESA_TESTE`
   (`conciliacao-pix` → `CONCILIACAO_PIX_EMPRESA_TESTE`);
 - em **todo** handler que cria, atualiza ou exclui, antes de qualquer acesso ao
-  banco; `envOptional`, fora do `config.secrets`;
+  banco; **fechada por padrão** (sem a variável, só a loja de teste grava; `producao`
+  libera todas); `envOptional` e **declarada no `config.secrets`**;
 - implemente junto com o **primeiro** handler que grava, não no fim.
 
 Código pronto para copiar: `references/trava-teste.md`.

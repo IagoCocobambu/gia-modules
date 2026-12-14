@@ -525,21 +525,33 @@ cuidado de quem testa.
 - **Nome da variável**: o id do módulo em maiúsculas, `-` vira `_`, mais
   `_EMPRESA_TESTE`. Ex.: `fechamento-ifood-mensal` →
   `FECHAMENTO_IFOOD_MENSAL_EMPRESA_TESTE`.
-- **Valor**: o id numérico da Empresa de teste no portal (`999.CB TECH HOMOLOG`).
+- **Fechada por padrão**: esquecer a variável nunca abre a gravação. Homologação e produção
+  dividem o banco, e a variável que ninguém cadastrou deixava a trava aberta em homologação
+  (devolutiva do time do Portal GIA ao `acompanhamento-consumo` 0.2.0, rodada 2).
 - **Comportamento**, em **todo** handler `src/server/*.ts` que grava:
-  - variável **ausente ou vazia** (produção): nada muda;
-  - **definida e a Empresa do pedido é outra**: **403**, com mensagem que começa por
-    “Este ambiente é de teste” e diz que as outras lojas podem ser consultadas, mas
-    não alteradas;
-  - **definida com valor que não é id**: recusa **toda** gravação (**503**, motivo no
-    `console.error`) — erro de configuração não abre a trava.
+  - **ausente ou vazia**: só a **loja de teste** grava; as outras, **403**. A loja de teste
+    fica fixa no código, pela chave que o módulo grava na fonte — o código da 999 lá
+    (ex.: TS2 `lab cb`, operações `999 cb`/`999 vst`), que é o mesmo em todo ambiente (o id
+    da Empresa muda de um para outro). Registre um `console.error` na recusa, dizendo que a
+    variável não está definida;
+  - **id numérico da Empresa** (homologação, `999.CB TECH HOMOLOG`): só essa Empresa grava;
+    as outras, **403**;
+  - **`producao`**: todas as lojas gravam (só em produção);
+  - **outro valor**: recusa **toda** gravação (**503**, motivo no `console.error`) — erro de
+    configuração não abre a trava.
+  - O **403** tem mensagem que começa por “Este ambiente é de teste” e diz que as outras
+    lojas podem ser consultadas, mas não alteradas.
 - **Onde**: logo depois do `requirePermission` e da checagem de escopo
   (`requireEmpresa`/`requireOperacao`), **antes de qualquer acesso ao banco** — nada de
   criar cabeçalho, ler com `FOR UPDATE` ou abrir transação antes dela. Com a chave
   pela operação, a Empresa que vale é a da operação (`op.empresaId`).
-- **Lida com `envOptional`**, **fora** do `config.secrets`: lá ela viraria
-  `secrets_required` e a instalação em produção passaria a exigi-la. A função vai
-  dentro de cada handler que grava (handler é auto-contido).
+- **Declarada no `config.secrets`** de **cada** handler que grava
+  (`export const config = { secrets: ['GIA_SERVER_DATABASE_URL', '<NOME>_EMPRESA_TESTE'] }`)
+  e lida com `envOptional`. É o `secrets_required` do `_meta.json` que o `gia install` mostra
+  ao time GIA, e é por ele que o time cadastra a variável em cada ambiente
+  (`packaging.md` §4.2–4.4): fora dele, ninguém fica sabendo dela. A Edge Function não
+  confere o `secrets_required` ao rodar; se a variável faltar, vale a trava fechada. A função
+  vai dentro de cada handler que grava (handler é auto-contido).
 - **Na tela**: a `MensagemErro` (padrão 11) mostraria o 403 como falta de acesso
   (“peça ao seu gestor”), e o gestor não tem o que liberar. No erro de gravação,
   troque título e texto pelas props `titulo` (“Ambiente de teste”) e `descricao` (a
@@ -548,18 +560,27 @@ cuidado de quem testa.
   nada. Passe a escrita para um handler ou confirme que o banco de homologação é
   separado.
 - **Documentos**:
-  - `.env.example`: a variável com o id da 999 do `gia.config.ts`;
-  - `INTEGRATION.md`: a variável (o que definir em homologação; **não** definir em
-    produção) e a ordem da instalação: trava no ar → só então criar tabela ou dar o
-    GRANT de escrita → teste na 999;
+  - `.env.example`: a variável com o id da 999 do `gia.config.ts` e os quatro valores;
+  - `INTEGRATION.md`: a variável (homologação: o id da 999; produção: `producao`) e a
+    ordem da instalação: trava no ar → só então criar tabela ou dar o GRANT de escrita →
+    teste na 999;
   - `PRD.md`: critério de pronto, critério de aceite e o risco “teste em homologação
     grava no banco real”;
   - FAQ (`qa`): a pergunta sobre a recusa “Este ambiente é de teste”.
 - No `.env` local, deixe a variável com a 999 sempre que o banco for de verdade.
+- **Módulo existente** (trava aberta sem a variável e fora do `config.secrets`): passa para
+  esta regra na **próxima versão** dele (`CHANGELOG.md`). O `INTEGRATION.md` dessa versão
+  avisa que a produção tem de definir `producao` **antes** de instalar, senão passa a gravar
+  só na loja de teste. Para achar:
 
-Referência: `fechamento-ifood-mensal` 0.1.2 — `src/server/salvar.ts` (`travaDeTeste`),
-`src/helpers.ts` (`ehRecusaDeAmbienteDeTeste`) e o modal do Salvar em
-`src/views/FechamentoIfoodMensalView.tsx`.
+  ```bash
+  grep -rln "_EMPRESA_TESTE" */src/server
+  ```
+
+Referência: `acompanhamento-consumo` 0.2.1 — `travaDeTeste` em `src/server/gravar-*.ts`
+(fechada por padrão, loja de teste `lab cb`, `config.secrets`); para a tela,
+`fechamento-ifood-mensal` 0.1.2 — `src/helpers.ts` (`ehRecusaDeAmbienteDeTeste`) e o modal do
+Salvar em `src/views/FechamentoIfoodMensalView.tsx`.
 
 ### 13. Gravação: transação única, SQL de banco externo no pacote e virada da tela antiga
 
