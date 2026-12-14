@@ -113,7 +113,8 @@ Nenhuma no Postgres do portal. O módulo não cria tabela.
 - `acompanhamento-consumo.ler-rede` — Análise de Água com a rede inteira (só leitura). **Amplia a
   leitura além do escopo de lojas** (handlers `lojas-rede` e `analise-agua`): quem a tiver
   compara qualquer loja do DW. É conferida no módulo (`ctx.hasPermission`), não pelo
-  `modo: 'leitura'` do SDK, então o `gia install` não a lista (Q-03). **Nesta versão a Análise
+  `modo: 'leitura'` do SDK, então o `gia install` não a lista (Q-03; o time do Portal GIA confirmou
+  em 14/12/2026 que a solução virá do SDK e que, até lá, fica assim). **Nesta versão a Análise
   de Água está desativada** (a aba não abre), então a `.ler-rede` ainda não libera nada na tela;
   dá para atribuí-la já ou só quando a aba for liberada.
 
@@ -130,8 +131,8 @@ Não usa.
       operação).
 - [ ] **Faturamento (P5)**: tabela/visão do DW de onde sai o `Total_Pagamento`. Até lá, o
       módulo usa o faturamento guardado no resumo do mês pelo legado.
-- [ ] **Integração `gemini` no hub**: cadastrar a chave (nível pago) antes de liberar o envio
-      de faturas.
+- [x] **Integração `gemini` no hub**: cadastrada em homologação e em produção, com a chave do
+      plano pago e liberada só para o Acompanhamento de Consumo (time do Portal GIA, 14/12/2026).
 - [ ] **Data da virada**: combinar; até lá, se as duas telas gravarem o mesmo dia, vale a
       última gravação. A tela antiga grava a auditoria no mesmo formato, mas sem as
       configurações e as trocas. Depois, **desligar a tela antiga** (D25).

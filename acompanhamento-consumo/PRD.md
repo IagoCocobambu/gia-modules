@@ -222,8 +222,9 @@ Fonte: **DW**, schema `acompanhamento_consumos` (as mesmas tabelas do GIA antigo
 - **Faturamento (P5)**: enquanto a fonte direta no DW não é definida, o módulo depende do
   faturamento que o GIA antigo grava no resumo; sem o GIA antigo, os meses novos ficam sem
   faturamento.
-- **Leitura por IA**: depende da integração `gemini` no hub (nível pago — as faturas têm dado
-  de cliente/fornecedor) e do modelo escolhido; sem ela, o cadastro manual continua.
+- **Leitura por IA**: usa a integração `gemini` do hub, já cadastrada em homologação e em
+  produção com a chave do plano pago e liberada só para este módulo (14/12/2026). Fica o risco do
+  modelo sobrecarregado no Google (o reserva cobre); sem a IA, o cadastro manual continua.
 - **Modelos de fatura**: cada concessionária tem o seu layout, e modelo novo só entra numa
   versão nova do módulo; layout que muda faz as faturas irem para a IA (nada quebra, só fica
   mais lento). Faltam faturas de exemplo de **energia e água** — as de 09/12/2026 são todas de
@@ -236,7 +237,7 @@ Fonte: **DW**, schema `acompanhamento_consumos` (as mesmas tabelas do GIA antigo
   faturamento**, além da meta de consumo? (exigiria coluna nova no banco, hoje fora de
   questão); (3) a meta deve mudar com a estação (verão × inverno no ar e na energia)? (4)
   quem define e revisa a meta de cada loja, e de quanto em quanto tempo?
-- **Questionamentos ao SDK em aberto**: Q-03 (leitura da rede por Empresa), Q-01 (histórico em banco externo), Q-02 (leitura de
+- **Questionamentos ao SDK em aberto**: Q-03 (leitura da rede por Empresa — procede, a solução virá do SDK, sem data; até lá fica o `hasPermission`, devolutiva de 14/12/2026), Q-01 (histórico em banco externo), Q-02 (leitura de
   arquivo por IA), Q-04 (assistente passo a passo e prévia do arquivo), Q-05 (mês vazio no `DatePicker`) e Q-06 (`FormModal` sobre `Modal` sem clique) — `docs/questionamentos-sdk/`.
   A escolha **Compra de energia** guardada no navegador usa o `createPersistedStore` do SDK,
   provisório até a resposta do `couvert/docs/questionamentos-sdk/Q-02-lembrar-ultima-loja.md`

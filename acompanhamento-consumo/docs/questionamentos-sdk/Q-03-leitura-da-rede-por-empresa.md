@@ -1,13 +1,13 @@
 # Q-03 — Leitura da rede (`.ler-rede`) em módulo cuja chave é a Empresa
 
-|                    |                                                      |
-| ------------------ | ---------------------------------------------------- |
-| Módulo             | `acompanhamento-consumo` — Acompanhamento de Consumo |
-| SDK usado          | `@gia-cb/*` `0.1.0-alpha.72`                         |
-| Data               | 08/12/2026                                           |
-| Para               | Equipe de desenvolvimento do SDK / Portal GIA        |
-| Situação           | aberto                                               |
-| Bloqueia o módulo? | não — há solução provisória (seção 6)                |
+|                    |                                                        |
+| ------------------ | ------------------------------------------------------ |
+| Módulo             | `acompanhamento-consumo` — Acompanhamento de Consumo   |
+| SDK usado          | `@gia-cb/*` `0.1.0-alpha.72`                           |
+| Data               | 08/12/2026                                             |
+| Para               | Equipe de desenvolvimento do SDK / Portal GIA          |
+| Situação           | respondido — procede; a solução virá do SDK (sem data) |
+| Bloqueia o módulo? | não — há solução provisória (seção 6)                  |
 
 ## 1. Contexto
 
@@ -78,4 +78,15 @@ registro no `_meta.json` e o aviso no `gia validate`/`gia install`.
 
 ## 8. Resposta
 
-_(em aberto)_
+**14/12/2026, time do Portal GIA (devolutiva fora da Central de Módulos).**
+
+- **Decisão**: o questionamento procede. A porta de leitura do SDK
+  (`requireOperacao(ref, { modo: 'leitura' })`) trabalha com operação, e a leitura da rede por
+  Empresa tem de vir do lado do SDK. Ainda não há versão nem proposta escolhida (seção 5).
+- **Até lá**: o módulo mantém a solução provisória da seção 6 (`ctx.hasPermission('…ler-rede')`
+  no handler `lojas-rede` e no `analise-agua`). É a resposta à pergunta 2.
+- **Em aberto**: a pergunta 1 (qual proposta e quando) e a pergunta 3 (TS2 como caminho para o
+  `loc_ref`) não foram respondidas. O questionamento continua nos riscos do `PRD.md`.
+- **O que muda no módulo agora**: nada. Quando o SDK trouxer o modo por Empresa, a decisão sai do
+  `hasPermission` e passa para ele numa versão nova (padrão 23), e o `INTEGRATION.md` deixa de
+  avisar que o `gia install` não mostra a leitura ampla.

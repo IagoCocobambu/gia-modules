@@ -361,6 +361,7 @@ Recomendações (07/12/2026) — **escolha adiada pelo usuário** (08/12/2026, �
 | ---- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Q-01 | Histórico (§16) de módulo que grava em **banco externo**                           | aberto                                                                                                        | trilha própria no DW, gravada pelo handler na mesma transação, com o usuário da sessão; `logAudit` do navegador depois de cada gravação                                                             |
 | Q-02 | Ler a fatura enviada com **IA** e pré-preencher o formulário                       | aberto                                                                                                        | handler do módulo chama um modelo **Gemini** (Google AI Studio) com a chave no hub de Credenciais (proposta B do Q-02, escolhida pelo usuário em 08/12/2026); o cadastro manual continua disponível |
+| Q-03 | Leitura da rede (`.ler-rede`) quando a chave é a **Empresa**                       | respondido em 14/12/2026 — procede; a solução virá do SDK (sem data)                                          | `hasPermission('…ler-rede')` nos handlers `lojas-rede` e `analise-agua`, mantido até o SDK ter o modo por Empresa                                                                                   |
 | Q-04 | Assistente passo a passo: componente de **etapas** e **prévia** do arquivo enviado | aberto                                                                                                        | `EtapasFaturas` e `PreviaFatura` no módulo, com o `Modal` do SDK; **Abrir a fatura** quando o navegador não mostra PDF                                                                              |
 | Q-05 | `DatePicker` no modo mês mostra o mês atual quando o campo está **vazio**          | aberto                                                                                                        | `SeletorMes`: vazio mostra **Escolher o mês**; o clique abre o `DatePicker` do SDK                                                                                                                  |
 | Q-06 | `FormModal` aberto sobre um `Modal` não recebe clique (o Radix trava o `body`)     | aberto                                                                                                        | Trocas de medidor: a lista sai da tela enquanto o formulário está aberto e volta ao salvar ou cancelar                                                                                              |
@@ -372,10 +373,12 @@ Recomendações (07/12/2026) — **escolha adiada pelo usuário** (08/12/2026, �
 Da leitura de faturas por IA (D11):
 
 - [x] Como ler: modelo **Gemini do Google AI Studio**, pelo handler (usuário, 08/12/2026).
-- [ ] **Conta do Google AI Studio**: no nível gratuito da API do Gemini, o Google pode usar o
+- [x] **Conta do Google AI Studio**: no nível gratuito da API do Gemini, o Google pode usar o
       conteúdo enviado para melhorar os produtos dele; no nível pago (com faturamento ligado),
       não. A fatura traz nome, endereço e documento do titular → usar uma chave de conta
-      **paga** (confirmar nos termos vigentes). Quem cria a chave e cadastra no hub?
+      **paga**. Feito: o time do Portal GIA cadastrou a integração `gemini` no hub, em
+      homologação e em produção, com a chave do plano pago e liberada só para este módulo
+      (14/12/2026).
 - [ ] **Qual modelo** (ex.: um Gemini Flash, mais barato e rápido, ou um Pro) — a escolher no
       teste com faturas reais das concessionárias.
 - [ ] A leitura por IA entra na **0.1.0** ou depois?
