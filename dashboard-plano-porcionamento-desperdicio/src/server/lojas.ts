@@ -18,7 +18,7 @@ import { defineHandler, HttpError, sql } from '@gia-cb/sdk/server'
 // ainda não tem o modo por Empresa: acompanhamento-consumo/docs/questionamentos-sdk/
 // Q-03-leitura-da-rede-por-empresa.md (padrão 24). Trocar quando o SDK responder.
 //
-// Nome e região (`regiaoCb`: NCO, NE, SPC, SPISE, SUL) vêm do cadastro de Empresas
+// Nome, região (`regiaoCb`: NCO, NE, SPC, SPISE, SUL) e estado (`endereco.uf`) vêm do cadastro de Empresas
 // (`ctx.empresas()`). O DW não tem o nome da loja: a loja que o cadastro não traz (fora do
 // escopo, para quem tem a `.ler-rede`) sai com o código da operação (`49 CONC`), e a tela
 // completa o nome e a região pelas RPCs da rede do portal (padrão 24).
@@ -39,6 +39,8 @@ interface LojaDoPlano {
   nome: string
   /** Regional da rede (`regiaoCb` do cadastro de Empresas); vazio = não informada. */
   regiao: string
+  /** Sigla do estado (`endereco.uf` do cadastro); vazio = não informado. */
+  uf: string
   /** Em quais planos a loja tem dado. */
   porcionamento: boolean
   desperdicio: boolean
@@ -93,7 +95,13 @@ function numeroDaLoja(nome: string): number | null {
 async function lojasDoAcesso(ctx: {
   empresaScope: () => Promise<{ all: boolean; empresaIds: number[] }>
   empresas: () => Promise<
-    Array<{ id: number; nome: string; tipoRegistro?: string; regiaoCb?: string | null }>
+    Array<{
+      id: number
+      nome: string
+      tipoRegistro?: string
+      regiaoCb?: string | null
+      endereco?: { uf?: string | null } | null
+    }>
   >
   hasPermission: (key: string) => Promise<boolean>
 }): Promise<{ todas: boolean; doEscopo: Map<number, string> }> {
@@ -114,12 +122,16 @@ export default defineHandler<Record<string, never>, Resposta>(async (ctx) => {
   const acesso = await lojasDoAcesso(ctx)
 
   // O cadastro: nome e região por número de loja (das Empresas que o portal devolve).
-  const cadastro = new Map<number, { nome: string; regiao: string }>()
+  const cadastro = new Map<number, { nome: string; regiao: string; uf: string }>()
   for (const e of await ctx.empresas()) {
     if (e.tipoRegistro && e.tipoRegistro !== 'empresa') continue
     const n = numeroDaLoja(e.nome)
     if (n !== null && !cadastro.has(n))
-      cadastro.set(n, { nome: e.nome.trim(), regiao: (e.regiaoCb ?? '').trim().toUpperCase() })
+      cadastro.set(n, {
+        nome: e.nome.trim(),
+        regiao: (e.regiaoCb ?? '').trim().toUpperCase(),
+        uf: (e.endereco?.uf ?? '').trim().toUpperCase(),
+      })
   }
 
   const [lojasDw, mesesDw] = await Promise.all([
@@ -170,6 +182,7 @@ export default defineHandler<Record<string, never>, Resposta>(async (ctx) => {
       numero: n,
       nome: '',
       regiao: cadastro.get(n)?.regiao ?? '',
+      uf: cadastro.get(n)?.uf ?? '',
       porcionamento: false,
       desperdicio: false,
       doAcesso,

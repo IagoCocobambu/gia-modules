@@ -22,8 +22,12 @@ npm run pack           # gia pack — gera o .tgz (+ Edge Functions dos handlers
 ## Peças
 
 - `src/server/lojas.ts`, `porcionamento.ts`, `desperdicio.ts` — os handlers (uma visão por chamada);
-  `visao-geral.ts` — os números e os cartões da Visão geral (período e comparação numa chamada).
-- `src/views/DashboardPlanoPorcionamentoDesperdicioView.tsx` — a tela: filtros e Visão geral.
+  `visao-geral.ts` — os números e os cartões da Visão geral (período e comparação numa chamada);
+  `comparativos.ts` — lojas × itens para a aba Comparativos.
+- `src/views/DashboardPlanoPorcionamentoDesperdicioView.tsx` — a tela: filtros e as abas Visão
+  geral e Comparativos.
+- `src/components/AbaComparativos.tsx` (+ `src/comparativos.ts`, as contas, e
+  `CartoesDoComparativo.tsx`, o resumo das colunas) — a grade das lojas lado a lado.
 - `src/components/AbaVisaoGeral.tsx` (+ `src/visao-geral.ts`, as contas) — números e cartões; cada
   cartão abre em tela cheia com `TabelaDaVisao.tsx` ou `TabelaPlana.tsx`.
 - `src/components/TabelaPorConta.tsx` — a tabela por conta e item (formato do Superset) sobre o `DataReport`.

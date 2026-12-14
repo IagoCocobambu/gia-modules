@@ -11,12 +11,13 @@
 
 Módulo **só leitura** — não cria tabela nem migration no portal e não grava nada.
 
-| Handler (`src/server/`) | Fonte                                                                                                                                                                                                                                                                                         | Acesso                    |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
-| `lojas.ts`              | as lojas (número do `loc_ref` dos `planos` dos dois schemas) e o primeiro e o último mês com dado de cada plano, até o mês atual; nome e região do cadastro de Empresas (`ctx.empresas()`), que também marca as do acesso                                                                     | `GIA_SERVER_DATABASE_URL` |
-| `porcionamento.ts`      | `plano_porcionamento.planos` + `resumo` + `indices`: por conta e item (e por loja e/ou mês, conforme a visão) as somas em Kg da Quantidade Liberada, dos aproveitamentos e dos rendimentos, e o Preço de Compra × Kg liberado (para o preço médio ponderado)                                  | `GIA_SERVER_DATABASE_URL` |
-| `desperdicio.ts`        | `plano_desperdicio.planos` + `resumo` + `indices`: por conta e item (e por loja, mês ou ano) a quantidade e o valor (quantidade × custo do cadastro do item, em todas as categorias); no Consolidado, a menor, a média e a maior perda entre as lojas da consulta, com a loja de cada extremo | `GIA_SERVER_DATABASE_URL` |
+| Handler (`src/server/`) | Fonte                                                                                                                                                                                                                                                                                                                             | Acesso                    |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| `lojas.ts`              | as lojas (número do `loc_ref` dos `planos` dos dois schemas) e o primeiro e o último mês com dado de cada plano, até o mês atual; nome, região e estado (`endereco.uf`) do cadastro de Empresas (`ctx.empresas()`), que também marca as do acesso                                                                                 | `GIA_SERVER_DATABASE_URL` |
+| `porcionamento.ts`      | `plano_porcionamento.planos` + `resumo` + `indices`: por conta e item (e por loja e/ou mês, conforme a visão) as somas em Kg da Quantidade Liberada, dos aproveitamentos e dos rendimentos, e o Preço de Compra × Kg liberado (para o preço médio ponderado)                                                                      | `GIA_SERVER_DATABASE_URL` |
+| `desperdicio.ts`        | `plano_desperdicio.planos` + `resumo` + `indices`: por conta e item (e por loja, mês ou ano) a quantidade e o valor (quantidade × custo do cadastro do item, em todas as categorias); no Consolidado, a menor, a média e a maior perda entre as lojas da consulta, com a loja de cada extremo                                     | `GIA_SERVER_DATABASE_URL` |
 | `visao-geral.ts`        | os dois schemas acima, numa chamada, para a Visão geral: as somas por loja e mês no período e na janela da comparação (mesmos meses do ano anterior, ou os meses logo antes) e, no período, por loja e item (porcionamento) ou por item, os itens com perda nas duas janelas e o valor de cada ano nos mesmos meses (desperdício) | `GIA_SERVER_DATABASE_URL` |
+| `comparativos.ts`       | os dois schemas acima, para a aba Comparativos: as somas por loja e item no período (porcionamento) ou o valor e os meses com perda por loja e item, loja e conta e loja (desperdício, `grouping sets`)                                                                                                                           | `GIA_SERVER_DATABASE_URL` |
 
 - **Fonte** (pedido do usuário em 14/12/2026): os schemas de origem dos planos,
   `plano_porcionamento` e `plano_desperdicio`, no lugar das tabelas auxiliares do Superset
@@ -81,8 +82,9 @@ Módulo **só leitura** — não cria tabela nem migration no portal e não grav
     modo de leitura por Empresa
     (`acompanhamento-consumo/docs/questionamentos-sdk/Q-03-leitura-da-rede-por-empresa.md`). A
     decisão fica nos handlers, com `ctx.hasPermission('…ler-rede')` (padrão 24), e por isso o
-    **`gia install` não mostra** que o módulo lê fora do escopo. Os quatro handlers ampliam a
-    leitura para quem tem a chave: `lojas`, `porcionamento`, `desperdicio` e `visao-geral`. Nenhum grava.
+    **`gia install` não mostra** que o módulo lê fora do escopo. Os cinco handlers ampliam a
+    leitura para quem tem a chave: `lojas`, `porcionamento`, `desperdicio`, `visao-geral` e
+    `comparativos`. Nenhum grava.
 - `dashboard-plano-porcionamento-desperdicio.exportar` — **reservada**: não libera nada (não
   precisa atribuir). Só existe porque o `gia validate` exige uma chave de ação
   (`couvert/docs/questionamentos-sdk/Q-03-permissao-modulo-so-leitura.md`).
@@ -101,7 +103,10 @@ passou de 30 s). O detalhe técnico fica no log com o prefixo
   Desde 14/12/2026 a tela segue o modelo dos dashboards de plano (Contas, Preço, Manutenção): a
   **Visão geral** com os números do topo e cartões de gráfico, e as 8 visões abrem na tela cheia
   dos cartões (`docs/artefatos/visao-geral-propostas.html`, proposta A). As tabelas só são
-  buscadas quando a tela cheia abre. Comparativos e Por índice: próximas fases.
+  buscadas quando a tela cheia abre. A aba **Comparativos**
+  (`docs/artefatos/comparativos-propostas.html`, proposta A) busca só quando é aberta. Por índice:
+  próxima fase. A lista de lojas da rede (RPC `empresas_da_rede`) passou a ler também o `estado`,
+  para as colunas por estado.
 - **Contas corrigidas em relação ao Superset** (decisões do usuário, 11/12/2026;
   `docs/conceito.md` §5):
   - o percentual de várias lojas ou meses é a soma do Kg ÷ a soma do liberado (o Superset
@@ -117,7 +122,10 @@ passou de 30 s). O detalhe técnico fica no log com o prefixo
   - acima do item (conta), só o valor em R$ é somado no desperdício.
 - Excel gerado no navegador com `exceljs` (import dinâmico).
 - `Dica` (ref. `fechamento-maestro`) e `MensagemErro` (ref. `fechamento-ifood-mensal`) são
-  cópias sem alteração (padrão 16). `EscolhaDeLojasDoPlano` é **derivada** da `EscolhaDeLojas`
+  cópias sem alteração (padrão 16). `DicaDaGrade`, `Escolha`, `janela-de-colunas.ts` e os hooks
+  `use-janela-de-colunas`, `use-cabe-o-resumo` e `use-com-hover` são cópias sem alteração das do
+  `dashboard-plano-manutencao` (iguais às do `dashboard-preco`). `CartoesDoComparativo` é próprio
+  (o `CartoesDasColunas` da Manutenção lê o faturamento), com outro nome. `EscolhaDeLojasDoPlano` é **derivada** da `EscolhaDeLojas`
   do `dashboard-plano-adega` (chave pelo número da loja, sem o agrupamento por estado), com outro
   nome.
 

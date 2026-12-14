@@ -250,3 +250,54 @@ As abas Comparativos e Por índice vêm depois, cada uma com a sua rodada de pro
   lançaram na comparação;
 - "Por loja, por mês" compara a média de todos os loja-mês das duas janelas (com o par, a
   variação seria a mesma do valor).
+
+## 12. Aba Comparativos (fase 2, 14/12/2026)
+
+A comparação **entre as lojas selecionadas**, item a item, no modelo da aba Comparativos dos
+Dashboards de Contas, Preço e Manutenção. Cinco propostas com dados reais (jan–nov/2026, 82 lojas
+no porcionamento e 92 em desperdícios) em `docs/artefatos/comparativos-propostas.html`.
+
+| Proposta                            | O que é                                                                                                                                                                                                                               |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **A — Como o modelo** (recomendada) | Árvore conta → item nas linhas; uma coluna por loja, região ou estado; Porcionamento: Kg liberado · Aproveitamento real · Δ; Desperdícios: R$ · R$ por mês · Δ; Comparar com Média/Melhor/Pior; Mostrar; Resumo das colunas num botão |
+| B — Uma medida por vez              | A grade da A com o seletor Medida (real, global, nobre, secundário, subproduto, preço real) e só a medida e o Δ                                                                                                                       |
+| C — Mapa de calor                   | Um número por loja, célula pintada; Kg, Δ e Ganho só na dica e no Exportar                                                                                                                                                            |
+| D — Com a Rede ao lado              | A + bloco e opção Rede (todas as lojas com plano), como a Média do grupo do Contas                                                                                                                                                    |
+| E — Por região, resumo aberto       | A com Colunas: Região e os cartões do Resumo das colunas abertos                                                                                                                                                                      |
+
+Contas propostas (iguais nas cinco):
+
+| Nº  | Regra                                                                                                                                                                                                                  |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CP1 | Aproveitamento real = Σ Kg aproveitado ÷ Σ Kg liberado (R1); Média = a mesma conta nas lojas selecionadas que liberaram o item; Melhor/Pior = o maior/menor % entre elas. Rede jan–nov/2026: 77,18%.                   |
+| CP2 | Δ = % da coluna − referência (p.p.); verde = aproveita mais. Degraus 0,5 / 2 / 5 / 10 p.p. (confirmado).                                                                                                               |
+| CP3 | Ganho R$ = (Kg liberado − Kg aproveitado ÷ % da referência) × Preço de Compra; abaixo de R$ 500 em branco.                                                                                                             |
+| CD1 | R$ por mês = valor ÷ meses com desperdício lançado na loja; Média = Σ valor ÷ Σ meses das lojas com perda no item (rede: R$ 6,4 mil por loja-mês); Melhor = a menor, Pior = a maior; loja sem perda no item fica fora. |
+| CD2 | Δ = R$ por mês − referência; cor pela distância relativa 5 / 10 / 25 / 50% (confirmado); Ganho R$ = Δ × meses da loja.                                                                                                 |
+| CR1 | Região e estado = as lojas somadas, pelo cadastro de Empresas.                                                                                                                                                         |
+
+Para decidir junto: os degraus da cor; os 6 loja-item com aproveitamento fora de 0–100% (viram o
+Melhor e o Pior: 394,88% e 0,00%); um mínimo para o Melhor do desperdício (a menor perda é de loja
+que lança quase nada); desperdício ÷ faturamento (precisa de outra fonte, fica para depois).
+
+**Escolha do usuário (14/12/2026):** proposta **A** (como o modelo), com:
+
+- **fora de 0–100%**: o loja-item com aproveitamento real ≤ 0% ou > 100% continua na grade (com
+  aviso) e na Média (o Kg soma), mas **não entra no Melhor nem no Pior**;
+- **mínimo para o Melhor do desperdício**: só entra a loja com perda lançada no item em **ao menos
+  metade dos meses** dela (os meses com desperdício lançado na loja, no período);
+- **degraus da cor** como propostos: 0,5 / 2 / 5 / 10 p.p. no porcionamento; 5 / 10 / 25 / 50% de
+  distância relativa em desperdícios.
+
+**Implementação (14/12/2026):** handler `comparativos` (loja × item; no desperdício, os meses com
+perda por item, conta e loja numa consulta com `grouping sets`), contas em `src/comparativos.ts`,
+tela em `src/components/AbaComparativos.tsx` e cartões em `CartoesDoComparativo.tsx` (próprio: o
+`CartoesDasColunas` da Manutenção lê o faturamento). Cópias sem alteração da Manutenção:
+`DicaDaGrade`, `Escolha`, `janela-de-colunas.ts`, `use-janela-de-colunas`, `use-cabe-o-resumo`,
+`use-com-hover`. As abas Visão geral | Comparativos ficam logo abaixo da barra de filtros, como na
+Manutenção. O handler `lojas` passou a mandar o estado (`endereco.uf`; na rede, o `estado` da RPC).
+Ao lado do Kg e do R$, o "⚠" marca o aproveitamento fora de 0–100%.
+
+**Em aberto (14/12/2026):** no porcionamento, o Melhor do total e de Carnes e Peixes fica em
+100% por lojas de volume mínimo (33, 75 e 97 liberaram de 15 a 51 kg em 2026, com o aproveitado
+igual ao liberado). Perguntado ao usuário se entra um mínimo de Kg liberado para o Melhor e o Pior.

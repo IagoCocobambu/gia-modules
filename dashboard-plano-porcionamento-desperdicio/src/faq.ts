@@ -1,4 +1,5 @@
 import type { ModuleFaq } from '@gia-cb/sdk/modules'
+import { DICA_DA_REF, dicaDoSub, TITULO_SUB, type Sub } from './comparativos'
 import { DICA_KPI, TEXTO_DESPERDICIO, TEXTO_PCT, TEXTO_PORCIONAMENTO } from './helpers'
 
 // A FAQ é o treinamento de quem usa a tela (padrão 4: sem comparar com o sistema anterior).
@@ -10,9 +11,25 @@ const linhas = (textos: Record<string, { nome: string; dica: string }>) =>
     .map((t) => `- **${t.nome}** — ${t.dica}`)
     .join('\n')
 
+/** As colunas de cada loja na aba Comparativos, com o mesmo texto das dicas (padrão 25). */
+const colunasDoComparativo = (plano: 'porcionamento' | 'desperdicio') =>
+  (['base', 'valor', 'delta', 'ganho'] as Sub[])
+    .map(
+      (sub) =>
+        `- **${TITULO_SUB[plano][sub]}** — ${dicaDoSub(plano, sub, 'a referência').replace(/\n/g, ' ')}`
+    )
+    .join('\n')
+const referenciasDoComparativo = (plano: 'porcionamento' | 'desperdicio') =>
+  (['media', 'melhor', 'pior'] as const)
+    .map(
+      (k) =>
+        `- **${k === 'media' ? 'Média' : k === 'melhor' ? 'Melhor' : 'Pior'}** — ${DICA_DA_REF[plano][k].replace(/\n/g, ' ')}`
+    )
+    .join('\n')
+
 export const faq: ModuleFaq = {
   summary:
-    'Os **Dashboards de Porcionamento e Desperdícios** mostram, por loja e por mês, o **porcionamento** das proteínas (quanto do Kg liberado virou porção e o preço real do Kg) e o **desperdício** (o que foi jogado fora, em quantidade e em R$). Escolha o **plano**, as **lojas** e o **período** e clique em **Consultar**: a **Visão geral** mostra os números do período e os gráficos, e cada gráfico abre em **tela cheia** com a tabela completa. A tela só consulta: nada é gravado.',
+    'Os **Dashboards de Porcionamento e Desperdícios** mostram, por loja e por mês, o **porcionamento** das proteínas (quanto do Kg liberado virou porção e o preço real do Kg) e o **desperdício** (o que foi jogado fora, em quantidade e em R$). Escolha o **plano**, as **lojas** e o **período** e clique em **Consultar**: a **Visão geral** mostra os números do período e os gráficos, e cada gráfico abre em **tela cheia** com a tabela completa; a aba **Comparativos** põe as lojas lado a lado, item a item, contra a média, a melhor ou a pior loja da seleção. A tela só consulta: nada é gravado.',
   sections: [
     {
       id: 'como-usar',
@@ -166,6 +183,71 @@ Passe o mouse no título de uma coluna para ver o mesmo texto na tela.
       `,
     },
     {
+      id: 'comparativos',
+      title: 'A aba Comparativos',
+      content: `
+## O que ela mostra
+
+As abas **Visão geral** e **Comparativos** ficam logo abaixo da barra de filtros. A
+**Comparativos** compara as **lojas escolhidas entre si**: o plano fica nas linhas — o **Total do
+plano** no alto e cada **conta**, que abre (na seta ou num clique na linha) nos itens dela — e
+cada loja vira uma **coluna**. **Abrir todas** abre as contas de uma vez; a busca acha uma conta
+ou um item pelo nome.
+
+## Lojas selecionadas: Média, Melhor e Pior
+
+O bloco azul, antes das lojas, traz a régua de cada linha, sempre calculada **com as lojas**
+(mesmo com as colunas por região ou estado). Linha com menos de duas lojas não tem régua (—).
+
+**Porcionamento**
+${referenciasDoComparativo('porcionamento')}
+
+**Desperdícios**
+${referenciasDoComparativo('desperdicio')}
+
+## As colunas de cada loja
+
+**Porcionamento**
+${colunasDoComparativo('porcionamento')}
+
+**Desperdícios**
+${colunasDoComparativo('desperdicio')}
+
+O **Ganho R$** de **R$ 500 ou menos** (para mais ou para menos) fica em branco: é pequeno demais
+para pesar.
+
+## As cores
+
+**Verde** = a coluna está **melhor** que a referência (aproveita mais, ou desperdiça menos);
+**vermelho** = pior; quanto mais forte, mais longe. No Porcionamento, os degraus são **0,5**, **2**,
+**5** e **10 p.p.**; em Desperdícios, a distância relativa (Δ ÷ referência) de **5%**, **10%**,
+**25%** e **50%**. Perto da referência, sem cor.
+
+## O ⚠ no aproveitamento
+
+Uma loja com o aproveitamento real **em 0% ou acima de 100%** num item tem o lançamento a
+conferir (aproveitado em branco, ou maior que o liberado). Ela aparece com **⚠**, continua na
+**Média** (o Kg soma), mas **não entra no Melhor nem no Pior** e fica sem Δ, sem cor e sem Ganho.
+A linha acima da grade diz quantos loja-item estão assim.
+
+## Os controles
+
+- **Comparar com** — a régua do Δ e do Ganho: **Média**, **Melhor** ou **Pior**. A coluna
+  escolhida fica em destaque no bloco azul.
+- **Mostrar** — **Tudo** (três colunas por loja), só o **% real** (ou o **R$/mês**), só o **Δ**,
+  ou só o **Ganho R$**.
+- **Colunas** — uma coluna por **Loja**, por **Região** ou por **Estado** (as lojas somadas).
+- **Resumo das N colunas** — um cartão por coluna, do maior Ganho R$ para o menor: o Ganho, o Δ
+  no total do plano, o item que mais pesa (ou onde a coluna mais economiza) e os números do
+  total. Abre sozinho com até 8 colunas, enquanto a grade ainda mostra umas 5 linhas; o botão o
+  abre ou fecha a qualquer momento.
+
+A linha acima da grade soma o Ganho das colunas do lado ruim (“aproveitamento abaixo da média
+das lojas em 41 colunas: R$ 1,3 mi em compra”) e avisa as lojas escolhidas sem plano no período,
+que ficam de fora. Passe o mouse numa célula para ver todos os números dela.
+      `,
+    },
+    {
       id: 'exportar',
       title: 'Exportar para o Excel',
       content: `
@@ -176,6 +258,10 @@ conta numa coluna (para filtrar e somar no Excel) e as mesmas colunas da tela. E
 itens da **busca** da tabela. No **BD Porcionamento**,
 leva as linhas que os filtros da tabela deixam. O Excel sai com a mesma permissão de ver a
 tela.
+
+Na aba **Comparativos**, o **Exportar** baixa todas as linhas do plano (abertas ou não, ou só as
+da busca), com a Média, a Melhor e a Pior e as colunas que o **Mostrar** deixa, contra a régua do
+**Comparar com**. O Δ do Porcionamento vai em pontos percentuais.
       `,
     },
     {
@@ -194,6 +280,10 @@ No celular não aparecem as dicas dos números, dos títulos e dos botões: a ex
 número está em **Os números do topo** e a de cada coluna em **O que é cada coluna**, acima. Os
 cartões ficam um embaixo do outro e a tela rola inteira; na tela cheia, a tabela rola para o
 lado e a coluna do item fica fixa.
+
+Na aba **Comparativos**, os controles viram seletores, dois por linha, e a grade continua uma
+tabela (a coluna da conta fica fixa e as lojas rolam para o lado). As colunas e as réguas estão
+explicadas em **A aba Comparativos**.
       `,
     },
   ],
@@ -212,6 +302,14 @@ lado e a coluna do item fica fixa.
         {
           q: 'A Visão geral apareceu vazia. O que houve?',
           a: 'As lojas escolhidas não têm plano lançado no período. O porcionamento tem dado desde 2024 (em 2024, de poucas lojas) e o desperdício desde 2025; o mês atual costuma ainda não ter dado. Troque o período ou as lojas e consulte de novo.',
+        },
+        {
+          q: 'Por que uma loja aparece com ⚠ na aba Comparativos?',
+          a: 'O aproveitamento real dela no item ficou em **0%** ou **acima de 100%**: o Kg aproveitado está em branco ou maior que o liberado. É lançamento a conferir. Ela continua na Média, mas não entra no Melhor nem no Pior e fica sem Δ, sem cor e sem Ganho.',
+        },
+        {
+          q: 'Em Desperdícios, por que o Melhor não é a loja com a menor perda de todas?',
+          a: 'Porque o Melhor só considera as lojas que lançaram perda no item (ou na conta) em **ao menos metade dos meses** delas. Uma loja que lançou o item uma vez só teria um R$ por mês quase zero e viraria uma régua que ninguém alcança.',
         },
         {
           q: 'Apareceu uma mensagem de erro. O que faço?',

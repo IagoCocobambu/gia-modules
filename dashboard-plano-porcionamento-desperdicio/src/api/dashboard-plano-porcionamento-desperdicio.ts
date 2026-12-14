@@ -4,6 +4,7 @@ import { useCanAccess } from '@gia-cb/sdk/permissions'
 import { createServerClient } from '@gia-cb/sdk/server-client'
 import { supabase } from '@gia-cb/sdk/supabase'
 import type {
+  ComparativosResposta,
   Consulta,
   DesperdicioResposta,
   LojasResposta,
@@ -24,11 +25,12 @@ const CHAVE = 'dashboard-plano-porcionamento-desperdicio'
 /** A linha da RPC `public.empresas_da_rede` do portal (só os campos usados). */
 interface EmpresaDaRede {
   nome_fantasia: string | null
+  estado: string | null
   regiao_cb: string | null
 }
 
 /**
- * Nome e região das Empresas da rede inteira, por número de loja — só para quem tem a
+ * Nome, região e estado das Empresas da rede inteira, por número de loja — só para quem tem a
  * `.ler-rede`. O DW guarda só o código da operação (`49 conc`), e o `ctx.empresas()` do handler
  * traz só o cadastro do acesso: a loja de fora chegaria sem nome e sem região (padrão 24, como no
  * dashboard-contas). Sem a RPC no ambiente, fica o que o handler mandou.
@@ -45,12 +47,16 @@ function useCadastroDaRede() {
         p_permissao: `${CHAVE}.ler-rede`,
       })
       if (error) throw error
-      const porNumero = new Map<number, { nome: string; regiao: string }>()
+      const porNumero = new Map<number, { nome: string; regiao: string; uf: string }>()
       for (const e of (data as unknown as EmpresaDaRede[] | null) ?? []) {
         const nome = (e.nome_fantasia ?? '').trim()
         const m = /^\s*(\d+)\s*\./.exec(nome)
         if (!m || porNumero.has(Number(m[1]))) continue
-        porNumero.set(Number(m[1]), { nome, regiao: (e.regiao_cb ?? '').trim().toUpperCase() })
+        porNumero.set(Number(m[1]), {
+          nome,
+          regiao: (e.regiao_cb ?? '').trim().toUpperCase(),
+          uf: (e.estado ?? '').trim().toUpperCase(),
+        })
       }
       return porNumero
     },
@@ -75,7 +81,9 @@ export function useLojas() {
         // O cadastro do acesso (do handler) ganha; a rede só completa a loja de fora.
         if (l.doAcesso) return l
         const c = rede.data.get(l.numero)
-        return c ? { ...l, nome: c.nome || l.nome, regiao: l.regiao || c.regiao } : l
+        return c
+          ? { ...l, nome: c.nome || l.nome, regiao: l.regiao || c.regiao, uf: l.uf || c.uf }
+          : l
       }),
     }
   }, [consulta.data, rede.data])
@@ -164,6 +172,32 @@ export function useVisaoGeral(consulta: Consulta | null, plano: Plano, modo: Mod
         plano,
         periodo: consulta!.periodo,
         comparacao,
+        lojas: consulta!.lojas,
+      }),
+    enabled: consulta !== null,
+    staleTime: Infinity,
+    gcTime: 30 * 60_000,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    retry: false,
+  })
+}
+
+/** A aba Comparativos de um plano (handler `comparativos`): lojas × itens no período. */
+export function useComparativos(consulta: Consulta | null, plano: Plano) {
+  return useQuery({
+    queryKey: [
+      CHAVE,
+      'comparativos',
+      plano,
+      consulta?.periodo.de,
+      consulta?.periodo.ate,
+      consulta?.lojas.join(','),
+    ],
+    queryFn: () =>
+      server.call<ComparativosResposta>('comparativos', {
+        plano,
+        periodo: consulta!.periodo,
         lojas: consulta!.lojas,
       }),
     enabled: consulta !== null,

@@ -15,6 +15,8 @@ export interface LojaDoPlano {
   nome: string
   /** Regional da rede (NCO, NE, SPC, SPISE, SUL); vazio = não informada. */
   regiao: string
+  /** Sigla do estado; vazio = não informado. */
+  uf: string
   porcionamento: boolean
   desperdicio: boolean
   /** Do acesso do usuário (e não só da rede, pela `.ler-rede`). */
@@ -150,3 +152,30 @@ export interface VisaoGeralDesperdicio extends VisaoGeralBase {
 }
 
 export type VisaoGeralResposta = VisaoGeralPorcionamento | VisaoGeralDesperdicio
+
+// ── Comparativos (handler `comparativos`, conceito §12) ─────────────────────
+
+export interface ItemComparadoDesperdicio {
+  loja: number
+  conta: string
+  item: string
+  medida: string
+  quantidade: number
+  valor: number
+  /** Meses com perda lançada no item. */
+  meses: number
+}
+
+export interface ComparativosResposta {
+  plano: Plano
+  /** AAAAMM. */
+  periodo: { de: number; ate: number }
+  porcionamento?: LojaItemPorcionamento[]
+  desperdicio?: {
+    itens: ItemComparadoDesperdicio[]
+    /** Meses com perda em algum item da conta. */
+    contas: Array<{ loja: number; conta: string; meses: number }>
+    /** Meses com perda em algum item. */
+    lojas: Array<{ loja: number; meses: number }>
+  }
+}

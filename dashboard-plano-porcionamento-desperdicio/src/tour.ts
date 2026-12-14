@@ -37,6 +37,14 @@ export const tour = defineTour({
       placement: 'bottom',
     },
     {
+      id: 'abas',
+      screen: '/dashboard-plano-porcionamento-desperdicio',
+      target: '[data-tour="dashboard-plano-porcionamento-desperdicio-abas"]',
+      title: 'Visão geral e Comparativos',
+      body: 'A **Visão geral** mostra os números do período e os gráficos. A **Comparativos** põe as lojas lado a lado, item a item, contra a **média**, a **melhor** ou a **pior** loja da seleção, com o **Ganho R$** de chegar lá.',
+      placement: 'bottom',
+    },
+    {
       id: 'numeros',
       screen: '/dashboard-plano-porcionamento-desperdicio',
       target: '[data-tour="dashboard-plano-porcionamento-desperdicio-visao-numeros"]',

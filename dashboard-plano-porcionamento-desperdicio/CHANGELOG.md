@@ -9,7 +9,14 @@ Primeira versão: migração do painel **Plano de Porcionamento e Desperdícios*
   os quatro números do plano com a variação contra o ano anterior ou o período anterior (mesma
   loja, mesmo mês) e os cartões de Evolução, Composição e Desempenho das lojas. As tabelas viraram
   gráficos: cada cartão abre em tela cheia com a tabela completa embaixo. Novo handler
-  `visao-geral`. A barra de abas de baixo saiu; as abas Comparativos e Por índice vêm depois.
+  `visao-geral`. A barra de abas de baixo saiu; a aba Por índice vem depois.
+- **Aba Comparativos** (14/12/2026, proposta A de `docs/artefatos/comparativos-propostas.html`):
+  o plano em árvore e uma coluna por loja, região ou estado, contra a média, a melhor ou a pior
+  loja da seleção — Kg liberado, aproveitamento real, Δ e Ganho R$ em compra no porcionamento; R$,
+  R$ por mês, Δ e Ganho R$ em desperdícios —, com o resumo das colunas em cartões e Exportar.
+  Aproveitamento fora de 0–100% fica fora do Melhor e do Pior; o Melhor do desperdício só conta a
+  loja com perda na linha em ao menos metade dos meses dela. Novo handler `comparativos`; o
+  handler `lojas` passa a mandar o estado da loja.
 - **Dois planos, oito visões** (estrutura A): o plano (Porcionamento | Desperdícios) na barra de
   filtros e as quatro visões de cada um, hoje nas telas cheias dos cartões da Visão geral. Porcionamento: Plano
   Consolidado, Plano Individual (todos os atributos, mês a mês), Plano Comparativo (todos os atributos,
