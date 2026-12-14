@@ -633,7 +633,7 @@ export function AbaValidacoes({ consulta, plano, mapaDeLojas, compacto, comTour 
           <SeloConferir n={b.conferir} de={regrasMarcadas.length} />
         </div>
         {b.casos.length > 0 && (
-          <dl className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 text-sm">
+          <dl className="grid grid-cols-[minmax(0,15rem)_minmax(0,1fr)] items-center gap-x-3 gap-y-1 text-sm">
             {regrasMarcadas
               .filter((r) => (b.porRegra[r.id] ?? 0) > 0)
               .map((r) => (
@@ -671,7 +671,11 @@ export function AbaValidacoes({ consulta, plano, mapaDeLojas, compacto, comTour 
             ) : (
               <ChevronsUpDown className="h-4 w-4" aria-hidden />
             )}
-            {aberta ? 'Ocultar os casos' : `Ver os ${plural(b.casos.length, 'caso', 'casos')}`}
+            {aberta
+              ? 'Ocultar os casos'
+              : b.casos.length === 1
+                ? 'Ver o caso'
+                : `Ver os ${b.casos.length.toLocaleString('pt-BR')} casos`}
           </Button>
         )}
       </div>

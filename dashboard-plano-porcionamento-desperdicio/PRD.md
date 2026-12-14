@@ -278,7 +278,9 @@ Detalhe e confirmações em `docs/conceito.md` §5.
       loja-mês, 371 itens no cadastro). Porcionamento: 429 de 1.009 lojas e meses com algo a
       conferir, os casos ao abrir, Cadastro com 23 itens; desperdício: Lançamentos e Cadastro;
       Excel de casos. Sem rolagem lateral em 1440 px.
-- [ ] Validações no celular e no tema escuro; larguras do padrão 19.
+- [x] Validações no celular (cartões, "Ver os casos", filtros recolhidos) e no tema escuro (1440,
+      1024 e 390 px); sem rolagem lateral em 1440, 1280, 1024, 900, 820, 768, 640 e 390 px
+      (14/12/2026).
 - [ ] Na homologação: a mesma conferência de números com uma loja e com a rede.
 
 ## 8. Fora de escopo
