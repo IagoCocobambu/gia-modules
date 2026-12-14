@@ -1,5 +1,29 @@
 # Changelog — Acompanhamento de Consumo
 
+## 0.2.1 — 14/12/2026
+
+Atualização do SDK, sem mudança de tela, banco ou permissões.
+
+- **SDK `@gia-cb/*` 0.1.0-alpha.74 → 0.1.0-alpha.77** (pedido do usuário). O que mudou e o
+  efeito aqui:
+  - alpha.75: o `nome` de `ctx.formulario()` termina na extensão do tipo real. O módulo não usa
+    `ctx.formulario()` nem `ctx.anexos` (as faturas vão em base64 para o `ler-fatura`): nada muda.
+  - alpha.76: **mais de uma rede** (Coco Bambu e Cajú Limão). `ctx.empresas()` traz a
+    `organizacao`; `ctx.credencial(id, { empresaId })` dá a credencial da rede da loja; a
+    `.ler-rede` responde pela família (`-gcb`/`-cjl`). O módulo segue só no Coco Bambu: a
+    credencial `gemini` continua sem `empresaId` e o `hasPermission('…ler-rede')` da Análise de
+    Água continua valendo (Q-03). Nenhum texto da tela cita a marca.
+  - alpha.77: filtro do catálogo do Simphony por rede (`useOrganizacaoDoCatalogo`). Não se aplica
+    (o módulo não lê catálogo).
+  - `@gia-cb/ui` ganhou `Indicador` e `EscolhaDeOrganizacoes`. Os cartões do Painel continuam os
+    do módulo: trocar pelo `Indicador` muda o visual e fica para quando for pedido.
+  - Contornos que continuam, porque o SDK não mudou essas peças: `SeletorMes` (Q-05,
+    `DatePicker` do modo mês sem `placeholder`), a lista de trocas fechando sob o formulário
+    (Q-06, `FormModal` igual) e o canto da barra de rolagem no `WidthFrame` (`dashboard-preco`
+    Q-03, `styles.css` igual).
+- Versão do manifesto (`src/module.ts`) e do `package.json` em 0.2.1. O `package-lock.json` só
+  muda nos quatro pacotes `@gia-cb`.
+
 ## 0.2.0 — 11/12/2026
 
 Recursos novos em Valores de conta e no Diário, depois da 1ª entrega. Sem mudança no banco,

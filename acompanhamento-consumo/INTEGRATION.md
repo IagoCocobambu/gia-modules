@@ -3,9 +3,13 @@
 ## 1. Identificação
 
 - **Módulo**: `acompanhamento-consumo` — Acompanhamento de Consumo
-- **Versão do pacote**: 0.2.0
+- **Versão do pacote**: 0.2.1
 - **Autor / contato**: time de tecnologia (módulos GIA)
-- **Versão do SDK usada**: `@gia-cb/*` 0.1.0-alpha.74 (fixada; era a alpha.73 até 09/12/2026)
+- **Versão do SDK usada**: `@gia-cb/*` 0.1.0-alpha.77 (fixada desde a 0.2.1, 14/12/2026; a 0.2.0
+  usava a alpha.74)
+- **Mais de uma rede (alpha.76)**: o módulo não pede liberação para outra rede. Recebe só lojas
+  do Coco Bambu, e a credencial `gemini` é pedida sem `empresaId` (a do Coco Bambu). A
+  `acompanhamento-consumo.ler-rede` passa a responder também pelas variantes `-gcb`/`-cjl`.
 - **Substitui**: a tela Acompanhamento de Consumos do GIA legado (React no UniGUI, model
   Delphi), nas **mesmas tabelas** do DW.
 
