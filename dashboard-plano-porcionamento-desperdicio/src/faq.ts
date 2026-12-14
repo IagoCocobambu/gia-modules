@@ -2,6 +2,7 @@ import type { ModuleFaq } from '@gia-cb/sdk/modules'
 import { DICA_DA_REF, dicaDoSub, TITULO_SUB, type Sub } from './comparativos'
 import { DICA_KPI, TEXTO_DESPERDICIO, TEXTO_PCT, TEXTO_PORCIONAMENTO } from './helpers'
 import { INDICES_PORCIONAMENTO } from './por-indice'
+import { REGRAS, REGRAS_DO_CADASTRO } from './validacoes'
 
 // A FAQ é o treinamento de quem usa a tela (padrão 4: sem comparar com o sistema anterior).
 // Os textos das colunas são os MESMOS das dicas dos títulos (padrão 25), de `helpers.ts`: no
@@ -26,6 +27,10 @@ const indicesDoPorcionamento = INDICES_PORCIONAMENTO.map(
     `- **${e.rotulo}** — ${e.dica}${e.bom === 0 ? ' Sem cor: nem maior nem menor é melhor.' : e.bom === 1 ? ' Maior é melhor.' : ' Menor é melhor.'}`
 ).join('\n')
 
+/** As regras da aba Validações, com o mesmo texto das dicas das colunas (padrão 25). */
+const regrasDe = (lista: { rotulo: string; curto: string; dica: string }[]) =>
+  lista.map((r) => `- **${r.rotulo}** (coluna **${r.curto}**) — ${r.dica}`).join('\n')
+
 const referenciasDoComparativo = (plano: 'porcionamento' | 'desperdicio') =>
   (['media', 'melhor', 'pior'] as const)
     .map(
@@ -36,7 +41,7 @@ const referenciasDoComparativo = (plano: 'porcionamento' | 'desperdicio') =>
 
 export const faq: ModuleFaq = {
   summary:
-    'Os **Dashboards de Porcionamento e Desperdícios** mostram, por loja e por mês, o **porcionamento** das proteínas (quanto do Kg liberado virou porção e o preço real do Kg) e o **desperdício** (o que foi jogado fora, em quantidade e em R$). Escolha o **plano**, as **lojas** e o **período** e clique em **Consultar**: a **Visão geral** mostra os números do período e os gráficos, e cada gráfico abre em **tela cheia** com a tabela completa; a aba **Comparativos** põe as lojas lado a lado, item a item, contra a média, a melhor ou a pior loja da seleção; e a **Por índice** faz o ranking das lojas em cada índice, com um gráfico ao lado. A tela só consulta: nada é gravado.',
+    'Os **Dashboards de Porcionamento e Desperdícios** mostram, por loja e por mês, o **porcionamento** das proteínas (quanto do Kg liberado virou porção e o preço real do Kg) e o **desperdício** (o que foi jogado fora, em quantidade e em R$). Escolha o **plano**, as **lojas** e o **período** e clique em **Consultar**: a **Visão geral** mostra os números do período e os gráficos, e cada gráfico abre em **tela cheia** com a tabela completa; a aba **Comparativos** põe as lojas lado a lado, item a item, contra a média, a melhor ou a pior loja da seleção; a **Por índice** faz o ranking das lojas em cada índice, com um gráfico ao lado; e a **Validações** aponta o que não fecha nos planos (somas, preços, custos, meses sem plano). A tela só consulta: nada é gravado.',
   sections: [
     {
       id: 'como-usar',
@@ -314,6 +319,57 @@ período e os meses com perda).
       `,
     },
     {
+      id: 'validacoes',
+      title: 'A aba Validações',
+      content: `
+## O que ela mostra
+
+O que **não fecha nos próprios planos**, para a loja conferir e corrigir o lançamento. Valem as
+lojas e o período da consulta e o plano escolhido na barra. **Ver** troca entre duas vistas:
+
+- **Lançamentos** — o que é **da loja**: uma linha por **mês e loja** com algo a conferir, a
+  coluna **Conferir** (“2 de 6” = 2 das 6 regras com caso; **✓ ok** = nada) e uma coluna por
+  regra com a **quantidade de casos** (**✓** quando não há). O **clique na linha** abre os casos,
+  item a item, com o que foi lançado e com o que foi comparado; **Abrir todas** abre todas.
+- **Cadastro** — o que é **do item** e se corrige uma vez só, no cadastro do plano: uma linha por
+  item, com quantos lançamentos e quantas lojas têm o problema.
+
+## As regras do Porcionamento (Lançamentos)
+
+${regrasDe(REGRAS.porcionamento)}
+
+Os Kg são somados por loja, mês e item (Coco Bambu e Vasto do mesmo número juntos).
+
+## As regras de Desperdícios (Lançamentos)
+
+${regrasDe(REGRAS.desperdicio)}
+
+## A vista Cadastro
+
+No **Porcionamento**, os itens com problema de preço, juntos:
+
+${regrasDe(REGRAS_DO_CADASTRO.porcionamento)}
+
+Em **Desperdícios**:
+
+${regrasDe(REGRAS_DO_CADASTRO.desperdicio)}
+
+O item **sem custo no cadastro** entra com **R$ 0** em toda a tela (Visão geral, Comparativos e
+Por índice). A coluna **Perda pelo custo do plano** mostra quanto essa perda daria pelo custo
+lançado no plano (quantidade × custo do plano), só como referência: ela **não entra** nos números.
+
+## Os controles
+
+- **Regras** — quais regras contam no **Conferir** e viram coluna (todas, ao abrir).
+- **Mostrar** — **Só com casos** (ao abrir) ou **Todas** as lojas e meses, inclusive os que
+  batem.
+- A busca da tabela procura loja, mês ou item.
+
+O **Mês sem plano** vale do primeiro mês da loja no período até o **mês corrente**: o mês que ainda
+está em entrega aparece enquanto o plano não chega.
+      `,
+    },
+    {
       id: 'exportar',
       title: 'Exportar para o Excel',
       content: `
@@ -333,6 +389,10 @@ Na aba **Por índice**, o **Exportar** baixa a **média das linhas** e todas as 
 tela, com a posição, o valor e o Δ média de cada índice escolhido (o Δ dos % em pontos
 percentuais) e, no Porcionamento, a marca de **pouco volume**; em Desperdícios, também o
 desperdício total no período e os meses com perda.
+
+Na aba **Validações**, o **Exportar** de **Lançamentos** baixa **um caso por linha** (mês, loja,
+regra, item, o que conferir, o valor lançado e a referência), das linhas da busca e só das regras
+marcadas. O de **Cadastro** baixa um item por linha, com as mesmas colunas da tela.
       `,
     },
     {
@@ -359,6 +419,9 @@ explicadas em **A aba Comparativos**.
 Na aba **Por índice**, cada linha vira um **cartão** com os índices um embaixo do outro. Os
 controles ficam em **Ajustes**, com **Ordenar por** e **Primeiro** (o maior ou o menor) no lugar
 do clique no título, e **Ver: Tabela | Gráfico** troca a tabela pelo ranking.
+
+Na aba **Validações**, cada mês e loja vira um **cartão** com as regras que têm caso; **Ver os
+casos** abre a lista, item a item. A vista **Cadastro** mostra um cartão por item.
       `,
     },
   ],
@@ -389,6 +452,14 @@ do clique no título, e **Ver: Tabela | Gráfico** troca a tabela pelo ranking.
         {
           q: 'Por que algumas lojas aparecem no fim da aba Por índice, com a marca “pouco volume”?',
           a: 'Porque liberaram menos de **10% do Kg liberado médio por linha** no período. Com tão poucos quilos, o aproveitamento não compara (uma loja com 15 kg no ano e tudo aproveitado teria 100%). Elas continuam na tabela e na média, mas ficam no **fim da ordem** e **sem cor**.',
+        },
+        {
+          q: 'Na aba Validações, por que quase toda loja tem o 4.1 Frango em “Somas”?',
+          a: 'Em muitos lançamentos do Frango, o **Aproveitamento real** já inclui o **Subproduto** (fica igual ao Global), e Nobre + Secundário não chegam a ele. A aba mostra os casos para a loja conferir o lançamento.',
+        },
+        {
+          q: 'Por que um item de desperdício aparece com R$ 0?',
+          a: 'O item está com **custo zerado no cadastro** do plano, e a perda é sempre valorizada pelo custo do cadastro. A aba **Validações**, em **Ver: Cadastro**, lista esses itens e quanto a perda daria pelo custo lançado no plano. A correção é no cadastro.',
         },
         {
           q: 'Em Desperdícios, por que o Melhor não é a loja com a menor perda de todas?',

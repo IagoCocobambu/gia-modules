@@ -14,6 +14,7 @@ import type {
   VisaoGeralResposta,
   VisaoPorcionamento,
   Plano,
+  ValidacoesResposta,
 } from '../types'
 import { janelaDeComparacao } from '../visao-geral'
 
@@ -196,6 +197,32 @@ export function useComparativos(consulta: Consulta | null, plano: Plano) {
     ],
     queryFn: () =>
       server.call<ComparativosResposta>('comparativos', {
+        plano,
+        periodo: consulta!.periodo,
+        lojas: consulta!.lojas,
+      }),
+    enabled: consulta !== null,
+    staleTime: Infinity,
+    gcTime: 30 * 60_000,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    retry: false,
+  })
+}
+
+/** A aba Validações de um plano (handler `validacoes`): o que não fecha nos planos do período. */
+export function useValidacoes(consulta: Consulta | null, plano: Plano) {
+  return useQuery({
+    queryKey: [
+      CHAVE,
+      'validacoes',
+      plano,
+      consulta?.periodo.de,
+      consulta?.periodo.ate,
+      consulta?.lojas.join(','),
+    ],
+    queryFn: () =>
+      server.call<ValidacoesResposta>('validacoes', {
         plano,
         periodo: consulta!.periodo,
         lojas: consulta!.lojas,

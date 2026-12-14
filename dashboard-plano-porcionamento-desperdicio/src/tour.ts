@@ -41,7 +41,7 @@ export const tour = defineTour({
       screen: '/dashboard-plano-porcionamento-desperdicio',
       target: '[data-tour="dashboard-plano-porcionamento-desperdicio-abas"]',
       title: 'As abas',
-      body: 'A **Visão geral** mostra os números do período e os gráficos. A **Comparativos** põe as lojas lado a lado, item a item, contra a **média**, a **melhor** ou a **pior** loja da seleção, com o **Ganho R$** de chegar lá. A **Por índice** faz o ranking das lojas em cada índice, com os **piores primeiro** e um gráfico ao lado.',
+      body: 'A **Visão geral** mostra os números do período e os gráficos. A **Comparativos** põe as lojas lado a lado, item a item, contra a **média**, a **melhor** ou a **pior** loja da seleção, com o **Ganho R$** de chegar lá. A **Por índice** faz o ranking das lojas em cada índice, com os **piores primeiro** e um gráfico ao lado. A **Validações** aponta o que não fecha nos planos: por mês e loja, e os itens a corrigir no cadastro.',
       placement: 'bottom',
     },
     {

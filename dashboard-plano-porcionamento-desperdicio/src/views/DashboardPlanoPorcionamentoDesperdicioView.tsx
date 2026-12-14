@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import { BarChart3, ChefHat, Columns3, ListOrdered, Lock } from 'lucide-react'
+import { BarChart3, ChefHat, ClipboardCheck, Columns3, ListOrdered, Lock } from 'lucide-react'
 import {
   EmptyState,
   Spinner,
@@ -14,6 +14,7 @@ import { useCanAccessState } from '@gia-cb/sdk/permissions'
 import { useLojas, useVisaoGeral } from '../api/dashboard-plano-porcionamento-desperdicio'
 import { AbaComparativos } from '../components/AbaComparativos'
 import { AbaPorIndice } from '../components/AbaPorIndice'
+import { AbaValidacoes } from '../components/AbaValidacoes'
 import { AbaVisaoGeral } from '../components/AbaVisaoGeral'
 import { FiltrosBar } from '../components/FiltrosBar'
 import { MensagemErro } from '../components/MensagemErro'
@@ -25,12 +26,12 @@ import type { Consulta, LojaDoPlano, ModoDeComparacao, Plano } from '../types'
 // Manutenção): barra de filtros (plano, período, lojas) → a Visão geral do plano, com os números
 // do topo e os cartões de gráfico. Cada cartão abre em tela cheia com a tabela completa embaixo —
 // as tabelas que até a 0.1.0 de 14/12 eram as abas da barra de baixo. Em cima, as abas Visão
-// geral e Comparativos (conceito §12, proposta A); a Por índice vem na próxima fase.
+// geral, Comparativos (conceito §12), Por índice (§13) e Validações (§14).
 
 /** Abaixo desta largura da área (px), o layout de celular (padrão 19). */
 const LARGURA_COMPACTA = 768
 
-type Aba = 'visao' | 'comparativos' | 'porIndice'
+type Aba = 'visao' | 'comparativos' | 'porIndice' | 'validacoes'
 
 const ORIGEM: Record<string, string> = {
   lojas: 'Lojas do plano',
@@ -91,7 +92,7 @@ export function DashboardPlanoPorcionamentoDesperdicioView() {
     return true
   }
 
-  // O erro da Visão geral fica na aba dela; a Comparativos e a Por índice mostram o seu.
+  // O erro da Visão geral fica na aba dela; as outras abas mostram o seu.
   const erro = lojasQuery.error ?? (aba === 'visao' ? query.error : null)
   const tentarDeNovo = () => {
     if (lojasQuery.isError) void lojasQuery.refetch()
@@ -222,6 +223,10 @@ export function DashboardPlanoPorcionamentoDesperdicioView() {
                       <ListOrdered className="hidden h-4 w-4 sm:block" aria-hidden />
                       Por índice
                     </Tabs.Trigger>
+                    <Tabs.Trigger value="validacoes" className="px-2 sm:px-3">
+                      <ClipboardCheck className="hidden h-4 w-4 sm:block" aria-hidden />
+                      Validações
+                    </Tabs.Trigger>
                   </Tabs.List>
                 </Tabs>
               </div>
@@ -233,6 +238,16 @@ export function DashboardPlanoPorcionamentoDesperdicioView() {
                   q={query}
                   modo={modo}
                   onModo={setModo}
+                  mapaDeLojas={mapaDeLojas}
+                  compacto={compacto}
+                  comTour
+                />
+              ) : aba === 'validacoes' ? (
+                <AbaValidacoes
+                  // Outra pesquisa ou outro plano: a aba recomeça (Lançamentos, todas as regras).
+                  key={`${plano}|${consulta.periodo.de}|${consulta.periodo.ate}|${consulta.lojas.join(',')}`}
+                  consulta={consulta}
+                  plano={plano}
                   mapaDeLojas={mapaDeLojas}
                   compacto={compacto}
                   comTour

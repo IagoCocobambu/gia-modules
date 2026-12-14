@@ -24,6 +24,13 @@ Primeira versão: migração do painel **Plano de Porcionamento e Desperdícios*
   desperdícios —, com a média das linhas fixa, o gráfico do índice que ordena, Mostrar valor ou
   Δ média e Exportar. Abre com os piores primeiro; a loja com menos de 10% do Kg liberado médio
   vai para o fim, sem cor. Usa a consulta dos Comparativos (sem handler novo).
+- **Aba Validações** (14/12/2026, proposta E de `docs/artefatos/validacoes-propostas.html`): o
+  que não fecha nos próprios planos. **Lançamentos**: uma linha por mês e loja, uma coluna por
+  regra e os casos ao clicar — somas de Kg, aproveitado maior que o liberado, liberado sem
+  aproveitamento, sem preço, preço fora da curva e mês sem plano no porcionamento; mês fora da
+  curva e mês sem plano em desperdícios. **Cadastro**: os itens de desperdício sem custo (entram
+  com R$ 0) ou com o custo do plano longe do cadastro, e os itens do porcionamento com problema de
+  preço. Novo handler `validacoes`.
 - **Dois planos, oito visões** (estrutura A): o plano (Porcionamento | Desperdícios) na barra de
   filtros e as quatro visões de cada um, hoje nas telas cheias dos cartões da Visão geral. Porcionamento: Plano
   Consolidado, Plano Individual (todos os atributos, mês a mês), Plano Comparativo (todos os atributos,

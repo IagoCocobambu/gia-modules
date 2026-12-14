@@ -179,3 +179,53 @@ export interface ComparativosResposta {
     lojas: Array<{ loja: number; meses: number }>
   }
 }
+
+// ── Validações (handler `validacoes`, conceito §14) ─────────────────────────
+
+/** Uma loja × mês × item do porcionamento com algo a conferir (as somas já com CB e VST). */
+export interface LinhaValidacaoPorcionamento {
+  loja: number
+  /** AAAAMM. */
+  mes: number
+  item: string
+  liberado: number
+  real: number
+  global: number
+  nobre: number
+  secundario: number
+  subproduto: number
+  /** Preço de compra (média ponderada pelo liberado); `null` sem preço. */
+  preco: number | null
+  /** Kg liberado sem preço de compra. */
+  liberadoSemPreco: number
+  /** Mediana do preço do item nas lojas e meses da consulta. */
+  mediana: number | null
+}
+
+/** Um item de desperdício com algo a conferir no cadastro. */
+export interface ItemDoCadastro {
+  conta: string
+  item: string
+  medida: string
+  custoCadastro: number
+  /** Lançamentos (loja × mês) com perda no item. */
+  linhas: number
+  lojas: number
+  quantidade: number
+  /** Quantidade × custo lançado no plano. */
+  valorPeloPlano: number
+  /** Lançamentos com o custo do plano abaixo da metade ou acima do dobro do cadastro. */
+  divergentes: number
+  lojasDivergentes: number
+  medianaDoPlano: number | null
+}
+
+export interface ValidacoesResposta {
+  plano: Plano
+  /** AAAAMM. */
+  periodo: { de: number; ate: number }
+  /** Os meses com plano de cada loja; no desperdício, com a perda do mês. */
+  meses: Array<{ loja: number; mes: number; valor: number }>
+  porcionamento?: LinhaValidacaoPorcionamento[]
+  cadastro?: ItemDoCadastro[]
+}

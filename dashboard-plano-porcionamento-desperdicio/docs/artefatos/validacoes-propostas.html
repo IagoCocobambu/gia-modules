@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Dashboards de Porcionamento e Desperdícios — aba Validações: propostas</title>
+<style>      :root {
+        --page: oklch(0.945 0.006 250);
+        --card: oklch(1 0 0);
+        --ink: oklch(0.18 0.02 250);
+        --ink2: oklch(0.45 0.02 250);
+        --rule: oklch(0.89 0.008 250);
+        --pri: oklch(0.5 0.21 261);
+        --ok: oklch(0.48 0.13 150);
+        --no: oklch(0.52 0.2 25);
+        --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        color-scheme: light;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme='light']) {
+          --page: oklch(0.1 0.015 250);
+          --card: oklch(0.16 0.02 250);
+          --ink: oklch(0.97 0.005 250);
+          --ink2: oklch(0.74 0.02 250);
+          --rule: oklch(0.28 0.02 250);
+          --pri: oklch(0.74 0.15 260);
+          --ok: oklch(0.76 0.14 150);
+          --no: oklch(0.75 0.16 25);
+          color-scheme: dark;
+        }
+      }
+      :root[data-theme='dark'] {
+        --page: oklch(0.1 0.015 250);
+        --card: oklch(0.16 0.02 250);
+        --ink: oklch(0.97 0.005 250);
+        --ink2: oklch(0.74 0.02 250);
+        --rule: oklch(0.28 0.02 250);
+        --pri: oklch(0.74 0.15 260);
+        --ok: oklch(0.76 0.14 150);
+        --no: oklch(0.75 0.16 25);
+        color-scheme: dark;
+      }
+      /* Tokens do tema do portal nas amostras (claro / escuro). */
+      .tl {
+        --bg: oklch(0.965 0.005 250);
+        --sf: oklch(1 0 0);
+        --fg: oklch(0.18 0.02 250);
+        --mu: oklch(0.955 0.006 250);
+        --mf: oklch(0.535 0.02 250);
+        --bd: oklch(0.925 0.008 250);
+        --p: oklch(0.55 0.21 261);
+        --pf: oklch(0.99 0 0);
+        --su: oklch(0.6 0.15 150);
+        --de: oklch(0.58 0.21 25);
+        --wa: oklch(0.66 0.16 60);
+        color-scheme: light;
+      }
+      .td {
+        --bg: oklch(0.13 0.015 250);
+        --sf: oklch(0.175 0.02 250);
+        --fg: oklch(0.96 0.005 250);
+        --mu: oklch(0.23 0.02 250);
+        --mf: oklch(0.665 0.02 250);
+        --bd: oklch(0.29 0.02 250);
+        --p: oklch(0.68 0.18 260);
+        --pf: oklch(0.15 0.02 250);
+        --su: oklch(0.72 0.16 150);
+        --de: oklch(0.7 0.18 25);
+        --wa: oklch(0.8 0.15 70);
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--page);
+        color: var(--ink);
+        font: 15px/1.5 var(--font);
+      }
+      .w {
+        max-width: 1360px;
+        margin: 0 auto;
+        padding: 32px 16px 64px;
+      }
+      h1 {
+        font-size: 26px;
+        line-height: 1.2;
+        margin: 0 0 6px;
+      }
+      .lead {
+        color: var(--ink2);
+        margin: 0 0 14px;
+        max-width: 100ch;
+      }
+      .regua {
+        background: var(--card);
+        border: 1px solid var(--rule);
+        border-radius: 14px;
+        padding: 16px 20px;
+        margin: 0 0 24px;
+        font-size: 14px;
+      }
+      .regua h2 {
+        margin: 0 0 6px;
+        font-size: 16px;
+      }
+      .regua ul {
+        margin: 0;
+        padding-left: 18px;
+      }
+      .prop {
+        background: var(--card);
+        border: 1px solid var(--rule);
+        border-radius: 14px;
+        padding: 20px;
+        margin: 0 0 24px;
+      }
+      .prop.rec {
+        border: 2px solid var(--pri);
+      }
+      .prop h2 {
+        margin: 0;
+        font-size: 18px;
+      }
+      .what {
+        color: var(--ink2);
+        margin: 4px 0 14px;
+        max-width: 110ch;
+      }
+      .tag {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 1px 8px;
+        border-radius: 999px;
+        background: color-mix(in oklab, var(--pri) 14%, transparent);
+        color: var(--pri);
+        margin-left: 8px;
+        vertical-align: 2px;
+      }
+      .meta {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 8px 20px;
+        margin-top: 14px;
+        font-size: 14px;
+      }
+      .meta b {
+        display: block;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--ink2);
+      }
+      .pro {
+        color: var(--ok);
+      }
+      .con {
+        color: var(--no);
+      }
+      .temas {
+        display: grid;
+        gap: 10px;
+      }
+      .linha-temas {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(0, 390px));
+        gap: 10px;
+        align-items: start;
+      }
+      .amostra {
+        border-radius: 10px;
+        padding: 12px;
+        background: var(--bg);
+        color: var(--fg);
+        overflow: hidden;
+        min-width: 0;
+        font-size: 13px;
+      }
+      .rot {
+        font-size: 11px;
+        color: var(--mf);
+        margin: 0 0 6px;
+      }
+      /* Abas do painel (Tabs do SDK). */
+      .abas {
+        display: inline-flex;
+        gap: 2px;
+        padding: 3px;
+        border-radius: 8px;
+        background: var(--mu);
+        margin: 0 0 10px;
+      }
+      .abas span {
+        padding: 4px 12px;
+        border-radius: 6px;
+        font-size: 12px;
+        color: var(--mf);
+        white-space: nowrap;
+      }
+      .abas span.on {
+        background: var(--sf);
+        color: var(--fg);
+        font-weight: 600;
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+      }
+      .ctl {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 14px;
+        margin: 0 0 8px;
+        font-size: 12px;
+      }
+      .ctl .grp {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--mf);
+      }
+      .pills {
+        display: inline-flex;
+        border: 1px solid var(--bd);
+        border-radius: 8px;
+        padding: 2px;
+        gap: 2px;
+        background: var(--sf);
+      }
+      .pills span {
+        padding: 2px 9px;
+        border-radius: 6px;
+        color: var(--mf);
+        white-space: nowrap;
+      }
+      .pills span.on {
+        background: var(--p);
+        color: var(--pf);
+        font-weight: 600;
+      }
+      .sel {
+        border: 1px solid var(--bd);
+        border-radius: 8px;
+        padding: 4px 10px;
+        background: var(--sf);
+        color: var(--fg);
+        font-size: 12px;
+        white-space: nowrap;
+      }
+      .sel::after {
+        content: ' ⌄';
+        color: var(--mf);
+      }
+      .resumo {
+        margin-left: auto;
+        color: var(--mf);
+      }
+      .resumo b {
+        color: var(--fg);
+      }
+      .rep {
+        border: 1px solid var(--bd);
+        background: var(--sf);
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      .rep-bar {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        padding: 8px 10px;
+        border-bottom: 1px solid var(--bd);
+        font-size: 12px;
+      }
+      .rep-bar .tt {
+        font-weight: 600;
+        font-size: 13px;
+      }
+      .rep-bar .sp {
+        margin-left: auto;
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .ico {
+        border: 1px solid var(--bd);
+        border-radius: 6px;
+        padding: 1px 7px;
+        color: var(--mf);
+      }
+      .rol {
+        overflow-x: auto;
+      }
+      table {
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: 12px;
+        width: max-content;
+        min-width: 100%;
+      }
+      th,
+      td {
+        padding: 4px 8px;
+        text-align: left;
+        white-space: nowrap;
+        border-bottom: 1px solid var(--bd);
+      }
+      th {
+        font-weight: 600;
+        color: var(--mf);
+        font-size: 11px;
+        background: var(--sf);
+      }
+      thead tr:first-child th {
+        color: var(--fg);
+        border-bottom: 0;
+        padding-bottom: 0;
+      }
+      th.g {
+        border-left: 1px solid var(--bd);
+      }
+      td.g {
+        border-left: 1px solid var(--bd);
+      }
+      .ref {
+        color: var(--p) !important;
+      }
+      .fix {
+        position: sticky;
+        left: 0;
+        background: var(--sf);
+        z-index: 1;
+        min-width: 210px;
+        max-width: 230px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      tr.cat td {
+        background: color-mix(in oklab, var(--mu) 70%, var(--sf));
+        font-weight: 600;
+      }
+      tr.cat td.fix {
+        background: color-mix(in oklab, var(--mu) 70%, var(--sf));
+      }
+      tr.tot td {
+        background: color-mix(in oklab, var(--p) 7%, var(--sf));
+        font-weight: 600;
+      }
+      tr.tot td.fix {
+        background: color-mix(in oklab, var(--p) 7%, var(--sf));
+      }
+      .it {
+        padding-left: 26px;
+      }
+      .n {
+        font-variant-numeric: tabular-nums;
+      }
+      .mf {
+        color: var(--mf);
+        font-weight: 400;
+      }
+      .q {
+        color: var(--mf);
+        font-size: 11px;
+      }
+      /* Tons da distância: a favor (abaixo da referência) e contra (acima). */
+      .f1 {
+        background: color-mix(in oklab, var(--su) 10%, transparent);
+        color: var(--su);
+      }
+      .f2 {
+        background: color-mix(in oklab, var(--su) 20%, transparent);
+        color: var(--su);
+      }
+      .f3 {
+        background: color-mix(in oklab, var(--su) 32%, transparent);
+        color: var(--su);
+      }
+      .f4 {
+        background: var(--su);
+        color: var(--pf);
+        font-weight: 600;
+      }
+      .c1 {
+        background: color-mix(in oklab, var(--de) 10%, transparent);
+        color: var(--de);
+      }
+      .c2 {
+        background: color-mix(in oklab, var(--de) 20%, transparent);
+        color: var(--de);
+      }
+      .c3 {
+        background: color-mix(in oklab, var(--de) 32%, transparent);
+        color: var(--de);
+      }
+      .c4 {
+        background: var(--de);
+        color: var(--pf);
+        font-weight: 600;
+      }
+      .neu {
+        color: var(--mf);
+      }
+      .leg {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+        font-size: 11px;
+        color: var(--mf);
+        padding: 6px 10px;
+        border-top: 1px solid var(--bd);
+      }
+      .leg i {
+        display: inline-block;
+        width: 22px;
+        height: 12px;
+        border-radius: 3px;
+        vertical-align: -2px;
+        margin-right: 2px;
+      }
+      .cel .ctl {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+      }
+      .cel .ctl .sel {
+        display: block;
+      }
+      .cel .resumo {
+        grid-column: 1 / -1;
+        margin: 0;
+      }
+      .cel .rep-bar > .mf,
+      .cel .rep-bar .ico {
+        display: none;
+      }
+      .cel .fix {
+        min-width: 140px;
+        max-width: 140px;
+      }
+      .mini {
+        font-size: 11px;
+        color: var(--mf);
+        margin-top: 6px;
+      }
+      .cards {
+        display: grid;
+        gap: 8px;
+      }
+      .card {
+        border: 1px solid var(--bd);
+        background: var(--sf);
+        border-radius: 10px;
+        padding: 8px 10px;
+      }
+      .card h4 {
+        margin: 0 0 4px;
+        font-size: 12px;
+      }
+      .card .row {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 12px;
+        padding: 2px 0;
+      }
+      /* Acréscimos — Dashboard de Manutenção. */
+      .ctl.cel { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+      .ctl.cel .grp:first-of-type { grid-column: 1 / -1; }
+      .btn { border: 1px solid var(--bd); border-radius: 8px; padding: 3px 10px; background: var(--sf); color: var(--fg); font-size: 12px; white-space: nowrap; }
+      p.resumo { margin: 0 0 8px; font-size: 12px; color: var(--mf); }
+      .amostra.cel { max-width: 390px; }
+      .rol { max-height: 560px; overflow: auto; }
+      .rol-cel { max-height: 440px; }
+      thead th { position: sticky; top: 0; z-index: 2; }
+      thead tr:nth-child(2) th { top: 22px; }
+      thead th.fix { z-index: 3; }
+      tr.mais td { font-style: italic; }
+      td.z { color: var(--mf); }
+      td.cal { font-weight: 600; min-width: 74px; }
+      td.cal.z { background: transparent; }
+      .cards { display: flex; gap: 8px; overflow-x: auto; margin: 0 0 8px; padding-bottom: 4px; }
+      .card { min-width: 178px; max-width: 200px; font-size: 12px; }
+      .card .ch { display: flex; justify-content: space-between; gap: 6px; }
+      .card .big { font-size: 18px; font-weight: 700; padding: 2px 6px; border-radius: 6px; display: inline-block; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+      .card .kv { display: flex; justify-content: space-between; gap: 8px; padding-top: 3px; }
+      .card .kv b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 110px; }
+
+      tr td.f1, tr.cat td.f1, tr.tot td.f1 {
+        background: color-mix(in oklab, var(--su) 10%, transparent);
+        color: var(--su);
+      }
+      tr td.f2, tr.cat td.f2, tr.tot td.f2 {
+        background: color-mix(in oklab, var(--su) 20%, transparent);
+        color: var(--su);
+      }
+      tr td.f3, tr.cat td.f3, tr.tot td.f3 {
+        background: color-mix(in oklab, var(--su) 32%, transparent);
+        color: var(--su);
+      }
+      tr td.f4, tr.cat td.f4, tr.tot td.f4 {
+        background: var(--su);
+        color: var(--pf);
+        font-weight: 600;
+      }
+      tr td.c1, tr.cat td.c1, tr.tot td.c1 {
+        background: color-mix(in oklab, var(--de) 10%, transparent);
+        color: var(--de);
+      }
+      tr td.c2, tr.cat td.c2, tr.tot td.c2 {
+        background: color-mix(in oklab, var(--de) 20%, transparent);
+        color: var(--de);
+      }
+      tr td.c3, tr.cat td.c3, tr.tot td.c3 {
+        background: color-mix(in oklab, var(--de) 32%, transparent);
+        color: var(--de);
+      }
+      tr td.c4, tr.cat td.c4, tr.tot td.c4 {
+        background: var(--de);
+        color: var(--pf);
+        font-weight: 600;
+      }
+
+.lado.ladoE{grid-template-columns:400px minmax(0,1fr)}
+.num{display:inline-block;min-width:22px}
+.lado{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:8px;align-items:start}
+.amostra.cel .lado{display:block}
+.graf{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;font-size:12px}
+.graf .gt{font-weight:600;color:var(--fg)} .graf .gs{margin-bottom:6px}
+.gb{display:grid;grid-template-columns:120px 1fr 64px;gap:6px;align-items:center;margin:3px 0}
+.gn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg)} .gv{color:var(--fg);font-variant-numeric:tabular-nums}
+.gtrk{position:relative;height:12px;background:var(--mu);border-radius:3px}
+.gtrk i{position:absolute;left:0;top:0;bottom:0;border-radius:3px}
+.gtrk i.cneg{background:color-mix(in oklch,var(--de) 70%,transparent)} .gtrk i.cpos{background:color-mix(in oklch,var(--p) 55%,transparent)}
+.gmed{position:absolute;top:-3px;bottom:-3px;border-left:2px dashed var(--fg);opacity:.55;z-index:1}
+.bar{display:block;height:4px;background:var(--mu);border-radius:2px;margin-bottom:2px}
+.bar i{display:block;height:4px;background:var(--p);border-radius:2px}
+th .un{display:block;font-weight:400;text-transform:none;font-size:10px}
+th.ord{color:var(--p)}
+.nums{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:6px 0}
+.amostra.cel .nums{grid-template-columns:1fr 1fr}
+.nums>div{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column}
+.nums b{font-size:15px;color:var(--fg)}
+.vertab{display:flex;justify-content:space-between;align-items:center;margin:6px 0}
+.pcards{display:grid;gap:6px;margin-top:6px}
+.pcard{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:8px 10px;font-size:12px}
+.pcard .kv{display:flex;justify-content:space-between}
+.amostra.cel .rep{display:none}
+.amostra.cel .lado .rep, .amostra.cel .rep:only-child{display:block}
+
+.bd{display:inline-block;border-radius:999px;padding:0 7px;font-size:11px;font-weight:600;line-height:18px;white-space:nowrap}
+.bd.ok{background:color-mix(in oklab,var(--su) 16%,transparent);color:var(--su)}
+.bd.er{background:color-mix(in oklab,var(--de) 16%,transparent);color:var(--de)}
+.bd.wa{background:color-mix(in oklab,var(--wa) 20%,transparent);color:var(--wa)}
+tr.sub td{background:color-mix(in oklab,var(--mu) 45%,var(--sf));font-size:12px}
+</style></head><body><div class="w">
+<h1>Aba Validações — 5 propostas</h1>
+<p class="lead">Pedido de 14/12/2026: validações “como nos outros dashboards”. A da Manutenção compara dois planos que devem ser iguais (Plano de Contas × Plano de Manutenção); aqui o Plano de Contas só tem as <b>compras</b> de Carnes, Peixes e Camarão, que não batem com o liberado do porcionamento (carnes: o porcionamento fica na mediana em 86% das compras, entre 33% e 164% em 80% dos casos), e nada de desperdício. Então as validações são <b>dos próprios planos</b>: lançamentos que não fecham, preço e custo fora da curva, meses sem plano. Dados reais do DW (<code>plano_porcionamento</code> e <code>plano_desperdicio</code>), jan/2026 a nov/2026, todas as lojas. Nomes de loja do cadastro de teste; a tela usa o do portal.</p>
+<div class="regua"><h2>As regras (iguais nas 5 propostas; jan–nov/2026, rede)</h2>
+<p class="mini" style="margin:0 0 6px">Todas são <b>propostas</b> a partir dos dados (pergunta de 14/12/2026): nenhuma foi combinada ainda. As tolerâncias também são para confirmar. Valem os filtros da barra (plano, lojas e período).</p>
+<b>Porcionamento</b> (912 loja-mês com plano)<ul><li><b>Rendimentos ≠ aproveitamento</b> — Nobre + Secundário ≠ Aproveitamento real, ou Real + Subproduto ≠ Global (tolerância 0,01 kg): <b>341</b> casos.</li><li><b>Aproveitado > liberado</b> — Aproveitamento real ou global maior que o Kg liberado: <b>26</b> casos.</li><li><b>Liberado sem aproveitado</b> — Kg liberado e aproveitamento real zerado: <b>6</b> casos.</li><li><b>Sem preço de compra</b> — Kg liberado e preço de compra zerado: o preço real não sai: <b>107</b> casos.</li><li><b>Preço fora da curva</b> — Preço de compra abaixo de ⅓ ou acima de 3× a mediana do item nas lojas e meses da consulta: <b>24</b> casos.</li><li><b>Mês sem plano</b> — A loja tem plano no período, mas não neste mês (depois do primeiro mês dela): <b>7</b> casos.</li></ul>
+<b>Desperdícios</b> (966 loja-mês com plano)<ul><li><b>Item sem custo no cadastro</b> (cadastro) — Perda lançada num item com custo zerado no cadastro: entra com R$ 0: <b>31.567</b> casos.</li><li><b>Custo do plano ≠ cadastro</b> (cadastro) — Custo lançado no plano abaixo da metade ou acima do dobro do custo do cadastro: <b>3.560</b> casos.</li><li><b>Mês fora da curva</b> — Perda do mês acima de 3× a mediana dos meses da loja (com 4 meses ou mais): <b>50</b> casos.</li><li><b>Mês sem plano</b> — A loja tem plano no período, mas não neste mês: <b>16</b> casos.</li></ul></div>
+<div class="regua"><h2>Para decidir junto com a proposta</h2><ul>
+<li><b>Frango</b>: os 341 casos de “Rendimentos ≠ aproveitamento” são <b>todos do 4.1 Frango</b> (341 das ~750 linhas do item): nessas linhas o Aproveitamento real já inclui o Subproduto (Real = Global). É regra do plano para o Frango ou erro de lançamento? Se for regra, o Frango sai dessa validação; se for erro, o Aproveitamento real do Frango na tela está alto nessas lojas.</li>
+<li><b>Itens sem custo</b>: 235 itens de desperdício com custo zerado no cadastro (31.567 linhas, 36% das perdas lançadas) entram com R$ 0 nos números da tela. Fica só como aviso nas Validações, ou, para esses itens, a tela passa a usar o custo lançado no plano?</li>
+<li><b>Tolerâncias</b>: preço de compra fora de ⅓–3× da mediana do item; mês de desperdício acima de 3× a mediana da loja; custo do plano fora de ½–2× do cadastro. Ficam assim?</li>
+<li><b>Mês sem plano</b>: conta só depois do primeiro mês da loja no período (loja nova não aparece). O mês corrente, ainda em entrega, entra?</li></ul></div>
+<section class="prop" id="a"><h2>A — Como na Manutenção: o mapa por mês e loja</h2><p class="what">A Validações do Dashboard de Manutenção como ela é (a proposta escolhida lá): <b>uma linha por mês e loja</b> com algo a conferir, a coluna <b>Conferir</b> (“2 de 6”) e <b>uma coluna por regra</b> com a quantidade de casos (✓ quando não há). O clique na linha abre <b>os casos</b> logo abaixo — o item, o que foi lançado e o que se esperava. Cada plano tem as regras dele: 6 no Porcionamento, 4 em Desperdícios. <code>DataReport</code> do SDK com Mês e Loja fixados.</p><div class="temas"><div class="amostra tl"><p class="rot">Porcionamento · claro · computador</p><div class="abas"><span>Visão geral</span><span>Comparativos</span><span>Por índice</span><span class="on">Validações</span></div><span class="rot" style="margin-left:8px">plano: <b>Porcionamento</b></span><div class="ctl"><span class="grp">Regras <span class="sel">6 de 6</span></span><span class="grp"><span class="pills"><span class="on">Só com casos</span><span class="">Todas</span></span></span></div><div class="rep"><div class="rep-bar"><span class="tt">Validações</span><span class="mf">jan/2026 a nov/2026 · 395 de 919 loja-mês com algo a conferir</span><span class="sp"><span class="ico">⌕</span><span class="ico">⤢</span><span class="ico">⭳ Exportar</span></span></div><div class="rol"><table><thead><tr><th class="fix">Mês</th><th class="fix">Loja</th><th class="g">Conferir</th><th class="g">Somas<span class="q un">casos</span></th><th class="g">> liberado<span class="q un">casos</span></th><th class="g">Sem aprov.<span class="q un">casos</span></th><th class="g">Sem preço<span class="q un">casos</span></th><th class="g">Preço<span class="q un">casos</span></th><th class="g">Sem plano<span class="q un">casos</span></th></tr></thead><tbody><tr><td class="fix">▾ nov/2026</td><td class="fix">99.CB PRAIA GRANDE</td><td class="g"><span class="bd er">4 de 6</span></td><td class="g"><span class="bd er">1</span></td><td class="g"><span class="bd er">1</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd er">1</span></td><td class="g"><span class="bd er">1</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr class="sub"><td></td><td colspan="99">2.7 Tilápia · lançado R$ 7,49 · mediana do item R$ 37,90</td></tr><tr class="sub"><td></td><td colspan="99">2.6 Sirigado · lançado R$ 0,00 · mediana do item R$ 88,00</td></tr><tr class="sub"><td></td><td colspan="99">2.4 Pescada Amarela · lançado 1.309,05 kg · liberado 103,10 kg</td></tr><tr class="sub"><td></td><td colspan="99">4.1 Frango · Aproveitamento real 39,63 kg · Nobre + Secundário 36,30 kg (diferença 3,33 kg)</td></tr><tr><td class="fix">▸ nov/2026</td><td class="fix">15.CB CURITIBA</td><td class="g"><span class="bd er">2 de 6</span></td><td class="g"><span class="bd er">1</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd er">2</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr><td class="fix">▸ nov/2026</td><td class="fix">81.CB TERESINA SHOPPING</td><td class="g"><span class="bd er">2 de 6</span></td><td class="g"><span class="bd er">1</span></td><td class="g"><span class="bd er">1</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr><td class="fix">▸ nov/2026</td><td class="fix">02.CB ANALIA FRANCO</td><td class="g"><span class="bd er">1 de 6</span></td><td class="g"><span class="bd er">1</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr><td class="fix">▸ nov/2026</td><td class="fix">04.CB SAO LUIS</td><td class="g"><span class="bd er">1 de 6</span></td><td class="g"><span class="bd er">1</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr><td class="fix">▸ nov/2026</td><td class="fix">05.CB LAGO SUL</td><td class="g"><span class="bd er">1 de 6</span></td><td class="g"><span class="bd er">1</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr><td class="fix">▸ nov/2026</td><td class="fix">06.CB BSB SHOPPING</td><td class="g"><span class="bd er">1 de 6</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd er">1</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr><td class="fix">▸ nov/2026</td><td class="fix">08.CB TERESINA</td><td class="g"><span class="bd er">1 de 6</span></td><td class="g"><span class="bd er">1</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr><td class="fix">▸ nov/2026</td><td class="fix">09.CB RIBEIRÃO PRETO</td><td class="g"><span class="bd er">1 de 6</span></td><td class="g"><span class="bd er">1</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr><td class="fix">▸ nov/2026</td><td class="fix">14.CB CAMPINAS</td><td class="g"><span class="bd er">1 de 6</span></td><td class="g"><span class="bd er">1</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr><td class="fix">▸ nov/2026</td><td class="fix">21.CB AGUAS CLARAS</td><td class="g"><span class="bd er">1 de 6</span></td><td class="g"><span class="bd er">1</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr><td class="fix">▸ nov/2026</td><td class="fix">23.CB MANAUS</td><td class="g"><span class="bd er">1 de 6</span></td><td class="g"><span class="bd er">1</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr class="mais"><td class="q" colspan="99">… mais 383 linhas</td></tr></tbody></table></div></div></div><div class="amostra tl"><p class="rot">Desperdícios · claro · computador</p><div class="abas"><span>Visão geral</span><span>Comparativos</span><span>Por índice</span><span class="on">Validações</span></div><span class="rot" style="margin-left:8px">plano: <b>Desperdícios</b></span><div class="ctl"><span class="grp">Regras <span class="sel">4 de 4</span></span><span class="grp"><span class="pills"><span class="on">Só com casos</span><span class="">Todas</span></span></span></div><div class="rep"><div class="rep-bar"><span class="tt">Validações</span><span class="mf">jan/2026 a nov/2026 · 981 de 982 loja-mês com algo a conferir</span><span class="sp"><span class="ico">⌕</span><span class="ico">⤢</span><span class="ico">⭳ Exportar</span></span></div><div class="rol"><table><thead><tr><th class="fix">Mês</th><th class="fix">Loja</th><th class="g">Conferir</th><th class="g">Sem custo<span class="q un">casos</span></th><th class="g">Custo ≠<span class="q un">casos</span></th><th class="g">Mês alto<span class="q un">casos</span></th><th class="g">Sem plano<span class="q un">casos</span></th></tr></thead><tbody><tr><td class="fix">▸ nov/2026</td><td class="fix">42.CB PATIO PAULISTA</td><td class="g"><span class="bd er">3 de 4</span></td><td class="g"><span class="bd wa">40</span></td><td class="g"><span class="bd wa">9</span></td><td class="g"><span class="bd er">1</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr><td class="fix">▾ nov/2026</td><td class="fix">44.CB IGUATEMI BRASILIA</td><td class="g"><span class="bd er">3 de 4</span></td><td class="g"><span class="bd wa">49</span></td><td class="g"><span class="bd wa">7</span></td><td class="g"><span class="bd er">1</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr class="sub"><td></td><td colspan="99">1.51 Pc Lagosta Cauda T4 · 1,00 KG jogados fora · custo no cadastro R$ 0,00 → entra com R$ 0 (pelo custo do plano, R$ 30,86)</td></tr><tr class="sub"><td></td><td colspan="99">1.54 Pc Lula (200g) Chapa E Fritura · 2,00 200 g jogados fora · custo no cadastro R$ 0,00 → entra com R$ 0 (pelo custo do plano, R$ 20,84)</td></tr><tr class="sub"><td></td><td colspan="99">1.67 Presunto De Peru · 1,09 KG jogados fora · custo no cadastro R$ 0,00 → entra com R$ 0</td></tr><tr class="sub"><td></td><td colspan="99">1.68 Presunto Suíno Cozido C/ Capa Gordura · 2,35 KG jogados fora · custo no cadastro R$ 0,00 → entra com R$ 0</td></tr><tr class="sub"><td></td><td colspan="99">1.92 Queijo Mussarela Bufala · 1,13 KG jogados fora · custo no cadastro R$ 0,00 → entra com R$ 0</td></tr><tr class="sub"><td></td><td colspan="99">1.124 Requeijao Cremoso Vigor · lançado R$ 83,71 · cadastro R$ 24,70</td></tr><tr><td class="fix">▸ nov/2026</td><td class="fix">80.CB TIETE</td><td class="g"><span class="bd er">3 de 4</span></td><td class="g"><span class="bd wa">30</span></td><td class="g"><span class="bd wa">12</span></td><td class="g"><span class="bd er">1</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr><td class="fix">▸ nov/2026</td><td class="fix">94.CB JUIZ DE FORA</td><td class="g"><span class="bd er">3 de 4</span></td><td class="g"><span class="bd wa">61</span></td><td class="g"><span class="bd wa">40</span></td><td class="g"><span class="bd er">1</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr><td class="fix">▸ nov/2026</td><td class="fix">02.CB ANALIA FRANCO</td><td class="g"><span class="bd er">2 de 4</span></td><td class="g"><span class="bd wa">24</span></td><td class="g"><span class="bd wa">39</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr><td class="fix">▸ nov/2026</td><td class="fix">03.CB JK</td><td class="g"><span class="bd er">2 de 4</span></td><td class="g"><span class="bd wa">31</span></td><td class="g"><span class="bd wa">9</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr><td class="fix">▸ nov/2026</td><td class="fix">05.CB LAGO SUL</td><td class="g"><span class="bd er">2 de 4</span></td><td class="g"><span class="bd wa">25</span></td><td class="g"><span class="bd wa">7</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr><td class="fix">▸ nov/2026</td><td class="fix">09.CB RIBEIRÃO PRETO</td><td class="g"><span class="bd er">2 de 4</span></td><td class="g"><span class="bd wa">23</span></td><td class="g"><span class="bd wa">26</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr><td class="fix">▸ nov/2026</td><td class="fix">13.CB MARKET PLACE</td><td class="g"><span class="bd er">2 de 4</span></td><td class="g"><span class="bd wa">22</span></td><td class="g"><span class="bd wa">23</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr><td class="fix">▸ nov/2026</td><td class="fix">15.CB CURITIBA</td><td class="g"><span class="bd er">2 de 4</span></td><td class="g"><span class="bd wa">21</span></td><td class="g"><span class="bd wa">4</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr><td class="fix">▸ nov/2026</td><td class="fix">19.CB PORTO ALEGRE</td><td class="g"><span class="bd er">2 de 4</span></td><td class="g"><span class="bd wa">45</span></td><td class="g"><span class="bd wa">35</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr><td class="fix">▸ nov/2026</td><td class="fix">20.CB ANHEMBI</td><td class="g"><span class="bd er">2 de 4</span></td><td class="g"><span class="bd wa">19</span></td><td class="g"><span class="bd wa">9</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr class="mais"><td class="q" colspan="99">… mais 969 linhas</td></tr></tbody></table></div></div><p class="mini" style="margin:6px 0 0">O “Sem custo” aparece em quase toda linha: 981 de 982 loja-mês. É um problema do <b>cadastro</b> (235 itens), não do lançamento de cada loja.</p></div><div class="amostra td"><p class="rot">Porcionamento · escuro</p><div class="abas"><span>Visão geral</span><span>Comparativos</span><span>Por índice</span><span class="on">Validações</span></div><span class="rot" style="margin-left:8px">plano: <b>Porcionamento</b></span><div class="rep"><div class="rep-bar"><span class="tt">Validações</span><span class="mf">jan/2026 a nov/2026 · 395 de 919 loja-mês com algo a conferir</span><span class="sp"><span class="ico">⌕</span><span class="ico">⤢</span><span class="ico">⭳ Exportar</span></span></div><div class="rol"><table><thead><tr><th class="fix">Mês</th><th class="fix">Loja</th><th class="g">Conferir</th><th class="g">Somas<span class="q un">casos</span></th><th class="g">> liberado<span class="q un">casos</span></th><th class="g">Sem aprov.<span class="q un">casos</span></th><th class="g">Sem preço<span class="q un">casos</span></th><th class="g">Preço<span class="q un">casos</span></th><th class="g">Sem plano<span class="q un">casos</span></th></tr></thead><tbody><tr><td class="fix">▸ nov/2026</td><td class="fix">99.CB PRAIA GRANDE</td><td class="g"><span class="bd er">4 de 6</span></td><td class="g"><span class="bd er">1</span></td><td class="g"><span class="bd er">1</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd er">1</span></td><td class="g"><span class="bd er">1</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr><td class="fix">▸ nov/2026</td><td class="fix">15.CB CURITIBA</td><td class="g"><span class="bd er">2 de 6</span></td><td class="g"><span class="bd er">1</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd er">2</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr><td class="fix">▸ nov/2026</td><td class="fix">81.CB TERESINA SHOPPING</td><td class="g"><span class="bd er">2 de 6</span></td><td class="g"><span class="bd er">1</span></td><td class="g"><span class="bd er">1</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr><td class="fix">▸ nov/2026</td><td class="fix">02.CB ANALIA FRANCO</td><td class="g"><span class="bd er">1 de 6</span></td><td class="g"><span class="bd er">1</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr><td class="fix">▸ nov/2026</td><td class="fix">04.CB SAO LUIS</td><td class="g"><span class="bd er">1 de 6</span></td><td class="g"><span class="bd er">1</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr><td class="fix">▸ nov/2026</td><td class="fix">05.CB LAGO SUL</td><td class="g"><span class="bd er">1 de 6</span></td><td class="g"><span class="bd er">1</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr class="mais"><td class="q" colspan="99">… mais 389 linhas</td></tr></tbody></table></div></div></div></div><div class="meta"><div><b>Altura na tela</b>Tabela com altura cheia; barra de controles numa linha.</div><div><b>Prós</b><span class="pro">Igual à Validações da Manutenção. Mês a mês: o caso aparece no mês em que foi lançado.</span></div><div><b>Contras</b><span class="con">Em Desperdícios, o item sem custo no cadastro repete em quase todas as linhas e esconde o que é da loja.</span></div></div></section><section class="prop" id="b"><h2>B — Indicadores por regra + lista dos casos</h2><p class="what">A barra de indicadores do padrão 3: <b>um cartão por regra</b> com a quantidade de casos; o clique no cartão <b>filtra a lista</b>. Embaixo, <b>uma linha por caso</b>: mês, loja, regra, item, o que foi lançado e o que se esperava. Era a proposta E da Manutenção.</p><div class="temas"><div class="amostra tl"><p class="rot">Porcionamento · filtro “Preço fora da curva”</p><div class="abas"><span>Visão geral</span><span>Comparativos</span><span>Por índice</span><span class="on">Validações</span></div><span class="rot" style="margin-left:8px">plano: <b>Porcionamento</b></span><div class="cards" style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr))"><div class="card"><div class="mf" style="font-size:11px">Rendimentos ≠ aproveitamento</div><span class="big c3">341</span><div class="mf" style="font-size:11px">casos</div></div><div class="card"><div class="mf" style="font-size:11px">Aproveitado > liberado</div><span class="big c3">26</span><div class="mf" style="font-size:11px">casos</div></div><div class="card"><div class="mf" style="font-size:11px">Liberado sem aproveitado</div><span class="big c3">6</span><div class="mf" style="font-size:11px">casos</div></div><div class="card"><div class="mf" style="font-size:11px">Sem preço de compra</div><span class="big c3">107</span><div class="mf" style="font-size:11px">casos</div></div><div class="card" style="outline:2px solid var(--p)"><div class="mf" style="font-size:11px">Preço fora da curva</div><span class="big c3">24</span><div class="mf" style="font-size:11px">casos</div></div><div class="card"><div class="mf" style="font-size:11px">Mês sem plano</div><span class="big c3">7</span><div class="mf" style="font-size:11px">casos</div></div></div><div class="rep"><div class="rep-bar"><span class="tt">Casos a conferir</span><span class="mf">jan/2026 a nov/2026 · 24 casos · filtro: Preço fora da curva</span><span class="sp"><span class="ico">⌕</span><span class="ico">⤢</span><span class="ico">⭳ Exportar</span></span></div><div class="rol"><table><thead><tr><th class="fix">Mês</th><th class="fix">Loja</th><th>Regra</th><th>Item</th><th>Lançado</th><th>Esperado</th></tr></thead><tbody><tr><td class="fix">nov/2026</td><td class="fix">15.CB CURITIBA</td><td><span class="bd er">Preço fora da curva</span></td><td>2.1 Bacalhau Lombo</td><td class="n">R$ 50,01</td><td class="n">R$ 170,29</td></tr><tr><td class="fix">nov/2026</td><td class="fix">15.CB CURITIBA</td><td><span class="bd er">Preço fora da curva</span></td><td>2.4 Pescada Amarela</td><td class="n">R$ 10,91</td><td class="n">R$ 57,71</td></tr><tr><td class="fix">nov/2026</td><td class="fix">99.CB PRAIA GRANDE</td><td><span class="bd er">Preço fora da curva</span></td><td>2.7 Tilápia</td><td class="n">R$ 7,49</td><td class="n">R$ 37,90</td></tr><tr><td class="fix">out/2026</td><td class="fix">10.CB MEIRELES</td><td><span class="bd er">Preço fora da curva</span></td><td>1.3 Picanha</td><td class="n">R$ 1.028,56</td><td class="n">R$ 125,35</td></tr><tr><td class="fix">out/2026</td><td class="fix">35.CB PARKSHOPPING</td><td><span class="bd er">Preço fora da curva</span></td><td>1.3 Picanha</td><td class="n">R$ 35,74</td><td class="n">R$ 125,35</td></tr><tr><td class="fix">out/2026</td><td class="fix">59.CB VITÓRIA</td><td><span class="bd er">Preço fora da curva</span></td><td>2.6 Sirigado</td><td class="n">R$ 23,60</td><td class="n">R$ 88,00</td></tr><tr><td class="fix">set/2026</td><td class="fix">35.CB PARKSHOPPING</td><td><span class="bd er">Preço fora da curva</span></td><td>4.1 Frango</td><td class="n">R$ 78,55</td><td class="n">R$ 17,63</td></tr><tr><td class="fix">set/2026</td><td class="fix">60.CB VASTO FORTALEZA</td><td><span class="bd er">Preço fora da curva</span></td><td>5.3 Salmão Fresco</td><td class="n">R$ 4.812,89</td><td class="n">R$ 50,38</td></tr><tr><td class="fix">jul/2026</td><td class="fix">35.CB PARKSHOPPING</td><td><span class="bd er">Preço fora da curva</span></td><td>2.6 Sirigado</td><td class="n">R$ 6,00</td><td class="n">R$ 88,00</td></tr><tr><td class="fix">jul/2026</td><td class="fix">46.CB SÃO JOSE DO RIO PRETO</td><td><span class="bd er">Preço fora da curva</span></td><td>3.1 Lula</td><td class="n">R$ 590,13</td><td class="n">R$ 40,04</td></tr><tr class="mais"><td class="q" colspan="99">… mais 14 linhas</td></tr></tbody></table></div></div></div><div class="amostra tl"><p class="rot">Desperdícios · sem filtro</p><div class="abas"><span>Visão geral</span><span>Comparativos</span><span>Por índice</span><span class="on">Validações</span></div><span class="rot" style="margin-left:8px">plano: <b>Desperdícios</b></span><div class="cards" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr))"><div class="card"><div class="mf" style="font-size:11px">Item sem custo no cadastro</div><span class="big ">31.567</span><div class="mf" style="font-size:11px">casos</div></div><div class="card"><div class="mf" style="font-size:11px">Custo do plano ≠ cadastro</div><span class="big ">3.560</span><div class="mf" style="font-size:11px">casos</div></div><div class="card"><div class="mf" style="font-size:11px">Mês fora da curva</div><span class="big c3">50</span><div class="mf" style="font-size:11px">casos</div></div><div class="card"><div class="mf" style="font-size:11px">Mês sem plano</div><span class="big c3">16</span><div class="mf" style="font-size:11px">casos</div></div></div><div class="rep"><div class="rep-bar"><span class="tt">Casos a conferir</span><span class="mf">jan/2026 a nov/2026 · 35.193 casos</span><span class="sp"><span class="ico">⌕</span><span class="ico">⤢</span><span class="ico">⭳ Exportar</span></span></div><div class="rol"><table><thead><tr><th class="fix">Mês</th><th class="fix">Loja</th><th>Regra</th><th>Item</th><th>Lançado</th><th>Esperado</th></tr></thead><tbody><tr><td class="fix">nov/2026</td><td class="fix">01.CB GOIANIA</td><td><span class="bd wa">Item sem custo no cadastro</span></td><td>1.121 Queijo Reino</td><td class="n">0,13 KG · R$ 0</td><td class="n">custo > R$ 0</td></tr><tr><td class="fix">nov/2026</td><td class="fix">01.CB GOIANIA</td><td><span class="bd wa">Item sem custo no cadastro</span></td><td>1.122 Queijo Gorgonzola</td><td class="n">2,00 KG · R$ 0</td><td class="n">custo > R$ 0</td></tr><tr><td class="fix">nov/2026</td><td class="fix">01.CB GOIANIA</td><td><span class="bd wa">Item sem custo no cadastro</span></td><td>2.62 Molho Carbonara</td><td class="n">4,19 KG · R$ 0</td><td class="n">custo > R$ 0</td></tr><tr><td class="fix">nov/2026</td><td class="fix">01.CB GOIANIA</td><td><span class="bd wa">Item sem custo no cadastro</span></td><td>2.64 Molho De Manga / Praiano</td><td class="n">0,12 KG · R$ 0</td><td class="n">custo > R$ 0</td></tr><tr><td class="fix">nov/2026</td><td class="fix">01.CB GOIANIA</td><td><span class="bd wa">Item sem custo no cadastro</span></td><td>3.20 Base Da Moqueca</td><td class="n">8,66 KG · R$ 0</td><td class="n">custo > R$ 0</td></tr><tr><td class="fix">nov/2026</td><td class="fix">01.CB GOIANIA</td><td><span class="bd wa">Item sem custo no cadastro</span></td><td>3.22 Caponata De Berinjela</td><td class="n">11,10 KG · R$ 0</td><td class="n">custo > R$ 0</td></tr><tr><td class="fix">nov/2026</td><td class="fix">01.CB GOIANIA</td><td><span class="bd wa">Item sem custo no cadastro</span></td><td>4.11 Purê De Batata Inglesa</td><td class="n">33,53 KG · R$ 0</td><td class="n">custo > R$ 0</td></tr><tr><td class="fix">nov/2026</td><td class="fix">01.CB GOIANIA</td><td><span class="bd wa">Item sem custo no cadastro</span></td><td>4.21 Arroz Arbório Cozido (risoto)</td><td class="n">1,40 KG · R$ 0</td><td class="n">custo > R$ 0</td></tr><tr class="mais"><td class="q" colspan="99">… mais 35.185 linhas</td></tr></tbody></table></div></div></div></div><div class="meta"><div><b>Altura na tela</b>Barra de indicadores (1 linha) + tabela.</div><div><b>Prós</b><span class="pro">Cada caso com o valor lançado e o esperado na própria linha; o cartão dá o tamanho de cada problema de relance.</span></div><div><b>Contras</b><span class="con">Lista muito longa em Desperdícios (35.193 casos, quase todos “sem custo”); o mês e a loja se repetem em muitas linhas.</span></div></div></section><section class="prop" id="c"><h2>C — Uma linha por loja no período</h2><p class="what">Sem o mês na linha: <b>uma linha por loja</b>, com o total de casos, em quantos meses e uma coluna por regra. A loja com mais casos fica no alto. O clique abre os casos da loja, já com o mês.</p><div class="temas"><div class="amostra tl"><p class="rot">Porcionamento</p><div class="abas"><span>Visão geral</span><span>Comparativos</span><span>Por índice</span><span class="on">Validações</span></div><span class="rot" style="margin-left:8px">plano: <b>Porcionamento</b></span><div class="rep"><div class="rep-bar"><span class="tt">Validações por loja</span><span class="mf">jan/2026 a nov/2026 · 67 lojas com algo a conferir</span><span class="sp"><span class="ico">⌕</span><span class="ico">⤢</span><span class="ico">⭳ Exportar</span></span></div><div class="rol"><table><thead><tr><th class="fix">Loja</th><th class="g">Casos</th><th class="g">Meses</th><th class="g">Somas</th><th class="g">> liberado</th><th class="g">Sem aprov.</th><th class="g">Sem preço</th><th class="g">Preço</th><th class="g">Sem plano</th></tr></thead><tbody><tr><td class="fix">09.CB RIBEIRÃO PRETO</td><td class="g n"><b>25</b></td><td class="g n">5</td><td class="g"><span class="bd er">3</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd er">22</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr><td class="fix">26.CB UBERLANDIA</td><td class="g n"><b>22</b></td><td class="g n">10</td><td class="g"><span class="bd er">10</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd er">12</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr><td class="fix">93.CB ITAQUERA</td><td class="g n"><b>21</b></td><td class="g n">11</td><td class="g"><span class="bd er">11</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd er">10</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr><td class="fix">94.CB JUIZ DE FORA</td><td class="g n"><b>21</b></td><td class="g n">11</td><td class="g"><span class="bd er">10</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd er">9</span></td><td class="g"><span class="bd er">2</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr><td class="fix">13.CB MARKET PLACE</td><td class="g n"><b>19</b></td><td class="g n">4</td><td class="g"><span class="bd er">4</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd er">15</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr><td class="fix">15.CB CURITIBA</td><td class="g n"><b>16</b></td><td class="g n">11</td><td class="g"><span class="bd er">11</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd er">3</span></td><td class="g"><span class="bd er">2</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr><td class="fix">81.CB TERESINA SHOPPING</td><td class="g n"><b>14</b></td><td class="g n">11</td><td class="g"><span class="bd er">11</span></td><td class="g"><span class="bd er">3</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr><td class="fix">39.CB BOTAFOGO</td><td class="g n"><b>13</b></td><td class="g n">11</td><td class="g"><span class="bd er">11</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd er">2</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr><td class="fix">34.CB GUARULHOS</td><td class="g n"><b>13</b></td><td class="g n">11</td><td class="g"><span class="bd er">11</span></td><td class="g"><span class="bd er">1</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd er">1</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr><td class="fix">08.CB TERESINA</td><td class="g n"><b>12</b></td><td class="g n">11</td><td class="g"><span class="bd er">11</span></td><td class="g"><span class="bd er">1</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr><td class="fix">21.CB AGUAS CLARAS</td><td class="g n"><b>12</b></td><td class="g n">11</td><td class="g"><span class="bd er">11</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd er">1</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr><td class="fix">90.CB BOA VISTA</td><td class="g n"><b>12</b></td><td class="g n">11</td><td class="g"><span class="bd er">11</span></td><td class="g"><span class="bd er">1</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr><td class="fix">46.CB SÃO JOSE DO RIO PRETO</td><td class="g n"><b>12</b></td><td class="g n">11</td><td class="g"><span class="bd er">11</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd er">1</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr><td class="fix">89.CB RECREIO</td><td class="g n"><b>12</b></td><td class="g n">11</td><td class="g"><span class="bd er">11</span></td><td class="g"><span class="bd er">1</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr class="mais"><td class="q" colspan="99">… mais 53 linhas</td></tr></tbody></table></div></div></div><div class="amostra tl"><p class="rot">Desperdícios</p><div class="abas"><span>Visão geral</span><span>Comparativos</span><span>Por índice</span><span class="on">Validações</span></div><span class="rot" style="margin-left:8px">plano: <b>Desperdícios</b></span><div class="rep"><div class="rep-bar"><span class="tt">Validações por loja</span><span class="mf">jan/2026 a nov/2026 · 92 lojas com algo a conferir</span><span class="sp"><span class="ico">⌕</span><span class="ico">⤢</span><span class="ico">⭳ Exportar</span></span></div><div class="rol"><table><thead><tr><th class="fix">Loja</th><th class="g">Casos</th><th class="g">Meses</th><th class="g">Sem custo</th><th class="g">Custo ≠</th><th class="g">Mês alto</th><th class="g">Sem plano</th></tr></thead><tbody><tr><td class="fix">19.CB PORTO ALEGRE</td><td class="g n"><b>781</b></td><td class="g n">11</td><td class="g"><span class="bd wa">624</span></td><td class="g"><span class="bd wa">157</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr><td class="fix">82.CB MORUMBI</td><td class="g n"><b>729</b></td><td class="g n">11</td><td class="g"><span class="bd wa">564</span></td><td class="g"><span class="bd wa">164</span></td><td class="g"><span class="bd er">1</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr><td class="fix">33.CB ELDORADO</td><td class="g n"><b>714</b></td><td class="g n">11</td><td class="g"><span class="bd wa">655</span></td><td class="g"><span class="bd wa">59</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr><td class="fix">94.CB JUIZ DE FORA</td><td class="g n"><b>684</b></td><td class="g n">11</td><td class="g"><span class="bd wa">555</span></td><td class="g"><span class="bd wa">127</span></td><td class="g"><span class="bd er">2</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr><td class="fix">81.CB TERESINA SHOPPING</td><td class="g n"><b>680</b></td><td class="g n">11</td><td class="g"><span class="bd wa">547</span></td><td class="g"><span class="bd wa">133</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr><td class="fix">02.CB ANALIA FRANCO</td><td class="g n"><b>665</b></td><td class="g n">11</td><td class="g"><span class="bd wa">475</span></td><td class="g"><span class="bd wa">187</span></td><td class="g"><span class="bd er">3</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr><td class="fix">58.CB TIVOLI</td><td class="g n"><b>618</b></td><td class="g n">11</td><td class="g"><span class="bd wa">521</span></td><td class="g"><span class="bd wa">97</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr><td class="fix">08.CB TERESINA</td><td class="g n"><b>599</b></td><td class="g n">11</td><td class="g"><span class="bd wa">599</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr><td class="fix">59.CB VITÓRIA</td><td class="g n"><b>578</b></td><td class="g n">11</td><td class="g"><span class="bd wa">566</span></td><td class="g"><span class="bd wa">12</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr><td class="fix">83.CB AMAZONAS</td><td class="g n"><b>569</b></td><td class="g n">11</td><td class="g"><span class="bd wa">373</span></td><td class="g"><span class="bd wa">196</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr><td class="fix">49.CB DEL REY</td><td class="g n"><b>526</b></td><td class="g n">11</td><td class="g"><span class="bd wa">475</span></td><td class="g"><span class="bd wa">51</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr><td class="fix">12.CB BEIRA MAR</td><td class="g n"><b>525</b></td><td class="g n">11</td><td class="g"><span class="bd wa">525</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr><td class="fix">89.CB RECREIO</td><td class="g n"><b>521</b></td><td class="g n">11</td><td class="g"><span class="bd wa">484</span></td><td class="g"><span class="bd wa">36</span></td><td class="g"><span class="bd er">1</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr><td class="fix">14.CB CAMPINAS</td><td class="g n"><b>520</b></td><td class="g n">11</td><td class="g"><span class="bd wa">520</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr class="mais"><td class="q" colspan="99">… mais 78 linhas</td></tr></tbody></table></div></div></div></div><div class="meta"><div><b>Altura na tela</b>Tabela com altura cheia (~90 linhas no máximo).</div><div><b>Prós</b><span class="pro">Responde “qual loja mais precisa conferir?” numa tela; tabela curta mesmo com o ano inteiro.</span></div><div><b>Contras</b><span class="con">Perde o mês à primeira vista; em Desperdícios, o “sem custo” domina a contagem e põe no alto a loja que mais lança, não a que mais erra.</span></div></div></section><section class="prop" id="d"><h2>D — Árvore: regra › loja › casos</h2><p class="what">O <code>DataReport</code> em árvore, como os Comparativos: <b>uma linha por regra</b> (com a explicação e a contagem), que abre nas <b>lojas</b>, que abrem nos <b>casos</b>. Lê-se de cima para baixo: “o que está errado, onde e em quê”.</p><div class="temas"><div class="amostra tl"><p class="rot">Porcionamento · “Somas” e “Preço fora da curva” abertas</p><div class="abas"><span>Visão geral</span><span>Comparativos</span><span>Por índice</span><span class="on">Validações</span></div><span class="rot" style="margin-left:8px">plano: <b>Porcionamento</b></span><div class="rep"><div class="rep-bar"><span class="tt">Validações</span><span class="mf">jan/2026 a nov/2026 · por regra</span><span class="sp"><span class="ico">⌕</span><span class="ico">⤢</span><span class="ico">⭳ Exportar</span></span></div><div class="rol"><table><thead><tr><th class="fix">Regra › loja › caso</th><th class="g">Casos</th><th class="g">Lojas</th><th>O que conferir</th></tr></thead><tbody><tr class="cat"><td class="fix">▾ Rendimentos ≠ aproveitamento</td><td class="g n"><span class="bd er">341</span></td><td class="g n">46</td><td class="mf">Nobre + Secundário ≠ Aproveitamento real, ou Real + Subproduto ≠ Global (tolerância 0,01 kg)</td></tr><tr><td class="fix it">▾ 39.CB BOTAFOGO</td><td class="g n">11</td><td></td><td class="mf">mar, jan, fev, abr, jun, mai, jul, set, ago, nov, out</td></tr><tr class="sub"><td class="fix it" style="padding-left:44px">mar/2026</td><td colspan="99">4.1 Frango · Aproveitamento real 107,61 kg · Nobre + Secundário 101,70 kg (diferença 5,91 kg)</td></tr><tr class="sub"><td class="fix it" style="padding-left:44px">jan/2026</td><td colspan="99">4.1 Frango · Aproveitamento real 97,80 kg · Nobre + Secundário 89,80 kg (diferença 8,00 kg)</td></tr><tr class="sub"><td class="fix it" style="padding-left:44px">fev/2026</td><td colspan="99">4.1 Frango · Aproveitamento real 92,17 kg · Nobre + Secundário 84,10 kg (diferença 8,07 kg)</td></tr><tr><td class="fix it">▸ 08.CB TERESINA</td><td class="g n">11</td><td></td><td class="mf">mar, jan, fev, abr, mai, jun, jul, ago, set, out, nov</td></tr><tr><td class="fix it">▸ 21.CB AGUAS CLARAS</td><td class="g n">11</td><td></td><td class="mf">jan, fev, mar, mai, abr, jun, jul, set, ago, out, nov</td></tr><tr class="cat"><td class="fix">▸ Aproveitado > liberado</td><td class="g n"><span class="bd er">26</span></td><td class="g n">18</td><td class="mf">Aproveitamento real ou global maior que o Kg liberado</td></tr><tr class="cat"><td class="fix">▸ Liberado sem aproveitado</td><td class="g n"><span class="bd er">6</span></td><td class="g n">4</td><td class="mf">Kg liberado e aproveitamento real zerado</td></tr><tr class="cat"><td class="fix">▸ Sem preço de compra</td><td class="g n"><span class="bd er">107</span></td><td class="g n">20</td><td class="mf">Kg liberado e preço de compra zerado: o preço real não sai</td></tr><tr class="cat"><td class="fix">▾ Preço fora da curva</td><td class="g n"><span class="bd er">24</span></td><td class="g n">17</td><td class="mf">Preço de compra abaixo de ⅓ ou acima de 3× a mediana do item nas lojas e meses da consulta</td></tr><tr><td class="fix it">▾ 35.CB PARKSHOPPING</td><td class="g n">3</td><td></td><td class="mf">jul, set, out</td></tr><tr class="sub"><td class="fix it" style="padding-left:44px">jul/2026</td><td colspan="99">2.6 Sirigado · lançado R$ 6,00 · mediana do item R$ 88,00</td></tr><tr class="sub"><td class="fix it" style="padding-left:44px">set/2026</td><td colspan="99">4.1 Frango · lançado R$ 78,55 · mediana do item R$ 17,63</td></tr><tr class="sub"><td class="fix it" style="padding-left:44px">out/2026</td><td colspan="99">1.3 Picanha · lançado R$ 35,74 · mediana do item R$ 125,35</td></tr><tr><td class="fix it">▸ 06.CB BSB SHOPPING</td><td class="g n">2</td><td></td><td class="mf">jan, fev</td></tr><tr><td class="fix it">▸ 39.CB BOTAFOGO</td><td class="g n">2</td><td></td><td class="mf">jan, mai</td></tr><tr class="cat"><td class="fix">▸ Mês sem plano</td><td class="g n"><span class="bd er">7</span></td><td class="g n">3</td><td class="mf">A loja tem plano no período, mas não neste mês (depois do primeiro mês dela)</td></tr></tbody></table></div></div></div><div class="amostra td"><p class="rot">Desperdícios · “Mês fora da curva” aberta</p><div class="abas"><span>Visão geral</span><span>Comparativos</span><span>Por índice</span><span class="on">Validações</span></div><span class="rot" style="margin-left:8px">plano: <b>Desperdícios</b></span><div class="rep"><div class="rep-bar"><span class="tt">Validações</span><span class="mf">jan/2026 a nov/2026 · por regra</span><span class="sp"><span class="ico">⌕</span><span class="ico">⤢</span><span class="ico">⭳ Exportar</span></span></div><div class="rol"><table><thead><tr><th class="fix">Regra › loja › caso</th><th class="g">Casos</th><th class="g">Lojas</th><th>O que conferir</th></tr></thead><tbody><tr class="cat"><td class="fix">▸ Item sem custo no cadastro</td><td class="g n"><span class="bd wa">31.567</span></td><td class="g n">92</td><td class="mf">Perda lançada num item com custo zerado no cadastro: entra com R$ 0</td></tr><tr class="cat"><td class="fix">▸ Custo do plano ≠ cadastro</td><td class="g n"><span class="bd wa">3.560</span></td><td class="g n">59</td><td class="mf">Custo lançado no plano abaixo da metade ou acima do dobro do custo do cadastro</td></tr><tr class="cat"><td class="fix">▾ Mês fora da curva</td><td class="g n"><span class="bd er">50</span></td><td class="g n">31</td><td class="mf">Perda do mês acima de 3× a mediana dos meses da loja (com 4 meses ou mais)</td></tr><tr><td class="fix it">▾ 60.CB VASTO FORTALEZA</td><td class="g n">5</td><td></td><td class="mf">fev, jan, mar, abr, jun</td></tr><tr class="sub"><td class="fix it" style="padding-left:44px">fev/2026</td><td colspan="99">Perda do mês R$ 1,8 mil · mediana da loja R$ 522,24 (3,5×)</td></tr><tr class="sub"><td class="fix it" style="padding-left:44px">jan/2026</td><td colspan="99">Perda do mês R$ 3,1 mil · mediana da loja R$ 522,24 (6,0×)</td></tr><tr class="sub"><td class="fix it" style="padding-left:44px">mar/2026</td><td colspan="99">Perda do mês R$ 2,6 mil · mediana da loja R$ 522,24 (5,0×)</td></tr><tr><td class="fix it">▸ 44.CB IGUATEMI BRASILIA</td><td class="g n">5</td><td></td><td class="mf">jun, jul, ago, nov, set</td></tr><tr><td class="fix it">▸ 80.CB TIETE</td><td class="g n">4</td><td></td><td class="mf">mai, jun, jul, nov</td></tr><tr class="cat"><td class="fix">▸ Mês sem plano</td><td class="g n"><span class="bd er">16</span></td><td class="g n">4</td><td class="mf">A loja tem plano no período, mas não neste mês</td></tr></tbody></table></div></div></div></div><div class="meta"><div><b>Altura na tela</b>Fechada, 6 ou 4 linhas; cresce conforme abre.</div><div><b>Prós</b><span class="pro">A regra explicada na própria linha; dá para ver um problema sistemático (ex.: todas as “Somas” são do Frango).</span></div><div><b>Contras</b><span class="con">Três cliques até o caso; ruim para quem confere a própria loja.</span></div></div></section><section class="prop rec" id="e"><h2>E — A, com o cadastro separado dos lançamentos<span class="tag">Recomendada</span></h2><p class="what">O mapa da A para o que é <b>da loja</b> (Lançamentos), e uma segunda vista, <b>Cadastro</b>, com o que é <b>do item</b> e se corrige uma vez só, no cadastro do plano: os 235 itens de desperdício <b>sem custo</b> (as perdas deles entram com R$ 0 em toda a tela — pelo custo lançado no plano seriam R$ 1,3 mi) e os 136 com o custo do plano longe do cadastro. No Porcionamento, a vista Cadastro mostra os itens com preço fora da curva em várias lojas. <b>Ver: Lançamentos | Cadastro</b> troca as vistas.</p><div class="temas"><div class="amostra tl"><p class="rot">Desperdícios · Ver: Lançamentos</p><div class="abas"><span>Visão geral</span><span>Comparativos</span><span>Por índice</span><span class="on">Validações</span></div><span class="rot" style="margin-left:8px">plano: <b>Desperdícios</b></span><div class="ctl"><span class="grp">Ver <span class="sel"><span class="pills"><span class="on">Lançamentos</span><span class="">Cadastro</span></span></span></span><span class="grp">Regras <span class="sel">2 de 2</span></span></div><div class="rep"><div class="rep-bar"><span class="tt">Validações</span><span class="mf">jan/2026 a nov/2026 · 66 de 982 loja-mês com algo a conferir</span><span class="sp"><span class="ico">⌕</span><span class="ico">⤢</span><span class="ico">⭳ Exportar</span></span></div><div class="rol"><table><thead><tr><th class="fix">Mês</th><th class="fix">Loja</th><th class="g">Conferir</th><th class="g">Mês alto<span class="q un">casos</span></th><th class="g">Sem plano<span class="q un">casos</span></th></tr></thead><tbody><tr><td class="fix">▾ nov/2026</td><td class="fix">04.CB SAO LUIS</td><td class="g"><span class="bd er">1 de 2</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd er">1</span></td></tr><tr class="sub"><td></td><td colspan="99">Mês sem plano: nenhum plano entregue no mês</td></tr><tr><td class="fix">▸ nov/2026</td><td class="fix">30.CB VILA OLIMPIA</td><td class="g"><span class="bd er">1 de 2</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd er">1</span></td></tr><tr><td class="fix">▸ nov/2026</td><td class="fix">42.CB PATIO PAULISTA</td><td class="g"><span class="bd er">1 de 2</span></td><td class="g"><span class="bd er">1</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr><td class="fix">▸ nov/2026</td><td class="fix">44.CB IGUATEMI BRASILIA</td><td class="g"><span class="bd er">1 de 2</span></td><td class="g"><span class="bd er">1</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr><td class="fix">▸ nov/2026</td><td class="fix">64.CB NORTH SHOPPING FORTALEZA</td><td class="g"><span class="bd er">1 de 2</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd er">1</span></td></tr><tr><td class="fix">▸ nov/2026</td><td class="fix">80.CB TIETE</td><td class="g"><span class="bd er">1 de 2</span></td><td class="g"><span class="bd er">1</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr><td class="fix">▸ nov/2026</td><td class="fix">86.CB BARRA</td><td class="g"><span class="bd er">1 de 2</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd er">1</span></td></tr><tr><td class="fix">▸ nov/2026</td><td class="fix">94.CB JUIZ DE FORA</td><td class="g"><span class="bd er">1 de 2</span></td><td class="g"><span class="bd er">1</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr class="mais"><td class="q" colspan="99">… mais 58 linhas</td></tr></tbody></table></div></div><p class="mini" style="margin:6px 0 0">Sem as regras do cadastro, 66 de 982 loja-mês têm algo a conferir (eram 981).</p></div><div class="amostra tl"><p class="rot">Desperdícios · Ver: Cadastro</p><div class="abas"><span>Visão geral</span><span>Comparativos</span><span>Por índice</span><span class="on">Validações</span></div><span class="rot" style="margin-left:8px">plano: <b>Desperdícios</b></span><div class="ctl"><span class="grp">Ver <span class="sel"><span class="pills"><span class="">Lançamentos</span><span class="on">Cadastro</span></span></span></span></div><div class="rep"><div class="rep-bar"><span class="tt">Cadastro dos itens</span><span class="mf">235 itens sem custo · 136 com o custo do plano longe do cadastro</span><span class="sp"><span class="ico">⌕</span><span class="ico">⤢</span><span class="ico">⭳ Exportar</span></span></div><div class="rol"><table><thead><tr><th class="fix">Item</th><th>Regra</th><th>Medida</th><th class="g">Linhas</th><th class="g">Lojas</th><th>Custo no cadastro</th><th>No plano (mediana)</th><th>Perda pelo custo do plano</th></tr></thead><tbody><tr><td class="fix">1.88 Pc File Peixe Prato 400g</td><td><span class="bd wa">Sem custo</span></td><td>400 g</td><td class="g n">317</td><td class="g n">76</td><td class="n c3">R$ 0,00</td><td class="n">—</td><td class="n">R$ 480 mil</td></tr><tr><td class="fix">1.101 Camarao 80/100 Inteiro</td><td><span class="bd wa">Sem custo</span></td><td>KG</td><td class="g n">331</td><td class="g n">71</td><td class="n c3">R$ 0,00</td><td class="n">—</td><td class="n">R$ 193 mil</td></tr><tr><td class="fix">6.10 Chopp Brahma</td><td><span class="bd wa">Sem custo</span></td><td>L</td><td class="g n">763</td><td class="g n">86</td><td class="n c3">R$ 0,00</td><td class="n">—</td><td class="n">R$ 126 mil</td></tr><tr><td class="fix">1.66 Polvo Regional</td><td><span class="bd wa">Sem custo</span></td><td>KG</td><td class="g n">250</td><td class="g n">40</td><td class="n c3">R$ 0,00</td><td class="n">—</td><td class="n">R$ 110 mil</td></tr><tr><td class="fix">5.24 Cocada Inteira</td><td><span class="bd wa">Sem custo</span></td><td>UNIDADE</td><td class="g n">412</td><td class="g n">73</td><td class="n c3">R$ 0,00</td><td class="n">—</td><td class="n">R$ 31,7 mil</td></tr><tr><td class="fix">1.111 Pc File Tilapia 400g</td><td><span class="bd wa">Sem custo</span></td><td>400 g</td><td class="g n">348</td><td class="g n">77</td><td class="n c3">R$ 0,00</td><td class="n">—</td><td class="n">R$ 28,9 mil</td></tr><tr><td class="fix">1.34 Pc File Mignon (200g) Pratos</td><td><span class="bd wa">Sem custo</span></td><td>200 g</td><td class="g n">117</td><td class="g n">34</td><td class="n c3">R$ 0,00</td><td class="n">—</td><td class="n">R$ 25,0 mil</td></tr><tr><td class="fix">1.78 Salmao Inteiro</td><td><span class="bd wa">Sem custo</span></td><td>KG</td><td class="g n">38</td><td class="g n">10</td><td class="n c3">R$ 0,00</td><td class="n">—</td><td class="n">R$ 21,4 mil</td></tr><tr><td class="fix">5.25 Mini Brigadeiro</td><td><span class="bd wa">Sem custo</span></td><td>UNIDADE</td><td class="g n">243</td><td class="g n">46</td><td class="n c3">R$ 0,00</td><td class="n">—</td><td class="n">R$ 18,4 mil</td></tr><tr><td class="fix">1.110 Sirigado Inteiro</td><td><span class="bd wa">Sem custo</span></td><td>KG</td><td class="g n">189</td><td class="g n">35</td><td class="n c3">R$ 0,00</td><td class="n">—</td><td class="n">R$ 14,2 mil</td></tr><tr><td class="fix">6.22 Chopp Stella</td><td><span class="bd wa">Sem custo</span></td><td>L</td><td class="g n">294</td><td class="g n">45</td><td class="n c3">R$ 0,00</td><td class="n">—</td><td class="n">R$ 13,0 mil</td></tr><tr><td class="fix">1.118 Nata Fresca</td><td><span class="bd wa">Sem custo</span></td><td>KG</td><td class="g n">524</td><td class="g n">78</td><td class="n c3">R$ 0,00</td><td class="n">—</td><td class="n">R$ 11,8 mil</td></tr><tr><td class="fix">5.16 Pudim De Leite Pequeno</td><td><span class="bd wa">Custo ≠</span></td><td></td><td class="g n">119</td><td></td><td class="n">R$ 4,00</td><td class="n">R$ 1,00</td><td></td></tr><tr><td class="fix">7.28 Cenoura</td><td><span class="bd wa">Custo ≠</span></td><td></td><td class="g n">117</td><td></td><td class="n">R$ 1,76</td><td class="n">R$ 4,50</td><td></td></tr><tr><td class="fix">7.52 Limao Taiti</td><td><span class="bd wa">Custo ≠</span></td><td></td><td class="g n">108</td><td></td><td class="n">R$ 1,81</td><td class="n">R$ 6,66</td><td></td></tr><tr class="mais"><td class="q" colspan="99">… mais 356 linhas</td></tr></tbody></table></div></div></div><div class="amostra tl"><p class="rot">Porcionamento · Ver: Lançamentos</p><div class="abas"><span>Visão geral</span><span>Comparativos</span><span>Por índice</span><span class="on">Validações</span></div><span class="rot" style="margin-left:8px">plano: <b>Porcionamento</b></span><div class="ctl"><span class="grp">Ver <span class="sel"><span class="pills"><span class="on">Lançamentos</span><span class="">Cadastro</span></span></span></span><span class="grp">Regras <span class="sel">6 de 6</span></span></div><div class="rep"><div class="rep-bar"><span class="tt">Validações</span><span class="mf">jan/2026 a nov/2026 · 395 de 919 loja-mês com algo a conferir</span><span class="sp"><span class="ico">⌕</span><span class="ico">⤢</span><span class="ico">⭳ Exportar</span></span></div><div class="rol"><table><thead><tr><th class="fix">Mês</th><th class="fix">Loja</th><th class="g">Conferir</th><th class="g">Somas<span class="q un">casos</span></th><th class="g">> liberado<span class="q un">casos</span></th><th class="g">Sem aprov.<span class="q un">casos</span></th><th class="g">Sem preço<span class="q un">casos</span></th><th class="g">Preço<span class="q un">casos</span></th><th class="g">Sem plano<span class="q un">casos</span></th></tr></thead><tbody><tr><td class="fix">▾ nov/2026</td><td class="fix">99.CB PRAIA GRANDE</td><td class="g"><span class="bd er">4 de 6</span></td><td class="g"><span class="bd er">1</span></td><td class="g"><span class="bd er">1</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd er">1</span></td><td class="g"><span class="bd er">1</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr class="sub"><td></td><td colspan="99">2.7 Tilápia · lançado R$ 7,49 · mediana do item R$ 37,90</td></tr><tr class="sub"><td></td><td colspan="99">2.6 Sirigado · lançado R$ 0,00 · mediana do item R$ 88,00</td></tr><tr class="sub"><td></td><td colspan="99">2.4 Pescada Amarela · lançado 1.309,05 kg · liberado 103,10 kg</td></tr><tr class="sub"><td></td><td colspan="99">4.1 Frango · Aproveitamento real 39,63 kg · Nobre + Secundário 36,30 kg (diferença 3,33 kg)</td></tr><tr><td class="fix">▸ nov/2026</td><td class="fix">15.CB CURITIBA</td><td class="g"><span class="bd er">2 de 6</span></td><td class="g"><span class="bd er">1</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd er">2</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr><td class="fix">▸ nov/2026</td><td class="fix">81.CB TERESINA SHOPPING</td><td class="g"><span class="bd er">2 de 6</span></td><td class="g"><span class="bd er">1</span></td><td class="g"><span class="bd er">1</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr><td class="fix">▸ nov/2026</td><td class="fix">02.CB ANALIA FRANCO</td><td class="g"><span class="bd er">1 de 6</span></td><td class="g"><span class="bd er">1</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr><td class="fix">▸ nov/2026</td><td class="fix">04.CB SAO LUIS</td><td class="g"><span class="bd er">1 de 6</span></td><td class="g"><span class="bd er">1</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr><td class="fix">▸ nov/2026</td><td class="fix">05.CB LAGO SUL</td><td class="g"><span class="bd er">1 de 6</span></td><td class="g"><span class="bd er">1</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr><td class="fix">▸ nov/2026</td><td class="fix">06.CB BSB SHOPPING</td><td class="g"><span class="bd er">1 de 6</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd er">1</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr><td class="fix">▸ nov/2026</td><td class="fix">08.CB TERESINA</td><td class="g"><span class="bd er">1 de 6</span></td><td class="g"><span class="bd er">1</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td><td class="g"><span class="bd ok">✓</span></td></tr><tr class="mais"><td class="q" colspan="99">… mais 387 linhas</td></tr></tbody></table></div></div></div><div class="linha-temas"><div class="amostra tl cel"><p class="rot">Celular · claro</p><div class="abas"><span>Visão geral</span><span>Comparativos</span><span>Por índice</span><span class="on">Validações</span></div><span class="rot" style="margin-left:8px">plano: <b>Desperdícios</b></span><div class="ctl"><span class="grp">Ver <span class="sel"><span class="pills"><span class="on">Lançamentos</span><span class="">Cadastro</span></span></span></span></div><div class="rep" style="display:block"><div class="rep-bar"><span class="tt">Validações</span></div><div style="padding:8px 10px;border-top:1px solid var(--bd)"><b>04.CB SAO LUIS</b> <span class="mf">· nov/2026</span> <span class="bd er">1 de 2</span><div class="mini">Mês sem plano: nenhum plano entregue no mês</div></div><div style="padding:8px 10px;border-top:1px solid var(--bd)"><b>30.CB VILA OLIMPIA</b> <span class="mf">· nov/2026</span> <span class="bd er">1 de 2</span><div class="mini">Mês sem plano: nenhum plano entregue no mês</div></div><div style="padding:8px 10px;border-top:1px solid var(--bd)"><b>42.CB PATIO PAULISTA</b> <span class="mf">· nov/2026</span> <span class="bd er">1 de 2</span><div class="mini">Perda do mês R$ 2,9 mil · mediana da loja R$ 790,26 (3,7×)</div></div><div style="padding:8px 10px;border-top:1px solid var(--bd)"><b>44.CB IGUATEMI BRASILIA</b> <span class="mf">· nov/2026</span> <span class="bd er">1 de 2</span><div class="mini">Perda do mês R$ 3,1 mil · mediana da loja R$ 315,19 (9,8×)</div></div></div></div><div class="amostra td cel"><p class="rot">Celular · escuro</p><div class="abas"><span>Visão geral</span><span>Comparativos</span><span>Por índice</span><span class="on">Validações</span></div><span class="rot" style="margin-left:8px">plano: <b>Desperdícios</b></span><div class="ctl"><span class="grp">Ver <span class="sel"><span class="pills"><span class="">Lançamentos</span><span class="on">Cadastro</span></span></span></span></div><div class="rep" style="display:block"><div class="rep-bar"><span class="tt">Cadastro dos itens</span></div><div style="padding:8px 10px;border-top:1px solid var(--bd)"><b>1.88 Pc File Peixe Prato 400g</b> <span class="bd wa">Sem custo</span><div class="mini">317 linhas em 76 lojas · 400 g · pelo plano R$ 480 mil</div></div><div style="padding:8px 10px;border-top:1px solid var(--bd)"><b>1.101 Camarao 80/100 Inteiro</b> <span class="bd wa">Sem custo</span><div class="mini">331 linhas em 71 lojas · KG · pelo plano R$ 193 mil</div></div><div style="padding:8px 10px;border-top:1px solid var(--bd)"><b>6.10 Chopp Brahma</b> <span class="bd wa">Sem custo</span><div class="mini">763 linhas em 86 lojas · L · pelo plano R$ 126 mil</div></div><div style="padding:8px 10px;border-top:1px solid var(--bd)"><b>1.66 Polvo Regional</b> <span class="bd wa">Sem custo</span><div class="mini">250 linhas em 40 lojas · KG · pelo plano R$ 110 mil</div></div></div></div></div></div><div class="meta"><div><b>Altura na tela</b>Como a A; a vista Cadastro é uma tabela curta (um item por linha).</div><div><b>Prós</b><span class="pro">Separa quem corrige: a loja confere os lançamentos dela; quem cuida do cadastro vê a lista dos itens de uma vez. O mapa de Desperdícios fica legível.</span></div><div><b>Contras</b><span class="con">Duas vistas para explicar; a vista Cadastro só faz sentido para quem cuida do cadastro do plano.</span></div></div></section>
+<section class="prop"><h2>Recomendação</h2><p class="what"><b>E</b>: é a A (o mapa da Manutenção, para quem confere a loja) com uma vista à parte para o <b>cadastro</b>. Sem ela, o item sem custo aparece em 981 de 982 loja-mês de Desperdícios e esconde o que é erro da loja; com ela, sobram 66, e quem cuida do cadastro vê os 235 itens numa lista só. Se preferir ficar idêntico à Manutenção, a <b>A</b>.</p></section>
+</div></body></html>

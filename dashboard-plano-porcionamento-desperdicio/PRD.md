@@ -130,12 +130,24 @@ o R$ por mês no Total e em cada conta. Média das linhas fixa no alto; Mostrar 
 Índices; Com gráfico | Só a tabela; Exportar. Abre com os piores primeiro. Usa os dados do
 handler `comparativos` (a mesma consulta, em cache).
 
+### RF-9: Validações (14/12/2026, conceito §14, proposta E)
+
+Aba com o que não fecha nos próprios planos. **Ver: Lançamentos** — uma linha por mês e loja com
+algo a conferir, Conferir (“2 de 6”), uma coluna por regra com a quantidade de casos e, ao clicar,
+os casos item a item. Porcionamento: Rendimentos ≠ aproveitamento, Aproveitado > liberado,
+Liberado sem aproveitamento, Sem preço de compra, Preço fora da curva (⅓–3× a mediana do item) e
+Mês sem plano; Desperdícios: Mês fora da curva (3× a mediana da loja, com 4 meses ou mais) e Mês
+sem plano. **Ver: Cadastro** — uma linha por item: sem custo no cadastro e custo do plano fora de
+½–2× do cadastro (desperdício); sem preço e preço fora da curva (porcionamento). Regras, Mostrar
+(Só com casos | Todas), busca, Abrir todas e Exportar. Handler `validacoes`.
+
 ### RF-5: Exportar
 
 Excel da tabela aberta na tela cheia (uma linha por item, com a conta numa coluna; valores numéricos com formato
 de Kg, % e R$), com a permissão `.ler` (padrão 20). Na aba Comparativos, a grade inteira (todas as
 linhas, ou as da busca) com as colunas do Mostrar. Na aba Por índice, a média e as linhas na
-ordem da tela, com o valor e o Δ média de cada índice.
+ordem da tela, com o valor e o Δ média de cada índice. Na aba Validações, um caso por linha
+(Lançamentos) ou um item por linha (Cadastro).
 
 ## 4. Telas e fluxos (obrigatório)
 
@@ -144,7 +156,9 @@ ordem da tela, com o valor e o Δ média de cada índice.
 Uma tela (`/dashboard-plano-porcionamento-desperdicio`): barra de filtros → abas **Visão geral**
 (números e cartões; cada cartão abre em tela cheia com a tabela) e **Comparativos** (a grade das
 lojas lado a lado; proposta **A** de `docs/artefatos/comparativos-propostas.html`) e **Por índice**
-(o ranking das lojas em cada índice; proposta **A** de `docs/artefatos/por-indice-propostas.html`).
+(o ranking das lojas em cada índice; proposta **A** de `docs/artefatos/por-indice-propostas.html`)
+e **Validações** (o que não fecha nos planos; proposta **E** de
+`docs/artefatos/validacoes-propostas.html`).
 Desenho: proposta **A** de
 `docs/artefatos/estrutura-propostas.html` (os dois planos e as oito visões) e proposta **A** de
 `docs/artefatos/visao-geral-propostas.html` (a Visão geral, 14/12/2026).
@@ -158,6 +172,8 @@ mouse na célula → Exportar.
 
 Filtros → Consultar → Por índice → clicar no título de um índice (piores primeiro) → Mostrar Δ
 média → Linhas por região → Exportar.
+
+Filtros → Consultar → Validações → abrir uma loja e mês (os casos) → Ver: Cadastro → Exportar.
 
 ### 4.3 Wireframes / Mockups
 
@@ -213,6 +229,11 @@ Detalhe e confirmações em `docs/conceito.md` §5.
   (Kg liberado: média simples); Secundário, Subproduto e Kg liberado sem cor; no porcionamento, a
   linha que liberou menos de 10% do Kg liberado médio por linha vai para o fim da ordem, sem cor;
   abre com os piores primeiro; Δ média com os degraus dos Comparativos.
+- **Validações** (conceito §14, regras e tolerâncias combinadas em 14/12/2026): somas de Kg com
+  tolerância de 0,01 kg; preço fora de ⅓–3× a mediana do item nas lojas e meses da consulta; mês
+  de perda acima de 3× a mediana dos meses da loja (com 4 meses ou mais); custo do plano fora de
+  ½–2× do cadastro; mês sem plano do 1º mês da loja no período até o mês corrente. Os itens sem
+  custo no cadastro só são avisados: os números da tela continuam pelo custo do cadastro.
 
 ## 7. Critérios de aceite (obrigatório)
 
@@ -252,6 +273,12 @@ Detalhe e confirmações em `docs/conceito.md` §5.
       — os mesmos do artefato (jan–nov). Por região: NE 14 lojas, NCO 16. Excel com a média, o Δ e
       a marca de pouco volume. Claro e escuro; cartões e Ajustes no celular; sem rolagem lateral
       em 1440, 1280, 1024, 900, 820, 768, 640 e 390 px.
+- [x] Validações (14/12/2026, gia dev, jan–dez/2026, rede): handler `validacoes` em ~1,7 s
+      (porcionamento: 911 loja-mês com plano, 494 loja-mês-item com caso; desperdício: 964
+      loja-mês, 371 itens no cadastro). Porcionamento: 429 de 1.009 lojas e meses com algo a
+      conferir, os casos ao abrir, Cadastro com 23 itens; desperdício: Lançamentos e Cadastro;
+      Excel de casos. Sem rolagem lateral em 1440 px.
+- [ ] Validações no celular e no tema escuro; larguras do padrão 19.
 - [ ] Na homologação: a mesma conferência de números com uma loja e com a rede.
 
 ## 8. Fora de escopo
@@ -299,6 +326,7 @@ Plano, lojas (busca, Por região, a 999 fora do “Selecionar todas”) e perío
 geral (os números do topo e a conta de cada um, Comparar com, a tela cheia de cada cartão e a
 tabela de cada um); a aba Comparativos (réguas, colunas, cores, ⚠, controles, resumo, Exportar);
 a aba Por índice (índices, média das linhas, cores, ordem, pouco volume, controles, Exportar);
+a aba Validações (as regras, Lançamentos e Cadastro, itens sem custo, Exportar);
 contas e itens (abrir e fechar, busca); como as contas são feitas
 (% pela soma dos Kg, Aproveitamento Real e Global, Preço de Compra ponderado e Preço Real, valor
 do desperdício em todas as categorias, só R$ na conta, menor/média/maior perda); o que é cada
@@ -307,7 +335,7 @@ e outra a rede inteira.
 
 ## 13. Insumo pra Tour (obrigatório)
 
-Plano → lojas → período → Consultar → as abas (Visão geral, Comparativos e Por índice) → os quatro números → Evolução → Composição → Desempenho das
+Plano → lojas → período → Consultar → as abas (Visão geral, Comparativos, Por índice e Validações) → os quatro números → Evolução → Composição → Desempenho das
 lojas (e a tela cheia com a tabela).
 
 ## 14. Histórico
@@ -336,3 +364,11 @@ Melhor e Pior do porcionamento só com lojas de ao menos 10% do Kg médio por lo
 Aba Por índice (proposta A de `docs/artefatos/por-indice-propostas.html`): o ranking das lojas,
 regiões ou estados em cada índice, com o gráfico ao lado. Decisões: pouco volume no fim da ordem e
 sem cor; piores primeiro; em Desperdícios, o Total e as 9 contas como colunas.
+
+### 2026-12-14 — Validações
+
+Aba Validações (proposta E de `docs/artefatos/validacoes-propostas.html`): o que não fecha nos
+próprios planos, por mês e loja (Lançamentos) e por item (Cadastro). O Plano de Contas não serve
+de régua aqui (só tem as compras de Carnes, Peixes e Camarão). Decisões: tolerâncias como
+propostas; os casos do 4.1 Frango (Real = Global) ficam na validação; itens sem custo só como
+aviso; o mês corrente entra no Mês sem plano.

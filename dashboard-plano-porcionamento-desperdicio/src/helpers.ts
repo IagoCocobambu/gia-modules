@@ -81,7 +81,7 @@ export function textoDoPeriodo(p: Meses): string {
 }
 
 /** O mês corrente `AAAA-MM`, no horário de São Paulo. */
-function mesAtualSp(): string {
+export function mesAtualSp(): string {
   const partes = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'America/Sao_Paulo',
     year: 'numeric',

@@ -18,6 +18,7 @@ Módulo **só leitura** — não cria tabela nem migration no portal e não grav
 | `desperdicio.ts`        | `plano_desperdicio.planos` + `resumo` + `indices`: por conta e item (e por loja, mês ou ano) a quantidade e o valor (quantidade × custo do cadastro do item, em todas as categorias); no Consolidado, a menor, a média e a maior perda entre as lojas da consulta, com a loja de cada extremo                                     | `GIA_SERVER_DATABASE_URL` |
 | `visao-geral.ts`        | os dois schemas acima, numa chamada, para a Visão geral: as somas por loja e mês no período e na janela da comparação (mesmos meses do ano anterior, ou os meses logo antes) e, no período, por loja e item (porcionamento) ou por item, os itens com perda nas duas janelas e o valor de cada ano nos mesmos meses (desperdício) | `GIA_SERVER_DATABASE_URL` |
 | `comparativos.ts`       | os dois schemas acima, para as abas Comparativos e Por índice: as somas por loja e item no período (porcionamento) ou o valor e os meses com perda por loja e item, loja e conta e loja (desperdício, `grouping sets`)                                                                                                            | `GIA_SERVER_DATABASE_URL` |
+| `validacoes.ts`         | os dois schemas acima, para a aba Validações: os meses com plano de cada loja (no desperdício, com a perda do mês); no porcionamento, as loja × mês × item que não fecham (somas, liberado, preço contra a mediana do item); no desperdício, os itens sem custo no cadastro ou com o custo do plano longe dele                    | `GIA_SERVER_DATABASE_URL` |
 
 - **Fonte** (pedido do usuário em 14/12/2026): os schemas de origem dos planos,
   `plano_porcionamento` e `plano_desperdicio`, no lugar das tabelas auxiliares do Superset
@@ -82,9 +83,9 @@ Módulo **só leitura** — não cria tabela nem migration no portal e não grav
     modo de leitura por Empresa
     (`acompanhamento-consumo/docs/questionamentos-sdk/Q-03-leitura-da-rede-por-empresa.md`). A
     decisão fica nos handlers, com `ctx.hasPermission('…ler-rede')` (padrão 24), e por isso o
-    **`gia install` não mostra** que o módulo lê fora do escopo. Os cinco handlers ampliam a
-    leitura para quem tem a chave: `lojas`, `porcionamento`, `desperdicio`, `visao-geral` e
-    `comparativos`. Nenhum grava.
+    **`gia install` não mostra** que o módulo lê fora do escopo. Os seis handlers ampliam a
+    leitura para quem tem a chave: `lojas`, `porcionamento`, `desperdicio`, `visao-geral`,
+    `comparativos` e `validacoes`. Nenhum grava.
 - `dashboard-plano-porcionamento-desperdicio.exportar` — **reservada**: não libera nada (não
   precisa atribuir). Só existe porque o `gia validate` exige uma chave de ação
   (`couvert/docs/questionamentos-sdk/Q-03-permissao-modulo-so-leitura.md`).
@@ -106,7 +107,9 @@ passou de 30 s). O detalhe técnico fica no log com o prefixo
   buscadas quando a tela cheia abre. A aba **Comparativos**
   (`docs/artefatos/comparativos-propostas.html`, proposta A) busca só quando é aberta; a aba
   **Por índice** (`docs/artefatos/por-indice-propostas.html`, proposta A) usa a mesma consulta
-  (o mesmo cache), sem handler novo. A lista de lojas da rede (RPC `empresas_da_rede`) passou a ler também o `estado`,
+  (o mesmo cache), sem handler novo. A aba **Validações**
+  (`docs/artefatos/validacoes-propostas.html`, proposta E) busca pelo handler `validacoes` só
+  quando é aberta. A lista de lojas da rede (RPC `empresas_da_rede`) passou a ler também o `estado`,
   para as colunas por estado.
 - **Contas corrigidas em relação ao Superset** (decisões do usuário, 11/12/2026;
   `docs/conceito.md` §5):

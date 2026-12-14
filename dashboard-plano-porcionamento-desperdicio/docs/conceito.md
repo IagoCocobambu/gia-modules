@@ -351,3 +351,65 @@ Mostrar, Linhas, Com gráfico | Só a tabela, Ajustes e cartões no celular, tel
 Sem handler novo: a aba usa a consulta dos Comparativos (`comparativos`, o mesmo cache). Os tons
 do Δ vêm dos Comparativos (`tomDoNivel`, `degrau`). Conferido no `gia dev` (jan–dez/2026, rede):
 83 lojas no porcionamento, média 77,17%, 12 com pouco volume; 92 em desperdícios, média R$ 6,4 mil.
+
+## 14. Aba Validações (fase 4, 14/12/2026)
+
+Pergunta do usuário em 14/12/2026: “Conseguimos aplicar validações assim como nos outros
+dashboards?”. A Validações da Manutenção compara dois planos que devem ser iguais (Plano de Contas ×
+Plano de Manutenção, zero exato). Aqui isso não se repete: o Plano de Contas (`plano_conta`) só tem
+as **compras** 2.1.4 Carnes, 2.1.5 Peixes e 2.1.3 Camarão, que não batem com o Kg liberado × preço
+de compra do porcionamento (Carnes: mediana 86%, p10–p90 33%–164%; Frutos do mar ÷ Camarão ≈ 4%),
+e nada de desperdício. As validações propostas são **dos próprios planos** (resposta do usuário:
+“Sim, com todas”). Propostas em `docs/artefatos/validacoes-propostas.html` (dados reais,
+jan–nov/2026, rede).
+
+Regras (todas **propostas**, a confirmar; tolerâncias também):
+
+| Plano         | Regra                        | O que pega                                                         | Casos  |
+| ------------- | ---------------------------- | ------------------------------------------------------------------ | ------ |
+| Porcionamento | Rendimentos ≠ aproveitamento | Nobre + Secundário ≠ Real, ou Real + Subproduto ≠ Global (0,01 kg) | 341    |
+| Porcionamento | Aproveitado > liberado       | Real ou Global maior que o Kg liberado                             | 26     |
+| Porcionamento | Liberado sem aproveitado     | Kg liberado e Real zerado                                          | 6      |
+| Porcionamento | Sem preço de compra          | Kg liberado e preço zerado (o preço real não sai)                  | 107    |
+| Porcionamento | Preço fora da curva          | abaixo de ⅓ ou acima de 3× a mediana do item na consulta           | 24     |
+| Porcionamento | Mês sem plano                | sem plano no mês, depois do primeiro mês da loja no período        | 7      |
+| Desperdícios  | Item sem custo no cadastro   | perda num item com `indices.custo` zerado: entra com R$ 0          | 31.567 |
+| Desperdícios  | Custo do plano ≠ cadastro    | custo do plano abaixo de ½ ou acima de 2× o do cadastro            | 3.560  |
+| Desperdícios  | Mês fora da curva            | perda do mês acima de 3× a mediana dos meses da loja (≥ 4 meses)   | 50     |
+| Desperdícios  | Mês sem plano                | idem                                                               | 16     |
+
+Achados para o usuário:
+
+- os 341 casos de “Rendimentos ≠ aproveitamento” são **todos do 4.1 Frango** (341 das ~750
+  linhas do item): nessas linhas o Real já inclui o Subproduto (Real = Global). Regra do plano para
+  o Frango ou erro? Se for erro, o Aproveitamento real do Frango está alto nessas lojas;
+- **235 itens de desperdício sem custo no cadastro** (36% das linhas com perda) entram com R$ 0;
+  pelo custo lançado no plano seriam ~R$ 1,3 mi (ex.: 1.88 Pc File Peixe Prato 400g, R$ 480 mil).
+
+| Proposta                                         | O que é                                                                           |
+| ------------------------------------------------ | --------------------------------------------------------------------------------- |
+| A — como na Manutenção (o mapa)                  | uma linha por mês e loja, coluna Conferir e uma por regra; o clique abre os casos |
+| B — indicadores + lista de casos                 | um cartão por regra (filtra) e uma linha por caso, com lançado e esperado         |
+| C — uma linha por loja no período                | total de casos, meses e uma coluna por regra por loja                             |
+| D — árvore regra › loja › casos                  | `DataReport` em árvore, a regra explicada na linha                                |
+| **E — A, com o cadastro separado** (recomendada) | Ver: Lançamentos (o mapa da A, só regras da loja) \| Cadastro (um item por linha) |
+
+Para decidir junto: o Frango; os itens sem custo (só aviso, ou usar o custo do plano nesses itens);
+as tolerâncias; o mês corrente no “Mês sem plano”.
+
+**Escolha do usuário (14/12/2026):** proposta **E** (o mapa da A para os lançamentos da loja e uma
+vista à parte, por item, com o cadastro), com:
+
+- **Frango**: não se sabe se é regra do plano; os casos **continuam na validação** (conferir com
+  quem cuida do plano antes de mudar qualquer conta);
+- **itens sem custo**: **só aviso** nas Validações; os números da tela continuam pelo custo do
+  cadastro;
+- **tolerâncias** como propostas (⅓–3× da mediana do item; 3× a mediana da loja; ½–2× do
+  cadastro; mês sem plano depois do 1º mês da loja, incluindo o mês corrente).
+
+**Implementação (14/12/2026):** handler `validacoes` (os casos já filtrados no DW: ~1,7 s com a
+rede no ano), `src/validacoes.ts` (as regras e os textos, os mesmos das dicas e da FAQ) e
+`src/components/AbaValidacoes.tsx` (o `DataReport` do SDK, como na Manutenção, com Ver,
+Regras e Mostrar). A vista Cadastro do porcionamento junta por item os casos de preço (sem preço
+e fora da curva). Visto no `gia dev` com a rede, jan–dez/2026: o mês corrente (dez) aparece como
+“Mês sem plano” em quase toda loja de desperdício, como combinado.
