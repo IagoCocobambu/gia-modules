@@ -24,6 +24,9 @@ Primeira versão: migração do painel **Plano de Porcionamento e Desperdícios*
 - Tabela sobre o `DataReport`, com dica em cada título de coluna
   (padrão 25), Exportar em Excel pela permissão `.ler` (padrão 20) e `.ler-rede` para a rede
   inteira (padrão 24, pelo `hasPermission` — Q-03 do `acompanhamento-consumo`).
-- Fonte: `planos_superset.fato_porcionamento_mat` e `fato_desperdicio_mat` no DW
-  (`GIA_SERVER_DATABASE_URL`). Só leitura.
+- Fonte: os schemas de origem dos planos no DW, `plano_porcionamento` e `plano_desperdicio`
+  (`planos` na versão final, `resumo` e `indices`), pelo `GIA_SERVER_DATABASE_URL` (pedido do
+  usuário em 14/12/2026, no lugar das tabelas do Superset `planos_superset.fato_*_mat`). Loja
+  pelo número do código da operação (CB e Vasto juntas); nome e região do cadastro de Empresas.
+  Custo do desperdício pelo cadastro do item. Só leitura.
 - SDK `@gia-cb/*` 0.1.0-alpha.74 (fixada).

@@ -76,7 +76,8 @@ porcionou 10 Kg não pesa o mesmo que uma que porcionou 10 toneladas.
 ## Desperdícios
 
 - **Valor** = quantidade jogada fora × custo da unidade, em **todas as categorias**
-  (DESPERDÍCIO, INSUMO, ITEM DE PRODUÇÃO, SOBREMESA).
+  (DESPERDÍCIO, INSUMO, ITEM DE PRODUÇÃO, SOBREMESA). O custo é o do **cadastro do item**, o mesmo
+  em todos os meses e lojas; item sem custo no cadastro sai com R$ 0,00.
 - A quantidade de cada item está na medida dele (Kg, litro, unidade, fatia). Por isso o resumo ao
   lado do título soma só o **valor em R$**.
 - **Menor perda**, **Perda média** e **Maior perda** são calculadas entre as lojas da consulta
@@ -152,7 +153,7 @@ No celular não aparecem as dicas dos títulos e dos botões: a explicação de 
       items: [
         {
           q: 'De onde vêm os números?',
-          a: 'Dos planos de **porcionamento** e de **desperdícios** lançados pelas lojas, guardados no **DW** (a base de dados da rede). Os dados são lidos no momento em que você clica em **Consultar** ou em **atualizar**.',
+          a: 'Dos planos de **porcionamento** e de **desperdícios** lançados pelas lojas, guardados no **DW** (a base de dados da rede). Vale a **última versão** de cada plano, e os dados são lidos no momento em que você clica em **Consultar** ou em **atualizar**: um plano corrigido depois muda os números. A loja junta os planos do Coco Bambu e do Vasto do mesmo número.',
         },
         {
           q: 'Por que o percentual de um item não é a soma dos percentuais de cada loja ou mês?',

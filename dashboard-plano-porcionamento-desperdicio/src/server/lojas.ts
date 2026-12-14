@@ -2,12 +2,13 @@ import { defineHandler, HttpError, sql } from '@gia-cb/sdk/server'
 
 // As lojas da barra de filtros e os meses com dado de cada plano.
 //
-// A LOJA É O NÚMERO antes do ponto no nome (`01.CB GOIANIA` → 1). As duas tabelas do DW
-// (`planos_superset.fato_porcionamento_mat` e `fato_desperdicio_mat`) não têm o id da Empresa,
-// e o mesmo número aparece com nomes diferentes de uma tabela para a outra (`46.CB SÃO JOSE DO
-// RIO PRETO` × `46.CB SJRP`; `98. CB JOINVILLE`, com espaço). O cadastro de Empresas do portal
-// usa o mesmo número no nome, e é por ele que se casa o acesso (conceito §4, como no Plano de
-// Adega).
+// Fonte: os schemas `plano_porcionamento` e `plano_desperdicio` do DW (pedido do usuário em
+// 14/12/2026, no lugar das tabelas do `planos_superset`). Os planos (`planos`, versão `is_last`
+// não excluída) trazem só o código da operação (`loc_ref`: `01 cb`, `17 vst`, `49 conc`).
+//
+// A LOJA É O NÚMERO do `loc_ref` (`01 cb` → 1, `17 vst` → 17): CB e Vasto da mesma loja somam
+// juntas, como antes. O cadastro de Empresas do portal usa o mesmo número no nome, e é por ele
+// que se casa o acesso (conceito §4, como no Plano de Adega).
 //
 // Quem vê quais lojas:
 //   - escopo total (`empresaScope().all`) ou a `.ler-rede`: todas as lojas do DW;
@@ -17,9 +18,12 @@ import { defineHandler, HttpError, sql } from '@gia-cb/sdk/server'
 // ainda não tem o modo por Empresa: acompanhamento-consumo/docs/questionamentos-sdk/
 // Q-03-leitura-da-rede-por-empresa.md (padrão 24). Trocar quando o SDK responder.
 //
-// O nome mostrado é o do cadastro (loja do escopo); fora dele, o do porcionamento e, se a loja
-// só tem desperdício, o do desperdício. A região é a `regiao_cb` do DW (NCO, NE, SPC, SPISE,
-// SUL) — a mesma do cadastro.
+// Nome e região (`regiaoCb`: NCO, NE, SPC, SPISE, SUL) vêm do cadastro de Empresas
+// (`ctx.empresas()`). O DW não tem o nome da loja: a loja que o cadastro não traz (fora do
+// escopo, para quem tem a `.ler-rede`) sai com o código da operação (`49 CONC`), e a tela
+// completa o nome e a região pelas RPCs da rede do portal (padrão 24).
+//
+// Os meses com dado vão até o mês atual: há planos criados para meses futuros.
 //
 // REGRA: handler auto-contido — só importa de @gia-cb/sdk/server. Os trechos `consultar`,
 // `numeroDaLoja` e `lojasDoAcesso` são os mesmos do porcionamento.ts e do desperdicio.ts.
@@ -33,7 +37,7 @@ interface LojaDoPlano {
   /** O número da loja (o prefixo do nome). É a chave da loja em todo o módulo. */
   numero: number
   nome: string
-  /** Regional da rede (`regiao_cb`); vazio = não informada. */
+  /** Regional da rede (`regiaoCb` do cadastro de Empresas); vazio = não informada. */
   regiao: string
   /** Em quais planos a loja tem dado. */
   porcionamento: boolean
@@ -88,7 +92,9 @@ function numeroDaLoja(nome: string): number | null {
  */
 async function lojasDoAcesso(ctx: {
   empresaScope: () => Promise<{ all: boolean; empresaIds: number[] }>
-  empresas: () => Promise<Array<{ id: number; nome: string; tipoRegistro?: string }>>
+  empresas: () => Promise<
+    Array<{ id: number; nome: string; tipoRegistro?: string; regiaoCb?: string | null }>
+  >
   hasPermission: (key: string) => Promise<boolean>
 }): Promise<{ todas: boolean; doEscopo: Map<number, string> }> {
   const escopo = await ctx.empresaScope()
@@ -107,58 +113,78 @@ export default defineHandler<Record<string, never>, Resposta>(async (ctx) => {
   await ctx.requirePermission(`${MODULO}.ler`)
   const acesso = await lojasDoAcesso(ctx)
 
+  // O cadastro: nome e região por número de loja (das Empresas que o portal devolve).
+  const cadastro = new Map<number, { nome: string; regiao: string }>()
+  for (const e of await ctx.empresas()) {
+    if (e.tipoRegistro && e.tipoRegistro !== 'empresa') continue
+    const n = numeroDaLoja(e.nome)
+    if (n !== null && !cadastro.has(n))
+      cadastro.set(n, { nome: e.nome.trim(), regiao: (e.regiaoCb ?? '').trim().toUpperCase() })
+  }
+
   const [lojasDw, mesesDw] = await Promise.all([
     consultar(
       'lojas do DW',
-      () => sql<Array<{ loja: string; regiao: string | null; plano: 'p' | 'd' }>>`
-        select loja, max(regiao_cb) as regiao, 'p' as plano
-          from planos_superset.fato_porcionamento_mat group by loja
+      () => sql<Array<{ numero: number; refs: string; plano: 'p' | 'd' }>>`
+        select nullif(substring(loc_ref from '^ *([0-9]+)'), '')::int as numero,
+          string_agg(distinct upper(trim(loc_ref)), ' / ') as refs, 'p' as plano
+          from plano_porcionamento.planos
+          where is_last and deletado_em is null
+          group by 1
         union all
-        select loja, max(regiao_cb) as regiao, 'd' as plano
-          from planos_superset.fato_desperdicio_mat group by loja
+        select nullif(substring(loc_ref from '^ *([0-9]+)'), '')::int,
+          string_agg(distinct upper(trim(loc_ref)), ' / '), 'd'
+          from plano_desperdicio.planos
+          where is_last and deletado_em is null
+          group by 1
       `
     ),
     consultar(
       'meses do DW',
       () => sql<Array<{ de: number; ate: number; plano: 'p' | 'd' }>>`
-        select min(ano * 100 + mes) as de, max(ano * 100 + mes) as ate, 'p' as plano
-          from planos_superset.fato_porcionamento_mat
+        with agora as (
+          select to_char(now() at time zone 'America/Sao_Paulo', 'YYYYMM')::int as mes
+        )
+        select min(p.ano * 100 + p.mes) as de, max(p.ano * 100 + p.mes) as ate, 'p' as plano
+          from plano_porcionamento.planos p, agora
+          where p.is_last and p.deletado_em is null and p.ano * 100 + p.mes <= agora.mes
+            and exists (select 1 from plano_porcionamento.resumo r
+                        where r.plano_id = p.plano_id and r.qtd_liberada > 0)
         union all
-        select min(ano * 100 + mes), max(ano * 100 + mes), 'd'
-          from planos_superset.fato_desperdicio_mat
+        select min(p.ano * 100 + p.mes), max(p.ano * 100 + p.mes), 'd'
+          from plano_desperdicio.planos p, agora
+          where p.is_last and p.deletado_em is null and p.ano * 100 + p.mes <= agora.mes
+            and exists (select 1 from plano_desperdicio.resumo r
+                        where r.plano_id = p.plano_id and r.qtd_desperdicada > 0)
       `
     ),
   ])
 
-  const porNumero = new Map<number, LojaDoPlano & { nomeP?: string; nomeD?: string }>()
+  const porNumero = new Map<number, LojaDoPlano & { refs?: string }>()
   for (const l of lojasDw) {
-    const n = numeroDaLoja(l.loja)
-    if (n === null) continue
+    const n = l.numero === null || l.numero === undefined ? null : Number(l.numero)
+    if (n === null || !Number.isInteger(n)) continue
     const doAcesso = acesso.doEscopo.has(n)
     if (!acesso.todas && !doAcesso) continue
     const atual = porNumero.get(n) ?? {
       numero: n,
       nome: '',
-      regiao: '',
+      regiao: cadastro.get(n)?.regiao ?? '',
       porcionamento: false,
       desperdicio: false,
       doAcesso,
     }
-    if (l.plano === 'p') {
-      atual.porcionamento = true
-      atual.nomeP = l.loja.trim()
-    } else {
-      atual.desperdicio = true
-      atual.nomeD = l.loja.trim()
-    }
-    if (!atual.regiao && l.regiao) atual.regiao = l.regiao.trim().toUpperCase()
+    if (l.plano === 'p') atual.porcionamento = true
+    else atual.desperdicio = true
+    if (!atual.refs) atual.refs = l.refs
     porNumero.set(n, atual)
   }
 
   const lojas: LojaDoPlano[] = [...porNumero.values()]
-    .map(({ nomeP, nomeD, ...l }) => ({
+    .map(({ refs, ...l }) => ({
       ...l,
-      nome: acesso.doEscopo.get(l.numero) ?? nomeP ?? nomeD ?? String(l.numero),
+      nome:
+        acesso.doEscopo.get(l.numero) ?? cadastro.get(l.numero)?.nome ?? refs ?? String(l.numero),
     }))
     .sort((a, b) => a.numero - b.numero)
 

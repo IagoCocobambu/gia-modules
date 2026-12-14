@@ -9,11 +9,15 @@ import { defineHandler, HttpError, sql } from '@gia-cb/sdk/server'
 //   - anos:        uma linha por item e ano, em TODOS os anos, nos mesmos meses do período
 //                  (Comparativo › Anos, R10).
 //
-// Fonte: `planos_superset.fato_desperdicio_mat` (uma linha por loja × mês × item). `valor` é a
-// QUANTIDADE jogada fora, `tipo_valor` a medida dela (KG, L, UNIDADE, FATIA…), `custo` o custo
-// de uma unidade dessa medida e `atributo` a CATEGORIA do item (DESPERDÍCIO, INSUMO, ITEM DE
-// PRODUÇÃO, SOBREMESA). Cada item tem uma medida, uma categoria e uma conta só (conferido em
-// 11/12/2026).
+// Fonte: o schema `plano_desperdicio` do DW (pedido do usuário em 14/12/2026, no lugar do
+// `planos_superset.fato_desperdicio_mat`): `planos` (um plano por operação e mês; vale a versão
+// `is_last`, não excluída), `resumo` (`qtd_desperdicada` por plano e item) e `indices` (nome,
+// conta, MEDIDA — KG, L, UNIDADE, FATIA… —, CATEGORIA em `classificacao` — DESPERDÍCIO, INSUMO,
+// ITEM DE PRODUÇÃO, SOBREMESA — e o CUSTO de uma unidade). A loja é o NÚMERO do `loc_ref` da
+// operação (`01 cb` → 1): CB e Vasto da mesma loja somam juntas.
+//   - CUSTO do CADASTRO (`indices.custo`), decisão do usuário em 14/12/2026: o custo lançado
+//     em cada plano (`resumo.custo`) vem zerado em quase todo 2025 e, em 2026, tem valores fora
+//     da realidade (ex.: R$ 8.874,82 o Kg de pescada).
 //   - Valor desperdiçado = quantidade × custo, em TODAS as categorias (R6). O Superset só
 //     contava a categoria DESPERDÍCIO.
 //   - Quantidade só se soma no item (a medida é dele); a conta e o total levam só o valor (R7).
@@ -189,16 +193,24 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
     () => sql<Array<Record<string, unknown>>>`
       with base as (
         select
-          nullif(substring(loja from '^ *([0-9]+) *[.]'), '')::int as loja,
-          ano, ano * 100 + mes as mes, conta, trim(item) as item, atributo as categoria, tipo_valor as medida,
-          coalesce(valor, 0) as quantidade,
-          coalesce(valor, 0) * coalesce(custo, 0) as valor
-        from planos_superset.fato_desperdicio_mat
-        where (
-            (${todosOsAnos} and mes = any(${mesesDoAno}))
-            or (not ${todosOsAnos} and (ano * 100 + mes) between ${periodo.de} and ${periodo.ate})
+          nullif(substring(p.loc_ref from '^ *([0-9]+)'), '')::int as loja,
+          p.ano, p.ano * 100 + p.mes as mes,
+          coalesce(g.indice_formatado || ' ' || trim(g.descricao), split_part(r.indice_formatado, '.', 1)) as conta,
+          r.indice_formatado || ' ' || trim(i.descricao) as item,
+          i.classificacao as categoria, i.medida,
+          coalesce(r.qtd_desperdicada, 0) as quantidade,
+          coalesce(r.qtd_desperdicada, 0) * coalesce(i.custo, 0) as valor
+        from plano_desperdicio.planos p
+        join plano_desperdicio.resumo r on r.plano_id = p.plano_id
+        join plano_desperdicio.indices i on i.indice = r.indice and not i.is_group
+        left join plano_desperdicio.indices g
+          on g.is_group and g.indice_formatado = split_part(r.indice_formatado, '.', 1)
+        where p.is_last and p.deletado_em is null
+          and (
+            (${todosOsAnos} and p.mes = any(${mesesDoAno}))
+            or (not ${todosOsAnos} and (p.ano * 100 + p.mes) between ${periodo.de} and ${periodo.ate})
           )
-          and nullif(substring(loja from '^ *([0-9]+) *[.]'), '')::int = any(${lojas})
+          and nullif(substring(p.loc_ref from '^ *([0-9]+)'), '')::int = any(${lojas})
       ),
       por_loja as (
         select item, loja, sum(valor) as valor

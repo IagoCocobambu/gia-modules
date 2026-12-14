@@ -54,21 +54,36 @@ As tabelas com lojas ou meses nas colunas são largas; no celular rolam para o l
 
 ## 4. Dados
 
-| Dado             | Fonte                                                                        | Chave e período                        | Lê ou grava |
-| ---------------- | ---------------------------------------------------------------------------- | -------------------------------------- | ----------- |
-| Porcionamento    | DW, `planos_superset.fato_porcionamento_mat`, pelo `GIA_SERVER_DATABASE_URL` | `loja` (nome) + `data` (1º dia do mês) | só lê       |
-| Desperdícios     | DW, `planos_superset.fato_desperdicio_mat`                                   | `loja` (nome) + `data` (1º dia do mês) | só lê       |
-| Lojas do seletor | cadastro de Empresas do portal (`ctx.empresas()`, escopo do usuário)         | número da loja antes do ponto          | só lê       |
+| Dado             | Fonte                                                                                            | Chave e período                              | Lê ou grava |
+| ---------------- | ------------------------------------------------------------------------------------------------ | -------------------------------------------- | ----------- |
+| Porcionamento    | DW, schema `plano_porcionamento` (`planos`, `resumo`, `indices`), pelo `GIA_SERVER_DATABASE_URL` | `loc_ref` da operação + `ano`/`mes` do plano | só lê       |
+| Desperdícios     | DW, schema `plano_desperdicio` (`planos`, `resumo`, `indices`)                                   | `loc_ref` da operação + `ano`/`mes` do plano | só lê       |
+| Lojas do seletor | cadastro de Empresas do portal (`ctx.empresas()`, escopo do usuário)                             | número da loja antes do ponto                | só lê       |
 
 - **Não grava nada.** Sem trava de teste (padrão 12 não se aplica) e sem migrations.
-- **Fonte “inicialmente”** o `planos_superset` (palavra do usuário, 11/12/2026): as tabelas
-  do Superset. Se depois a fonte mudar para a origem do plano (como no Plano de Adega, que
-  passou do `planos_superset` para o `plano_adega`), só os handlers mudam.
+- **Fonte**: até 14/12/2026, as tabelas do Superset (`planos_superset.fato_porcionamento_mat` e
+  `fato_desperdicio_mat`, “inicialmente”, palavra do usuário em 11/12/2026). Em 14/12/2026 o
+  usuário pediu a troca pelos schemas de origem, `plano_porcionamento` e `plano_desperdicio`, como
+  no Plano de Adega. Só os handlers mudaram. Vale a versão final de cada plano (`is_last`, não
+  excluída). Conferido em 14/12/2026:
+  - porcionamento: os Kg batem com a tabela do Superset nos planos que não mudaram depois da
+    última carga dela. Diferem planos alterados depois (ex.: 02, 25, 69, 86 em 2026) e os meses
+    que a carga ainda não tinha (nov e dez/2026). A fonte nova também tem planos de meses futuros
+    (até 2028), e o seletor vai só até o mês atual;
+  - desperdício: as quantidades batem. O **custo** não: o do plano (`resumo.custo`) vem zerado em
+    quase todo 2025 e fora da realidade em 2026 (até R$ 8.874,82 o Kg de pescada). **Decisão do
+    usuário, 14/12/2026: custo do cadastro do item** (`indices.custo`), que é o que a tabela do
+    Superset tinha na maioria dos itens. Valor jan–nov/2026: R$ 6,13 mi (era R$ 3,54 mi na tabela
+    do Superset, que tinha custo zero ou desatualizado em parte dos itens).
+- **Loja = número do `loc_ref`** (`01 cb` → 1, `17 vst` → 17): CB e Vasto da mesma loja somam
+  juntas (08, 17, 25, 69 e 86 têm as duas), como já acontecia na tabela do Superset. O DW não tem
+  nome nem região da loja: vêm do cadastro de Empresas (`regiaoCb`) e, para a `.ler-rede`, da RPC
+  `empresas_da_rede` do portal.
 - **Loja ↔ Empresa** pelo número antes do ponto (`01.CB GOIANIA` → Empresa 01), como no
   Plano de Adega. Uma grafia foge: `98. CB JOINVILLE` (com espaço). **(suposição: casar
   pelo número resolve as duas)**.
 
-### O que há no DW (medido em 11/12/2026)
+### O que há no DW (medido em 11/12/2026, na tabela do Superset — a fonte até 14/12/2026)
 
 | Tabela        | Anos                                        | Lojas | Linhas (2026) |
 | ------------- | ------------------------------------------- | ----- | ------------- |
@@ -108,8 +123,9 @@ unidade dessa medida, e `atributo` = a **categoria** do item (cada item tem uma 
 | ITEM DE PRODUÇÃO | molhos, guarnições, pré-preparos, hortifruti                |
 | SOBREMESA        | sobremesas prontas                                          |
 
-- Meses fora da curva: mar/2025 (R$ 2,39 mi), mai/2025 (R$ 1,04 mi) e jun/2026
-  (R$ 539 mil), contra ~R$ 200 mil nos outros. O módulo mostra como vem **(suposição)**.
+- Meses fora da curva (custo do cadastro, 14/12/2026): mar/2025 (R$ 3,28 mi), mai/2025
+  (R$ 1,27 mi) e jun/2026 (R$ 1,01 mi), contra R$ 350–600 mil nos outros. O módulo mostra como vem
+  **(suposição)**.
 
 ## 5. Regras de negócio
 

@@ -236,7 +236,7 @@ export const TEXTO_DESPERDICIO = {
   },
   valor: {
     nome: 'Valor',
-    dica: 'Quanto custou o que foi jogado fora. Conta: Quantidade × custo da unidade, em todas as categorias.',
+    dica: 'Quanto custou o que foi jogado fora. Conta: Quantidade × custo da unidade (o do cadastro do item), em todas as categorias.',
   },
   custo: {
     nome: 'Custo médio',

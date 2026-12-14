@@ -8,16 +8,19 @@ import { defineHandler, HttpError, sql } from '@gia-cb/sdk/server'
 //   - comparativo: uma linha por item e loja;
 //   - base:        uma linha por loja, mês e item com liberado ou aproveitamento (o BD).
 //
-// Fonte: `planos_superset.fato_porcionamento_mat` (uma linha por loja × mês × item × atributo,
-// sem repetição). O handler devolve SOMAS em Kg e o numerador do preço médio; os percentuais e
+// Fonte: o schema `plano_porcionamento` do DW (pedido do usuário em 14/12/2026, no lugar do
+// `planos_superset.fato_porcionamento_mat`): `planos` (um plano por operação e mês; vale a
+// versão `is_last`, não excluída), `resumo` (uma linha por plano e item, com os Kg, os % e os
+// preços) e `indices` (o nome do item e da conta). A loja é o NÚMERO do `loc_ref` da operação
+// (`01 cb` → 1, `17 vst` → 17): CB e Vasto da mesma loja somam juntas, como antes. O handler
+// devolve SOMAS em Kg e o numerador do preço médio; os percentuais e
 // os preços são calculados na tela, do mesmo jeito para o item e para a conta (conceito §5):
 //   - % = soma do Kg ÷ soma da Quantidade Liberada (R1). O Superset somava os % das lojas e
 //     dos meses (o "636,33%");
 //   - Preço de Compra do Kg = média ponderada pelo liberado (Σ preço × liberado ÷ Σ liberado,
 //     só onde há preço); Preço Real = Preço de Compra ÷ Aproveitamento Real (R2), a mesma
 //     conta da linha de cada loja.
-// As linhas de grupo (item = nome da conta, ex.: `1 CARNES`, todas zeradas) ficam de fora (R3):
-// o item de verdade começa por `n.n`.
+// As linhas de grupo (a conta, ex.: `1 CARNES`, `is_group`) ficam de fora (R3).
 //
 // REGRA: handler auto-contido — só importa de @gia-cb/sdk/server. Os trechos `consultar`,
 // `numeroDaLoja` e `lojasDoAcesso` são os mesmos do lojas.ts e do desperdicio.ts.
@@ -172,20 +175,25 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
     () => sql<Array<Record<string, unknown>>>`
       with base as (
         select
-          nullif(substring(loja from '^ *([0-9]+) *[.]'), '')::int as loja,
-          ano * 100 + mes as mes, conta, item,
-          sum(valor) filter (where atributo = 'Quantidade Liberada (Kg)') as liberado,
-          sum(valor) filter (where atributo = 'Aproveitamento Global (Kg)') as global,
-          sum(valor) filter (where atributo = 'Aproveitamento Real (Kg)') as real,
-          sum(valor) filter (where atributo = 'Rendimento Nobre (Kg)') as nobre,
-          sum(valor) filter (where atributo = 'Rendimento Secundário (Kg)') as secundario,
-          sum(valor) filter (where atributo = 'Rendimento Subproduto (Kg)') as subproduto,
-          max(valor) filter (where atributo = 'Preço de Compra (R$)') as compra
-        from planos_superset.fato_porcionamento_mat
-        where (ano * 100 + mes) between ${periodo.de} and ${periodo.ate}
-          and item ~ '^ *[0-9]+[.][0-9]+'
-          and nullif(substring(loja from '^ *([0-9]+) *[.]'), '')::int = any(${lojas})
-        group by 1, 2, 3, 4
+          nullif(substring(p.loc_ref from '^ *([0-9]+)'), '')::int as loja,
+          p.ano * 100 + p.mes as mes,
+          coalesce(g.indice_formatado || ' ' || trim(g.descricao), split_part(r.indice_formatado, '.', 1)) as conta,
+          r.indice_formatado || ' ' || trim(i.descricao) as item,
+          r.qtd_liberada as liberado,
+          r.aproveitamento_global_kg as global,
+          r.aproveitamento_real_kg as real,
+          r.rendimento_nobre_kg as nobre,
+          r.rendimento_secundario_kg as secundario,
+          r.rendimento_subproduto_kg as subproduto,
+          r.preco_compra as compra
+        from plano_porcionamento.planos p
+        join plano_porcionamento.resumo r on r.plano_id = p.plano_id
+        join plano_porcionamento.indices i on i.indice = r.indice and not i.is_group
+        left join plano_porcionamento.indices g
+          on g.is_group and g.indice_formatado = split_part(r.indice_formatado, '.', 1)
+        where p.is_last and p.deletado_em is null
+          and (p.ano * 100 + p.mes) between ${periodo.de} and ${periodo.ate}
+          and nullif(substring(p.loc_ref from '^ *([0-9]+)'), '')::int = any(${lojas})
       )
       select
         case when ${porLoja} then loja end as loja,

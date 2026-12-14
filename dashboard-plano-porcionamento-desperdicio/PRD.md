@@ -58,7 +58,7 @@ caminho e torna os números confiáveis.
 - Lojas sem plano no período (ex.: desperdício antes de 2025, ou o mês atual ainda sem dado): a aba mostra “Nada para mostrar”, com o
   motivo.
 - Item sem Kg liberado num mês: o % fica “—” (não há divisão por zero).
-- Lançamentos fora da curva (mar/2025 com R$ 2,39 mi de desperdício): aparecem como vêm (§10).
+- Lançamentos fora da curva (mar/2025 com R$ 3,28 mi de desperdício): aparecem como vêm (§10).
 - Celular: filtros empilhados que recolhem ao consultar; tabela rola para o lado.
 
 ## 3. Requisitos funcionais (obrigatório)
@@ -125,8 +125,8 @@ Filtros → Consultar → tabela da aba aberta → troca de aba (busca só a aba
 
 ### 5.1 Schema de banco
 
-Nenhum no portal. Lê `planos_superset.fato_porcionamento_mat` e `fato_desperdicio_mat` no DW
-(`INTEGRATION.md` §2).
+Nenhum no portal. Lê os schemas `plano_porcionamento` e `plano_desperdicio` no DW (`planos`,
+`resumo` e `indices` de cada um — `INTEGRATION.md` §2).
 
 ### 5.2 Permissões (obrigatório)
 
@@ -165,11 +165,13 @@ Detalhe e confirmações em `docs/conceito.md` §5.
 
 ## 7. Critérios de aceite (obrigatório)
 
-- [x] Filé mignon 2026, rede inteira: Aproveitamento Global 89,87%, Real 83,78%; 1 CARNES 80,53% /
-      76,52%; Aproveitamento Real da rede 77,23% (conferido no `gia dev` contra o DW em 11/12/2026).
-- [x] Desperdício 2026 da rede: R$ 3,5 mi; Comparativo Anos com 2025 e 2026 (gia dev, 11/12/2026).
-- [x] BD Porcionamento 2026: 8.498 linhas.
-- [x] As 8 visões abrem sem erro e só a aba aberta é buscada (de 0,6 s a 8,4 s com a rede).
+- [x] Filé mignon jan–nov/2026, rede inteira: Aproveitamento Global 90,13%, Real 83,67%; 1 CARNES
+      80,65% / 76,40%; Aproveitamento Real da rede 77,18% (conferido no `gia dev` contra o DW em
+      14/12/2026, fonte `plano_porcionamento`: as 14.436 células em Kg do Comparativo iguais).
+- [x] Desperdício jan–nov/2026 da rede: R$ 6,13 mi (custo do cadastro); Comparativo Anos com 2025
+      e 2026 (gia dev, 14/12/2026).
+- [x] BD Porcionamento jan–nov/2026: 8.632 linhas.
+- [x] As 8 visões abrem sem erro e só a aba aberta é buscada (de 0,4 s a 4,7 s com a rede).
 - [x] Leitor com 2 Empresas vê só as 2 lojas; loja fora → 403; com a `.ler-rede`, as 91 lojas e
       a loja de fora → 200; sem a `.ler` → 403; sem loja → 422 (gia dev, persona pelo cabeçalho,
       11/12/2026).
@@ -193,11 +195,14 @@ Não há telemetria própria.
 
 ## 10. Riscos e mitigações
 
-- **Fonte auxiliar do Superset** (`planos_superset`): se a carga dessas tabelas parar, a tela fica
-  sem os meses novos. Mitigação: trocar pelas tabelas de origem numa versão futura (decisão do
-  usuário: “inicialmente”).
-- **Lançamentos fora da curva** (desperdício de mar/2025 R$ 2,39 mi, mai/2025 R$ 1,04 mi, jun/2026
-  R$ 539 mil): aparecem como vêm. Mitigação: a FAQ diz para conferir na loja.
+- **Custo do desperdício pelo cadastro do item** (decisão do usuário, 14/12/2026): o valor não
+  acompanha mudança de preço ao longo dos meses, e item sem custo no cadastro sai com R$ 0. O
+  custo gravado em cada plano não serve hoje (zerado em quase todo 2025, fora da realidade em
+  2026). Mitigação: trocar pelo custo do plano quando ele for corrigido na origem.
+- **Planos ainda abertos**: a fonte é o plano como está (versão final), e um plano alterado
+  depois muda os números já vistos. Mitigação: a FAQ diz que os dados são lidos no momento.
+- **Lançamentos fora da curva** (desperdício de mar/2025 R$ 3,28 mi, mai/2025 R$ 1,27 mi, jun/2026
+  R$ 1,01 mi): aparecem como vêm. Mitigação: a FAQ diz para conferir na loja.
 - **Leitura da rede fora do `gia install`**: a `.ler-rede` é decidida com `hasPermission` porque o
   SDK ainda não tem o modo de leitura por Empresa
   (`acompanhamento-consumo` Q-03, **aberto**); o `gia install` não mostra a leitura ampla.
@@ -211,7 +216,7 @@ Não há telemetria própria.
 
 ## 11. Dependências
 
-- DW com as tabelas `planos_superset.fato_porcionamento_mat` e `fato_desperdicio_mat` e o secret
+- DW com os schemas `plano_porcionamento` e `plano_desperdicio` e o secret
   `GIA_SERVER_DATABASE_URL` (o mesmo dos outros dashboards de plano).
 - `NAV_TREE` do host com o sub-grupo Planos em Dashboards.
 

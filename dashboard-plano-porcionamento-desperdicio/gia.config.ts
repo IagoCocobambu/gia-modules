@@ -1,7 +1,6 @@
 // Config do dev-shell.
 //
-// Os dados vêm do DW (schema `planos_superset`, inicialmente — as queries dos painéis do
-// Superset), pelos handlers em `src/server/`, com o banco do `GIA_SERVER_DATABASE_URL` do
+// Os dados vêm do DW (schemas `plano_porcionamento` e `plano_desperdicio`), pelos handlers em `src/server/`, com o banco do `GIA_SERVER_DATABASE_URL` do
 // `.env`: no `gia dev` o dado é o REAL. Só leitura, então pode ser qualquer loja (padrão 5).
 //
 // Empresas copiadas de dashboard-plano-adega/gia.config.ts (cadastro de Empresas do portal).

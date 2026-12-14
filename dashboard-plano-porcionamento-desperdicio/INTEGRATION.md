@@ -11,39 +11,48 @@
 
 Módulo **só leitura** — não cria tabela nem migration no portal e não grava nada.
 
-| Handler (`src/server/`) | Fonte                                                                                                                                                                                                                                                          | Acesso                    |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
-| `lojas.ts`              | as lojas e o primeiro e o último mês com dado nas duas tabelas abaixo (número, nome e região `regiao_cb`), cruzados com `ctx.empresas()` para o nome do cadastro e para marcar as do acesso                                                                    | `GIA_SERVER_DATABASE_URL` |
-| `porcionamento.ts`      | `planos_superset.fato_porcionamento_mat`: por conta e item (e por loja e/ou mês, conforme a visão) as somas em Kg da Quantidade Liberada, dos aproveitamentos e dos rendimentos, e o Preço de Compra × Kg liberado (para o preço médio ponderado)              | `GIA_SERVER_DATABASE_URL` |
-| `desperdicio.ts`        | `planos_superset.fato_desperdicio_mat`: por conta e item (e por loja, mês ou ano) a quantidade e o valor (quantidade × custo, em todas as categorias); no Consolidado, a menor, a média e a maior perda entre as lojas da consulta, com a loja de cada extremo | `GIA_SERVER_DATABASE_URL` |
+| Handler (`src/server/`) | Fonte                                                                                                                                                                                                                                                                                         | Acesso                    |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| `lojas.ts`              | as lojas (número do `loc_ref` dos `planos` dos dois schemas) e o primeiro e o último mês com dado de cada plano, até o mês atual; nome e região do cadastro de Empresas (`ctx.empresas()`), que também marca as do acesso                                                                     | `GIA_SERVER_DATABASE_URL` |
+| `porcionamento.ts`      | `plano_porcionamento.planos` + `resumo` + `indices`: por conta e item (e por loja e/ou mês, conforme a visão) as somas em Kg da Quantidade Liberada, dos aproveitamentos e dos rendimentos, e o Preço de Compra × Kg liberado (para o preço médio ponderado)                                  | `GIA_SERVER_DATABASE_URL` |
+| `desperdicio.ts`        | `plano_desperdicio.planos` + `resumo` + `indices`: por conta e item (e por loja, mês ou ano) a quantidade e o valor (quantidade × custo do cadastro do item, em todas as categorias); no Consolidado, a menor, a média e a maior perda entre as lojas da consulta, com a loja de cada extremo | `GIA_SERVER_DATABASE_URL` |
 
-- **Fonte** (decisão do usuário, 11/12/2026: “planos_superset, inicialmente”): as tabelas
-  auxiliares do Superset, as mesmas que o painel **Plano de Porcionamento e Desperdícios** lia.
-  Trocar pelas tabelas de origem do lançamento é uma versão futura (o contrato dos handlers não
-  muda).
-- **Loja pelo número**: a chave da loja é o número antes do ponto no nome (`01.CB GOIANIA` → 1).
-  Os nomes não são iguais entre as tabelas e o cadastro (`46.CB SJRP` × `46.CB SÃO JOSE DO RIO
-PRETO`, `98. CB JOINVILLE` com espaço), e o número é o que casa. O nome mostrado é o do
-  cadastro do portal quando a loja está nele.
+- **Fonte** (pedido do usuário em 14/12/2026): os schemas de origem dos planos,
+  `plano_porcionamento` e `plano_desperdicio`, no lugar das tabelas auxiliares do Superset
+  (`planos_superset.fato_*_mat`, a fonte até essa data). Vale a versão final de cada plano
+  (`is_last` e não excluída, uma por operação e mês). As linhas de grupo (`indices.is_group`, a
+  conta) saem.
+- **Custo do desperdício** (decisão do usuário, 14/12/2026): o do **cadastro do item**
+  (`plano_desperdicio.indices.custo`). O custo gravado em cada plano (`resumo.custo`) vem zerado
+  em quase todo 2025 e tem valores fora da realidade em 2026.
+- **Loja pelo número**: a chave da loja é o número do código da operação (`loc_ref`: `01 cb` →
+  1, `17 vst` → 17). CB e Vasto da mesma loja somam juntas (lojas 08, 17, 25, 69 e 86 têm as
+  duas). O nome e a região vêm do cadastro de Empresas do portal, casados pelo número antes do
+  ponto (`01.CB GOIANIA` → 1). Para quem tem a `.ler-rede`, a loja fora do próprio cadastro
+  ganha nome e região pela RPC `empresas_da_rede` do portal (padrão 24); sem a RPC no ambiente,
+  aparece o código da operação (`49 CONC`).
+- **Meses**: há planos de porcionamento criados para meses futuros (até 2028); o seletor vai só
+  até o mês atual.
 - **Período**: um mês ou de um mês até outro (`{ de, ate }` em `AAAA-MM`, pedido do usuário em
   11/12/2026, no lugar do ano). No Comparativo Anos de desperdícios valem os mesmos meses do
   ano em todos os anos.
 - **Uma visão por chamada** (padrão 14): a tela pede só a aba aberta. Tempo medido no `gia dev`
-  em 11/12/2026, com as 91 lojas de 2026: de 0,6 s (lojas) a 8,4 s (Comparativo Anos de
-  desperdícios, todos os anos). Tempo limite de 30 s por consulta.
-- Ficam fora as linhas de grupo das tabelas (item igual à conta, tudo zerado) e, no BD
-  Porcionamento, as linhas sem Kg liberado nem aproveitado.
+  em 14/12/2026, com as 93 lojas: de 0,4 s (Consolidado do porcionamento) a 4,7 s (Comparativo
+  Anos de desperdícios, todos os anos); a lista de lojas, 2,7 s. Tempo limite de 30 s por
+  consulta.
+- No BD Porcionamento ficam fora as linhas sem Kg liberado nem aproveitado.
 
 ### 2.1 Secrets / credenciais
 
 - [ ] **`GIA_SERVER_DATABASE_URL`** — conexão com o **DW** (Postgres), com um usuário que tenha
-      `SELECT` nas duas tabelas. É a mesma conexão dos outros dashboards de plano (Plano de
+      `SELECT` nos dois schemas. É a mesma conexão dos outros dashboards de plano (Plano de
       Adega, Dashboard de Preço, Dashboard de Contas). Se o módulo passar a usar um usuário
       próprio:
 
   ```sql
-  GRANT USAGE ON SCHEMA planos_superset TO <usuario_do_modulo>;
-  GRANT SELECT ON planos_superset.fato_porcionamento_mat, planos_superset.fato_desperdicio_mat TO <usuario_do_modulo>;
+  GRANT USAGE ON SCHEMA plano_porcionamento, plano_desperdicio TO <usuario_do_modulo>;
+  GRANT SELECT ON plano_porcionamento.planos, plano_porcionamento.resumo, plano_porcionamento.indices TO <usuario_do_modulo>;
+  GRANT SELECT ON plano_desperdicio.planos, plano_desperdicio.resumo, plano_desperdicio.indices TO <usuario_do_modulo>;
   ```
 
 **Trava de teste**: não se aplica — o módulo não cria, altera nem exclui dado.
