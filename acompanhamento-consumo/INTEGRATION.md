@@ -66,7 +66,7 @@ Nenhuma no Postgres do portal. O módulo não cria tabela.
   `gravar-diario`, `gravar-troca`, `gravar-conta`, `gravar-configuracoes`, `gravar-faturas`,
   `ler-fatura`, `modo-leitura`). O `gravar-faturas` (assistente de faturas) pede `.aprovar`, passa pela trava
   de teste e grava todos os meses enviados numa transação só (até 36 meses e 120 faturas).
-- Secret: `GIA_SERVER_DATABASE_URL`. Integração do hub: `gemini`.
+- Secrets: `GIA_SERVER_DATABASE_URL` e `ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE` (trava, abaixo). Integração do hub: `gemini`.
 - **Trava de teste — `ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE`** (**fechada por padrão** desde a
   0.2.1, pedido da devolutiva da rodada 2). Homologação e produção gravam no **mesmo DW**, então
   esquecer a variável nunca libera a gravação. Todo handler que grava confere **antes** de tocar
@@ -84,8 +84,10 @@ Nenhuma no Postgres do portal. O módulo não cria tabela.
   - O `.env.example` não vai no pacote: o valor tem de estar cadastrado nas variáveis do
     ambiente da Edge Function. Para conferir, gravar algo numa loja que não seja a 999: tem de
     voltar "Este ambiente é de teste" em homologação.
-  - Fica fora do `config.secrets` de propósito (lida com `envOptional`), para o `gia install`
-    não pedir a variável como segredo.
+  - **Declarada no `config.secrets`** dos 5 handlers que gravam (desde a 0.2.1): o `gia install`
+    a lista nos `secrets_required` da Edge Function, ao lado do `GIA_SERVER_DATABASE_URL`, para
+    ser cadastrada **em cada ambiente** (homologação: o id da 999; produção: `producao`). Na
+    0.2.0 ela ficava fora dessa lista, e por isso não foi cadastrada.
 
 - **Teste da IA — `ACOMPANHAMENTO_CONSUMO_TESTE_IA`** (opcional): com `1` (ou `true`, `sim`,
   `verdadeiro`), o assistente de faturas manda **toda** fatura para a IA, sem os modelos de

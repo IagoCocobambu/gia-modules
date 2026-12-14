@@ -12,6 +12,10 @@ permissões.
   (`gravar-diario`, `gravar-troca`, `gravar-conta`, `gravar-configuracoes`, `gravar-faturas`).
   **Produção precisa definir `producao` antes de instalar a 0.2.1** (`INTEGRATION.md`). A FAQ
   diz para avisar o time do Portal se a recusa aparecer no portal de uso normal.
+- **Trava declarada no `config.secrets`** dos 5 handlers que gravam: passa a sair nos
+  `secrets_required` do `_meta.json`, e o `gia install` a mostra ao time GIA para cadastrar em
+  cada ambiente. Na 0.2.0 ela ficava fora (regra antiga do padrão 12), e o `gia install` não a
+  listava. O `config` fica numa linha só (`// prettier-ignore`), como o codegen pede.
 
 - **SDK `@gia-cb/*` 0.1.0-alpha.74 → 0.1.0-alpha.77** (pedido do usuário). O que mudou e o
   efeito aqui:

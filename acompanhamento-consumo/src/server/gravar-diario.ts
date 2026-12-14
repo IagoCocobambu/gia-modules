@@ -612,6 +612,8 @@ async function registrarEvento(
  * - id numérico da Empresa (homologação): só essa Empresa grava;
  * - `producao`: todas as lojas gravam (produção);
  * - outro valor: recusa toda gravação (503, motivo no log).
+ * Declarada no `config.secrets` (fim do arquivo): é o `secrets_required` que o `gia install`
+ * mostra ao time GIA para cadastrar em cada ambiente.
  */
 function travaDeTeste(empresaId: number, loc: string): void {
   const valor = envOptional('ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE')?.trim().toLowerCase() ?? ''
@@ -840,4 +842,6 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
   }
 })
 
-export const config = { secrets: ['GIA_SERVER_DATABASE_URL'] }
+// Uma linha só (o codegen do `gia pack` lê o literal); a trava entra para o `gia install` mostrá-la.
+// prettier-ignore
+export const config = { secrets: ['GIA_SERVER_DATABASE_URL', 'ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE'] }
