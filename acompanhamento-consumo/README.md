@@ -24,7 +24,8 @@ docker exec -i postgres17 psql -U postgres -d postgres < dev/schema-local.sql
 ```
 
 Gravação de teste **só** na `999.CB TECH HOMOLOG` (`999 cb`, `999 vst`) e com
-`ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE=93` no `.env` sempre que o banco for de verdade.
+`ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE` no `.env` com qualquer valor que não seja `producao` (ou sem
+ela) sempre que o banco for de verdade: só a loja de teste grava.
 
 ## Validar e empacotar
 

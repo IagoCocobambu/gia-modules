@@ -72,21 +72,20 @@ Nenhuma no Postgres do portal. O módulo não cria tabela.
   esquecer a variável nunca libera a gravação. Todo handler que grava confere **antes** de tocar
   o banco; as consultas continuam em qualquer loja.
 
-  | Valor                  | Quem grava                                                                                                                             | Onde usar                                                                              |
-  | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-  | ausente ou vazia       | só a loja de teste: a de código `lab cb` no DW (TS2 da `999.CB TECH HOMOLOG`); as outras recebem **403** ("Este ambiente é de teste…") | — (padrão seguro)                                                                      |
-  | id numérico da Empresa | só essa Empresa; as outras, **403**                                                                                                    | **homologação**: o id da `999.CB TECH HOMOLOG` (93 no `gia dev`; conferir no cadastro) |
-  | `producao`             | todas as lojas                                                                                                                         | **produção** — obrigatório: sem ele, a produção só grava na loja de teste              |
-  | outro valor            | nenhuma loja (**503**, motivo no log)                                                                                                  | —                                                                                      |
+  | Valor                                                                          | Quem grava                                                                                                                             | Onde usar                                                      |
+  | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+  | `producao` (ou `produção`; maiúsculas, acento e espaços nas pontas não contam) | todas as lojas                                                                                                                         | **produção** — obrigatório                                     |
+  | qualquer outro valor, ou ausente                                               | só a loja de teste: a de código `lab cb` no DW (TS2 da `999.CB TECH HOMOLOG`); as outras recebem **403** ("Este ambiente é de teste…") | **homologação** (ex.: `homologacao`; o id da 999 também serve) |
   - Na **0.2.0** a regra era a contrária (sem a variável, todas gravavam). **Ao instalar a 0.2.1
     em produção, definir `producao` antes**, senão o Diário, as contas, as faturas, as
-    configurações e as trocas passam a ser recusadas em todas as lojas.
+    configurações e as trocas passam a ser recusadas em todas as lojas, menos a de teste.
   - O `.env.example` não vai no pacote: o valor tem de estar cadastrado nas variáveis do
     ambiente da Edge Function. Para conferir, gravar algo numa loja que não seja a 999: tem de
     voltar "Este ambiente é de teste" em homologação.
   - **Declarada no `config.secrets`** dos 5 handlers que gravam (desde a 0.2.1): o `gia install`
     a lista nos `secrets_required` da Edge Function, ao lado do `GIA_SERVER_DATABASE_URL`, para
-    ser cadastrada **em cada ambiente** (homologação: o id da 999; produção: `producao`). Na
+    ser cadastrada **em cada ambiente** (homologação: qualquer valor que não seja `producao`;
+    produção: `producao`). Na
     0.2.0 ela ficava fora dessa lista, e por isso não foi cadastrada.
 
 - **Teste da IA — `ACOMPANHAMENTO_CONSUMO_TESTE_IA`** (opcional): com `1` (ou `true`, `sim`,
@@ -137,8 +136,8 @@ Não usa.
       última gravação. A tela antiga grava a auditoria no mesmo formato, mas sem as
       configurações e as trocas. Depois, **desligar a tela antiga** (D25).
 - [ ] **Ordem da instalação**: (1) instalar em homologação com
-      `ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE` = id da 999 (ou sem a variável: só a loja de
-      teste grava); (2) só então dar os GRANTs de escrita ao usuário do módulo no DW;
+      `ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE` com qualquer valor que não seja `producao` (ou sem
+      ela: só a loja de teste grava); (2) só então dar os GRANTs de escrita ao usuário do módulo no DW;
       (3) testar a gravação só na 999.
 - [ ] **Produção (0.2.1)**: definir `ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE=producao` **antes** de
       instalar a 0.2.1 — a trava passou a ser fechada por padrão.

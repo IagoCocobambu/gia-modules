@@ -6,7 +6,7 @@
 //
 // Testes de gravação: só na Empresa 999.CB TECH HOMOLOG (TS2 `lab cb`; padrão 5 do
 // AGENTS.md do workspace). Com banco de verdade no
-// `.env`, deixe ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE=93 (padrão 12).
+// `.env`, nunca ponha ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE=producao (padrão 12).
 //
 // Banco local do dev: Postgres do Docker com o dump do schema do DW (`dev/dump/`, fora do
 // git) ou, sem ele, `dev/schema-local.sql` — nunca o DW de produção. A leitura de faturas por IA usa `GIA_DEV_CRED_GEMINI_TOKEN` no `.env`.

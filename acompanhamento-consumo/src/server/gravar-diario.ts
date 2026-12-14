@@ -605,45 +605,30 @@ async function registrarEvento(
 
 /**
  * Trava de teste (padrão 12, FECHADA POR PADRÃO desde a 0.2.1 — devolutiva do time do Portal GIA,
- * rodada 2). Homologação e produção usam o MESMO DW, então esquecer a configuração nunca pode
- * abrir a gravação. `ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE`:
- * - ausente ou vazia: só a loja de teste grava, a do código `lab cb` no DW (TS2 da
- *   `999.CB TECH HOMOLOG`, o mesmo em todo ambiente); as outras recebem 403;
- * - id numérico da Empresa (homologação): só essa Empresa grava;
- * - `producao`: todas as lojas gravam (produção);
- * - outro valor: recusa toda gravação (503, motivo no log).
+ * rodada 2). Homologação e produção usam o MESMO DW, então só um valor de propósito abre a
+ * gravação. `ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE`:
+ * - `producao` (ou `produção`; maiúsculas, acento e espaços nas pontas não contam): todas as
+ *   lojas gravam — só em produção;
+ * - qualquer outro valor, ou ausente: só a loja de teste grava, a do código `lab cb` no DW (TS2
+ *   da `999.CB TECH HOMOLOG`, o mesmo em todo ambiente); as outras recebem 403.
  * Declarada no `config.secrets` (fim do arquivo): é o `secrets_required` que o `gia install`
  * mostra ao time GIA para cadastrar em cada ambiente.
  */
-function travaDeTeste(empresaId: number, loc: string): void {
-  const valor = envOptional('ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE')?.trim().toLowerCase() ?? ''
+function travaDeTeste(loc: string): void {
+  const valor = (envOptional('ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE') ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim()
+    .toLowerCase()
   if (valor === 'producao') return
-  let liberada: boolean
-  if (valor === '') {
-    liberada = loc.trim().toLowerCase() === LOJA_DE_TESTE
-    if (!liberada)
-      console.error(
-        `${MODULO} ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE não definida: só a loja de teste (${LOJA_DE_TESTE}) grava. Em produção, defina "producao".`
-      )
-  } else {
-    const permitida = /^\d+$/.test(valor) ? Number(valor) : NaN
-    if (!Number.isSafeInteger(permitida) || permitida <= 0) {
-      console.error(
-        `${MODULO} ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE inválida (esperado o id numérico da Empresa ou "producao"); gravação recusada.`
-      )
-      throw new HttpError(
-        503,
-        'Gravação desativada neste ambiente: a loja de teste está mal configurada. Avise o time do Portal GIA.'
-      )
-    }
-    liberada = empresaId === permitida
-  }
-  if (!liberada) {
-    throw new HttpError(
-      403,
-      'Este ambiente é de teste: o lançamento só é gravado na loja de teste. Escolha a loja de teste para gravar; as outras lojas podem ser consultadas, mas não alteradas aqui.'
-    )
-  }
+  if (loc.trim().toLowerCase() === LOJA_DE_TESTE) return
+  console.error(
+    `${MODULO} gravação recusada fora da loja de teste (${LOJA_DE_TESTE}): ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE não é "producao".`
+  )
+  throw new HttpError(
+    403,
+    'Este ambiente é de teste: o lançamento só é gravado na loja de teste. Escolha a loja de teste para gravar; as outras lojas podem ser consultadas, mas não alteradas aqui.'
+  )
 }
 
 function erroDeBanco(e: unknown): never {
@@ -711,9 +696,9 @@ async function lojaDaEmpresa(
 export default defineHandler<Body, Resposta>(async (ctx) => {
   await ctx.requirePermission('acompanhamento-consumo.lancar')
   const body = (ctx.body ?? {}) as Partial<Record<string, unknown>>
-  const { empresaId, loc } = await lojaDaEmpresa(ctx, body.empresaId)
+  const { loc } = await lojaDaEmpresa(ctx, body.empresaId)
   // Antes de qualquer acesso ao banco.
-  travaDeTeste(empresaId, loc)
+  travaDeTeste(loc)
   const user = await ctx.user()
   const usuario = (user.email || user.id).slice(0, 60)
   const acao = body.acao
