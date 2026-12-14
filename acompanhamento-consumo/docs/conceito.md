@@ -105,7 +105,8 @@ grade de resumo e a Análise de Água viram cartões por linha.
 - Todo acesso ao DW é por handler em `src/server/`, com `GIA_SERVER_DATABASE_URL`.
 - **Grava**: sim. Homologação e produção usam **o mesmo DW** → **trava de teste**
   `ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE` (padrão 12), com a Empresa **999.CB TECH HOMOLOG
-  (id 93)**; a Empresa é a escolhida na tela (`empresaId`, conferida com `requireEmpresa`). Testes de gravação só na 999
+  (id 93)**; **fechada por padrão** desde a 0.2.1 (sem a variável só a loja `lab cb` grava;
+  produção define `producao`); a Empresa é a escolhida na tela (`empresaId`, conferida com `requireEmpresa`). Testes de gravação só na 999
   (padrão 5).
 - O schema já existe e é usado pelo GIA antigo. Mudança de estrutura só **aditiva** enquanto o
   legado existir, em `sql-dw/` (padrão 13), rodada pelo time do DW **(suposição — D26)**.

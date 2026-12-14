@@ -67,15 +67,26 @@ Nenhuma no Postgres do portal. O módulo não cria tabela.
   `ler-fatura`, `modo-leitura`). O `gravar-faturas` (assistente de faturas) pede `.aprovar`, passa pela trava
   de teste e grava todos os meses enviados numa transação só (até 36 meses e 120 faturas).
 - Secret: `GIA_SERVER_DATABASE_URL`. Integração do hub: `gemini`.
-- **Trava de teste — `ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE`** (opcional, id numérico da
-  Empresa no portal). Homologação e produção gravam no **mesmo DW**:
-  - **Homologação**: definir com o id da Empresa `999.CB TECH HOMOLOG` (93 no cadastro usado
-    no `gia dev`; conferir no cadastro de homologação). Todo handler que grava recusa outra
-    Empresa com **403** ("Este ambiente é de teste…") **antes** de tocar o banco. As consultas
-    continuam em qualquer loja.
-  - **Produção**: **não** definir. Sem a variável nada muda.
-  - Valor que não é um id **recusa toda gravação** (503, motivo no log).
-  - Fica fora do `config.secrets` de propósito; é lida com `envOptional`.
+- **Trava de teste — `ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE`** (**fechada por padrão** desde a
+  0.2.1, pedido da devolutiva da rodada 2). Homologação e produção gravam no **mesmo DW**, então
+  esquecer a variável nunca libera a gravação. Todo handler que grava confere **antes** de tocar
+  o banco; as consultas continuam em qualquer loja.
+
+  | Valor                  | Quem grava                                                                                                                             | Onde usar                                                                              |
+  | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+  | ausente ou vazia       | só a loja de teste: a de código `lab cb` no DW (TS2 da `999.CB TECH HOMOLOG`); as outras recebem **403** ("Este ambiente é de teste…") | — (padrão seguro)                                                                      |
+  | id numérico da Empresa | só essa Empresa; as outras, **403**                                                                                                    | **homologação**: o id da `999.CB TECH HOMOLOG` (93 no `gia dev`; conferir no cadastro) |
+  | `producao`             | todas as lojas                                                                                                                         | **produção** — obrigatório: sem ele, a produção só grava na loja de teste              |
+  | outro valor            | nenhuma loja (**503**, motivo no log)                                                                                                  | —                                                                                      |
+  - Na **0.2.0** a regra era a contrária (sem a variável, todas gravavam). **Ao instalar a 0.2.1
+    em produção, definir `producao` antes**, senão o Diário, as contas, as faturas, as
+    configurações e as trocas passam a ser recusadas em todas as lojas.
+  - O `.env.example` não vai no pacote: o valor tem de estar cadastrado nas variáveis do
+    ambiente da Edge Function. Para conferir, gravar algo numa loja que não seja a 999: tem de
+    voltar "Este ambiente é de teste" em homologação.
+  - Fica fora do `config.secrets` de propósito (lida com `envOptional`), para o `gia install`
+    não pedir a variável como segredo.
+
 - **Teste da IA — `ACOMPANHAMENTO_CONSUMO_TESTE_IA`** (opcional): com `1` (ou `true`, `sim`,
   `verdadeiro`), o assistente de faturas manda **toda** fatura para a IA, sem os modelos de
   concessionária, e mostra a faixa "Modo de teste da IA" — para apresentar ou testar a IA. O
@@ -124,8 +135,11 @@ Não usa.
       última gravação. A tela antiga grava a auditoria no mesmo formato, mas sem as
       configurações e as trocas. Depois, **desligar a tela antiga** (D25).
 - [ ] **Ordem da instalação**: (1) instalar em homologação com
-      `ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE` definida; (2) só então dar os GRANTs de escrita
-      ao usuário do módulo no DW; (3) testar a gravação só na 999.
+      `ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE` = id da 999 (ou sem a variável: só a loja de
+      teste grava); (2) só então dar os GRANTs de escrita ao usuário do módulo no DW;
+      (3) testar a gravação só na 999.
+- [ ] **Produção (0.2.1)**: definir `ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE=producao` **antes** de
+      instalar a 0.2.1 — a trava passou a ser fechada por padrão.
 - [ ] Questionamentos ao SDK Q-01 a Q-06 (`docs/questionamentos-sdk/`).
 - [ ] **CSP do portal**: a prévia da fatura no assistente usa `blob:` (`frame-src` e `img-src`).
       Conferir em homologação que o PDF e a foto aparecem ao lado dos campos (Q-04).

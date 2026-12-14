@@ -191,8 +191,9 @@ Fonte: **DW**, schema `acompanhamento_consumos` (as mesmas tabelas do GIA antigo
   `configuracoes` (leitura); `gravar-diario`, `gravar-troca`, `gravar-conta`,
   `gravar-configuracoes`, `gravar-faturas` (gravação, com trava de teste); `ler-fatura` (IA);
   `modo-leitura` (diz à tela se o teste da IA está ligado).
-- Secret: `GIA_SERVER_DATABASE_URL`. Opcionais: `ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE` (só em
-  homologação) e `ACOMPANHAMENTO_CONSUMO_TESTE_IA` (toda fatura à IA, para testar ou
+- Secret: `GIA_SERVER_DATABASE_URL`. Trava `ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE` (fechada por
+  padrão: sem ela só a loja de teste grava; id da 999 em homologação; `producao` em produção).
+  Opcional: `ACOMPANHAMENTO_CONSUMO_TESTE_IA` (toda fatura à IA, para testar ou
   apresentar; nunca em produção).
 - Hub de Credenciais: integração `gemini` (chave de API do Google AI Studio; parâmetro
   opcional `modelo`).
@@ -201,7 +202,10 @@ Fonte: **DW**, schema `acompanhamento_consumos` (as mesmas tabelas do GIA antigo
 ## 9. Riscos / dependências
 
 - **Teste em homologação grava no banco real** (o DW é o mesmo): mitigado pela trava
-  `ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE` (padrão 12) e pela regra de testar só na 999.
+  `ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE` (padrão 12), **fechada por padrão** desde a 0.2.1 (sem a
+  variável, só a loja de teste `lab cb` grava), e pela regra de testar só na 999.
+- **Produção sem `producao` na trava** (0.2.1): a produção passa a recusar a gravação em toda
+  loja que não seja a de teste. Definir a variável antes de instalar (`INTEGRATION.md`).
 - **Chave da loja (D05 / P4, resolvida em 08/12/2026)**: o módulo usa o TS2 da Empresa, como o
   GIA antigo. Risco que fica: Empresa sem o TS2 no cadastro do portal não aparece no seletor —
   conferir o cadastro antes da virada.
@@ -355,9 +359,9 @@ Ver `src/tour.ts`.
       sua utilidade (a do mercado livre sozinha não muda o período da energia) e a Auditoria
       registra um evento por mês com origem IA. Fechar antes de enviar pede **Descartar**.
 - [ ] Auditoria registra diário, contas, configurações e trocas, com antes → depois.
-- [ ] **Trava de teste**: com `ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE=93`, gravar em outra loja
-      responde 403 "Este ambiente é de teste…" e a tela mostra "Ambiente de teste"; valor
-      inválido recusa toda gravação (503); sem a variável, nada muda.
+- [ ] **Trava de teste** (fechada por padrão): sem a variável, só a loja `lab cb` (999) grava e
+      as outras respondem 403 "Este ambiente é de teste…" (a tela mostra "Ambiente de teste");
+      com `93`, só a Empresa 93; com `producao`, todas; outro valor recusa toda gravação (503).
 - [ ] Exportar e PDF com `.ler`; tudo alinhado à esquerda (padrão 21).
 - [ ] Layout conferido em 1440, 1280, 1024, 900, 820, 768, 640 e 390 px, antes e depois de
       pesquisar (padrão 19).
@@ -372,6 +376,8 @@ gravação; teste de gravação só na 999.
 
 SDK `@gia-cb/*` da alpha.74 para a alpha.77, sem mudança de tela, banco ou permissões. As
 alphas 75 a 77 não resolvem nenhum questionamento do módulo (Q-01 a Q-06 seguem nos riscos).
+Trava de teste **fechada por padrão** (devolutiva da rodada 2): sem a variável, só a loja de
+teste grava; a produção passa a definir `producao`.
 
 ### 11/12/2026 — 0.2.0
 

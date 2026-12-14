@@ -63,6 +63,8 @@ interface Sql {
 type Db = Sql & { begin: <R>(fn: (tx: Sql) => Promise<R>) => Promise<R> }
 
 const MODULO = '[acompanhamento-consumo/gravar-faturas]'
+/** Código no DW (TS2) da loja de teste `999.CB TECH HOMOLOG`: a que grava com a trava fechada. */
+const LOJA_DE_TESTE = 'lab cb'
 const NO_BANCO: Record<Utilidade, string> = {
   energia: 'energia',
   agua: 'agua',
@@ -337,24 +339,39 @@ function mudancas(antes: Retrato | null, depois: Retrato | null) {
 // ── Trava de teste e erros ─────────────────────────────────────────────────
 
 /**
- * Trava de teste (padrão 12). Homologação e produção usam o MESMO DW: com
- * `ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE` definida (homologação), só a Empresa de teste grava.
- * Ausente (produção): nada muda. Valor que não é id: recusa toda gravação.
+ * Trava de teste (padrão 12, FECHADA POR PADRÃO desde a 0.2.1 — devolutiva do time do Portal GIA,
+ * rodada 2). Homologação e produção usam o MESMO DW, então esquecer a configuração nunca pode
+ * abrir a gravação. `ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE`:
+ * - ausente ou vazia: só a loja de teste grava, a do código `lab cb` no DW (TS2 da
+ *   `999.CB TECH HOMOLOG`, o mesmo em todo ambiente); as outras recebem 403;
+ * - id numérico da Empresa (homologação): só essa Empresa grava;
+ * - `producao`: todas as lojas gravam (produção);
+ * - outro valor: recusa toda gravação (503, motivo no log).
  */
-function travaDeTeste(empresaId: number): void {
-  const valor = envOptional('ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE')?.trim()
-  if (!valor) return
-  const permitida = /^\d+$/.test(valor) ? Number(valor) : NaN
-  if (!Number.isSafeInteger(permitida) || permitida <= 0) {
-    console.error(
-      `${MODULO} ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE inválida (esperado o id numérico da Empresa); gravação recusada.`
-    )
-    throw new HttpError(
-      503,
-      'Gravação desativada neste ambiente: a loja de teste está mal configurada. Avise o time do Portal GIA.'
-    )
+function travaDeTeste(empresaId: number, loc: string): void {
+  const valor = envOptional('ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE')?.trim().toLowerCase() ?? ''
+  if (valor === 'producao') return
+  let liberada: boolean
+  if (valor === '') {
+    liberada = loc.trim().toLowerCase() === LOJA_DE_TESTE
+    if (!liberada)
+      console.error(
+        `${MODULO} ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE não definida: só a loja de teste (${LOJA_DE_TESTE}) grava. Em produção, defina "producao".`
+      )
+  } else {
+    const permitida = /^\d+$/.test(valor) ? Number(valor) : NaN
+    if (!Number.isSafeInteger(permitida) || permitida <= 0) {
+      console.error(
+        `${MODULO} ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE inválida (esperado o id numérico da Empresa ou "producao"); gravação recusada.`
+      )
+      throw new HttpError(
+        503,
+        'Gravação desativada neste ambiente: a loja de teste está mal configurada. Avise o time do Portal GIA.'
+      )
+    }
+    liberada = empresaId === permitida
   }
-  if (empresaId !== permitida) {
+  if (!liberada) {
     throw new HttpError(
       403,
       'Este ambiente é de teste: as faturas só são gravadas na loja de teste. Escolha a loja de teste para gravar; as outras lojas podem ser consultadas, mas não alteradas aqui.'
@@ -434,7 +451,7 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
   const body = (ctx.body ?? {}) as unknown as Partial<Record<string, unknown>>
   const { empresaId, loc } = await lojaDaEmpresa(ctx, body.empresaId)
   // Antes de qualquer acesso ao banco.
-  travaDeTeste(empresaId)
+  travaDeTeste(empresaId, loc)
   const user = await ctx.user()
   const login = user.email || user.id
   // `usuario` tem 128 caracteres no pai, 60 na fatura e na auditoria (contrato §6, §7, §9).

@@ -2,7 +2,16 @@
 
 ## 0.2.1 — 14/12/2026
 
-Atualização do SDK, sem mudança de tela, banco ou permissões.
+Atualização do SDK e trava de teste fechada por padrão. Sem mudança de tela, banco ou
+permissões.
+
+- **Trava de teste fechada por padrão** (devolutiva do time do Portal GIA, rodada 2):
+  `ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE` **ausente** agora deixa gravar **só a loja de teste**
+  (código `lab cb` no DW, a `999.CB TECH HOMOLOG`) e recusa as outras com 403. Antes, sem a variável, todas as lojas gravavam: se o ambiente esquecesse de cadastrá-la, a trava ficava aberta. Com o **id** de uma Empresa, só ela grava (como antes); com **`producao`**,
+  todas gravam; outro valor recusa toda gravação (503). Nos cinco handlers que gravam
+  (`gravar-diario`, `gravar-troca`, `gravar-conta`, `gravar-configuracoes`, `gravar-faturas`).
+  **Produção precisa definir `producao` antes de instalar a 0.2.1** (`INTEGRATION.md`). A FAQ
+  diz para avisar o time do Portal se a recusa aparecer no portal de uso normal.
 
 - **SDK `@gia-cb/*` 0.1.0-alpha.74 → 0.1.0-alpha.77** (pedido do usuário). O que mudou e o
   efeito aqui:

@@ -706,7 +706,7 @@ Sem a permissão, o botão não aparece. Peça ao seu gestor a permissão que fa
       items: [
         {
           q: 'Apareceu "Este ambiente é de teste". O que é?',
-          a: 'Você está no ambiente de testes do portal: lá só a loja de teste pode ser alterada. As outras lojas podem ser consultadas, mas não alteradas. No portal de uso normal isso não acontece.',
+          a: 'Você está no ambiente de testes do portal: lá só a loja de teste pode ser alterada. As outras lojas podem ser consultadas, mas não alteradas. No portal de uso normal isso não acontece; se aparecer nele, avise o time do Portal GIA: a liberação da gravação não foi configurada.',
         },
         {
           q: 'Por que não vejo o botão de lançar (ou de contas, ou a engrenagem)?',
