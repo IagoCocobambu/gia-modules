@@ -1019,15 +1019,19 @@ uma decisão do módulo: `ctx.requireOperacao(ref, { modo: 'leitura' })`, com a 
   com a trava do padrão 12, quando houver.
 - **Uma loja por pedido**: chame o modo com a ref pedida. Ele devolve a `GiaOperacao` com o
   nome do cadastro.
-- **Muitas lojas por pedido** (comparar a rede): cada chamada do modo busca a tabela inteira de
-  operações do portal, então conferir loja por loja custaria uma busca por loja (~100 na rede).
-  Até o SDK conferir em lote (`dashboard-preco/docs/questionamentos-sdk/Q-04-…`):
+- **Muitas lojas por pedido** (comparar a rede): confira **cada** loja de fora do acesso, e não só a
+  primeira (devolutiva do time do Portal GIA, rodada 3 do `dashboard-preco`, 14/12/2026):
   - as refs do acesso (`ctx.operacoes()`) valem como sempre, com o nome do cadastro;
-  - se sobrar alguma de fora, chame o modo **uma vez por consulta**, na **primeira** delas: sem a
-    chave, 403 (a mesma resposta de loja fora do acesso);
-  - as outras de fora valem com o nome que a tela mandou, **só como rótulo**. A ref serve de chave
-    de busca na fonte externa: ref inventada só não acha dado.
-  Cite o Q-04 do `dashboard-preco` em vez de abrir outro questionamento.
+  - **cada** ref de fora passa pelo modo (`requireOperacao(ref, { modo: 'leitura' })`): sem a chave,
+    403 (a mesma resposta de loja fora do acesso); ref que o portal não conhece, 403 também;
+  - o **nome** vem do que o modo devolve (o cadastro), não da tela. O que a `GiaOperacao` não traz
+    (ex.: a região) pode vir da tela, **só como rótulo**;
+  - confira em **lotes** (ex.: 10 ao mesmo tempo, `Promise.all` por lote), não todas de uma vez nem
+    uma atrás da outra: cada chamada do modo busca a tabela inteira de operações do portal (~100
+    buscas numa consulta da rede inteira).
+  Até o SDK conferir em lote (`dashboard-preco/docs/questionamentos-sdk/Q-04-…`, perguntas 1 e 2
+  em aberto), o custo fica; quando sair, troque os lotes pela conferência do SDK. Cite o Q-04 do
+  `dashboard-preco` em vez de abrir outro questionamento.
 - **Listar a rede na tela**: o SDK não lista lojas fora do acesso (`ctx.operacoes()` e os hooks
   de `@gia-cb/sdk/empresas` devolvem só o acesso). A lista vem das RPCs do portal
   `operacoes_da_rede` e `empresas_da_rede`, que aceitam só chave terminada em `.ler-rede` e
@@ -1063,7 +1067,7 @@ uma decisão do módulo: `ctx.requireOperacao(ref, { modo: 'leitura' })`, com a 
   grep -rn "hasPermission(.*ler-rede" */src/server
   ```
 
-Referência: `dashboard-preco` 0.1.1 (`lojasDaRede` nos cinco handlers de `src/server/`) e, para
+Referência: `dashboard-preco` 0.1.2 (`lojasDaRede` nos cinco handlers de `src/server/`, cada loja de fora conferida em lotes de 10) e, para
 uma loja por pedido, `plano-manutencao-r2/src/server/listar-planos.ts`.
 
 ## Padrões de cabeçalho
