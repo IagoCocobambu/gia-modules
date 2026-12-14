@@ -56,6 +56,7 @@ type GiaEmpresa = {
   razaoSocial: string
   cnpj: string
   tipoRegistro: 'empresa' | 'propriedade'
+  organizacao: string
   icmsVinho: number
   ativo: boolean
   locRefs: Record<string, string>
@@ -128,7 +129,10 @@ type ServerContext<B = unknown> = {
   body: B
   headers: Headers
   enviarEmail: (input: GiaEmailInput) => Promise<{ enviadoPara: string }>
-  credencial: (integracao: string, opts?: { escopo?: string }) => Promise<GiaCredencial>
+  credencial: (
+    integracao: string,
+    opts?: { escopo?: string; empresaId?: number }
+  ) => Promise<GiaCredencial>
   gerarTexto: (input: GiaTextoInput) => Promise<GiaTextoSaida>
   user: () => Promise<GiaUser>
   hasPermission: (permission: string) => Promise<boolean>
@@ -231,10 +235,15 @@ async function __giaCacheRow(userId: string): Promise<__GiaCacheRow> {
 // no PostgREST — sem ele a busca cai em `public` e devolve 404.
 // O ranking por área (gia.operacoes_rankings) vem no MESMO embed: sem linha =
 // não classificada (a chave fica de fora), `opcao_id` nulo = não se aplica.
-async function __giaOperacoes(scope: EmpresaScope): Promise<GiaOperacao[]> {
+async function __giaOperacoes(scope: EmpresaScope, orgs?: string[]): Promise<GiaOperacao[]> {
   if (!scope.all && scope.empresaIds.length === 0) return []
   const key = env('SUPABASE_SERVICE_ROLE_KEY')
   const filtro = scope.all ? '' : `&empresa_id=in.(${scope.empresaIds.join(',')})`
+  // Multi-organização (E7d): só as operações de empresas das organizações liberadas para o módulo.
+  // `!inner` faz o embed filtrar a linha-mãe; há uma FK só de operacoes para empresas.
+  const porOrg = orgs
+    ? `&empresas.organizacao_id=in.(${orgs.map((o) => encodeURIComponent(o)).join(',')})`
+    : ''
   const res = await fetch(
     `${env('SUPABASE_URL')}/rest/v1/operacoes?deleted_at=is.null` +
       `&select=operacao_id,operacao_ref,nome_operacao,tipo_operacao,empresa_id,ativo,` +
@@ -244,8 +253,8 @@ async function __giaOperacoes(scope: EmpresaScope): Promise<GiaOperacao[]> {
       // mesmo motivo das integrações da Empresa: o primeiro de cada tipo é o
       // `locRefs`, e a escolha não pode depender da ordem do PostgREST.
       `operacoes_integracoes(id,tipo,p_loc_ref,p_descricao,ativo,deleted_at),` +
-      `operacoes_planos(tipo,ativo,deleted_at)` +
-      `&operacoes_integracoes.order=id&operacoes_planos.order=tipo${filtro}`,
+      `operacoes_planos(tipo,ativo,deleted_at)${orgs ? ',empresas!inner(organizacao_id)' : ''}` +
+      `&operacoes_integracoes.order=id&operacoes_planos.order=tipo${filtro}${porOrg}`,
     { headers: { apikey: key, Authorization: `Bearer ${key}`, 'Accept-Profile': 'gia' } }
   )
   if (!res.ok) throw new HttpError(500, 'falha ao consultar as operações do usuário')
@@ -368,13 +377,16 @@ function __giaCoordenadas(
 // ── Empresas no escopo (gia.empresas + gia.empresas_integracoes + gia.empresas_ecs)
 // O embed `empresas_integracoes(...)` resolve o de-para de plataforma na MESMA
 // ida ao PostgREST — o FK empresa_id já existe, então não é join manual.
-async function __giaEmpresas(scope: EmpresaScope): Promise<GiaEmpresa[]> {
+async function __giaEmpresas(scope: EmpresaScope, orgs?: string[]): Promise<GiaEmpresa[]> {
   if (!scope.all && scope.empresaIds.length === 0) return []
   const key = env('SUPABASE_SERVICE_ROLE_KEY')
-  const filtro = scope.all ? '' : `&empresa_id=in.(${scope.empresaIds.join(',')})`
+  const filtro =
+    (scope.all ? '' : `&empresa_id=in.(${scope.empresaIds.join(',')})`) +
+    // Multi-organização (E7d): só as empresas das organizações liberadas para o módulo.
+    (orgs ? `&organizacao_id=in.(${orgs.map((o) => encodeURIComponent(o)).join(',')})` : '')
   const res = await fetch(
     `${env('SUPABASE_URL')}/rest/v1/empresas?deleted_at=is.null` +
-      `&select=empresa_id,cnpj,tipo_registro,razao_social,nome_fantasia,icms_vinho,ativo,` +
+      `&select=empresa_id,cnpj,tipo_registro,organizacao_id,razao_social,nome_fantasia,icms_vinho,ativo,` +
       // alpha.71: endereço, coordenadas, regiões, matriz e Tabela Oficial.
       `logradouro,numero,complemento,bairro,cep,cidade,estado,tipo_localizacao,` +
       `latitude,longitude,regiao,regiao_cb,is_matriz,empresa_matriz_id,tabela,tab_vasto,tab_pizza,` +
@@ -418,6 +430,7 @@ async function __giaEmpresas(scope: EmpresaScope): Promise<GiaEmpresa[]> {
     tabela: string | null
     tab_vasto: string | null
     tab_pizza: string | null
+    organizacao_id?: string | null
     couv_progr?: string | null
     couv_buffet?: string | null
     couv_rvc?: string | null
@@ -455,6 +468,8 @@ async function __giaEmpresas(scope: EmpresaScope): Promise<GiaEmpresa[]> {
       // A coluna é NOT NULL com padrão 'empresa' (0334); o padrão aqui só
       // cobre banco anterior a ela, onde tudo era empresa.
       tipoRegistro: e.tipo_registro === 'propriedade' ? 'propriedade' : 'empresa',
+      // Multi-organização (0780): GCB, CJL… O padrão cobre banco anterior à coluna.
+      organizacao: e.organizacao_id || 'GCB',
       icmsVinho: e.icms_vinho ?? 0,
       ativo: e.ativo,
       locRefs,
@@ -601,11 +616,23 @@ async function __giaGerarTexto(input: GiaTextoInput, req: Request): Promise<GiaT
 const __giaCredCache = new Map<string, { valor: GiaCredencial; expiraEm: number }>()
 async function __giaCredencial(
   integracao: string,
-  opts: { escopo?: string } | undefined,
+  opts: { escopo?: string; empresaId?: number } | undefined,
   req: Request
 ): Promise<GiaCredencial> {
   const escopo = (opts?.escopo ?? '').trim()
-  const chave = `${integracao}|${escopo}`
+  // Multi-organização (E2f): com `empresaId`, o BFF entrega a credencial da ORGANIZAÇÃO da empresa
+  // (depois de conferir que ela está no escopo de quem pede e liberada para o módulo). Sem ela, a da
+  // GCB — o comportamento de sempre.
+  const empresaId =
+    opts?.empresaId != null && Number.isInteger(Number(opts.empresaId)) ? Number(opts.empresaId) : null
+  const auth = req.headers.get('authorization') ?? req.headers.get('Authorization')
+  // O cache vale para a instância inteira, ou seja, para outros usuários. Por empresa, a conferência
+  // de escopo é do BFF e é por usuário: a chave leva quem pediu, senão o próximo usuário levaria o
+  // token sem passar pela conferência.
+  const chave =
+    empresaId == null
+      ? `${integracao}|${escopo}`
+      : `${integracao}|${escopo}|${empresaId}|${auth ?? ''}`
   // Margem de 60s: o token não pode vencer no meio da chamada que ele autoriza.
   const cacheado = __giaCredCache.get(chave)
   if (cacheado && cacheado.expiraEm > Date.now() + 60_000) return cacheado.valor
@@ -614,7 +641,6 @@ async function __giaCredencial(
   if (!base) {
     throw new HttpError(503, 'credencial de integração indisponível (BFF_URL não configurada)')
   }
-  const auth = req.headers.get('authorization') ?? req.headers.get('Authorization')
   if (!auth) throw new HttpError(401, 'requisição sem Authorization')
 
   let res: Response
@@ -624,7 +650,11 @@ async function __giaCredencial(
       {
         method: 'POST',
         headers: { Authorization: auth, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ modulo: __MODULE_ID, escopo }),
+        body: JSON.stringify({
+          modulo: __MODULE_ID,
+          escopo,
+          ...(empresaId != null ? { empresa_id: empresaId } : {}),
+        }),
       }
     )
   } catch (e) {
@@ -913,20 +943,99 @@ async function __giaUsuariosElegiveis(
     tipo: r.tipo === 'tecnico' ? 'tecnico' : 'cliente',
   }))
 }
+// Multi-organização (E5): chave de rede por organização. A MESMA regra de `@gia-cb/sdk/permissions`
+// (`rede.ts`), repetida aqui porque o runtime é gerado auto-contido. `<modulo>.ler-rede` é a rede
+// geral (todas as organizações); `<modulo>.ler-rede-gcb`, só o Coco Bambu; `-cjl`, só a Cajú Limão.
+function __giaEhChaveDeRede(chave: string): boolean {
+  return chave.includes('.') && chave.endsWith('-rede')
+}
+function __giaEhCodigoDeOrganizacao(sufixo: string): boolean {
+  return (
+    sufixo.length >= 2 &&
+    sufixo.length <= 10 &&
+    [...sufixo].every((c) => (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9'))
+  )
+}
+/** Tem a permissão? Para chave de rede, vale a geral ou qualquer variante `<chave>-<org>`. */
+function __giaTemPermissao(perms: string[], chave: string): boolean {
+  if (perms.includes(chave)) return true
+  if (!__giaEhChaveDeRede(chave)) return false
+  const prefixo = chave + '-'
+  return perms.some((p) => p.startsWith(prefixo) && __giaEhCodigoDeOrganizacao(p.slice(prefixo.length)))
+}
+/**
+ * Organizações que a pessoa alcança SÓ por variantes da chave de rede. `null` = tem a chave geral
+ * (todas as organizações, sem filtro — o comportamento de antes da multi-organização).
+ */
+function __giaOrganizacoesDasVariantes(perms: string[], chave: string): string[] | null {
+  if (perms.includes(chave)) return null
+  const prefixo = chave + '-'
+  return perms
+    .filter((p) => p.startsWith(prefixo) && __giaEhCodigoDeOrganizacao(p.slice(prefixo.length)))
+    .map((p) => p.slice(prefixo.length).toUpperCase())
+}
+// ── Organizações liberadas para ESTE módulo (multi-organização, E7d; gia.modulo_organizacoes, 0792).
+// A GCB vale sempre; cada linha libera outra organização para o módulo. Enquanto o módulo não for
+// liberado para o CJL, ctx.empresas()/operacoes() e requireEmpresa/requireOperacao não entregam
+// nada do CJL — nem a quem tem as duas organizações no escopo. Sem a tabela (migration ainda não
+// aplicada) ou com erro, só a GCB: é o que todo mundo enxerga hoje.
+async function __giaOrganizacoesDoModulo(): Promise<string[]> {
+  const key = env('SUPABASE_SERVICE_ROLE_KEY')
+  try {
+    const res = await fetch(
+      `${env('SUPABASE_URL')}/rest/v1/modulo_organizacoes?select=organizacao_id` +
+        `&module_id=eq.${encodeURIComponent(__MODULE_ID)}`,
+      { headers: { apikey: key, Authorization: `Bearer ${key}`, 'Accept-Profile': 'gia' } }
+    )
+    if (!res.ok) return ['GCB']
+    const rows = (await res.json()) as Array<{ organizacao_id: string }>
+    const outras = rows
+      .map((r) => String(r.organizacao_id ?? '').trim().toLowerCase())
+      .filter(__giaEhCodigoDeOrganizacao)
+      .map((o) => o.toUpperCase())
+    return [...new Set(['GCB', ...outras])]
+  } catch {
+    return ['GCB']
+  }
+}
+/** Empresas das organizações informadas (gia.empresas.organizacao_id, 0780). */
+async function __giaEmpresasDasOrganizacoes(orgs: string[]): Promise<Set<number>> {
+  if (orgs.length === 0) return new Set()
+  const key = env('SUPABASE_SERVICE_ROLE_KEY')
+  const res = await fetch(
+    env('SUPABASE_URL') +
+      '/rest/v1/empresas?select=empresa_id&organizacao_id=in.(' +
+      orgs.map((o) => encodeURIComponent(o)).join(',') +
+      ')',
+    { headers: { apikey: key, Authorization: 'Bearer ' + key, 'Accept-Profile': 'gia' } }
+  )
+  if (!res.ok) throw new HttpError(500, 'falha ao consultar as empresas da rede')
+  return new Set(((await res.json()) as Array<{ empresa_id: number }>).map((e) => e.empresa_id))
+}
 function __giaNormRef(ref: unknown): string {
   return String(ref ?? '').trim().toLowerCase()
 }
 function __giaBuildContext(body: unknown, req: Request, user: GiaUser): ServerContext<unknown> {
   let row: Promise<__GiaCacheRow> | null = null
   const cache = () => (row ??= __giaCacheRow(user.id))
+  // Chave de rede responde pela família (geral ou por organização) — ver __giaTemPermissao.
   const hasPermission = (permission: string) =>
-    cache().then((r) => (r.effective_permissions ?? []).includes(permission))
+    cache().then((r) => __giaTemPermissao(r.effective_permissions ?? [], permission))
   const empresaScope = () =>
     cache().then((r) => ({ all: !!r.escopo_todas, empresaIds: r.empresa_ids ?? [] }))
+  // Multi-organização (E7d): uma consulta por requisição, só quando alguém pede empresa ou loja.
+  let orgsDoModulo: Promise<string[]> | null = null
+  const organizacoesDoModulo = () => (orgsDoModulo ??= __giaOrganizacoesDoModulo())
   let ops: Promise<GiaOperacao[]> | null = null
-  const operacoes = () => (ops ??= empresaScope().then(__giaOperacoes))
+  const operacoes = () =>
+    (ops ??= Promise.all([empresaScope(), organizacoesDoModulo()]).then(([s, o]) =>
+      __giaOperacoes(s, o)
+    ))
   let emps: Promise<GiaEmpresa[]> | null = null
-  const empresas = () => (emps ??= empresaScope().then(__giaEmpresas))
+  const empresas = () =>
+    (emps ??= Promise.all([empresaScope(), organizacoesDoModulo()]).then(([s, o]) =>
+      __giaEmpresas(s, o)
+    ))
   const definirTipoEc = async (ec: string, tipo: GiaEc['tipo']) => {
     const r = await __giaDefinirTipoEc(ec, tipo, req)
     // A lista memoizada ficou velha: a próxima leitura busca de novo.
@@ -976,7 +1085,7 @@ function __giaBuildContext(body: unknown, req: Request, user: GiaUser): ServerCo
     body,
     headers: req.headers,
     enviarEmail: (input: GiaEmailInput) => __giaEnviarEmail(input, req),
-    credencial: (integracao: string, opts?: { escopo?: string }) =>
+    credencial: (integracao: string, opts?: { escopo?: string; empresaId?: number }) =>
       __giaCredencial(integracao, opts, req),
     gerarTexto: (input: GiaTextoInput) => __giaGerarTexto(input, req),
     empresas,
@@ -1005,6 +1114,12 @@ function __giaBuildContext(body: unknown, req: Request, user: GiaUser): ServerCo
       if (!s.all && !s.empresaIds.includes(empresaId)) {
         throw new HttpError(403, 'empresa fora do seu escopo de acesso')
       }
+      // Multi-organização (E7d): empresa de organização não liberada para este módulo responde igual
+      // a empresa fora do escopo — quem sonda não descobre que ela existe.
+      const liberadas = await __giaEmpresasDasOrganizacoes(await organizacoesDoModulo())
+      if (!liberadas.has(Number(empresaId))) {
+        throw new HttpError(403, 'empresa fora do seu escopo de acesso')
+      }
     },
     operacoes,
     requireOperacao: async (ref: string, opcoes?: OpcoesDeOperacao) => {
@@ -1021,7 +1136,17 @@ function __giaBuildContext(body: unknown, req: Request, user: GiaUser): ServerCo
       // mensagem. Um erro próprio ("você não tem ler-rede") contaria a quem
       // sonda que existe um modo mais amplo e quem o tem.
       if (opcoes?.modo === 'leitura' && (await hasPermission(`${__MODULE_ID}.ler-rede`))) {
-        const todas = await __giaOperacoes({ all: true, empresaIds: [] })
+        let todas = await __giaOperacoes({ all: true, empresaIds: [] }, await organizacoesDoModulo())
+        // Multi-organização (E5): quem só tem a rede de UMA organização (`.ler-rede-gcb`) alcança só
+        // as lojas dela. Com a chave geral, nenhuma consulta a mais: a lista é a de sempre.
+        const orgs = __giaOrganizacoesDasVariantes(
+          (await cache()).effective_permissions ?? [],
+          `${__MODULE_ID}.ler-rede`
+        )
+        if (orgs) {
+          const daRede = await __giaEmpresasDasOrganizacoes(orgs)
+          todas = todas.filter((o) => daRede.has(o.empresaId))
+        }
         const achada = todas.find((o) => __giaNormRef(o.ref) === alvo)
         if (achada) return achada
         // Loja inexistente no portal responde igual a loja fora do escopo: quem
@@ -1402,9 +1527,12 @@ async function __giaFormulario(req: Request, estado: __GiaEstadoPublico): Promis
       throw __giaRecusa('conteudo_ativo')
     }
     // Congelado: o handler não troca o tipo nem o nome do que foi conferido.
+    // O nome já sai com a extensão do tipo REAL ("cv.pdf.hta" com bytes de JPEG
+    // vira "cv.pdf.jpg"): o módulo grava e mostra esse nome, e um download feito
+    // por ele — fora do link do portal — não pode levar uma extensão executável.
     const arquivo: GiaArquivoRecebido = Object.freeze({
       campo,
-      nome: __giaLimparNomeDeArquivo(valor.name),
+      nome: __giaNomeParaBaixar(valor.name, tipo),
       tipo,
       tamanho: bytes.length,
     })
@@ -1619,7 +1747,8 @@ function __giaAnexosDoUsuario(user: GiaUser): GiaAnexos {
         id: l.id,
         tipo: l.tipo,
         tamanho: l.bytes,
-        nome: l.nome,
+        // Mesma regra para o que já estava gravado: o nome devolvido termina no tipo real.
+        nome: __giaNomeParaBaixar(l.nome, l.tipo),
         criadoEm: l.criado_em,
       })),
     urlDeLeitura: async (id, opcoes) => {
@@ -3216,6 +3345,8 @@ __giaHandlers["gravar-configuracoes"] = (() => {
   type Db = Sql & { begin: <R>(fn: (tx: Sql) => Promise<R>) => Promise<R> }
 
   const MODULO = '[acompanhamento-consumo/gravar-configuracoes]'
+  /** Código no DW (TS2) da loja de teste `999.CB TECH HOMOLOG`: a que grava com a trava fechada. */
+  const LOJA_DE_TESTE = 'lab cb'
   const UTILIDADES: Utilidade[] = ['energia', 'agua', 'gasCozinha', 'gasAr']
   const ROTULO: Record<Utilidade, string> = {
     energia: 'Energia',
@@ -3546,24 +3677,41 @@ __giaHandlers["gravar-configuracoes"] = (() => {
   // ── Trava de teste e erros ─────────────────────────────────────────────────
 
   /**
-   * Trava de teste (padrão 12). Homologação e produção usam o MESMO DW: com
-   * `ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE` definida (homologação), só a Empresa de teste grava.
-   * Ausente (produção): nada muda. Valor que não é id: recusa toda gravação.
+   * Trava de teste (padrão 12, FECHADA POR PADRÃO desde a 0.2.1 — devolutiva do time do Portal GIA,
+   * rodada 2). Homologação e produção usam o MESMO DW, então esquecer a configuração nunca pode
+   * abrir a gravação. `ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE`:
+   * - ausente ou vazia: só a loja de teste grava, a do código `lab cb` no DW (TS2 da
+   *   `999.CB TECH HOMOLOG`, o mesmo em todo ambiente); as outras recebem 403;
+   * - id numérico da Empresa (homologação): só essa Empresa grava;
+   * - `producao`: todas as lojas gravam (produção);
+   * - outro valor: recusa toda gravação (503, motivo no log).
+   * Declarada no `config.secrets` (fim do arquivo): é o `secrets_required` que o `gia install`
+   * mostra ao time GIA para cadastrar em cada ambiente.
    */
-  function travaDeTeste(empresaId: number): void {
-    const valor = envOptional('ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE')?.trim()
-    if (!valor) return
-    const permitida = /^\d+$/.test(valor) ? Number(valor) : NaN
-    if (!Number.isSafeInteger(permitida) || permitida <= 0) {
-      console.error(
-        `${MODULO} ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE inválida (esperado o id numérico da Empresa); gravação recusada.`
-      )
-      throw new HttpError(
-        503,
-        'Gravação desativada neste ambiente: a loja de teste está mal configurada. Avise o time do Portal GIA.'
-      )
+  function travaDeTeste(empresaId: number, loc: string): void {
+    const valor = envOptional('ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE')?.trim().toLowerCase() ?? ''
+    if (valor === 'producao') return
+    let liberada: boolean
+    if (valor === '') {
+      liberada = loc.trim().toLowerCase() === LOJA_DE_TESTE
+      if (!liberada)
+        console.error(
+          `${MODULO} ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE não definida: só a loja de teste (${LOJA_DE_TESTE}) grava. Em produção, defina "producao".`
+        )
+    } else {
+      const permitida = /^\d+$/.test(valor) ? Number(valor) : NaN
+      if (!Number.isSafeInteger(permitida) || permitida <= 0) {
+        console.error(
+          `${MODULO} ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE inválida (esperado o id numérico da Empresa ou "producao"); gravação recusada.`
+        )
+        throw new HttpError(
+          503,
+          'Gravação desativada neste ambiente: a loja de teste está mal configurada. Avise o time do Portal GIA.'
+        )
+      }
+      liberada = empresaId === permitida
     }
-    if (empresaId !== permitida) {
+    if (!liberada) {
       throw new HttpError(
         403,
         'Este ambiente é de teste: as configurações só são gravadas na loja de teste. Escolha a loja de teste para gravar; as outras lojas podem ser consultadas, mas não alteradas aqui.'
@@ -3635,7 +3783,7 @@ __giaHandlers["gravar-configuracoes"] = (() => {
     const body = (ctx.body ?? {}) as unknown as Partial<Record<string, unknown>>
     const { empresaId, loc } = await lojaDaEmpresa(ctx, body.empresaId)
     // Antes de qualquer acesso ao banco.
-    travaDeTeste(empresaId)
+    travaDeTeste(empresaId, loc)
     const user = await ctx.user()
     const usuario = (user.email || user.id).slice(0, 60)
 
@@ -3757,6 +3905,8 @@ __giaHandlers["gravar-configuracoes"] = (() => {
     }
   })
 
+  // Uma linha só (o codegen do `gia pack` lê o literal); a trava entra para o `gia install` mostrá-la.
+  // prettier-ignore
 
   return __giaHandler
 })() as ServerHandler<unknown, unknown>
@@ -3826,6 +3976,8 @@ __giaHandlers["gravar-conta"] = (() => {
   type Db = Sql & { begin: <R>(fn: (tx: Sql) => Promise<R>) => Promise<R> }
 
   const MODULO = '[acompanhamento-consumo/gravar-conta]'
+  /** Código no DW (TS2) da loja de teste `999.CB TECH HOMOLOG`: a que grava com a trava fechada. */
+  const LOJA_DE_TESTE = 'lab cb'
   const UTILIDADES: Utilidade[] = ['energia', 'agua', 'gasCozinha', 'gasAr']
   const NO_BANCO: Record<Utilidade, string> = {
     energia: 'energia',
@@ -4061,24 +4213,41 @@ __giaHandlers["gravar-conta"] = (() => {
   // ── Trava de teste e erros ─────────────────────────────────────────────────
 
   /**
-   * Trava de teste (padrão 12). Homologação e produção usam o MESMO DW: com
-   * `ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE` definida (homologação), só a Empresa de teste grava.
-   * Ausente (produção): nada muda. Valor que não é id: recusa toda gravação.
+   * Trava de teste (padrão 12, FECHADA POR PADRÃO desde a 0.2.1 — devolutiva do time do Portal GIA,
+   * rodada 2). Homologação e produção usam o MESMO DW, então esquecer a configuração nunca pode
+   * abrir a gravação. `ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE`:
+   * - ausente ou vazia: só a loja de teste grava, a do código `lab cb` no DW (TS2 da
+   *   `999.CB TECH HOMOLOG`, o mesmo em todo ambiente); as outras recebem 403;
+   * - id numérico da Empresa (homologação): só essa Empresa grava;
+   * - `producao`: todas as lojas gravam (produção);
+   * - outro valor: recusa toda gravação (503, motivo no log).
+   * Declarada no `config.secrets` (fim do arquivo): é o `secrets_required` que o `gia install`
+   * mostra ao time GIA para cadastrar em cada ambiente.
    */
-  function travaDeTeste(empresaId: number): void {
-    const valor = envOptional('ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE')?.trim()
-    if (!valor) return
-    const permitida = /^\d+$/.test(valor) ? Number(valor) : NaN
-    if (!Number.isSafeInteger(permitida) || permitida <= 0) {
-      console.error(
-        `${MODULO} ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE inválida (esperado o id numérico da Empresa); gravação recusada.`
-      )
-      throw new HttpError(
-        503,
-        'Gravação desativada neste ambiente: a loja de teste está mal configurada. Avise o time do Portal GIA.'
-      )
+  function travaDeTeste(empresaId: number, loc: string): void {
+    const valor = envOptional('ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE')?.trim().toLowerCase() ?? ''
+    if (valor === 'producao') return
+    let liberada: boolean
+    if (valor === '') {
+      liberada = loc.trim().toLowerCase() === LOJA_DE_TESTE
+      if (!liberada)
+        console.error(
+          `${MODULO} ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE não definida: só a loja de teste (${LOJA_DE_TESTE}) grava. Em produção, defina "producao".`
+        )
+    } else {
+      const permitida = /^\d+$/.test(valor) ? Number(valor) : NaN
+      if (!Number.isSafeInteger(permitida) || permitida <= 0) {
+        console.error(
+          `${MODULO} ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE inválida (esperado o id numérico da Empresa ou "producao"); gravação recusada.`
+        )
+        throw new HttpError(
+          503,
+          'Gravação desativada neste ambiente: a loja de teste está mal configurada. Avise o time do Portal GIA.'
+        )
+      }
+      liberada = empresaId === permitida
     }
-    if (empresaId !== permitida) {
+    if (!liberada) {
       throw new HttpError(
         403,
         'Este ambiente é de teste: a conta só é gravada na loja de teste. Escolha a loja de teste para gravar; as outras lojas podem ser consultadas, mas não alteradas aqui.'
@@ -4158,7 +4327,7 @@ __giaHandlers["gravar-conta"] = (() => {
     const body = (ctx.body ?? {}) as unknown as Partial<Record<string, unknown>>
     const { empresaId, loc } = await lojaDaEmpresa(ctx, body.empresaId)
     // Antes de qualquer acesso ao banco.
-    travaDeTeste(empresaId)
+    travaDeTeste(empresaId, loc)
     const user = await ctx.user()
     const login = user.email || user.id
     // `usuario` tem 128 caracteres no pai, 60 na fatura e na auditoria (contrato §6, §7, §9).
@@ -4267,6 +4436,8 @@ __giaHandlers["gravar-conta"] = (() => {
     }
   })
 
+  // Uma linha só (o codegen do `gia pack` lê o literal); a trava entra para o `gia install` mostrá-la.
+  // prettier-ignore
 
   return __giaHandler
 })() as ServerHandler<unknown, unknown>
@@ -4335,6 +4506,8 @@ __giaHandlers["gravar-diario"] = (() => {
   type Db = Sql & { begin: <R>(fn: (tx: Sql) => Promise<R>) => Promise<R> }
 
   const MODULO = '[acompanhamento-consumo/gravar-diario]'
+  /** Código no DW (TS2) da loja de teste `999.CB TECH HOMOLOG`: a que grava com a trava fechada. */
+  const LOJA_DE_TESTE = 'lab cb'
   const T = 'acompanhamento_consumos.'
   const UTILIDADES: Utilidade[] = ['energia', 'agua', 'gasCozinha', 'gasAr']
   const PREFIXO: Record<Utilidade, string> = {
@@ -4875,24 +5048,41 @@ __giaHandlers["gravar-diario"] = (() => {
   // ── Trava de teste e erros ─────────────────────────────────────────────────
 
   /**
-   * Trava de teste (padrão 12). Homologação e produção usam o MESMO DW: com
-   * `ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE` definida (homologação), só a Empresa de teste grava.
-   * Ausente (produção): nada muda. Valor que não é id: recusa toda gravação.
+   * Trava de teste (padrão 12, FECHADA POR PADRÃO desde a 0.2.1 — devolutiva do time do Portal GIA,
+   * rodada 2). Homologação e produção usam o MESMO DW, então esquecer a configuração nunca pode
+   * abrir a gravação. `ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE`:
+   * - ausente ou vazia: só a loja de teste grava, a do código `lab cb` no DW (TS2 da
+   *   `999.CB TECH HOMOLOG`, o mesmo em todo ambiente); as outras recebem 403;
+   * - id numérico da Empresa (homologação): só essa Empresa grava;
+   * - `producao`: todas as lojas gravam (produção);
+   * - outro valor: recusa toda gravação (503, motivo no log).
+   * Declarada no `config.secrets` (fim do arquivo): é o `secrets_required` que o `gia install`
+   * mostra ao time GIA para cadastrar em cada ambiente.
    */
-  function travaDeTeste(empresaId: number): void {
-    const valor = envOptional('ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE')?.trim()
-    if (!valor) return
-    const permitida = /^\d+$/.test(valor) ? Number(valor) : NaN
-    if (!Number.isSafeInteger(permitida) || permitida <= 0) {
-      console.error(
-        `${MODULO} ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE inválida (esperado o id numérico da Empresa); gravação recusada.`
-      )
-      throw new HttpError(
-        503,
-        'Gravação desativada neste ambiente: a loja de teste está mal configurada. Avise o time do Portal GIA.'
-      )
+  function travaDeTeste(empresaId: number, loc: string): void {
+    const valor = envOptional('ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE')?.trim().toLowerCase() ?? ''
+    if (valor === 'producao') return
+    let liberada: boolean
+    if (valor === '') {
+      liberada = loc.trim().toLowerCase() === LOJA_DE_TESTE
+      if (!liberada)
+        console.error(
+          `${MODULO} ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE não definida: só a loja de teste (${LOJA_DE_TESTE}) grava. Em produção, defina "producao".`
+        )
+    } else {
+      const permitida = /^\d+$/.test(valor) ? Number(valor) : NaN
+      if (!Number.isSafeInteger(permitida) || permitida <= 0) {
+        console.error(
+          `${MODULO} ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE inválida (esperado o id numérico da Empresa ou "producao"); gravação recusada.`
+        )
+        throw new HttpError(
+          503,
+          'Gravação desativada neste ambiente: a loja de teste está mal configurada. Avise o time do Portal GIA.'
+        )
+      }
+      liberada = empresaId === permitida
     }
-    if (empresaId !== permitida) {
+    if (!liberada) {
       throw new HttpError(
         403,
         'Este ambiente é de teste: o lançamento só é gravado na loja de teste. Escolha a loja de teste para gravar; as outras lojas podem ser consultadas, mas não alteradas aqui.'
@@ -4967,7 +5157,7 @@ __giaHandlers["gravar-diario"] = (() => {
     const body = (ctx.body ?? {}) as Partial<Record<string, unknown>>
     const { empresaId, loc } = await lojaDaEmpresa(ctx, body.empresaId)
     // Antes de qualquer acesso ao banco.
-    travaDeTeste(empresaId)
+    travaDeTeste(empresaId, loc)
     const user = await ctx.user()
     const usuario = (user.email || user.id).slice(0, 60)
     const acao = body.acao
@@ -5096,6 +5286,8 @@ __giaHandlers["gravar-diario"] = (() => {
     }
   })
 
+  // Uma linha só (o codegen do `gia pack` lê o literal); a trava entra para o `gia install` mostrá-la.
+  // prettier-ignore
 
   return __giaHandler
 })() as ServerHandler<unknown, unknown>
@@ -5165,6 +5357,8 @@ __giaHandlers["gravar-faturas"] = (() => {
   type Db = Sql & { begin: <R>(fn: (tx: Sql) => Promise<R>) => Promise<R> }
 
   const MODULO = '[acompanhamento-consumo/gravar-faturas]'
+  /** Código no DW (TS2) da loja de teste `999.CB TECH HOMOLOG`: a que grava com a trava fechada. */
+  const LOJA_DE_TESTE = 'lab cb'
   const NO_BANCO: Record<Utilidade, string> = {
     energia: 'energia',
     agua: 'agua',
@@ -5439,24 +5633,41 @@ __giaHandlers["gravar-faturas"] = (() => {
   // ── Trava de teste e erros ─────────────────────────────────────────────────
 
   /**
-   * Trava de teste (padrão 12). Homologação e produção usam o MESMO DW: com
-   * `ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE` definida (homologação), só a Empresa de teste grava.
-   * Ausente (produção): nada muda. Valor que não é id: recusa toda gravação.
+   * Trava de teste (padrão 12, FECHADA POR PADRÃO desde a 0.2.1 — devolutiva do time do Portal GIA,
+   * rodada 2). Homologação e produção usam o MESMO DW, então esquecer a configuração nunca pode
+   * abrir a gravação. `ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE`:
+   * - ausente ou vazia: só a loja de teste grava, a do código `lab cb` no DW (TS2 da
+   *   `999.CB TECH HOMOLOG`, o mesmo em todo ambiente); as outras recebem 403;
+   * - id numérico da Empresa (homologação): só essa Empresa grava;
+   * - `producao`: todas as lojas gravam (produção);
+   * - outro valor: recusa toda gravação (503, motivo no log).
+   * Declarada no `config.secrets` (fim do arquivo): é o `secrets_required` que o `gia install`
+   * mostra ao time GIA para cadastrar em cada ambiente.
    */
-  function travaDeTeste(empresaId: number): void {
-    const valor = envOptional('ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE')?.trim()
-    if (!valor) return
-    const permitida = /^\d+$/.test(valor) ? Number(valor) : NaN
-    if (!Number.isSafeInteger(permitida) || permitida <= 0) {
-      console.error(
-        `${MODULO} ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE inválida (esperado o id numérico da Empresa); gravação recusada.`
-      )
-      throw new HttpError(
-        503,
-        'Gravação desativada neste ambiente: a loja de teste está mal configurada. Avise o time do Portal GIA.'
-      )
+  function travaDeTeste(empresaId: number, loc: string): void {
+    const valor = envOptional('ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE')?.trim().toLowerCase() ?? ''
+    if (valor === 'producao') return
+    let liberada: boolean
+    if (valor === '') {
+      liberada = loc.trim().toLowerCase() === LOJA_DE_TESTE
+      if (!liberada)
+        console.error(
+          `${MODULO} ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE não definida: só a loja de teste (${LOJA_DE_TESTE}) grava. Em produção, defina "producao".`
+        )
+    } else {
+      const permitida = /^\d+$/.test(valor) ? Number(valor) : NaN
+      if (!Number.isSafeInteger(permitida) || permitida <= 0) {
+        console.error(
+          `${MODULO} ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE inválida (esperado o id numérico da Empresa ou "producao"); gravação recusada.`
+        )
+        throw new HttpError(
+          503,
+          'Gravação desativada neste ambiente: a loja de teste está mal configurada. Avise o time do Portal GIA.'
+        )
+      }
+      liberada = empresaId === permitida
     }
-    if (empresaId !== permitida) {
+    if (!liberada) {
       throw new HttpError(
         403,
         'Este ambiente é de teste: as faturas só são gravadas na loja de teste. Escolha a loja de teste para gravar; as outras lojas podem ser consultadas, mas não alteradas aqui.'
@@ -5536,7 +5747,7 @@ __giaHandlers["gravar-faturas"] = (() => {
     const body = (ctx.body ?? {}) as unknown as Partial<Record<string, unknown>>
     const { empresaId, loc } = await lojaDaEmpresa(ctx, body.empresaId)
     // Antes de qualquer acesso ao banco.
-    travaDeTeste(empresaId)
+    travaDeTeste(empresaId, loc)
     const user = await ctx.user()
     const login = user.email || user.id
     // `usuario` tem 128 caracteres no pai, 60 na fatura e na auditoria (contrato §6, §7, §9).
@@ -5713,6 +5924,8 @@ __giaHandlers["gravar-faturas"] = (() => {
     }
   })
 
+  // Uma linha só (o codegen do `gia pack` lê o literal); a trava entra para o `gia install` mostrá-la.
+  // prettier-ignore
 
   return __giaHandler
 })() as ServerHandler<unknown, unknown>
@@ -5780,6 +5993,8 @@ __giaHandlers["gravar-troca"] = (() => {
   type Db = Sql & { begin: <R>(fn: (tx: Sql) => Promise<R>) => Promise<R> }
 
   const MODULO = '[acompanhamento-consumo/gravar-troca]'
+  /** Código no DW (TS2) da loja de teste `999.CB TECH HOMOLOG`: a que grava com a trava fechada. */
+  const LOJA_DE_TESTE = 'lab cb'
   const T = 'acompanhamento_consumos.consumo_trocas_medidor'
   /** Utilidade da tela → valor gravado no banco. */
   const NO_BANCO: Record<Utilidade, string> = {
@@ -5977,24 +6192,41 @@ __giaHandlers["gravar-troca"] = (() => {
   // ── Trava de teste e erros ─────────────────────────────────────────────────
 
   /**
-   * Trava de teste (padrão 12). Homologação e produção usam o MESMO DW: com
-   * `ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE` definida (homologação), só a Empresa de teste grava.
-   * Ausente (produção): nada muda. Valor que não é id: recusa toda gravação.
+   * Trava de teste (padrão 12, FECHADA POR PADRÃO desde a 0.2.1 — devolutiva do time do Portal GIA,
+   * rodada 2). Homologação e produção usam o MESMO DW, então esquecer a configuração nunca pode
+   * abrir a gravação. `ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE`:
+   * - ausente ou vazia: só a loja de teste grava, a do código `lab cb` no DW (TS2 da
+   *   `999.CB TECH HOMOLOG`, o mesmo em todo ambiente); as outras recebem 403;
+   * - id numérico da Empresa (homologação): só essa Empresa grava;
+   * - `producao`: todas as lojas gravam (produção);
+   * - outro valor: recusa toda gravação (503, motivo no log).
+   * Declarada no `config.secrets` (fim do arquivo): é o `secrets_required` que o `gia install`
+   * mostra ao time GIA para cadastrar em cada ambiente.
    */
-  function travaDeTeste(empresaId: number): void {
-    const valor = envOptional('ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE')?.trim()
-    if (!valor) return
-    const permitida = /^\d+$/.test(valor) ? Number(valor) : NaN
-    if (!Number.isSafeInteger(permitida) || permitida <= 0) {
-      console.error(
-        `${MODULO} ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE inválida (esperado o id numérico da Empresa); gravação recusada.`
-      )
-      throw new HttpError(
-        503,
-        'Gravação desativada neste ambiente: a loja de teste está mal configurada. Avise o time do Portal GIA.'
-      )
+  function travaDeTeste(empresaId: number, loc: string): void {
+    const valor = envOptional('ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE')?.trim().toLowerCase() ?? ''
+    if (valor === 'producao') return
+    let liberada: boolean
+    if (valor === '') {
+      liberada = loc.trim().toLowerCase() === LOJA_DE_TESTE
+      if (!liberada)
+        console.error(
+          `${MODULO} ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE não definida: só a loja de teste (${LOJA_DE_TESTE}) grava. Em produção, defina "producao".`
+        )
+    } else {
+      const permitida = /^\d+$/.test(valor) ? Number(valor) : NaN
+      if (!Number.isSafeInteger(permitida) || permitida <= 0) {
+        console.error(
+          `${MODULO} ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE inválida (esperado o id numérico da Empresa ou "producao"); gravação recusada.`
+        )
+        throw new HttpError(
+          503,
+          'Gravação desativada neste ambiente: a loja de teste está mal configurada. Avise o time do Portal GIA.'
+        )
+      }
+      liberada = empresaId === permitida
     }
-    if (empresaId !== permitida) {
+    if (!liberada) {
       throw new HttpError(
         403,
         'Este ambiente é de teste: a troca de medidor só é gravada na loja de teste. Escolha a loja de teste para gravar; as outras lojas podem ser consultadas, mas não alteradas aqui.'
@@ -6068,7 +6300,7 @@ __giaHandlers["gravar-troca"] = (() => {
     const body = (ctx.body ?? {}) as unknown as Partial<Record<string, unknown>>
     const { empresaId, loc } = await lojaDaEmpresa(ctx, body.empresaId)
     // Antes de qualquer acesso ao banco.
-    travaDeTeste(empresaId)
+    travaDeTeste(empresaId, loc)
     const user = await ctx.user()
     const usuario = (user.email || user.id).slice(0, 60)
 
@@ -6197,6 +6429,8 @@ __giaHandlers["gravar-troca"] = (() => {
     }
   })
 
+  // Uma linha só (o codegen do `gia pack` lê o literal); a trava entra para o `gia install` mostrá-la.
+  // prettier-ignore
 
   return __giaHandler
 })() as ServerHandler<unknown, unknown>

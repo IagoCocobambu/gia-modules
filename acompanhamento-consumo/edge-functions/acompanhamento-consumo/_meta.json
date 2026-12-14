@@ -19,7 +19,8 @@
     "painel"
   ],
   "secrets_required": [
-    "GIA_SERVER_DATABASE_URL"
+    "GIA_SERVER_DATABASE_URL",
+    "ACOMPANHAMENTO_CONSUMO_EMPRESA_TESTE"
   ],
   "integracoes": [
     "gemini"
