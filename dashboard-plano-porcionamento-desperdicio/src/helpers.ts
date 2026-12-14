@@ -24,7 +24,7 @@ export const ABAS: Record<Plano, { id: Visao; nome: string; dica: string }[]> = 
     {
       id: 'comparativo',
       nome: 'Plano Comparativo',
-      dica: 'O Aproveitamento Real de cada item, loja a loja.',
+      dica: 'Todos os atributos de cada item (%, Kg e preços), loja a loja.',
     },
     {
       id: 'base',

@@ -80,7 +80,9 @@ No formato do Superset (pedido do usuário em 14/12/2026, para comparar os dados
   Preço Real do Kg).
 - **Plano Individual**: por mês, Aprov. Global (%) e (Kg), Aprov. Real (%) e (Kg), Liberado
   (Kg), os três rendimentos em % e Kg e os dois preços (13 colunas por mês).
-- **Plano Comparativo**: o Aproveitamento Real em % e Kg, por loja (nome inteiro da loja).
+- **Plano Comparativo**: por loja (nome inteiro), os mesmos 13 atributos do Plano Individual
+  (14/12/2026; era só o Aproveitamento Real). Com as 91 lojas são ~1.180 colunas: a tabela leva
+  ~7 s para montar no `gia dev`, além de ~1 s da consulta.
 - **BD Porcionamento**: Loja, Mês, Conta, Item, Atributo (Aproveitamento Real), %, Kg, Liberado
   (Kg), Preço de Compra e Preço Real, com busca, filtros por coluna e ordenação.
 

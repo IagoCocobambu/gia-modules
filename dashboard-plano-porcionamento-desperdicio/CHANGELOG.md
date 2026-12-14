@@ -6,8 +6,8 @@ Primeira versão: migração do painel **Plano de Porcionamento e Desperdícios*
 
 - **Dois planos, oito visões** (estrutura A): o plano (Porcionamento | Desperdícios) na barra de
   filtros e as quatro visões de cada um nas abas embaixo da tabela. Porcionamento: Plano
-  Consolidado, Plano Individual (todos os atributos, mês a mês), Plano Comparativo (Aproveitamento Real
-  em % e Kg por loja) e BD Porcionamento. Desperdícios: Plano Consolidado (menor, média e maior
+  Consolidado, Plano Individual (todos os atributos, mês a mês), Plano Comparativo (todos os atributos,
+  loja a loja) e BD Porcionamento. Desperdícios: Plano Consolidado (menor, média e maior
   perda), Plano Individual, Comparativo Anos e Comparativo Lojas.
 - **Filtros**: lojas (várias, por região) e **período** — um mês, ou de um mês até outro
   (`SeletorDeCompetencia` do SDK; pedido do usuário em 11/12/2026, no lugar do ano). A tela abre
@@ -19,7 +19,7 @@ Primeira versão: migração do painel **Plano de Porcionamento e Desperdícios*
 - **Tabelas no formato do Superset** (pedido do usuário em 14/12/2026, para comparar os dados com o painel): Conta e Item
   em duas colunas fixas, uma linha por item, sem linha de total da conta; no Consolidado, os
   blocos % · Kg · R$; no Individual, todos os atributos de cada mês (sem o seletor de Medida); no
-  Comparativo, o nome inteiro da loja; no BD, Loja, Mês, Conta, Item, Atributo, %, Kg, Liberado e
+  Comparativo, todos os atributos de cada loja, com o nome inteiro dela; no BD, Loja, Mês, Conta, Item, Atributo, %, Kg, Liberado e
   os dois preços. Os números seguem R1 e R2.
 - Tabela sobre o `DataReport`, com dica em cada título de coluna
   (padrão 25), Exportar em Excel pela permissão `.ler` (padrão 20) e `.ler-rede` para a rede

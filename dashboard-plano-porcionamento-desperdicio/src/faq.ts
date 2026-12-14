@@ -38,7 +38,7 @@ contador **Total** diz quantos itens (ou linhas) a aba mostra. Só a aba aberta 
 voltar a uma aba já vista, ela aparece na hora.
 
 - **Porcionamento**: **Plano Consolidado** (o período inteiro), **Plano Individual** (todos os
-  percentuais, Kg e preços, mês a mês), **Plano Comparativo** (o Aproveitamento Real em % e Kg, loja a loja) e **BD Porcionamento** (a lista
+  percentuais, Kg e preços, mês a mês), **Plano Comparativo** (todos os percentuais, Kg e preços, loja a loja) e **BD Porcionamento** (a lista
   por loja, mês e item, para buscar, filtrar e exportar).
 - **Desperdícios**: **Plano Consolidado** (o período, com a menor, a média e a maior perda entre
   as lojas), **Plano Individual** (mês a mês), **Comparativo Anos** (todos os anos com dado, lado
@@ -100,8 +100,9 @@ quantidades, com a Quantidade Liberada) e **R$** (o Preço de Compra e o Preço 
 **Plano Individual**, cada mês traz os mesmos atributos, um ao lado do outro: Aprov. Global (%)
 e (Kg), Aprov. Real (%) e (Kg), Liberado (Kg), os três rendimentos em % e Kg e os dois preços. O
 nome do mês fica no meio do bloco dele; o menu de colunas (o botão de colunas da barra) mostra o
-mês de cada coluna. No **Plano Comparativo**, cada loja mostra o Aproveitamento Real em % e em
-Kg. No **BD Porcionamento**, cada linha é uma loja, um mês e um item, com o Atributo
+mês de cada coluna. No **Plano Comparativo**, cada loja traz os mesmos 13 atributos do mês no Plano Individual.
+Com muitas lojas, a tabela fica com centenas de colunas e leva alguns segundos para aparecer
+e para responder à busca; para comparar poucas lojas, escolha só elas no filtro de lojas. No **BD Porcionamento**, cada linha é uma loja, um mês e um item, com o Atributo
 (Aproveitamento Real), o %, o Kg, o Liberado e os dois preços.
 
 ## Desperdícios

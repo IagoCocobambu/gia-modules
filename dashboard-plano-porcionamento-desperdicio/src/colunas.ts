@@ -129,7 +129,7 @@ export function colunasPorcionamentoConsolidado(): Coluna<ItemPorcionamento>[] {
   ]
 }
 
-/** As colunas de cada mês do Plano Individual, na ordem do Superset. */
+/** As colunas de cada mês (Individual) e de cada loja (Comparativo), na ordem do Superset. */
 const ATRIBUTOS_DO_MES: [Medida, Unidade][] = [
   ['global', 'pct'],
   ['global', 'kg'],
@@ -155,18 +155,21 @@ export function colunasPorcionamentoIndividual(meses: number[]): Coluna<ItemPorc
   )
 }
 
-/** Plano Comparativo: o Aproveitamento Real (% e Kg) loja a loja. */
+/** Plano Comparativo: todos os atributos, loja a loja (como o Superset; pedido em 14/12/2026). */
 export function colunasPorcionamentoComparativo(
   lojas: { numero: number; nome: string }[]
 ): Coluna<ItemPorcionamento>[] {
-  return lojas.flatMap((l) => {
-    const grupo = { id: `l${l.numero}`, titulo: l.nome, dica: l.nome }
-    const somas = (i: ItemPorcionamento) => i.por.get(l.numero)
-    return [
-      colunaDe('real', 'pct', `l${l.numero}-`, grupo, somas),
-      colunaDe('real', 'kg', `l${l.numero}-`, grupo, somas),
-    ]
-  })
+  return lojas.flatMap((l) =>
+    ATRIBUTOS_DO_MES.map(([medida, unidade]) =>
+      colunaDe(
+        medida,
+        unidade,
+        `l${l.numero}-`,
+        { id: `l${l.numero}`, titulo: l.nome, dica: l.nome },
+        (i) => i.por.get(l.numero)
+      )
+    )
+  )
 }
 
 // ── Desperdícios ──────────────────────────────────────────────────────────
