@@ -17,7 +17,7 @@ Módulo **só leitura** — não cria tabela nem migration no portal e não grav
 | `porcionamento.ts`      | `plano_porcionamento.planos` + `resumo` + `indices`: por conta e item (e por loja e/ou mês, conforme a visão) as somas em Kg da Quantidade Liberada, dos aproveitamentos e dos rendimentos, e o Preço de Compra × Kg liberado (para o preço médio ponderado)                                                                      | `GIA_SERVER_DATABASE_URL` |
 | `desperdicio.ts`        | `plano_desperdicio.planos` + `resumo` + `indices`: por conta e item (e por loja, mês ou ano) a quantidade e o valor (quantidade × custo do cadastro do item, em todas as categorias); no Consolidado, a menor, a média e a maior perda entre as lojas da consulta, com a loja de cada extremo                                     | `GIA_SERVER_DATABASE_URL` |
 | `visao-geral.ts`        | os dois schemas acima, numa chamada, para a Visão geral: as somas por loja e mês no período e na janela da comparação (mesmos meses do ano anterior, ou os meses logo antes) e, no período, por loja e item (porcionamento) ou por item, os itens com perda nas duas janelas e o valor de cada ano nos mesmos meses (desperdício) | `GIA_SERVER_DATABASE_URL` |
-| `comparativos.ts`       | os dois schemas acima, para a aba Comparativos: as somas por loja e item no período (porcionamento) ou o valor e os meses com perda por loja e item, loja e conta e loja (desperdício, `grouping sets`)                                                                                                                           | `GIA_SERVER_DATABASE_URL` |
+| `comparativos.ts`       | os dois schemas acima, para as abas Comparativos e Por índice: as somas por loja e item no período (porcionamento) ou o valor e os meses com perda por loja e item, loja e conta e loja (desperdício, `grouping sets`)                                                                                                            | `GIA_SERVER_DATABASE_URL` |
 
 - **Fonte** (pedido do usuário em 14/12/2026): os schemas de origem dos planos,
   `plano_porcionamento` e `plano_desperdicio`, no lugar das tabelas auxiliares do Superset
@@ -104,8 +104,9 @@ passou de 30 s). O detalhe técnico fica no log com o prefixo
   **Visão geral** com os números do topo e cartões de gráfico, e as 8 visões abrem na tela cheia
   dos cartões (`docs/artefatos/visao-geral-propostas.html`, proposta A). As tabelas só são
   buscadas quando a tela cheia abre. A aba **Comparativos**
-  (`docs/artefatos/comparativos-propostas.html`, proposta A) busca só quando é aberta. Por índice:
-  próxima fase. A lista de lojas da rede (RPC `empresas_da_rede`) passou a ler também o `estado`,
+  (`docs/artefatos/comparativos-propostas.html`, proposta A) busca só quando é aberta; a aba
+  **Por índice** (`docs/artefatos/por-indice-propostas.html`, proposta A) usa a mesma consulta
+  (o mesmo cache), sem handler novo. A lista de lojas da rede (RPC `empresas_da_rede`) passou a ler também o `estado`,
   para as colunas por estado.
 - **Contas corrigidas em relação ao Superset** (decisões do usuário, 11/12/2026;
   `docs/conceito.md` §5):

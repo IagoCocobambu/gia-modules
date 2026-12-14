@@ -109,7 +109,7 @@ Manutenção: **Desempenho geral** (4 números com a variação contra o ano ant
 anterior, na mesma loja e no mesmo mês, e o risquinho do mês a mês), **Evolução**, **Composição** e
 **Desempenho das lojas**, em cartões de gráfico. Cada cartão expande em tela cheia com o gráfico
 no alto e a tabela completa embaixo (as oito visões de RF-3, mais o preço por loja e os itens que
-mais pesam). Handler `visao-geral`. Aba Por índice: próxima fase.
+mais pesam). Handler `visao-geral`.
 
 ### RF-7: Comparativos (14/12/2026, conceito §12, proposta A)
 
@@ -121,11 +121,21 @@ real · Δ (p.p.) e Ganho R$ em compra; Desperdícios: R$ · R$ por mês · Δ e
 Abrir todas e Exportar. Handler `comparativos` (loja × item; no desperdício, os meses com perda
 por item, conta e loja).
 
+### RF-8: Por índice (14/12/2026, conceito §13, proposta A)
+
+Aba ao lado dos Comparativos: uma linha por **loja**, **região** ou **estado** e uma coluna por
+índice, com o gráfico de ranking do índice que ordena ao lado. Porcionamento: Aproveitamento real
+e global, Rendimento nobre, secundário e subproduto, Preço real do Kg e Kg liberado; Desperdícios:
+o R$ por mês no Total e em cada conta. Média das linhas fixa no alto; Mostrar (valor ou Δ média);
+Índices; Com gráfico | Só a tabela; Exportar. Abre com os piores primeiro. Usa os dados do
+handler `comparativos` (a mesma consulta, em cache).
+
 ### RF-5: Exportar
 
 Excel da tabela aberta na tela cheia (uma linha por item, com a conta numa coluna; valores numéricos com formato
 de Kg, % e R$), com a permissão `.ler` (padrão 20). Na aba Comparativos, a grade inteira (todas as
-linhas, ou as da busca) com as colunas do Mostrar.
+linhas, ou as da busca) com as colunas do Mostrar. Na aba Por índice, a média e as linhas na
+ordem da tela, com o valor e o Δ média de cada índice.
 
 ## 4. Telas e fluxos (obrigatório)
 
@@ -133,7 +143,9 @@ linhas, ou as da busca) com as colunas do Mostrar.
 
 Uma tela (`/dashboard-plano-porcionamento-desperdicio`): barra de filtros → abas **Visão geral**
 (números e cartões; cada cartão abre em tela cheia com a tabela) e **Comparativos** (a grade das
-lojas lado a lado; proposta **A** de `docs/artefatos/comparativos-propostas.html`). Desenho: proposta **A** de
+lojas lado a lado; proposta **A** de `docs/artefatos/comparativos-propostas.html`) e **Por índice**
+(o ranking das lojas em cada índice; proposta **A** de `docs/artefatos/por-indice-propostas.html`).
+Desenho: proposta **A** de
 `docs/artefatos/estrutura-propostas.html` (os dois planos e as oito visões) e proposta **A** de
 `docs/artefatos/visao-geral-propostas.html` (a Visão geral, 14/12/2026).
 
@@ -143,6 +155,9 @@ Filtros → Consultar → Visão geral (Comparar com) → expandir um cartão �
 
 Filtros → Consultar → Comparativos → Comparar com / Mostrar / Colunas → abrir uma conta → passar o
 mouse na célula → Exportar.
+
+Filtros → Consultar → Por índice → clicar no título de um índice (piores primeiro) → Mostrar Δ
+média → Linhas por região → Exportar.
 
 ### 4.3 Wireframes / Mockups
 
@@ -194,6 +209,10 @@ Detalhe e confirmações em `docs/conceito.md` §5.
   porcionamento, o Melhor e o Pior só com as lojas que liberaram ao menos 10% do Kg médio por loja
   na linha; no desperdício, R$ por mês = valor ÷ meses com perda da loja, e o Melhor só entre as lojas com
   perda na linha em ao menos metade dos meses delas; Ganho R$ abaixo de R$ 500 em branco.
+- **Por índice** (conceito §13, PI1–PI6): média das linhas = a mesma conta com as linhas somadas
+  (Kg liberado: média simples); Secundário, Subproduto e Kg liberado sem cor; no porcionamento, a
+  linha que liberou menos de 10% do Kg liberado médio por linha vai para o fim da ordem, sem cor;
+  abre com os piores primeiro; Δ média com os degraus dos Comparativos.
 
 ## 7. Critérios de aceite (obrigatório)
 
@@ -227,13 +246,20 @@ Detalhe e confirmações em `docs/conceito.md` §5.
 - [x] Comparativos por região (NE 14 lojas, NCO 16) e Resumo das colunas; claro e escuro; sem
       rolagem lateral em 1440, 1280, 1024, 900, 820, 768, 640 e 390 px (abaixo de 900 px os
       controles viram seletores, dois por linha).
+- [x] Por índice (14/12/2026, gia dev, jan–dez/2026, rede): porcionamento com 83 lojas, média do
+      Aproveitamento real 77,17%, 48. Vasto Sul em 1º (49,59%) e 12 lojas com pouco volume no fim;
+      desperdício com 92 lojas, média R$ 6,4 mil por mês e 02.CB Analia Franco em 1º (R$ 59,3 mil)
+      — os mesmos do artefato (jan–nov). Por região: NE 14 lojas, NCO 16. Excel com a média, o Δ e
+      a marca de pouco volume. Claro e escuro; cartões e Ajustes no celular; sem rolagem lateral
+      em 1440, 1280, 1024, 900, 820, 768, 640 e 390 px.
 - [ ] Na homologação: a mesma conferência de números com uma loja e com a rede.
 
 ## 8. Fora de escopo
 
 Gravar ou editar o plano (é do sistema de lançamento), PDF, cards de totais do padrão 3 (os
-números do topo da Visão geral fazem esse papel, como nos outros dashboards de plano). A aba Por
-índice fica para a próxima fase. Desperdício ÷ faturamento na Comparativos (precisa de outra
+números do topo da Visão geral fazem esse papel, como nos outros dashboards de plano). Na aba
+Por índice, o Δ ano anterior (proposta B), as colunas por conta (D) e o mês a mês (E).
+Desperdício ÷ faturamento na Comparativos (precisa de outra
 fonte).
 
 ## 9. Métricas / Telemetria
@@ -272,6 +298,7 @@ Não há telemetria própria.
 Plano, lojas (busca, Por região, a 999 fora do “Selecionar todas”) e período; Consultar; a Visão
 geral (os números do topo e a conta de cada um, Comparar com, a tela cheia de cada cartão e a
 tabela de cada um); a aba Comparativos (réguas, colunas, cores, ⚠, controles, resumo, Exportar);
+a aba Por índice (índices, média das linhas, cores, ordem, pouco volume, controles, Exportar);
 contas e itens (abrir e fechar, busca); como as contas são feitas
 (% pela soma dos Kg, Aproveitamento Real e Global, Preço de Compra ponderado e Preço Real, valor
 do desperdício em todas as categorias, só R$ na conta, menor/média/maior perda); o que é cada
@@ -280,7 +307,7 @@ e outra a rede inteira.
 
 ## 13. Insumo pra Tour (obrigatório)
 
-Plano → lojas → período → Consultar → as abas (Visão geral e Comparativos) → os quatro números → Evolução → Composição → Desempenho das
+Plano → lojas → período → Consultar → as abas (Visão geral, Comparativos e Por índice) → os quatro números → Evolução → Composição → Desempenho das
 lojas (e a tela cheia com a tabela).
 
 ## 14. Histórico
@@ -303,3 +330,9 @@ estados lado a lado contra a média, a melhor ou a pior loja da seleção, com �
 resumo das colunas. Decisões: aproveitamento fora de 0–100% fora do Melhor e do Pior; Melhor do
 desperdício só com perda em metade dos meses; degraus de cor 0,5/2/5/10 p.p. e 5/10/25/50%;
 Melhor e Pior do porcionamento só com lojas de ao menos 10% do Kg médio por loja na linha.
+
+### 2026-12-14 — Por índice
+
+Aba Por índice (proposta A de `docs/artefatos/por-indice-propostas.html`): o ranking das lojas,
+regiões ou estados em cada índice, com o gráfico ao lado. Decisões: pouco volume no fim da ordem e
+sem cor; piores primeiro; em Desperdícios, o Total e as 9 contas como colunas.

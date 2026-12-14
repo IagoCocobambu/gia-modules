@@ -376,15 +376,18 @@ export function referenciasDaLinha(base: Base, linhaId: string): Referencias {
 }
 
 /** Degrau da cor: p.p. no porcionamento (CP2), distância relativa no desperdício (CD2). */
-function degrau(a: number, limites: readonly [number, number, number, number]): Celula['nivel'] {
+export function degrau(
+  a: number,
+  limites: readonly [number, number, number, number]
+): Celula['nivel'] {
   if (a < limites[0]) return 0
   if (a < limites[1]) return 1
   if (a < limites[2]) return 2
   if (a < limites[3]) return 3
   return 4
 }
-const DEGRAUS_PP = [0.5, 2, 5, 10] as const
-const DEGRAUS_RELATIVOS = [5, 10, 25, 50] as const
+export const DEGRAUS_PP = [0.5, 2, 5, 10] as const
+export const DEGRAUS_RELATIVOS = [5, 10, 25, 50] as const
 
 /** A célula de uma linha numa coluna (`null` = a coluna não tem valor na linha). */
 export function celulaDaLinha(
@@ -462,7 +465,12 @@ const TONS_CONTRA = [
 /** A classe da célula pela distância à referência. */
 export function tomDaCelula(c: Celula | null): string {
   if (!c || c.d === null || c.nivel === 0) return 'text-muted-foreground'
-  return c.aFavor ? TONS_A_FAVOR[c.nivel] : TONS_CONTRA[c.nivel]
+  return tomDoNivel(c.nivel, c.aFavor)
+}
+
+/** A classe de um degrau (1–4), a favor ou contra; 0 = sem cor. Também a da aba Por índice. */
+export function tomDoNivel(nivel: Celula['nivel'], aFavor: boolean): string {
+  return aFavor ? TONS_A_FAVOR[nivel] : TONS_CONTRA[nivel]
 }
 
 /** O cartão de uma coluna no “Resumo das N colunas”, pelo Total do plano. */

@@ -1,6 +1,7 @@
 import type { ModuleFaq } from '@gia-cb/sdk/modules'
 import { DICA_DA_REF, dicaDoSub, TITULO_SUB, type Sub } from './comparativos'
 import { DICA_KPI, TEXTO_DESPERDICIO, TEXTO_PCT, TEXTO_PORCIONAMENTO } from './helpers'
+import { INDICES_PORCIONAMENTO } from './por-indice'
 
 // A FAQ é o treinamento de quem usa a tela (padrão 4: sem comparar com o sistema anterior).
 // Os textos das colunas são os MESMOS das dicas dos títulos (padrão 25), de `helpers.ts`: no
@@ -19,6 +20,12 @@ const colunasDoComparativo = (plano: 'porcionamento' | 'desperdicio') =>
         `- **${TITULO_SUB[plano][sub]}** — ${dicaDoSub(plano, sub, 'a referência').replace(/\n/g, ' ')}`
     )
     .join('\n')
+/** Os índices do Porcionamento na aba Por índice, com o mesmo texto das dicas (padrão 25). */
+const indicesDoPorcionamento = INDICES_PORCIONAMENTO.map(
+  (e) =>
+    `- **${e.rotulo}** — ${e.dica}${e.bom === 0 ? ' Sem cor: nem maior nem menor é melhor.' : e.bom === 1 ? ' Maior é melhor.' : ' Menor é melhor.'}`
+).join('\n')
+
 const referenciasDoComparativo = (plano: 'porcionamento' | 'desperdicio') =>
   (['media', 'melhor', 'pior'] as const)
     .map(
@@ -29,7 +36,7 @@ const referenciasDoComparativo = (plano: 'porcionamento' | 'desperdicio') =>
 
 export const faq: ModuleFaq = {
   summary:
-    'Os **Dashboards de Porcionamento e Desperdícios** mostram, por loja e por mês, o **porcionamento** das proteínas (quanto do Kg liberado virou porção e o preço real do Kg) e o **desperdício** (o que foi jogado fora, em quantidade e em R$). Escolha o **plano**, as **lojas** e o **período** e clique em **Consultar**: a **Visão geral** mostra os números do período e os gráficos, e cada gráfico abre em **tela cheia** com a tabela completa; a aba **Comparativos** põe as lojas lado a lado, item a item, contra a média, a melhor ou a pior loja da seleção. A tela só consulta: nada é gravado.',
+    'Os **Dashboards de Porcionamento e Desperdícios** mostram, por loja e por mês, o **porcionamento** das proteínas (quanto do Kg liberado virou porção e o preço real do Kg) e o **desperdício** (o que foi jogado fora, em quantidade e em R$). Escolha o **plano**, as **lojas** e o **período** e clique em **Consultar**: a **Visão geral** mostra os números do período e os gráficos, e cada gráfico abre em **tela cheia** com a tabela completa; a aba **Comparativos** põe as lojas lado a lado, item a item, contra a média, a melhor ou a pior loja da seleção; e a **Por índice** faz o ranking das lojas em cada índice, com um gráfico ao lado. A tela só consulta: nada é gravado.',
   sections: [
     {
       id: 'como-usar',
@@ -188,7 +195,7 @@ Passe o mouse no título de uma coluna para ver o mesmo texto na tela.
       content: `
 ## O que ela mostra
 
-As abas **Visão geral** e **Comparativos** ficam logo abaixo da barra de filtros. A
+As abas **Visão geral**, **Comparativos** e **Por índice** ficam logo abaixo da barra de filtros. A
 **Comparativos** compara as **lojas escolhidas entre si**: o plano fica nas linhas — o **Total do
 plano** no alto e cada **conta**, que abre (na seta ou num clique na linha) nos itens dela — e
 cada loja vira uma **coluna**. **Abrir todas** abre as contas de uma vez; a busca acha uma conta
@@ -248,6 +255,65 @@ que ficam de fora. Passe o mouse numa célula para ver todos os números dela.
       `,
     },
     {
+      id: 'por-indice',
+      title: 'A aba Por índice',
+      content: `
+## O que ela mostra
+
+O **ranking das lojas escolhidas em cada índice**: uma **linha por loja** (ou por região, ou por
+estado, com as lojas somadas) e uma **coluna por índice**. Ao lado, o **gráfico** do índice que
+ordena a tabela, com a **média das linhas** como régua tracejada. A aba abre com os **piores
+primeiro**: no Porcionamento, o menor Aproveitamento real; em Desperdícios, o maior desperdício
+total.
+
+## Os índices do Porcionamento
+
+${indicesDoPorcionamento}
+
+## Os índices de Desperdícios
+
+- **Total** — quanto a loja jogou fora **por mês**, somando todas as contas. Conta: valor jogado
+  fora (quantidade × custo do cadastro) ÷ meses com perda lançada na loja.
+- **Uma coluna por conta** do plano (Proteínas, Caldas, Pré-preparos…) — o mesmo R$ por mês, só
+  com os itens da conta, dividido pelos mesmos meses da loja. Menor é melhor.
+
+Região e estado somam as lojas: Σ valor ÷ Σ meses.
+
+## A média das linhas
+
+A primeira linha da tabela, fixa no alto: a **mesma conta com as linhas somadas** (Σ Kg ÷ Σ Kg
+liberado; Σ valor ÷ Σ meses). No **Kg liberado**, a média simples das linhas.
+
+## Cores, ordem e pouco volume
+
+- **Verde** marca o melhor e **vermelho** o pior de cada coluna. **Rendimento Secundário**,
+  **Subproduto** e **Kg liberado** ficam sem cor: mais não é melhor nem pior.
+- **Clique no nome de um índice** para ordenar pelos **piores** dele; de novo, pelos melhores; e
+  uma terceira vez para voltar à ordem da lista. A seta mostra o sentido.
+- **Pouco volume** (Porcionamento): a loja que liberou menos de **10% do Kg liberado médio por
+  linha** ganha a marca **pouco volume**, vai para o **fim da ordem** e fica **sem cor** —
+  continua na tabela e na média. Com poucos quilos, o percentual não diz nada (ex.: 15 kg no
+  ano, com tudo aproveitado, dão 100%).
+- O aproveitamento em **0%** ou **acima de 100%** aparece com **⚠** (lançamento a conferir), sem
+  cor e fora do melhor e do pior.
+- Linha sem valor no índice fica com **—** e sempre no fim.
+
+## Os controles
+
+- **Índices** — quais índices viram coluna (todos, ao abrir).
+- **Mostrar** — o **valor** (no Desperdício, **R$/mês**) ou o **Δ média**: a distância até a
+  média das linhas (em pontos percentuais nos %, em R$ no preço e no desperdício). No Δ, a cor
+  segue os degraus dos Comparativos (**0,5**, **2**, **5** e **10 p.p.**; **5%**, **10%**, **25%**
+  e **50%** de distância relativa).
+- **Linhas** — por **Loja**, **Região** ou **Estado**.
+- **Com gráfico** | **Só a tabela** — liga ou desliga o gráfico ao lado. Numa tela mais estreita,
+  **Ver: Tabela | Gráfico** mostra um de cada vez, e os controles ficam em **Ajustes**.
+
+Passe o mouse numa célula para ver os números dela (o valor, a média, o Δ, o Kg liberado ou o R$ no
+período e os meses com perda).
+      `,
+    },
+    {
       id: 'exportar',
       title: 'Exportar para o Excel',
       content: `
@@ -262,6 +328,11 @@ tela.
 Na aba **Comparativos**, o **Exportar** baixa todas as linhas do plano (abertas ou não, ou só as
 da busca), com a Média, a Melhor e a Pior e as colunas que o **Mostrar** deixa, contra a régua do
 **Comparar com**. O Δ do Porcionamento vai em pontos percentuais.
+
+Na aba **Por índice**, o **Exportar** baixa a **média das linhas** e todas as linhas, na ordem da
+tela, com a posição, o valor e o Δ média de cada índice escolhido (o Δ dos % em pontos
+percentuais) e, no Porcionamento, a marca de **pouco volume**; em Desperdícios, também o
+desperdício total no período e os meses com perda.
       `,
     },
     {
@@ -284,6 +355,10 @@ lado e a coluna do item fica fixa.
 Na aba **Comparativos**, os controles viram seletores, dois por linha, e a grade continua uma
 tabela (a coluna da conta fica fixa e as lojas rolam para o lado). As colunas e as réguas estão
 explicadas em **A aba Comparativos**.
+
+Na aba **Por índice**, cada linha vira um **cartão** com os índices um embaixo do outro. Os
+controles ficam em **Ajustes**, com **Ordenar por** e **Primeiro** (o maior ou o menor) no lugar
+do clique no título, e **Ver: Tabela | Gráfico** troca a tabela pelo ranking.
       `,
     },
   ],
@@ -310,6 +385,10 @@ explicadas em **A aba Comparativos**.
         {
           q: 'No Porcionamento, por que uma loja com 100% não é o Melhor?',
           a: 'Porque o Melhor e o Pior só consideram as lojas que liberaram ao menos **10% do Kg liberado médio por loja** na linha. Uma loja que liberou poucos quilos no período (ex.: 15 kg no ano, com tudo aproveitado) teria um aproveitamento que não diz nada e viraria uma régua que ninguém alcança. Ela continua na grade e na Média; passe o mouse no nome do item para ver o mínimo e quantas lojas ficaram abaixo dele.',
+        },
+        {
+          q: 'Por que algumas lojas aparecem no fim da aba Por índice, com a marca “pouco volume”?',
+          a: 'Porque liberaram menos de **10% do Kg liberado médio por linha** no período. Com tão poucos quilos, o aproveitamento não compara (uma loja com 15 kg no ano e tudo aproveitado teria 100%). Elas continuam na tabela e na média, mas ficam no **fim da ordem** e **sem cor**.',
         },
         {
           q: 'Em Desperdícios, por que o Melhor não é a loja com a menor perda de todas?',

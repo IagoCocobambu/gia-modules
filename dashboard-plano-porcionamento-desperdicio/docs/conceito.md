@@ -305,3 +305,49 @@ com o aproveitado igual ao liberado, e o Melhor do total ficava em 100%. Com o m
 (jan–nov/2026, rede), o Melhor do total vai a 96,71% (Carnes 96,71%, Peixes 96,52%); 5% dava o mesmo
 Melhor, e 20% mudava o Pior de Carnes de 48,75% para 67,75%. A loja abaixo do mínimo continua na
 grade, na Média, no Δ e no Ganho; a dica do item diz quantas ficaram fora.
+
+## 13. Aba Por índice (fase 3, 14/12/2026)
+
+Pedido de 14/12/2026, depois dos Comparativos: o ranking das lojas em cada índice, no modelo da
+aba Por índice dos Dashboards de Contas, Preço e Manutenção. Propostas em
+`docs/artefatos/por-indice-propostas.html` (dados reais do DW, jan–nov/2026; ano anterior
+jan–nov/2025):
+
+| Proposta                            | O que é                                                                                                                           |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| **A — como o modelo** (recomendada) | uma linha por loja (região, estado), uma coluna por índice e o gráfico de ranking do índice que ordena; Mostrar: valor ou Δ média |
+| B — A + Δ ano anterior              | o índice agora menos o dos mesmos meses do ano anterior (consulta a mais, só quando escolhido)                                    |
+| C — só a tabela, com barrinha       | sem gráfico; barrinha proporcional ao maior da coluna em cada célula                                                              |
+| D — por conta (e categoria)         | uma Medida no alto; colunas = as contas do plano (porcionamento) ou as categorias (desperdício)                                   |
+| E — um índice, mês a mês            | colunas = os meses, célula pintada pela distância da média do mês                                                                 |
+
+Índices da A:
+
+- **Porcionamento**: Aproveitamento real, Aproveitamento global, Nobre, Secundário, Subproduto,
+  Preço real do Kg e Kg liberado (soma do Kg ÷ soma do liberado da loja, R1; preço real, R2).
+  Média das linhas = a mesma conta somando as lojas (Kg liberado: média simples). Verde o melhor e
+  vermelho o pior da coluna; Secundário, Subproduto e Kg liberado sem cor. Rede jan–nov/2026:
+  aproveitamento real 77,18%, global 79,78%, preço real R$ 80,06.
+- **Desperdícios**: R$ por mês no total e em cada uma das 9 contas (valor ÷ meses com perda na
+  loja, como nos Comparativos). Média das linhas = Σ valor ÷ Σ meses: R$ 6,4 mil por loja-mês.
+- Abre com os piores primeiro; linha sem valor fica com "—" e no fim.
+
+Para decidir junto: as **12 lojas com pouco volume** (menos de 10% do Kg médio por loja; três com
+15 a 39 kg e 100% de aproveitamento, duas com 53% e 58%) vão para o fim da ordem e sem cor, ou ficam
+no ranking; a ordem inicial (piores ou melhores primeiro); em Desperdícios, as 9 contas como
+colunas ou só o total e as maiores.
+
+**Escolha do usuário (14/12/2026):** proposta **A** (como o modelo), com:
+
+- **pouco volume**: a loja que liberou menos de 10% do Kg liberado médio por loja (no índice que
+  ordena) vai para o **fim da ordem, sem cor** — continua na tabela e na Média das linhas;
+- **ordem inicial**: os **piores primeiro** (menor aproveitamento real; maior desperdício);
+- **Desperdícios**: o **Total e as 9 contas** como colunas; o seletor Índices esconde as que o
+  usuário não quiser.
+
+**Implementação (14/12/2026):** contas em `src/por-indice.ts` (PI1–PI6) e tela em
+`src/components/AbaPorIndice.tsx`, adaptada da aba Por índice da Manutenção (seletor de índices,
+Mostrar, Linhas, Com gráfico | Só a tabela, Ajustes e cartões no celular, tela cheia, Exportar).
+Sem handler novo: a aba usa a consulta dos Comparativos (`comparativos`, o mesmo cache). Os tons
+do Δ vêm dos Comparativos (`tomDoNivel`, `degrau`). Conferido no `gia dev` (jan–dez/2026, rede):
+83 lojas no porcionamento, média 77,17%, 12 com pouco volume; 92 em desperdícios, média R$ 6,4 mil.

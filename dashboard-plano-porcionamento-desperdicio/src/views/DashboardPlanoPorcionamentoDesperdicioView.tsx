@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import { BarChart3, ChefHat, Columns3, Lock } from 'lucide-react'
+import { BarChart3, ChefHat, Columns3, ListOrdered, Lock } from 'lucide-react'
 import {
   EmptyState,
   Spinner,
@@ -13,6 +13,7 @@ import { useTourReplayTrigger } from '@gia-cb/sdk/modules'
 import { useCanAccessState } from '@gia-cb/sdk/permissions'
 import { useLojas, useVisaoGeral } from '../api/dashboard-plano-porcionamento-desperdicio'
 import { AbaComparativos } from '../components/AbaComparativos'
+import { AbaPorIndice } from '../components/AbaPorIndice'
 import { AbaVisaoGeral } from '../components/AbaVisaoGeral'
 import { FiltrosBar } from '../components/FiltrosBar'
 import { MensagemErro } from '../components/MensagemErro'
@@ -29,7 +30,7 @@ import type { Consulta, LojaDoPlano, ModoDeComparacao, Plano } from '../types'
 /** Abaixo desta largura da área (px), o layout de celular (padrão 19). */
 const LARGURA_COMPACTA = 768
 
-type Aba = 'visao' | 'comparativos'
+type Aba = 'visao' | 'comparativos' | 'porIndice'
 
 const ORIGEM: Record<string, string> = {
   lojas: 'Lojas do plano',
@@ -90,7 +91,7 @@ export function DashboardPlanoPorcionamentoDesperdicioView() {
     return true
   }
 
-  // O erro da Visão geral fica na aba dela; a Comparativos mostra o seu.
+  // O erro da Visão geral fica na aba dela; a Comparativos e a Por índice mostram o seu.
   const erro = lojasQuery.error ?? (aba === 'visao' ? query.error : null)
   const tentarDeNovo = () => {
     if (lojasQuery.isError) void lojasQuery.refetch()
@@ -217,6 +218,10 @@ export function DashboardPlanoPorcionamentoDesperdicioView() {
                       <Columns3 className="hidden h-4 w-4 sm:block" aria-hidden />
                       Comparativos
                     </Tabs.Trigger>
+                    <Tabs.Trigger value="porIndice" className="px-2 sm:px-3">
+                      <ListOrdered className="hidden h-4 w-4 sm:block" aria-hidden />
+                      Por índice
+                    </Tabs.Trigger>
                   </Tabs.List>
                 </Tabs>
               </div>
@@ -228,6 +233,17 @@ export function DashboardPlanoPorcionamentoDesperdicioView() {
                   q={query}
                   modo={modo}
                   onModo={setModo}
+                  mapaDeLojas={mapaDeLojas}
+                  compacto={compacto}
+                  comTour
+                />
+              ) : aba === 'porIndice' ? (
+                <AbaPorIndice
+                  // Outra pesquisa ou outro plano: a aba recomeça (todos os índices, os piores
+                  // primeiro, por loja). Os dados são os mesmos dos Comparativos (o mesmo cache).
+                  key={`${plano}|${consulta.periodo.de}|${consulta.periodo.ate}|${consulta.lojas.join(',')}`}
+                  consulta={consulta}
+                  plano={plano}
                   mapaDeLojas={mapaDeLojas}
                   compacto={compacto}
                   comTour

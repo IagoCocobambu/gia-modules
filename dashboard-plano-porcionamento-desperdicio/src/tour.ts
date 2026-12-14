@@ -40,8 +40,8 @@ export const tour = defineTour({
       id: 'abas',
       screen: '/dashboard-plano-porcionamento-desperdicio',
       target: '[data-tour="dashboard-plano-porcionamento-desperdicio-abas"]',
-      title: 'Visão geral e Comparativos',
-      body: 'A **Visão geral** mostra os números do período e os gráficos. A **Comparativos** põe as lojas lado a lado, item a item, contra a **média**, a **melhor** ou a **pior** loja da seleção, com o **Ganho R$** de chegar lá.',
+      title: 'As abas',
+      body: 'A **Visão geral** mostra os números do período e os gráficos. A **Comparativos** põe as lojas lado a lado, item a item, contra a **média**, a **melhor** ou a **pior** loja da seleção, com o **Ganho R$** de chegar lá. A **Por índice** faz o ranking das lojas em cada índice, com os **piores primeiro** e um gráfico ao lado.',
       placement: 'bottom',
     },
     {
