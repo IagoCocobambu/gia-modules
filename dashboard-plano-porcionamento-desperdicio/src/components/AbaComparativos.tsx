@@ -192,12 +192,17 @@ function dicaDaCelula(
   linha: LinhaDoPlano,
   c: Celula,
   ref: number | null,
-  referencia: Referencia
+  referencia: Referencia,
+  minimoKg: number
 ): string {
   const partes = [`${coluna.nome} · ${linha.nome}`]
   if (plano === 'porcionamento') {
     partes.push(`Kg liberado: ${kgCurto(c.base)} · aproveitado: ${kgCurto(c.extra)}`)
     partes.push(`Aproveitamento real: ${formatPct(c.valor)}`)
+    if (!c.fora && coluna.lojas.length === 1 && c.base < minimoKg)
+      partes.push(
+        `Liberou menos que o mínimo da régua (${kgCurto(minimoKg)}, 10% do Kg médio por loja): fica fora do Melhor e do Pior.`
+      )
     if (c.fora)
       partes.push(
         'Fora de 0–100%: lançamento a conferir. Fica fora do Melhor e do Pior, sem Δ e sem Ganho.'
@@ -400,7 +405,7 @@ export function AbaComparativos({ consulta, plano, mapaDeLojas, compacto, comTou
           return (
             <span
               className={cn('block min-w-0 pl-8', compacto ? 'truncate' : 'whitespace-nowrap')}
-              data-dica={`${l.nome}${l.medida ? ` (${l.medida})` : ''}\n${r?.lojas ?? 0} ${r?.lojas === 1 ? 'loja tem' : 'lojas têm'} valor no período${r?.fora ? `\n${r.fora} com o % fora de 0–100% (fora do Melhor e do Pior)` : ''}`}
+              data-dica={`${l.nome}${l.medida ? ` (${l.medida})` : ''}\n${r?.lojas ?? 0} ${r?.lojas === 1 ? 'loja tem' : 'lojas têm'} valor no período${r?.fora ? `\n${r.fora} com o % fora de 0–100% (fora do Melhor e do Pior)` : ''}${r?.pequenas ? `\n${r.pequenas} com menos de ${kgCurto(r.minimoKg)} liberados (fora do Melhor e do Pior)` : ''}`}
             >
               {l.nome}
             </span>
@@ -536,7 +541,9 @@ export function AbaComparativos({ consulta, plano, mapaDeLojas, compacto, comTou
           const l = row.original
           const ref = refs.get(l.id)?.[referenciaExibida] ?? null
           const c = celulaDaLinha(base, l.id, col, ref)
-          const dica = c ? dicaDaCelula(plano, col, l, c, ref, referenciaExibida) : ''
+          const dica = c
+            ? dicaDaCelula(plano, col, l, c, ref, referenciaExibida, refs.get(l.id)?.minimoKg ?? 0)
+            : ''
           return <CelulaDaColuna plano={plano} c={c} sub={sub} dica={dica} />
         },
       })),

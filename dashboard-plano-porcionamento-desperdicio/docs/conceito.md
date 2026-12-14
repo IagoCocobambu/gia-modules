@@ -298,6 +298,10 @@ tela em `src/components/AbaComparativos.tsx` e cartões em `CartoesDoComparativo
 Manutenção. O handler `lojas` passou a mandar o estado (`endereco.uf`; na rede, o `estado` da RPC).
 Ao lado do Kg e do R$, o "⚠" marca o aproveitamento fora de 0–100%.
 
-**Em aberto (14/12/2026):** no porcionamento, o Melhor do total e de Carnes e Peixes fica em
-100% por lojas de volume mínimo (33, 75 e 97 liberaram de 15 a 51 kg em 2026, com o aproveitado
-igual ao liberado). Perguntado ao usuário se entra um mínimo de Kg liberado para o Melhor e o Pior.
+**Mínimo de volume (decisão do usuário, 14/12/2026):** no porcionamento, o Melhor e o Pior de
+cada linha só consideram as lojas que liberaram ao menos **10% do Kg liberado médio por loja**
+naquela linha (`MINIMO_DO_VOLUME`). Motivo: as lojas 33, 75 e 97 liberaram de 15 a 51 kg em 2026,
+com o aproveitado igual ao liberado, e o Melhor do total ficava em 100%. Com o mínimo
+(jan–nov/2026, rede), o Melhor do total vai a 96,71% (Carnes 96,71%, Peixes 96,52%); 5% dava o mesmo
+Melhor, e 20% mudava o Pior de Carnes de 48,75% para 67,75%. A loja abaixo do mínimo continua na
+grade, na Média, no Δ e no Ganho; a dica do item diz quantas ficaram fora.

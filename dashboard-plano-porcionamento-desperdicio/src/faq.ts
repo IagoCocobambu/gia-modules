@@ -308,6 +308,10 @@ explicadas em **A aba Comparativos**.
           a: 'O aproveitamento real dela no item ficou em **0%** ou **acima de 100%**: o Kg aproveitado está em branco ou maior que o liberado. É lançamento a conferir. Ela continua na Média, mas não entra no Melhor nem no Pior e fica sem Δ, sem cor e sem Ganho.',
         },
         {
+          q: 'No Porcionamento, por que uma loja com 100% não é o Melhor?',
+          a: 'Porque o Melhor e o Pior só consideram as lojas que liberaram ao menos **10% do Kg liberado médio por loja** na linha. Uma loja que liberou poucos quilos no período (ex.: 15 kg no ano, com tudo aproveitado) teria um aproveitamento que não diz nada e viraria uma régua que ninguém alcança. Ela continua na grade e na Média; passe o mouse no nome do item para ver o mínimo e quantas lojas ficaram abaixo dele.',
+        },
+        {
           q: 'Em Desperdícios, por que o Melhor não é a loja com a menor perda de todas?',
           a: 'Porque o Melhor só considera as lojas que lançaram perda no item (ou na conta) em **ao menos metade dos meses** delas. Uma loja que lançou o item uma vez só teria um R$ por mês quase zero e viraria uma régua que ninguém alcança.',
         },

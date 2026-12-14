@@ -13,7 +13,8 @@ import type { ComparativosResposta, LojaDoPlano, Plano, SomasPorcionamento } fro
 // Porcionamento
 // • CP1 — Aproveitamento real da coluna = Σ Kg aproveitado ÷ Σ Kg liberado (R1). Média = a
 //   mesma conta somando as lojas escolhidas que liberaram o item; Melhor e Pior = o maior e o
-//   menor % entre elas. A loja com o % FORA DE 0–100% (≤ 0% ou acima de 100%: lançamento
+//   menor % entre elas, só das lojas que liberaram ao menos 10% do Kg liberado médio por loja na
+//   linha (decisão de 14/12/2026: a loja de volume mínimo não vira a régua). A loja com o % FORA DE 0–100% (≤ 0% ou acima de 100%: lançamento
 //   incompleto ou errado) continua na grade e na Média, mas não entra no Melhor nem no Pior, e
 //   fica sem Δ, sem cor e sem Ganho (decisão de 14/12/2026).
 // • CP2 — Δ = % da coluna − referência, em pontos percentuais; verde = aproveita mais. Degraus
@@ -39,6 +40,13 @@ import type { ComparativosResposta, LojaDoPlano, Plano, SomasPorcionamento } fro
 export type Referencia = 'media' | 'melhor' | 'pior'
 export type Mostrar = 'tudo' | 'valor' | 'delta' | 'ganho'
 export type ColunasPor = 'loja' | 'regiao' | 'estado'
+
+/**
+ * Porcionamento: a loja só entra no Melhor e no Pior de uma linha se liberou ao menos esta fração
+ * do Kg liberado médio por loja na linha (decisão de 14/12/2026). Sem ele, uma loja que liberou
+ * 15 kg no ano, com o aproveitado igual ao liberado, virava o Melhor (100%).
+ */
+export const MINIMO_DO_VOLUME = 0.1
 
 /** Abaixo disto (em R$, para mais ou para menos) o Ganho fica em branco: é ruído. */
 export const GANHO_MINIMO = 500
@@ -108,6 +116,10 @@ export interface Referencias {
   lojas: number
   /** Porcionamento: quantas delas têm o % fora de 0–100% (fora do Melhor e do Pior). */
   fora: number
+  /** Porcionamento: quantas liberaram menos que o mínimo (fora do Melhor e do Pior). */
+  pequenas: number
+  /** Porcionamento: o Kg liberado mínimo para entrar no Melhor e no Pior. */
+  minimoKg: number
 }
 
 export interface Celula {
@@ -297,25 +309,35 @@ export function referenciasDaLinha(base: Base, linhaId: string): Referencias {
     const m = base.porcionamento.get(linhaId)
     let lib = 0
     let real = 0
-    const validos: number[] = []
     let n = 0
     let fora = 0
+    const lojas: SomasPorcionamento[] = []
     for (const s of m?.values() ?? []) {
       if (s.liberado <= 0) continue
       n++
       lib += s.liberado
       real += s.real
+      lojas.push(s)
+    }
+    // CP1: o mínimo de volume para a régua — 10% do Kg liberado médio por loja na linha.
+    const minimoKg = n > 0 ? (MINIMO_DO_VOLUME * lib) / n : 0
+    const validos: number[] = []
+    let pequenas = 0
+    for (const s of lojas) {
       const pct = s.real / s.liberado
       if (foraDaFaixaDe(pct)) fora++
+      else if (s.liberado < minimoKg) pequenas++
       else validos.push(pct)
     }
-    if (n < 2) return { media: null, melhor: null, pior: null, lojas: n, fora }
+    if (n < 2) return { media: null, melhor: null, pior: null, lojas: n, fora, pequenas, minimoKg }
     return {
       media: real / lib,
       melhor: validos.length ? Math.max(...validos) : null,
       pior: validos.length ? Math.min(...validos) : null,
       lojas: n,
       fora,
+      pequenas,
+      minimoKg,
     }
   }
   const m = base.desperdicio.get(linhaId)
@@ -333,13 +355,23 @@ export function referenciasDaLinha(base: Base, linhaId: string): Referencias {
     if (p.meses * 2 >= mesesDaLoja) candidatos.push(v)
   }
   if (porMes.length < 2)
-    return { media: null, melhor: null, pior: null, lojas: porMes.length, fora: 0 }
+    return {
+      media: null,
+      melhor: null,
+      pior: null,
+      lojas: porMes.length,
+      fora: 0,
+      pequenas: 0,
+      minimoKg: 0,
+    }
   return {
     media: valor / meses,
     melhor: candidatos.length ? Math.min(...candidatos) : null,
     pior: Math.max(...porMes),
     lojas: porMes.length,
     fora: 0,
+    pequenas: 0,
+    minimoKg: 0,
   }
 }
 
@@ -529,8 +561,8 @@ export const DICA_DA_REF: Record<Plano, Record<Referencia, string>> = {
     media:
       'O aproveitamento real das lojas escolhidas que liberaram o item; quem libera mais pesa mais.\nConta: Kg aproveitado somado ÷ Kg liberado somado.',
     melhor:
-      'O maior aproveitamento real entre as lojas escolhidas que liberaram o item. Loja com o % fora de 0–100% não entra.',
-    pior: 'O menor aproveitamento real entre as lojas escolhidas que liberaram o item. Loja com o % fora de 0–100% não entra.',
+      'O maior aproveitamento real entre as lojas escolhidas que liberaram o item. Não entram a loja com o % fora de 0–100% nem a que liberou menos de 10% do Kg médio por loja na linha.',
+    pior: 'O menor aproveitamento real entre as lojas escolhidas que liberaram o item. Não entram a loja com o % fora de 0–100% nem a que liberou menos de 10% do Kg médio por loja na linha.',
   },
   desperdicio: {
     media:

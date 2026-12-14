@@ -191,7 +191,8 @@ Detalhe e confirmações em `docs/conceito.md` §5.
 - Loja casada pelo número (prefixo do nome); a 999 fica fora do “Selecionar todas”.
 - **Comparativos** (conceito §12, CP1–CP3, CD1–CD2, CR1): Média, Melhor e Pior sempre de lojas;
   aproveitamento fora de 0–100% fica fora do Melhor e do Pior (sem Δ, cor e Ganho); no
-  desperdício, R$ por mês = valor ÷ meses com perda da loja, e o Melhor só entre as lojas com
+  porcionamento, o Melhor e o Pior só com as lojas que liberaram ao menos 10% do Kg médio por loja
+  na linha; no desperdício, R$ por mês = valor ÷ meses com perda da loja, e o Melhor só entre as lojas com
   perda na linha em ao menos metade dos meses delas; Ganho R$ abaixo de R$ 500 em branco.
 
 ## 7. Critérios de aceite (obrigatório)
@@ -259,10 +260,6 @@ Não há telemetria própria.
   mês fica no meio das 13 colunas dele; o menu de colunas e a FAQ dizem o mês. Sem contorno
   (padrão 21).
 - **Chave de ação reservada** (`couvert` Q-03, **aberto**): a `.exportar` não libera nada.
-- **Melhor do porcionamento puxado por loja de volume mínimo** (em aberto com o usuário, 14/12/2026):
-  em 2026, as lojas 33, 75 e 97 liberaram de 15 a 51 kg no ano com o aproveitado igual ao
-  liberado, e o Melhor do total fica em 100%. Mitigação até a decisão: a dica e a FAQ explicam a
-  régua; a Média não é afetada.
 
 ## 11. Dependências
 
@@ -304,4 +301,5 @@ abrem na tela cheia de cada cartão. Comparativos e Por índice: próximas fases
 Aba Comparativos (proposta A de `docs/artefatos/comparativos-propostas.html`): lojas, regiões ou
 estados lado a lado contra a média, a melhor ou a pior loja da seleção, com Δ, Ganho R$ e o
 resumo das colunas. Decisões: aproveitamento fora de 0–100% fora do Melhor e do Pior; Melhor do
-desperdício só com perda em metade dos meses; degraus de cor 0,5/2/5/10 p.p. e 5/10/25/50%.
+desperdício só com perda em metade dos meses; degraus de cor 0,5/2/5/10 p.p. e 5/10/25/50%;
+Melhor e Pior do porcionamento só com lojas de ao menos 10% do Kg médio por loja na linha.

@@ -14,7 +14,8 @@ Primeira versão: migração do painel **Plano de Porcionamento e Desperdícios*
   o plano em árvore e uma coluna por loja, região ou estado, contra a média, a melhor ou a pior
   loja da seleção — Kg liberado, aproveitamento real, Δ e Ganho R$ em compra no porcionamento; R$,
   R$ por mês, Δ e Ganho R$ em desperdícios —, com o resumo das colunas em cartões e Exportar.
-  Aproveitamento fora de 0–100% fica fora do Melhor e do Pior; o Melhor do desperdício só conta a
+  Aproveitamento fora de 0–100%, e loja que liberou menos de 10% do Kg médio por loja na linha,
+  ficam fora do Melhor e do Pior; o Melhor do desperdício só conta a
   loja com perda na linha em ao menos metade dos meses dela. Novo handler `comparativos`; o
   handler `lojas` passa a mandar o estado da loja.
 - **Dois planos, oito visões** (estrutura A): o plano (Porcionamento | Desperdícios) na barra de
