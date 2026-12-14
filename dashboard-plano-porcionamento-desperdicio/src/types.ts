@@ -95,3 +95,58 @@ export interface Consulta {
   /** Números das lojas, em ordem. */
   lojas: number[]
 }
+
+// ── Visão geral (handler `visao-geral`, conceito §11) ───────────────────────
+
+/** Contra o que a variação compara: o ano anterior ou o período anterior, do mesmo tamanho. */
+export type ModoDeComparacao = 'ano' | 'anterior'
+
+export interface LojaMesPorcionamento extends SomasPorcionamento {
+  loja: number
+  /** AAAAMM. */
+  mes: number
+}
+
+export interface LojaItemPorcionamento extends SomasPorcionamento {
+  loja: number
+  conta: string
+  item: string
+}
+
+export interface LojaMesDesperdicio {
+  loja: number
+  /** AAAAMM. */
+  mes: number
+  valor: number
+}
+
+export interface ItemDoDesperdicio {
+  conta: string
+  item: string
+  categoria: string
+  medida: string
+  quantidade: number
+  valor: number
+}
+
+interface VisaoGeralBase {
+  /** As duas janelas, em AAAAMM. */
+  periodo: { de: number; ate: number }
+  comparacao: { de: number; ate: number }
+}
+
+export interface VisaoGeralPorcionamento extends VisaoGeralBase {
+  plano: 'porcionamento'
+  lojaMes: LojaMesPorcionamento[]
+  lojaItem: LojaItemPorcionamento[]
+}
+
+export interface VisaoGeralDesperdicio extends VisaoGeralBase {
+  plano: 'desperdicio'
+  lojaMes: LojaMesDesperdicio[]
+  itens: ItemDoDesperdicio[]
+  itensComPerda: { periodo: number; comparacao: number }
+  anos: Array<{ ano: number; valor: number }>
+}
+
+export type VisaoGeralResposta = VisaoGeralPorcionamento | VisaoGeralDesperdicio

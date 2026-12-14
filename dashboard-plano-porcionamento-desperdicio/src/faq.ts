@@ -1,5 +1,5 @@
 import type { ModuleFaq } from '@gia-cb/sdk/modules'
-import { TEXTO_DESPERDICIO, TEXTO_PCT, TEXTO_PORCIONAMENTO } from './helpers'
+import { DICA_KPI, TEXTO_DESPERDICIO, TEXTO_PCT, TEXTO_PORCIONAMENTO } from './helpers'
 
 // A FAQ é o treinamento de quem usa a tela (padrão 4: sem comparar com o sistema anterior).
 // Os textos das colunas são os MESMOS das dicas dos títulos (padrão 25), de `helpers.ts`: no
@@ -12,7 +12,7 @@ const linhas = (textos: Record<string, { nome: string; dica: string }>) =>
 
 export const faq: ModuleFaq = {
   summary:
-    'Os **Dashboards de Porcionamento e Desperdícios** mostram, por loja e por mês, o **porcionamento** das proteínas (quanto do Kg liberado virou porção e o preço real do Kg) e o **desperdício** (o que foi jogado fora, em quantidade e em R$). Escolha o **plano**, as **lojas** e o **ano** e clique em **Consultar**; as visões de cada plano ficam nas **abas embaixo da tabela**. A tela só consulta: nada é gravado.',
+    'Os **Dashboards de Porcionamento e Desperdícios** mostram, por loja e por mês, o **porcionamento** das proteínas (quanto do Kg liberado virou porção e o preço real do Kg) e o **desperdício** (o que foi jogado fora, em quantidade e em R$). Escolha o **plano**, as **lojas** e o **período** e clique em **Consultar**: a **Visão geral** mostra os números do período e os gráficos, e cada gráfico abre em **tela cheia** com a tabela completa. A tela só consulta: nada é gravado.',
   sections: [
     {
       id: 'como-usar',
@@ -28,29 +28,77 @@ export const faq: ModuleFaq = {
    mês abre o **até** e, de novo, volta para um mês só. Depois, clique em **Consultar**.
 
 A tela abre com as lojas do seu acesso marcadas e o período de janeiro até o mês atual. Trocar
-o plano ou a aba **não** pede nova consulta: o período e as lojas valem para os dois planos. Depois da primeira
-consulta, a barra de filtros fica numa linha só, para sobrar espaço para a tabela.
+o plano **não** pede nova consulta: o período e as lojas valem para os dois planos. Depois da primeira
+consulta, a barra de filtros fica numa linha só, para sobrar espaço para a Visão geral.
 
-## As abas, embaixo da tabela
+## A Visão geral
 
-Cada plano tem quatro visões, nas abas da barra **embaixo** da tabela. À direita da barra, o
-contador **Total** diz quantos itens (ou linhas) a aba mostra. Só a aba aberta é buscada; ao
-voltar a uma aba já vista, ela aparece na hora.
+Depois de consultar, a tela mostra a **Visão geral** do plano, de cima para baixo:
 
-- **Porcionamento**: **Plano Consolidado** (o período inteiro), **Plano Individual** (todos os
-  percentuais, Kg e preços, mês a mês), **Plano Comparativo** (todos os percentuais, Kg e preços, loja a loja) e **BD Porcionamento** (a lista
-  por loja, mês e item, para buscar, filtrar e exportar).
-- **Desperdícios**: **Plano Consolidado** (o período, com a menor, a média e a maior perda entre
-  as lojas), **Plano Individual** (mês a mês), **Comparativo Anos** (todos os anos com dado, lado
-  a lado, sempre nos **mesmos meses** do período: escolhendo jan a mar/2026, cada ano mostra o
-  seu jan a mar) e **Comparativo Lojas** (loja a loja).
+1. **Desempenho geral**: quatro números do período (ver **Os números do topo**, abaixo), cada um
+   com a seta da variação e, no computador, o risquinho do mês a mês.
+2. **Evolução**: o mês a mês do período ao lado do mesmo mês da comparação.
+3. **Composição**: do que é feito o resultado (as partes do rendimento, ou as contas,
+   categorias e itens do desperdício).
+4. **Desempenho das lojas**: cada loja ao lado das lojas escolhidas juntas (o traço).
+
+## Comparar com
+
+Em **Comparar com**, escolha **Ano anterior** (os mesmos meses, um ano antes) ou **Período
+anterior** (os meses logo antes do período, a mesma quantidade). A variação compara **cada loja
+com ela mesma, no mês correspondente**: o loja-mês que não tem o mês da comparação (loja nova,
+plano ainda não lançado) fica fora da variação, e a linha do Desempenho geral diz quantos.
+
+## A tela cheia de cada cartão
+
+O botão **⤢** no canto de cada cartão abre a **tela cheia**: o gráfico no alto e, embaixo, a
+**tabela completa**, com busca, filtros, calculadora, colunas e **Exportar**. Cada cartão leva a
+uma tabela:
+
+- **Porcionamento**: *Aproveitamento, mês a mês* → **Plano Individual** (todos os percentuais, Kg
+  e preços, mês a mês); *Kg liberado, mês a mês* → **BD Porcionamento** (a lista por loja, mês e
+  item); *Rendimento por item* → **Plano Consolidado** (o período inteiro); *Aproveitamento real
+  por loja* → **Plano Comparativo** (todos os atributos, loja a loja); *Preço real do Kg por
+  loja* → a lista das lojas com o liberado, o aproveitamento e os dois preços.
+- **Desperdícios**: *Desperdício mês a mês* → **Plano Individual**; *Ano a ano* → **Comparativo
+  Anos** (todos os anos com dado, sempre nos **mesmos meses** do período: escolhendo jan a
+  mar/2026, cada ano mostra o seu jan a mar); *Desperdício por conta* → **Plano Consolidado**
+  (com a menor, a média e a maior perda entre as lojas); *Itens que mais pesam* → a lista dos
+  itens, do maior valor para o menor; *Desperdício por loja* → **Comparativo Lojas** (loja a loja).
+
+A tabela é buscada quando a tela cheia abre; ao abrir de novo, ela aparece na hora. Para voltar,
+use o botão de fechar ou a tecla Esc.
 
 ## Contas e itens
 
-As tabelas têm uma linha por **item**, com a **Conta** (1 CARNES, 2 PEIXES…) e o **Item** nas
+As tabelas da tela cheia têm uma linha por **item**, com a **Conta** (1 CARNES, 2 PEIXES…) e o **Item** nas
 duas primeiras colunas, que ficam paradas quando você rola para o lado. O nome da conta aparece
 na primeira linha dela, e os itens seguem na ordem do plano. Não há linha de total da conta. A
 busca da tabela procura no nome do item e da conta.
+      `,
+    },
+    {
+      id: 'numeros',
+      title: 'Os números do topo',
+      content: `
+## Porcionamento
+
+- **Aproveitamento real** — ${DICA_KPI.real} A seta vem em **pontos percentuais** (p.p.).
+- **Aproveitamento global** — ${DICA_KPI.global} A seta vem em pontos percentuais.
+- **Kg liberado** — ${DICA_KPI.liberado}
+- **Preço real do Kg** — ${DICA_KPI.precoReal} Cair é bom (seta verde).
+
+## Desperdícios
+
+- **Valor desperdiçado** — ${DICA_KPI.valor} Cair é bom (seta verde).
+- **Por loja, por mês** — ${DICA_KPI.porLojaMes} A seta compara com a mesma média na comparação.
+- **Itens com perda** — ${DICA_KPI.itens}
+- **Lojas com perda** — ${DICA_KPI.lojas} Este não tem seta: ao lado aparece quantas lojas lançaram na comparação.
+
+## A seta
+
+Verde é melhora e vermelho é piora: no aproveitamento, subir é bom; no preço e no desperdício,
+cair é bom. Sem a comparação (nenhum plano no período comparado), aparece um traço.
       `,
     },
     {
@@ -123,7 +171,7 @@ Passe o mouse no título de uma coluna para ver o mesmo texto na tela.
       content: `
 ## Exportar
 
-O botão **Exportar** da barra da tabela baixa a aba aberta em Excel: uma linha por item, com a
+O botão **Exportar** da barra da tabela, na tela cheia de cada cartão, baixa a tabela em Excel: uma linha por item, com a
 conta numa coluna (para filtrar e somar no Excel) e as mesmas colunas da tela. Ele leva os
 itens da **busca** da tabela. No **BD Porcionamento**,
 leva as linhas que os filtros da tabela deixam. O Excel sai com a mesma permissão de ver a
@@ -137,13 +185,15 @@ tela.
 ## Filtros que recolhem
 
 No celular, os filtros ficam um embaixo do outro. Ao clicar em **Consultar**, a barra de
-filtros **se recolhe** para a tela ficar com a tabela; a **seta** do cabeçalho a reabre para
+filtros **se recolhe** para a tela ficar com a Visão geral; a **seta** do cabeçalho a reabre para
 uma nova consulta. Se faltar algo (nenhuma loja marcada), a barra fica aberta.
 
 ## Sem dicas
 
-No celular não aparecem as dicas dos títulos e dos botões: a explicação de cada coluna está em
-**O que é cada coluna**, acima. A tabela rola para o lado; a coluna do item fica fixa.
+No celular não aparecem as dicas dos números, dos títulos e dos botões: a explicação de cada
+número está em **Os números do topo** e a de cada coluna em **O que é cada coluna**, acima. Os
+cartões ficam um embaixo do outro e a tela rola inteira; na tela cheia, a tabela rola para o
+lado e a coluna do item fica fixa.
       `,
     },
   ],
@@ -160,8 +210,8 @@ No celular não aparecem as dicas dos títulos e dos botões: a explicação de 
           a: 'Porque o percentual é sempre **Kg ÷ Kg liberado** do conjunto: soma o Kg aproveitado de todas as lojas e meses e divide pelo Kg liberado de todos eles. Somar percentuais daria números acima de 100% (ex.: 636%). Para conferir com outra fonte, compare as colunas em **Kg**: elas são somas e batem.',
         },
         {
-          q: 'A aba apareceu vazia. O que houve?',
-          a: 'As lojas escolhidas não têm plano lançado no período. O porcionamento tem dado desde 2024 (em 2024, de poucas lojas) e o desperdício desde 2025; o mês atual costuma ainda não ter dado. A própria mensagem diz até que mês há dado. Troque o período ou as lojas e consulte de novo.',
+          q: 'A Visão geral apareceu vazia. O que houve?',
+          a: 'As lojas escolhidas não têm plano lançado no período. O porcionamento tem dado desde 2024 (em 2024, de poucas lojas) e o desperdício desde 2025; o mês atual costuma ainda não ter dado. Troque o período ou as lojas e consulte de novo.',
         },
         {
           q: 'Apareceu uma mensagem de erro. O que faço?',

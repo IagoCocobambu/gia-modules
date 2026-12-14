@@ -4,8 +4,14 @@
 
 Primeira versão: migração do painel **Plano de Porcionamento e Desperdícios** do Superset.
 
+- **Visão geral no modelo dos dashboards de plano** (Contas, Preço, Manutenção; pedido do usuário
+  em 14/12/2026, proposta A de `docs/artefatos/visao-geral-propostas.html`): depois de consultar,
+  os quatro números do plano com a variação contra o ano anterior ou o período anterior (mesma
+  loja, mesmo mês) e os cartões de Evolução, Composição e Desempenho das lojas. As tabelas viraram
+  gráficos: cada cartão abre em tela cheia com a tabela completa embaixo. Novo handler
+  `visao-geral`. A barra de abas de baixo saiu; as abas Comparativos e Por índice vêm depois.
 - **Dois planos, oito visões** (estrutura A): o plano (Porcionamento | Desperdícios) na barra de
-  filtros e as quatro visões de cada um nas abas embaixo da tabela. Porcionamento: Plano
+  filtros e as quatro visões de cada um, hoje nas telas cheias dos cartões da Visão geral. Porcionamento: Plano
   Consolidado, Plano Individual (todos os atributos, mês a mês), Plano Comparativo (todos os atributos,
   loja a loja) e BD Porcionamento. Desperdícios: Plano Consolidado (menor, média e maior
   perda), Plano Individual, Comparativo Anos e Comparativo Lojas.

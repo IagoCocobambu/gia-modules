@@ -1,0 +1,336 @@
+import { defineHandler, HttpError, sql } from '@gia-cb/sdk/server'
+
+// A VISÃO GERAL de um plano (conceito §11, proposta A escolhida pelo usuário em 14/12/2026):
+// os números do topo, os gráficos e a comparação, numa chamada só. As tabelas completas de
+// cada cartão (em tela cheia) vêm dos handlers `porcionamento` e `desperdicio`.
+//
+// Devolve, das lojas escolhidas:
+//   - `lojaMes`: uma linha por loja e mês, no PERÍODO e na COMPARAÇÃO (o ano anterior ou o
+//     período anterior, que a tela calcula). Na tela, a variação compara só a mesma loja no
+//     mesmo mês (como o Dashboard de Manutenção, VG2): o plano chega loja a loja, e lojas que
+//     abriram no meio do caminho inflariam a variação.
+//   - porcionamento: `lojaItem`, uma linha por loja e item no período (rendimento por item e
+//     aproveitamento por loja do item escolhido);
+//   - desperdício: `itens` (conta, item, categoria e valor no período), `itensComPerda` no
+//     período e na comparação e `anos` (o total de cada ano, nos MESMOS meses do período, R10).
+//
+// Mesma fonte e mesmas regras do `porcionamento.ts` e do `desperdicio.ts` (schemas
+// `plano_porcionamento` e `plano_desperdicio`, versão final de cada plano, loja pelo número do
+// `loc_ref`, R1, R2, R3, R6 e custo do cadastro do item).
+//
+// REGRA: handler auto-contido — só importa de @gia-cb/sdk/server. Os trechos `consultar`,
+// `numeroDaLoja`, `lojasDoAcesso`, `chaveDoMes` e `periodoDoCorpo` são os mesmos dos outros
+// handlers.
+
+type Plano = 'porcionamento' | 'desperdicio'
+
+interface Body {
+  plano: Plano
+  /** Meses `AAAA-MM`, as duas pontas incluídas. */
+  periodo: { de: string; ate: string }
+  /** A janela da comparação, do mesmo tamanho do período. */
+  comparacao: { de: string; ate: string }
+  /** Números das lojas (o prefixo do nome). */
+  lojas: number[]
+}
+
+interface SomasP {
+  liberado: number
+  global: number
+  real: number
+  nobre: number
+  secundario: number
+  subproduto: number
+  compraVezesLiberado: number
+  liberadoComPreco: number
+}
+
+interface Resposta {
+  plano: Plano
+  /** AAAAMM das duas janelas. */
+  periodo: { de: number; ate: number }
+  comparacao: { de: number; ate: number }
+  /** Porcionamento: as somas; desperdício: `valor`. `mes` em AAAAMM. */
+  lojaMes: Array<{ loja: number; mes: number } & Partial<SomasP> & { valor?: number }>
+  lojaItem?: Array<{ loja: number; conta: string; item: string } & SomasP>
+  itens?: Array<{
+    conta: string
+    item: string
+    categoria: string
+    medida: string
+    quantidade: number
+    valor: number
+  }>
+  itensComPerda?: { periodo: number; comparacao: number }
+  anos?: Array<{ ano: number; valor: number }>
+}
+
+const MODULO = 'dashboard-plano-porcionamento-desperdicio'
+/** Mais lojas que isso num pedido é erro de quem chamou (a rede tem ~90). */
+const MAX_LOJAS = 300
+
+/** Tempo limite de cada consulta ao DW (abaixo do tempo da Edge Function). */
+const TIMEOUT_MS = 30_000
+
+/** Consulta ao DW com tempo limite; erro técnico só no log (padrão 14). */
+async function consultar<T>(oQue: string, consulta: () => PromiseLike<T>): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const limite = new Promise<never>((_, rejeitar) => {
+    timer = setTimeout(
+      () =>
+        rejeitar(new HttpError(504, 'O banco do DW demorou demais para responder. Tente de novo.')),
+      TIMEOUT_MS
+    )
+  })
+  try {
+    return await Promise.race([Promise.resolve(consulta()), limite])
+  } catch (e) {
+    if (e instanceof HttpError) throw e
+    console.error(`[${MODULO}] ${oQue}:`, e)
+    throw new HttpError(503, 'Falha no banco de dados do DW. Tente de novo em instantes.')
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+/** O número antes do ponto (`01.CB GOIANIA` → 1, `98. CB JOINVILLE` → 98); `null` sem número. */
+function numeroDaLoja(nome: string): number | null {
+  const m = /^\s*(\d+)\s*\./.exec(nome)
+  return m ? Number(m[1]) : null
+}
+
+/**
+ * As lojas que o usuário pode consultar: `todas` (escopo total ou `.ler-rede`) ou os números
+ * das Empresas do escopo. `.ler-rede` por `hasPermission`: o SDK não tem o modo leitura por
+ * Empresa (acompanhamento-consumo/docs/questionamentos-sdk/Q-03-leitura-da-rede-por-empresa.md,
+ * padrão 24). Trocar quando o SDK responder.
+ */
+async function lojasDoAcesso(ctx: {
+  empresaScope: () => Promise<{ all: boolean; empresaIds: number[] }>
+  empresas: () => Promise<Array<{ id: number; nome: string }>>
+  hasPermission: (key: string) => Promise<boolean>
+}): Promise<{ todas: boolean; doEscopo: Map<number, string> }> {
+  const escopo = await ctx.empresaScope()
+  const doEscopo = new Map<number, string>()
+  for (const e of await ctx.empresas()) {
+    if (!escopo.all && !escopo.empresaIds.includes(e.id)) continue
+    const n = numeroDaLoja(e.nome)
+    if (n !== null && !doEscopo.has(n)) doEscopo.set(n, e.nome.trim())
+  }
+  const todas = escopo.all || (await ctx.hasPermission(`${MODULO}.ler-rede`))
+  return { todas, doEscopo }
+}
+
+/** `numeric` vem do driver como texto. */
+const num = (v: unknown): number => {
+  const n = Number(v ?? 0)
+  return Number.isFinite(n) ? n : 0
+}
+
+/** `AAAA-MM` → AAAAMM (`2026-03` → 202603), a chave do mês nas contas; `null` se inválido. */
+function chaveDoMes(v: unknown): number | null {
+  const m = /^(\d{4})-(\d{2})$/.exec(String(v ?? ''))
+  if (!m) return null
+  const ano = Number(m[1])
+  const mes = Number(m[2])
+  return ano >= 2000 && ano <= 2100 && mes >= 1 && mes <= 12 ? ano * 100 + mes : null
+}
+
+/** O período do corpo (um mês, ou de um mês até outro), validado — 422 se vier errado. */
+function periodoDoCorpo(p: unknown): { de: number; ate: number } {
+  const corpo = (p ?? {}) as { de?: unknown; ate?: unknown }
+  const de = chaveDoMes(corpo.de)
+  const ate = chaveDoMes(corpo.ate ?? corpo.de)
+  if (de === null || ate === null)
+    throw new HttpError(422, 'Escolha o período (mês inicial e final).')
+  if (de > ate) throw new HttpError(422, 'O mês inicial vem depois do final.')
+  return { de, ate }
+}
+
+const SOMAS_P = (l: Record<string, unknown>): SomasP => ({
+  liberado: num(l.liberado),
+  global: num(l.global),
+  real: num(l.real),
+  nobre: num(l.nobre),
+  secundario: num(l.secundario),
+  subproduto: num(l.subproduto),
+  compraVezesLiberado: num(l.compra_vezes_liberado),
+  liberadoComPreco: num(l.liberado_com_preco),
+})
+
+export default defineHandler<Body, Resposta>(async (ctx) => {
+  await ctx.requirePermission(`${MODULO}.ler`)
+  const body = ctx.body ?? ({} as Body)
+  if (body.plano !== 'porcionamento' && body.plano !== 'desperdicio')
+    throw new HttpError(422, 'Plano inválido.')
+  const periodo = periodoDoCorpo(body.periodo)
+  const comparacao = periodoDoCorpo(body.comparacao)
+  const lojas = [...new Set((Array.isArray(body.lojas) ? body.lojas : []).map(Number))]
+  if (lojas.length === 0 || lojas.some((n) => !Number.isInteger(n) || n < 0))
+    throw new HttpError(422, 'Escolha ao menos uma loja.')
+  if (lojas.length > MAX_LOJAS) throw new HttpError(422, 'Lojas demais no pedido.')
+
+  // O ONDE: loja fora do acesso só com a `.ler-rede` (ou escopo total) — 403.
+  const acesso = await lojasDoAcesso(ctx)
+  if (!acesso.todas && lojas.some((n) => !acesso.doEscopo.has(n)))
+    throw new HttpError(403, 'Você não tem acesso a uma das lojas escolhidas.')
+
+  // O `sql` do SDK executa cada template na hora: nada de pedaços de consulta aninhados (cada
+  // um viraria uma consulta própria). Por isso as consultas vão por extenso.
+  if (body.plano === 'porcionamento') {
+    const [lojaMes, lojaItem] = await Promise.all([
+      consultar(
+        'visão geral do porcionamento (loja × mês)',
+        () => sql<Array<Record<string, unknown>>>`
+          select nullif(substring(p.loc_ref from '^ *([0-9]+)'), '')::int as loja, p.ano * 100 + p.mes as mes,
+            sum(coalesce(r.qtd_liberada, 0)) as liberado,
+            sum(coalesce(r.aproveitamento_global_kg, 0)) as global,
+            sum(coalesce(r.aproveitamento_real_kg, 0)) as real,
+            sum(coalesce(r.rendimento_nobre_kg, 0)) as nobre,
+            sum(coalesce(r.rendimento_secundario_kg, 0)) as secundario,
+            sum(coalesce(r.rendimento_subproduto_kg, 0)) as subproduto,
+            sum(r.preco_compra * r.qtd_liberada) filter (where r.preco_compra > 0) as compra_vezes_liberado,
+            sum(r.qtd_liberada) filter (where r.preco_compra > 0) as liberado_com_preco
+          from plano_porcionamento.planos p
+          join plano_porcionamento.resumo r on r.plano_id = p.plano_id
+          join plano_porcionamento.indices i on i.indice = r.indice and not i.is_group
+          where p.is_last and p.deletado_em is null
+            and ((p.ano * 100 + p.mes) between ${periodo.de} and ${periodo.ate} or (p.ano * 100 + p.mes) between ${comparacao.de} and ${comparacao.ate})
+            and nullif(substring(p.loc_ref from '^ *([0-9]+)'), '')::int = any(${lojas})
+          group by 1, 2
+          having sum(coalesce(r.qtd_liberada, 0)) > 0
+        `
+      ),
+      consultar(
+        'visão geral do porcionamento (loja × item)',
+        () => sql<Array<Record<string, unknown>>>`
+          select nullif(substring(p.loc_ref from '^ *([0-9]+)'), '')::int as loja,
+            coalesce(g.indice_formatado || ' ' || trim(g.descricao), split_part(r.indice_formatado, '.', 1)) as conta,
+            r.indice_formatado || ' ' || trim(i.descricao) as item,
+            sum(coalesce(r.qtd_liberada, 0)) as liberado,
+            sum(coalesce(r.aproveitamento_global_kg, 0)) as global,
+            sum(coalesce(r.aproveitamento_real_kg, 0)) as real,
+            sum(coalesce(r.rendimento_nobre_kg, 0)) as nobre,
+            sum(coalesce(r.rendimento_secundario_kg, 0)) as secundario,
+            sum(coalesce(r.rendimento_subproduto_kg, 0)) as subproduto,
+            sum(r.preco_compra * r.qtd_liberada) filter (where r.preco_compra > 0) as compra_vezes_liberado,
+            sum(r.qtd_liberada) filter (where r.preco_compra > 0) as liberado_com_preco
+          from plano_porcionamento.planos p
+          join plano_porcionamento.resumo r on r.plano_id = p.plano_id
+          join plano_porcionamento.indices i on i.indice = r.indice and not i.is_group
+          left join plano_porcionamento.indices g
+            on g.is_group and g.indice_formatado = split_part(r.indice_formatado, '.', 1)
+          where p.is_last and p.deletado_em is null
+            and (p.ano * 100 + p.mes) between ${periodo.de} and ${periodo.ate}
+            and nullif(substring(p.loc_ref from '^ *([0-9]+)'), '')::int = any(${lojas})
+          group by 1, 2, 3
+          having sum(coalesce(r.qtd_liberada, 0)) > 0
+        `
+      ),
+    ])
+    return {
+      plano: body.plano,
+      periodo,
+      comparacao,
+      lojaMes: lojaMes.map((l) => ({ loja: num(l.loja), mes: num(l.mes), ...SOMAS_P(l) })),
+      lojaItem: lojaItem.map((l) => ({
+        loja: num(l.loja),
+        conta: String(l.conta),
+        item: String(l.item).trim(),
+        ...SOMAS_P(l),
+      })),
+    }
+  }
+
+  // Desperdício: valor = quantidade × custo do CADASTRO do item (R6; decisão de 14/12/2026).
+  // Comparativo Anos: os meses do ano que o período cobre (período de 12 meses ou mais = o ano).
+  const mesesDoAno: number[] = []
+  for (let k = periodo.de; k <= periodo.ate && mesesDoAno.length < 12;) {
+    if (!mesesDoAno.includes(k % 100)) mesesDoAno.push(k % 100)
+    k = k % 100 === 12 ? k + 89 : k + 1
+  }
+  const [lojaMes, itens, comPerda, anos] = await Promise.all([
+    consultar(
+      'visão geral do desperdício (loja × mês)',
+      () => sql<Array<Record<string, unknown>>>`
+        select nullif(substring(p.loc_ref from '^ *([0-9]+)'), '')::int as loja, p.ano * 100 + p.mes as mes, sum(coalesce(r.qtd_desperdicada, 0) * coalesce(i.custo, 0)) as valor
+        from plano_desperdicio.planos p
+        join plano_desperdicio.resumo r on r.plano_id = p.plano_id
+        join plano_desperdicio.indices i on i.indice = r.indice and not i.is_group
+        where p.is_last and p.deletado_em is null
+          and ((p.ano * 100 + p.mes) between ${periodo.de} and ${periodo.ate} or (p.ano * 100 + p.mes) between ${comparacao.de} and ${comparacao.ate})
+          and nullif(substring(p.loc_ref from '^ *([0-9]+)'), '')::int = any(${lojas})
+        group by 1, 2
+        having sum(coalesce(r.qtd_desperdicada, 0) * coalesce(i.custo, 0)) > 0
+      `
+    ),
+    consultar(
+      'visão geral do desperdício (itens)',
+      () => sql<Array<Record<string, unknown>>>`
+        select
+          coalesce(g.indice_formatado || ' ' || trim(g.descricao), split_part(r.indice_formatado, '.', 1)) as conta,
+          r.indice_formatado || ' ' || trim(i.descricao) as item,
+          i.classificacao as categoria, i.medida,
+          sum(coalesce(r.qtd_desperdicada, 0)) as quantidade, sum(coalesce(r.qtd_desperdicada, 0) * coalesce(i.custo, 0)) as valor
+        from plano_desperdicio.planos p
+        join plano_desperdicio.resumo r on r.plano_id = p.plano_id
+        join plano_desperdicio.indices i on i.indice = r.indice and not i.is_group
+        left join plano_desperdicio.indices g
+          on g.is_group and g.indice_formatado = split_part(r.indice_formatado, '.', 1)
+        where p.is_last and p.deletado_em is null
+          and (p.ano * 100 + p.mes) between ${periodo.de} and ${periodo.ate}
+          and nullif(substring(p.loc_ref from '^ *([0-9]+)'), '')::int = any(${lojas})
+        group by 1, 2, 3, 4
+        having sum(coalesce(r.qtd_desperdicada, 0)) > 0
+      `
+    ),
+    consultar(
+      'visão geral do desperdício (itens com perda)',
+      () => sql<Array<{ periodo: unknown; comparacao: unknown }>>`
+        select
+          count(distinct r.indice) filter (where (p.ano * 100 + p.mes) between ${periodo.de} and ${periodo.ate}) as periodo,
+          count(distinct r.indice) filter (where (p.ano * 100 + p.mes) between ${comparacao.de} and ${comparacao.ate}) as comparacao
+        from plano_desperdicio.planos p
+        join plano_desperdicio.resumo r on r.plano_id = p.plano_id
+        join plano_desperdicio.indices i on i.indice = r.indice and not i.is_group
+        where p.is_last and p.deletado_em is null
+          and ((p.ano * 100 + p.mes) between ${periodo.de} and ${periodo.ate} or (p.ano * 100 + p.mes) between ${comparacao.de} and ${comparacao.ate})
+          and nullif(substring(p.loc_ref from '^ *([0-9]+)'), '')::int = any(${lojas})
+          and r.qtd_desperdicada > 0
+      `
+    ),
+    consultar(
+      'visão geral do desperdício (anos)',
+      () => sql<Array<Record<string, unknown>>>`
+        select p.ano, sum(coalesce(r.qtd_desperdicada, 0) * coalesce(i.custo, 0)) as valor
+        from plano_desperdicio.planos p
+        join plano_desperdicio.resumo r on r.plano_id = p.plano_id
+        join plano_desperdicio.indices i on i.indice = r.indice and not i.is_group
+        where p.is_last and p.deletado_em is null
+          and p.mes = any(${mesesDoAno})
+          and nullif(substring(p.loc_ref from '^ *([0-9]+)'), '')::int = any(${lojas})
+        group by 1
+        having sum(coalesce(r.qtd_desperdicada, 0) * coalesce(i.custo, 0)) > 0
+        order by 1
+      `
+    ),
+  ])
+  return {
+    plano: body.plano,
+    periodo,
+    comparacao,
+    lojaMes: lojaMes.map((l) => ({ loja: num(l.loja), mes: num(l.mes), valor: num(l.valor) })),
+    itens: itens.map((l) => ({
+      conta: String(l.conta),
+      item: String(l.item).trim(),
+      categoria: String(l.categoria ?? ''),
+      medida: String(l.medida ?? ''),
+      quantidade: num(l.quantidade),
+      valor: num(l.valor),
+    })),
+    itensComPerda: { periodo: num(comPerda[0]?.periodo), comparacao: num(comPerda[0]?.comparacao) },
+    anos: anos.map((l) => ({ ano: num(l.ano), valor: num(l.valor) })),
+  }
+})
+
+export const config = { secrets: ['GIA_SERVER_DATABASE_URL'] }

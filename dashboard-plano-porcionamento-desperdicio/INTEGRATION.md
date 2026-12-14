@@ -16,6 +16,7 @@ Módulo **só leitura** — não cria tabela nem migration no portal e não grav
 | `lojas.ts`              | as lojas (número do `loc_ref` dos `planos` dos dois schemas) e o primeiro e o último mês com dado de cada plano, até o mês atual; nome e região do cadastro de Empresas (`ctx.empresas()`), que também marca as do acesso                                                                     | `GIA_SERVER_DATABASE_URL` |
 | `porcionamento.ts`      | `plano_porcionamento.planos` + `resumo` + `indices`: por conta e item (e por loja e/ou mês, conforme a visão) as somas em Kg da Quantidade Liberada, dos aproveitamentos e dos rendimentos, e o Preço de Compra × Kg liberado (para o preço médio ponderado)                                  | `GIA_SERVER_DATABASE_URL` |
 | `desperdicio.ts`        | `plano_desperdicio.planos` + `resumo` + `indices`: por conta e item (e por loja, mês ou ano) a quantidade e o valor (quantidade × custo do cadastro do item, em todas as categorias); no Consolidado, a menor, a média e a maior perda entre as lojas da consulta, com a loja de cada extremo | `GIA_SERVER_DATABASE_URL` |
+| `visao-geral.ts`        | os dois schemas acima, numa chamada, para a Visão geral: as somas por loja e mês no período e na janela da comparação (mesmos meses do ano anterior, ou os meses logo antes) e, no período, por loja e item (porcionamento) ou por item, os itens com perda nas duas janelas e o valor de cada ano nos mesmos meses (desperdício) | `GIA_SERVER_DATABASE_URL` |
 
 - **Fonte** (pedido do usuário em 14/12/2026): os schemas de origem dos planos,
   `plano_porcionamento` e `plano_desperdicio`, no lugar das tabelas auxiliares do Superset
@@ -80,24 +81,27 @@ Módulo **só leitura** — não cria tabela nem migration no portal e não grav
     modo de leitura por Empresa
     (`acompanhamento-consumo/docs/questionamentos-sdk/Q-03-leitura-da-rede-por-empresa.md`). A
     decisão fica nos handlers, com `ctx.hasPermission('…ler-rede')` (padrão 24), e por isso o
-    **`gia install` não mostra** que o módulo lê fora do escopo. Os três handlers ampliam a
-    leitura para quem tem a chave: `lojas`, `porcionamento` e `desperdicio`. Nenhum grava.
+    **`gia install` não mostra** que o módulo lê fora do escopo. Os quatro handlers ampliam a
+    leitura para quem tem a chave: `lojas`, `porcionamento`, `desperdicio` e `visao-geral`. Nenhum grava.
 - `dashboard-plano-porcionamento-desperdicio.exportar` — **reservada**: não libera nada (não
   precisa atribuir). Só existe porque o `gia validate` exige uma chave de ação
   (`couvert/docs/questionamentos-sdk/Q-03-permissao-modulo-so-leitura.md`).
 
 Grupo na árvore de Grupos e Papéis: Planos › Dashboards de Porcionamento e Desperdícios.
 
-**Erros do handler**: 422 (período ausente ou inválido, mês inicial depois do final, visão inválida, nenhuma loja, lojas demais),
+**Erros do handler**: 422 (período ausente ou inválido, mês inicial depois do final, visão ou plano inválido, nenhuma loja, lojas demais),
 403 (sem permissão; loja fora do acesso sem a `.ler-rede`), 503 (falha no banco do DW), 504 (DW
 passou de 30 s). O detalhe técnico fica no log com o prefixo
 `[dashboard-plano-porcionamento-desperdicio]`.
 
 ## 5. Observações
 
-- Substitui o painel **Plano de Porcionamento e Desperdícios** do Superset (8 visões). As visões
-  viraram abas (`GridTabsBar`, embaixo da tabela), com o plano escolhido na barra de filtros
-  (estrutura **A**, `docs/artefatos/estrutura-propostas.html`).
+- Substitui o painel **Plano de Porcionamento e Desperdícios** do Superset (8 visões), com o
+  plano escolhido na barra de filtros (estrutura **A**, `docs/artefatos/estrutura-propostas.html`).
+  Desde 14/12/2026 a tela segue o modelo dos dashboards de plano (Contas, Preço, Manutenção): a
+  **Visão geral** com os números do topo e cartões de gráfico, e as 8 visões abrem na tela cheia
+  dos cartões (`docs/artefatos/visao-geral-propostas.html`, proposta A). As tabelas só são
+  buscadas quando a tela cheia abre. Comparativos e Por índice: próximas fases.
 - **Contas corrigidas em relação ao Superset** (decisões do usuário, 11/12/2026;
   `docs/conceito.md` §5):
   - o percentual de várias lojas ou meses é a soma do Kg ÷ a soma do liberado (o Superset

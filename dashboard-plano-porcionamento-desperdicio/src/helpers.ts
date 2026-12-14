@@ -277,3 +277,28 @@ export function quantosItens(n: number): string {
 export function nomeDaLoja(lojas: ReadonlyMap<number, LojaDoPlano>, numero: number): string {
   return lojas.get(numero)?.nome ?? String(numero).padStart(2, '0')
 }
+
+// ── Visão geral (conceito §11): a dica de cada número do topo, a mesma da FAQ ──
+
+export const DICA_KPI = {
+  real: 'O que virou porção, em % do que foi liberado. Conta: (Kg nobre + Kg secundário) ÷ Kg liberado, somando lojas, meses e itens.',
+  global:
+    'Tudo o que foi aproveitado, em % do liberado. Conta: (Kg aproveitado real + Kg subproduto) ÷ Kg liberado.',
+  liberado:
+    'O total de matéria-prima liberada para porcionar no período, em Kg (t = mil Kg). Mostra o volume, não é bom nem ruim.',
+  precoReal:
+    'Quanto custou, em média, o Kg que virou porção. Conta: Preço de Compra do Kg (média ponderada pelo liberado) ÷ Aproveitamento Real.',
+  valor:
+    'Quanto custou o que foi jogado fora no período. Conta: quantidade × custo da unidade do cadastro do item, somando lojas, meses e itens.',
+  porLojaMes:
+    'O desperdício médio de uma loja num mês. Conta: Valor desperdiçado ÷ meses com plano de cada loja (loja-mês).',
+  itens: 'Quantos itens tiveram alguma perda lançada no período, nas lojas escolhidas.',
+  lojas: 'Quantas das lojas escolhidas lançaram desperdício no período.',
+} as const
+
+/** `1.038,3 t` ou `850,5 kg`. */
+export function kgCurto(v: number): string {
+  return Math.abs(v) >= 1000
+    ? `${(v / 1000).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} t`
+    : `${v.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} kg`
+}

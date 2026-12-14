@@ -1,0 +1,1191 @@
+import { useMemo, useRef, useState, type ReactNode } from 'react'
+import { ChefHat, RefreshCw } from 'lucide-react'
+import { Button, EmptyState, SearchableSelect, SegmentedControl, Skeleton } from '@gia-cb/ui'
+import { cn } from '@gia-cb/ui/cn'
+import type { useVisaoGeral } from '../api/dashboard-plano-porcionamento-desperdicio'
+import { COR } from '../graficos'
+import {
+  DICA_KPI,
+  formatKg,
+  formatMoeda,
+  formatPct,
+  formatQtd,
+  kgCurto,
+  mesCurto,
+  moedaCurta,
+  nomeDaLoja,
+  percentual,
+  precoCompra,
+  precoReal,
+  quantasLojas,
+  quantosItens,
+  TEXTO_DESPERDICIO,
+  TEXTO_PORCIONAMENTO,
+  textoDoPeriodo,
+  type MedidaKg,
+} from '../helpers'
+import { useEntradaEmCascata } from '../hooks/use-entrada'
+import type {
+  Consulta,
+  ItemDoDesperdicio,
+  LojaDoPlano,
+  ModoDeComparacao,
+  Plano,
+  SomasPorcionamento,
+  VisaoGeralDesperdicio,
+  VisaoGeralPorcionamento,
+} from '../types'
+import {
+  diferenca,
+  resumirDesperdicio,
+  resumirPorcionamento,
+  variacao,
+  type ResumoPorcionamento,
+} from '../visao-geral'
+import { CartaoPainel } from './CartaoPainel'
+import { Dica } from './Dica'
+import { BarrasEmpilhadas, type ItemEmpilhado } from './graficos/BarrasEmpilhadas'
+import { BarrasRanking, type ItemRanking } from './graficos/BarrasRanking'
+import { CartaoKpi } from './graficos/CartaoKpi'
+import { ColunasAgrupadas, LegendaDeSeries } from './graficos/ColunasAgrupadas'
+import { LinhasNoTempo } from './graficos/LinhasNoTempo'
+import { MensagemErro } from './MensagemErro'
+import { TabelaDaVisao } from './TabelaDaVisao'
+import { TabelaPlana } from './TabelaPlana'
+import type { Coluna } from './TabelaPorConta'
+
+// A Visão geral do plano escolhido (conceito §11, proposta A, escolha do usuário em 14/12/2026),
+// no modelo dos Dashboards de Contas, Preço e Manutenção:
+//   Desempenho geral (4 números, com a variação contra o "Comparar com") → Evolução →
+//   Composição → Desempenho das lojas.
+// Cada cartão abre em TELA CHEIA com o gráfico no alto e, embaixo, a tabela completa — as
+// tabelas que eram as abas da tela (Plano Consolidado, Individual, Comparativo, BD…). A tabela
+// só é montada (e buscada) na tela cheia.
+//
+// A variação compara a mesma loja no mesmo mês (ver `src/visao-geral.ts`).
+
+const COMPARACOES: { value: ModoDeComparacao; label: string }[] = [
+  { value: 'ano', label: 'Ano anterior' },
+  { value: 'anterior', label: 'Período anterior' },
+]
+
+/** As partes do rendimento, nas barras empilhadas. */
+const COR_NOBRE = 'var(--color-blue-500, #2b7fff)'
+const COR_SECUNDARIO = 'var(--color-teal-600, #009689)'
+const COR_SUBPRODUTO = 'var(--color-amber-500, #f59e0b)'
+/** As categorias do desperdício: as 4 maiores com cor própria, o resto em "Outras". */
+const CORES_CATEGORIA = [
+  'var(--color-orange-600, #f54900)',
+  'var(--color-blue-500, #2b7fff)',
+  'var(--color-teal-600, #009689)',
+  'var(--color-amber-500, #f59e0b)',
+]
+
+/** Classe do seletor dentro do cartão no celular: largura toda, botões altos. */
+const SEG_CELULAR =
+  'w-full [&>button]:min-h-10 [&>button]:flex-1 [&>button]:justify-center [&>button]:px-1'
+
+function Secao({
+  titulo,
+  extra,
+  acoes,
+  tourId,
+  children,
+}: {
+  titulo: string
+  extra?: ReactNode
+  acoes?: ReactNode
+  tourId?: string
+  children: ReactNode
+}) {
+  return (
+    <section className="flex min-w-0 flex-col gap-2" data-tour={tourId}>
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <h2 className="text-sm font-semibold text-foreground">{titulo}</h2>
+        {extra}
+        {acoes && <div className="ml-auto flex flex-wrap items-center gap-2">{acoes}</div>}
+      </div>
+      {children}
+    </section>
+  )
+}
+
+interface Props {
+  consulta: Consulta
+  plano: Plano
+  /** A consulta da Visão geral — fica na view, que também precisa do estado dela (barra). */
+  q: ReturnType<typeof useVisaoGeral>
+  modo: ModoDeComparacao
+  onModo: (m: ModoDeComparacao) => void
+  mapaDeLojas: ReadonlyMap<number, LojaDoPlano>
+  compacto: boolean
+  comTour: boolean
+}
+
+export function AbaVisaoGeral({
+  consulta,
+  plano,
+  q,
+  modo,
+  onModo,
+  mapaDeLojas,
+  compacto,
+  comTour,
+}: Props) {
+  const raiz = useRef<HTMLDivElement>(null)
+  const dados = q.data && q.data.plano === plano ? q.data : undefined
+  useEntradaEmCascata(raiz, !q.isFetching && dados !== undefined)
+
+  if (q.error && !q.isFetching) {
+    return (
+      <div className="custom-scrollbar flex min-h-0 flex-1 justify-center overflow-y-auto px-4 py-12">
+        <MensagemErro
+          erro={q.error}
+          origem={plano === 'desperdicio' ? 'Plano de desperdícios' : 'Plano de porcionamento'}
+          onTentarDeNovo={() => void q.refetch()}
+        />
+      </div>
+    )
+  }
+  if (!dados) {
+    return (
+      <div className="flex min-h-0 flex-1 flex-col gap-3" aria-busy>
+        <Skeleton className="h-5 w-64" />
+        <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+          {[0, 1, 2, 3].map((k) => (
+            <Skeleton key={k} className="h-20 rounded-lg" />
+          ))}
+        </div>
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+          <Skeleton className="h-72 rounded-lg" />
+          <Skeleton className="h-72 rounded-lg" />
+        </div>
+      </div>
+    )
+  }
+
+  const base: Comum = {
+    consulta,
+    mapaDeLojas,
+    compacto,
+    comTour,
+    modo,
+    acoesDoTopo: (
+      <>
+        <span className="hidden text-xs text-muted-foreground sm:inline">Comparar com</span>
+        <SegmentedControl<ModoDeComparacao>
+          value={modo}
+          onChange={onModo}
+          ariaLabel="Comparar com"
+          options={COMPARACOES}
+        />
+        <Dica content="Buscar os números de novo">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => void q.refetch()}
+            disabled={q.isFetching}
+            aria-label="Atualizar"
+            className="h-9 px-2.5 [@media(hover:none)]:h-11"
+          >
+            <RefreshCw className={cn('h-4 w-4', q.isFetching && 'animate-spin')} aria-hidden />
+          </Button>
+        </Dica>
+      </>
+    ),
+  }
+
+  return (
+    <div
+      ref={raiz}
+      className={cn(
+        // `relative`: os elementos `absolute` das tabelas ficam presos aqui dentro.
+        '@container relative',
+        compacto ? 'shrink-0' : 'custom-scrollbar min-h-0 flex-1 overflow-y-auto pr-1'
+      )}
+      data-tour={comTour ? 'dashboard-plano-porcionamento-desperdicio-visao' : undefined}
+    >
+      {dados.plano === 'porcionamento' ? (
+        <VisaoPorcionamento d={dados} {...base} />
+      ) : (
+        <VisaoDesperdicio d={dados} {...base} />
+      )}
+    </div>
+  )
+}
+
+// ── O que as duas visões dividem ──────────────────────────────────────────
+
+interface Comum {
+  consulta: Consulta
+  mapaDeLojas: ReadonlyMap<number, LojaDoPlano>
+  compacto: boolean
+  comTour: boolean
+  modo: ModoDeComparacao
+  /** "Comparar com" e Atualizar, à direita do Desempenho geral. */
+  acoesDoTopo: ReactNode
+}
+
+const tour = (comTour: boolean, parte: string) =>
+  comTour ? `dashboard-plano-porcionamento-desperdicio-visao-${parte}` : undefined
+
+/** "vs. 2025" quando a comparação cabe num ano; senão, o modo por extenso. */
+function textosDaComparacao(modo: ModoDeComparacao, meses: number[]) {
+  const anos = new Set(meses.map((m) => Math.floor(m / 100)))
+  const rotuloVariacao =
+    modo === 'anterior'
+      ? 'vs. período anterior'
+      : anos.size === 1
+        ? `vs. ${[...anos][0]}`
+        : 'vs. ano anterior'
+  const periodo =
+    meses.length > 0 ? `${mesCurto(meses[0])} a ${mesCurto(meses[meses.length - 1])}` : ''
+  const nome = modo === 'ano' ? 'do ano anterior' : 'do período anterior'
+  return { rotuloVariacao, periodo, nome }
+}
+
+/** O rótulo do mês no eixo: só o nome com um ano só (com o ano, os rótulos se encostavam). */
+function rotuladorDeMes(meses: number[]) {
+  const umAno = Math.floor(meses[0] / 100) === Math.floor(meses[meses.length - 1] / 100)
+  return (m: number) => (umAno ? mesCurto(m).slice(0, 3) : mesCurto(m))
+}
+
+/** A dica de um número do topo: a conta (a mesma da FAQ) e o que a seta compara. */
+function comDicaKpi(texto: string, seta: string, cartao: ReactNode): ReactNode {
+  return (
+    <Dica
+      content={
+        <span className="block max-w-[20rem] whitespace-pre-line text-left">{`${texto}\n${seta}`}</span>
+      }
+    >
+      <div className="h-full min-w-0 [@media(hover:hover)]:cursor-help">{cartao}</div>
+    </Dica>
+  )
+}
+
+function contextoDoArquivo(consulta: Consulta, plano: string, lojas: string) {
+  return `${plano} · ${textoDoPeriodo(consulta.periodo)} · ${lojas}`
+}
+
+function periodoDoArquivo(consulta: Consulta) {
+  const p = consulta.periodo
+  return p.de === p.ate ? p.de : `${p.de} a ${p.ate}`
+}
+
+function SemDado({ plano, consulta }: { plano: string; consulta: Consulta }) {
+  return (
+    <div className="flex min-h-[16rem] flex-1 items-start justify-center rounded-lg border border-border bg-surface">
+      <EmptyState
+        icon={ChefHat}
+        title={`Sem plano de ${plano} no período`}
+        description={`As lojas escolhidas não têm plano de ${plano} em ${textoDoPeriodo(consulta.periodo)}. Troque o período ou as lojas e consulte de novo.`}
+      />
+    </div>
+  )
+}
+
+/** O seletor de item dos rankings de loja ("Todos os itens" = vazio). */
+function SeletorDeItem({
+  itens,
+  valor,
+  onValor,
+  rotulo,
+}: {
+  itens: string[]
+  valor: string
+  onValor: (v: string) => void
+  rotulo: string
+}) {
+  const opcoes = useMemo(
+    () => [{ value: '', label: 'Todos os itens' }, ...itens.map((i) => ({ value: i, label: i }))],
+    [itens]
+  )
+  return (
+    <div className="w-full min-w-0 sm:w-64">
+      <SearchableSelect<string>
+        options={opcoes}
+        value={valor}
+        onChange={onValor}
+        placeholder="Todos os itens"
+        searchPlaceholder="Buscar item…"
+        triggerProps={{ 'aria-label': rotulo }}
+      />
+    </div>
+  )
+}
+
+// ── Porcionamento ─────────────────────────────────────────────────────────
+
+const MEDIDAS: { value: Extract<MedidaKg, 'real' | 'global' | 'nobre'>; label: string }[] = [
+  { value: 'real', label: 'Real' },
+  { value: 'global', label: 'Global' },
+  { value: 'nobre', label: 'Nobre' },
+]
+
+const tp = TEXTO_PORCIONAMENTO
+
+/** Uma loja na tabela do cartão de preço (o item escolhido, ou todos). */
+interface LojaDoPreco {
+  numero: number
+  nome: string
+  somas: SomasPorcionamento
+}
+
+const COLUNAS_LOJA_PRECO: Coluna<LojaDoPreco>[] = [
+  {
+    id: 'loja',
+    titulo: 'Loja',
+    nome: 'Loja',
+    dica: 'A loja.',
+    formato: 'texto',
+    item: (l) => l.nome,
+  },
+  {
+    id: 'liberado',
+    titulo: 'Liberado (Kg)',
+    nome: `${tp.liberado.nome} (Kg)`,
+    dica: tp.liberado.dica,
+    formato: 'kg',
+    item: (l) => l.somas.liberado,
+  },
+  {
+    id: 'real',
+    titulo: 'Aprov. Real (%)',
+    nome: `${tp.real.nome} (%)`,
+    dica: `${tp.real.dica}`,
+    formato: 'pct',
+    item: (l) => percentual(l.somas, 'real'),
+  },
+  {
+    id: 'compra',
+    titulo: 'Preço de Compra (R$/Kg)',
+    nome: tp.compra.nome,
+    dica: tp.compra.dica,
+    formato: 'moeda',
+    item: (l) => precoCompra(l.somas),
+  },
+  {
+    id: 'precoReal',
+    titulo: 'Preço Real (R$/Kg)',
+    nome: tp.precoReal.nome,
+    dica: tp.precoReal.dica,
+    formato: 'moeda',
+    item: (l) => precoReal(l.somas),
+  },
+]
+
+/** As somas de cada loja: de todos os itens (`item` vazio) ou só do item escolhido. */
+function lojasDoItem(
+  r: ResumoPorcionamento,
+  item: string,
+  mapa: ReadonlyMap<number, LojaDoPlano>
+): LojaDoPreco[] {
+  const saida: LojaDoPreco[] = []
+  for (const [numero, l] of r.porLoja) {
+    const somas = item ? l.itens.get(item) : l.total
+    if (somas && somas.liberado > 0) saida.push({ numero, nome: nomeDaLoja(mapa, numero), somas })
+  }
+  return saida
+}
+
+function VisaoPorcionamento({
+  d,
+  consulta,
+  mapaDeLojas,
+  compacto,
+  comTour,
+  modo,
+  acoesDoTopo,
+}: Comum & { d: VisaoGeralPorcionamento }) {
+  const r = useMemo(() => resumirPorcionamento(d), [d])
+  const [medida, setMedida] = useState<(typeof MEDIDAS)[number]['value']>('real')
+  const [itemAprov, setItemAprov] = useState('')
+  const [itemPreco, setItemPreco] = useState('')
+  const nomesDosItens = useMemo(
+    () =>
+      [...r.itens]
+        .map((i) => i.item)
+        .sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true })),
+    [r.itens]
+  )
+
+  if (r.lojaMesNoPeriodo === 0) return <SemDado plano="porcionamento" consulta={consulta} />
+
+  const {
+    rotuloVariacao,
+    periodo: periodoComp,
+    nome: nomeComp,
+  } = textosDaComparacao(modo, r.mesesComparacao)
+  const rotulo = rotuladorDeMes(r.meses)
+  const serie = (f: (s: SomasPorcionamento) => number | null) =>
+    compacto ? undefined : r.porMes.map(f)
+  const comp = { rotuloVariacao, semVariacao: 'sem plano na comparação' }
+  const seta = (pontos: boolean, melhor: 'maior' | 'menor' | null) =>
+    `Seta: a variação ${rotuloVariacao}${periodoComp ? ` (${periodoComp})` : ''}${pontos ? ', em pontos percentuais' : ''}, comparando cada loja com ela mesma no mês correspondente (o loja-mês sem o mês da comparação fica fora).${melhor === 'maior' ? ' Verde = subiu; vermelho = caiu.' : melhor === 'menor' ? ' Verde = caiu; vermelho = subiu.' : ''}`
+  const rotuloLojas = quantasLojas(consulta.lojas.length)
+  const tabela =
+    (visao: 'consolidado' | 'individual' | 'comparativo' | 'base') =>
+    ({ preencher }: { preencher: boolean }) => (
+      <TabelaDaVisao
+        plano="porcionamento"
+        visao={visao}
+        consulta={consulta}
+        mapaDeLojas={mapaDeLojas}
+        preencher={preencher}
+      />
+    )
+  const nomeMedida = MEDIDAS.find((m) => m.value === medida)!.label
+
+  // Ranking de aproveitamento real por loja (o item escolhido, ou todos).
+  const lojasAprov = lojasDoItem(r, itemAprov, mapaDeLojas)
+  const redeAprov = (() => {
+    const s = itemAprov ? r.itens.find((i) => i.item === itemAprov)?.somas : r.periodo
+    return s ? percentual(s, 'real') : null
+  })()
+  const rankingAprov: ItemRanking[] = lojasAprov
+    .map((l) => ({
+      chave: String(l.numero),
+      rotulo: l.nome,
+      valor: percentual(l.somas, 'real'),
+      valorFormatado: formatPct(percentual(l.somas, 'real')),
+      detalhe: `${formatKg(l.somas.liberado)} Kg liberados`,
+    }))
+    .sort((a, b) => (b.valor ?? -1) - (a.valor ?? -1))
+
+  // Ranking do preço real do Kg por loja: do mais barato para o mais caro.
+  const lojasPreco = lojasDoItem(r, itemPreco, mapaDeLojas)
+  const redePreco = (() => {
+    const s = itemPreco ? r.itens.find((i) => i.item === itemPreco)?.somas : r.periodo
+    return s ? precoReal(s) : null
+  })()
+  const rankingPreco: ItemRanking[] = lojasPreco
+    .filter((l) => precoReal(l.somas) !== null)
+    .map((l) => ({
+      chave: String(l.numero),
+      rotulo: l.nome,
+      valor: precoReal(l.somas),
+      valorFormatado: formatMoeda(precoReal(l.somas)),
+      detalhe: `Compra ${formatMoeda(precoCompra(l.somas))} · Aprov. Real ${formatPct(percentual(l.somas, 'real'))}`,
+    }))
+    .sort((a, b) => (a.valor ?? 0) - (b.valor ?? 0))
+
+  // Rendimento por item: as partes em % do liberado; a barra inteira é o Aproveitamento Global.
+  const rendimento = (cheia: boolean): ItemEmpilhado[] =>
+    r.itens.slice(0, cheia ? undefined : compacto ? 6 : 8).map((i) => {
+      const parte = (rotuloParte: string, m: MedidaKg, cor: string) => {
+        const v = percentual(i.somas, m) ?? 0
+        return { rotulo: rotuloParte, valor: v, cor, formatado: formatPct(v) }
+      }
+      return {
+        chave: i.item,
+        rotulo: i.item,
+        partes: [
+          parte('Nobre', 'nobre', COR_NOBRE),
+          parte('Secundário', 'secundario', COR_SECUNDARIO),
+          parte('Subproduto', 'subproduto', COR_SUBPRODUTO),
+        ],
+        total: formatPct(percentual(i.somas, 'global')),
+        rotuloTotal: 'Aproveitamento Global',
+        destaque: `${kgCurto(i.somas.liberado)} liberados`,
+      }
+    })
+
+  return (
+    <div className="flex flex-col gap-5 pb-4">
+      <Secao
+        titulo="Desempenho geral"
+        tourId={tour(comTour, 'numeros')}
+        extra={
+          <span className="text-xs text-muted-foreground">
+            {r.lojas} {r.lojas === 1 ? 'loja com plano' : 'lojas com plano'} em{' '}
+            {textoDoPeriodo(consulta.periodo)} · variação {rotuloVariacao}
+            {periodoComp && ` (${periodoComp})`}, na mesma loja e no mesmo mês
+            {r.foraDaVariacao > 0 &&
+              ` · ${r.foraDaVariacao} de ${r.lojaMesNoPeriodo} loja-mês sem o mês da comparação ${r.foraDaVariacao === 1 ? 'fica' : 'ficam'} fora da variação`}
+          </span>
+        }
+        acoes={acoesDoTopo}
+      >
+        <div className="grid grid-cols-1 gap-2 @sm:grid-cols-2 @4xl:grid-cols-4">
+          {comDicaKpi(
+            DICA_KPI.real,
+            seta(true, 'maior'),
+            <CartaoKpi
+              rotulo="Aproveitamento real"
+              valor={formatPct(percentual(r.periodo, 'real'))}
+              variacao={diferenca(
+                percentual(r.mesmasAtual, 'real'),
+                percentual(r.mesmasAnterior, 'real')
+              )}
+              tipoVariacao="pontos"
+              melhorQuando="maior"
+              serie={serie((s) => percentual(s, 'real'))}
+              atraso={0}
+              {...comp}
+            />
+          )}
+          {comDicaKpi(
+            DICA_KPI.global,
+            seta(true, 'maior'),
+            <CartaoKpi
+              rotulo="Aproveitamento global"
+              valor={formatPct(percentual(r.periodo, 'global'))}
+              variacao={diferenca(
+                percentual(r.mesmasAtual, 'global'),
+                percentual(r.mesmasAnterior, 'global')
+              )}
+              tipoVariacao="pontos"
+              melhorQuando="maior"
+              serie={serie((s) => percentual(s, 'global'))}
+              atraso={40}
+              {...comp}
+            />
+          )}
+          {comDicaKpi(
+            DICA_KPI.liberado,
+            seta(false, null),
+            <CartaoKpi
+              rotulo="Kg liberado"
+              valor={kgCurto(r.periodo.liberado)}
+              variacao={variacao(r.mesmasAtual.liberado, r.mesmasAnterior.liberado)}
+              melhorQuando="maior"
+              serie={serie((s) => s.liberado)}
+              atraso={80}
+              {...comp}
+            />
+          )}
+          {comDicaKpi(
+            DICA_KPI.precoReal,
+            seta(false, 'menor'),
+            <CartaoKpi
+              rotulo="Preço real do Kg"
+              valor={formatMoeda(precoReal(r.periodo))}
+              variacao={(() => {
+                const a = precoReal(r.mesmasAtual)
+                const b = precoReal(r.mesmasAnterior)
+                return a !== null && b !== null ? variacao(a, b) : null
+              })()}
+              melhorQuando="menor"
+              serie={serie(precoReal)}
+              atraso={120}
+              {...comp}
+              semVariacao="sem preço na comparação"
+            />
+          )}
+        </div>
+      </Secao>
+
+      <Secao titulo="Evolução" tourId={tour(comTour, 'evolucao')}>
+        <div className="grid grid-cols-1 gap-3 @4xl:grid-cols-2">
+          <CartaoPainel
+            titulo="Aproveitamento, mês a mês"
+            descricao={`Aproveitamento ${nomeMedida.toLowerCase()} das lojas escolhidas em cada mês (Kg ÷ Kg liberado). A tracejada é o mesmo mês ${nomeComp}.`}
+            acao={
+              <SegmentedControl<(typeof MEDIDAS)[number]['value']>
+                value={medida}
+                onChange={setMedida}
+                ariaLabel="Qual aproveitamento"
+                className={compacto ? SEG_CELULAR : undefined}
+                options={MEDIDAS}
+              />
+            }
+            compacto={compacto}
+            grafico={(cheia) => (
+              <>
+                <LegendaDeSeries
+                  series={[
+                    { id: 'atual', nome: 'Período', cor: COR.serie },
+                    {
+                      id: 'comp',
+                      nome: nomeComp.replace(/^do /, 'Mês do '),
+                      cor: COR.apagada,
+                      tracejada: true,
+                    },
+                  ]}
+                />
+                <LinhasNoTempo
+                  meses={r.meses.map((m) => ({ rotulo: rotulo(m), noPeriodo: false }))}
+                  series={[
+                    {
+                      id: 'atual',
+                      nome: 'Período',
+                      valores: r.porMes.map((s) => percentual(s, medida)),
+                      cor: COR.serie,
+                    },
+                    {
+                      id: 'comp',
+                      nome: nomeComp.replace(/^do /, 'Mês do '),
+                      valores: r.porMesComparacao.map((s) => percentual(s, medida)),
+                      cor: COR.apagada,
+                    },
+                  ]}
+                  formatar={formatPct}
+                  altura={cheia ? 200 : 240}
+                  valoresNosPontos={cheia}
+                />
+              </>
+            )}
+            tabela={tabela('individual')}
+          />
+          <CartaoPainel
+            titulo="Kg liberado, mês a mês"
+            descricao={`Quanto foi liberado para porcionar em cada mês, ao lado do mesmo mês ${nomeComp}.`}
+            compacto={compacto}
+            grafico={(cheia) => (
+              <>
+                <LegendaDeSeries
+                  series={[
+                    { id: 'comp', nome: nomeComp.replace(/^do /, 'Mês do '), cor: COR.apagada },
+                    { id: 'atual', nome: 'Período', cor: COR.serie },
+                  ]}
+                />
+                <ColunasAgrupadas
+                  meses={r.meses.map((m, k) => ({
+                    rotulo: rotulo(m),
+                    noPeriodo: false,
+                    lojas: r.lojasPorMes[k],
+                  }))}
+                  series={[
+                    {
+                      id: 'comp',
+                      nome: nomeComp.replace(/^do /, 'Mês do '),
+                      cor: COR.apagada,
+                      valores: r.porMesComparacao.map((s) => (s.liberado > 0 ? s.liberado : null)),
+                    },
+                    {
+                      id: 'atual',
+                      nome: 'Período',
+                      cor: COR.serie,
+                      valores: r.porMes.map((s) => s.liberado),
+                    },
+                  ]}
+                  formatarEixo={kgCurto}
+                  formatarValor={(v) => (v === null ? '—' : `${formatKg(v)} Kg`)}
+                  altura={cheia ? 180 : 240}
+                />
+              </>
+            )}
+            tabela={tabela('base')}
+          />
+        </div>
+      </Secao>
+
+      <Secao titulo="Composição" tourId={tour(comTour, 'composicao')}>
+        <CartaoPainel
+          titulo="Rendimento por item"
+          descricao="Em que virou cada Kg liberado de cada item: porção nobre, porção secundária e subproduto, em % do liberado. A barra inteira é o Aproveitamento Global. Os itens com mais Kg liberado primeiro."
+          compacto={compacto}
+          grafico={(cheia) => (
+            <div className="flex flex-col gap-1.5">
+              <LegendaDeSeries
+                series={[
+                  { id: 'nobre', nome: 'Nobre', cor: COR_NOBRE },
+                  { id: 'sec', nome: 'Secundário', cor: COR_SECUNDARIO },
+                  { id: 'sub', nome: 'Subproduto', cor: COR_SUBPRODUTO },
+                ]}
+              />
+              <BarrasEmpilhadas
+                itens={rendimento(cheia)}
+                substantivoPlural="itens"
+                classeDestaque="text-muted-foreground"
+              />
+              {!cheia && r.itens.length > (compacto ? 6 : 8) && (
+                <p className="text-xs text-muted-foreground">
+                  Os {compacto ? 6 : 8} itens com mais Kg liberado, de{' '}
+                  {quantosItens(r.itens.length)}. Expanda o cartão para ver todos.
+                </p>
+              )}
+            </div>
+          )}
+          tabela={tabela('consolidado')}
+        />
+      </Secao>
+
+      <Secao titulo="Desempenho das lojas" tourId={tour(comTour, 'lojas')}>
+        <div className="grid grid-cols-1 gap-3 @4xl:grid-cols-2">
+          <CartaoPainel
+            titulo="Aproveitamento real por loja"
+            descricao="O Aproveitamento Real de cada loja no período, do maior para o menor. O traço é o das lojas escolhidas juntas."
+            acao={
+              <SeletorDeItem
+                itens={nomesDosItens}
+                valor={itemAprov}
+                onValor={setItemAprov}
+                rotulo="Item do aproveitamento por loja"
+              />
+            }
+            compacto={compacto}
+            grafico={(cheia) =>
+              rankingAprov.length === 0 ? (
+                <p className="py-6 text-left text-sm text-muted-foreground">
+                  Nenhuma loja escolhida porcionou o item no período.
+                </p>
+              ) : (
+                <BarrasRanking
+                  key={itemAprov}
+                  itens={rankingAprov}
+                  referencia={redeAprov}
+                  referenciaFormatada={formatPct(redeAprov)}
+                  rotuloReferencia="Lojas escolhidas"
+                  substantivoPlural="lojas"
+                  porPagina={cheia || compacto ? 6 : 8}
+                />
+              )
+            }
+            tabela={tabela('comparativo')}
+          />
+          <CartaoPainel
+            titulo="Preço real do Kg por loja"
+            descricao="Quanto custou o Kg que virou porção em cada loja, do mais barato para o mais caro. O traço é o das lojas escolhidas juntas."
+            acao={
+              <SeletorDeItem
+                itens={nomesDosItens}
+                valor={itemPreco}
+                onValor={setItemPreco}
+                rotulo="Item do preço por loja"
+              />
+            }
+            compacto={compacto}
+            grafico={(cheia) =>
+              rankingPreco.length === 0 ? (
+                <p className="py-6 text-left text-sm text-muted-foreground">
+                  Nenhuma loja escolhida tem preço para o item no período.
+                </p>
+              ) : (
+                <BarrasRanking
+                  key={itemPreco}
+                  itens={rankingPreco}
+                  referencia={redePreco}
+                  referenciaFormatada={formatMoeda(redePreco)}
+                  rotuloReferencia="Lojas escolhidas"
+                  substantivoPlural="lojas"
+                  porPagina={cheia || compacto ? 6 : 8}
+                />
+              )
+            }
+            tabela={({ preencher }) => (
+              <TabelaPlana<LojaDoPreco>
+                linhas={lojasPreco}
+                idDe={(l) => String(l.numero)}
+                colunas={COLUNAS_LOJA_PRECO}
+                titulo="Preço real do Kg por loja"
+                subtitulo={`${textoDoPeriodo(consulta.periodo)} · ${itemPreco || 'Todos os itens'}`}
+                aba="Porcionamento - Preço por loja"
+                contexto={`${contextoDoArquivo(consulta, 'Porcionamento', rotuloLojas)} · ${itemPreco || 'Todos os itens'}`}
+                periodo={periodoDoArquivo(consulta)}
+                countNoun="lojas"
+                busca="Buscar loja…"
+                preencher={preencher}
+              />
+            )}
+          />
+        </div>
+      </Secao>
+    </div>
+  )
+}
+
+// ── Desperdícios ──────────────────────────────────────────────────────────
+
+type PorLoja = 'mes' | 'periodo'
+
+const td = TEXTO_DESPERDICIO
+
+const COLUNAS_ITENS: Coluna<ItemDoDesperdicio>[] = [
+  {
+    id: 'item',
+    titulo: 'Item',
+    nome: 'Item',
+    dica: 'O item do plano, com o número.',
+    formato: 'texto',
+    item: (i) => i.item,
+  },
+  {
+    id: 'conta',
+    titulo: 'Conta',
+    nome: 'Conta',
+    dica: 'O grupo do item no plano (1 PROTEÍNAS, 7 HORTIFRUTI…).',
+    formato: 'texto',
+    item: (i) => i.conta,
+  },
+  {
+    id: 'categoria',
+    titulo: 'Categoria',
+    nome: td.categoria.nome,
+    dica: td.categoria.dica,
+    formato: 'texto',
+    item: (i) => i.categoria,
+  },
+  {
+    id: 'medida',
+    titulo: 'Medida',
+    nome: td.medida.nome,
+    dica: td.medida.dica,
+    formato: 'texto',
+    item: (i) => i.medida,
+  },
+  {
+    id: 'quantidade',
+    titulo: 'Quantidade',
+    nome: td.quantidade.nome,
+    dica: td.quantidade.dica,
+    formato: 'qtd',
+    item: (i) => i.quantidade,
+  },
+  {
+    id: 'valor',
+    titulo: 'Valor (R$)',
+    nome: td.valor.nome,
+    dica: td.valor.dica,
+    formato: 'moeda',
+    item: (i) => i.valor,
+  },
+]
+
+function VisaoDesperdicio({
+  d,
+  consulta,
+  mapaDeLojas,
+  compacto,
+  comTour,
+  modo,
+  acoesDoTopo,
+}: Comum & { d: VisaoGeralDesperdicio }) {
+  const r = useMemo(() => resumirDesperdicio(d), [d])
+  const [porLoja, setPorLoja] = useState<PorLoja>('mes')
+
+  if (r.lojaMesNoPeriodo === 0) return <SemDado plano="desperdícios" consulta={consulta} />
+
+  const {
+    rotuloVariacao,
+    periodo: periodoComp,
+    nome: nomeComp,
+  } = textosDaComparacao(modo, r.mesesComparacao)
+  const rotulo = rotuladorDeMes(r.meses)
+  const comp = { rotuloVariacao, semVariacao: 'sem plano na comparação' }
+  const textoComp = `${rotuloVariacao}${periodoComp ? ` (${periodoComp})` : ''}`
+  const rotuloLojas = quantasLojas(consulta.lojas.length)
+  const tabela =
+    (visao: 'consolidado' | 'individual' | 'anos' | 'lojas') =>
+    ({ preencher }: { preencher: boolean }) => (
+      <TabelaDaVisao
+        plano="desperdicio"
+        visao={visao}
+        consulta={consulta}
+        mapaDeLojas={mapaDeLojas}
+        preencher={preencher}
+      />
+    )
+
+  // Por loja por mês: todos os loja-mês das duas janelas (a média não precisa do par).
+  const porLojaMes = r.valor / r.lojaMesNoPeriodo
+  const lojaMesComp = d.lojaMes.filter((l) => l.mes >= d.comparacao.de && l.mes <= d.comparacao.ate)
+  const valorComp = lojaMesComp.reduce((s, l) => s + l.valor, 0)
+  const porLojaMesComp = lojaMesComp.length > 0 ? valorComp / lojaMesComp.length : 0
+  const lojasComp = new Set(lojaMesComp.map((l) => l.loja)).size
+
+  // Categorias: as 4 maiores com cor, o resto junto.
+  const categorias = r.categorias.filter((c) => c.valor > 0)
+  const partesCategoria = [
+    ...categorias.slice(0, 4).map((c, k) => ({
+      rotulo: c.categoria,
+      valor: c.valor,
+      cor: CORES_CATEGORIA[k],
+      formatado: `${moedaCurta(c.valor)} · ${formatPct(c.valor / r.valor)}`,
+    })),
+    ...(categorias.length > 4
+      ? [
+          {
+            rotulo: 'Outras',
+            valor: categorias.slice(4).reduce((s, c) => s + c.valor, 0),
+            cor: COR.apagada,
+            formatado: moedaCurta(categorias.slice(4).reduce((s, c) => s + c.valor, 0)),
+          },
+        ]
+      : []),
+  ]
+  const rankingContas: ItemRanking[] = r.contas
+    .filter((c) => c.valor > 0)
+    .map((c) => ({
+      chave: c.conta,
+      rotulo: c.conta,
+      valor: c.valor,
+      valorFormatado: moedaCurta(c.valor),
+      detalhe: `${formatPct(c.valor / r.valor)} do desperdício`,
+    }))
+  const rankingItens: ItemRanking[] = r.itens
+    .filter((i) => i.valor > 0)
+    .map((i) => ({
+      chave: i.item,
+      rotulo: i.item,
+      valor: i.valor,
+      valorFormatado: moedaCurta(i.valor),
+      detalhe: `${formatQtd(i.quantidade)} ${i.medida} · ${i.conta}`,
+    }))
+  const lojas = [...r.porLoja.entries()].map(([numero, l]) => ({
+    numero,
+    nome: nomeDaLoja(mapaDeLojas, numero),
+    ...l,
+  }))
+  const valorDaLoja = (l: { valor: number; meses: number }) =>
+    porLoja === 'mes' ? l.valor / l.meses : l.valor
+  const rankingLojas: ItemRanking[] = lojas
+    .map((l) => ({
+      chave: String(l.numero),
+      rotulo: l.nome,
+      valor: valorDaLoja(l),
+      valorFormatado: moedaCurta(valorDaLoja(l)),
+      detalhe: `${formatMoeda(l.valor)} em ${l.meses} ${l.meses === 1 ? 'mês' : 'meses'} com plano`,
+    }))
+    .sort((a, b) => b.valor - a.valor)
+  const mediaLojas = porLoja === 'mes' ? porLojaMes : r.valor / Math.max(1, r.lojas)
+  const anos = [...d.anos].sort((a, b) => a.ano - b.ano)
+  const maxAnos = anos.reduce((m, a) => Math.max(m, a.valor), 0)
+
+  return (
+    <div className="flex flex-col gap-5 pb-4">
+      <Secao
+        titulo="Desempenho geral"
+        tourId={tour(comTour, 'numeros')}
+        extra={
+          <span className="text-xs text-muted-foreground">
+            {r.lojas} {r.lojas === 1 ? 'loja com desperdício' : 'lojas com desperdício'} em{' '}
+            {textoDoPeriodo(consulta.periodo)} · variação {textoComp}
+            {r.foraDaVariacao > 0 &&
+              ` · ${r.foraDaVariacao} de ${r.lojaMesNoPeriodo} loja-mês sem o mês da comparação ${r.foraDaVariacao === 1 ? 'fica' : 'ficam'} fora da variação do valor`}
+          </span>
+        }
+        acoes={acoesDoTopo}
+      >
+        <div className="grid grid-cols-1 gap-2 @sm:grid-cols-2 @4xl:grid-cols-4">
+          {comDicaKpi(
+            DICA_KPI.valor,
+            `Seta: a variação ${textoComp}, comparando cada loja com ela mesma no mês correspondente (o loja-mês sem o mês da comparação fica fora). Verde = caiu; vermelho = subiu.`,
+            <CartaoKpi
+              rotulo="Valor desperdiçado"
+              valor={moedaCurta(r.valor)}
+              variacao={variacao(r.mesmasAtual, r.mesmasAnterior)}
+              melhorQuando="menor"
+              serie={compacto ? undefined : r.porMes}
+              atraso={0}
+              {...comp}
+            />
+          )}
+          {comDicaKpi(
+            DICA_KPI.porLojaMes,
+            `Seta: a variação ${textoComp}, contra a média de todos os loja-mês da comparação. Verde = caiu; vermelho = subiu.`,
+            <CartaoKpi
+              rotulo="Por loja, por mês"
+              valor={moedaCurta(porLojaMes)}
+              variacao={variacao(porLojaMes, porLojaMesComp)}
+              melhorQuando="menor"
+              serie={
+                compacto
+                  ? undefined
+                  : r.porMes.map((v, k) => (r.lojasPorMes[k] ? v / r.lojasPorMes[k] : null))
+              }
+              atraso={40}
+              {...comp}
+            />
+          )}
+          {comDicaKpi(
+            DICA_KPI.itens,
+            `Seta: a variação ${textoComp}, nas mesmas lojas escolhidas. Verde = caiu; vermelho = subiu.`,
+            <CartaoKpi
+              rotulo="Itens com perda"
+              valor={d.itensComPerda.periodo.toLocaleString('pt-BR')}
+              variacao={variacao(d.itensComPerda.periodo, d.itensComPerda.comparacao)}
+              melhorQuando="menor"
+              atraso={80}
+              {...comp}
+            />
+          )}
+          {comDicaKpi(
+            DICA_KPI.lojas,
+            `Sem seta: mais lojas lançando não é melhor nem pior. Ao lado, quantas lançaram na comparação (${periodoComp}).`,
+            <CartaoKpi
+              rotulo="Lojas com perda"
+              valor={r.lojas.toLocaleString('pt-BR')}
+              variacao={null}
+              rotuloVariacao={rotuloVariacao}
+              semVariacao={`${lojasComp} na comparação`}
+              atraso={120}
+            />
+          )}
+        </div>
+      </Secao>
+
+      <Secao titulo="Evolução" tourId={tour(comTour, 'evolucao')}>
+        <div className="grid grid-cols-1 gap-3 @4xl:grid-cols-2">
+          <CartaoPainel
+            titulo="Desperdício mês a mês"
+            descricao={`O valor jogado fora pelas lojas escolhidas em cada mês, ao lado do mesmo mês ${nomeComp}.`}
+            compacto={compacto}
+            grafico={(cheia) => (
+              <>
+                <LegendaDeSeries
+                  series={[
+                    { id: 'comp', nome: nomeComp.replace(/^do /, 'Mês do '), cor: COR.apagada },
+                    { id: 'atual', nome: 'Período', cor: COR.serie },
+                  ]}
+                />
+                <ColunasAgrupadas
+                  meses={r.meses.map((m, k) => ({
+                    rotulo: rotulo(m),
+                    noPeriodo: false,
+                    lojas: r.lojasPorMes[k],
+                  }))}
+                  series={[
+                    {
+                      id: 'comp',
+                      nome: nomeComp.replace(/^do /, 'Mês do '),
+                      cor: COR.apagada,
+                      valores: r.porMesComparacao.map((v) => (v > 0 ? v : null)),
+                    },
+                    { id: 'atual', nome: 'Período', cor: COR.serie, valores: r.porMes },
+                  ]}
+                  formatarEixo={moedaCurta}
+                  formatarValor={(v) => (v === null ? '—' : formatMoeda(v))}
+                  altura={cheia ? 180 : 240}
+                />
+              </>
+            )}
+            tabela={tabela('individual')}
+          />
+          <CartaoPainel
+            titulo="Ano a ano"
+            descricao={`O valor jogado fora em cada ano com plano, sempre nos mesmos meses do período escolhido, nas lojas escolhidas.`}
+            compacto={compacto}
+            grafico={() =>
+              anos.length === 0 ? (
+                <p className="py-6 text-left text-sm text-muted-foreground">
+                  Sem desperdício nos anos.
+                </p>
+              ) : (
+                <BarrasRanking
+                  itens={anos.map((a) => ({
+                    chave: String(a.ano),
+                    rotulo: String(a.ano),
+                    valor: a.valor,
+                    valorFormatado: moedaCurta(a.valor),
+                    detalhe:
+                      maxAnos > 0
+                        ? `${formatMoeda(a.valor)} · ${formatPct(a.valor / maxAnos)} do maior ano`
+                        : undefined,
+                  }))}
+                  substantivoPlural="anos"
+                  porPagina={10}
+                />
+              )
+            }
+            tabela={tabela('anos')}
+          />
+        </div>
+      </Secao>
+
+      <Secao titulo="Composição" tourId={tour(comTour, 'composicao')}>
+        <div className="grid grid-cols-1 gap-3 @4xl:grid-cols-2">
+          <CartaoPainel
+            titulo="Desperdício por conta"
+            descricao="Onde está o dinheiro jogado fora: no alto, o peso de cada categoria; embaixo, o valor de cada conta do plano."
+            compacto={compacto}
+            grafico={(cheia) => (
+              <div className="flex flex-col gap-3">
+                <div className="flex flex-col gap-1.5">
+                  <LegendaDeSeries
+                    series={partesCategoria.map((p) => ({
+                      id: p.rotulo,
+                      nome: p.rotulo,
+                      cor: p.cor,
+                    }))}
+                  />
+                  <BarrasEmpilhadas
+                    itens={[
+                      {
+                        chave: 'total',
+                        rotulo: 'Lojas escolhidas',
+                        partes: partesCategoria,
+                        total: moedaCurta(r.valor),
+                        rotuloTotal: 'Valor desperdiçado',
+                      },
+                    ]}
+                    substantivoPlural="grupos"
+                  />
+                </div>
+                <BarrasRanking
+                  itens={rankingContas}
+                  substantivoPlural="contas"
+                  porPagina={cheia || compacto ? 5 : 6}
+                />
+              </div>
+            )}
+            tabela={tabela('consolidado')}
+          />
+          <CartaoPainel
+            titulo="Itens que mais pesam"
+            descricao="Os itens com mais valor jogado fora nas lojas escolhidas, no período."
+            compacto={compacto}
+            grafico={(cheia) => (
+              <BarrasRanking
+                itens={rankingItens}
+                substantivoPlural="itens"
+                porPagina={cheia || compacto ? 6 : 8}
+              />
+            )}
+            tabela={({ preencher }) => (
+              <TabelaPlana<ItemDoDesperdicio>
+                linhas={r.itens}
+                idDe={(i) => `${i.conta}|${i.item}`}
+                colunas={COLUNAS_ITENS}
+                titulo="Itens que mais pesam"
+                subtitulo={`${textoDoPeriodo(consulta.periodo)} · ${rotuloLojas} · ${moedaCurta(r.valor)} jogados fora`}
+                aba="Desperdícios - Itens"
+                contexto={contextoDoArquivo(consulta, 'Desperdícios', rotuloLojas)}
+                periodo={periodoDoArquivo(consulta)}
+                countNoun="itens"
+                busca="Buscar item, conta ou categoria…"
+                preencher={preencher}
+              />
+            )}
+          />
+        </div>
+      </Secao>
+
+      <Secao titulo="Desempenho das lojas" tourId={tour(comTour, 'lojas')}>
+        <CartaoPainel
+          titulo="Desperdício por loja"
+          descricao={
+            porLoja === 'mes'
+              ? 'O valor jogado fora por mês com plano, em cada loja (valor ÷ meses com plano). O traço é a média por loja-mês.'
+              : 'O valor jogado fora no período, em cada loja. O traço é a média por loja.'
+          }
+          acao={
+            <SegmentedControl<PorLoja>
+              value={porLoja}
+              onChange={setPorLoja}
+              ariaLabel="Como somar cada loja"
+              className={compacto ? SEG_CELULAR : undefined}
+              options={[
+                { value: 'mes', label: 'Por mês' },
+                { value: 'periodo', label: 'No período' },
+              ]}
+            />
+          }
+          compacto={compacto}
+          grafico={(cheia) => (
+            <BarrasRanking
+              key={porLoja}
+              itens={rankingLojas}
+              referencia={mediaLojas}
+              referenciaFormatada={moedaCurta(mediaLojas)}
+              rotuloReferencia="Média"
+              substantivoPlural="lojas"
+              porPagina={cheia || compacto ? 8 : 10}
+            />
+          )}
+          tabela={tabela('lojas')}
+        />
+      </Secao>
+    </div>
+  )
+}

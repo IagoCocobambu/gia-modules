@@ -1,0 +1,4116 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>
+      Dashboards de Porcionamento e Desperdícios — Visão geral no padrão dos dashboards: propostas
+    </title>
+    <style>
+      :root {
+        --page: oklch(0.945 0.006 250);
+        --card: oklch(1 0 0);
+        --ink: oklch(0.18 0.02 250);
+        --ink2: oklch(0.45 0.02 250);
+        --rule: oklch(0.89 0.008 250);
+        --pri: oklch(0.5 0.21 261);
+        --ok: oklch(0.48 0.13 150);
+        --no: oklch(0.52 0.2 25);
+        --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      }
+      .tl {
+        --bg: oklch(0.965 0.005 250);
+        --sf: oklch(1 0 0);
+        --fg: oklch(0.18 0.02 250);
+        --mu: oklch(0.955 0.006 250);
+        --mf: oklch(0.535 0.02 250);
+        --bd: oklch(0.925 0.008 250);
+        --p: oklch(0.55 0.21 261);
+        --s2: oklch(0.65 0.19 40);
+        --s3: oklch(0.6 0.12 170);
+        --s4: oklch(0.7 0.15 85);
+        --sc: oklch(0.6 0.15 150);
+        --wa: oklch(0.65 0.16 60);
+        --de: oklch(0.58 0.21 25);
+        color-scheme: light;
+      }
+      .td {
+        --bg: oklch(0.13 0.018 250);
+        --sf: oklch(0.18 0.02 250);
+        --fg: oklch(0.97 0.005 250);
+        --mu: oklch(0.245 0.02 250);
+        --mf: oklch(0.665 0.02 250);
+        --bd: oklch(0.29 0.02 250);
+        --p: oklch(0.68 0.18 260);
+        --s2: oklch(0.72 0.17 45);
+        --s3: oklch(0.72 0.12 170);
+        --s4: oklch(0.8 0.14 85);
+        --sc: oklch(0.74 0.15 150);
+        --wa: oklch(0.8 0.15 70);
+        --de: oklch(0.72 0.17 25);
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--page);
+        color: var(--ink);
+        font: 15px/1.5 var(--font);
+      }
+      .w {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 32px 16px 64px;
+      }
+      h1 {
+        font-size: 26px;
+        line-height: 1.2;
+        margin: 0 0 6px;
+      }
+      .lead {
+        color: var(--ink2);
+        margin: 0 0 24px;
+        max-width: 100ch;
+      }
+      .prop {
+        background: var(--card);
+        border: 1px solid var(--rule);
+        border-radius: 14px;
+        padding: 20px;
+        margin: 0 0 24px;
+      }
+      .prop.rec {
+        border: 2px solid var(--pri);
+      }
+      .prop h2 {
+        margin: 0;
+        font-size: 18px;
+      }
+      .prop .what {
+        color: var(--ink2);
+        margin: 4px 0 14px;
+        max-width: 110ch;
+      }
+      .tag {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 1px 8px;
+        border-radius: 999px;
+        background: color-mix(in oklab, var(--pri) 14%, transparent);
+        color: var(--pri);
+        margin-left: 8px;
+        vertical-align: 2px;
+      }
+      .meta {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 8px 20px;
+        margin-top: 14px;
+        font-size: 14px;
+      }
+      .meta b {
+        display: block;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--ink2);
+      }
+      .pro {
+        color: var(--ok);
+      }
+      .con {
+        color: var(--no);
+      }
+      .mapa {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+      }
+      .mapa th,
+      .mapa td {
+        text-align: left;
+        padding: 8px 10px;
+        border-bottom: 1px solid var(--rule);
+        vertical-align: top;
+      }
+      .mapa th {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--ink2);
+      }
+      .mapa td:first-child {
+        font-weight: 600;
+      }
+      .temas {
+        display: grid;
+        gap: 10px;
+      }
+      .amostra {
+        border-radius: 10px;
+        padding: 12px;
+        background: var(--bg);
+        color: var(--fg);
+        overflow: hidden;
+        font-size: 13px;
+      }
+      .amostra > .rot {
+        font-size: 11px;
+        color: var(--mf);
+        margin: 0 0 6px;
+      }
+      .topo {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        border: 1px solid var(--bd);
+        background: var(--sf);
+        border-radius: 10px;
+        padding: 8px 12px;
+        margin-bottom: 8px;
+      }
+      .topo b {
+        font-size: 14px;
+      }
+      .campo {
+        border: 1px solid var(--bd);
+        border-radius: 7px;
+        padding: 3px 10px;
+        font-size: 12px;
+        white-space: nowrap;
+      }
+      .campo.op {
+        background: var(--p);
+        color: #fff;
+        border-color: var(--p);
+      }
+      .btn {
+        background: var(--p);
+        color: #fff;
+        border-radius: 7px;
+        padding: 3px 12px;
+        font-size: 12px;
+        font-weight: 600;
+        margin-left: auto;
+      }
+      .abas {
+        display: flex;
+        gap: 2px;
+        margin: 0 0 10px;
+        font-size: 12px;
+      }
+      .abas span {
+        padding: 4px 10px;
+        border-radius: 7px;
+        color: var(--mf);
+      }
+      .abas span.on {
+        background: var(--sf);
+        color: var(--fg);
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+      }
+      .sec {
+        margin: 10px 0 6px;
+        display: flex;
+        gap: 8px;
+        align-items: baseline;
+        flex-wrap: wrap;
+      }
+      .sec b {
+        font-size: 13px;
+      }
+      .sec small {
+        color: var(--mf);
+        font-size: 11px;
+      }
+      .seg {
+        margin-left: auto;
+        display: inline-flex;
+        border: 1px solid var(--bd);
+        border-radius: 7px;
+        overflow: hidden;
+        font-size: 11px;
+      }
+      .seg span {
+        padding: 2px 8px;
+        color: var(--mf);
+      }
+      .seg span.on {
+        background: var(--fg);
+        color: var(--bg);
+      }
+      .grid {
+        display: grid;
+        gap: 8px;
+      }
+      .g4 {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .g3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .g2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .g6 {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+      }
+      .kpi,
+      .card {
+        background: var(--sf);
+        border: 1px solid var(--bd);
+        border-radius: 10px;
+        padding: 10px 12px;
+        min-width: 0;
+        position: relative;
+      }
+      .kpi .r {
+        font-size: 11px;
+        color: var(--mf);
+        display: flex;
+        justify-content: space-between;
+        gap: 6px;
+      }
+      .kpi .v {
+        font-size: 20px;
+        font-weight: 700;
+        margin: 2px 0 0;
+        font-variant-numeric: tabular-nums;
+      }
+      .kpi .d {
+        font-size: 11px;
+      }
+      .up {
+        color: var(--de);
+      }
+      .dn {
+        color: var(--sc);
+      }
+      .ne {
+        color: var(--mf);
+      }
+      .card h4 {
+        margin: 0;
+        font-size: 13px;
+      }
+      .card p.ds {
+        margin: 2px 0 6px;
+        color: var(--mf);
+        font-size: 11px;
+      }
+      .card .exp {
+        position: absolute;
+        right: 10px;
+        top: 8px;
+        color: var(--mf);
+        font-size: 13px;
+      }
+      .leg {
+        display: flex;
+        gap: 10px;
+        font-size: 10px;
+        color: var(--mf);
+        flex-wrap: wrap;
+      }
+      .leg i {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 2px;
+        margin-right: 3px;
+      }
+      svg text {
+        fill: var(--mf);
+        font-size: 9px;
+      }
+      .rk {
+        display: grid;
+        grid-template-columns: minmax(0, 9.5em) 1fr auto;
+        gap: 3px 6px;
+        align-items: center;
+        font-size: 10.5px;
+      }
+      .rk .n {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .rk .b {
+        height: 9px;
+        background: var(--p);
+        border-radius: 2px;
+      }
+      .rk .t {
+        position: relative;
+        height: 9px;
+      }
+      .rk .t::after {
+        content: '';
+        position: absolute;
+        left: var(--rede);
+        top: -2px;
+        bottom: -2px;
+        border-left: 1.5px dashed var(--fg);
+        opacity: 0.6;
+      }
+      .rk .x {
+        font-variant-numeric: tabular-nums;
+        color: var(--mf);
+      }
+      .pilha {
+        display: flex;
+        height: 16px;
+        border-radius: 4px;
+        overflow: hidden;
+        margin: 6px 0;
+      }
+      .mini {
+        font-size: 10.5px;
+        color: var(--mf);
+      }
+      .tbl {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 10.5px;
+      }
+      .tbl th,
+      .tbl td {
+        text-align: left;
+        padding: 3px 5px;
+        border-bottom: 1px solid var(--bd);
+        font-variant-numeric: tabular-nums;
+      }
+      .tbl th {
+        color: var(--mf);
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 9.5px;
+      }
+
+      .dest {
+        margin-top: 8px;
+        padding-top: 6px;
+        border-top: 1px dashed var(--bd);
+        font-size: 10.5px;
+        color: var(--mf);
+      }
+      .rk .t .b {
+        height: 9px;
+      }
+      code {
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="w">
+      <h1>Visão geral no padrão dos dashboards — 5 propostas</h1>
+      <p class="lead">
+        Pedido de 14/12/2026: deixar o módulo no mesmo esquema do Dashboard de Contas, do Plano de
+        Adega e do Dashboard de Manutenção. As tabelas viram gráficos e o
+        <code>DataReport</code> aparece quando o gráfico é expandido. Dados reais do DW (<code
+          >plano_porcionamento</code
+        >
+        e <code>plano_desperdicio</code>), todas as lojas menos a 999, jan–nov/2026 contra
+        jan–nov/2025. Desperdício pelo custo do cadastro do item.
+      </p>
+      <section class="prop rec" id="a">
+        <h2>A — Como o modelo (Contas, Preço e Manutenção)<span class="tag">recomendada</span></h2>
+        <p class="what">
+          O plano continua na barra de filtros. Abas em cima, como no Dashboard de Manutenção:
+          <b>Visão geral</b>, <b>Comparativos</b> e <b>Por índice</b>. A Visão geral tem os 4
+          números do topo com a variação contra o ano anterior (mesma loja, mesmo mês) e os cartões
+          de Evolução, Composição e Desempenho das lojas. Cada cartão expande em tela cheia com o
+          gráfico no alto e, embaixo, a tabela de hoje no <code>DataReport</code> (busca, filtros,
+          colunas, calculadora e Exportar). Comparativos (plano × lojas contra a média, a melhor e a
+          pior) e Por índice (ranking das lojas por índice) seguem em fases, como na Manutenção.
+        </p>
+        <div class="temas">
+          <div class="amostra tl" style="">
+            <p class="rot">Porcionamento — claro, 1440 px</p>
+            <div class="topo">
+              <b>Dashboards de Porcionamento e Desperdícios</b
+              ><span class="seg" style="margin-left: 0"
+                ><span class="on">Porcionamento</span><span class="">Desperdícios</span></span
+              ><span class="campo op">Todas as lojas</span
+              ><span class="campo">Jan/26 até Nov/26</span><span class="btn">Consultar</span>
+            </div>
+            <div class="abas">
+              <span class="on">Visão geral</span><span class="">Comparativos</span
+              ><span class="">Por índice</span>
+            </div>
+            <div class="sec">
+              <b>Desempenho geral</b
+              ><small
+                >1.038 t liberadas em 01/2026 a 11/2026 · variação vs. 2025 na mesma loja e no mesmo
+                mês · 215 de 812 loja-mês sem o mês da comparação ficam fora</small
+              ><span class="seg"
+                ><span class="on">Ano anterior</span><span>Período anterior</span></span
+              >
+            </div>
+            <div class="grid g4">
+              <div class="kpi">
+                <div class="r">
+                  <span>Aproveitamento real</span
+                  ><svg width="64" height="20" viewBox="0 0 64 20">
+                    <polyline
+                      points="0,13.45905090714858 6.2,18 12.4,16.21859235521068 18.599999999999998,14.85672763414717 24.8,2 31,10.977813273816523 37.199999999999996,11.693282199856503 43.4,13.943498676243234 49.6,10.408626463590018 55.800000000000004,13.007999990274609 62,17.55493512429945"
+                      fill="none"
+                      stroke="var(--mf)"
+                      stroke-width="1.3"
+                    />
+                  </svg>
+                </div>
+                <div class="v">77,18%</div>
+                <div class="d dn">↗ +0,47 p.p. <span class="ne">vs. 2025</span></div>
+              </div>
+              <div class="kpi">
+                <div class="r">
+                  <span>Aproveitamento global</span
+                  ><svg width="64" height="20" viewBox="0 0 64 20">
+                    <polyline
+                      points="0,13.903590863730681 6.2,18 12.4,15.807112437812389 18.599999999999998,15.543729458304231 24.8,2 31,11.048477927407381 37.199999999999996,9.977120812518448 43.4,10.80861325557135 49.6,4.156816973670294 55.800000000000004,10.543042496201709 62,10.343035379548946"
+                      fill="none"
+                      stroke="var(--mf)"
+                      stroke-width="1.3"
+                    />
+                  </svg>
+                </div>
+                <div class="v">79,78%</div>
+                <div class="d dn">↗ +0,63 p.p. <span class="ne">vs. 2025</span></div>
+              </div>
+              <div class="kpi">
+                <div class="r">
+                  <span>Kg liberado</span
+                  ><svg width="64" height="20" viewBox="0 0 64 20">
+                    <polyline
+                      points="0,17.438380905225245 6.2,18 12.4,2.324673159006469 18.599999999999998,9.756382870594738 24.8,2 31,6.723079998426954 37.199999999999996,10.363150617296625 43.4,5.939934518024119 49.6,13.74666688294055 55.800000000000004,8.318539927212948 62,10.925029240735125"
+                      fill="none"
+                      stroke="var(--mf)"
+                      stroke-width="1.3"
+                    />
+                  </svg>
+                </div>
+                <div class="v">1.038,3 t</div>
+                <div class="d ne">↗ +6,0% <span class="ne">vs. 2025</span></div>
+              </div>
+              <div class="kpi">
+                <div class="r">
+                  <span>Preço real do Kg</span
+                  ><svg width="64" height="20" viewBox="0 0 64 20">
+                    <polyline
+                      points="0,15.654644888742359 6.2,18 12.4,16.863533135952313 18.599999999999998,16.427174358818714 24.8,17.5664394876263 31,16.770537796248007 37.199999999999996,16.52531569448369 43.4,15.257373394485313 49.6,2 55.800000000000004,8.745830193553829 62,8.394257001534442"
+                      fill="none"
+                      stroke="var(--mf)"
+                      stroke-width="1.3"
+                    />
+                  </svg>
+                </div>
+                <div class="v">R$ 80,06</div>
+                <div class="d up">↗ +20,7% <span class="ne">vs. 2025</span></div>
+              </div>
+            </div>
+            <div class="sec"><b>Evolução</b></div>
+            <div class="grid g2">
+              <div class="card">
+                <span class="exp" title="">⤢</span>
+                <h4>Aproveitamento real, mês a mês</h4>
+                <p class="ds">
+                  Kg aproveitado (nobre + secundário) ÷ Kg liberado das lojas escolhidas em cada
+                  mês. A tracejada é o mesmo mês do ano anterior.
+                </p>
+                <div style="margin: -2px 0 6px">
+                  <span class="seg" style="margin-left: 0"
+                    ><span class="on">Real</span><span class="">Global</span
+                    ><span class="">Nobre</span></span
+                  >
+                </div>
+                <div class="leg">
+                  <span><i style="background: var(--p)"></i>Período</span
+                  ><span
+                    ><i
+                      style="background: var(--mf); background: none; border: 1px dashed var(--mf)"
+                    ></i
+                    >Ano anterior</span
+                  >
+                </div>
+                <svg viewBox="0 0 520 150" width="100%">
+                  <line x1="34" x2="510" y1="130" y2="130" stroke="var(--bd)" />
+                  <text x="30" y="133" text-anchor="end">70%</text>
+                  <line
+                    x1="34"
+                    x2="510"
+                    y1="89.33333333333329"
+                    y2="89.33333333333329"
+                    stroke="var(--bd)"
+                  />
+                  <text x="30" y="92.33333333333329" text-anchor="end">74%</text>
+                  <line
+                    x1="34"
+                    x2="510"
+                    y1="48.6666666666667"
+                    y2="48.6666666666667"
+                    stroke="var(--bd)"
+                  />
+                  <text x="30" y="51.6666666666667" text-anchor="end">78%</text>
+                  <line x1="34" x2="510" y1="8" y2="8" stroke="var(--bd)" />
+                  <text x="30" y="11" text-anchor="end">82%</text>
+                  <text x="34" y="146" text-anchor="middle">jan</text>
+                  <text x="81.6" y="146" text-anchor="middle">fev</text>
+                  <text x="129.2" y="146" text-anchor="middle">mar</text>
+                  <text x="176.79999999999998" y="146" text-anchor="middle">abr</text>
+                  <text x="224.4" y="146" text-anchor="middle">mai</text>
+                  <text x="272" y="146" text-anchor="middle">jun</text>
+                  <text x="319.59999999999997" y="146" text-anchor="middle">jul</text>
+                  <text x="367.2" y="146" text-anchor="middle">ago</text>
+                  <text x="414.8" y="146" text-anchor="middle">set</text>
+                  <text x="462.40000000000003" y="146" text-anchor="middle">out</text>
+                  <text x="510" y="146" text-anchor="middle">nov</text>
+                  <polyline
+                    points="34,58.2232947439484 81.6,66.6202178632418 129.2,63.32611728392337 176.79999999999998,60.807817006201574 224.4,37.03372236163051 272,53.635099364135435 319.59999999999997,54.958112999249465 367.2,59.119114227766204 414.8,52.582584176614 462.40000000000003,57.38923124875532 510,65.79722349181435"
+                    fill="none"
+                    stroke="var(--p)"
+                    stroke-width="1.8"
+                  />
+                  <polyline
+                    points="34,77.57788580228402 81.6,33.024229442045424 129.2,87.87585663674086 176.79999999999998,75.86305214821226 224.4,75.57624372534201 272,76.638934322009 319.59999999999997,74.1321466717196 367.2,70.15655582700785 414.8,63.10045391179753 462.40000000000003,60.130654932166024 510,60.23846516313123"
+                    fill="none"
+                    stroke="var(--mf)"
+                    stroke-width="1.8"
+                    stroke-dasharray="4 3"
+                  />
+                </svg>
+                <div class="dest">
+                  Expandido: o <b>Plano Individual</b> (todos os atributos, mês a mês)
+                </div>
+              </div>
+              <div class="card">
+                <span class="exp" title="">⤢</span>
+                <h4>Kg liberado, mês a mês</h4>
+                <p class="ds">
+                  O que saiu para porcionar em cada mês, contra o mesmo mês do ano anterior.
+                </p>
+                <div class="leg">
+                  <span><i style="background: var(--s2)"></i>2025</span
+                  ><span><i style="background: var(--p)"></i>2026</span>
+                </div>
+                <svg viewBox="0 0 520 150" width="100%">
+                  <line x1="40" x2="510" y1="130" y2="130" stroke="var(--bd)" />
+                  <text x="36" y="133" text-anchor="end">0 Kg</text>
+                  <line
+                    x1="40"
+                    x2="510"
+                    y1="89.33333333333333"
+                    y2="89.33333333333333"
+                    stroke="var(--bd)"
+                  />
+                  <text x="36" y="92.33333333333333" text-anchor="end">35,9 t</text>
+                  <line
+                    x1="40"
+                    x2="510"
+                    y1="48.66666666666666"
+                    y2="48.66666666666666"
+                    stroke="var(--bd)"
+                  />
+                  <text x="36" y="51.66666666666666" text-anchor="end">71,8 t</text>
+                  <line x1="40" x2="510" y1="8" y2="8" stroke="var(--bd)" />
+                  <text x="36" y="11" text-anchor="end">107,7 t</text>
+                  <rect
+                    x="43"
+                    y="61.965260468135405"
+                    width="17.363636363636363"
+                    height="68.0347395318646"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="61.36363636363636"
+                    y="32.55005647836826"
+                    width="17.363636363636363"
+                    height="97.44994352163174"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="61.36363636363636" y="146" text-anchor="middle">jan</text>
+                  <rect
+                    x="85.72727272727272"
+                    y="66.86435698111706"
+                    width="17.363636363636363"
+                    height="63.135643018882945"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="104.09090909090908"
+                    y="33.23180160809951"
+                    width="17.363636363636363"
+                    height="96.76819839190048"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="104.09090909090908" y="146" text-anchor="middle">fev</text>
+                  <rect
+                    x="128.45454545454544"
+                    y="52.83687845393748"
+                    width="17.363636363636363"
+                    height="77.16312154606251"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="146.8181818181818"
+                    y="14.203642077521607"
+                    width="17.363636363636363"
+                    height="115.79635792247839"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="146.8181818181818" y="146" text-anchor="middle">mar</text>
+                  <rect
+                    x="171.1818181818182"
+                    y="43.66604538485386"
+                    width="17.363636363636363"
+                    height="86.33395461514614"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="189.54545454545456"
+                    y="23.224937736074132"
+                    width="17.363636363636363"
+                    height="106.77506226392586"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="189.54545454545456" y="146" text-anchor="middle">abr</text>
+                  <rect
+                    x="213.9090909090909"
+                    y="46.62202588688294"
+                    width="17.363636363636363"
+                    height="83.37797411311706"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="232.27272727272728"
+                    y="13.809523809523816"
+                    width="17.363636363636363"
+                    height="116.19047619047619"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="232.27272727272728" y="146" text-anchor="middle">mai</text>
+                  <rect
+                    x="256.6363636363636"
+                    y="51.04857393812458"
+                    width="17.363636363636363"
+                    height="78.95142606187542"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="275"
+                    y="19.542834546670356"
+                    width="17.363636363636363"
+                    height="110.45716545332965"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="275" y="146" text-anchor="middle">jun</text>
+                  <rect
+                    x="299.3636363636364"
+                    y="44.8050504770869"
+                    width="17.363636363636363"
+                    height="85.1949495229131"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="317.72727272727275"
+                    y="23.96148846955286"
+                    width="17.363636363636363"
+                    height="106.03851153044714"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="317.72727272727275" y="146" text-anchor="middle">jul</text>
+                  <rect
+                    x="342.09090909090907"
+                    y="41.04137802768271"
+                    width="17.363636363636363"
+                    height="88.95862197231729"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="360.45454545454544"
+                    y="18.592180229352675"
+                    width="17.363636363636363"
+                    height="111.40781977064732"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="360.45454545454544" y="146" text-anchor="middle">ago</text>
+                  <rect
+                    x="384.8181818181818"
+                    y="47.7170047249166"
+                    width="17.363636363636363"
+                    height="82.28299527508341"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="403.1818181818182"
+                    y="28.068713022511353"
+                    width="17.363636363636363"
+                    height="101.93128697748864"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="403.1818181818182" y="146" text-anchor="middle">set</text>
+                  <rect
+                    x="427.54545454545456"
+                    y="29.892597777786225"
+                    width="17.363636363636363"
+                    height="100.10740222221378"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="445.90909090909093"
+                    y="21.47955116875644"
+                    width="17.363636363636363"
+                    height="108.52044883124356"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="445.90909090909093" y="146" text-anchor="middle">out</text>
+                  <rect
+                    x="470.27272727272725"
+                    y="28.82388623823613"
+                    width="17.363636363636363"
+                    height="101.17611376176387"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="488.6363636363636"
+                    y="24.64354863914685"
+                    width="17.363636363636363"
+                    height="105.35645136085316"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="488.6363636363636" y="146" text-anchor="middle">nov</text>
+                </svg>
+                <div class="dest">Expandido: o <b>BD Porcionamento</b> (loja × mês × item)</div>
+              </div>
+            </div>
+            <div class="sec"><b>Composição</b></div>
+            <div class="card">
+              <span class="exp" title="">⤢</span>
+              <h4>Rendimento por item</h4>
+              <p class="ds">
+                De cada Kg liberado do item, quanto virou porção nobre, secundária e subproduto. O
+                número é o aproveitamento real.
+              </p>
+              <div style="margin: -2px 0 6px">
+                <span class="seg" style="margin-left: 0"
+                  ><span class="on">Por Kg liberado</span
+                  ><span class="">Por aproveitamento</span></span
+                >
+              </div>
+              <div class="leg">
+                <span><i style="background: var(--p)"></i>Nobre</span
+                ><span><i style="background: var(--s3)"></i>Secundário</span
+                ><span><i style="background: var(--s4)"></i>Subproduto</span
+                ><span
+                  ><i style="background: var(--mu); outline: 1px solid var(--bd)"></i>Perda</span
+                >
+              </div>
+              <div
+                class="rk"
+                style="grid-template-columns: minmax(0, 10em) 1fr auto; margin-top: 6px"
+              >
+                <span class="n">1.1 FILÉ MIGNON</span
+                ><span class="pilha" style="height: 10px; margin: 0"
+                  ><span style="width: 61.22537804872237%; background: var(--p)"></span
+                  ><span style="width: 22.442734377938912%; background: var(--s3)"></span
+                  ><span style="width: 6.464509068738315%; background: var(--s4)"></span
+                  ><span style="flex: 1; background: var(--mu)"></span></span
+                ><span class="x">83,7%</span><span class="n">2.4 PESCADA AMARELA</span
+                ><span class="pilha" style="height: 10px; margin: 0"
+                  ><span style="width: 59.23591788482542%; background: var(--p)"></span
+                  ><span style="width: 20.002804845063203%; background: var(--s3)"></span
+                  ><span style="width: 3.1531582557379436%; background: var(--s4)"></span
+                  ><span style="flex: 1; background: var(--mu)"></span></span
+                ><span class="x">79,2%</span><span class="n">1.2 PATINHO (CARNE DE SOL)</span
+                ><span class="pilha" style="height: 10px; margin: 0"
+                  ><span style="width: 55.61371318039154%; background: var(--p)"></span
+                  ><span style="width: 0%; background: var(--s3)"></span
+                  ><span style="width: 0.023421534129943154%; background: var(--s4)"></span
+                  ><span style="flex: 1; background: var(--mu)"></span></span
+                ><span class="x">55,6%</span><span class="n">2.7 TILÁPIA</span
+                ><span class="pilha" style="height: 10px; margin: 0"
+                  ><span style="width: 86.18181938753118%; background: var(--p)"></span
+                  ><span style="width: 6.040383845203898%; background: var(--s3)"></span
+                  ><span style="width: 0.09154774866044676%; background: var(--s4)"></span
+                  ><span style="flex: 1; background: var(--mu)"></span></span
+                ><span class="x">92,2%</span><span class="n">4.1 FRANGO</span
+                ><span class="pilha" style="height: 10px; margin: 0"
+                  ><span style="width: 65.22643517927801%; background: var(--p)"></span
+                  ><span style="width: 22.01881529864385%; background: var(--s3)"></span
+                  ><span style="width: 3.7395254855361584%; background: var(--s4)"></span
+                  ><span style="flex: 1; background: var(--mu)"></span></span
+                ><span class="x">91,0%</span><span class="n">2.5 SALMÃO</span
+                ><span class="pilha" style="height: 10px; margin: 0"
+                  ><span style="width: 75.01320520115374%; background: var(--p)"></span
+                  ><span style="width: 0.06452254470130475%; background: var(--s3)"></span
+                  ><span style="width: 0.032652029268341216%; background: var(--s4)"></span
+                  ><span style="flex: 1; background: var(--mu)"></span></span
+                ><span class="x">75,1%</span><span class="n">1.5 ALCATRA</span
+                ><span class="pilha" style="height: 10px; margin: 0"
+                  ><span style="width: 77.1037961471618%; background: var(--p)"></span
+                  ><span style="width: 0.3515898312904675%; background: var(--s3)"></span
+                  ><span style="width: 2.242907519917039%; background: var(--s4)"></span
+                  ><span style="flex: 1; background: var(--mu)"></span></span
+                ><span class="x">77,5%</span>
+              </div>
+              <div class="mini" style="margin-top: 6px">1–7 de 18 itens · ‹ 1 / 3 ›</div>
+              <div class="dest">
+                Expandido: o <b>Plano Consolidado</b> (% · Kg · R$ por conta e item)
+              </div>
+            </div>
+            <div class="sec"><b>Desempenho das lojas</b></div>
+            <div class="grid g2">
+              <div class="card">
+                <span class="exp" title="">⤢</span>
+                <h4>Aproveitamento real por loja</h4>
+                <p class="ds">
+                  Kg aproveitado ÷ Kg liberado de cada loja no período, no item escolhido. O traço é
+                  a rede.
+                </p>
+                <div style="margin: -2px 0 6px"><span class="campo">1.1 FILÉ MIGNON ▾</span></div>
+                <div class="mini">1.1 FILÉ MIGNON: rede <b>83,67%</b></div>
+                <div class="rk">
+                  <span class="n">90.CB BOA VISTA</span
+                  ><span class="t" style="--rede: 88.67007517930496%"
+                    ><span class="b" style="display: block; width: 100%"></span></span
+                  ><span class="x">94,36%</span><span class="n">37.CB FLORIPA</span
+                  ><span class="t" style="--rede: 88.67007517930496%"
+                    ><span class="b" style="display: block; width: 96.46310334328258%"></span></span
+                  ><span class="x">91,02%</span><span class="n">25.CB BELO HORIZONTE</span
+                  ><span class="t" style="--rede: 88.67007517930496%"
+                    ><span class="b" style="display: block; width: 96.38732064823418%"></span></span
+                  ><span class="x">90,95%</span><span class="n">26.CB UBERLANDIA</span
+                  ><span class="t" style="--rede: 88.67007517930496%"
+                    ><span class="b" style="display: block; width: 95.18598252773795%"></span></span
+                  ><span class="x">89,82%</span><span class="n">16.CB VILA VELHA</span
+                  ><span class="t" style="--rede: 88.67007517930496%"
+                    ><span class="b" style="display: block; width: 94.95890736753006%"></span></span
+                  ><span class="x">89,60%</span><span class="n">74.CB PARALELA</span
+                  ><span class="t" style="--rede: 88.67007517930496%"
+                    ><span class="b" style="display: block; width: 94.62743048699126%"></span></span
+                  ><span class="x">89,29%</span><span class="n">41.CB NORTE SHOPPING</span
+                  ><span class="t" style="--rede: 88.67007517930496%"
+                    ><span class="b" style="display: block; width: 94.15436925714893%"></span></span
+                  ><span class="x">88,84%</span><span class="n">29.CB CUIABA</span
+                  ><span class="t" style="--rede: 88.67007517930496%"
+                    ><span class="b" style="display: block; width: 94.0384493741221%"></span></span
+                  ><span class="x">88,73%</span>
+                </div>
+                <div
+                  class="mini"
+                  style="display: flex; justify-content: space-between; margin-top: 6px"
+                >
+                  <span>1–8 de 67</span><span>‹ 1 / 9 ›</span>
+                </div>
+                <div class="dest">
+                  Expandido: o <b>Plano Comparativo</b> (todos os atributos, loja a loja)
+                </div>
+              </div>
+              <div class="card">
+                <span class="exp" title="">⤢</span>
+                <h4>Preço real do Kg por loja</h4>
+                <p class="ds">
+                  Preço de compra ÷ aproveitamento real, todos os itens. Quanto custa o Kg que vira
+                  porção. O traço é a rede.
+                </p>
+                <div class="mini">Rede <b>R$ 80,06</b></div>
+                <div class="rk">
+                  <span class="n">60.CB VASTO FORTALEZA</span
+                  ><span class="t" style="--rede: 39.4438135414265%"
+                    ><span class="b" style="display: block; width: 100%"></span></span
+                  ><span class="x">R$ 202,97</span><span class="n">48.VASTO SUL</span
+                  ><span class="t" style="--rede: 39.4438135414265%"
+                    ><span class="b" style="display: block; width: 62.14969149666389%"></span></span
+                  ><span class="x">R$ 126,14</span><span class="n">18.VASTO BSB</span
+                  ><span class="t" style="--rede: 39.4438135414265%"
+                    ><span
+                      class="b"
+                      style="display: block; width: 53.871667536367305%"
+                    ></span></span
+                  ><span class="x">R$ 109,34</span><span class="n">04.CB SAO LUIS</span
+                  ><span class="t" style="--rede: 39.4438135414265%"
+                    ><span class="b" style="display: block; width: 48.61882593572701%"></span></span
+                  ><span class="x">R$ 98,68</span><span class="n">83.CB AMAZONAS</span
+                  ><span class="t" style="--rede: 39.4438135414265%"
+                    ><span class="b" style="display: block; width: 47.86985589230393%"></span></span
+                  ><span class="x">R$ 97,16</span><span class="n">19.CB PORTO ALEGRE</span
+                  ><span class="t" style="--rede: 39.4438135414265%"
+                    ><span
+                      class="b"
+                      style="display: block; width: 47.056085910565734%"
+                    ></span></span
+                  ><span class="x">R$ 95,51</span><span class="n">46.CB SÃO JOSE DO RIO PRETO</span
+                  ><span class="t" style="--rede: 39.4438135414265%"
+                    ><span class="b" style="display: block; width: 45.62809163172334%"></span></span
+                  ><span class="x">R$ 92,61</span><span class="n">07.CB BAHIA</span
+                  ><span class="t" style="--rede: 39.4438135414265%"
+                    ><span class="b" style="display: block; width: 45.37686970591489%"></span></span
+                  ><span class="x">R$ 92,10</span>
+                </div>
+                <div
+                  class="mini"
+                  style="display: flex; justify-content: space-between; margin-top: 6px"
+                >
+                  <span>1–8 de 74</span><span>‹ 1 / 10 ›</span>
+                </div>
+                <div class="dest">
+                  Expandido: a tabela por loja (compra, aproveitamento e preço real)
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="amostra tl" style="">
+            <p class="rot">Desperdícios — claro</p>
+            <div class="topo">
+              <b>Dashboards de Porcionamento e Desperdícios</b
+              ><span class="seg" style="margin-left: 0"
+                ><span class="">Porcionamento</span><span class="on">Desperdícios</span></span
+              ><span class="campo op">Todas as lojas</span
+              ><span class="campo">Jan/26 até Nov/26</span><span class="btn">Consultar</span>
+            </div>
+            <div class="abas">
+              <span class="on">Visão geral</span><span class="">Comparativos</span
+              ><span class="">Por índice</span>
+            </div>
+            <div class="sec">
+              <b>Desempenho geral</b
+              ><small
+                >91 lojas com desperdício em 01/2026 a 11/2026 · variação vs. 2025 na mesma loja e
+                no mesmo mês</small
+              ><span class="seg"
+                ><span class="on">Ano anterior</span><span>Período anterior</span></span
+              >
+            </div>
+            <div class="grid g4">
+              <div class="kpi">
+                <div class="r">
+                  <span>Valor desperdiçado</span
+                  ><svg width="64" height="20" viewBox="0 0 64 20">
+                    <polyline
+                      points="0,11.58589983401774 6.2,14.882546533288892 12.4,12.911041752526838 18.599999999999998,13.108337991419383 24.8,13.131142950538909 31,2 37.199999999999996,13.316334025715776 43.4,13.292156015946489 49.6,14.778123810198876 55.800000000000004,16.880527377129663 62,18"
+                      fill="none"
+                      stroke="var(--mf)"
+                      stroke-width="1.3"
+                    />
+                  </svg>
+                </div>
+                <div class="v">R$ 6,13 mi</div>
+                <div class="d dn">↘ -45,1% <span class="ne">vs. 2025</span></div>
+              </div>
+              <div class="kpi">
+                <div class="r">
+                  <span>Por loja, por mês</span
+                  ><svg width="64" height="20" viewBox="0 0 64 20">
+                    <polyline
+                      points="0,11.295071559721762 6.2,14.546548044973076 12.4,12.659153130175149 18.599999999999998,12.862246972150867 24.8,12.885722061132194 31,2 37.199999999999996,13.387095242487096 43.4,13.20888504022811 49.6,14.721136200822416 55.800000000000004,17.08391687512599 62,18"
+                      fill="none"
+                      stroke="var(--mf)"
+                      stroke-width="1.3"
+                    />
+                  </svg>
+                </div>
+                <div class="v">R$ 6 mil</div>
+                <div class="d ne">965 loja-mês com perda</div>
+              </div>
+              <div class="kpi">
+                <div class="r"><span>Itens com perda</span></div>
+                <div class="v">410</div>
+                <div class="d ne">379 em 2025</div>
+              </div>
+              <div class="kpi">
+                <div class="r"><span>Lojas com perda</span></div>
+                <div class="v">91</div>
+                <div class="d ne">no período</div>
+              </div>
+            </div>
+            <div class="sec"><b>Evolução</b></div>
+            <div class="grid g2">
+              <div class="card">
+                <span class="exp" title="">⤢</span>
+                <h4>Desperdício mês a mês</h4>
+                <p class="ds">
+                  Valor jogado fora (quantidade × custo do item) em cada mês, contra o mesmo mês do
+                  ano anterior.
+                </p>
+                <div class="leg">
+                  <span><i style="background: var(--s2)"></i>2025</span
+                  ><span><i style="background: var(--p)"></i>2026</span>
+                </div>
+                <svg viewBox="0 0 520 150" width="100%">
+                  <line x1="40" x2="510" y1="130" y2="130" stroke="var(--bd)" />
+                  <text x="36" y="133" text-anchor="end">R$ 0,00</text>
+                  <line
+                    x1="40"
+                    x2="510"
+                    y1="89.33333333333334"
+                    y2="89.33333333333334"
+                    stroke="var(--bd)"
+                  />
+                  <text x="36" y="92.33333333333334" text-anchor="end">R$ 1,15 mi</text>
+                  <line
+                    x1="40"
+                    x2="510"
+                    y1="48.66666666666667"
+                    y2="48.66666666666667"
+                    stroke="var(--bd)"
+                  />
+                  <text x="36" y="51.66666666666667" text-anchor="end">R$ 2,30 mi</text>
+                  <line x1="40" x2="510" y1="8" y2="8" stroke="var(--bd)" />
+                  <text x="36" y="11" text-anchor="end">R$ 3,45 mi</text>
+                  <rect
+                    x="43"
+                    y="116.98359325159247"
+                    width="17.363636363636363"
+                    height="13.016406748407533"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="61.36363636363636"
+                    y="108.12198796162454"
+                    width="17.363636363636363"
+                    height="21.87801203837546"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="61.36363636363636" y="146" text-anchor="middle">jan</text>
+                  <rect
+                    x="85.72727272727272"
+                    y="116.99337497317228"
+                    width="17.363636363636363"
+                    height="13.00662502682772"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="104.09090909090908"
+                    y="112.87837212420426"
+                    width="17.363636363636363"
+                    height="17.12162787579574"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="104.09090909090908" y="146" text-anchor="middle">fev</text>
+                  <rect
+                    x="128.45454545454544"
+                    y="13.809523809523816"
+                    width="17.363636363636363"
+                    height="116.19047619047619"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="146.8181818181818"
+                    y="110.03389560879847"
+                    width="17.363636363636363"
+                    height="19.966104391201526"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="146.8181818181818" y="146" text-anchor="middle">mar</text>
+                  <rect
+                    x="171.1818181818182"
+                    y="117.70024007443149"
+                    width="17.363636363636363"
+                    height="12.299759925568509"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="189.54545454545456"
+                    y="110.31855356326247"
+                    width="17.363636363636363"
+                    height="19.68144643673753"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="189.54545454545456" y="146" text-anchor="middle">abr</text>
+                  <rect
+                    x="213.9090909090909"
+                    y="85.06816131649806"
+                    width="17.363636363636363"
+                    height="44.93183868350194"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="232.27272727272728"
+                    y="110.3514564358719"
+                    width="17.363636363636363"
+                    height="19.648543564128104"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="232.27272727272728" y="146" text-anchor="middle">mai</text>
+                  <rect
+                    x="256.6363636363636"
+                    y="114.7461858194487"
+                    width="17.363636363636363"
+                    height="15.253814180551302"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="275"
+                    y="94.29150313451893"
+                    width="17.363636363636363"
+                    height="35.70849686548107"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="275" y="146" text-anchor="middle">jun</text>
+                  <rect
+                    x="299.3636363636364"
+                    y="119.44768330524393"
+                    width="17.363636363636363"
+                    height="10.552316694756072"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="317.72727272727275"
+                    y="110.61864912510278"
+                    width="17.363636363636363"
+                    height="19.381350874897223"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="317.72727272727275" y="146" text-anchor="middle">jul</text>
+                  <rect
+                    x="342.09090909090907"
+                    y="117.00891063357267"
+                    width="17.363636363636363"
+                    height="12.991089366427332"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="360.45454545454544"
+                    y="110.58376522238588"
+                    width="17.363636363636363"
+                    height="19.41623477761412"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="360.45454545454544" y="146" text-anchor="middle">ago</text>
+                  <rect
+                    x="384.8181818181818"
+                    y="117.98511880199975"
+                    width="17.363636363636363"
+                    height="12.014881198000253"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="403.1818181818182"
+                    y="112.72771157983092"
+                    width="17.363636363636363"
+                    height="17.272288420169076"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="403.1818181818182" y="146" text-anchor="middle">set</text>
+                  <rect
+                    x="427.54545454545456"
+                    y="107.80948298890257"
+                    width="17.363636363636363"
+                    height="22.190517011097427"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="445.90909090909093"
+                    y="115.76104816130673"
+                    width="17.363636363636363"
+                    height="14.238951838693268"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="445.90909090909093" y="146" text-anchor="middle">out</text>
+                  <rect
+                    x="470.27272727272725"
+                    y="110.88463382730798"
+                    width="17.363636363636363"
+                    height="19.11536617269202"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="488.6363636363636"
+                    y="117.37621725268654"
+                    width="17.363636363636363"
+                    height="12.623782747313456"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="488.6363636363636" y="146" text-anchor="middle">nov</text>
+                </svg>
+                <div class="dest">Expandido: o <b>Plano Individual</b> (item × mês)</div>
+              </div>
+              <div class="card">
+                <span class="exp" title="">⤢</span>
+                <h4>Ano a ano</h4>
+                <p class="ds">Os mesmos meses do período em cada ano com dado.</p>
+                <div class="leg">
+                  <span><i style="background: var(--p)"></i>2026</span
+                  ><span><i style="background: var(--s2)"></i>2025</span>
+                </div>
+                <div class="rk" style="grid-template-columns: 4em 1fr auto; margin-top: 8px">
+                  <span class="n">2026</span><span class="b" style="width: 74.4047674000195%"></span
+                  ><span class="x">R$ 6,13 mi</span><span class="n">2025</span
+                  ><span class="b" style="width: 100%; background: var(--s2)"></span
+                  ><span class="x">R$ 8,24 mi</span>
+                </div>
+                <p class="mini">mar/2025 tem R$ 3,28 mi lançados num mês só.</p>
+                <div class="dest">Expandido: o <b>Comparativo Anos</b> (item × ano)</div>
+              </div>
+            </div>
+            <div class="sec"><b>Composição</b></div>
+            <div class="grid g2">
+              <div class="card">
+                <span class="exp" title="">⤢</span>
+                <h4>Desperdício por conta</h4>
+                <p class="ds">
+                  Onde está o dinheiro jogado fora: o valor de cada conta e, na barra, o peso de
+                  cada categoria.
+                </p>
+                <div class="pilha">
+                  <span
+                    title="DESPERDÍCIO"
+                    style="width: 52.89228161066583%; background: var(--p)"
+                  ></span
+                  ><span
+                    title="INSUMO"
+                    style="width: 26.792099139699626%; background: var(--s2)"
+                  ></span
+                  ><span
+                    title="SOBREMESA"
+                    style="width: 11.515489456750986%; background: var(--s3)"
+                  ></span
+                  ><span
+                    title="ITEM DE PRODUÇÃO"
+                    style="width: 8.800129792883576%; background: var(--s4)"
+                  ></span>
+                </div>
+                <div class="leg">
+                  <span><i style="background: var(--p)"></i>Desperdício 53%</span
+                  ><span><i style="background: var(--s2)"></i>Insumo 27%</span
+                  ><span><i style="background: var(--s3)"></i>Sobremesa 12%</span
+                  ><span><i style="background: var(--s4)"></i>Item de produção 9%</span>
+                </div>
+                <div class="rk">
+                  <span class="n">1 PROTEÍNAS</span
+                  ><span class="t" style="--rede: -10%"
+                    ><span class="b" style="display: block; width: 100%"></span></span
+                  ><span class="x">R$ 3,76 mi</span><span class="n">5 SOBREMESAS PRONTAS</span
+                  ><span class="t" style="--rede: -10%"
+                    ><span
+                      class="b"
+                      style="display: block; width: 18.768048263784166%"
+                    ></span></span
+                  ><span class="x">R$ 706 mil</span><span class="n">7 HORTIFRUTI</span
+                  ><span class="t" style="--rede: -10%"
+                    ><span
+                      class="b"
+                      style="display: block; width: 14.479009927690118%"
+                    ></span></span
+                  ><span class="x">R$ 545 mil</span
+                  ><span class="n">2 CALDAS, EMPANADOS, MASSAS, MOLHOS E PASTAS</span
+                  ><span class="t" style="--rede: -10%"
+                    ><span
+                      class="b"
+                      style="display: block; width: 11.427436096542662%"
+                    ></span></span
+                  ><span class="x">R$ 430 mil</span><span class="n">4 GUARNIÇÕES</span
+                  ><span class="t" style="--rede: -10%"
+                    ><span class="b" style="display: block; width: 8.026279577325882%"></span></span
+                  ><span class="x">R$ 302 mil</span><span class="n">8 GRÃOS E MASSAS SECOS</span
+                  ><span class="t" style="--rede: -10%"
+                    ><span class="b" style="display: block; width: 5.286959192953194%"></span></span
+                  ><span class="x">R$ 199 mil</span>
+                </div>
+                <div
+                  class="mini"
+                  style="display: flex; justify-content: space-between; margin-top: 6px"
+                >
+                  <span>1–6 de 9</span><span>‹ 1 / 2 ›</span>
+                </div>
+                <div class="dest">Expandido: a árvore conta → itens</div>
+              </div>
+              <div class="card">
+                <span class="exp" title="">⤢</span>
+                <h4>Itens que mais pesam</h4>
+                <p class="ds">Os itens com mais valor desperdiçado nas lojas escolhidas.</p>
+                <div class="rk">
+                  <span class="n">1.4 CAMARAO 36/40</span
+                  ><span class="t" style="--rede: -10%"
+                    ><span class="b" style="display: block; width: 100%"></span></span
+                  ><span class="x">R$ 877 mil</span><span class="n">1.24 FILE DE SALMAO</span
+                  ><span class="t" style="--rede: -10%"
+                    ><span class="b" style="display: block; width: 66.18359739910665%"></span></span
+                  ><span class="x">R$ 580 mil</span
+                  ><span class="n">1.2 CAMARAO 21/25 SEM CABECA</span
+                  ><span class="t" style="--rede: -10%"
+                    ><span class="b" style="display: block; width: 64.62464105416437%"></span></span
+                  ><span class="x">R$ 566 mil</span
+                  ><span class="n">1.15 FILE DE PESCADA AMARELA</span
+                  ><span class="t" style="--rede: -10%"
+                    ><span class="b" style="display: block; width: 58.53422656576684%"></span></span
+                  ><span class="x">R$ 513 mil</span><span class="n">5.4 BROWNIE</span
+                  ><span class="t" style="--rede: -10%"
+                    ><span class="b" style="display: block; width: 37.93009017835792%"></span></span
+                  ><span class="x">R$ 332 mil</span><span class="n">1.19 QUEIJO COALHO</span
+                  ><span class="t" style="--rede: -10%"
+                    ><span
+                      class="b"
+                      style="display: block; width: 21.878768305011643%"
+                    ></span></span
+                  ><span class="x">R$ 192 mil</span><span class="n">1.22 QUEIJO PARMESAO</span
+                  ><span class="t" style="--rede: -10%"
+                    ><span class="b" style="display: block; width: 19.68603430900891%"></span></span
+                  ><span class="x">R$ 173 mil</span
+                  ><span class="n">1.102 CARNE MOIDA DE PRIMEIRA</span
+                  ><span class="t" style="--rede: -10%"
+                    ><span class="b" style="display: block; width: 14.64837638897972%"></span></span
+                  ><span class="x">R$ 128 mil</span>
+                </div>
+                <div
+                  class="mini"
+                  style="display: flex; justify-content: space-between; margin-top: 6px"
+                >
+                  <span>1–8 de 20</span><span>‹ 1 / 3 ›</span>
+                </div>
+                <div class="dest">
+                  Expandido: o <b>Plano Consolidado</b> (com menor, média e maior perda)
+                </div>
+              </div>
+            </div>
+            <div class="sec"><b>Desempenho das lojas</b></div>
+            <div class="card">
+              <span class="exp" title="">⤢</span>
+              <h4>Desperdício por loja</h4>
+              <p class="ds">
+                Valor desperdiçado por mês com plano, em cada loja. O traço é a média.
+              </p>
+              <div style="margin: -2px 0 6px">
+                <span class="seg" style="margin-left: 0"
+                  ><span class="on">Por mês</span><span class="">No período</span></span
+                >
+              </div>
+              <div class="mini">Média <b>R$ 6 mil</b></div>
+              <div class="rk">
+                <span class="n">02.CB ANALIA FRANCO</span
+                ><span class="t" style="--rede: 10.71348544101032%"
+                  ><span class="b" style="display: block; width: 100%"></span></span
+                ><span class="x">R$ 59 mil</span><span class="n">33.CB ELDORADO</span
+                ><span class="t" style="--rede: 10.71348544101032%"
+                  ><span class="b" style="display: block; width: 64.13949706989061%"></span></span
+                ><span class="x">R$ 38 mil</span><span class="n">77.CB CARIOCA SHOPPING</span
+                ><span class="t" style="--rede: 10.71348544101032%"
+                  ><span class="b" style="display: block; width: 39.178148024261716%"></span></span
+                ><span class="x">R$ 23 mil</span><span class="n">17.CB RECIFE</span
+                ><span class="t" style="--rede: 10.71348544101032%"
+                  ><span class="b" style="display: block; width: 37.64654843714795%"></span></span
+                ><span class="x">R$ 22 mil</span><span class="n">86.CB BARRA</span
+                ><span class="t" style="--rede: 10.71348544101032%"
+                  ><span class="b" style="display: block; width: 30.11985276973002%"></span></span
+                ><span class="x">R$ 18 mil</span><span class="n">06.CB BSB SHOPPING</span
+                ><span class="t" style="--rede: 10.71348544101032%"
+                  ><span class="b" style="display: block; width: 27.725916787752404%"></span></span
+                ><span class="x">R$ 16 mil</span><span class="n">03.CB JK</span
+                ><span class="t" style="--rede: 10.71348544101032%"
+                  ><span class="b" style="display: block; width: 27.36166365754615%"></span></span
+                ><span class="x">R$ 16 mil</span><span class="n">18.VASTO BSB</span
+                ><span class="t" style="--rede: 10.71348544101032%"
+                  ><span class="b" style="display: block; width: 20.648417576862172%"></span></span
+                ><span class="x">R$ 12 mil</span>
+              </div>
+              <div
+                class="mini"
+                style="display: flex; justify-content: space-between; margin-top: 6px"
+              >
+                <span>1–8 de 92</span><span>‹ 1 / 12 ›</span>
+              </div>
+              <div class="dest">Expandido: o <b>Comparativo Lojas</b> (item × loja)</div>
+            </div>
+          </div>
+          <div class="amostra td" style="">
+            <p class="rot">Porcionamento — escuro</p>
+            <div class="topo">
+              <b>Dashboards de Porcionamento e Desperdícios</b
+              ><span class="seg" style="margin-left: 0"
+                ><span class="on">Porcionamento</span><span class="">Desperdícios</span></span
+              ><span class="campo op">Todas as lojas</span
+              ><span class="campo">Jan/26 até Nov/26</span><span class="btn">Consultar</span>
+            </div>
+            <div class="abas">
+              <span class="on">Visão geral</span><span class="">Comparativos</span
+              ><span class="">Por índice</span>
+            </div>
+            <div class="sec">
+              <b>Desempenho geral</b
+              ><small
+                >1.038 t liberadas em 01/2026 a 11/2026 · variação vs. 2025 na mesma loja e no mesmo
+                mês · 215 de 812 loja-mês sem o mês da comparação ficam fora</small
+              ><span class="seg"
+                ><span class="on">Ano anterior</span><span>Período anterior</span></span
+              >
+            </div>
+            <div class="grid g4">
+              <div class="kpi">
+                <div class="r">
+                  <span>Aproveitamento real</span
+                  ><svg width="64" height="20" viewBox="0 0 64 20">
+                    <polyline
+                      points="0,13.45905090714858 6.2,18 12.4,16.21859235521068 18.599999999999998,14.85672763414717 24.8,2 31,10.977813273816523 37.199999999999996,11.693282199856503 43.4,13.943498676243234 49.6,10.408626463590018 55.800000000000004,13.007999990274609 62,17.55493512429945"
+                      fill="none"
+                      stroke="var(--mf)"
+                      stroke-width="1.3"
+                    />
+                  </svg>
+                </div>
+                <div class="v">77,18%</div>
+                <div class="d dn">↗ +0,47 p.p. <span class="ne">vs. 2025</span></div>
+              </div>
+              <div class="kpi">
+                <div class="r">
+                  <span>Aproveitamento global</span
+                  ><svg width="64" height="20" viewBox="0 0 64 20">
+                    <polyline
+                      points="0,13.903590863730681 6.2,18 12.4,15.807112437812389 18.599999999999998,15.543729458304231 24.8,2 31,11.048477927407381 37.199999999999996,9.977120812518448 43.4,10.80861325557135 49.6,4.156816973670294 55.800000000000004,10.543042496201709 62,10.343035379548946"
+                      fill="none"
+                      stroke="var(--mf)"
+                      stroke-width="1.3"
+                    />
+                  </svg>
+                </div>
+                <div class="v">79,78%</div>
+                <div class="d dn">↗ +0,63 p.p. <span class="ne">vs. 2025</span></div>
+              </div>
+              <div class="kpi">
+                <div class="r">
+                  <span>Kg liberado</span
+                  ><svg width="64" height="20" viewBox="0 0 64 20">
+                    <polyline
+                      points="0,17.438380905225245 6.2,18 12.4,2.324673159006469 18.599999999999998,9.756382870594738 24.8,2 31,6.723079998426954 37.199999999999996,10.363150617296625 43.4,5.939934518024119 49.6,13.74666688294055 55.800000000000004,8.318539927212948 62,10.925029240735125"
+                      fill="none"
+                      stroke="var(--mf)"
+                      stroke-width="1.3"
+                    />
+                  </svg>
+                </div>
+                <div class="v">1.038,3 t</div>
+                <div class="d ne">↗ +6,0% <span class="ne">vs. 2025</span></div>
+              </div>
+              <div class="kpi">
+                <div class="r">
+                  <span>Preço real do Kg</span
+                  ><svg width="64" height="20" viewBox="0 0 64 20">
+                    <polyline
+                      points="0,15.654644888742359 6.2,18 12.4,16.863533135952313 18.599999999999998,16.427174358818714 24.8,17.5664394876263 31,16.770537796248007 37.199999999999996,16.52531569448369 43.4,15.257373394485313 49.6,2 55.800000000000004,8.745830193553829 62,8.394257001534442"
+                      fill="none"
+                      stroke="var(--mf)"
+                      stroke-width="1.3"
+                    />
+                  </svg>
+                </div>
+                <div class="v">R$ 80,06</div>
+                <div class="d up">↗ +20,7% <span class="ne">vs. 2025</span></div>
+              </div>
+            </div>
+            <div class="sec"><b>Evolução</b></div>
+            <div class="grid g2">
+              <div class="card">
+                <span class="exp" title="">⤢</span>
+                <h4>Aproveitamento real, mês a mês</h4>
+                <p class="ds">
+                  Kg aproveitado (nobre + secundário) ÷ Kg liberado das lojas escolhidas em cada
+                  mês. A tracejada é o mesmo mês do ano anterior.
+                </p>
+                <div style="margin: -2px 0 6px">
+                  <span class="seg" style="margin-left: 0"
+                    ><span class="on">Real</span><span class="">Global</span
+                    ><span class="">Nobre</span></span
+                  >
+                </div>
+                <div class="leg">
+                  <span><i style="background: var(--p)"></i>Período</span
+                  ><span
+                    ><i
+                      style="background: var(--mf); background: none; border: 1px dashed var(--mf)"
+                    ></i
+                    >Ano anterior</span
+                  >
+                </div>
+                <svg viewBox="0 0 520 150" width="100%">
+                  <line x1="34" x2="510" y1="130" y2="130" stroke="var(--bd)" />
+                  <text x="30" y="133" text-anchor="end">70%</text>
+                  <line
+                    x1="34"
+                    x2="510"
+                    y1="89.33333333333329"
+                    y2="89.33333333333329"
+                    stroke="var(--bd)"
+                  />
+                  <text x="30" y="92.33333333333329" text-anchor="end">74%</text>
+                  <line
+                    x1="34"
+                    x2="510"
+                    y1="48.6666666666667"
+                    y2="48.6666666666667"
+                    stroke="var(--bd)"
+                  />
+                  <text x="30" y="51.6666666666667" text-anchor="end">78%</text>
+                  <line x1="34" x2="510" y1="8" y2="8" stroke="var(--bd)" />
+                  <text x="30" y="11" text-anchor="end">82%</text>
+                  <text x="34" y="146" text-anchor="middle">jan</text>
+                  <text x="81.6" y="146" text-anchor="middle">fev</text>
+                  <text x="129.2" y="146" text-anchor="middle">mar</text>
+                  <text x="176.79999999999998" y="146" text-anchor="middle">abr</text>
+                  <text x="224.4" y="146" text-anchor="middle">mai</text>
+                  <text x="272" y="146" text-anchor="middle">jun</text>
+                  <text x="319.59999999999997" y="146" text-anchor="middle">jul</text>
+                  <text x="367.2" y="146" text-anchor="middle">ago</text>
+                  <text x="414.8" y="146" text-anchor="middle">set</text>
+                  <text x="462.40000000000003" y="146" text-anchor="middle">out</text>
+                  <text x="510" y="146" text-anchor="middle">nov</text>
+                  <polyline
+                    points="34,58.2232947439484 81.6,66.6202178632418 129.2,63.32611728392337 176.79999999999998,60.807817006201574 224.4,37.03372236163051 272,53.635099364135435 319.59999999999997,54.958112999249465 367.2,59.119114227766204 414.8,52.582584176614 462.40000000000003,57.38923124875532 510,65.79722349181435"
+                    fill="none"
+                    stroke="var(--p)"
+                    stroke-width="1.8"
+                  />
+                  <polyline
+                    points="34,77.57788580228402 81.6,33.024229442045424 129.2,87.87585663674086 176.79999999999998,75.86305214821226 224.4,75.57624372534201 272,76.638934322009 319.59999999999997,74.1321466717196 367.2,70.15655582700785 414.8,63.10045391179753 462.40000000000003,60.130654932166024 510,60.23846516313123"
+                    fill="none"
+                    stroke="var(--mf)"
+                    stroke-width="1.8"
+                    stroke-dasharray="4 3"
+                  />
+                </svg>
+              </div>
+              <div class="card">
+                <span class="exp" title="">⤢</span>
+                <h4>Kg liberado, mês a mês</h4>
+                <p class="ds">
+                  O que saiu para porcionar em cada mês, contra o mesmo mês do ano anterior.
+                </p>
+                <div class="leg">
+                  <span><i style="background: var(--s2)"></i>2025</span
+                  ><span><i style="background: var(--p)"></i>2026</span>
+                </div>
+                <svg viewBox="0 0 520 150" width="100%">
+                  <line x1="40" x2="510" y1="130" y2="130" stroke="var(--bd)" />
+                  <text x="36" y="133" text-anchor="end">0 Kg</text>
+                  <line
+                    x1="40"
+                    x2="510"
+                    y1="89.33333333333333"
+                    y2="89.33333333333333"
+                    stroke="var(--bd)"
+                  />
+                  <text x="36" y="92.33333333333333" text-anchor="end">35,9 t</text>
+                  <line
+                    x1="40"
+                    x2="510"
+                    y1="48.66666666666666"
+                    y2="48.66666666666666"
+                    stroke="var(--bd)"
+                  />
+                  <text x="36" y="51.66666666666666" text-anchor="end">71,8 t</text>
+                  <line x1="40" x2="510" y1="8" y2="8" stroke="var(--bd)" />
+                  <text x="36" y="11" text-anchor="end">107,7 t</text>
+                  <rect
+                    x="43"
+                    y="61.965260468135405"
+                    width="17.363636363636363"
+                    height="68.0347395318646"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="61.36363636363636"
+                    y="32.55005647836826"
+                    width="17.363636363636363"
+                    height="97.44994352163174"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="61.36363636363636" y="146" text-anchor="middle">jan</text>
+                  <rect
+                    x="85.72727272727272"
+                    y="66.86435698111706"
+                    width="17.363636363636363"
+                    height="63.135643018882945"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="104.09090909090908"
+                    y="33.23180160809951"
+                    width="17.363636363636363"
+                    height="96.76819839190048"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="104.09090909090908" y="146" text-anchor="middle">fev</text>
+                  <rect
+                    x="128.45454545454544"
+                    y="52.83687845393748"
+                    width="17.363636363636363"
+                    height="77.16312154606251"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="146.8181818181818"
+                    y="14.203642077521607"
+                    width="17.363636363636363"
+                    height="115.79635792247839"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="146.8181818181818" y="146" text-anchor="middle">mar</text>
+                  <rect
+                    x="171.1818181818182"
+                    y="43.66604538485386"
+                    width="17.363636363636363"
+                    height="86.33395461514614"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="189.54545454545456"
+                    y="23.224937736074132"
+                    width="17.363636363636363"
+                    height="106.77506226392586"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="189.54545454545456" y="146" text-anchor="middle">abr</text>
+                  <rect
+                    x="213.9090909090909"
+                    y="46.62202588688294"
+                    width="17.363636363636363"
+                    height="83.37797411311706"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="232.27272727272728"
+                    y="13.809523809523816"
+                    width="17.363636363636363"
+                    height="116.19047619047619"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="232.27272727272728" y="146" text-anchor="middle">mai</text>
+                  <rect
+                    x="256.6363636363636"
+                    y="51.04857393812458"
+                    width="17.363636363636363"
+                    height="78.95142606187542"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="275"
+                    y="19.542834546670356"
+                    width="17.363636363636363"
+                    height="110.45716545332965"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="275" y="146" text-anchor="middle">jun</text>
+                  <rect
+                    x="299.3636363636364"
+                    y="44.8050504770869"
+                    width="17.363636363636363"
+                    height="85.1949495229131"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="317.72727272727275"
+                    y="23.96148846955286"
+                    width="17.363636363636363"
+                    height="106.03851153044714"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="317.72727272727275" y="146" text-anchor="middle">jul</text>
+                  <rect
+                    x="342.09090909090907"
+                    y="41.04137802768271"
+                    width="17.363636363636363"
+                    height="88.95862197231729"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="360.45454545454544"
+                    y="18.592180229352675"
+                    width="17.363636363636363"
+                    height="111.40781977064732"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="360.45454545454544" y="146" text-anchor="middle">ago</text>
+                  <rect
+                    x="384.8181818181818"
+                    y="47.7170047249166"
+                    width="17.363636363636363"
+                    height="82.28299527508341"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="403.1818181818182"
+                    y="28.068713022511353"
+                    width="17.363636363636363"
+                    height="101.93128697748864"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="403.1818181818182" y="146" text-anchor="middle">set</text>
+                  <rect
+                    x="427.54545454545456"
+                    y="29.892597777786225"
+                    width="17.363636363636363"
+                    height="100.10740222221378"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="445.90909090909093"
+                    y="21.47955116875644"
+                    width="17.363636363636363"
+                    height="108.52044883124356"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="445.90909090909093" y="146" text-anchor="middle">out</text>
+                  <rect
+                    x="470.27272727272725"
+                    y="28.82388623823613"
+                    width="17.363636363636363"
+                    height="101.17611376176387"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="488.6363636363636"
+                    y="24.64354863914685"
+                    width="17.363636363636363"
+                    height="105.35645136085316"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="488.6363636363636" y="146" text-anchor="middle">nov</text>
+                </svg>
+              </div>
+            </div>
+            <div class="sec"><b>Composição</b></div>
+            <div class="card">
+              <span class="exp" title="">⤢</span>
+              <h4>Rendimento por item</h4>
+              <p class="ds">
+                De cada Kg liberado do item, quanto virou porção nobre, secundária e subproduto. O
+                número é o aproveitamento real.
+              </p>
+              <div style="margin: -2px 0 6px">
+                <span class="seg" style="margin-left: 0"
+                  ><span class="on">Por Kg liberado</span
+                  ><span class="">Por aproveitamento</span></span
+                >
+              </div>
+              <div class="leg">
+                <span><i style="background: var(--p)"></i>Nobre</span
+                ><span><i style="background: var(--s3)"></i>Secundário</span
+                ><span><i style="background: var(--s4)"></i>Subproduto</span
+                ><span
+                  ><i style="background: var(--mu); outline: 1px solid var(--bd)"></i>Perda</span
+                >
+              </div>
+              <div
+                class="rk"
+                style="grid-template-columns: minmax(0, 10em) 1fr auto; margin-top: 6px"
+              >
+                <span class="n">1.1 FILÉ MIGNON</span
+                ><span class="pilha" style="height: 10px; margin: 0"
+                  ><span style="width: 61.22537804872237%; background: var(--p)"></span
+                  ><span style="width: 22.442734377938912%; background: var(--s3)"></span
+                  ><span style="width: 6.464509068738315%; background: var(--s4)"></span
+                  ><span style="flex: 1; background: var(--mu)"></span></span
+                ><span class="x">83,7%</span><span class="n">2.4 PESCADA AMARELA</span
+                ><span class="pilha" style="height: 10px; margin: 0"
+                  ><span style="width: 59.23591788482542%; background: var(--p)"></span
+                  ><span style="width: 20.002804845063203%; background: var(--s3)"></span
+                  ><span style="width: 3.1531582557379436%; background: var(--s4)"></span
+                  ><span style="flex: 1; background: var(--mu)"></span></span
+                ><span class="x">79,2%</span><span class="n">1.2 PATINHO (CARNE DE SOL)</span
+                ><span class="pilha" style="height: 10px; margin: 0"
+                  ><span style="width: 55.61371318039154%; background: var(--p)"></span
+                  ><span style="width: 0%; background: var(--s3)"></span
+                  ><span style="width: 0.023421534129943154%; background: var(--s4)"></span
+                  ><span style="flex: 1; background: var(--mu)"></span></span
+                ><span class="x">55,6%</span><span class="n">2.7 TILÁPIA</span
+                ><span class="pilha" style="height: 10px; margin: 0"
+                  ><span style="width: 86.18181938753118%; background: var(--p)"></span
+                  ><span style="width: 6.040383845203898%; background: var(--s3)"></span
+                  ><span style="width: 0.09154774866044676%; background: var(--s4)"></span
+                  ><span style="flex: 1; background: var(--mu)"></span></span
+                ><span class="x">92,2%</span><span class="n">4.1 FRANGO</span
+                ><span class="pilha" style="height: 10px; margin: 0"
+                  ><span style="width: 65.22643517927801%; background: var(--p)"></span
+                  ><span style="width: 22.01881529864385%; background: var(--s3)"></span
+                  ><span style="width: 3.7395254855361584%; background: var(--s4)"></span
+                  ><span style="flex: 1; background: var(--mu)"></span></span
+                ><span class="x">91,0%</span><span class="n">2.5 SALMÃO</span
+                ><span class="pilha" style="height: 10px; margin: 0"
+                  ><span style="width: 75.01320520115374%; background: var(--p)"></span
+                  ><span style="width: 0.06452254470130475%; background: var(--s3)"></span
+                  ><span style="width: 0.032652029268341216%; background: var(--s4)"></span
+                  ><span style="flex: 1; background: var(--mu)"></span></span
+                ><span class="x">75,1%</span><span class="n">1.5 ALCATRA</span
+                ><span class="pilha" style="height: 10px; margin: 0"
+                  ><span style="width: 77.1037961471618%; background: var(--p)"></span
+                  ><span style="width: 0.3515898312904675%; background: var(--s3)"></span
+                  ><span style="width: 2.242907519917039%; background: var(--s4)"></span
+                  ><span style="flex: 1; background: var(--mu)"></span></span
+                ><span class="x">77,5%</span>
+              </div>
+              <div class="mini" style="margin-top: 6px">1–7 de 18 itens · ‹ 1 / 3 ›</div>
+            </div>
+            <div class="sec"><b>Desempenho das lojas</b></div>
+            <div class="grid g2">
+              <div class="card">
+                <span class="exp" title="">⤢</span>
+                <h4>Aproveitamento real por loja</h4>
+                <p class="ds">
+                  Kg aproveitado ÷ Kg liberado de cada loja no período, no item escolhido. O traço é
+                  a rede.
+                </p>
+                <div style="margin: -2px 0 6px"><span class="campo">1.1 FILÉ MIGNON ▾</span></div>
+                <div class="mini">1.1 FILÉ MIGNON: rede <b>83,67%</b></div>
+                <div class="rk">
+                  <span class="n">90.CB BOA VISTA</span
+                  ><span class="t" style="--rede: 88.67007517930496%"
+                    ><span class="b" style="display: block; width: 100%"></span></span
+                  ><span class="x">94,36%</span><span class="n">37.CB FLORIPA</span
+                  ><span class="t" style="--rede: 88.67007517930496%"
+                    ><span class="b" style="display: block; width: 96.46310334328258%"></span></span
+                  ><span class="x">91,02%</span><span class="n">25.CB BELO HORIZONTE</span
+                  ><span class="t" style="--rede: 88.67007517930496%"
+                    ><span class="b" style="display: block; width: 96.38732064823418%"></span></span
+                  ><span class="x">90,95%</span><span class="n">26.CB UBERLANDIA</span
+                  ><span class="t" style="--rede: 88.67007517930496%"
+                    ><span class="b" style="display: block; width: 95.18598252773795%"></span></span
+                  ><span class="x">89,82%</span><span class="n">16.CB VILA VELHA</span
+                  ><span class="t" style="--rede: 88.67007517930496%"
+                    ><span class="b" style="display: block; width: 94.95890736753006%"></span></span
+                  ><span class="x">89,60%</span><span class="n">74.CB PARALELA</span
+                  ><span class="t" style="--rede: 88.67007517930496%"
+                    ><span class="b" style="display: block; width: 94.62743048699126%"></span></span
+                  ><span class="x">89,29%</span><span class="n">41.CB NORTE SHOPPING</span
+                  ><span class="t" style="--rede: 88.67007517930496%"
+                    ><span class="b" style="display: block; width: 94.15436925714893%"></span></span
+                  ><span class="x">88,84%</span><span class="n">29.CB CUIABA</span
+                  ><span class="t" style="--rede: 88.67007517930496%"
+                    ><span class="b" style="display: block; width: 94.0384493741221%"></span></span
+                  ><span class="x">88,73%</span>
+                </div>
+                <div
+                  class="mini"
+                  style="display: flex; justify-content: space-between; margin-top: 6px"
+                >
+                  <span>1–8 de 67</span><span>‹ 1 / 9 ›</span>
+                </div>
+              </div>
+              <div class="card">
+                <span class="exp" title="">⤢</span>
+                <h4>Preço real do Kg por loja</h4>
+                <p class="ds">
+                  Preço de compra ÷ aproveitamento real, todos os itens. Quanto custa o Kg que vira
+                  porção. O traço é a rede.
+                </p>
+                <div class="mini">Rede <b>R$ 80,06</b></div>
+                <div class="rk">
+                  <span class="n">60.CB VASTO FORTALEZA</span
+                  ><span class="t" style="--rede: 39.4438135414265%"
+                    ><span class="b" style="display: block; width: 100%"></span></span
+                  ><span class="x">R$ 202,97</span><span class="n">48.VASTO SUL</span
+                  ><span class="t" style="--rede: 39.4438135414265%"
+                    ><span class="b" style="display: block; width: 62.14969149666389%"></span></span
+                  ><span class="x">R$ 126,14</span><span class="n">18.VASTO BSB</span
+                  ><span class="t" style="--rede: 39.4438135414265%"
+                    ><span
+                      class="b"
+                      style="display: block; width: 53.871667536367305%"
+                    ></span></span
+                  ><span class="x">R$ 109,34</span><span class="n">04.CB SAO LUIS</span
+                  ><span class="t" style="--rede: 39.4438135414265%"
+                    ><span class="b" style="display: block; width: 48.61882593572701%"></span></span
+                  ><span class="x">R$ 98,68</span><span class="n">83.CB AMAZONAS</span
+                  ><span class="t" style="--rede: 39.4438135414265%"
+                    ><span class="b" style="display: block; width: 47.86985589230393%"></span></span
+                  ><span class="x">R$ 97,16</span><span class="n">19.CB PORTO ALEGRE</span
+                  ><span class="t" style="--rede: 39.4438135414265%"
+                    ><span
+                      class="b"
+                      style="display: block; width: 47.056085910565734%"
+                    ></span></span
+                  ><span class="x">R$ 95,51</span><span class="n">46.CB SÃO JOSE DO RIO PRETO</span
+                  ><span class="t" style="--rede: 39.4438135414265%"
+                    ><span class="b" style="display: block; width: 45.62809163172334%"></span></span
+                  ><span class="x">R$ 92,61</span><span class="n">07.CB BAHIA</span
+                  ><span class="t" style="--rede: 39.4438135414265%"
+                    ><span class="b" style="display: block; width: 45.37686970591489%"></span></span
+                  ><span class="x">R$ 92,10</span>
+                </div>
+                <div
+                  class="mini"
+                  style="display: flex; justify-content: space-between; margin-top: 6px"
+                >
+                  <span>1–8 de 74</span><span>‹ 1 / 10 ›</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="amostra tl" style="">
+            <p class="rot">Celular — 390 px</p>
+            <div style="max-width: 390px">
+              <div class="topo">
+                <b>Dashboards de Porcionamento e Desperdícios</b
+                ><span class="seg" style="margin-left: 0"
+                  ><span class="on">Porcionamento</span><span class="">Desperdícios</span></span
+                ><span class="campo op">Todas as lojas</span
+                ><span class="campo">Jan/26 até Nov/26</span><span class="btn">Consultar</span>
+              </div>
+              <div class="abas">
+                <span class="on">Visão</span><span class="">Comparativos</span
+                ><span class="">Índices</span>
+              </div>
+              <div class="sec"><b>Desempenho geral</b></div>
+              <div class="grid g2">
+                <div class="kpi">
+                  <div class="r">
+                    <span>Aproveitamento real</span
+                    ><svg width="64" height="20" viewBox="0 0 64 20">
+                      <polyline
+                        points="0,13.45905090714858 6.2,18 12.4,16.21859235521068 18.599999999999998,14.85672763414717 24.8,2 31,10.977813273816523 37.199999999999996,11.693282199856503 43.4,13.943498676243234 49.6,10.408626463590018 55.800000000000004,13.007999990274609 62,17.55493512429945"
+                        fill="none"
+                        stroke="var(--mf)"
+                        stroke-width="1.3"
+                      />
+                    </svg>
+                  </div>
+                  <div class="v">77,18%</div>
+                  <div class="d dn">↗ +0,47 p.p. <span class="ne">vs. 2025</span></div>
+                </div>
+                <div class="kpi">
+                  <div class="r">
+                    <span>Aproveitamento global</span
+                    ><svg width="64" height="20" viewBox="0 0 64 20">
+                      <polyline
+                        points="0,13.903590863730681 6.2,18 12.4,15.807112437812389 18.599999999999998,15.543729458304231 24.8,2 31,11.048477927407381 37.199999999999996,9.977120812518448 43.4,10.80861325557135 49.6,4.156816973670294 55.800000000000004,10.543042496201709 62,10.343035379548946"
+                        fill="none"
+                        stroke="var(--mf)"
+                        stroke-width="1.3"
+                      />
+                    </svg>
+                  </div>
+                  <div class="v">79,78%</div>
+                  <div class="d dn">↗ +0,63 p.p. <span class="ne">vs. 2025</span></div>
+                </div>
+                <div class="kpi">
+                  <div class="r">
+                    <span>Kg liberado</span
+                    ><svg width="64" height="20" viewBox="0 0 64 20">
+                      <polyline
+                        points="0,17.438380905225245 6.2,18 12.4,2.324673159006469 18.599999999999998,9.756382870594738 24.8,2 31,6.723079998426954 37.199999999999996,10.363150617296625 43.4,5.939934518024119 49.6,13.74666688294055 55.800000000000004,8.318539927212948 62,10.925029240735125"
+                        fill="none"
+                        stroke="var(--mf)"
+                        stroke-width="1.3"
+                      />
+                    </svg>
+                  </div>
+                  <div class="v">1.038,3 t</div>
+                  <div class="d ne">↗ +6,0% <span class="ne">vs. 2025</span></div>
+                </div>
+                <div class="kpi">
+                  <div class="r">
+                    <span>Preço real do Kg</span
+                    ><svg width="64" height="20" viewBox="0 0 64 20">
+                      <polyline
+                        points="0,15.654644888742359 6.2,18 12.4,16.863533135952313 18.599999999999998,16.427174358818714 24.8,17.5664394876263 31,16.770537796248007 37.199999999999996,16.52531569448369 43.4,15.257373394485313 49.6,2 55.800000000000004,8.745830193553829 62,8.394257001534442"
+                        fill="none"
+                        stroke="var(--mf)"
+                        stroke-width="1.3"
+                      />
+                    </svg>
+                  </div>
+                  <div class="v">R$ 80,06</div>
+                  <div class="d up">↗ +20,7% <span class="ne">vs. 2025</span></div>
+                </div>
+              </div>
+              <div class="sec"><b>Evolução</b></div>
+              <div class="card">
+                <span class="exp" title="">⤢</span>
+                <h4>Aproveitamento real, mês a mês</h4>
+                <p class="ds">Kg aproveitado ÷ Kg liberado. A tracejada é o ano anterior.</p>
+                <div style="margin: -2px 0 6px">
+                  <span class="seg" style="margin-left: 0"
+                    ><span class="on">Real</span><span class="">Global</span
+                    ><span class="">Nobre</span></span
+                  >
+                </div>
+                <svg viewBox="0 0 340 130" width="100%">
+                  <line x1="34" x2="330" y1="110" y2="110" stroke="var(--bd)" />
+                  <text x="30" y="113" text-anchor="end">70%</text>
+                  <line
+                    x1="34"
+                    x2="330"
+                    y1="75.99999999999996"
+                    y2="75.99999999999996"
+                    stroke="var(--bd)"
+                  />
+                  <text x="30" y="78.99999999999996" text-anchor="end">74%</text>
+                  <line
+                    x1="34"
+                    x2="330"
+                    y1="42.00000000000003"
+                    y2="42.00000000000003"
+                    stroke="var(--bd)"
+                  />
+                  <text x="30" y="45.00000000000003" text-anchor="end">78%</text>
+                  <line x1="34" x2="330" y1="8" y2="8" stroke="var(--bd)" />
+                  <text x="30" y="11" text-anchor="end">82%</text>
+                  <text x="34" y="126" text-anchor="middle">jan</text>
+                  <text x="63.6" y="126" text-anchor="middle">fev</text>
+                  <text x="93.2" y="126" text-anchor="middle">mar</text>
+                  <text x="122.8" y="126" text-anchor="middle">abr</text>
+                  <text x="152.4" y="126" text-anchor="middle">mai</text>
+                  <text x="182" y="126" text-anchor="middle">jun</text>
+                  <text x="211.6" y="126" text-anchor="middle">jul</text>
+                  <text x="241.2" y="126" text-anchor="middle">ago</text>
+                  <text x="270.8" y="126" text-anchor="middle">set</text>
+                  <text x="300.40000000000003" y="126" text-anchor="middle">out</text>
+                  <text x="330" y="126" text-anchor="middle">nov</text>
+                  <polyline
+                    points="34,49.98996773674374 63.6,57.0103460823825 93.2,54.25626199147691 122.8,52.15079782485706 152.4,32.27409574496977 182,46.1539355339493 211.6,47.2600616878971 241.2,50.73893156747666 270.8,45.27396381979203 300.40000000000003,49.29263596207412 330,56.32226882102511"
+                    fill="none"
+                    stroke="var(--p)"
+                    stroke-width="1.8"
+                  />
+                  <polyline
+                    points="34,66.17167501502433 63.6,28.921896746628146 93.2,74.7814539094063 122.8,64.73796163211189 152.4,64.49817098348267 182,65.38665000692555 211.6,63.29081115176556 241.2,59.966956511104925 270.8,54.06759261478154 300.40000000000003,51.584645926892904 330,51.67478234950316"
+                    fill="none"
+                    stroke="var(--mf)"
+                    stroke-width="1.8"
+                    stroke-dasharray="4 3"
+                  />
+                </svg>
+              </div>
+            </div>
+          </div>
+          <h3 style="margin: 8px 0 0; font-size: 15px">Para onde vai cada visão de hoje</h3>
+          <table class="mapa">
+            <tr>
+              <th>Visão de hoje</th>
+              <th>Vai para (proposta A)</th>
+              <th>Tabela em tela cheia</th>
+            </tr>
+            <tr>
+              <td>Porcionamento · Plano Consolidado</td>
+              <td>Visão geral › Composição › Rendimento por item</td>
+              <td>a mesma de hoje (% · Kg · R$ por conta e item)</td>
+            </tr>
+            <tr>
+              <td>Porcionamento · Plano Individual</td>
+              <td>Visão geral › Evolução › Aproveitamento real, mês a mês</td>
+              <td>a mesma de hoje (13 atributos por mês)</td>
+            </tr>
+            <tr>
+              <td>Porcionamento · Plano Comparativo</td>
+              <td>
+                Visão geral › Desempenho das lojas › Aproveitamento real por loja (e a aba
+                Comparativos, fase 2)
+              </td>
+              <td>a mesma de hoje (13 atributos por loja)</td>
+            </tr>
+            <tr>
+              <td>Porcionamento · BD Porcionamento</td>
+              <td>Visão geral › Evolução › Kg liberado, mês a mês</td>
+              <td>a mesma de hoje (loja × mês × item)</td>
+            </tr>
+            <tr>
+              <td>Desperdícios · Plano Consolidado</td>
+              <td>Visão geral › Composição › Itens que mais pesam</td>
+              <td>a mesma de hoje (menor, média e maior perda)</td>
+            </tr>
+            <tr>
+              <td>Desperdícios · Plano Individual</td>
+              <td>Visão geral › Evolução › Desperdício mês a mês</td>
+              <td>a mesma de hoje (item × mês)</td>
+            </tr>
+            <tr>
+              <td>Desperdícios · Comparativo Anos</td>
+              <td>Visão geral › Evolução › Ano a ano</td>
+              <td>a mesma de hoje (item × ano)</td>
+            </tr>
+            <tr>
+              <td>Desperdícios · Comparativo Lojas</td>
+              <td>Visão geral › Desempenho das lojas › Desperdício por loja</td>
+              <td>a mesma de hoje (item × loja)</td>
+            </tr>
+          </table>
+        </div>
+        <div class="meta">
+          <div>
+            <b>Altura na tela</b>Visão geral: ~1.900 px (rola a página, como o modelo); cada tabela
+            em tela cheia
+          </div>
+          <div>
+            <b>Prós</b
+            ><span class="pro"
+              >Igual aos outros três dashboards de plano: quem já usa um sabe usar este. Nenhuma
+              tabela some: todas abrem em tela cheia. Os números do topo respondem “melhorou ou
+              piorou?” antes de qualquer tabela.</span
+            >
+          </div>
+          <div>
+            <b>Contras</b
+            ><span class="con"
+              >Mais trabalho (3 fases). Comparativos e Por índice repetem parte do que a tabela do
+              Plano Comparativo já mostra.</span
+            >
+          </div>
+        </div>
+      </section>
+      <section class="prop" id="b">
+        <h2>B — Só a Visão geral</h2>
+        <p class="what">
+          A Visão geral de A, sem as abas Comparativos e Por índice. As oito tabelas de hoje ficam
+          todas dentro dos cartões (tela cheia). A barra de abas some.
+        </p>
+        <div class="temas">
+          <div class="amostra tl" style="">
+            <p class="rot">Porcionamento — claro</p>
+            <div class="topo">
+              <b>Dashboards de Porcionamento e Desperdícios</b
+              ><span class="seg" style="margin-left: 0"
+                ><span class="on">Porcionamento</span><span class="">Desperdícios</span></span
+              ><span class="campo op">Todas as lojas</span
+              ><span class="campo">Jan/26 até Nov/26</span><span class="btn">Consultar</span>
+            </div>
+            <div class="sec">
+              <b>Desempenho geral</b
+              ><small
+                >1.038 t liberadas em 01/2026 a 11/2026 · variação vs. 2025 na mesma loja e no mesmo
+                mês · 215 de 812 loja-mês sem o mês da comparação ficam fora</small
+              ><span class="seg"
+                ><span class="on">Ano anterior</span><span>Período anterior</span></span
+              >
+            </div>
+            <div class="grid g4">
+              <div class="kpi">
+                <div class="r">
+                  <span>Aproveitamento real</span
+                  ><svg width="64" height="20" viewBox="0 0 64 20">
+                    <polyline
+                      points="0,13.45905090714858 6.2,18 12.4,16.21859235521068 18.599999999999998,14.85672763414717 24.8,2 31,10.977813273816523 37.199999999999996,11.693282199856503 43.4,13.943498676243234 49.6,10.408626463590018 55.800000000000004,13.007999990274609 62,17.55493512429945"
+                      fill="none"
+                      stroke="var(--mf)"
+                      stroke-width="1.3"
+                    />
+                  </svg>
+                </div>
+                <div class="v">77,18%</div>
+                <div class="d dn">↗ +0,47 p.p. <span class="ne">vs. 2025</span></div>
+              </div>
+              <div class="kpi">
+                <div class="r">
+                  <span>Aproveitamento global</span
+                  ><svg width="64" height="20" viewBox="0 0 64 20">
+                    <polyline
+                      points="0,13.903590863730681 6.2,18 12.4,15.807112437812389 18.599999999999998,15.543729458304231 24.8,2 31,11.048477927407381 37.199999999999996,9.977120812518448 43.4,10.80861325557135 49.6,4.156816973670294 55.800000000000004,10.543042496201709 62,10.343035379548946"
+                      fill="none"
+                      stroke="var(--mf)"
+                      stroke-width="1.3"
+                    />
+                  </svg>
+                </div>
+                <div class="v">79,78%</div>
+                <div class="d dn">↗ +0,63 p.p. <span class="ne">vs. 2025</span></div>
+              </div>
+              <div class="kpi">
+                <div class="r">
+                  <span>Kg liberado</span
+                  ><svg width="64" height="20" viewBox="0 0 64 20">
+                    <polyline
+                      points="0,17.438380905225245 6.2,18 12.4,2.324673159006469 18.599999999999998,9.756382870594738 24.8,2 31,6.723079998426954 37.199999999999996,10.363150617296625 43.4,5.939934518024119 49.6,13.74666688294055 55.800000000000004,8.318539927212948 62,10.925029240735125"
+                      fill="none"
+                      stroke="var(--mf)"
+                      stroke-width="1.3"
+                    />
+                  </svg>
+                </div>
+                <div class="v">1.038,3 t</div>
+                <div class="d ne">↗ +6,0% <span class="ne">vs. 2025</span></div>
+              </div>
+              <div class="kpi">
+                <div class="r">
+                  <span>Preço real do Kg</span
+                  ><svg width="64" height="20" viewBox="0 0 64 20">
+                    <polyline
+                      points="0,15.654644888742359 6.2,18 12.4,16.863533135952313 18.599999999999998,16.427174358818714 24.8,17.5664394876263 31,16.770537796248007 37.199999999999996,16.52531569448369 43.4,15.257373394485313 49.6,2 55.800000000000004,8.745830193553829 62,8.394257001534442"
+                      fill="none"
+                      stroke="var(--mf)"
+                      stroke-width="1.3"
+                    />
+                  </svg>
+                </div>
+                <div class="v">R$ 80,06</div>
+                <div class="d up">↗ +20,7% <span class="ne">vs. 2025</span></div>
+              </div>
+            </div>
+            <div class="sec"><b>Evolução</b></div>
+            <div class="grid g2">
+              <div class="card">
+                <span class="exp" title="">⤢</span>
+                <h4>Aproveitamento real, mês a mês</h4>
+                <p class="ds">
+                  Kg aproveitado (nobre + secundário) ÷ Kg liberado das lojas escolhidas em cada
+                  mês. A tracejada é o mesmo mês do ano anterior.
+                </p>
+                <div style="margin: -2px 0 6px">
+                  <span class="seg" style="margin-left: 0"
+                    ><span class="on">Real</span><span class="">Global</span
+                    ><span class="">Nobre</span></span
+                  >
+                </div>
+                <div class="leg">
+                  <span><i style="background: var(--p)"></i>Período</span
+                  ><span
+                    ><i
+                      style="background: var(--mf); background: none; border: 1px dashed var(--mf)"
+                    ></i
+                    >Ano anterior</span
+                  >
+                </div>
+                <svg viewBox="0 0 520 150" width="100%">
+                  <line x1="34" x2="510" y1="130" y2="130" stroke="var(--bd)" />
+                  <text x="30" y="133" text-anchor="end">70%</text>
+                  <line
+                    x1="34"
+                    x2="510"
+                    y1="89.33333333333329"
+                    y2="89.33333333333329"
+                    stroke="var(--bd)"
+                  />
+                  <text x="30" y="92.33333333333329" text-anchor="end">74%</text>
+                  <line
+                    x1="34"
+                    x2="510"
+                    y1="48.6666666666667"
+                    y2="48.6666666666667"
+                    stroke="var(--bd)"
+                  />
+                  <text x="30" y="51.6666666666667" text-anchor="end">78%</text>
+                  <line x1="34" x2="510" y1="8" y2="8" stroke="var(--bd)" />
+                  <text x="30" y="11" text-anchor="end">82%</text>
+                  <text x="34" y="146" text-anchor="middle">jan</text>
+                  <text x="81.6" y="146" text-anchor="middle">fev</text>
+                  <text x="129.2" y="146" text-anchor="middle">mar</text>
+                  <text x="176.79999999999998" y="146" text-anchor="middle">abr</text>
+                  <text x="224.4" y="146" text-anchor="middle">mai</text>
+                  <text x="272" y="146" text-anchor="middle">jun</text>
+                  <text x="319.59999999999997" y="146" text-anchor="middle">jul</text>
+                  <text x="367.2" y="146" text-anchor="middle">ago</text>
+                  <text x="414.8" y="146" text-anchor="middle">set</text>
+                  <text x="462.40000000000003" y="146" text-anchor="middle">out</text>
+                  <text x="510" y="146" text-anchor="middle">nov</text>
+                  <polyline
+                    points="34,58.2232947439484 81.6,66.6202178632418 129.2,63.32611728392337 176.79999999999998,60.807817006201574 224.4,37.03372236163051 272,53.635099364135435 319.59999999999997,54.958112999249465 367.2,59.119114227766204 414.8,52.582584176614 462.40000000000003,57.38923124875532 510,65.79722349181435"
+                    fill="none"
+                    stroke="var(--p)"
+                    stroke-width="1.8"
+                  />
+                  <polyline
+                    points="34,77.57788580228402 81.6,33.024229442045424 129.2,87.87585663674086 176.79999999999998,75.86305214821226 224.4,75.57624372534201 272,76.638934322009 319.59999999999997,74.1321466717196 367.2,70.15655582700785 414.8,63.10045391179753 462.40000000000003,60.130654932166024 510,60.23846516313123"
+                    fill="none"
+                    stroke="var(--mf)"
+                    stroke-width="1.8"
+                    stroke-dasharray="4 3"
+                  />
+                </svg>
+                <div class="dest">
+                  Expandido: o <b>Plano Individual</b> (todos os atributos, mês a mês)
+                </div>
+              </div>
+              <div class="card">
+                <span class="exp" title="">⤢</span>
+                <h4>Kg liberado, mês a mês</h4>
+                <p class="ds">
+                  O que saiu para porcionar em cada mês, contra o mesmo mês do ano anterior.
+                </p>
+                <div class="leg">
+                  <span><i style="background: var(--s2)"></i>2025</span
+                  ><span><i style="background: var(--p)"></i>2026</span>
+                </div>
+                <svg viewBox="0 0 520 150" width="100%">
+                  <line x1="40" x2="510" y1="130" y2="130" stroke="var(--bd)" />
+                  <text x="36" y="133" text-anchor="end">0 Kg</text>
+                  <line
+                    x1="40"
+                    x2="510"
+                    y1="89.33333333333333"
+                    y2="89.33333333333333"
+                    stroke="var(--bd)"
+                  />
+                  <text x="36" y="92.33333333333333" text-anchor="end">35,9 t</text>
+                  <line
+                    x1="40"
+                    x2="510"
+                    y1="48.66666666666666"
+                    y2="48.66666666666666"
+                    stroke="var(--bd)"
+                  />
+                  <text x="36" y="51.66666666666666" text-anchor="end">71,8 t</text>
+                  <line x1="40" x2="510" y1="8" y2="8" stroke="var(--bd)" />
+                  <text x="36" y="11" text-anchor="end">107,7 t</text>
+                  <rect
+                    x="43"
+                    y="61.965260468135405"
+                    width="17.363636363636363"
+                    height="68.0347395318646"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="61.36363636363636"
+                    y="32.55005647836826"
+                    width="17.363636363636363"
+                    height="97.44994352163174"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="61.36363636363636" y="146" text-anchor="middle">jan</text>
+                  <rect
+                    x="85.72727272727272"
+                    y="66.86435698111706"
+                    width="17.363636363636363"
+                    height="63.135643018882945"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="104.09090909090908"
+                    y="33.23180160809951"
+                    width="17.363636363636363"
+                    height="96.76819839190048"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="104.09090909090908" y="146" text-anchor="middle">fev</text>
+                  <rect
+                    x="128.45454545454544"
+                    y="52.83687845393748"
+                    width="17.363636363636363"
+                    height="77.16312154606251"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="146.8181818181818"
+                    y="14.203642077521607"
+                    width="17.363636363636363"
+                    height="115.79635792247839"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="146.8181818181818" y="146" text-anchor="middle">mar</text>
+                  <rect
+                    x="171.1818181818182"
+                    y="43.66604538485386"
+                    width="17.363636363636363"
+                    height="86.33395461514614"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="189.54545454545456"
+                    y="23.224937736074132"
+                    width="17.363636363636363"
+                    height="106.77506226392586"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="189.54545454545456" y="146" text-anchor="middle">abr</text>
+                  <rect
+                    x="213.9090909090909"
+                    y="46.62202588688294"
+                    width="17.363636363636363"
+                    height="83.37797411311706"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="232.27272727272728"
+                    y="13.809523809523816"
+                    width="17.363636363636363"
+                    height="116.19047619047619"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="232.27272727272728" y="146" text-anchor="middle">mai</text>
+                  <rect
+                    x="256.6363636363636"
+                    y="51.04857393812458"
+                    width="17.363636363636363"
+                    height="78.95142606187542"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="275"
+                    y="19.542834546670356"
+                    width="17.363636363636363"
+                    height="110.45716545332965"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="275" y="146" text-anchor="middle">jun</text>
+                  <rect
+                    x="299.3636363636364"
+                    y="44.8050504770869"
+                    width="17.363636363636363"
+                    height="85.1949495229131"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="317.72727272727275"
+                    y="23.96148846955286"
+                    width="17.363636363636363"
+                    height="106.03851153044714"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="317.72727272727275" y="146" text-anchor="middle">jul</text>
+                  <rect
+                    x="342.09090909090907"
+                    y="41.04137802768271"
+                    width="17.363636363636363"
+                    height="88.95862197231729"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="360.45454545454544"
+                    y="18.592180229352675"
+                    width="17.363636363636363"
+                    height="111.40781977064732"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="360.45454545454544" y="146" text-anchor="middle">ago</text>
+                  <rect
+                    x="384.8181818181818"
+                    y="47.7170047249166"
+                    width="17.363636363636363"
+                    height="82.28299527508341"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="403.1818181818182"
+                    y="28.068713022511353"
+                    width="17.363636363636363"
+                    height="101.93128697748864"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="403.1818181818182" y="146" text-anchor="middle">set</text>
+                  <rect
+                    x="427.54545454545456"
+                    y="29.892597777786225"
+                    width="17.363636363636363"
+                    height="100.10740222221378"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="445.90909090909093"
+                    y="21.47955116875644"
+                    width="17.363636363636363"
+                    height="108.52044883124356"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="445.90909090909093" y="146" text-anchor="middle">out</text>
+                  <rect
+                    x="470.27272727272725"
+                    y="28.82388623823613"
+                    width="17.363636363636363"
+                    height="101.17611376176387"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="488.6363636363636"
+                    y="24.64354863914685"
+                    width="17.363636363636363"
+                    height="105.35645136085316"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="488.6363636363636" y="146" text-anchor="middle">nov</text>
+                </svg>
+                <div class="dest">Expandido: o <b>BD Porcionamento</b> (loja × mês × item)</div>
+              </div>
+            </div>
+            <div class="sec"><b>Composição</b></div>
+            <div class="card">
+              <span class="exp" title="">⤢</span>
+              <h4>Rendimento por item</h4>
+              <p class="ds">
+                De cada Kg liberado do item, quanto virou porção nobre, secundária e subproduto. O
+                número é o aproveitamento real.
+              </p>
+              <div style="margin: -2px 0 6px">
+                <span class="seg" style="margin-left: 0"
+                  ><span class="on">Por Kg liberado</span
+                  ><span class="">Por aproveitamento</span></span
+                >
+              </div>
+              <div class="leg">
+                <span><i style="background: var(--p)"></i>Nobre</span
+                ><span><i style="background: var(--s3)"></i>Secundário</span
+                ><span><i style="background: var(--s4)"></i>Subproduto</span
+                ><span
+                  ><i style="background: var(--mu); outline: 1px solid var(--bd)"></i>Perda</span
+                >
+              </div>
+              <div
+                class="rk"
+                style="grid-template-columns: minmax(0, 10em) 1fr auto; margin-top: 6px"
+              >
+                <span class="n">1.1 FILÉ MIGNON</span
+                ><span class="pilha" style="height: 10px; margin: 0"
+                  ><span style="width: 61.22537804872237%; background: var(--p)"></span
+                  ><span style="width: 22.442734377938912%; background: var(--s3)"></span
+                  ><span style="width: 6.464509068738315%; background: var(--s4)"></span
+                  ><span style="flex: 1; background: var(--mu)"></span></span
+                ><span class="x">83,7%</span><span class="n">2.4 PESCADA AMARELA</span
+                ><span class="pilha" style="height: 10px; margin: 0"
+                  ><span style="width: 59.23591788482542%; background: var(--p)"></span
+                  ><span style="width: 20.002804845063203%; background: var(--s3)"></span
+                  ><span style="width: 3.1531582557379436%; background: var(--s4)"></span
+                  ><span style="flex: 1; background: var(--mu)"></span></span
+                ><span class="x">79,2%</span><span class="n">1.2 PATINHO (CARNE DE SOL)</span
+                ><span class="pilha" style="height: 10px; margin: 0"
+                  ><span style="width: 55.61371318039154%; background: var(--p)"></span
+                  ><span style="width: 0%; background: var(--s3)"></span
+                  ><span style="width: 0.023421534129943154%; background: var(--s4)"></span
+                  ><span style="flex: 1; background: var(--mu)"></span></span
+                ><span class="x">55,6%</span><span class="n">2.7 TILÁPIA</span
+                ><span class="pilha" style="height: 10px; margin: 0"
+                  ><span style="width: 86.18181938753118%; background: var(--p)"></span
+                  ><span style="width: 6.040383845203898%; background: var(--s3)"></span
+                  ><span style="width: 0.09154774866044676%; background: var(--s4)"></span
+                  ><span style="flex: 1; background: var(--mu)"></span></span
+                ><span class="x">92,2%</span><span class="n">4.1 FRANGO</span
+                ><span class="pilha" style="height: 10px; margin: 0"
+                  ><span style="width: 65.22643517927801%; background: var(--p)"></span
+                  ><span style="width: 22.01881529864385%; background: var(--s3)"></span
+                  ><span style="width: 3.7395254855361584%; background: var(--s4)"></span
+                  ><span style="flex: 1; background: var(--mu)"></span></span
+                ><span class="x">91,0%</span><span class="n">2.5 SALMÃO</span
+                ><span class="pilha" style="height: 10px; margin: 0"
+                  ><span style="width: 75.01320520115374%; background: var(--p)"></span
+                  ><span style="width: 0.06452254470130475%; background: var(--s3)"></span
+                  ><span style="width: 0.032652029268341216%; background: var(--s4)"></span
+                  ><span style="flex: 1; background: var(--mu)"></span></span
+                ><span class="x">75,1%</span><span class="n">1.5 ALCATRA</span
+                ><span class="pilha" style="height: 10px; margin: 0"
+                  ><span style="width: 77.1037961471618%; background: var(--p)"></span
+                  ><span style="width: 0.3515898312904675%; background: var(--s3)"></span
+                  ><span style="width: 2.242907519917039%; background: var(--s4)"></span
+                  ><span style="flex: 1; background: var(--mu)"></span></span
+                ><span class="x">77,5%</span>
+              </div>
+              <div class="mini" style="margin-top: 6px">1–7 de 18 itens · ‹ 1 / 3 ›</div>
+              <div class="dest">
+                Expandido: o <b>Plano Consolidado</b> (% · Kg · R$ por conta e item)
+              </div>
+            </div>
+            <div class="sec"><b>Desempenho das lojas</b></div>
+            <div class="grid g2">
+              <div class="card">
+                <span class="exp" title="">⤢</span>
+                <h4>Aproveitamento real por loja</h4>
+                <p class="ds">
+                  Kg aproveitado ÷ Kg liberado de cada loja no período, no item escolhido. O traço é
+                  a rede.
+                </p>
+                <div style="margin: -2px 0 6px"><span class="campo">1.1 FILÉ MIGNON ▾</span></div>
+                <div class="mini">1.1 FILÉ MIGNON: rede <b>83,67%</b></div>
+                <div class="rk">
+                  <span class="n">90.CB BOA VISTA</span
+                  ><span class="t" style="--rede: 88.67007517930496%"
+                    ><span class="b" style="display: block; width: 100%"></span></span
+                  ><span class="x">94,36%</span><span class="n">37.CB FLORIPA</span
+                  ><span class="t" style="--rede: 88.67007517930496%"
+                    ><span class="b" style="display: block; width: 96.46310334328258%"></span></span
+                  ><span class="x">91,02%</span><span class="n">25.CB BELO HORIZONTE</span
+                  ><span class="t" style="--rede: 88.67007517930496%"
+                    ><span class="b" style="display: block; width: 96.38732064823418%"></span></span
+                  ><span class="x">90,95%</span><span class="n">26.CB UBERLANDIA</span
+                  ><span class="t" style="--rede: 88.67007517930496%"
+                    ><span class="b" style="display: block; width: 95.18598252773795%"></span></span
+                  ><span class="x">89,82%</span><span class="n">16.CB VILA VELHA</span
+                  ><span class="t" style="--rede: 88.67007517930496%"
+                    ><span class="b" style="display: block; width: 94.95890736753006%"></span></span
+                  ><span class="x">89,60%</span><span class="n">74.CB PARALELA</span
+                  ><span class="t" style="--rede: 88.67007517930496%"
+                    ><span class="b" style="display: block; width: 94.62743048699126%"></span></span
+                  ><span class="x">89,29%</span><span class="n">41.CB NORTE SHOPPING</span
+                  ><span class="t" style="--rede: 88.67007517930496%"
+                    ><span class="b" style="display: block; width: 94.15436925714893%"></span></span
+                  ><span class="x">88,84%</span><span class="n">29.CB CUIABA</span
+                  ><span class="t" style="--rede: 88.67007517930496%"
+                    ><span class="b" style="display: block; width: 94.0384493741221%"></span></span
+                  ><span class="x">88,73%</span>
+                </div>
+                <div
+                  class="mini"
+                  style="display: flex; justify-content: space-between; margin-top: 6px"
+                >
+                  <span>1–8 de 67</span><span>‹ 1 / 9 ›</span>
+                </div>
+                <div class="dest">
+                  Expandido: o <b>Plano Comparativo</b> (todos os atributos, loja a loja)
+                </div>
+              </div>
+              <div class="card">
+                <span class="exp" title="">⤢</span>
+                <h4>Preço real do Kg por loja</h4>
+                <p class="ds">
+                  Preço de compra ÷ aproveitamento real, todos os itens. Quanto custa o Kg que vira
+                  porção. O traço é a rede.
+                </p>
+                <div class="mini">Rede <b>R$ 80,06</b></div>
+                <div class="rk">
+                  <span class="n">60.CB VASTO FORTALEZA</span
+                  ><span class="t" style="--rede: 39.4438135414265%"
+                    ><span class="b" style="display: block; width: 100%"></span></span
+                  ><span class="x">R$ 202,97</span><span class="n">48.VASTO SUL</span
+                  ><span class="t" style="--rede: 39.4438135414265%"
+                    ><span class="b" style="display: block; width: 62.14969149666389%"></span></span
+                  ><span class="x">R$ 126,14</span><span class="n">18.VASTO BSB</span
+                  ><span class="t" style="--rede: 39.4438135414265%"
+                    ><span
+                      class="b"
+                      style="display: block; width: 53.871667536367305%"
+                    ></span></span
+                  ><span class="x">R$ 109,34</span><span class="n">04.CB SAO LUIS</span
+                  ><span class="t" style="--rede: 39.4438135414265%"
+                    ><span class="b" style="display: block; width: 48.61882593572701%"></span></span
+                  ><span class="x">R$ 98,68</span><span class="n">83.CB AMAZONAS</span
+                  ><span class="t" style="--rede: 39.4438135414265%"
+                    ><span class="b" style="display: block; width: 47.86985589230393%"></span></span
+                  ><span class="x">R$ 97,16</span><span class="n">19.CB PORTO ALEGRE</span
+                  ><span class="t" style="--rede: 39.4438135414265%"
+                    ><span
+                      class="b"
+                      style="display: block; width: 47.056085910565734%"
+                    ></span></span
+                  ><span class="x">R$ 95,51</span><span class="n">46.CB SÃO JOSE DO RIO PRETO</span
+                  ><span class="t" style="--rede: 39.4438135414265%"
+                    ><span class="b" style="display: block; width: 45.62809163172334%"></span></span
+                  ><span class="x">R$ 92,61</span><span class="n">07.CB BAHIA</span
+                  ><span class="t" style="--rede: 39.4438135414265%"
+                    ><span class="b" style="display: block; width: 45.37686970591489%"></span></span
+                  ><span class="x">R$ 92,10</span>
+                </div>
+                <div
+                  class="mini"
+                  style="display: flex; justify-content: space-between; margin-top: 6px"
+                >
+                  <span>1–8 de 74</span><span>‹ 1 / 10 ›</span>
+                </div>
+                <div class="dest">
+                  Expandido: a tabela por loja (compra, aproveitamento e preço real)
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="meta">
+          <div><b>Altura na tela</b>~1.850 px; sem barra de abas</div>
+          <div>
+            <b>Prós</b><span class="pro">Entrega mais rápida (uma fase). Tudo num lugar só.</span>
+          </div>
+          <div>
+            <b>Contras</b
+            ><span class="con"
+              >Fica diferente dos outros dashboards de plano (sem Comparativos nem Por índice).
+              Comparar lojas lado a lado só pela tabela do cartão.</span
+            >
+          </div>
+        </div>
+      </section>
+      <section class="prop" id="c">
+        <h2>C — Os dois planos na mesma Visão geral</h2>
+        <p class="what">
+          Sem o seletor de plano: a Visão geral mostra Porcionamento e Desperdícios, um embaixo do
+          outro, cada um com os seus números e cartões. Abas como em A.
+        </p>
+        <div class="temas">
+          <div class="amostra tl" style="">
+            <p class="rot">Claro</p>
+            <div class="topo">
+              <b>Dashboards de Porcionamento e Desperdícios</b
+              ><span class="campo op">Todas as lojas</span
+              ><span class="campo">Jan/26 até Nov/26</span><span class="btn">Consultar</span>
+            </div>
+            <div class="abas">
+              <span class="on">Visão geral</span><span class="">Comparativos</span
+              ><span class="">Por índice</span>
+            </div>
+            <div class="sec"><b>Porcionamento</b></div>
+            <div class="grid g4">
+              <div class="kpi">
+                <div class="r">
+                  <span>Aproveitamento real</span
+                  ><svg width="64" height="20" viewBox="0 0 64 20">
+                    <polyline
+                      points="0,13.45905090714858 6.2,18 12.4,16.21859235521068 18.599999999999998,14.85672763414717 24.8,2 31,10.977813273816523 37.199999999999996,11.693282199856503 43.4,13.943498676243234 49.6,10.408626463590018 55.800000000000004,13.007999990274609 62,17.55493512429945"
+                      fill="none"
+                      stroke="var(--mf)"
+                      stroke-width="1.3"
+                    />
+                  </svg>
+                </div>
+                <div class="v">77,18%</div>
+                <div class="d dn">↗ +0,47 p.p. <span class="ne">vs. 2025</span></div>
+              </div>
+              <div class="kpi">
+                <div class="r">
+                  <span>Aproveitamento global</span
+                  ><svg width="64" height="20" viewBox="0 0 64 20">
+                    <polyline
+                      points="0,13.903590863730681 6.2,18 12.4,15.807112437812389 18.599999999999998,15.543729458304231 24.8,2 31,11.048477927407381 37.199999999999996,9.977120812518448 43.4,10.80861325557135 49.6,4.156816973670294 55.800000000000004,10.543042496201709 62,10.343035379548946"
+                      fill="none"
+                      stroke="var(--mf)"
+                      stroke-width="1.3"
+                    />
+                  </svg>
+                </div>
+                <div class="v">79,78%</div>
+                <div class="d dn">↗ +0,63 p.p. <span class="ne">vs. 2025</span></div>
+              </div>
+              <div class="kpi">
+                <div class="r">
+                  <span>Kg liberado</span
+                  ><svg width="64" height="20" viewBox="0 0 64 20">
+                    <polyline
+                      points="0,17.438380905225245 6.2,18 12.4,2.324673159006469 18.599999999999998,9.756382870594738 24.8,2 31,6.723079998426954 37.199999999999996,10.363150617296625 43.4,5.939934518024119 49.6,13.74666688294055 55.800000000000004,8.318539927212948 62,10.925029240735125"
+                      fill="none"
+                      stroke="var(--mf)"
+                      stroke-width="1.3"
+                    />
+                  </svg>
+                </div>
+                <div class="v">1.038,3 t</div>
+                <div class="d ne">↗ +6,0% <span class="ne">vs. 2025</span></div>
+              </div>
+              <div class="kpi">
+                <div class="r">
+                  <span>Preço real do Kg</span
+                  ><svg width="64" height="20" viewBox="0 0 64 20">
+                    <polyline
+                      points="0,15.654644888742359 6.2,18 12.4,16.863533135952313 18.599999999999998,16.427174358818714 24.8,17.5664394876263 31,16.770537796248007 37.199999999999996,16.52531569448369 43.4,15.257373394485313 49.6,2 55.800000000000004,8.745830193553829 62,8.394257001534442"
+                      fill="none"
+                      stroke="var(--mf)"
+                      stroke-width="1.3"
+                    />
+                  </svg>
+                </div>
+                <div class="v">R$ 80,06</div>
+                <div class="d up">↗ +20,7% <span class="ne">vs. 2025</span></div>
+              </div>
+            </div>
+            <div class="grid g2">
+              <div class="card">
+                <span class="exp" title="">⤢</span>
+                <h4>Aproveitamento real, mês a mês</h4>
+                <p class="ds">
+                  Kg aproveitado (nobre + secundário) ÷ Kg liberado das lojas escolhidas em cada
+                  mês. A tracejada é o mesmo mês do ano anterior.
+                </p>
+                <div style="margin: -2px 0 6px">
+                  <span class="seg" style="margin-left: 0"
+                    ><span class="on">Real</span><span class="">Global</span
+                    ><span class="">Nobre</span></span
+                  >
+                </div>
+                <div class="leg">
+                  <span><i style="background: var(--p)"></i>Período</span
+                  ><span
+                    ><i
+                      style="background: var(--mf); background: none; border: 1px dashed var(--mf)"
+                    ></i
+                    >Ano anterior</span
+                  >
+                </div>
+                <svg viewBox="0 0 520 150" width="100%">
+                  <line x1="34" x2="510" y1="130" y2="130" stroke="var(--bd)" />
+                  <text x="30" y="133" text-anchor="end">70%</text>
+                  <line
+                    x1="34"
+                    x2="510"
+                    y1="89.33333333333329"
+                    y2="89.33333333333329"
+                    stroke="var(--bd)"
+                  />
+                  <text x="30" y="92.33333333333329" text-anchor="end">74%</text>
+                  <line
+                    x1="34"
+                    x2="510"
+                    y1="48.6666666666667"
+                    y2="48.6666666666667"
+                    stroke="var(--bd)"
+                  />
+                  <text x="30" y="51.6666666666667" text-anchor="end">78%</text>
+                  <line x1="34" x2="510" y1="8" y2="8" stroke="var(--bd)" />
+                  <text x="30" y="11" text-anchor="end">82%</text>
+                  <text x="34" y="146" text-anchor="middle">jan</text>
+                  <text x="81.6" y="146" text-anchor="middle">fev</text>
+                  <text x="129.2" y="146" text-anchor="middle">mar</text>
+                  <text x="176.79999999999998" y="146" text-anchor="middle">abr</text>
+                  <text x="224.4" y="146" text-anchor="middle">mai</text>
+                  <text x="272" y="146" text-anchor="middle">jun</text>
+                  <text x="319.59999999999997" y="146" text-anchor="middle">jul</text>
+                  <text x="367.2" y="146" text-anchor="middle">ago</text>
+                  <text x="414.8" y="146" text-anchor="middle">set</text>
+                  <text x="462.40000000000003" y="146" text-anchor="middle">out</text>
+                  <text x="510" y="146" text-anchor="middle">nov</text>
+                  <polyline
+                    points="34,58.2232947439484 81.6,66.6202178632418 129.2,63.32611728392337 176.79999999999998,60.807817006201574 224.4,37.03372236163051 272,53.635099364135435 319.59999999999997,54.958112999249465 367.2,59.119114227766204 414.8,52.582584176614 462.40000000000003,57.38923124875532 510,65.79722349181435"
+                    fill="none"
+                    stroke="var(--p)"
+                    stroke-width="1.8"
+                  />
+                  <polyline
+                    points="34,77.57788580228402 81.6,33.024229442045424 129.2,87.87585663674086 176.79999999999998,75.86305214821226 224.4,75.57624372534201 272,76.638934322009 319.59999999999997,74.1321466717196 367.2,70.15655582700785 414.8,63.10045391179753 462.40000000000003,60.130654932166024 510,60.23846516313123"
+                    fill="none"
+                    stroke="var(--mf)"
+                    stroke-width="1.8"
+                    stroke-dasharray="4 3"
+                  />
+                </svg>
+              </div>
+              <div class="card">
+                <span class="exp" title="">⤢</span>
+                <h4>Kg liberado, mês a mês</h4>
+                <p class="ds">
+                  O que saiu para porcionar em cada mês, contra o mesmo mês do ano anterior.
+                </p>
+                <div class="leg">
+                  <span><i style="background: var(--s2)"></i>2025</span
+                  ><span><i style="background: var(--p)"></i>2026</span>
+                </div>
+                <svg viewBox="0 0 520 150" width="100%">
+                  <line x1="40" x2="510" y1="130" y2="130" stroke="var(--bd)" />
+                  <text x="36" y="133" text-anchor="end">0 Kg</text>
+                  <line
+                    x1="40"
+                    x2="510"
+                    y1="89.33333333333333"
+                    y2="89.33333333333333"
+                    stroke="var(--bd)"
+                  />
+                  <text x="36" y="92.33333333333333" text-anchor="end">35,9 t</text>
+                  <line
+                    x1="40"
+                    x2="510"
+                    y1="48.66666666666666"
+                    y2="48.66666666666666"
+                    stroke="var(--bd)"
+                  />
+                  <text x="36" y="51.66666666666666" text-anchor="end">71,8 t</text>
+                  <line x1="40" x2="510" y1="8" y2="8" stroke="var(--bd)" />
+                  <text x="36" y="11" text-anchor="end">107,7 t</text>
+                  <rect
+                    x="43"
+                    y="61.965260468135405"
+                    width="17.363636363636363"
+                    height="68.0347395318646"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="61.36363636363636"
+                    y="32.55005647836826"
+                    width="17.363636363636363"
+                    height="97.44994352163174"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="61.36363636363636" y="146" text-anchor="middle">jan</text>
+                  <rect
+                    x="85.72727272727272"
+                    y="66.86435698111706"
+                    width="17.363636363636363"
+                    height="63.135643018882945"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="104.09090909090908"
+                    y="33.23180160809951"
+                    width="17.363636363636363"
+                    height="96.76819839190048"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="104.09090909090908" y="146" text-anchor="middle">fev</text>
+                  <rect
+                    x="128.45454545454544"
+                    y="52.83687845393748"
+                    width="17.363636363636363"
+                    height="77.16312154606251"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="146.8181818181818"
+                    y="14.203642077521607"
+                    width="17.363636363636363"
+                    height="115.79635792247839"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="146.8181818181818" y="146" text-anchor="middle">mar</text>
+                  <rect
+                    x="171.1818181818182"
+                    y="43.66604538485386"
+                    width="17.363636363636363"
+                    height="86.33395461514614"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="189.54545454545456"
+                    y="23.224937736074132"
+                    width="17.363636363636363"
+                    height="106.77506226392586"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="189.54545454545456" y="146" text-anchor="middle">abr</text>
+                  <rect
+                    x="213.9090909090909"
+                    y="46.62202588688294"
+                    width="17.363636363636363"
+                    height="83.37797411311706"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="232.27272727272728"
+                    y="13.809523809523816"
+                    width="17.363636363636363"
+                    height="116.19047619047619"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="232.27272727272728" y="146" text-anchor="middle">mai</text>
+                  <rect
+                    x="256.6363636363636"
+                    y="51.04857393812458"
+                    width="17.363636363636363"
+                    height="78.95142606187542"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="275"
+                    y="19.542834546670356"
+                    width="17.363636363636363"
+                    height="110.45716545332965"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="275" y="146" text-anchor="middle">jun</text>
+                  <rect
+                    x="299.3636363636364"
+                    y="44.8050504770869"
+                    width="17.363636363636363"
+                    height="85.1949495229131"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="317.72727272727275"
+                    y="23.96148846955286"
+                    width="17.363636363636363"
+                    height="106.03851153044714"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="317.72727272727275" y="146" text-anchor="middle">jul</text>
+                  <rect
+                    x="342.09090909090907"
+                    y="41.04137802768271"
+                    width="17.363636363636363"
+                    height="88.95862197231729"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="360.45454545454544"
+                    y="18.592180229352675"
+                    width="17.363636363636363"
+                    height="111.40781977064732"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="360.45454545454544" y="146" text-anchor="middle">ago</text>
+                  <rect
+                    x="384.8181818181818"
+                    y="47.7170047249166"
+                    width="17.363636363636363"
+                    height="82.28299527508341"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="403.1818181818182"
+                    y="28.068713022511353"
+                    width="17.363636363636363"
+                    height="101.93128697748864"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="403.1818181818182" y="146" text-anchor="middle">set</text>
+                  <rect
+                    x="427.54545454545456"
+                    y="29.892597777786225"
+                    width="17.363636363636363"
+                    height="100.10740222221378"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="445.90909090909093"
+                    y="21.47955116875644"
+                    width="17.363636363636363"
+                    height="108.52044883124356"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="445.90909090909093" y="146" text-anchor="middle">out</text>
+                  <rect
+                    x="470.27272727272725"
+                    y="28.82388623823613"
+                    width="17.363636363636363"
+                    height="101.17611376176387"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="488.6363636363636"
+                    y="24.64354863914685"
+                    width="17.363636363636363"
+                    height="105.35645136085316"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="488.6363636363636" y="146" text-anchor="middle">nov</text>
+                </svg>
+              </div>
+            </div>
+            <div class="sec"><b>Desperdícios</b></div>
+            <div class="grid g4">
+              <div class="kpi">
+                <div class="r">
+                  <span>Valor desperdiçado</span
+                  ><svg width="64" height="20" viewBox="0 0 64 20">
+                    <polyline
+                      points="0,11.58589983401774 6.2,14.882546533288892 12.4,12.911041752526838 18.599999999999998,13.108337991419383 24.8,13.131142950538909 31,2 37.199999999999996,13.316334025715776 43.4,13.292156015946489 49.6,14.778123810198876 55.800000000000004,16.880527377129663 62,18"
+                      fill="none"
+                      stroke="var(--mf)"
+                      stroke-width="1.3"
+                    />
+                  </svg>
+                </div>
+                <div class="v">R$ 6,13 mi</div>
+                <div class="d dn">↘ -45,1% <span class="ne">vs. 2025</span></div>
+              </div>
+              <div class="kpi">
+                <div class="r">
+                  <span>Por loja, por mês</span
+                  ><svg width="64" height="20" viewBox="0 0 64 20">
+                    <polyline
+                      points="0,11.295071559721762 6.2,14.546548044973076 12.4,12.659153130175149 18.599999999999998,12.862246972150867 24.8,12.885722061132194 31,2 37.199999999999996,13.387095242487096 43.4,13.20888504022811 49.6,14.721136200822416 55.800000000000004,17.08391687512599 62,18"
+                      fill="none"
+                      stroke="var(--mf)"
+                      stroke-width="1.3"
+                    />
+                  </svg>
+                </div>
+                <div class="v">R$ 6 mil</div>
+                <div class="d ne">965 loja-mês com perda</div>
+              </div>
+              <div class="kpi">
+                <div class="r"><span>Itens com perda</span></div>
+                <div class="v">410</div>
+                <div class="d ne">379 em 2025</div>
+              </div>
+              <div class="kpi">
+                <div class="r"><span>Lojas com perda</span></div>
+                <div class="v">91</div>
+                <div class="d ne">no período</div>
+              </div>
+            </div>
+            <div class="grid g2">
+              <div class="card">
+                <span class="exp" title="">⤢</span>
+                <h4>Desperdício mês a mês</h4>
+                <p class="ds">
+                  Valor jogado fora (quantidade × custo do item) em cada mês, contra o mesmo mês do
+                  ano anterior.
+                </p>
+                <div class="leg">
+                  <span><i style="background: var(--s2)"></i>2025</span
+                  ><span><i style="background: var(--p)"></i>2026</span>
+                </div>
+                <svg viewBox="0 0 520 150" width="100%">
+                  <line x1="40" x2="510" y1="130" y2="130" stroke="var(--bd)" />
+                  <text x="36" y="133" text-anchor="end">R$ 0,00</text>
+                  <line
+                    x1="40"
+                    x2="510"
+                    y1="89.33333333333334"
+                    y2="89.33333333333334"
+                    stroke="var(--bd)"
+                  />
+                  <text x="36" y="92.33333333333334" text-anchor="end">R$ 1,15 mi</text>
+                  <line
+                    x1="40"
+                    x2="510"
+                    y1="48.66666666666667"
+                    y2="48.66666666666667"
+                    stroke="var(--bd)"
+                  />
+                  <text x="36" y="51.66666666666667" text-anchor="end">R$ 2,30 mi</text>
+                  <line x1="40" x2="510" y1="8" y2="8" stroke="var(--bd)" />
+                  <text x="36" y="11" text-anchor="end">R$ 3,45 mi</text>
+                  <rect
+                    x="43"
+                    y="116.98359325159247"
+                    width="17.363636363636363"
+                    height="13.016406748407533"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="61.36363636363636"
+                    y="108.12198796162454"
+                    width="17.363636363636363"
+                    height="21.87801203837546"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="61.36363636363636" y="146" text-anchor="middle">jan</text>
+                  <rect
+                    x="85.72727272727272"
+                    y="116.99337497317228"
+                    width="17.363636363636363"
+                    height="13.00662502682772"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="104.09090909090908"
+                    y="112.87837212420426"
+                    width="17.363636363636363"
+                    height="17.12162787579574"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="104.09090909090908" y="146" text-anchor="middle">fev</text>
+                  <rect
+                    x="128.45454545454544"
+                    y="13.809523809523816"
+                    width="17.363636363636363"
+                    height="116.19047619047619"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="146.8181818181818"
+                    y="110.03389560879847"
+                    width="17.363636363636363"
+                    height="19.966104391201526"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="146.8181818181818" y="146" text-anchor="middle">mar</text>
+                  <rect
+                    x="171.1818181818182"
+                    y="117.70024007443149"
+                    width="17.363636363636363"
+                    height="12.299759925568509"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="189.54545454545456"
+                    y="110.31855356326247"
+                    width="17.363636363636363"
+                    height="19.68144643673753"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="189.54545454545456" y="146" text-anchor="middle">abr</text>
+                  <rect
+                    x="213.9090909090909"
+                    y="85.06816131649806"
+                    width="17.363636363636363"
+                    height="44.93183868350194"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="232.27272727272728"
+                    y="110.3514564358719"
+                    width="17.363636363636363"
+                    height="19.648543564128104"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="232.27272727272728" y="146" text-anchor="middle">mai</text>
+                  <rect
+                    x="256.6363636363636"
+                    y="114.7461858194487"
+                    width="17.363636363636363"
+                    height="15.253814180551302"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="275"
+                    y="94.29150313451893"
+                    width="17.363636363636363"
+                    height="35.70849686548107"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="275" y="146" text-anchor="middle">jun</text>
+                  <rect
+                    x="299.3636363636364"
+                    y="119.44768330524393"
+                    width="17.363636363636363"
+                    height="10.552316694756072"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="317.72727272727275"
+                    y="110.61864912510278"
+                    width="17.363636363636363"
+                    height="19.381350874897223"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="317.72727272727275" y="146" text-anchor="middle">jul</text>
+                  <rect
+                    x="342.09090909090907"
+                    y="117.00891063357267"
+                    width="17.363636363636363"
+                    height="12.991089366427332"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="360.45454545454544"
+                    y="110.58376522238588"
+                    width="17.363636363636363"
+                    height="19.41623477761412"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="360.45454545454544" y="146" text-anchor="middle">ago</text>
+                  <rect
+                    x="384.8181818181818"
+                    y="117.98511880199975"
+                    width="17.363636363636363"
+                    height="12.014881198000253"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="403.1818181818182"
+                    y="112.72771157983092"
+                    width="17.363636363636363"
+                    height="17.272288420169076"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="403.1818181818182" y="146" text-anchor="middle">set</text>
+                  <rect
+                    x="427.54545454545456"
+                    y="107.80948298890257"
+                    width="17.363636363636363"
+                    height="22.190517011097427"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="445.90909090909093"
+                    y="115.76104816130673"
+                    width="17.363636363636363"
+                    height="14.238951838693268"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="445.90909090909093" y="146" text-anchor="middle">out</text>
+                  <rect
+                    x="470.27272727272725"
+                    y="110.88463382730798"
+                    width="17.363636363636363"
+                    height="19.11536617269202"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="488.6363636363636"
+                    y="117.37621725268654"
+                    width="17.363636363636363"
+                    height="12.623782747313456"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="488.6363636363636" y="146" text-anchor="middle">nov</text>
+                </svg>
+              </div>
+              <div class="card">
+                <span class="exp" title="">⤢</span>
+                <h4>Ano a ano</h4>
+                <p class="ds">Os mesmos meses do período em cada ano com dado.</p>
+                <div class="leg">
+                  <span><i style="background: var(--p)"></i>2026</span
+                  ><span><i style="background: var(--s2)"></i>2025</span>
+                </div>
+                <div class="rk" style="grid-template-columns: 4em 1fr auto; margin-top: 8px">
+                  <span class="n">2026</span><span class="b" style="width: 74.4047674000195%"></span
+                  ><span class="x">R$ 6,13 mi</span><span class="n">2025</span
+                  ><span class="b" style="width: 100%; background: var(--s2)"></span
+                  ><span class="x">R$ 8,24 mi</span>
+                </div>
+                <p class="mini">mar/2025 tem R$ 3,28 mi lançados num mês só.</p>
+              </div>
+            </div>
+            <p class="mini">… e depois Composição e Desempenho das lojas de cada plano.</p>
+          </div>
+        </div>
+        <div class="meta">
+          <div><b>Altura na tela</b>~3.500 px</div>
+          <div>
+            <b>Prós</b><span class="pro">Um olhar só para os dois planos; 8 números no topo.</span>
+          </div>
+          <div>
+            <b>Contras</b
+            ><span class="con"
+              >Página muito longa; Comparativos e Por índice teriam que escolher o plano de outro
+              jeito. Quem cuida só do desperdício rola por cima do porcionamento.</span
+            >
+          </div>
+        </div>
+      </section>
+      <section class="prop" id="d">
+        <h2>D — Um cartão por visão de hoje</h2>
+        <p class="what">
+          Os 4 números no topo e, abaixo, um cartão para cada visão que existe hoje, com o mesmo
+          nome (Plano Consolidado, Plano Individual, Plano Comparativo, BD). Cada um com um
+          gráfico-resumo; expandido, a tabela.
+        </p>
+        <div class="temas">
+          <div class="amostra tl" style="">
+            <p class="rot">Porcionamento — claro</p>
+            <div class="topo">
+              <b>Dashboards de Porcionamento e Desperdícios</b
+              ><span class="seg" style="margin-left: 0"
+                ><span class="on">Porcionamento</span><span class="">Desperdícios</span></span
+              ><span class="campo op">Todas as lojas</span
+              ><span class="campo">Jan/26 até Nov/26</span><span class="btn">Consultar</span>
+            </div>
+            <div class="sec"><b>Desempenho geral</b></div>
+            <div class="grid g4">
+              <div class="kpi">
+                <div class="r">
+                  <span>Aproveitamento real</span
+                  ><svg width="64" height="20" viewBox="0 0 64 20">
+                    <polyline
+                      points="0,13.45905090714858 6.2,18 12.4,16.21859235521068 18.599999999999998,14.85672763414717 24.8,2 31,10.977813273816523 37.199999999999996,11.693282199856503 43.4,13.943498676243234 49.6,10.408626463590018 55.800000000000004,13.007999990274609 62,17.55493512429945"
+                      fill="none"
+                      stroke="var(--mf)"
+                      stroke-width="1.3"
+                    />
+                  </svg>
+                </div>
+                <div class="v">77,18%</div>
+                <div class="d dn">↗ +0,47 p.p. <span class="ne">vs. 2025</span></div>
+              </div>
+              <div class="kpi">
+                <div class="r">
+                  <span>Aproveitamento global</span
+                  ><svg width="64" height="20" viewBox="0 0 64 20">
+                    <polyline
+                      points="0,13.903590863730681 6.2,18 12.4,15.807112437812389 18.599999999999998,15.543729458304231 24.8,2 31,11.048477927407381 37.199999999999996,9.977120812518448 43.4,10.80861325557135 49.6,4.156816973670294 55.800000000000004,10.543042496201709 62,10.343035379548946"
+                      fill="none"
+                      stroke="var(--mf)"
+                      stroke-width="1.3"
+                    />
+                  </svg>
+                </div>
+                <div class="v">79,78%</div>
+                <div class="d dn">↗ +0,63 p.p. <span class="ne">vs. 2025</span></div>
+              </div>
+              <div class="kpi">
+                <div class="r">
+                  <span>Kg liberado</span
+                  ><svg width="64" height="20" viewBox="0 0 64 20">
+                    <polyline
+                      points="0,17.438380905225245 6.2,18 12.4,2.324673159006469 18.599999999999998,9.756382870594738 24.8,2 31,6.723079998426954 37.199999999999996,10.363150617296625 43.4,5.939934518024119 49.6,13.74666688294055 55.800000000000004,8.318539927212948 62,10.925029240735125"
+                      fill="none"
+                      stroke="var(--mf)"
+                      stroke-width="1.3"
+                    />
+                  </svg>
+                </div>
+                <div class="v">1.038,3 t</div>
+                <div class="d ne">↗ +6,0% <span class="ne">vs. 2025</span></div>
+              </div>
+              <div class="kpi">
+                <div class="r">
+                  <span>Preço real do Kg</span
+                  ><svg width="64" height="20" viewBox="0 0 64 20">
+                    <polyline
+                      points="0,15.654644888742359 6.2,18 12.4,16.863533135952313 18.599999999999998,16.427174358818714 24.8,17.5664394876263 31,16.770537796248007 37.199999999999996,16.52531569448369 43.4,15.257373394485313 49.6,2 55.800000000000004,8.745830193553829 62,8.394257001534442"
+                      fill="none"
+                      stroke="var(--mf)"
+                      stroke-width="1.3"
+                    />
+                  </svg>
+                </div>
+                <div class="v">R$ 80,06</div>
+                <div class="d up">↗ +20,7% <span class="ne">vs. 2025</span></div>
+              </div>
+            </div>
+            <div class="grid g2" style="margin-top: 8px">
+              <div class="card">
+                <span class="exp" title="">⤢</span>
+                <h4>Plano Consolidado</h4>
+                <p class="ds">Rendimento de cada item.</p>
+                <div class="leg">
+                  <span><i style="background: var(--p)"></i>Nobre</span
+                  ><span><i style="background: var(--s3)"></i>Secundário</span
+                  ><span><i style="background: var(--s4)"></i>Subproduto</span
+                  ><span
+                    ><i style="background: var(--mu); outline: 1px solid var(--bd)"></i>Perda</span
+                  >
+                </div>
+                <div
+                  class="rk"
+                  style="grid-template-columns: minmax(0, 10em) 1fr auto; margin-top: 6px"
+                >
+                  <span class="n">1.1 FILÉ MIGNON</span
+                  ><span class="pilha" style="height: 10px; margin: 0"
+                    ><span style="width: 61.22537804872237%; background: var(--p)"></span
+                    ><span style="width: 22.442734377938912%; background: var(--s3)"></span
+                    ><span style="width: 6.464509068738315%; background: var(--s4)"></span
+                    ><span style="flex: 1; background: var(--mu)"></span></span
+                  ><span class="x">83,7%</span><span class="n">2.4 PESCADA AMARELA</span
+                  ><span class="pilha" style="height: 10px; margin: 0"
+                    ><span style="width: 59.23591788482542%; background: var(--p)"></span
+                    ><span style="width: 20.002804845063203%; background: var(--s3)"></span
+                    ><span style="width: 3.1531582557379436%; background: var(--s4)"></span
+                    ><span style="flex: 1; background: var(--mu)"></span></span
+                  ><span class="x">79,2%</span><span class="n">1.2 PATINHO (CARNE DE SOL)</span
+                  ><span class="pilha" style="height: 10px; margin: 0"
+                    ><span style="width: 55.61371318039154%; background: var(--p)"></span
+                    ><span style="width: 0%; background: var(--s3)"></span
+                    ><span style="width: 0.023421534129943154%; background: var(--s4)"></span
+                    ><span style="flex: 1; background: var(--mu)"></span></span
+                  ><span class="x">55,6%</span><span class="n">2.7 TILÁPIA</span
+                  ><span class="pilha" style="height: 10px; margin: 0"
+                    ><span style="width: 86.18181938753118%; background: var(--p)"></span
+                    ><span style="width: 6.040383845203898%; background: var(--s3)"></span
+                    ><span style="width: 0.09154774866044676%; background: var(--s4)"></span
+                    ><span style="flex: 1; background: var(--mu)"></span></span
+                  ><span class="x">92,2%</span><span class="n">4.1 FRANGO</span
+                  ><span class="pilha" style="height: 10px; margin: 0"
+                    ><span style="width: 65.22643517927801%; background: var(--p)"></span
+                    ><span style="width: 22.01881529864385%; background: var(--s3)"></span
+                    ><span style="width: 3.7395254855361584%; background: var(--s4)"></span
+                    ><span style="flex: 1; background: var(--mu)"></span></span
+                  ><span class="x">91,0%</span>
+                </div>
+                <div class="mini" style="margin-top: 6px">1–5 de 18 itens · ‹ 1 / 4 ›</div>
+              </div>
+              <div class="card">
+                <span class="exp" title="">⤢</span>
+                <h4>Plano Individual</h4>
+                <p class="ds">Aproveitamento real mês a mês.</p>
+                <svg viewBox="0 0 520 150" width="100%">
+                  <line x1="34" x2="510" y1="130" y2="130" stroke="var(--bd)" />
+                  <text x="30" y="133" text-anchor="end">70%</text>
+                  <line
+                    x1="34"
+                    x2="510"
+                    y1="89.33333333333329"
+                    y2="89.33333333333329"
+                    stroke="var(--bd)"
+                  />
+                  <text x="30" y="92.33333333333329" text-anchor="end">74%</text>
+                  <line
+                    x1="34"
+                    x2="510"
+                    y1="48.6666666666667"
+                    y2="48.6666666666667"
+                    stroke="var(--bd)"
+                  />
+                  <text x="30" y="51.6666666666667" text-anchor="end">78%</text>
+                  <line x1="34" x2="510" y1="8" y2="8" stroke="var(--bd)" />
+                  <text x="30" y="11" text-anchor="end">82%</text>
+                  <text x="34" y="146" text-anchor="middle">jan</text>
+                  <text x="81.6" y="146" text-anchor="middle">fev</text>
+                  <text x="129.2" y="146" text-anchor="middle">mar</text>
+                  <text x="176.79999999999998" y="146" text-anchor="middle">abr</text>
+                  <text x="224.4" y="146" text-anchor="middle">mai</text>
+                  <text x="272" y="146" text-anchor="middle">jun</text>
+                  <text x="319.59999999999997" y="146" text-anchor="middle">jul</text>
+                  <text x="367.2" y="146" text-anchor="middle">ago</text>
+                  <text x="414.8" y="146" text-anchor="middle">set</text>
+                  <text x="462.40000000000003" y="146" text-anchor="middle">out</text>
+                  <text x="510" y="146" text-anchor="middle">nov</text>
+                  <polyline
+                    points="34,58.2232947439484 81.6,66.6202178632418 129.2,63.32611728392337 176.79999999999998,60.807817006201574 224.4,37.03372236163051 272,53.635099364135435 319.59999999999997,54.958112999249465 367.2,59.119114227766204 414.8,52.582584176614 462.40000000000003,57.38923124875532 510,65.79722349181435"
+                    fill="none"
+                    stroke="var(--p)"
+                    stroke-width="1.8"
+                  />
+                  <polyline
+                    points="34,77.57788580228402 81.6,33.024229442045424 129.2,87.87585663674086 176.79999999999998,75.86305214821226 224.4,75.57624372534201 272,76.638934322009 319.59999999999997,74.1321466717196 367.2,70.15655582700785 414.8,63.10045391179753 462.40000000000003,60.130654932166024 510,60.23846516313123"
+                    fill="none"
+                    stroke="var(--mf)"
+                    stroke-width="1.8"
+                    stroke-dasharray="4 3"
+                  />
+                </svg>
+              </div>
+              <div class="card">
+                <span class="exp" title="">⤢</span>
+                <h4>Plano Comparativo</h4>
+                <p class="ds">Aproveitamento real por loja.</p>
+                <div class="mini">Rede <b>77,18%</b></div>
+                <div class="rk">
+                  <span class="n">34.CB GUARULHOS</span
+                  ><span class="t" style="--rede: 71.33342639138084%"
+                    ><span class="b" style="display: block; width: 100%"></span></span
+                  ><span class="x">108,19%</span><span class="n">85.CB ESTACAO BH</span
+                  ><span class="t" style="--rede: 71.33342639138084%"
+                    ><span class="b" style="display: block; width: 89.39065707216928%"></span></span
+                  ><span class="x">96,71%</span><span class="n">81.CB TERESINA SHOPPING</span
+                  ><span class="t" style="--rede: 71.33342639138084%"
+                    ><span class="b" style="display: block; width: 85.8176836073487%"></span></span
+                  ><span class="x">92,85%</span><span class="n">77.CB CARIOCA SHOPPING</span
+                  ><span class="t" style="--rede: 71.33342639138084%"
+                    ><span class="b" style="display: block; width: 81.7384348280071%"></span></span
+                  ><span class="x">88,43%</span><span class="n">38.CB BARIGUI</span
+                  ><span class="t" style="--rede: 71.33342639138084%"
+                    ><span class="b" style="display: block; width: 78.85967939584553%"></span></span
+                  ><span class="x">85,32%</span>
+                </div>
+                <div
+                  class="mini"
+                  style="display: flex; justify-content: space-between; margin-top: 6px"
+                >
+                  <span>1–5 de 74</span><span>‹ 1 / 15 ›</span>
+                </div>
+              </div>
+              <div class="card">
+                <span class="exp" title="">⤢</span>
+                <h4>BD Porcionamento</h4>
+                <p class="ds">Kg liberado mês a mês.</p>
+                <svg viewBox="0 0 520 150" width="100%">
+                  <line x1="40" x2="510" y1="130" y2="130" stroke="var(--bd)" />
+                  <text x="36" y="133" text-anchor="end">0 Kg</text>
+                  <line
+                    x1="40"
+                    x2="510"
+                    y1="89.33333333333333"
+                    y2="89.33333333333333"
+                    stroke="var(--bd)"
+                  />
+                  <text x="36" y="92.33333333333333" text-anchor="end">35,9 t</text>
+                  <line
+                    x1="40"
+                    x2="510"
+                    y1="48.66666666666666"
+                    y2="48.66666666666666"
+                    stroke="var(--bd)"
+                  />
+                  <text x="36" y="51.66666666666666" text-anchor="end">71,8 t</text>
+                  <line x1="40" x2="510" y1="8" y2="8" stroke="var(--bd)" />
+                  <text x="36" y="11" text-anchor="end">107,7 t</text>
+                  <rect
+                    x="43"
+                    y="61.965260468135405"
+                    width="17.363636363636363"
+                    height="68.0347395318646"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="61.36363636363636"
+                    y="32.55005647836826"
+                    width="17.363636363636363"
+                    height="97.44994352163174"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="61.36363636363636" y="146" text-anchor="middle">jan</text>
+                  <rect
+                    x="85.72727272727272"
+                    y="66.86435698111706"
+                    width="17.363636363636363"
+                    height="63.135643018882945"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="104.09090909090908"
+                    y="33.23180160809951"
+                    width="17.363636363636363"
+                    height="96.76819839190048"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="104.09090909090908" y="146" text-anchor="middle">fev</text>
+                  <rect
+                    x="128.45454545454544"
+                    y="52.83687845393748"
+                    width="17.363636363636363"
+                    height="77.16312154606251"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="146.8181818181818"
+                    y="14.203642077521607"
+                    width="17.363636363636363"
+                    height="115.79635792247839"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="146.8181818181818" y="146" text-anchor="middle">mar</text>
+                  <rect
+                    x="171.1818181818182"
+                    y="43.66604538485386"
+                    width="17.363636363636363"
+                    height="86.33395461514614"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="189.54545454545456"
+                    y="23.224937736074132"
+                    width="17.363636363636363"
+                    height="106.77506226392586"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="189.54545454545456" y="146" text-anchor="middle">abr</text>
+                  <rect
+                    x="213.9090909090909"
+                    y="46.62202588688294"
+                    width="17.363636363636363"
+                    height="83.37797411311706"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="232.27272727272728"
+                    y="13.809523809523816"
+                    width="17.363636363636363"
+                    height="116.19047619047619"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="232.27272727272728" y="146" text-anchor="middle">mai</text>
+                  <rect
+                    x="256.6363636363636"
+                    y="51.04857393812458"
+                    width="17.363636363636363"
+                    height="78.95142606187542"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="275"
+                    y="19.542834546670356"
+                    width="17.363636363636363"
+                    height="110.45716545332965"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="275" y="146" text-anchor="middle">jun</text>
+                  <rect
+                    x="299.3636363636364"
+                    y="44.8050504770869"
+                    width="17.363636363636363"
+                    height="85.1949495229131"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="317.72727272727275"
+                    y="23.96148846955286"
+                    width="17.363636363636363"
+                    height="106.03851153044714"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="317.72727272727275" y="146" text-anchor="middle">jul</text>
+                  <rect
+                    x="342.09090909090907"
+                    y="41.04137802768271"
+                    width="17.363636363636363"
+                    height="88.95862197231729"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="360.45454545454544"
+                    y="18.592180229352675"
+                    width="17.363636363636363"
+                    height="111.40781977064732"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="360.45454545454544" y="146" text-anchor="middle">ago</text>
+                  <rect
+                    x="384.8181818181818"
+                    y="47.7170047249166"
+                    width="17.363636363636363"
+                    height="82.28299527508341"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="403.1818181818182"
+                    y="28.068713022511353"
+                    width="17.363636363636363"
+                    height="101.93128697748864"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="403.1818181818182" y="146" text-anchor="middle">set</text>
+                  <rect
+                    x="427.54545454545456"
+                    y="29.892597777786225"
+                    width="17.363636363636363"
+                    height="100.10740222221378"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="445.90909090909093"
+                    y="21.47955116875644"
+                    width="17.363636363636363"
+                    height="108.52044883124356"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="445.90909090909093" y="146" text-anchor="middle">out</text>
+                  <rect
+                    x="470.27272727272725"
+                    y="28.82388623823613"
+                    width="17.363636363636363"
+                    height="101.17611376176387"
+                    fill="var(--s2)"
+                    rx="1.5"
+                  />
+                  <rect
+                    x="488.6363636363636"
+                    y="24.64354863914685"
+                    width="17.363636363636363"
+                    height="105.35645136085316"
+                    fill="var(--p)"
+                    rx="1.5"
+                  />
+                  <text x="488.6363636363636" y="146" text-anchor="middle">nov</text>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="meta">
+          <div><b>Altura na tela</b>~1.200 px</div>
+          <div>
+            <b>Prós</b
+            ><span class="pro"
+              >Os nomes que o usuário já conhece; mapa 1 para 1 com as visões de hoje.</span
+            >
+          </div>
+          <div>
+            <b>Contras</b
+            ><span class="con"
+              >Os cartões não seguem os grupos do modelo (Evolução, Composição, Lojas); “BD” não é
+              nome de gráfico.</span
+            >
+          </div>
+        </div>
+      </section>
+      <section class="prop" id="e">
+        <h2>E — Painel compacto</h2>
+        <p class="what">
+          Seis números no topo (aproveitamento real, global, Kg liberado, preço real, itens e lojas)
+          e dois cartões grandes: mês a mês e por loja. As outras tabelas ficam num menu “Tabelas”
+          na barra de cada cartão.
+        </p>
+        <div class="temas">
+          <div class="amostra tl" style="">
+            <p class="rot">Porcionamento — claro</p>
+            <div class="topo">
+              <b>Dashboards de Porcionamento e Desperdícios</b
+              ><span class="seg" style="margin-left: 0"
+                ><span class="on">Porcionamento</span><span class="">Desperdícios</span></span
+              ><span class="campo op">Todas as lojas</span
+              ><span class="campo">Jan/26 até Nov/26</span><span class="btn">Consultar</span>
+            </div>
+            <div class="grid g6">
+              <div class="kpi">
+                <div class="r">
+                  <span>Aproveitamento real</span
+                  ><svg width="64" height="20" viewBox="0 0 64 20">
+                    <polyline
+                      points="0,13.45905090714858 6.2,18 12.4,16.21859235521068 18.599999999999998,14.85672763414717 24.8,2 31,10.977813273816523 37.199999999999996,11.693282199856503 43.4,13.943498676243234 49.6,10.408626463590018 55.800000000000004,13.007999990274609 62,17.55493512429945"
+                      fill="none"
+                      stroke="var(--mf)"
+                      stroke-width="1.3"
+                    />
+                  </svg>
+                </div>
+                <div class="v">77,18%</div>
+                <div class="d dn">↗ +0,47 p.p. <span class="ne">vs. 2025</span></div>
+              </div>
+              <div class="kpi">
+                <div class="r">
+                  <span>Aproveitamento global</span
+                  ><svg width="64" height="20" viewBox="0 0 64 20">
+                    <polyline
+                      points="0,13.903590863730681 6.2,18 12.4,15.807112437812389 18.599999999999998,15.543729458304231 24.8,2 31,11.048477927407381 37.199999999999996,9.977120812518448 43.4,10.80861325557135 49.6,4.156816973670294 55.800000000000004,10.543042496201709 62,10.343035379548946"
+                      fill="none"
+                      stroke="var(--mf)"
+                      stroke-width="1.3"
+                    />
+                  </svg>
+                </div>
+                <div class="v">79,78%</div>
+                <div class="d dn">↗ +0,63 p.p. <span class="ne">vs. 2025</span></div>
+              </div>
+              <div class="kpi">
+                <div class="r">
+                  <span>Kg liberado</span
+                  ><svg width="64" height="20" viewBox="0 0 64 20">
+                    <polyline
+                      points="0,17.438380905225245 6.2,18 12.4,2.324673159006469 18.599999999999998,9.756382870594738 24.8,2 31,6.723079998426954 37.199999999999996,10.363150617296625 43.4,5.939934518024119 49.6,13.74666688294055 55.800000000000004,8.318539927212948 62,10.925029240735125"
+                      fill="none"
+                      stroke="var(--mf)"
+                      stroke-width="1.3"
+                    />
+                  </svg>
+                </div>
+                <div class="v">1.038,3 t</div>
+                <div class="d ne">↗ +6,0% <span class="ne">vs. 2025</span></div>
+              </div>
+              <div class="kpi">
+                <div class="r">
+                  <span>Preço real do Kg</span
+                  ><svg width="64" height="20" viewBox="0 0 64 20">
+                    <polyline
+                      points="0,15.654644888742359 6.2,18 12.4,16.863533135952313 18.599999999999998,16.427174358818714 24.8,17.5664394876263 31,16.770537796248007 37.199999999999996,16.52531569448369 43.4,15.257373394485313 49.6,2 55.800000000000004,8.745830193553829 62,8.394257001534442"
+                      fill="none"
+                      stroke="var(--mf)"
+                      stroke-width="1.3"
+                    />
+                  </svg>
+                </div>
+                <div class="v">R$ 80,06</div>
+                <div class="d up">↗ +20,7% <span class="ne">vs. 2025</span></div>
+              </div>
+              <div class="kpi">
+                <div class="r"><span>Itens</span></div>
+                <div class="v">18</div>
+                <div class="d ne">com Kg liberado</div>
+              </div>
+              <div class="kpi">
+                <div class="r"><span>Lojas</span></div>
+                <div class="v">82</div>
+                <div class="d ne">com plano</div>
+              </div>
+            </div>
+            <div class="grid g2" style="margin-top: 8px">
+              <div class="card">
+                <span class="exp" title="">⤢</span>
+                <h4>Mês a mês</h4>
+                <p class="ds">Aproveitamento real; a tracejada é o ano anterior.</p>
+                <div style="margin: -2px 0 6px"><span class="campo">Tabelas ▾</span></div>
+                <svg viewBox="0 0 520 150" width="100%">
+                  <line x1="34" x2="510" y1="130" y2="130" stroke="var(--bd)" />
+                  <text x="30" y="133" text-anchor="end">70%</text>
+                  <line
+                    x1="34"
+                    x2="510"
+                    y1="89.33333333333329"
+                    y2="89.33333333333329"
+                    stroke="var(--bd)"
+                  />
+                  <text x="30" y="92.33333333333329" text-anchor="end">74%</text>
+                  <line
+                    x1="34"
+                    x2="510"
+                    y1="48.6666666666667"
+                    y2="48.6666666666667"
+                    stroke="var(--bd)"
+                  />
+                  <text x="30" y="51.6666666666667" text-anchor="end">78%</text>
+                  <line x1="34" x2="510" y1="8" y2="8" stroke="var(--bd)" />
+                  <text x="30" y="11" text-anchor="end">82%</text>
+                  <text x="34" y="146" text-anchor="middle">jan</text>
+                  <text x="81.6" y="146" text-anchor="middle">fev</text>
+                  <text x="129.2" y="146" text-anchor="middle">mar</text>
+                  <text x="176.79999999999998" y="146" text-anchor="middle">abr</text>
+                  <text x="224.4" y="146" text-anchor="middle">mai</text>
+                  <text x="272" y="146" text-anchor="middle">jun</text>
+                  <text x="319.59999999999997" y="146" text-anchor="middle">jul</text>
+                  <text x="367.2" y="146" text-anchor="middle">ago</text>
+                  <text x="414.8" y="146" text-anchor="middle">set</text>
+                  <text x="462.40000000000003" y="146" text-anchor="middle">out</text>
+                  <text x="510" y="146" text-anchor="middle">nov</text>
+                  <polyline
+                    points="34,58.2232947439484 81.6,66.6202178632418 129.2,63.32611728392337 176.79999999999998,60.807817006201574 224.4,37.03372236163051 272,53.635099364135435 319.59999999999997,54.958112999249465 367.2,59.119114227766204 414.8,52.582584176614 462.40000000000003,57.38923124875532 510,65.79722349181435"
+                    fill="none"
+                    stroke="var(--p)"
+                    stroke-width="1.8"
+                  />
+                  <polyline
+                    points="34,77.57788580228402 81.6,33.024229442045424 129.2,87.87585663674086 176.79999999999998,75.86305214821226 224.4,75.57624372534201 272,76.638934322009 319.59999999999997,74.1321466717196 367.2,70.15655582700785 414.8,63.10045391179753 462.40000000000003,60.130654932166024 510,60.23846516313123"
+                    fill="none"
+                    stroke="var(--mf)"
+                    stroke-width="1.8"
+                    stroke-dasharray="4 3"
+                  />
+                </svg>
+              </div>
+              <div class="card">
+                <span class="exp" title="">⤢</span>
+                <h4>Por loja</h4>
+                <p class="ds">Aproveitamento real; o traço é a rede.</p>
+                <div style="margin: -2px 0 6px"><span class="campo">Tabelas ▾</span></div>
+                <div class="mini">Rede <b>77,18%</b></div>
+                <div class="rk">
+                  <span class="n">34.CB GUARULHOS</span
+                  ><span class="t" style="--rede: 71.33342639138084%"
+                    ><span class="b" style="display: block; width: 100%"></span></span
+                  ><span class="x">108,19%</span><span class="n">85.CB ESTACAO BH</span
+                  ><span class="t" style="--rede: 71.33342639138084%"
+                    ><span class="b" style="display: block; width: 89.39065707216928%"></span></span
+                  ><span class="x">96,71%</span><span class="n">81.CB TERESINA SHOPPING</span
+                  ><span class="t" style="--rede: 71.33342639138084%"
+                    ><span class="b" style="display: block; width: 85.8176836073487%"></span></span
+                  ><span class="x">92,85%</span><span class="n">77.CB CARIOCA SHOPPING</span
+                  ><span class="t" style="--rede: 71.33342639138084%"
+                    ><span class="b" style="display: block; width: 81.7384348280071%"></span></span
+                  ><span class="x">88,43%</span><span class="n">38.CB BARIGUI</span
+                  ><span class="t" style="--rede: 71.33342639138084%"
+                    ><span class="b" style="display: block; width: 78.85967939584553%"></span></span
+                  ><span class="x">85,32%</span><span class="n">90.CB BOA VISTA</span
+                  ><span class="t" style="--rede: 71.33342639138084%"
+                    ><span class="b" style="display: block; width: 76.57081648944876%"></span></span
+                  ><span class="x">82,84%</span><span class="n">87.CB ARARAQUARA</span
+                  ><span class="t" style="--rede: 71.33342639138084%"
+                    ><span class="b" style="display: block; width: 76.48881770837819%"></span></span
+                  ><span class="x">82,76%</span><span class="n">24.CB ALPHAVILLE</span
+                  ><span class="t" style="--rede: 71.33342639138084%"
+                    ><span class="b" style="display: block; width: 75.65730274589632%"></span></span
+                  ><span class="x">81,86%</span>
+                </div>
+                <div
+                  class="mini"
+                  style="display: flex; justify-content: space-between; margin-top: 6px"
+                >
+                  <span>1–8 de 74</span><span>‹ 1 / 10 ›</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="meta">
+          <div><b>Altura na tela</b>~700 px (cabe sem rolar)</div>
+          <div><b>Prós</b><span class="pro">Cabe numa tela; carrega menos.</span></div>
+          <div>
+            <b>Contras</b
+            ><span class="con"
+              >Composição por item some da página; o menu “Tabelas” é uma peça nova e esconde as
+              visões.</span
+            >
+          </div>
+        </div>
+      </section>
+      <section class="prop">
+        <h2>Recomendação</h2>
+        <p class="what">
+          <b>A</b>, porque é o pedido: o mesmo esquema dos outros dashboards de plano. Fase 1 = a
+          Visão geral dos dois planos (as oito tabelas de hoje passam para os cartões); fases 2 e 3
+          = Comparativos e Por índice, como na Manutenção. As contas (R1–R10) não mudam.
+        </p>
+      </section>
+    </div>
+  </body>
+</html>

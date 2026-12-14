@@ -1,85 +1,29 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { ChefHat, Lock } from 'lucide-react'
-import {
-  DataReport,
-  EmptyState,
-  GridTabsBar,
-  Spinner,
-  TourReplayButton,
-  WidthFrame,
-  type ColumnDef,
-  type PeriodoDeMeses,
-} from '@gia-cb/ui'
+import { EmptyState, Spinner, TourReplayButton, WidthFrame, type PeriodoDeMeses } from '@gia-cb/ui'
 import { cn } from '@gia-cb/ui/cn'
 import { useTourReplayTrigger } from '@gia-cb/sdk/modules'
 import { useCanAccessState } from '@gia-cb/sdk/permissions'
-import {
-  useDesperdicio,
-  useLojas,
-  usePorcionamento,
-} from '../api/dashboard-plano-porcionamento-desperdicio'
-import {
-  colunasDesperdicioAnos,
-  colunasDesperdicioConsolidado,
-  colunasDesperdicioIndividual,
-  colunasDesperdicioLojas,
-  colunasPorcionamentoComparativo,
-  colunasPorcionamentoConsolidado,
-  colunasPorcionamentoIndividual,
-  itensDoDesperdicio,
-  itensDoPorcionamento,
-  ordemDoPlano,
-  valorDa,
-  type ItemDesperdicio,
-  type ItemPorcionamento,
-} from '../colunas'
-import { TabelaPorConta, type Coluna } from '../components/TabelaPorConta'
-import { comDica, formatar } from '../titulos'
+import { useLojas, useVisaoGeral } from '../api/dashboard-plano-porcionamento-desperdicio'
+import { AbaVisaoGeral } from '../components/AbaVisaoGeral'
 import { FiltrosBar } from '../components/FiltrosBar'
 import { MensagemErro } from '../components/MensagemErro'
-import { exportarAba, type ColunaFixa } from '../exportar'
-import {
-  ABAS,
-  ehDeTeste,
-  formatPct,
-  precoCompra,
-  precoReal,
-  mesCurto,
-  mesesDoPeriodo,
-  MESES_CURTOS,
-  periodoInicial,
-  textoDoPeriodo,
-  moedaCurta,
-  NOME_PLANO,
-  nomeDaLoja,
-  percentual,
-  quantasLojas,
-  somar,
-  TEXTO_PORCIONAMENTO,
-} from '../helpers'
+import { ehDeTeste, periodoInicial, textoDoPeriodo } from '../helpers'
 import { useLargura } from '../hooks/use-largura'
-import type {
-  Consulta,
-  LinhaPorcionamento,
-  LojaDoPlano,
-  Plano,
-  VisaoDesperdicio,
-  VisaoPorcionamento,
-} from '../types'
+import type { Consulta, LojaDoPlano, ModoDeComparacao, Plano } from '../types'
+
+// Tela (conceito §11, proposta A de 14/12/2026, no modelo dos Dashboards de Contas, Preço e
+// Manutenção): barra de filtros (plano, período, lojas) → a Visão geral do plano, com os números
+// do topo e os cartões de gráfico. Cada cartão abre em tela cheia com a tabela completa embaixo —
+// as tabelas que até a 0.1.0 de 14/12 eram as abas da barra de baixo. As abas Comparativos e Por
+// índice vêm nas próximas fases (escolha do usuário: "Visão geral primeiro").
 
 /** Abaixo desta largura da área (px), o layout de celular (padrão 19). */
 const LARGURA_COMPACTA = 768
 
 const ORIGEM: Record<string, string> = {
   lojas: 'Lojas do plano',
-  porcionamento: 'Plano de porcionamento',
-  desperdicio: 'Plano de desperdícios',
-}
-
-/** Uma linha do BD Porcionamento (lista plana, sem árvore). */
-interface LinhaBase extends LinhaPorcionamento {
-  id: string
-  nomeLoja: string
+  'visao-geral': 'Visão geral do plano',
 }
 
 export function DashboardPlanoPorcionamentoDesperdicioView() {
@@ -95,8 +39,7 @@ export function DashboardPlanoPorcionamentoDesperdicioView() {
   const compacto = largura < LARGURA_COMPACTA
 
   const [plano, setPlano] = useState<Plano>('porcionamento')
-  const [abaPorc, setAbaPorc] = useState<VisaoPorcionamento>('consolidado')
-  const [abaDesp, setAbaDesp] = useState<VisaoDesperdicio>('consolidado')
+  const [modo, setModo] = useState<ModoDeComparacao>('ano')
 
   // O RASCUNHO da barra (período e lojas) e a CONSULTA (a foto do clique em Consultar).
   // O período abre de janeiro até o mês corrente, como os outros dashboards de plano.
@@ -108,7 +51,6 @@ export function DashboardPlanoPorcionamentoDesperdicioView() {
   const lojasQuery = useLojas()
   const todasAsLojas = useMemo(() => lojasQuery.data?.lojas ?? [], [lojasQuery.data])
   const lojasDoPlano = useMemo(() => todasAsLojas.filter((l) => l[plano]), [todasAsLojas, plano])
-  const mesesComDado = lojasQuery.data?.meses[plano] ?? null
   const mapaDeLojas = useMemo(
     () => new Map<number, LojaDoPlano>(todasAsLojas.map((l) => [l.numero, l])),
     [todasAsLojas]
@@ -119,9 +61,7 @@ export function DashboardPlanoPorcionamentoDesperdicioView() {
   const lojasMarcadas =
     marcadas ?? todasAsLojas.filter((l) => !ehDeTeste(l) && l.doAcesso).map((l) => l.numero)
 
-  const porc = usePorcionamento(consulta, abaPorc, plano === 'porcionamento')
-  const desp = useDesperdicio(consulta, abaDesp, plano === 'desperdicio')
-  const query = plano === 'porcionamento' ? porc : desp
+  const query = useVisaoGeral(consulta, plano, modo)
   const carregando = query.isFetching
 
   const semAlteracao =
@@ -139,126 +79,10 @@ export function DashboardPlanoPorcionamentoDesperdicioView() {
     return true
   }
 
-  const nomeLoja = (n: number) => nomeDaLoja(mapaDeLojas, n)
-  const lojasDaConsulta = consulta?.lojas ?? []
-  const rotuloLojas =
-    lojasDaConsulta.length === 1
-      ? nomeLoja(lojasDaConsulta[0])
-      : quantasLojas(lojasDaConsulta.length)
-
-  // ── Os dados da aba aberta ──────────────────────────────────────────────
-
-  const linhasPorc = porc.data?.linhas
-  const linhasDesp = desp.data?.linhas
-
-  const porcItens = useMemo<ItemPorcionamento[]>(() => {
-    if (!linhasPorc || abaPorc === 'base') return []
-    if (abaPorc === 'individual') return itensDoPorcionamento(linhasPorc, (l) => l.mes ?? 0)
-    if (abaPorc === 'comparativo') return itensDoPorcionamento(linhasPorc, (l) => l.loja ?? 0)
-    return itensDoPorcionamento(linhasPorc)
-  }, [linhasPorc, abaPorc])
-
-  const despItens = useMemo<ItemDesperdicio[]>(() => {
-    if (!linhasDesp) return []
-    if (abaDesp === 'individual') return itensDoDesperdicio(linhasDesp, (l) => l.mes ?? 0)
-    if (abaDesp === 'anos') return itensDoDesperdicio(linhasDesp, (l) => l.ano ?? 0)
-    if (abaDesp === 'lojas') return itensDoDesperdicio(linhasDesp, (l) => l.loja ?? 0)
-    return itensDoDesperdicio(linhasDesp)
-  }, [linhasDesp, abaDesp])
-
-  /** Os meses, anos ou lojas que têm dado (as colunas das visões por grupo). */
-  const chaves = (
-    linhas: { mes?: number; ano?: number; loja?: number }[] | undefined,
-    c: 'mes' | 'ano' | 'loja'
-  ) => [...new Set((linhas ?? []).map((l) => l[c] ?? 0))].sort((a, b) => a - b)
-
-  const lojasComDado = (c: number[]) => c.map((n) => ({ numero: n, nome: nomeLoja(n) }))
-
-  const colunasPorc = useMemo<Coluna<ItemPorcionamento>[]>(() => {
-    if (abaPorc === 'individual') return colunasPorcionamentoIndividual(chaves(linhasPorc, 'mes'))
-    if (abaPorc === 'comparativo')
-      return colunasPorcionamentoComparativo(lojasComDado(chaves(linhasPorc, 'loja')))
-    return colunasPorcionamentoConsolidado()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [abaPorc, linhasPorc, mapaDeLojas])
-
-  const colunasDesp = useMemo<Coluna<ItemDesperdicio>[]>(() => {
-    if (abaDesp === 'individual') return colunasDesperdicioIndividual(chaves(linhasDesp, 'mes'))
-    if (abaDesp === 'anos') return colunasDesperdicioAnos(chaves(linhasDesp, 'ano'))
-    if (abaDesp === 'lojas')
-      return colunasDesperdicioLojas(lojasComDado(chaves(linhasDesp, 'loja')))
-    return colunasDesperdicioConsolidado(nomeLoja)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [abaDesp, linhasDesp, mapaDeLojas])
-
-  const linhasBase = useMemo<LinhaBase[]>(() => {
-    if (!linhasPorc || abaPorc !== 'base') return []
-    return linhasPorc
-      .map((l) => ({
-        ...l,
-        id: `${l.loja}|${l.mes}|${l.conta}|${l.item}`,
-        nomeLoja: nomeDaLoja(mapaDeLojas, l.loja ?? 0),
-      }))
-      .sort(
-        (a, b) => (a.loja ?? 0) - (b.loja ?? 0) || (a.mes ?? 0) - (b.mes ?? 0) || ordemDoPlano(a, b)
-      )
-  }, [linhasPorc, abaPorc, mapaDeLojas])
-
-  // O período no subtítulo, no Excel e no estado vazio. No Comparativo Anos valem os mesmos
-  // meses do período em todos os anos (pedido do usuário em 11/12/2026).
-  const mesesDoAno = consulta
-    ? [...new Set(mesesDoPeriodo(consulta.periodo).map((k) => k % 100))]
-    : []
-  const textoDosMesesDoAno =
-    mesesDoAno.length >= 12
-      ? 'o ano inteiro'
-      : mesesDoAno.length === 1
-        ? `só ${MESES_CURTOS[mesesDoAno[0] - 1]}`
-        : `${MESES_CURTOS[mesesDoAno[0] - 1]} a ${MESES_CURTOS[mesesDoAno[mesesDoAno.length - 1] - 1]}`
-  const ehAnos = plano === 'desperdicio' && abaDesp === 'anos'
-  const textoDaConsulta = !consulta
-    ? ''
-    : ehAnos
-      ? `Todos os anos, ${textoDosMesesDoAno}`
-      : textoDoPeriodo(consulta.periodo)
-  const periodoDoArquivo = !consulta
-    ? undefined
-    : ehAnos
-      ? undefined
-      : consulta.periodo.de === consulta.periodo.ate
-        ? consulta.periodo.de
-        : `${consulta.periodo.de} a ${consulta.periodo.ate}`
-
-  const abaAtual = plano === 'porcionamento' ? abaPorc : abaDesp
-  const nomeAba = ABAS[plano].find((a) => a.id === abaAtual)?.nome ?? ''
-  const totalDaAba =
-    plano === 'porcionamento'
-      ? abaPorc === 'base'
-        ? linhasBase.length
-        : porcItens.length
-      : despItens.length
-
-  // ── Exportar (padrão 20) ────────────────────────────────────────────────
-
-  const contexto = () => {
-    return `${NOME_PLANO[plano]} · ${textoDaConsulta} · ${rotuloLojas}`
-  }
-  const fixasDoItem = <T extends { conta: string; item: string }>(): ColunaFixa<T>[] => [
-    { titulo: 'Conta', largura: 22, valor: (i) => i.conta },
-    { titulo: 'Item', largura: 40, valor: (i) => i.item },
-  ]
-  async function exportar<T extends { conta: string; item: string }>(
-    itens: T[],
-    colunas: Coluna<T>[]
-  ) {
-    await exportarAba({
-      aba: `${NOME_PLANO[plano]} - ${nomeAba}`,
-      contexto: contexto(),
-      periodo: periodoDoArquivo,
-      fixas: fixasDoItem<T>(),
-      colunas,
-      linhas: itens,
-    })
+  const erro = lojasQuery.error ?? query.error
+  const tentarDeNovo = () => {
+    if (lojasQuery.isError) void lojasQuery.refetch()
+    if (query.isError) void query.refetch()
   }
 
   // ── Telas ───────────────────────────────────────────────────────────────
@@ -282,13 +106,7 @@ export function DashboardPlanoPorcionamentoDesperdicioView() {
     )
   }
 
-  const erro = lojasQuery.error ?? query.error
-  const tentarDeNovo = () => {
-    if (lojasQuery.isError) void lojasQuery.refetch()
-    if (query.isError) void query.refetch()
-  }
-
-  // No lugar da tabela: erro, antes da 1ª consulta (padrão 11: no alto, centrado, py-12).
+  // No lugar da Visão geral: erro, antes da 1ª consulta (padrão 11: no alto, centrado, py-12).
   let aviso: ReactNode = null
   if (erro && !carregando) {
     const handler = (erro as { requisicao?: { handler?: string } }).requisicao?.handler
@@ -326,115 +144,6 @@ export function DashboardPlanoPorcionamentoDesperdicioView() {
     )
   }
 
-  // Sem dado para a consulta: dentro da tabela, com o motivo.
-  const semDado = (
-    <div className="flex justify-center px-4 py-12">
-      <EmptyState
-        icon={ChefHat}
-        title="Nada para mostrar"
-        description={`${rotuloLojas === quantasLojas(lojasDaConsulta.length) ? `As ${rotuloLojas} escolhidas não têm` : `A loja ${rotuloLojas} não tem`} plano de ${NOME_PLANO[plano].toLowerCase()} ${plano === 'desperdicio' && abaDesp === 'anos' ? `em nenhum ano (${textoDosMesesDoAno})` : `em ${consulta ? textoDoPeriodo(consulta.periodo) : ''}`}.${mesesComDado ? ` O plano tem dado de ${textoDoPeriodo(mesesComDado)}.` : ''} Troque o período ou as lojas e consulte de novo.`}
-      />
-    </div>
-  )
-
-  const subtitulo = consulta ? (
-    <span className="tabular-nums">
-      {textoDaConsulta} · {rotuloLojas}
-      {plano === 'desperdicio' && despItens.length > 0 && (
-        <> · {moedaCurta(valorDa(despItens))} jogados fora</>
-      )}
-      {plano === 'porcionamento' && abaPorc === 'consolidado' && porcItens.length > 0 && (
-        <>
-          {' '}
-          · Aproveitamento Real{' '}
-          {formatPct(percentual(somar(porcItens.map((i) => i.somas)), 'real'))}
-        </>
-      )}
-    </span>
-  ) : null
-
-  let tabela: ReactNode
-  if (plano === 'porcionamento' && abaPorc === 'base') {
-    tabela = (
-      <DataReport<LinhaBase>
-        columns={COLUNAS_BASE}
-        data={linhasBase}
-        loading={carregando}
-        title="BD Porcionamento"
-        subtitle={subtitulo}
-        toolbarTourId="dashboard-plano-porcionamento-desperdicio-tabela"
-        getRowId={(l) => l.id}
-        globalSearch
-        searchPlaceholder="Buscar loja, conta ou item…"
-        countNoun="linhas"
-        pageSize={100}
-        mobileLayout="table"
-        calculadora
-        fillHeight={!compacto}
-        fullscreenToggle={false}
-        columnVisibilityToggle
-        conditionalFilters
-        emptyState={semDado}
-        onExport={(visiveis) =>
-          exportarAba<LinhaBase>({
-            aba: `${NOME_PLANO.porcionamento} - BD Porcionamento`,
-            contexto: contexto(),
-            periodo: periodoDoArquivo,
-            fixas: [
-              { titulo: 'Loja', largura: 30, valor: (l) => l.nomeLoja },
-              {
-                titulo: 'Mês',
-                largura: 10,
-                valor: (l) => mesCurto(l.mes ?? 0),
-              },
-              { titulo: 'Conta', largura: 22, valor: (l) => l.conta },
-              { titulo: 'Item', largura: 40, valor: (l) => l.item },
-            ],
-            colunas: COLUNAS_BASE_EXCEL,
-            linhas: visiveis,
-          })
-        }
-      />
-    )
-  } else if (plano === 'porcionamento') {
-    tabela = (
-      <TabelaPorConta<ItemPorcionamento>
-        key={`porc-${abaPorc}`}
-        itens={porcItens}
-        contaDe={(i) => i.conta}
-        nomeDe={(i) => i.item}
-        idDe={(i) => i.item}
-        colunas={colunasPorc}
-        titulo={nomeAba}
-        subtitulo={subtitulo}
-        carregando={carregando}
-        vazio={semDado}
-        onExportar={(itens) => exportar(itens, colunasPorc)}
-        preencher={!compacto}
-        tourId="dashboard-plano-porcionamento-desperdicio-tabela"
-      />
-    )
-  } else {
-    tabela = (
-      <TabelaPorConta<ItemDesperdicio>
-        key={`desp-${abaDesp}`}
-        itens={despItens}
-        contaDe={(i) => i.conta}
-        nomeDe={(i) => i.item}
-        idDe={(i) => i.item}
-        colunas={colunasDesp}
-        titulo={nomeAba}
-        subtitulo={subtitulo}
-        carregando={carregando}
-        vazio={semDado}
-        onExportar={(itens) => exportar(itens, colunasDesp)}
-        preencher={!compacto}
-        largura={280}
-        tourId="dashboard-plano-porcionamento-desperdicio-tabela"
-      />
-    )
-  }
-
   return (
     <WidthFrame
       // O canto entre as duas barras: a `custom-scrollbar` do SDK não o pinta e, no tema escuro,
@@ -444,7 +153,7 @@ export function DashboardPlanoPorcionamentoDesperdicioView() {
       data-tour="dashboard-plano-porcionamento-desperdicio-frame"
     >
       {/* No celular a página tem UMA rolagem só (esta div) e a lista cresce com o conteúdo.
-          No computador só o corpo da tabela rola por dentro (fillHeight). */}
+          No computador rola a Visão geral; a tabela de cada cartão abre em tela cheia. */}
       <div
         ref={setArea}
         className={cn(
@@ -478,138 +187,21 @@ export function DashboardPlanoPorcionamentoDesperdicioView() {
           tituloExtra={<TourReplayButton onClick={replayTour} />}
         />
 
-        {aviso ?? (
-          <div
-            className={cn(
-              'flex flex-col animate-in fade-in duration-fast',
-              compacto ? 'shrink-0' : 'min-h-0 flex-1'
-            )}
-            data-tour="dashboard-plano-porcionamento-desperdicio-tabela-area"
-          >
-            {tabela}
-          </div>
-        )}
-
-        {/* As visões do plano embaixo da tabela (padrão 7), como o SDK entrega. */}
-        <div className="shrink-0" data-tour="dashboard-plano-porcionamento-desperdicio-abas">
-          <GridTabsBar
-            tabs={ABAS[plano].map((a) => ({ id: a.id, label: a.nome }))}
-            activeId={abaAtual}
-            onChange={(id) =>
-              plano === 'porcionamento'
-                ? setAbaPorc(id as VisaoPorcionamento)
-                : setAbaDesp(id as VisaoDesperdicio)
-            }
-            totalRegistros={consulta ? totalDaAba : 0}
-            itensAlterados={0}
-          />
-        </div>
+        {aviso ??
+          (consulta && (
+            <AbaVisaoGeral
+              key={plano}
+              consulta={consulta}
+              plano={plano}
+              q={query}
+              modo={modo}
+              onModo={setModo}
+              mapaDeLojas={mapaDeLojas}
+              compacto={compacto}
+              comTour
+            />
+          ))}
       </div>
     </WidthFrame>
   )
 }
-
-// ── BD Porcionamento: a lista plana ───────────────────────────────────────
-
-// As colunas do Superset (Loja, Mês, Conta, Item, Atributo, %, Kg, R$), com os números de R1 e
-// R2: o % é o Kg ÷ liberado, o Liberado entra para conferir a conta e o R$ traz o Preço de
-// Compra e o Preço Real do Kg (pedido do usuário em 14/12/2026).
-
-const tp = TEXTO_PORCIONAMENTO
-
-const COLUNAS_BASE_EXCEL: Coluna<LinhaBase>[] = [
-  {
-    id: 'atributo',
-    titulo: 'Atributo',
-    nome: 'Atributo',
-    dica: 'O atributo da linha: o Aproveitamento Real, como no Comparativo.',
-    formato: 'texto',
-    item: () => tp.real.nome,
-  },
-  {
-    id: 'pct',
-    titulo: '%',
-    nome: `${tp.real.nome} (%)`,
-    dica: `${tp.real.nome} em %. Conta: Kg ÷ Liberado (Kg).`,
-    formato: 'pct',
-    item: (l) => percentual(l, 'real'),
-  },
-  {
-    id: 'kg',
-    titulo: 'Kg',
-    nome: `${tp.real.nome} (Kg)`,
-    dica: tp.real.dica,
-    formato: 'kg',
-    item: (l) => l.real,
-  },
-  {
-    id: 'liberado',
-    titulo: 'Liberado (Kg)',
-    nome: `${tp.liberado.nome} (Kg)`,
-    dica: tp.liberado.dica,
-    formato: 'kg',
-    item: (l) => l.liberado,
-  },
-  {
-    id: 'compra',
-    titulo: 'Preço de Compra (R$/Kg)',
-    nome: `${tp.compra.nome} (R$)`,
-    dica: tp.compra.dica,
-    formato: 'moeda',
-    item: (l) => precoCompra(l),
-  },
-  {
-    id: 'precoReal',
-    titulo: 'Preço Real (R$/Kg)',
-    nome: `${tp.precoReal.nome} (R$)`,
-    dica: tp.precoReal.dica,
-    formato: 'moeda',
-    item: (l) => precoReal(l),
-  },
-]
-
-const CALCULADORA_BASE = {
-  pct: 'percentual',
-  kg: 'numero',
-  moeda: 'moeda',
-  qtd: 'numero',
-  texto: false,
-} as const
-
-const texto = (
-  id: 'nomeLoja' | 'conta' | 'item',
-  titulo: string,
-  dica: string
-): ColumnDef<LinhaBase, unknown> => ({
-  id,
-  accessorKey: id,
-  header: comDica(titulo, dica),
-  meta: { label: titulo, calculadora: false, ...(id === 'nomeLoja' ? { mobile: 'primary' } : {}) },
-  cell: ({ getValue }) => <span className="whitespace-nowrap">{getValue() as string}</span>,
-})
-
-const COLUNAS_BASE: ColumnDef<LinhaBase, unknown>[] = [
-  texto('nomeLoja', 'Loja', 'A loja do lançamento.'),
-  {
-    id: 'mes',
-    accessorKey: 'mes',
-    header: comDica('Mês', 'O mês do lançamento.'),
-    meta: { label: 'Mês', calculadora: false },
-    cell: ({ row }) => (
-      <span className="whitespace-nowrap tabular-nums">{mesCurto(row.original.mes ?? 0)}</span>
-    ),
-  },
-  texto('conta', 'Conta', 'O grupo do item no plano (1 CARNES, 2 PEIXES…).'),
-  texto('item', 'Item', 'O item porcionado, com o número do plano.'),
-  ...COLUNAS_BASE_EXCEL.map<ColumnDef<LinhaBase, unknown>>((c) => ({
-    id: c.id,
-    accessorFn: (l) => c.item(l),
-    header: comDica(c.titulo, c.dica),
-    meta: { label: c.nome, calculadora: CALCULADORA_BASE[c.formato] },
-    cell: ({ row }) => (
-      <span className="whitespace-nowrap tabular-nums">
-        {formatar(c.formato, c.item(row.original))}
-      </span>
-    ),
-  })),
-]

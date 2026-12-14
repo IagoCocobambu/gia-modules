@@ -7,10 +7,14 @@ import type {
   Consulta,
   DesperdicioResposta,
   LojasResposta,
+  ModoDeComparacao,
   PorcionamentoResposta,
   VisaoDesperdicio,
+  VisaoGeralResposta,
   VisaoPorcionamento,
+  Plano,
 } from '../types'
+import { janelaDeComparacao } from '../visao-geral'
 
 // `call(...)` chaveia o transporte sozinho: em dev bate no runner do `gia dev`
 // (src/server/*.ts no Node); em prod, na Edge Function gerada pelo `gia pack`.
@@ -129,6 +133,40 @@ export function useDesperdicio(consulta: Consulta | null, visao: VisaoDesperdici
         visao,
       }),
     enabled: ativa && consulta !== null,
+    staleTime: Infinity,
+    gcTime: 30 * 60_000,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    retry: false,
+  })
+}
+
+/**
+ * A Visão geral de um plano (handler `visao-geral`): o período e a janela da comparação numa
+ * chamada só. Como as visões, é uma FOTO do clique em Consultar; trocar o "Comparar com" busca
+ * de novo (a outra janela).
+ */
+export function useVisaoGeral(consulta: Consulta | null, plano: Plano, modo: ModoDeComparacao) {
+  const comparacao = consulta ? janelaDeComparacao(consulta.periodo, modo) : null
+  return useQuery({
+    queryKey: [
+      CHAVE,
+      'visao-geral',
+      plano,
+      consulta?.periodo.de,
+      consulta?.periodo.ate,
+      comparacao?.de,
+      comparacao?.ate,
+      consulta?.lojas.join(','),
+    ],
+    queryFn: () =>
+      server.call<VisaoGeralResposta>('visao-geral', {
+        plano,
+        periodo: consulta!.periodo,
+        comparacao,
+        lojas: consulta!.lojas,
+      }),
+    enabled: consulta !== null,
     staleTime: Infinity,
     gcTime: 30 * 60_000,
     refetchOnWindowFocus: false,

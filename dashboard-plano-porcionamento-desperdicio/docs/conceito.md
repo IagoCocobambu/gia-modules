@@ -201,3 +201,52 @@ Os que valem para este módulo e já foram abertos por outros:
 - [x] Filtros: ano + lojas (11/12/2026).
 - [x] R7, R8 e R10 (11/12/2026).
 - [ ] Suposições que restam: R9 (custo médio), perfis de uso, celular, outliers mostrados como vêm, PDF fora.
+
+## 11. Padrão dos dashboards (14/12/2026)
+
+Pedido do usuário: deixar o módulo no mesmo esquema do Dashboard de Contas, do Plano de Adega e
+do Dashboard de Manutenção. As tabelas viram gráficos, e o `DataReport` aparece quando o gráfico
+é expandido (o `CartaoPainel` do `dashboard-preco`: tela cheia com o gráfico no alto e a tabela
+completa embaixo).
+
+Propostas com dados reais (jan–nov/2026 × jan–nov/2025, todas as lojas menos a 999) em
+`docs/artefatos/visao-geral-propostas.html`:
+
+- **A — como o modelo** (recomendada). O plano fica na barra de filtros. Abas em cima: Visão
+  geral, Comparativos e Por índice. A Visão geral tem 4 números com a variação contra o ano
+  anterior (mesma loja, mesmo mês) e os cartões de Evolução, Composição e Desempenho das lojas.
+  Cada visão de hoje abre em tela cheia a partir de um cartão (o mapa está no artefato).
+  Comparativos e Por índice vêm em fases, como na Manutenção.
+- **B** — só a Visão geral de A, sem as abas Comparativos e Por índice.
+- **C** — os dois planos na mesma Visão geral, sem o seletor de plano.
+- **D** — um cartão por visão de hoje, com o mesmo nome.
+- **E** — painel compacto, com 6 números, 2 cartões e um menu de tabelas.
+
+Números propostos para os cartões (jan–nov/2026):
+
+- **Porcionamento**: Aproveitamento real 77,18% (+0,47 p.p.), Aproveitamento global 79,78%
+  (+0,63 p.p.), Kg liberado 1.038,3 t (+6,0%), Preço real do Kg R$ 80,06 (+20,7%). As variações
+  comparam só os 597 loja-mês pareados de 812.
+- **Desperdícios**: Valor desperdiçado R$ 6,13 mi (−45,1% pareado; mar/2025 tem R$ 3,28 mi
+  lançados num mês só), por loja e por mês R$ 6 mil, 410 itens com perda, 91 lojas.
+
+As contas R1–R10 não mudam.
+
+**Escolha do usuário (14/12/2026):** proposta **A** (como o modelo) e **Visão geral primeiro**.
+As abas Comparativos e Por índice vêm depois, cada uma com a sua rodada de propostas. Feito na
+0.1.0:
+
+- a barra de abas de baixo (`GridTabsBar`) saiu; depois de consultar, a tela mostra a **Visão
+  geral** do plano escolhido (`AbaVisaoGeral.tsx`), sem abas em cima enquanto só ela existe;
+- os números e os cartões vêm do handler `visao-geral` (uma chamada com o período e a janela da
+  comparação; as contas em `src/visao-geral.ts`);
+- cada cartão abre em tela cheia (`CartaoPainel`) com a tabela de antes (`TabelaDaVisao.tsx`, a
+  mesma busca por visão, montada só na tela cheia) ou com uma lista simples (`TabelaPlana.tsx`:
+  o preço por loja e os itens que mais pesam);
+- os gráficos e o cartão são cópias do Dashboard de Manutenção / Preço (padrão 16, Q-01 do
+  `plano-adega`); a comparação em colunas usa a cor apagada (a recessiva some no tema escuro);
+- "Kg liberado" não tem cor neutra no `CartaoKpi` (só `maior`/`menor`): subir fica verde;
+- "Lojas com perda" não tem seta (mais lojas lançando não é melhor nem pior): mostra quantas
+  lançaram na comparação;
+- "Por loja, por mês" compara a média de todos os loja-mês das duas janelas (com o par, a
+  variação seria a mesma do valor).

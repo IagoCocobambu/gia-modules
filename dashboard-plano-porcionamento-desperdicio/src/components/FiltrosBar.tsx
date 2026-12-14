@@ -160,7 +160,7 @@ export function FiltrosBar({
   // Botão desativado não recebe o mouse: a dica fica num invólucro focável.
   const consultar =
     semAlteracao && !consultando ? (
-      <Dica content="O período e as lojas não mudaram desde a última consulta. Para buscar de novo, use o botão de atualizar da tabela.">
+      <Dica content="O período e as lojas não mudaram desde a última consulta. Para buscar de novo, use o botão de atualizar, ao lado de Comparar com.">
         <span
           tabIndex={0}
           className={cn(

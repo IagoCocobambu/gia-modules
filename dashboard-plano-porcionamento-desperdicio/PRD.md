@@ -99,23 +99,35 @@ No formato do Superset (pedido do usuário em 14/12/2026, para comparar os dados
 
 Conta e Item em duas colunas fixas, uma linha por item, o nome da conta só na 1ª linha dela e
 sem linha de total da conta (formato do Superset, 14/12/2026), busca no nome do item e da conta, dica em cada título com o que mostra e a conta (padrão 25),
-tudo alinhado à esquerda (padrão 21). Abas embaixo (`GridTabsBar`, padrão 7) com o total de itens.
+tudo alinhado à esquerda (padrão 21). Desde 14/12/2026 a tabela abre na **tela cheia** de um cartão da
+Visão geral (RF-6), não mais nas abas de baixo.
+
+### RF-6: Visão geral (14/12/2026, conceito §11, proposta A)
+
+Depois de consultar, a Visão geral do plano, no modelo dos Dashboards de Contas, Preço e
+Manutenção: **Desempenho geral** (4 números com a variação contra o ano anterior ou o período
+anterior, na mesma loja e no mesmo mês, e o risquinho do mês a mês), **Evolução**, **Composição** e
+**Desempenho das lojas**, em cartões de gráfico. Cada cartão expande em tela cheia com o gráfico
+no alto e a tabela completa embaixo (as oito visões de RF-3, mais o preço por loja e os itens que
+mais pesam). Handler `visao-geral`. Abas Comparativos e Por índice: próximas fases.
 
 ### RF-5: Exportar
 
-Excel da aba aberta (uma linha por item, com a conta numa coluna; valores numéricos com formato
+Excel da tabela aberta na tela cheia (uma linha por item, com a conta numa coluna; valores numéricos com formato
 de Kg, % e R$), com a permissão `.ler` (padrão 20).
 
 ## 4. Telas e fluxos (obrigatório)
 
 ### 4.1 Mapa de telas
 
-Uma tela (`/dashboard-plano-porcionamento-desperdicio`): barra de filtros → tabela → barra de
-abas. Desenho escolhido: proposta **A** de `docs/artefatos/estrutura-propostas.html`.
+Uma tela (`/dashboard-plano-porcionamento-desperdicio`): barra de filtros → Visão geral (números
+e cartões; cada cartão abre em tela cheia com a tabela). Desenho: proposta **A** de
+`docs/artefatos/estrutura-propostas.html` (os dois planos e as oito visões) e proposta **A** de
+`docs/artefatos/visao-geral-propostas.html` (a Visão geral, 14/12/2026).
 
 ### 4.2 Fluxos principais
 
-Filtros → Consultar → tabela da aba aberta → troca de aba (busca só a aba nova) → Exportar.
+Filtros → Consultar → Visão geral (Comparar com) → expandir um cartão → tabela completa (busca só ela) → Exportar.
 
 ### 4.3 Wireframes / Mockups
 
@@ -182,12 +194,20 @@ Detalhe e confirmações em `docs/conceito.md` §5.
       depois de consultar; Consultar sempre dentro da barra (padrão 19). Tema claro e escuro.
 - [x] Dica em cada título de coluna e seção “O que é cada coluna” na FAQ (padrão 25).
 - [x] FAQ e tour sem menção ao sistema anterior (padrão 4).
+- [x] Visão geral (14/12/2026, gia dev): handler `visao-geral` com a rede, jan–nov/2026 contra
+      jan–nov/2025, em 1,6 s (porcionamento) e 1,8 s (desperdício); Aproveitamento Real 77,18% e
+      R$ 6,13 mi, os mesmos das visões; variação só nos loja-mês com par.
+- [x] Cada cartão abre a tela cheia com a tabela dele (ex.: Desperdício por conta → Plano
+      Consolidado, 410 linhas); a tabela só é buscada ao abrir.
+- [x] Visão geral sem rolagem lateral em 1440, 1280, 1024, 900, 820, 768, 640 e 390 px; claro e
+      escuro.
 - [ ] Na homologação: a mesma conferência de números com uma loja e com a rede.
 
 ## 8. Fora de escopo
 
-Gravar ou editar o plano (é do sistema de lançamento), gráficos (o painel de origem só tem
-tabelas), PDF, cards de totais (padrão 3: o painel de origem não tem totais).
+Gravar ou editar o plano (é do sistema de lançamento), PDF, cards de totais do padrão 3 (os
+números do topo da Visão geral fazem esse papel, como nos outros dashboards de plano). As abas
+Comparativos e Por índice ficam para as próximas fases (conceito §11).
 
 ## 9. Métricas / Telemetria
 
@@ -222,8 +242,9 @@ Não há telemetria própria.
 
 ## 12. Insumo pra FAQ (obrigatório)
 
-Plano, lojas (busca, Por região, a 999 fora do “Selecionar todas”) e período; Consultar; as abas
-embaixo e o contador Total; contas e itens (abrir e fechar, busca); como as contas são feitas
+Plano, lojas (busca, Por região, a 999 fora do “Selecionar todas”) e período; Consultar; a Visão
+geral (os números do topo e a conta de cada um, Comparar com, a tela cheia de cada cartão e a
+tabela de cada um); contas e itens (abrir e fechar, busca); como as contas são feitas
 (% pela soma dos Kg, Aproveitamento Real e Global, Preço de Compra ponderado e Preço Real, valor
 do desperdício em todas as categorias, só R$ na conta, menor/média/maior perda); o que é cada
 coluna; Exportar; celular (filtros recolhem, sem dicas); por que uma pessoa vê só as lojas dela
@@ -231,7 +252,8 @@ e outra a rede inteira.
 
 ## 13. Insumo pra Tour (obrigatório)
 
-Plano → lojas → período → tabela (contas e itens, dicas, Exportar) → abas embaixo da tabela.
+Plano → lojas → período → Consultar → os quatro números → Evolução → Composição → Desempenho das
+lojas (e a tela cheia com a tabela).
 
 ## 14. Histórico
 
@@ -239,3 +261,9 @@ Plano → lojas → período → tabela (contas e itens, dicas, Exportar) → ab
 
 As 8 visões do Superset em dois planos (estrutura A), com as contas corrigidas (R1, R2, R6, R7,
 R8, R10 do `docs/conceito.md`).
+
+### 2026-12-14 — Visão geral
+
+A tela passa ao modelo dos dashboards de plano (proposta A de
+`docs/artefatos/visao-geral-propostas.html`): números do topo e cartões de gráfico; as tabelas
+abrem na tela cheia de cada cartão. Comparativos e Por índice: próximas fases.
