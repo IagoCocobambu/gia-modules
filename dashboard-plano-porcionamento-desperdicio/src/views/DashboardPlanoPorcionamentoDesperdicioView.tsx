@@ -1,10 +1,9 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import { ChefHat, Lock, Ruler } from 'lucide-react'
+import { ChefHat, Lock } from 'lucide-react'
 import {
   DataReport,
   EmptyState,
   GridTabsBar,
-  Select,
   Spinner,
   TourReplayButton,
   WidthFrame,
@@ -29,23 +28,22 @@ import {
   colunasPorcionamentoIndividual,
   itensDoDesperdicio,
   itensDoPorcionamento,
-  MEDIDAS_INDIVIDUAL,
   ordemDoPlano,
   valorDa,
   type ItemDesperdicio,
   type ItemPorcionamento,
-  type MedidaIndividual,
 } from '../colunas'
 import { TabelaPorConta, type Coluna } from '../components/TabelaPorConta'
-import { comDica } from '../titulos'
+import { comDica, formatar } from '../titulos'
 import { FiltrosBar } from '../components/FiltrosBar'
 import { MensagemErro } from '../components/MensagemErro'
 import { exportarAba, type ColunaFixa } from '../exportar'
 import {
   ABAS,
   ehDeTeste,
-  formatKg,
   formatPct,
+  precoCompra,
+  precoReal,
   mesCurto,
   mesesDoPeriodo,
   MESES_CURTOS,
@@ -57,7 +55,6 @@ import {
   percentual,
   quantasLojas,
   somar,
-  TEXTO_PCT,
   TEXTO_PORCIONAMENTO,
 } from '../helpers'
 import { useLargura } from '../hooks/use-largura'
@@ -100,7 +97,6 @@ export function DashboardPlanoPorcionamentoDesperdicioView() {
   const [plano, setPlano] = useState<Plano>('porcionamento')
   const [abaPorc, setAbaPorc] = useState<VisaoPorcionamento>('consolidado')
   const [abaDesp, setAbaDesp] = useState<VisaoDesperdicio>('consolidado')
-  const [medida, setMedida] = useState<MedidaIndividual>('real')
 
   // O RASCUNHO da barra (período e lojas) e a CONSULTA (a foto do clique em Consultar).
   // O período abre de janeiro até o mês corrente, como os outros dashboards de plano.
@@ -179,13 +175,12 @@ export function DashboardPlanoPorcionamentoDesperdicioView() {
   const lojasComDado = (c: number[]) => c.map((n) => ({ numero: n, nome: nomeLoja(n) }))
 
   const colunasPorc = useMemo<Coluna<ItemPorcionamento>[]>(() => {
-    if (abaPorc === 'individual')
-      return colunasPorcionamentoIndividual(medida, chaves(linhasPorc, 'mes'))
+    if (abaPorc === 'individual') return colunasPorcionamentoIndividual(chaves(linhasPorc, 'mes'))
     if (abaPorc === 'comparativo')
       return colunasPorcionamentoComparativo(lojasComDado(chaves(linhasPorc, 'loja')))
     return colunasPorcionamentoConsolidado()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [abaPorc, medida, linhasPorc, mapaDeLojas])
+  }, [abaPorc, linhasPorc, mapaDeLojas])
 
   const colunasDesp = useMemo<Coluna<ItemDesperdicio>[]>(() => {
     if (abaDesp === 'individual') return colunasDesperdicioIndividual(chaves(linhasDesp, 'mes'))
@@ -246,7 +241,7 @@ export function DashboardPlanoPorcionamentoDesperdicioView() {
   // ── Exportar (padrão 20) ────────────────────────────────────────────────
 
   const contexto = () => {
-    return `${NOME_PLANO[plano]} · ${textoDaConsulta} · ${rotuloLojas}${plano === 'porcionamento' && abaPorc === 'individual' ? ` · ${MEDIDAS_INDIVIDUAL.find((m) => m.id === medida)?.nome}` : ''}`
+    return `${NOME_PLANO[plano]} · ${textoDaConsulta} · ${rotuloLojas}`
   }
   const fixasDoItem = <T extends { conta: string; item: string }>(): ColunaFixa<T>[] => [
     { titulo: 'Conta', largura: 22, valor: (i) => i.conta },
@@ -358,32 +353,6 @@ export function DashboardPlanoPorcionamentoDesperdicioView() {
     </span>
   ) : null
 
-  const seletorMedida = (
-    <div
-      className="w-full min-w-0 sm:w-72"
-      data-tour="dashboard-plano-porcionamento-desperdicio-medida"
-    >
-      <Select value={medida} onValueChange={(v) => setMedida(v as MedidaIndividual)}>
-        <Select.Trigger className="h-9 w-full [@media(hover:none)]:h-11" aria-label="Medida">
-          <span className="flex min-w-0 items-center gap-1.5 truncate">
-            <Ruler className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
-            <span className="text-muted-foreground">Medida:</span>
-            <span className="truncate">
-              {MEDIDAS_INDIVIDUAL.find((m) => m.id === medida)?.nome}
-            </span>
-          </span>
-        </Select.Trigger>
-        <Select.Content>
-          {MEDIDAS_INDIVIDUAL.map((m) => (
-            <Select.Item key={m.id} value={m.id}>
-              {m.nome}
-            </Select.Item>
-          ))}
-        </Select.Content>
-      </Select>
-    </div>
-  )
-
   let tabela: ReactNode
   if (plano === 'porcionamento' && abaPorc === 'base') {
     tabela = (
@@ -438,7 +407,6 @@ export function DashboardPlanoPorcionamentoDesperdicioView() {
         colunas={colunasPorc}
         titulo={nomeAba}
         subtitulo={subtitulo}
-        acoes={abaPorc === 'individual' ? seletorMedida : undefined}
         carregando={carregando}
         vazio={semDado}
         onExportar={(itens) => exportar(itens, colunasPorc)}
@@ -461,7 +429,7 @@ export function DashboardPlanoPorcionamentoDesperdicioView() {
         vazio={semDado}
         onExportar={(itens) => exportar(itens, colunasDesp)}
         preencher={!compacto}
-        largura={340}
+        largura={280}
         tourId="dashboard-plano-porcionamento-desperdicio-tabela"
       />
     )
@@ -543,9 +511,37 @@ export function DashboardPlanoPorcionamentoDesperdicioView() {
 
 // ── BD Porcionamento: a lista plana ───────────────────────────────────────
 
+// As colunas do Superset (Loja, Mês, Conta, Item, Atributo, %, Kg, R$), com os números de R1 e
+// R2: o % é o Kg ÷ liberado, o Liberado entra para conferir a conta e o R$ traz o Preço de
+// Compra e o Preço Real do Kg (pedido do usuário em 14/12/2026).
+
 const tp = TEXTO_PORCIONAMENTO
 
 const COLUNAS_BASE_EXCEL: Coluna<LinhaBase>[] = [
+  {
+    id: 'atributo',
+    titulo: 'Atributo',
+    nome: 'Atributo',
+    dica: 'O atributo da linha: o Aproveitamento Real, como no Comparativo.',
+    formato: 'texto',
+    item: () => tp.real.nome,
+  },
+  {
+    id: 'pct',
+    titulo: '%',
+    nome: `${tp.real.nome} (%)`,
+    dica: `${tp.real.nome} em %. Conta: Kg ÷ Liberado (Kg).`,
+    formato: 'pct',
+    item: (l) => percentual(l, 'real'),
+  },
+  {
+    id: 'kg',
+    titulo: 'Kg',
+    nome: `${tp.real.nome} (Kg)`,
+    dica: tp.real.dica,
+    formato: 'kg',
+    item: (l) => l.real,
+  },
   {
     id: 'liberado',
     titulo: 'Liberado (Kg)',
@@ -555,31 +551,45 @@ const COLUNAS_BASE_EXCEL: Coluna<LinhaBase>[] = [
     item: (l) => l.liberado,
   },
   {
-    id: 'real',
-    titulo: 'Aprov. Real (Kg)',
-    nome: `${tp.real.nome} (Kg)`,
-    dica: tp.real.dica,
-    formato: 'kg',
-    item: (l) => l.real,
+    id: 'compra',
+    titulo: 'Preço de Compra (R$/Kg)',
+    nome: `${tp.compra.nome} (R$)`,
+    dica: tp.compra.dica,
+    formato: 'moeda',
+    item: (l) => precoCompra(l),
   },
   {
-    id: 'pct',
-    titulo: 'Aprov. Real (%)',
-    nome: `${tp.real.nome} (%)`,
-    dica: `${tp.real.nome} em %. ${TEXTO_PCT}`,
-    formato: 'pct',
-    item: (l) => percentual(l, 'real'),
+    id: 'precoReal',
+    titulo: 'Preço Real (R$/Kg)',
+    nome: `${tp.precoReal.nome} (R$)`,
+    dica: tp.precoReal.dica,
+    formato: 'moeda',
+    item: (l) => precoReal(l),
   },
 ]
 
+const CALCULADORA_BASE = {
+  pct: 'percentual',
+  kg: 'numero',
+  moeda: 'moeda',
+  qtd: 'numero',
+  texto: false,
+} as const
+
+const texto = (
+  id: 'nomeLoja' | 'conta' | 'item',
+  titulo: string,
+  dica: string
+): ColumnDef<LinhaBase, unknown> => ({
+  id,
+  accessorKey: id,
+  header: comDica(titulo, dica),
+  meta: { label: titulo, calculadora: false, ...(id === 'nomeLoja' ? { mobile: 'primary' } : {}) },
+  cell: ({ getValue }) => <span className="whitespace-nowrap">{getValue() as string}</span>,
+})
+
 const COLUNAS_BASE: ColumnDef<LinhaBase, unknown>[] = [
-  {
-    id: 'loja',
-    accessorKey: 'nomeLoja',
-    header: comDica('Loja', 'A loja do lançamento.'),
-    meta: { label: 'Loja', calculadora: false, mobile: 'primary' },
-    cell: ({ getValue }) => <span className="whitespace-nowrap">{getValue() as string}</span>,
-  },
+  texto('nomeLoja', 'Loja', 'A loja do lançamento.'),
   {
     id: 'mes',
     accessorKey: 'mes',
@@ -589,44 +599,17 @@ const COLUNAS_BASE: ColumnDef<LinhaBase, unknown>[] = [
       <span className="whitespace-nowrap tabular-nums">{mesCurto(row.original.mes ?? 0)}</span>
     ),
   },
-  {
-    id: 'conta',
-    accessorKey: 'conta',
-    header: comDica('Conta', 'O grupo do item no plano (1 CARNES, 2 PEIXES…).'),
-    meta: { label: 'Conta', calculadora: false },
-    cell: ({ getValue }) => <span className="whitespace-nowrap">{getValue() as string}</span>,
-  },
-  {
-    id: 'item',
-    accessorKey: 'item',
-    header: comDica('Item', 'O item porcionado, com o número do plano.'),
-    meta: { label: 'Item', calculadora: false },
-    cell: ({ getValue }) => <span className="whitespace-nowrap">{getValue() as string}</span>,
-  },
-  {
-    id: 'liberado',
-    accessorKey: 'liberado',
-    header: comDica('Liberado (Kg)', tp.liberado.dica),
-    meta: { label: `${tp.liberado.nome} (Kg)`, calculadora: 'numero' },
-    cell: ({ row }) => <span className="tabular-nums">{formatKg(row.original.liberado)}</span>,
-  },
-  {
-    id: 'real',
-    accessorKey: 'real',
-    header: comDica('Aprov. Real (Kg)', tp.real.dica),
-    meta: { label: `${tp.real.nome} (Kg)`, calculadora: 'numero' },
-    cell: ({ row }) => <span className="tabular-nums">{formatKg(row.original.real)}</span>,
-  },
-  {
-    id: 'pct',
-    accessorFn: (l) => percentual(l, 'real'),
-    header: comDica(
-      'Aprov. Real (%)',
-      `${tp.real.nome} em %. Conta: Aprov. Real (Kg) ÷ Liberado (Kg).`
-    ),
-    meta: { label: `${tp.real.nome} (%)`, calculadora: 'percentual' },
+  texto('conta', 'Conta', 'O grupo do item no plano (1 CARNES, 2 PEIXES…).'),
+  texto('item', 'Item', 'O item porcionado, com o número do plano.'),
+  ...COLUNAS_BASE_EXCEL.map<ColumnDef<LinhaBase, unknown>>((c) => ({
+    id: c.id,
+    accessorFn: (l) => c.item(l),
+    header: comDica(c.titulo, c.dica),
+    meta: { label: c.nome, calculadora: CALCULADORA_BASE[c.formato] },
     cell: ({ row }) => (
-      <span className="tabular-nums">{formatPct(percentual(row.original, 'real'))}</span>
+      <span className="whitespace-nowrap tabular-nums">
+        {formatar(c.formato, c.item(row.original))}
+      </span>
     ),
-  },
+  })),
 ]

@@ -277,9 +277,3 @@ export function quantosItens(n: number): string {
 export function nomeDaLoja(lojas: ReadonlyMap<number, LojaDoPlano>, numero: number): string {
   return lojas.get(numero)?.nome ?? String(numero).padStart(2, '0')
 }
-
-/** Nome curto para o título de coluna: `01.CB GOIANIA` → `01 · GOIANIA`. */
-export function nomeCurtoDaLoja(nome: string): string {
-  const m = /^\s*(\d+)\s*\.\s*(?:CB\s+)?(.*)$/i.exec(nome)
-  return m ? `${m[1].padStart(2, '0')} ${m[2]}` : nome
-}

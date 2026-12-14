@@ -37,9 +37,8 @@ Cada plano tem quatro visões, nas abas da barra **embaixo** da tabela. À direi
 contador **Total** diz quantos itens (ou linhas) a aba mostra. Só a aba aberta é buscada; ao
 voltar a uma aba já vista, ela aparece na hora.
 
-- **Porcionamento**: **Plano Consolidado** (o período inteiro), **Plano Individual** (uma medida
-  mês a mês — escolha a medida no seletor **Medida**, na barra da tabela), **Plano
-  Comparativo** (o Aproveitamento Real em % e Kg, loja a loja) e **BD Porcionamento** (a lista
+- **Porcionamento**: **Plano Consolidado** (o período inteiro), **Plano Individual** (todos os
+  percentuais, Kg e preços, mês a mês), **Plano Comparativo** (o Aproveitamento Real em % e Kg, loja a loja) e **BD Porcionamento** (a lista
   por loja, mês e item, para buscar, filtrar e exportar).
 - **Desperdícios**: **Plano Consolidado** (o período, com a menor, a média e a maior perda entre
   as lojas), **Plano Individual** (mês a mês), **Comparativo Anos** (todos os anos com dado, lado
@@ -48,9 +47,10 @@ voltar a uma aba já vista, ela aparece na hora.
 
 ## Contas e itens
 
-As tabelas mostram cada **conta** (1 CARNES, 2 PEIXES…) com os itens embaixo. Clique na conta
-(ou na seta) para fechar ou abrir os itens; **Fechar todas** / **Abrir todas** fazem o mesmo
-com todas. A busca da tabela procura no nome do item e da conta e abre as contas com resultado.
+As tabelas têm uma linha por **item**, com a **Conta** (1 CARNES, 2 PEIXES…) e o **Item** nas
+duas primeiras colunas, que ficam paradas quando você rola para o lado. O nome da conta aparece
+na primeira linha dela, e os itens seguem na ordem do plano. Não há linha de total da conta. A
+busca da tabela procura no nome do item e da conta.
       `,
     },
     {
@@ -61,8 +61,7 @@ com todas. A busca da tabela procura no nome do item e da conta e abre as contas
 
 O percentual de uma linha que junta várias lojas ou meses é **a soma do Kg ÷ a soma do Kg
 liberado**. Ele nunca é a soma (nem a média simples) dos percentuais de cada loja: uma loja que
-porcionou 10 Kg não pesa o mesmo que uma que porcionou 10 toneladas. Na linha da **conta**, o
-percentual junta todos os itens dela do mesmo jeito.
+porcionou 10 Kg não pesa o mesmo que uma que porcionou 10 toneladas.
 
 - **Aproveitamento Real** = Rendimento Nobre + Rendimento Secundário.
 - **Aproveitamento Global** = Aproveitamento Real + Rendimento Subproduto.
@@ -78,8 +77,8 @@ percentual junta todos os itens dela do mesmo jeito.
 
 - **Valor** = quantidade jogada fora × custo da unidade, em **todas as categorias**
   (DESPERDÍCIO, INSUMO, ITEM DE PRODUÇÃO, SOBREMESA).
-- Na linha da **conta**, só o **valor em R$** é somado: a conta junta itens em medidas
-  diferentes (Kg, litro, unidade, fatia), e somar as quantidades não faria sentido.
+- A quantidade de cada item está na medida dele (Kg, litro, unidade, fatia). Por isso o resumo ao
+  lado do título soma só o **valor em R$**.
 - **Menor perda**, **Perda média** e **Maior perda** são calculadas entre as lojas da consulta
   que perderam algo do item, **no período escolhido**. A média é o total do item ÷ essas lojas.
 - Os valores aparecem como estão lançados no plano: um mês com valor muito acima dos outros
@@ -96,8 +95,14 @@ ${linhas(TEXTO_PORCIONAMENTO)}
 
 Os percentuais: ${TEXTO_PCT}
 
-No **Plano Individual**, cada mês mostra a medida escolhida em Kg e em % (os preços, em R$/Kg).
-No **Plano Comparativo**, cada loja mostra o Aproveitamento Real em % e em Kg.
+No **Plano Consolidado**, as colunas vêm em três blocos: **%** (os percentuais), **Kg** (as
+quantidades, com a Quantidade Liberada) e **R$** (o Preço de Compra e o Preço Real do Kg). No
+**Plano Individual**, cada mês traz os mesmos atributos, um ao lado do outro: Aprov. Global (%)
+e (Kg), Aprov. Real (%) e (Kg), Liberado (Kg), os três rendimentos em % e Kg e os dois preços. O
+nome do mês fica no meio do bloco dele; o menu de colunas (o botão de colunas da barra) mostra o
+mês de cada coluna. No **Plano Comparativo**, cada loja mostra o Aproveitamento Real em % e em
+Kg. No **BD Porcionamento**, cada linha é uma loja, um mês e um item, com o Atributo
+(Aproveitamento Real), o %, o Kg, o Liberado e os dois preços.
 
 ## Desperdícios
 
@@ -118,7 +123,7 @@ Passe o mouse no título de uma coluna para ver o mesmo texto na tela.
 
 O botão **Exportar** da barra da tabela baixa a aba aberta em Excel: uma linha por item, com a
 conta numa coluna (para filtrar e somar no Excel) e as mesmas colunas da tela. Ele leva os
-itens da **busca** da tabela, de todas as contas (abertas e fechadas). No **BD Porcionamento**,
+itens da **busca** da tabela. No **BD Porcionamento**,
 leva as linhas que os filtros da tabela deixam. O Excel sai com a mesma permissão de ver a
 tela.
       `,
@@ -149,12 +154,8 @@ No celular não aparecem as dicas dos títulos e dos botões: a explicação de 
           a: 'Dos planos de **porcionamento** e de **desperdícios** lançados pelas lojas, guardados no **DW** (a base de dados da rede). Os dados são lidos no momento em que você clica em **Consultar** ou em **atualizar**.',
         },
         {
-          q: 'Por que o percentual da conta não é a soma dos percentuais dos itens?',
-          a: 'Porque o percentual é sempre **Kg ÷ Kg liberado** do conjunto: a conta soma o Kg aproveitado de todos os itens e divide pelo Kg liberado de todos eles. Somar percentuais daria números acima de 100%.',
-        },
-        {
-          q: 'Por que a linha da conta de desperdícios não tem quantidade?',
-          a: 'A conta junta itens em medidas diferentes (Kg, litro, unidade, fatia). O valor em R$ se soma; a quantidade, não.',
+          q: 'Por que o percentual de um item não é a soma dos percentuais de cada loja ou mês?',
+          a: 'Porque o percentual é sempre **Kg ÷ Kg liberado** do conjunto: soma o Kg aproveitado de todas as lojas e meses e divide pelo Kg liberado de todos eles. Somar percentuais daria números acima de 100% (ex.: 636%). Para conferir com outra fonte, compare as colunas em **Kg**: elas são somas e batem.',
         },
         {
           q: 'A aba apareceu vazia. O que houve?',

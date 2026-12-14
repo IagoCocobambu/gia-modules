@@ -23,7 +23,7 @@ npm run pack           # gia pack — gera o .tgz (+ Edge Functions dos handlers
 
 - `src/server/lojas.ts`, `porcionamento.ts`, `desperdicio.ts` — os handlers (uma visão por chamada).
 - `src/views/DashboardPlanoPorcionamentoDesperdicioView.tsx` — a tela: filtros, abas e tabela.
-- `src/components/TabelaPorConta.tsx` — a tabela em árvore conta → item sobre o `DataReport`.
+- `src/components/TabelaPorConta.tsx` — a tabela por conta e item (formato do Superset) sobre o `DataReport`.
 - `src/colunas.ts` — as colunas de cada visão; `src/helpers.ts` — contas e textos das dicas
   (os mesmos da FAQ).
 - `src/exportar.ts` — o Excel de cada aba.

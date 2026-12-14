@@ -1,19 +1,19 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import { ChevronRight, ChevronsDownUp, ChevronsUpDown, Search } from 'lucide-react'
-import { Button, DataReport, Input, type ColumnDef } from '@gia-cb/ui'
-import { cn } from '@gia-cb/ui/cn'
-import { quantosItens } from '../helpers'
+import { Search } from 'lucide-react'
+import { DataReport, Input, type ColumnDef } from '@gia-cb/ui'
 import { comDica, formatar } from '../titulos'
 
-// A tabela de uma visão em ÁRVORE: a conta (1 CARNES, 2 PEIXES…) com os itens embaixo, como a
-// tabela dinâmica do Superset. Simplificação da `TabelaEmArvore` do dashboard-preco (conceito
-// §8): dois níveis só, grupos que começam ABERTOS (o Superset mostra tudo), a linha da conta com
-// o que se soma entre itens (`conta` da coluna), busca própria (a do `DataReport` separaria o item
-// da conta) e sem ordenação por coluna (a ordem é a do plano: conta e item pelo número).
+// A tabela de uma visão no formato do Superset (pedido do usuário em 14/12/2026, para comparar
+// os dados): a CONTA e o ITEM em duas colunas fixas à esquerda, uma linha por item, sem linha de
+// total da conta. Como a célula mesclada do Superset, o nome da conta aparece só na 1ª linha de
+// cada conta: cada conta é um `<tbody>` (`secaoDaLinha`) e o CSS esconde a conta das outras
+// linhas — vale também com o filtro da grade ligado. Busca própria (pelo item ou pela conta) e
+// sem ordenação por coluna: a ordem é a do plano (conta e item pelo número).
 //
 // O título de cada coluna leva a dica (padrão 25, pelo `Dica` do padrão 2) e o `meta.label`
 // leva o nome por extenso (menu de colunas). As colunas com `grupo` ficam sob um cabeçalho de
-// grupo (ex.: "Aprov. Real" sobre "Kg" e "%"). Tudo à esquerda, com `tabular-nums` (padrão 21).
+// grupo (ex.: “%” sobre os percentuais, o mês, a loja). Tudo à esquerda, com `tabular-nums`
+// (padrão 21).
 
 export type Formato = 'kg' | 'pct' | 'moeda' | 'qtd' | 'texto'
 
@@ -29,13 +29,13 @@ export interface Coluna<T> {
   formato: Formato
   /** O valor no item. */
   item: (i: T) => number | string | null
-  /** O valor na linha da conta; sem ele, a célula da conta fica vazia. */
-  conta?: (itens: T[]) => number | string | null
 }
 
-type Linha<T> =
-  | { tipo: 'conta'; id: string; conta: string; itens: T[]; aberto: boolean }
-  | { tipo: 'item'; id: string; conta: string; item: T }
+interface Linha<T> {
+  id: string
+  conta: string
+  item: T
+}
 
 const CALCULADORA = {
   kg: 'numero',
@@ -53,8 +53,6 @@ interface Props<T> {
   nomeDe: (i: T) => string
   idDe: (i: T) => string
   colunas: Coluna<T>[]
-  /** Cabeçalho da 1ª coluna. */
-  tituloNome?: string
   titulo?: ReactNode
   subtitulo?: ReactNode
   acoes?: ReactNode
@@ -62,7 +60,7 @@ interface Props<T> {
   /** No lugar da tabela vazia (erro, sem dado). */
   vazio?: ReactNode
   onExportar: (itens: T[]) => void | Promise<void>
-  /** Largura da 1ª coluna (px). */
+  /** Largura da coluna do item (px). */
   largura?: number
   /** Altura cheia (computador); no celular a lista cresce com a página. */
   preencher: boolean
@@ -75,84 +73,42 @@ export function TabelaPorConta<T>({
   nomeDe,
   idDe,
   colunas,
-  tituloNome = 'Conta / item',
   titulo,
   subtitulo,
   acoes,
   carregando,
   vazio,
   onExportar,
-  largura = 300,
+  largura = 240,
   preencher,
   tourId,
 }: Props<T>) {
-  const [fechadas, setFechadas] = useState<ReadonlySet<string>>(new Set())
   const [busca, setBusca] = useState('')
   const termo = semAcento(busca.trim())
 
-  // Itens que casam com a busca (pelo nome do item ou da conta), agrupados por conta.
-  const grupos = useMemo(() => {
-    const mapa = new Map<string, T[]>()
-    for (const i of itens) {
-      const conta = contaDe(i)
-      if (termo && !semAcento(`${conta} ${nomeDe(i)}`).includes(termo)) continue
-      const lista = mapa.get(conta)
-      if (lista) lista.push(i)
-      else mapa.set(conta, [i])
-    }
-    return [...mapa.entries()]
-  }, [itens, termo, contaDe, nomeDe])
-
+  // Os itens que casam com a busca (pelo nome do item ou da conta), na ordem do plano.
   const linhas = useMemo<Linha<T>[]>(
     () =>
-      grupos.flatMap(([conta, lista]) => {
-        // Buscando, a conta com resultado abre sozinha.
-        const aberto = termo !== '' || !fechadas.has(conta)
-        return [
-          { tipo: 'conta' as const, id: `c:${conta}`, conta, itens: lista, aberto },
-          ...(aberto
-            ? lista.map((item) => ({
-                tipo: 'item' as const,
-                id: `i:${conta}:${idDe(item)}`,
-                conta,
-                item,
-              }))
-            : []),
-        ]
-      }),
-    [grupos, fechadas, termo, idDe]
+      itens
+        .filter((i) => !termo || semAcento(`${contaDe(i)} ${nomeDe(i)}`).includes(termo))
+        .map((item) => ({ id: `${contaDe(item)}:${idDe(item)}`, conta: contaDe(item), item })),
+    [itens, termo, contaDe, nomeDe, idDe]
   )
-
-  const todasAbertas = fechadas.size === 0
-  const alternar = (conta: string) =>
-    setFechadas((f) => {
-      const n = new Set(f)
-      if (n.has(conta)) n.delete(conta)
-      else n.add(conta)
-      return n
-    })
 
   const columns = useMemo<ColumnDef<Linha<T>, unknown>[]>(() => {
     const folha = (c: Coluna<T>): ColumnDef<Linha<T>, unknown> => ({
       id: c.id,
       header: comDica(c.titulo, c.dica),
-      accessorFn: (l) => (l.tipo === 'item' ? c.item(l.item) : (c.conta?.(l.itens) ?? null)),
+      accessorFn: (l) => c.item(l.item),
       meta: {
-        label: c.grupo ? `${c.grupo.titulo} · ${c.titulo}` : c.nome,
+        label: c.grupo ? `${c.grupo.titulo} · ${c.nome}` : c.nome,
         calculadora: CALCULADORA[c.formato],
       },
-      cell: ({ row }) => {
-        const l = row.original
-        const v = l.tipo === 'item' ? c.item(l.item) : c.conta ? c.conta(l.itens) : null
-        if (l.tipo === 'conta' && !c.conta) return null
-        return (
-          <span
-            className={cn('whitespace-nowrap tabular-nums', l.tipo === 'conta' && 'font-semibold')}
-          >
-            {formatar(c.formato, v)}
-          </span>
-        )
-      },
+      cell: ({ row }) => (
+        <span className="whitespace-nowrap tabular-nums">
+          {formatar(c.formato, c.item(row.original.item))}
+        </span>
+      ),
     })
     // Colunas seguidas do mesmo grupo vão sob um cabeçalho de grupo.
     const saida: ColumnDef<Linha<T>, unknown>[] = []
@@ -169,51 +125,41 @@ export function TabelaPorConta<T>({
       while (k < colunas.length && colunas[k].grupo?.id === g.id) filhas.push(colunas[k++])
       saida.push({
         id: `g:${g.id}`,
+        // O SDK centra o título do grupo, sem prop para alinhar (Q-01, padrão 21): no Plano
+        // Individual o mês fica no meio das 13 colunas dele. Alinhar quando o SDK permitir.
         header: g.dica ? comDica(g.titulo, g.dica) : g.titulo,
         columns: filhas.map(folha),
       })
     }
     return [
       {
-        id: 'nome',
-        header: tituloNome,
-        size: largura,
-        accessorFn: (l) => (l.tipo === 'conta' ? l.conta : nomeDe(l.item)),
-        meta: { label: tituloNome, calculadora: false, mobile: 'primary' },
-        cell: ({ row }) => {
-          const l = row.original
-          if (l.tipo === 'item')
-            return <span className="ml-7 block truncate">{nomeDe(l.item)}</span>
-          return (
-            <span className="flex min-w-0 items-center gap-1.5">
-              <button
-                type="button"
-                className="-my-1 -ml-1 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors duration-fast ease-default hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [@media(hover:none)]:h-11 [@media(hover:none)]:w-11"
-                aria-expanded={l.aberto}
-                aria-label={`${l.aberto ? 'Fechar' : 'Abrir'} ${l.conta}`}
-                onClick={(e) => {
-                  e.stopPropagation()
-                  alternar(l.conta)
-                }}
-              >
-                <ChevronRight
-                  className={cn(
-                    'h-4 w-4 transition-transform duration-fast ease-default',
-                    l.aberto && 'rotate-90'
-                  )}
-                />
-              </button>
-              <span className="truncate font-semibold text-foreground">{l.conta}</span>
-              <span className="shrink-0 whitespace-nowrap text-xs font-normal text-muted-foreground">
-                {quantosItens(l.itens.length)}
-              </span>
-            </span>
-          )
-        },
+        id: 'conta',
+        header: comDica('Conta', 'O grupo do item no plano (1 CARNES, 2 PEIXES…).'),
+        size: 150,
+        accessorFn: (l) => l.conta,
+        meta: { label: 'Conta', calculadora: false },
+        cell: ({ row }) => (
+          <span className="celula-conta block truncate font-semibold text-foreground">
+            {row.original.conta}
+          </span>
+        ),
+      },
+      {
+        id: 'item',
+        header: comDica('Item', 'O item, com o número do plano.'),
+        // No celular, o item mais estreito: com a conta, as duas tomavam a tela toda.
+        size: preencher ? largura : 160,
+        accessorFn: (l) => nomeDe(l.item),
+        meta: { label: 'Item', calculadora: false, mobile: 'primary' },
+        cell: ({ row }) => (
+          <span className="block truncate font-medium text-foreground">
+            {nomeDe(row.original.item)}
+          </span>
+        ),
       },
       ...saida,
     ]
-  }, [colunas, tituloNome, largura, nomeDe])
+  }, [colunas, largura, nomeDe, preencher])
 
   return (
     <DataReport<Linha<T>>
@@ -225,14 +171,11 @@ export function TabelaPorConta<T>({
       toolbarTourId={tourId}
       getRowId={(l) => l.id}
       enableSorting={false}
-      columnPinning={{ left: ['nome'] }}
-      linhaFixa={(l) => l.tipo === 'conta' && l.aberto}
+      // No celular só o item fica parado; a conta rola com os números.
+      columnPinning={{ left: preencher ? ['conta', 'item'] : ['item'] }}
+      // Cada conta num <tbody>; o nome dela só na 1ª linha, como a célula mesclada do Superset.
       secaoDaLinha={(l) => l.conta}
-      zebra={false}
-      rowClassName={(l) => (l.tipo === 'conta' ? '[&>td]:!bg-muted cursor-pointer' : undefined)}
-      onRowClick={(l) => {
-        if (l.tipo === 'conta') alternar(l.conta)
-      }}
+      className="[&_tbody>tr:not(:first-child)_.celula-conta]:invisible"
       dadosAoVivo
       countNoun="linhas"
       pageSize={1000}
@@ -257,26 +200,9 @@ export function TabelaPorConta<T>({
           />
         </div>
       }
-      actions={
-        <>
-          {acoes}
-          <Button
-            variant="ghost"
-            className="h-9 shrink-0 gap-1.5 px-3 [@media(hover:none)]:h-11"
-            onClick={() => setFechadas(todasAbertas ? new Set(grupos.map(([c]) => c)) : new Set())}
-            disabled={termo !== '' || grupos.length === 0}
-          >
-            {todasAbertas ? (
-              <ChevronsDownUp className="h-4 w-4" aria-hidden />
-            ) : (
-              <ChevronsUpDown className="h-4 w-4" aria-hidden />
-            )}
-            {todasAbertas ? 'Fechar todas' : 'Abrir todas'}
-          </Button>
-        </>
-      }
-      // O Excel leva os itens da busca (das contas abertas e fechadas), uma linha por item.
-      onExport={() => onExportar(grupos.flatMap(([, lista]) => lista))}
+      actions={acoes}
+      // O Excel leva os itens da busca, uma linha por item.
+      onExport={() => onExportar(linhas.map((l) => l.item))}
     />
   )
 }

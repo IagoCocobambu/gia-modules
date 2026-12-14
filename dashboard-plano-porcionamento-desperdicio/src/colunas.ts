@@ -1,7 +1,6 @@
 import type { Coluna } from './components/TabelaPorConta'
 import {
   mesCurto,
-  nomeCurtoDaLoja,
   percentual,
   precoCompra,
   precoReal,
@@ -66,137 +65,92 @@ export function ordemDoPlano(
   )
 }
 
-const MEDIDAS_KG: MedidaKg[] = ['global', 'real', 'nobre', 'secundario', 'subproduto']
+// O formato do Superset (pedido do usuário em 14/12/2026, para comparar os dados): as colunas
+// pelo nome do atributo com a unidade — “Aprov. Global (%)”, “Aprov. Global (Kg)” —, na ordem
+// do Superset. Os números seguem R1 (% = Kg ÷ liberado) e R2 (o bloco R$ traz o Preço de Compra
+// e o Preço Real do Kg, no lugar do % repetido com R$ na frente).
 
-const somasDe = (itens: ItemPorcionamento[]) => somar(itens.map((i) => i.somas))
-const somasNo = (itens: ItemPorcionamento[], k: number) =>
-  somar(itens.map((i) => i.por.get(k) ?? SOMAS_ZERO))
+type Medida = MedidaKg | 'liberado' | 'compra' | 'precoReal'
+type Unidade = 'pct' | 'kg' | 'moeda'
 
-/** As colunas de uma medida sobre um conjunto de somas (do período, de um mês, de uma loja). */
-function colunasDaMedida(
-  medida: MedidaKg | 'liberado' | 'compra' | 'precoReal',
+const SUFIXO: Record<Unidade, string> = { pct: '(%)', kg: '(Kg)', moeda: '(R$/Kg)' }
+
+/** Uma coluna: um atributo numa unidade, sobre as somas do período, de um mês ou de uma loja. */
+function colunaDe(
+  medida: Medida,
+  unidade: Unidade,
   prefixo: string,
   grupo: Coluna<ItemPorcionamento>['grupo'],
-  somasDoItem: (i: ItemPorcionamento) => SomasPorcionamento | undefined,
-  somasDaConta: (itens: ItemPorcionamento[]) => SomasPorcionamento,
-  titulos: { kg: string; pct: string } = { kg: 'Kg', pct: '%' }
-): Coluna<ItemPorcionamento>[] {
+  somasDoItem: (i: ItemPorcionamento) => SomasPorcionamento | undefined
+): Coluna<ItemPorcionamento> {
   const t = TEXTO_PORCIONAMENTO[medida]
-  if (medida === 'liberado')
-    return [
-      {
-        id: `${prefixo}liberado`,
-        titulo: titulos.kg,
-        nome: `${t.nome} (Kg)`,
-        dica: t.dica,
-        grupo,
-        formato: 'kg',
-        item: (i) => somasDoItem(i)?.liberado ?? null,
-        conta: (itens) => somasDaConta(itens).liberado,
-      },
-    ]
-  if (medida === 'compra' || medida === 'precoReal') {
-    const f = medida === 'compra' ? precoCompra : precoReal
-    return [
-      {
-        id: `${prefixo}${medida}`,
-        titulo: grupo ? 'R$/Kg' : t.titulo,
-        nome: `${t.nome} (R$)`,
-        dica: t.dica,
-        grupo,
-        formato: 'moeda',
-        item: (i) => {
-          const s = somasDoItem(i)
-          return s ? f(s) : null
-        },
-        conta: (itens) => f(somasDaConta(itens)),
-      },
-    ]
+  const titulo =
+    medida === 'compra' || medida === 'precoReal'
+      ? `${t.nome.replace(' do Kg', '')} ${SUFIXO.moeda}`
+      : `${t.titulo} ${SUFIXO[unidade]}`
+  const valor = (s: SomasPorcionamento): number | null => {
+    if (medida === 'compra') return precoCompra(s)
+    if (medida === 'precoReal') return precoReal(s)
+    if (medida === 'liberado') return s.liberado
+    return unidade === 'pct' ? percentual(s, medida) : s[medida]
+  }
+  return {
+    id: `${prefixo}${medida}-${unidade}`,
+    titulo,
+    nome: `${t.nome} ${SUFIXO[unidade]}`,
+    dica: unidade === 'pct' ? `${t.nome} em %. ${TEXTO_PCT}` : t.dica,
+    grupo,
+    formato: unidade,
+    item: (i) => {
+      const s = somasDoItem(i)
+      return s ? valor(s) : null
+    },
+  }
+}
+
+/** Plano Consolidado: o período inteiro, somando as lojas, nos blocos % · Kg · R$ do Superset. */
+export function colunasPorcionamentoConsolidado(): Coluna<ItemPorcionamento>[] {
+  const somas = (i: ItemPorcionamento) => i.somas
+  const pct = { id: 'pct', titulo: '%', dica: `Os percentuais sobre o Kg liberado. ${TEXTO_PCT}` }
+  const kg = { id: 'kg', titulo: 'Kg', dica: 'As quantidades em Kg, somando as lojas e os meses.' }
+  const rs = {
+    id: 'rs',
+    titulo: 'R$',
+    dica: 'O preço do Kg: o de compra e o real (o Kg que virou porção). Conta do Real: Compra ÷ Aprov. Real (%).',
   }
   return [
-    {
-      id: `${prefixo}${medida}-kg`,
-      titulo: titulos.kg,
-      nome: `${t.nome} (Kg)`,
-      dica: t.dica,
-      grupo,
-      formato: 'kg',
-      item: (i) => somasDoItem(i)?.[medida] ?? null,
-      conta: (itens) => somasDaConta(itens)[medida],
-    },
-    {
-      id: `${prefixo}${medida}-pct`,
-      titulo: titulos.pct,
-      nome: `${t.nome} (%)`,
-      dica: `${t.nome} em %. ${TEXTO_PCT}`,
-      grupo,
-      formato: 'pct',
-      item: (i) => {
-        const s = somasDoItem(i)
-        return s ? percentual(s, medida) : null
-      },
-      conta: (itens) => percentual(somasDaConta(itens), medida),
-    },
+    ...(['global', 'real', 'nobre', 'secundario', 'subproduto'] as const).map((m) =>
+      colunaDe(m, 'pct', '', pct, somas)
+    ),
+    ...(['global', 'real', 'liberado', 'nobre', 'secundario', 'subproduto'] as const).map((m) =>
+      colunaDe(m, 'kg', '', kg, somas)
+    ),
+    ...(['compra', 'precoReal'] as const).map((m) => colunaDe(m, 'moeda', '', rs, somas)),
   ]
 }
 
-/** Plano Consolidado: o período inteiro, somando as lojas. */
-export function colunasPorcionamentoConsolidado(): Coluna<ItemPorcionamento>[] {
-  const lib = TEXTO_PORCIONAMENTO.liberado
-  return [
-    ...colunasDaMedida(
-      'liberado',
-      '',
-      { id: 'liberado', titulo: lib.titulo, dica: lib.dica },
-      (i) => i.somas,
-      somasDe
-    ),
-    ...MEDIDAS_KG.flatMap((m) =>
-      colunasDaMedida(
-        m,
-        '',
-        { id: m, titulo: TEXTO_PORCIONAMENTO[m].titulo, dica: TEXTO_PORCIONAMENTO[m].dica },
-        (i) => i.somas,
-        somasDe
-      )
-    ),
-    ...(['compra', 'precoReal'] as const).map<Coluna<ItemPorcionamento>>((m) => ({
-      ...colunasDaMedida(m, '', undefined, (i) => i.somas, somasDe)[0],
-      titulo: TEXTO_PORCIONAMENTO[m].titulo,
-      grupo: {
-        id: 'preco',
-        titulo: 'Preço do Kg',
-        dica: 'Preço de Compra e Preço Real do Kg (R$). O Real é o Kg que virou porção: Compra ÷ Aproveitamento Real.',
-      },
-    })),
-  ]
-}
+/** As colunas de cada mês do Plano Individual, na ordem do Superset. */
+const ATRIBUTOS_DO_MES: [Medida, Unidade][] = [
+  ['global', 'pct'],
+  ['global', 'kg'],
+  ['real', 'pct'],
+  ['real', 'kg'],
+  ['liberado', 'kg'],
+  ['nobre', 'pct'],
+  ['nobre', 'kg'],
+  ['secundario', 'pct'],
+  ['secundario', 'kg'],
+  ['subproduto', 'pct'],
+  ['subproduto', 'kg'],
+  ['compra', 'moeda'],
+  ['precoReal', 'moeda'],
+]
 
-/** As medidas do seletor do Plano Individual. */
-export const MEDIDAS_INDIVIDUAL = [
-  { id: 'real', nome: 'Aproveitamento Real' },
-  { id: 'global', nome: 'Aproveitamento Global' },
-  { id: 'nobre', nome: 'Rendimento Nobre' },
-  { id: 'secundario', nome: 'Rendimento Secundário' },
-  { id: 'subproduto', nome: 'Rendimento Subproduto' },
-  { id: 'liberado', nome: 'Quantidade Liberada' },
-  { id: 'compra', nome: 'Preço de Compra do Kg' },
-  { id: 'precoReal', nome: 'Preço Real do Kg' },
-] as const
-export type MedidaIndividual = (typeof MEDIDAS_INDIVIDUAL)[number]['id']
-
-/** Plano Individual: uma medida, mês a mês. */
-export function colunasPorcionamentoIndividual(
-  medida: MedidaIndividual,
-  meses: number[]
-): Coluna<ItemPorcionamento>[] {
+/** Plano Individual: todos os atributos, mês a mês (como o Superset). */
+export function colunasPorcionamentoIndividual(meses: number[]): Coluna<ItemPorcionamento>[] {
   return meses.flatMap((m) =>
-    colunasDaMedida(
-      medida,
-      `m${m}-`,
-      { id: `m${m}`, titulo: mesCurto(m) },
-      (i) => i.por.get(m),
-      (itens) => somasNo(itens, m)
+    ATRIBUTOS_DO_MES.map(([medida, unidade]) =>
+      colunaDe(medida, unidade, `m${m}-`, { id: `m${m}`, titulo: mesCurto(m) }, (i) => i.por.get(m))
     )
   )
 }
@@ -205,18 +159,14 @@ export function colunasPorcionamentoIndividual(
 export function colunasPorcionamentoComparativo(
   lojas: { numero: number; nome: string }[]
 ): Coluna<ItemPorcionamento>[] {
-  return lojas.flatMap(
-    (l) =>
-      [
-        ...colunasDaMedida(
-          'real',
-          `l${l.numero}-`,
-          { id: `l${l.numero}`, titulo: nomeCurtoDaLoja(l.nome), dica: l.nome },
-          (i) => i.por.get(l.numero),
-          (itens) => somasNo(itens, l.numero)
-        ),
-      ].reverse() // % antes do Kg, como no Superset
-  )
+  return lojas.flatMap((l) => {
+    const grupo = { id: `l${l.numero}`, titulo: l.nome, dica: l.nome }
+    const somas = (i: ItemPorcionamento) => i.por.get(l.numero)
+    return [
+      colunaDe('real', 'pct', `l${l.numero}-`, grupo, somas),
+      colunaDe('real', 'kg', `l${l.numero}-`, grupo, somas),
+    ]
+  })
 }
 
 // ── Desperdícios ──────────────────────────────────────────────────────────
@@ -270,8 +220,6 @@ export function itensDoDesperdicio(
 
 const td = TEXTO_DESPERDICIO
 const valorDa = (itens: ItemDesperdicio[]) => itens.reduce((s, i) => s + i.valor, 0)
-const valorNo = (itens: ItemDesperdicio[], k: number) =>
-  itens.reduce((s, i) => s + (i.por.get(k)?.valor ?? 0), 0)
 
 const colunaMedida: Coluna<ItemDesperdicio> = {
   id: 'medida',
@@ -324,7 +272,6 @@ export function colunasDesperdicioConsolidado(
       dica: td.valor.dica,
       formato: 'moeda',
       item: (i) => i.valor,
-      conta: valorDa,
     },
     {
       id: 'quantidade',
@@ -361,7 +308,6 @@ function colunasDoGrupo(
     grupo,
     formato: 'moeda',
     item: (i) => i.por.get(k)?.valor ?? null,
-    conta: (itens) => valorNo(itens, k),
   }
   const custo: Coluna<ItemDesperdicio> = {
     id: `${grupo.id}-custo`,
@@ -402,12 +348,7 @@ export function colunasDesperdicioLojas(
   return [
     colunaMedida,
     ...lojas.flatMap((l) =>
-      colunasDoGrupo(
-        l.numero,
-        { id: `l${l.numero}`, titulo: nomeCurtoDaLoja(l.nome), dica: l.nome },
-        false,
-        true
-      )
+      colunasDoGrupo(l.numero, { id: `l${l.numero}`, titulo: l.nome, dica: l.nome }, false, true)
     ),
   ]
 }

@@ -110,7 +110,13 @@ passou de 30 s). O detalhe técnico fica no log com o prefixo
 
 ## 6. Questionamentos ao SDK
 
-Nenhum aberto por este módulo. Valem os de outros módulos:
+Aberto por este módulo:
+
+- **Q-01** (`docs/questionamentos-sdk/Q-01-alinhamento-do-titulo-do-grupo-de-colunas.md`): o
+  título do grupo de colunas do `DataReport` fica centrado, sem prop para alinhar à esquerda. Sem
+  contorno (padrão 21).
+
+Valem os de outros módulos:
 
 - **`acompanhamento-consumo` Q-03** (leitura da rede por Empresa): aberto. Contorno: a
   `.ler-rede` decidida no handler com `hasPermission` (§4).

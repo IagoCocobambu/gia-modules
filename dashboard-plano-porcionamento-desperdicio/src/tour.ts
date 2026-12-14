@@ -33,7 +33,7 @@ export const tour = defineTour({
       screen: '/dashboard-plano-porcionamento-desperdicio',
       target: '[data-tour="dashboard-plano-porcionamento-desperdicio-tabela-area"]',
       title: 'Contas e itens',
-      body: 'Cada **conta** (1 CARNES, 2 PEIXES…) com os itens embaixo; clique na conta para fechar ou abrir. Passe o mouse no título de uma coluna para ver o que ela mostra e a conta. Os percentuais são sempre **Kg ÷ Kg liberado** do conjunto. O **Exportar** baixa a aba em Excel.',
+      body: 'Uma linha por item, com a **Conta** e o **Item** nas primeiras colunas. Passe o mouse no título de uma coluna para ver o que ela mostra e a conta. Os percentuais são sempre **Kg ÷ Kg liberado** do conjunto. O **Exportar** baixa a aba em Excel.',
       placement: 'top',
     },
     {

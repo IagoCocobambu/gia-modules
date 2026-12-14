@@ -50,7 +50,7 @@ caminho e torna os números confiáveis.
 
 1. Escolher o plano, as lojas e o período (um mês ou de um mês até outro) e consultar o Plano
    Consolidado (o período inteiro, conta → item).
-2. Ver uma medida mês a mês (Plano Individual) ou uma loja contra a outra (comparativos).
+2. Ver todos os atributos mês a mês (Plano Individual) ou uma loja contra a outra (comparativos).
 3. Baixar a aba em Excel para conferir ou cruzar com outra planilha.
 
 ### 2.3 Edge cases / Cenários secundários
@@ -73,13 +73,16 @@ linha depois (padrão 8); no celular recolhe ao consultar (padrão 1).
 
 ### RF-2: Visões do porcionamento
 
-- **Plano Consolidado**: Liberado (Kg), Aproveitamento Global, Real, Rendimento Nobre,
-  Secundário e Subproduto (Kg e %), Preço do Kg (Compra e Real).
-- **Plano Individual**: o seletor **Medida** (abre em Aproveitamento Real) e, por mês, a medida
-  em Kg e % (preços em R$/Kg).
-- **Plano Comparativo**: o Aproveitamento Real em % e Kg, por loja.
-- **BD Porcionamento**: lista plana por loja, mês e item, com busca, filtros por coluna e
-  ordenação.
+No formato do Superset (pedido do usuário em 14/12/2026, para comparar os dados com o painel), com os números de R1 e R2:
+
+- **Plano Consolidado**: bloco **%** (Aprov. Global, Aprov. Real, Rend. Nobre, Secundário e
+  Subproduto), bloco **Kg** (os mesmos e a Quantidade Liberada) e bloco **R$** (Preço de Compra e
+  Preço Real do Kg).
+- **Plano Individual**: por mês, Aprov. Global (%) e (Kg), Aprov. Real (%) e (Kg), Liberado
+  (Kg), os três rendimentos em % e Kg e os dois preços (13 colunas por mês).
+- **Plano Comparativo**: o Aproveitamento Real em % e Kg, por loja (nome inteiro da loja).
+- **BD Porcionamento**: Loja, Mês, Conta, Item, Atributo (Aproveitamento Real), %, Kg, Liberado
+  (Kg), Preço de Compra e Preço Real, com busca, filtros por coluna e ordenação.
 
 ### RF-3: Visões do desperdício
 
@@ -92,8 +95,8 @@ linha depois (padrão 8); no celular recolhe ao consultar (padrão 1).
 
 ### RF-4: Tabela
 
-Árvore conta → item (contas abertas; clique fecha e abre; Abrir/Fechar todas), busca no nome do
-item e da conta, coluna do item fixa, dica em cada título com o que mostra e a conta (padrão 25),
+Conta e Item em duas colunas fixas, uma linha por item, o nome da conta só na 1ª linha dela e
+sem linha de total da conta (formato do Superset, 14/12/2026), busca no nome do item e da conta, dica em cada título com o que mostra e a conta (padrão 25),
 tudo alinhado à esquerda (padrão 21). Abas embaixo (`GridTabsBar`, padrão 7) com o total de itens.
 
 ### RF-5: Exportar
@@ -199,6 +202,9 @@ Não há telemetria própria.
   Mitigação: aviso no `INTEGRATION.md` §4.
 - **Canto da barra de rolagem no escuro** (`dashboard-preco` Q-03, **aberto**): contorno no
   `WidthFrame`.
+- **Título do grupo de colunas centrado** (Q-01 deste módulo, **aberto**): no Plano Individual o
+  mês fica no meio das 13 colunas dele; o menu de colunas e a FAQ dizem o mês. Sem contorno
+  (padrão 21).
 - **Chave de ação reservada** (`couvert` Q-03, **aberto**): a `.exportar` não libera nada.
 
 ## 11. Dependências
