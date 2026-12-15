@@ -1,0 +1,748 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Desperdício por conta: propostas de gráfico</title>
+    <style>
+      :root {
+        --bg: oklch(0.965 0.005 250);
+        --sf: oklch(1 0 0);
+        --fg: oklch(0.18 0.02 250);
+        --mu: oklch(0.94 0.006 250);
+        --mf: oklch(0.5 0.02 250);
+        --bd: oklch(0.9 0.008 250);
+        --p: oklch(0.55 0.21 261);
+        --su: oklch(0.5 0.14 150);
+        --de: oklch(0.55 0.21 25);
+        color-scheme: light;
+      }
+      :root[data-theme='dark'] {
+        --bg: oklch(0.13 0.015 250);
+        --sf: oklch(0.175 0.02 250);
+        --fg: oklch(0.96 0.005 250);
+        --mu: oklch(0.25 0.02 250);
+        --mf: oklch(0.7 0.02 250);
+        --bd: oklch(0.29 0.02 250);
+        --p: oklch(0.68 0.18 260);
+        --su: oklch(0.74 0.16 150);
+        --de: oklch(0.72 0.17 25);
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+        font:
+          15px/1.5 system-ui,
+          -apple-system,
+          'Segoe UI',
+          Roboto,
+          sans-serif;
+      }
+      .w {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 28px 16px 64px;
+      }
+      h1 {
+        font-size: 24px;
+        line-height: 1.2;
+        margin: 0 0 6px;
+      }
+      h2 {
+        font-size: 17px;
+        margin: 0;
+      }
+      p {
+        margin: 0;
+      }
+      .lead {
+        max-width: 85ch;
+        color: var(--mf);
+        margin-bottom: 12px;
+      }
+      .ach {
+        max-width: 95ch;
+        margin: 0 0 10px;
+        padding-left: 20px;
+      }
+      .ach li {
+        margin: 3px 0;
+      }
+      .barra {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background: var(--bg);
+        padding: 10px 0;
+        margin-bottom: 10px;
+      }
+      .seg {
+        display: inline-flex;
+        gap: 2px;
+        padding: 2px;
+        border: 1px solid var(--bd);
+        border-radius: 8px;
+        background: var(--sf);
+      }
+      .seg button {
+        font: inherit;
+        font-size: 13px;
+        border: 0;
+        background: none;
+        color: var(--mf);
+        padding: 4px 11px;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      .seg button[aria-pressed='true'] {
+        background: var(--fg);
+        color: var(--sf);
+        font-weight: 600;
+      }
+      .prop {
+        margin: 0 0 36px;
+      }
+      .tag {
+        font-size: 12px;
+        font-weight: 600;
+        padding: 1px 8px;
+        border-radius: 99px;
+        background: color-mix(in oklab, var(--p) 16%, transparent);
+        color: var(--p);
+        margin-left: 8px;
+        white-space: nowrap;
+      }
+      .what {
+        margin: 2px 0 10px;
+        max-width: 90ch;
+        color: var(--mf);
+      }
+      .pc {
+        margin-top: 8px;
+        font-size: 14px;
+        max-width: 100ch;
+      }
+      .dupla {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        align-items: flex-start;
+      }
+      .card {
+        background: var(--sf);
+        border: 1px solid var(--bd);
+        border-radius: 10px;
+        padding: 14px;
+        min-width: 0;
+      }
+      .card.g {
+        width: 640px;
+        max-width: 100%;
+      }
+      .card.c {
+        width: 358px;
+        max-width: 100%;
+      }
+      .card b.t {
+        font-size: 14px;
+      }
+      .card .d {
+        font-size: 12px;
+        color: var(--mf);
+        margin-bottom: 10px;
+      }
+      .l {
+        display: grid;
+        align-items: center;
+        gap: 0 12px;
+        border-top: 1px solid var(--bd);
+        min-height: 32px;
+        padding: 4px 0;
+        font-size: 13px;
+        font-variant-numeric: tabular-nums;
+      }
+      .l:first-child {
+        border: 0;
+      }
+      .l.h {
+        font-size: 11.5px;
+        color: var(--mf);
+        min-height: 0;
+        padding: 0 0 4px;
+      }
+      .l.h + .l {
+        border-top: 1px solid var(--bd);
+      }
+      .n {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .v {
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .m {
+        color: var(--mf);
+        white-space: nowrap;
+      }
+      .su {
+        color: var(--su);
+        white-space: nowrap;
+      }
+      .de {
+        color: var(--de);
+        white-space: nowrap;
+      }
+      .leg {
+        font-size: 12px;
+        color: var(--mf);
+        margin-top: 8px;
+      }
+      .q {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 2px;
+        flex: none;
+      }
+      svg {
+        display: block;
+      }
+      .it {
+        font-size: 12px;
+        color: var(--mf);
+        line-height: 1.4;
+      }
+      .fx {
+        display: flex;
+        gap: 1px;
+        height: 10px;
+        border-radius: 3px;
+        overflow: hidden;
+        margin: 4px 0 5px;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 14px;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 7px 10px 7px 0;
+        border-top: 1px solid var(--bd);
+        vertical-align: top;
+      }
+      th {
+        font-size: 13px;
+        color: var(--mf);
+        font-weight: 600;
+        border: 0;
+      }
+      .rol {
+        overflow-x: auto;
+      }
+      .hm {
+        display: grid;
+        gap: 2px;
+        font-size: 11px;
+        font-variant-numeric: tabular-nums;
+        align-items: center;
+      }
+      .hm span.k {
+        height: 26px;
+        border-radius: 3px;
+        display: flex;
+        align-items: center;
+        padding-left: 5px;
+      }
+      .tm text {
+        font:
+          600 11.5px system-ui,
+          sans-serif;
+        fill: #fff;
+      }
+      .tm text.s {
+        font-weight: 400;
+        font-size: 10.5px;
+      }
+      @media (max-width: 700px) {
+        .card.g {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="w">
+      <h1>Desperdício por conta: 5 propostas</h1>
+      <p class="lead">
+        Dados reais do plano de desperdícios, jan a nov de 2026, todas as lojas. À esquerda, o
+        cartão na tela do computador; à direita, no celular.
+      </p>
+      <ul class="ach" id="ach"></ul>
+      <div class="barra">
+        <span class="seg" id="tema"
+          ><button data-v="dark">Escuro</button><button data-v="light">Claro</button></span
+        >
+      </div>
+      <div id="corpo"></div>
+      <h2>Resumo</h2>
+      <div class="rol">
+        <table>
+          <thead>
+            <tr>
+              <th>Proposta</th>
+              <th>Responde</th>
+              <th>Contas à vista</th>
+              <th>Valor sem usar o mouse</th>
+            </tr>
+          </thead>
+          <tbody id="res"></tbody>
+        </table>
+      </div>
+    </div>
+    <script>
+      // v = R$ no período; a / p = 2026 e 2025 nas mesmas lojas e meses, sem os meses fora da curva (acima
+      // de 3x a mediana dos meses da loja no ano, a regra da aba Validações); q = itens com perda;
+      // m = R$ por mês, jan a nov; t = os seis maiores itens.
+      const D = [
+        {
+          n: '1 PROTEÍNAS',
+          v: 3761458,
+          a: 1902311,
+          p: 1974095,
+          q: 41,
+          m: [
+            346193, 302127, 338495, 315393, 319864, 781401, 294191, 324808, 301149, 242762, 195075,
+          ],
+          t: [
+            ['CAMARAO 36/40', 876512],
+            ['FILE DE SALMAO', 580107],
+            ['CAMARAO 21/25 SEM CABECA', 566443],
+            ['FILE DE PESCADA AMARELA', 513059],
+            ['QUEIJO COALHO', 191770],
+            ['QUEIJO PARMESAO', 172550],
+          ],
+        },
+        {
+          n: '5 SOBREMESAS PRONTAS',
+          v: 705952,
+          a: 477104,
+          p: 464820,
+          q: 20,
+          m: [47957, 52488, 70053, 73199, 73889, 77879, 78982, 85206, 60344, 53560, 32396],
+          t: [
+            ['BROWNIE', 332462],
+            ['TORTA DE BANANA FATIA', 116842],
+            ['PUDIM DE LEITE GRANDE', 115098],
+            ['PUDIM DE LEITE PEQUENO', 63775],
+            ['COCADA AO FORNO', 31849],
+            ['TORTA TRUFADA FATIA', 15289],
+          ],
+        },
+        {
+          n: '7 HORTIFRUTI',
+          v: 544622,
+          a: 250817,
+          p: 328110,
+          q: 30,
+          m: [65280, 47287, 46402, 46763, 42971, 50182, 55513, 37740, 50846, 34174, 67464],
+          t: [
+            ['PALMITO INTEIRO EM CONSERVA', 108506],
+            ['TOMATE SECO', 66656],
+            ['ERVILHA CONGELADA', 47872],
+            ['BROCOLIS CONGELADO', 32144],
+            ['ALCAPARRAS', 30080],
+            ['CEBOLA ROXA', 28830],
+          ],
+        },
+        {
+          n: '2 CALDAS, EMPANADOS, MASSAS, MOLHOS E PASTAS',
+          v: 429838,
+          a: 289597,
+          p: 357714,
+          q: 45,
+          m: [42095, 34946, 40573, 54193, 48237, 36758, 54839, 41802, 25536, 27080, 23780],
+          t: [
+            ['MOLHO BRANCO', 120641],
+            ['MOLHO DE TOMATE FRESCO', 44534],
+            ['MOLHO ALFREDO', 29959],
+            ['TOMATE GRELHADO', 24976],
+            ['MOLHO MANTEIGA DE CAMARÃO', 18863],
+            ['MOLHO DE MOSTARDA COM MEL', 16126],
+          ],
+        },
+        {
+          n: '4 GUARNIÇÕES',
+          v: 301905,
+          a: 185090,
+          p: 235231,
+          q: 13,
+          m: [44240, 21058, 24234, 28855, 37335, 32932, 36222, 21817, 21325, 19371, 14516],
+          t: [
+            ['PURÊ DE MACAXEIRA', 58985],
+            ['ARROZ BRANCO T1 (T.JOAO/ALTEZA/CAMIL)', 51476],
+            ['BATATA GRATINADA', 40681],
+            ['BATATA RECHEADA', 38338],
+            ['PURÊ DE ABÓBORA', 28697],
+            ['BATATA INGLESA', 23251],
+          ],
+        },
+        {
+          n: '8 GRÃOS E MASSAS SECOS',
+          v: 198867,
+          a: 124389,
+          p: 110347,
+          q: 13,
+          m: [18625, 13657, 15920, 16570, 17768, 18782, 16511, 27433, 17820, 17936, 17846],
+          t: [
+            ['FARINHA DE ROSCA', 80862],
+            ['FARINHA PARA EMPANADOS (JAPONES)', 45016],
+            ['FARINHA DE TRIGO', 25746],
+            ['PAO ITALIANO', 9959],
+            ['FEIJAO VERDE DEBULHADO', 9760],
+            ['PIMENTA DE CHEIRO', 9011],
+          ],
+        },
+        {
+          n: '9 LEITES E MANTEIGAS',
+          v: 119239,
+          a: 39064,
+          p: 55495,
+          q: 2,
+          m: [39213, 6566, 15313, 9955, 9319, 8938, 7648, 5734, 7032, 5330, 4192],
+          t: [
+            ['CREME DE LEITE CAIXA', 96305],
+            ['LEITE DE COCO', 22933],
+          ],
+        },
+        {
+          n: '3 PRÉ PREPAROS E RECHEIOS',
+          v: 63650,
+          a: 20706,
+          p: 21663,
+          q: 8,
+          m: [14022, 5340, 12669, 10422, 5386, 1791, 3360, 3654, 3716, 1997, 1293],
+          t: [
+            ['CARNE DE CARANGUEIJO', 43311],
+            ['PC BACALHAU DESFIADO 100g', 16309],
+            ['PC CARNE DE SOL DESFIADA (70g)', 3648],
+            ['STROGONOFF DE FILÉ', 162],
+            ['PATÊ DE BERINJELA', 160],
+            ['RECHEIO PASTEL CAMARÃO SOCADINHO', 53],
+          ],
+        },
+        {
+          n: '6 BEBIDAS',
+          v: 4927,
+          a: 4104,
+          p: 5635,
+          q: 3,
+          m: [629, 374, 568, 833, 484, 430, 435, 493, 335, 171, 176],
+          t: [
+            ['AGUA DE COCO', 3758],
+            ['AGUA TONICA ANTARTICA', 952],
+            ['SUCO DE CRABRERRY', 217],
+          ],
+        },
+      ]
+      const T = D.reduce((s, x) => s + x.v, 0),
+        M = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov']
+      const br = (v, n = 0) =>
+        v.toLocaleString('pt-BR', { minimumFractionDigits: n, maximumFractionDigits: n })
+      const rs = (v) =>
+        'R$ ' +
+        (v >= 999500
+          ? br(v / 1e6, 1) + ' mi'
+          : v >= 9950
+            ? br(v / 1e3) + ' mil'
+            : br(v / 1e3, 1) + ' mil')
+      const pc = (v) => br(v * 100, v < 0.01 ? 1 : 0) + '%'
+      const tc = (s) =>
+        s.toLowerCase().replace(/^(\d+ )?(.)/, (_, n, c) => (n || '') + c.toUpperCase())
+      const va = (x) => x.a / x.p - 1,
+        vt = (x) => {
+          const k = Math.round(va(x) * 100)
+          return k === 0 ? '0%' : (k > 0 ? '↗ +' : '↘ −') + Math.abs(k) + '%'
+        },
+        vc = (x) => {
+          const k = Math.round(va(x) * 100)
+          return k > 0 ? 'de' : k < 0 ? 'su' : 'm'
+        }
+      const sp = (m, w = 96, h = 20) => {
+        const x = Math.max(...m)
+        return `<svg width="100%" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${m.map((v, i) => (2 + ((w - 4) * i) / 10).toFixed(1) + ',' + (h - 2 - ((h - 4) * v) / x).toFixed(1)).join(' ')}" fill="none" stroke="var(--p)" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`
+      }
+      const ln = (cols, c, h = '') =>
+        `<div class="l ${h}" style="grid-template-columns:${cols}">${c.join('')}</div>`
+      const S = (t, c = '') => `<span class="${c}">${t}</span>`
+      const CZ = 'color-mix(in oklab, var(--mf) 55%, var(--sf))'
+      const hoje = (c) => {
+        const it = D.slice(0, 6)
+        return (
+          it
+            .map((x) =>
+              ln(c ? '110px 1fr' : '190px 1fr', [
+                S(tc(x.n), 'n'),
+                `<span style="display:flex;align-items:center;gap:6px"><i style="height:9px;border-radius:2px;background:var(--p);width:${(x.v / D[0].v) * (c ? 52 : 72)}%"></i>${S(rs(x.v), 'm')}</span>`,
+              ])
+            )
+            .join('') + '<div class="leg">1–6 de 9 contas, em 2 páginas</div>'
+        )
+      }
+      const fA = (c) =>
+        ln(
+          c ? '1fr 74px 36px 58px' : '1fr 110px 80px 44px 64px',
+          [S('Conta'), ...(c ? [] : [S('jan a nov')]), S('Valor'), S('%'), S('vs. 2025')],
+          'h'
+        ) +
+        D.map((x) =>
+          ln(c ? '1fr 74px 36px 58px' : '1fr 110px 80px 44px 64px', [
+            S(tc(x.n), 'n'),
+            ...(c ? [] : [sp(x.m)]),
+            S(rs(x.v), 'v'),
+            S(pc(x.v / T), 'm'),
+            S(vt(x), vc(x)),
+          ])
+        ).join('') +
+        '<div class="leg">vs. 2025: mesmas lojas e meses, sem os meses fora da curva. A linha de cada conta tem a sua escala.</div>'
+      const TONS = [
+        'var(--p)',
+        'color-mix(in oklab, var(--p) 72%, var(--sf))',
+        'color-mix(in oklab, var(--p) 48%, var(--sf))',
+      ]
+      const fB = (c) =>
+        D.slice(0, c ? 5 : 6)
+          .map((x) => {
+            const t = x.t.slice(0, 3),
+              r = x.v - t.reduce((s, i) => s + i[1], 0)
+            return `<div style="border-top:1px solid var(--bd);padding:7px 0 8px"><div style="display:flex;gap:10px;font-size:13px"><span class="n" style="flex:1">${tc(x.n)}</span>${S(rs(x.v), 'v')}<span class="m" style="width:34px">${pc(x.v / T)}</span></div><div class="fx">${t.map((i, k) => `<i style="width:${(i[1] / x.v) * 100}%;background:${TONS[k]}"></i>`).join('')}<i style="flex:1;background:${CZ}"></i></div><div class="it">${t.map((i, k) => `<i class="q" style="background:${TONS[k]};margin-right:4px"></i>${tc(i[0])} <b style="color:var(--fg)">${pc(i[1] / x.v)}</b>`).join(' &nbsp; ')} &nbsp; <i class="q" style="background:${CZ};margin-right:4px"></i>outros ${x.q - 3}: ${pc(r / x.v)}</div></div>`
+          })
+          .join('') +
+        `<div class="leg">As outras ${c ? 4 : 3} contas na página 2. A faixa inteira é 100% da conta.</div>`
+      // blocos (treemap): divide em fatias, sempre no lado maior
+      const parte = (a, x, y, w, h, o = []) => {
+        if (!a.length) return o
+        if (a.length === 1) {
+          o.push({ ...a[0], x, y, w, h })
+          return o
+        }
+        const t = a.reduce((s, i) => s + i.v, 0)
+        let k = 1,
+          s = a[0].v
+        while (k < a.length - 1 && s + a[k].v / 2 < t / 2) s += a[k++].v
+        const f = s / t
+        if (w >= h) {
+          parte(a.slice(0, k), x, y, w * f, h, o)
+          parte(a.slice(k), x + w * f, y, w * (1 - f), h, o)
+        } else {
+          parte(a.slice(0, k), x, y, w, h * f, o)
+          parte(a.slice(k), x, y + h * f, w, h * (1 - f), o)
+        }
+        return o
+      }
+      const CT = [
+        '#2563c9',
+        '#b4491b',
+        '#0f7d6f',
+        '#8a5a00',
+        '#7c45b8',
+        '#4b6472',
+        '#9b3560',
+        '#5d6b2e',
+        '#555',
+      ]
+      const cabe = (t, w, k) => {
+        const n = Math.floor((w - 10) / k)
+        return n < 4 ? '' : t.length > n ? t.slice(0, n - 1) + '…' : t
+      }
+      const fC = (c) => {
+        const W = c ? 328 : 610,
+          H = c ? 330 : 290
+        return `<svg class="tm" width="100%" viewBox="0 0 ${W} ${H}" role="img" aria-label="Blocos por conta e item">${parte(
+          D.map((x, i) => ({ ...x, i })),
+          0,
+          0,
+          W,
+          H
+        )
+          .map((b) => {
+            const tp = b.h > 44 && b.w > 58 ? 17 : 0,
+              r = b.v - b.t.reduce((s, i) => s + i[1], 0),
+              its = [
+                ...b.t.map((i) => ({ n: i[0], v: i[1] })),
+                { n: 'outros ' + (b.q - b.t.length), v: r, o: 1 },
+              ].filter((i) => i.v > 0)
+            return (
+              `<rect x="${b.x + 1}" y="${b.y + 1}" width="${Math.max(0, b.w - 2)}" height="${Math.max(0, b.h - 2)}" rx="3" fill="${CT[b.i]}"/>` +
+              (tp
+                ? `<text x="${b.x + 6}" y="${b.y + 14}">${cabe(tc(b.n) + ' · ' + rs(b.v), b.w, 6.5)}</text>`
+                : '') +
+              (b.w * b.h > 9000
+                ? parte(its, b.x + 3, b.y + tp + 2, b.w - 6, b.h - tp - 5)
+                    .map(
+                      (i) =>
+                        `<rect x="${i.x + 1}" y="${i.y + 1}" width="${Math.max(0, i.w - 2)}" height="${Math.max(0, i.h - 2)}" rx="2" fill="#fff" opacity="${i.o ? 0.06 : 0.14}"/>` +
+                        (i.h > 17 && i.w > 44
+                          ? `<text class="s" x="${i.x + 6}" y="${i.y + 14}">${cabe(tc(i.n), i.w, 5.7)}</text>`
+                          : '') +
+                        (i.h > 32 && i.w > 50
+                          ? `<text class="s" x="${i.x + 6}" y="${i.y + 27}">${rs(i.v)}</text>`
+                          : '')
+                    )
+                    .join('')
+                : '')
+            )
+          })
+          .join(
+            ''
+          )}</svg><div class="leg">A área é o valor jogado fora. Cada cor é uma conta; dentro dela, os itens.</div>`
+      }
+      const CA = ['var(--p)', '#f54900', '#009689', '#d98706', '#a855f7', CZ]
+      const fD = (c) => {
+        const a = D.slice(0, 5).map((x) => ({ n: tc(x.n), v: x.v, a: x.a, p: x.p })),
+          r = D.slice(5),
+          f = [
+            ...a,
+            {
+              n: `Demais ${r.length} contas`,
+              v: r.reduce((s, x) => s + x.v, 0),
+              a: r.reduce((s, x) => s + x.a, 0),
+              p: r.reduce((s, x) => s + x.p, 0),
+            },
+          ]
+        const R = 46,
+          C = 2 * Math.PI * R
+        let ac = 0
+        const ar = f
+          .map((x, i) => {
+            const k = (x.v / T) * C,
+              z = `<circle cx="60" cy="60" r="${R}" fill="none" stroke="${CA[i]}" stroke-width="15" stroke-dasharray="${Math.max(0, k - 1.5)} ${C}" stroke-dashoffset="${-ac}" transform="rotate(-90 60 60)"/>`
+            ac += k
+            return z
+          })
+          .join('')
+        const svg = `<svg width="${c ? 160 : 184}" height="${c ? 160 : 184}" viewBox="0 0 120 120" role="img" aria-label="Partes do desperdício por conta" style="${c ? 'margin:0 auto 8px' : ''}">${ar}<text x="60" y="61" text-anchor="middle" fill="var(--fg)" font-size="17" font-weight="700">${br(T / 1e6, 1)}</text><text x="60" y="73" text-anchor="middle" fill="var(--mf)" font-size="8.5">R$ milhões</text></svg>`
+        return `<div style="display:${c ? 'block' : 'grid'};grid-template-columns:184px 1fr;gap:20px;align-items:center">${svg}<div style="min-width:0">${f.map((x, i) => ln('10px 1fr 74px 34px 58px', [`<i class="q" style="background:${CA[i]}"></i>`, S(x.n, 'n'), S(rs(x.v), 'v'), S(pc(x.v / T), 'm'), S(vt(x), vc(x))])).join('')}</div></div>`
+      }
+      const fE = (c) => {
+        const ms = c ? [5, 6, 7, 8, 9, 10] : M.map((_, i) => i),
+          g = c ? `108px repeat(6,1fr)` : `150px repeat(11,1fr)`
+        return `<div class="hm" style="grid-template-columns:${g}"><span></span>${ms.map((i) => `<span class="m" style="padding-left:5px">${M[i]}</span>`).join('')}${D.map(
+          (x) => {
+            const o = [...x.m].sort((a, b) => a - b)[5]
+            return (
+              `<span class="n" style="font-size:12.5px">${tc(x.n)}</span>` +
+              ms
+                .map((i) => {
+                  const k = x.m[i] / o - 1,
+                    f = Math.min(1, Math.abs(k)),
+                    cor = k > 0 ? '--de' : '--su'
+                  return `<span class="k" style="background:${f < 0.15 ? 'var(--mu)' : `color-mix(in oklab, var(${cor}) ${Math.round(12 + f * 48)}%, var(--sf))`}">${x.m[i] >= 950 ? br(x.m[i] / 1e3) : x.m[i] >= 50 ? br(x.m[i] / 1e3, 1) : '0'}</span>`
+                })
+                .join('')
+            )
+          }
+        ).join(
+          ''
+        )}</div><div class="leg">R$ mil. Vermelho = acima do mês típico da conta (a mediana dela); verde = abaixo.${c ? ' No celular, os 6 últimos meses.' : ''}</div>`
+      }
+      const P = [
+        ['0', 'Como está hoje', '', 'O ranking das contas. A barra de categorias, que fica em cima dele, não está desenhada aqui.', hoje],
+        [
+          'A',
+          'Lista com tendência',
+          'Recomendada',
+          'As 9 contas numa lista só: a linha dos meses, o valor, a parte no total e a variação contra 2025. É o modelo 1A do dicionário, indicado lá para este cartão. Sem a barra de categorias.',
+          fA,
+          '<b>A favor:</b> tudo à vista, sem página e sem mouse; mostra se a conta melhora ou piora. <b>Contra:</b> não diz quais itens pesam dentro da conta (o cartão ao lado diz).',
+          'Quanto, que parte e se melhorou',
+          '9 de 9',
+          'Sim',
+        ],
+        [
+          'B',
+          'A conta aberta nos itens',
+          '',
+          'Cada conta vira uma faixa de 100% com os três itens que mais pesam escritos embaixo.',
+          fB,
+          '<b>A favor:</b> vai direto ao que atacar: três itens são 54% das Proteínas. <b>Contra:</b> é o mais alto, precisa de 2 páginas e repete parte do cartão Itens que mais pesam.',
+          'O que pesa dentro de cada conta',
+          '6 de 9',
+          'Sim',
+        ],
+        [
+          'C',
+          'Mapa de blocos',
+          '',
+          'A área de cada bloco é o dinheiro jogado fora: a conta por fora, os itens por dentro.',
+          fC,
+          '<b>A favor:</b> o tamanho de Proteínas fica claro na hora, com conta e item juntos. <b>Contra:</b> as contas pequenas ficam sem nome; no celular lê mal; não mostra evolução.',
+          'O tamanho de cada parte',
+          'as maiores',
+          'Só nos blocos grandes',
+        ],
+        [
+          'D',
+          'Anel com lista',
+          '',
+          'As cinco maiores contas e o resto, com o total no meio. Modelo 4C do dicionário (ainda sem a sua avaliação).',
+          fD,
+          '<b>A favor:</b> mostra bem que uma conta é mais da metade; visual diferente das listas. <b>Contra:</b> junta as quatro menores; as fatias pequenas se parecem.',
+          'A divisão do total',
+          '5 + demais',
+          'Sim',
+        ],
+        [
+          'E',
+          'Conta por mês',
+          '',
+          'Uma linha por conta e uma coluna por mês, com a cor contra o mês típico da própria conta.',
+          fE,
+          '<b>A favor:</b> mostra quando a conta saiu do normal (Proteínas em junho). <b>Contra:</b> não mostra de cara qual conta pesa mais, e o período de um mês só deixa o quadro sem sentido.',
+          'Quando cada conta saiu do normal',
+          '9 de 9',
+          'Sim, em R$ mil',
+        ],
+      ]
+      corpo.innerHTML = P.map(
+        ([l, n, tg, w, f, pr]) =>
+          `<section class="prop"><h2>${l === '0' ? '' : l + ' — '}${n}${tg ? `<span class="tag">${tg}</span>` : ''}</h2><p class="what">${w}</p><div class="dupla">${['g', 'c'].map((k) => `<div class="card ${k}"><b class="t">Desperdício por conta</b><div class="d">O valor jogado fora em cada conta do plano, no período.</div>${f(k === 'c')}</div>`).join('')}</div>${pr ? `<p class="pc">${pr}</p>` : ''}</section>`
+      ).join('')
+      res.innerHTML = P.slice(1)
+        .map(
+          (p) =>
+            `<tr><td><b>${p[0]}</b> — ${p[1]}</td><td>${p[6]}</td><td>${p[7]}</td><td>${p[8]}</td></tr>`
+        )
+        .join('')
+      const pr = D[0]
+      ach.innerHTML = [
+        'As nove contas somam <b>' +
+          rs(T) +
+          '</b>. <b>Proteínas é ' +
+          pc(pr.v / T) +
+          '</b>; com ela na mesma régua, as outras barras ficam quase iguais, e três contas só aparecem na página 2.',
+        'A barra de categorias quase repete as contas: 98% da categoria “Desperdício” é Proteínas, e “Sobremesa” é a própria conta 5.',
+        '<b>A conferir:</b> a 02.CB ANALIA FRANCO lançou R$ 495 mil de Proteínas em junho, de R$ 781 mil da rede; a segunda loja do mês lançou R$ 25 mil. Parece erro de lançamento e infla a conta em qualquer gráfico.',
+      ]
+        .map((x) => '<li>' + x + '</li>')
+        .join('')
+      const tema = document.getElementById('tema'),
+        pt = (v) => {
+          document.documentElement.dataset.theme = v
+          tema
+            .querySelectorAll('button')
+            .forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === v))
+        }
+      tema.onclick = (e) => e.target.dataset.v && pt(e.target.dataset.v)
+      pt('dark')
+    </script>
+  </body>
+</html>
