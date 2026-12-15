@@ -11,13 +11,14 @@ import { paginar } from './paginar'
 // docs/artefatos/preco-real-por-loja-propostas.html, escolha do usuário em 15/12/2026; o SDK não
 // tem gráfico: plano-adega/docs/questionamentos-sdk/Q-01-componentes-de-grafico.md).
 //
-// A linha do meio é o esperado, que muda de loja para loja; o ponto mostra quanto a loja está
-// acima (direita) ou abaixo (esquerda), em %. Vermelho = mais cara, verde = mais barata, sempre
-// com o sinal no número: a cor nunca é a única pista. A escala é a da lista inteira, para o ponto
+// A linha do meio é o esperado, que muda de loja para loja; a barra mostra quanto a loja está
+// acima (direita) ou abaixo (esquerda), em % (era um risco com uma bolinha na ponta; o usuário
+// pediu para tirá-la em 15/12/2026). Vermelho = mais cara, verde = mais barata, sempre
+// com o sinal no número: a cor nunca é a única pista. A escala é a da lista inteira, para a barra
 // de uma página valer o mesmo que o de outra.
 //
 // Cartão largo: uma linha por loja, com o valor, o esperado e a diferença em colunas. Cartão
-// estreito (celular): o nome e os valores em cima, o ponto embaixo.
+// estreito (celular): o nome e os valores em cima, a barra embaixo.
 
 export interface ItemDesvio {
   chave: string
@@ -40,10 +41,10 @@ interface Props {
   porPagina: number
 }
 
-/** Abaixo desta largura, o nome e os valores vão para cima do ponto. */
+/** Abaixo desta largura, o nome e os valores vão para cima da barra. */
 const LARGURA_EM_COLUNAS = 550
-/** Quanto de cada metade a maior diferença ocupa: sobra lugar para o ponto inteiro. */
-const ALCANCE = 46
+/** Quanto de cada metade a maior diferença ocupa, com uma folga na borda. */
+const ALCANCE = 49
 
 const pct = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 
@@ -79,27 +80,25 @@ export function DesvioDoEsperado({
   const vazias = totalDePaginas > 1 ? porPagina - visiveis.length : 0
 
   const regua = (i: ItemDesvio) => {
-    const ponto = 50 + (i.desvio / maior) * ALCANCE
-    const cor = corDoSentido(i.desvio)
+    const tamanho = (Math.abs(i.desvio) / maior) * ALCANCE
+    const abaixo = i.desvio < 0
     return (
-      <div className="relative h-4" aria-hidden>
-        <span className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-border" />
-        <span className="absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-muted-foreground/60" />
+      <div className={cn('relative', emColunas ? 'h-full' : 'h-4')} aria-hidden>
         <span
           data-marca="barra"
-          data-origem={i.desvio < 0 ? 'right' : 'left'}
-          className="absolute top-1/2 -mt-px h-0.5"
+          data-origem={abaixo ? 'right' : 'left'}
+          className={cn(
+            'absolute top-1/2 -mt-1.5 h-3',
+            abaixo ? 'rounded-l-[4px]' : 'rounded-r-[4px]'
+          )}
           style={{
-            left: `${Math.min(50, ponto)}%`,
-            width: `${Math.abs(ponto - 50)}%`,
-            background: cor,
+            left: `${abaixo ? 50 - tamanho : 50}%`,
+            width: `${tamanho}%`,
+            background: corDoSentido(i.desvio),
           }}
         />
-        <span
-          data-marca="aparecer"
-          className="absolute top-1/2 -ml-[5px] -mt-[5px] h-2.5 w-2.5 rounded-full"
-          style={{ left: `${ponto}%`, background: cor }}
-        />
+        {/* O esperado: no computador, a linha atravessa as lojas como um eixo só. */}
+        <span className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-muted-foreground" />
       </div>
     )
   }

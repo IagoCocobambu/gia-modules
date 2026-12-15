@@ -236,8 +236,8 @@ porciona: quem só trabalha itens baratos pareceria barata sem ser.
 - **Esperado** — ${TEXTO_ESPERADO} Com um item só escolhido, é o preço das lojas escolhidas juntas
   naquele item.
 - **Diferença** — ${TEXTO_DIFERENCA} Vermelho com **+** é mais cara; verde com **−** é mais barata.
-- A linha do meio é o esperado de cada loja; o ponto à **direita** está mais caro, à **esquerda**,
-  mais barato. A lista começa pela mais cara.
+- A linha do meio é o esperado de cada loja; a barra para a **direita** é mais cara, para a
+  **esquerda**, mais barata. A lista começa pela mais cara.
 - **Fora da conta**: os preços de compra **fora da curva** (abaixo de ⅓ ou acima de 3× a mediana do
   item, a regra da aba **Validações**). Um preço digitado errado mudaria a loja e o esperado.
 - **Fora do gráfico**: a loja que liberou menos de **10% do Kg liberado médio por loja**, a que tem
