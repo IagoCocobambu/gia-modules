@@ -1,0 +1,1912 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Aproveitamento real por loja: propostas de gráfico</title>
+    <style>
+      :root {
+        --bg: oklch(0.965 0.005 250);
+        --sf: oklch(1 0 0);
+        --fg: oklch(0.18 0.02 250);
+        --mu: oklch(0.955 0.006 250);
+        --mf: oklch(0.5 0.02 250);
+        --bd: oklch(0.9 0.008 250);
+        --p: oklch(0.55 0.21 261);
+        --pf: oklch(0.99 0 0);
+        --su: oklch(0.5 0.14 150);
+        --de: oklch(0.55 0.21 25);
+        color-scheme: light;
+      }
+      :root[data-theme='dark'] {
+        --bg: oklch(0.13 0.015 250);
+        --sf: oklch(0.175 0.02 250);
+        --fg: oklch(0.96 0.005 250);
+        --mu: oklch(0.23 0.02 250);
+        --mf: oklch(0.7 0.02 250);
+        --bd: oklch(0.29 0.02 250);
+        --p: oklch(0.68 0.18 260);
+        --pf: oklch(0.15 0.02 250);
+        --su: oklch(0.74 0.16 150);
+        --de: oklch(0.72 0.17 25);
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+        font:
+          15px/1.5 system-ui,
+          -apple-system,
+          'Segoe UI',
+          Roboto,
+          sans-serif;
+      }
+      .w {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 28px 16px 64px;
+      }
+      h1 {
+        font-size: 24px;
+        line-height: 1.2;
+        margin: 0 0 6px;
+      }
+      h2 {
+        font-size: 17px;
+        margin: 0;
+      }
+      p {
+        margin: 0;
+      }
+      .m {
+        color: var(--mf);
+      }
+      .lead {
+        max-width: 85ch;
+        margin-bottom: 14px;
+        color: var(--mf);
+      }
+      .barra {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background: var(--bg);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 14px;
+        padding: 10px 0;
+        margin-bottom: 10px;
+      }
+      .seg {
+        display: inline-flex;
+        gap: 2px;
+        padding: 2px;
+        border: 1px solid var(--bd);
+        border-radius: 8px;
+        background: var(--sf);
+      }
+      .seg button {
+        font: inherit;
+        font-size: 13px;
+        border: 0;
+        background: none;
+        color: var(--mf);
+        padding: 4px 11px;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      .seg button[aria-pressed='true'] {
+        background: var(--fg);
+        color: var(--sf);
+        font-weight: 600;
+      }
+      .prop {
+        margin: 0 0 34px;
+      }
+      .tag {
+        font-size: 12px;
+        font-weight: 600;
+        padding: 1px 8px;
+        border-radius: 99px;
+        background: color-mix(in oklab, var(--p) 16%, transparent);
+        color: var(--p);
+        margin-left: 8px;
+        white-space: nowrap;
+      }
+      .what {
+        margin: 2px 0 10px;
+        max-width: 90ch;
+        color: var(--mf);
+      }
+      .dupla {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        align-items: flex-start;
+      }
+      .card {
+        background: var(--sf);
+        border: 1px solid var(--bd);
+        border-radius: 10px;
+        padding: 14px;
+        min-width: 0;
+      }
+      .card.g {
+        width: 640px;
+        max-width: 100%;
+      }
+      .card.c {
+        width: 358px;
+        max-width: 100%;
+      }
+      .card b.t {
+        font-size: 14px;
+      }
+      .card .d {
+        font-size: 12px;
+        color: var(--mf);
+        margin-bottom: 10px;
+      }
+      .leg {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2px 14px;
+        font-size: 12px;
+        color: var(--mf);
+        margin-top: 8px;
+      }
+      .pc {
+        margin-top: 8px;
+        font-size: 14px;
+        max-width: 100ch;
+      }
+      .num {
+        font-size: 28px;
+        font-weight: 700;
+        line-height: 1.1;
+      }
+      .su {
+        color: var(--su);
+      }
+      .de {
+        color: var(--de);
+      }
+      svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      svg text {
+        font-family: inherit;
+        paint-order: stroke;
+        stroke: var(--sf);
+        stroke-width: 3px;
+        stroke-linejoin: round;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 14px;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 7px 10px 7px 0;
+        border-top: 1px solid var(--bd);
+        vertical-align: top;
+      }
+      th {
+        font-size: 13px;
+        color: var(--mf);
+        font-weight: 600;
+        border: 0;
+      }
+      .rol {
+        overflow-x: auto;
+      }
+
+      :root {
+        --c1: #2b7fff;
+        --c2: #009689;
+        --c3: #f59e0b;
+        --c0: color-mix(in oklab, var(--mf) 30%, var(--sf));
+      }
+      .card {
+        width: 100%;
+      }
+      .cel .card {
+        width: 358px;
+        max-width: 100%;
+      }
+      .sw {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 3px;
+        margin-right: 5px;
+      }
+      .lin {
+        display: grid;
+        gap: 4px 14px;
+        align-items: center;
+        padding: 6px 0;
+        border-top: 1px solid var(--bd);
+        font-size: 13px;
+        font-variant-numeric: tabular-nums;
+      }
+      .lin.cab {
+        border: 0;
+        font-size: 12px;
+        color: var(--mf);
+        padding: 0 0 4px;
+      }
+      .nm {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .s {
+        font-size: 12px;
+        color: var(--mf);
+      }
+      .fx {
+        display: flex;
+        gap: 2px;
+        height: 14px;
+      }
+      .fx i {
+        display: block;
+        height: 100%;
+      }
+      .fx i:first-child {
+        border-radius: 3px 0 0 3px;
+      }
+      .fx i:last-child {
+        border-radius: 0 3px 3px 0;
+      }
+      .tr {
+        position: relative;
+        height: 18px;
+      }
+      .tr i {
+        position: absolute;
+        top: 3px;
+        height: 12px;
+      }
+      .tr u {
+        position: absolute;
+        top: 0;
+        height: 18px;
+        width: 2px;
+        background: var(--fg);
+      }
+      .grade {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+      }
+      .cel .grade {
+        grid-template-columns: 1fr 1fr;
+      }
+      .an svg {
+        width: 108px;
+      }
+      .nota {
+        font-size: 12px;
+        color: var(--mf);
+        margin-top: 8px;
+      }
+      .card {
+        max-width: 640px;
+      }
+      .lin .nm {
+        max-width: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="w">
+      <h1>Aproveitamento real por loja: 5 propostas</h1>
+      <p class="lead">
+        Dados reais do plano de porcionamento, jan a dez/2026 (dezembro ainda em andamento), todas
+        as lojas menos a 999. Use os botões para ver no celular e trocar o tema.
+      </p>
+      <div class="barra">
+        <span class="seg" id="vis"
+          ><button data-v="0">Computador</button><button data-v="1">Celular</button></span
+        >
+        <span class="seg" id="tema"
+          ><button data-v="dark">Escuro</button><button data-v="light">Claro</button></span
+        >
+      </div>
+      <div id="corpo"></div>
+      <h2>Resumo</h2>
+      <div class="rol">
+        <table>
+          <thead>
+            <tr>
+              <th>Proposta</th>
+              <th>Responde</th>
+              <th>Lojas à vista</th>
+              <th>O que precisa</th>
+            </tr>
+          </thead>
+          <tbody id="res"></tbody>
+        </table>
+      </div>
+    </div>
+    <script>
+      const REDE = 77.17
+      const D = [
+        {
+          n: '01.CB GOIANIA',
+          g: 'NCO',
+          r: 77.04,
+          e: 77.35,
+          rl: 77.04,
+          d: -96,
+          dv: ['2.5 SALMÃO'],
+          m: [77.4, 74.3, 77.2, 76.1, 78.2, 77.8, 78.7, 76.4, 77.6, 78, 76.8, 74.9],
+          a: 77.04,
+          b: 78.85,
+          f: '',
+          kg: 30502,
+          nm: 12,
+        },
+        {
+          n: '02.CB ANALIA FRANCO',
+          g: 'SPC',
+          r: 75.22,
+          e: 73.85,
+          rl: 75.22,
+          d: 147,
+          dv: ['3.2 POLVO'],
+          m: [79.5, 81, 76.2, 71.3, 74.9, 77.9, 73.8, 68.5, 74, 74.2, 75.9, 69.3],
+          a: 75.22,
+          b: 74.29,
+          f: '',
+          kg: 10750,
+          nm: 12,
+        },
+        {
+          n: '03.CB JK',
+          g: 'SPC',
+          r: 77.43,
+          e: 75.73,
+          rl: 77.12,
+          d: 769,
+          dv: ['3.1 LULA'],
+          m: [78.9, 76.5, 78, 78.2, 77.8, 76.8, 78, 77.1, 80.5, 73.6, 76.3, 80.8],
+          a: 77.43,
+          b: 81.21,
+          f: '',
+          kg: 56209,
+          nm: 12,
+        },
+        {
+          n: '04.CB SAO LUIS',
+          g: 'NE',
+          r: 69.78,
+          e: 77.8,
+          rl: 69.78,
+          d: -1447,
+          dv: ['1.1 FILÉ MIGNON'],
+          m: [66.9, 69.9, 69.8, 70, 68.1, 68.8, 68.6, 69.2, 71.1, 74.5, 71.4, 67.3],
+          a: 69.78,
+          b: 71.13,
+          f: '',
+          kg: 18045,
+          nm: 12,
+        },
+        {
+          n: '05.CB LAGO SUL',
+          g: 'NCO',
+          r: 74.32,
+          e: 79.33,
+          rl: 74.32,
+          d: -1468,
+          dv: ['1.1 FILÉ MIGNON'],
+          m: [74.4, 73.2, 73.2, 73.9, 74.3, 72, 75.9, 75.3, 73.9, 74.9, 74.9, 78.2],
+          a: 74.31,
+          b: 73.01,
+          f: '',
+          kg: 29274,
+          nm: 11,
+        },
+        {
+          n: '06.CB BSB SHOPPING',
+          g: 'NCO',
+          r: 73.45,
+          e: 73.84,
+          rl: 73.45,
+          d: -84,
+          dv: ['1.1 FILÉ MIGNON'],
+          m: [68.4, 68.4, 73.9, 72.8, 73.2, 73.7, 75.9, 75.8, 75.5, 74.8, 76, 73.3],
+          a: 73.45,
+          b: 70.1,
+          f: '',
+          kg: 21136,
+          nm: 12,
+        },
+        {
+          n: '07.CB BAHIA',
+          g: 'NE',
+          r: 72.2,
+          e: 75.14,
+          rl: 72.2,
+          d: -509,
+          dv: ['1.1 FILÉ MIGNON'],
+          m: [73.2, 76, 76, 75.3, 71.2, 71.9, 74.2, 71.9, 70.4, 69.9, 69, 66.7],
+          a: 72.2,
+          b: 73.81,
+          f: '',
+          kg: 17313,
+          nm: 12,
+        },
+        {
+          n: '08.CB TERESINA',
+          g: 'NE',
+          r: 75.23,
+          e: 74.99,
+          rl: 75.16,
+          d: 66,
+          dv: ['2.4 PESCADA AMARELA'],
+          m: [73.7, 74, 75.5, 76.7, 73.8, 74.3, 76.3, 78.4, 75.7, 75.5, 73.5, 70.2],
+          a: 75.23,
+          b: 71.32,
+          f: '',
+          kg: 38920,
+          nm: 12,
+        },
+        {
+          n: '09.CB RIBEIRÃO PRETO',
+          g: 'SPISE',
+          r: 74.17,
+          e: 78.46,
+          rl: 74.17,
+          d: -1161,
+          dv: ['2.4 PESCADA AMARELA'],
+          m: [73.4, 70, 65.9, 69.9, 69.1, 70, 77.2, 79.6, 82.7, 82.2, 78.6, 77],
+          a: 74.17,
+          b: 72.38,
+          f: '',
+          kg: 27052,
+          nm: 12,
+        },
+        {
+          n: '10.CB MEIRELES',
+          g: 'NE',
+          r: 74.69,
+          e: 75.59,
+          rl: 74.69,
+          d: -129,
+          dv: ['1.5 ALCATRA'],
+          m: [76.8, 77.5, 78.7, 74.6, 75.4, 73, 71.8, 73.2, 71.1, 73.4, 75.1, 75.9],
+          a: 74.69,
+          b: 76.22,
+          f: '',
+          kg: 14279,
+          nm: 12,
+        },
+        {
+          n: '11.CB DOM PASTEL',
+          g: 'NE',
+          r: 74.98,
+          e: 77.15,
+          rl: 74.98,
+          d: -295,
+          dv: ['1.1 FILÉ MIGNON'],
+          m: [76.2, 75.1, 76.2, 73.4, 74.8, 75.8, 75.9, 74.2, 75.8, 73.6, 74.2, null],
+          a: 74.98,
+          b: 73.65,
+          f: '',
+          kg: 13611,
+          nm: 11,
+        },
+        {
+          n: '12.CB BEIRA MAR',
+          g: 'NE',
+          r: 72.27,
+          e: 76.42,
+          rl: 72.27,
+          d: -934,
+          dv: ['2.4 PESCADA AMARELA'],
+          m: [74.5, 75, 69.4, 70.8, 69.8, 70.6, 74.9, 74.9, 71.9, 71.4, 71.1, 71.8],
+          a: 72.27,
+          b: 72.78,
+          f: '',
+          kg: 22531,
+          nm: 12,
+        },
+        {
+          n: '13.CB MARKET PLACE',
+          g: 'SPC',
+          r: 80.43,
+          e: 78.75,
+          rl: 80.43,
+          d: 298,
+          dv: ['1.1 FILÉ MIGNON'],
+          m: [81.4, 79.3, 78.7, 79.2, 80.4, 81.5, 81.4, 79.5, 80.9, 80.7, 82, 81.3],
+          a: 80.43,
+          b: 76.75,
+          f: '',
+          kg: 17720,
+          nm: 12,
+        },
+        {
+          n: '14.CB CAMPINAS',
+          g: 'SPISE',
+          r: 77.91,
+          e: 77.82,
+          rl: 77.91,
+          d: 28,
+          dv: ['1.1 FILÉ MIGNON'],
+          m: [76.3, 77.9, 76.9, 82.2, 78.6, 80.3, 79.3, 76.9, 76.4, 77.8, 76.3, 74.8],
+          a: 77.91,
+          b: 78.03,
+          f: '',
+          kg: 30405,
+          nm: 12,
+        },
+        {
+          n: '15.CB CURITIBA',
+          g: 'SUL',
+          r: 78.73,
+          e: 78.71,
+          rl: 78.73,
+          d: 3,
+          dv: ['1.5 ALCATRA'],
+          m: [81.2, 79.9, 78.3, 78.2, 81.2, 77.2, 79.2, 79.4, 82.3, 78, 74.4, 78.6],
+          a: 78.73,
+          b: 79.74,
+          f: '',
+          kg: 15480,
+          nm: 12,
+        },
+        {
+          n: '16.CB VILA VELHA',
+          g: 'SPISE',
+          r: 75.76,
+          e: 73.88,
+          rl: 75.76,
+          d: 216,
+          dv: ['4.1 FRANGO'],
+          m: [77.6, 74.6, 77.8, 74.7, 75.4, 73.1, 74.9, 77.7, 76.2, 77.2, 76.3, 69.9],
+          a: 75.76,
+          b: 73.04,
+          f: '',
+          kg: 11535,
+          nm: 12,
+        },
+        {
+          n: '17.CB RECIFE',
+          g: 'NE',
+          r: 72.01,
+          e: 72.47,
+          rl: 72.01,
+          d: -85,
+          dv: ['4.1 FRANGO'],
+          m: [70.6, 70.8, 68.3, 72.2, 71.5, 72.4, 74.6, 72.5, 73.1, 73.7, 72.8, 73.2],
+          a: 72.81,
+          b: 76.05,
+          f: '',
+          kg: 18427,
+          nm: 9,
+        },
+        {
+          n: '18.VASTO BSB',
+          g: 'NCO',
+          r: 53.12,
+          e: 56.11,
+          rl: 53.12,
+          d: -38,
+          dv: ['5.3 SALMÃO FRESCO'],
+          m: [null, null, null, null, 54.1, 51.3, 52.6, 51.9, 54.4, 50.7, 55.9, 53.1],
+          a: 52.65,
+          b: 70.13,
+          f: 'p',
+          kg: 1263,
+          nm: 6,
+        },
+        {
+          n: '19.CB PORTO ALEGRE',
+          g: 'SUL',
+          r: 75.09,
+          e: 76.33,
+          rl: 75.09,
+          d: -217,
+          dv: ['1.1 FILÉ MIGNON'],
+          m: [78, 74.9, 75.6, 75, 76, 73.3, 76.2, 74.3, 72.5, 76.1, 74.6, 75.2],
+          a: 75.09,
+          b: 74.95,
+          f: '',
+          kg: 17493,
+          nm: 12,
+        },
+        {
+          n: '20.CB ANHEMBI',
+          g: 'SPC',
+          r: 77.91,
+          e: 76.56,
+          rl: 77.91,
+          d: 323,
+          dv: ['1.1 FILÉ MIGNON'],
+          m: [77.9, 75.6, 76.8, 75.3, 78.5, 77.4, 80.6, 78.5, 81.1, 77.6, 75.8, 80.9],
+          a: 77.54,
+          b: 76.33,
+          f: '',
+          kg: 24054,
+          nm: 3,
+        },
+        {
+          n: '21.CB AGUAS CLARAS',
+          g: 'NCO',
+          r: 75.75,
+          e: 76.43,
+          rl: 75.75,
+          d: -170,
+          dv: ['1.1 FILÉ MIGNON'],
+          m: [75.7, 75.8, 77, 75.8, 74.1, 75.9, 75.4, 77.5, 75.3, 75.5, 75.3, 75.2],
+          a: 75.75,
+          b: 78.22,
+          f: '',
+          kg: 25176,
+          nm: 12,
+        },
+        {
+          n: '22.CB SUL',
+          g: 'NE',
+          r: 75.73,
+          e: 76.85,
+          rl: 75.73,
+          d: -226,
+          dv: ['1.2 PATINHO (CARNE DE SOL)'],
+          m: [77, 76, 77.5, 76, 76.2, 76, 75.6, 73.5, 74.6, 76.7, 74.7, 75.3],
+          a: 75.7,
+          b: 75.68,
+          f: '',
+          kg: 20151,
+          nm: 3,
+        },
+        {
+          n: '23.CB MANAUS',
+          g: 'NCO',
+          r: 77.83,
+          e: 78.77,
+          rl: 77.83,
+          d: -176,
+          dv: ['1.1 FILÉ MIGNON'],
+          m: [75.1, 75.9, 76.9, 78.1, 79.3, 77.8, 80, 78.7, 79.6, 78.4, 77.1, 76.5],
+          a: 77.83,
+          b: 75.11,
+          f: '',
+          kg: 18719,
+          nm: 12,
+        },
+        {
+          n: '24.CB ALPHAVILLE',
+          g: 'SPC',
+          r: 81.9,
+          e: 79.26,
+          rl: 81.9,
+          d: 677,
+          dv: ['2.5 SALMÃO'],
+          m: [80.8, 83.2, 81.9, 82.9, 82.9, 81.4, 81.6, 80.2, 82, 82, 81, 82.7],
+          a: 81.9,
+          b: 84.05,
+          f: '',
+          kg: 25703,
+          nm: 12,
+        },
+        {
+          n: '25.CB BELO HORIZONTE',
+          g: 'SPISE',
+          r: 79.59,
+          e: 76.11,
+          rl: 79.59,
+          d: 692,
+          dv: ['2.5 SALMÃO'],
+          m: [80.2, 79.8, 81.9, 76.5, 77.3, 78.8, 79.9, 80.5, 81.3, 79.9, 79.4, null],
+          a: 79.59,
+          b: 77.65,
+          f: '',
+          kg: 19829,
+          nm: 11,
+        },
+        {
+          n: '26.CB UBERLANDIA',
+          g: 'SPISE',
+          r: 79.77,
+          e: 78.16,
+          rl: 79.77,
+          d: 193,
+          dv: ['1.3 PICANHA'],
+          m: [85.9, 82.3, 83.6, 79.8, 81, 70.6, 79.4, 76.3, 80.6, 79, 79.4, 80.1],
+          a: 79.77,
+          b: 81.96,
+          f: '',
+          kg: 12007,
+          nm: 12,
+        },
+        {
+          n: '27.CB SP MARKET',
+          g: 'SPC',
+          r: 73.47,
+          e: 75.98,
+          rl: 73.47,
+          d: -356,
+          dv: ['2.4 PESCADA AMARELA'],
+          m: [72.9, 72.9, 72, 75.3, 73.3, 74, 74.3, 69.7, 72.9, 75.5, 74.9, 79.1],
+          a: 73.47,
+          b: 71.42,
+          f: '',
+          kg: 14177,
+          nm: 12,
+        },
+        {
+          n: '28.CB SANTO ANDRE',
+          g: 'SPC',
+          r: 76.84,
+          e: 77.08,
+          rl: 76.6,
+          d: -94,
+          dv: ['2.4 PESCADA AMARELA'],
+          m: [78.1, 76.7, 77.1, 75.8, 75, 77.1, 75.4, 72, 78.1, 78, 80, null],
+          a: 76.84,
+          b: 75.66,
+          f: '',
+          kg: 19873,
+          nm: 11,
+        },
+        {
+          n: '29.CB CUIABA',
+          g: 'NCO',
+          r: 76.9,
+          e: 75.58,
+          rl: 76.9,
+          d: 196,
+          dv: ['2.4 PESCADA AMARELA'],
+          m: [76.4, 78.6, 76.9, 77.8, 78.6, 80.2, 78.8, 76.1, 75.1, 75.2, 74.3, 72.9],
+          a: 76.9,
+          b: 77.24,
+          f: '',
+          kg: 14866,
+          nm: 12,
+        },
+        {
+          n: '31.CB OSASCO',
+          g: 'SPC',
+          r: 72.98,
+          e: 75.71,
+          rl: 72.98,
+          d: -287,
+          dv: ['1.5 ALCATRA'],
+          m: [77.3, 76.3, 76.1, 71.7, 69.4, 72, 74.7, 69.5, 73.9, 71.8, 73.1, 71.5],
+          a: 72.98,
+          b: 73.42,
+          f: '',
+          kg: 10497,
+          nm: 12,
+        },
+        {
+          n: '32.CB LONDRINA',
+          g: 'SUL',
+          r: 79.41,
+          e: 75.76,
+          rl: 79.35,
+          d: 381,
+          dv: ['3.2 POLVO'],
+          m: [81.2, 84.8, 82.3, 75.2, 75, 79.3, 76.7, 79.1, 78.5, 82.5, 78.4, 81.9],
+          a: 79.41,
+          b: 78,
+          f: '',
+          kg: 10645,
+          nm: 12,
+        },
+        {
+          n: '33.CB ELDORADO',
+          g: 'SPC',
+          r: 100,
+          e: 91.25,
+          rl: 100,
+          d: 3,
+          dv: ['1.3 PICANHA'],
+          m: [null, null, null, null, null, null, null, 100, 100, null, 100, null],
+          a: null,
+          b: null,
+          f: 'p',
+          kg: 36,
+          nm: 0,
+        },
+        {
+          n: '34.CB GUARULHOS',
+          g: 'SPC',
+          r: 107.51,
+          e: 77.38,
+          rl: 78.59,
+          d: 136,
+          dv: ['2.7 TILÁPIA'],
+          m: [79.7, 77.4, 80.4, 79.1, 379.9, 77.4, 75.8, 78.4, 81.2, 78.8, 77.8, 74.9],
+          a: 107.51,
+          b: 77.65,
+          f: 'i',
+          kg: 11262,
+          nm: 12,
+        },
+        {
+          n: '35.CB PARKSHOPPING',
+          g: 'NCO',
+          r: 75.35,
+          e: 76.57,
+          rl: 75.32,
+          d: -244,
+          dv: ['2.4 PESCADA AMARELA'],
+          m: [74.3, 75.1, 73.2, 76.9, 75.2, 76.9, 75.7, 77.8, 73.2, 75.5, 76.1, 74.9],
+          a: 75.35,
+          b: 74.91,
+          f: '',
+          kg: 19567,
+          nm: 12,
+        },
+        {
+          n: '37.CB FLORIPA',
+          g: 'SUL',
+          r: 81.37,
+          e: 77,
+          rl: 81.37,
+          d: 966,
+          dv: ['2.7 TILÁPIA'],
+          m: [84.1, 84.6, 81.1, 84, 74.4, 84.5, 84.8, 84.3, 76, 76.3, 78.3, 76.7],
+          a: 81.37,
+          b: 83.5,
+          f: '',
+          kg: 22122,
+          nm: 12,
+        },
+        {
+          n: '38.CB BARIGUI',
+          g: 'SUL',
+          r: 85.21,
+          e: 80.83,
+          rl: 85.21,
+          d: 574,
+          dv: ['3.2 POLVO'],
+          m: [85, 83.1, 81.9, 86.8, 85.4, 88.4, 86.4, 91, 85.2, 85.2, 81.6, 83],
+          a: 85.21,
+          b: 81.94,
+          f: '',
+          kg: 13107,
+          nm: 12,
+        },
+        {
+          n: '39.CB BOTAFOGO',
+          g: 'SPISE',
+          r: 77.94,
+          e: 76.28,
+          rl: 77.94,
+          d: 281,
+          dv: ['2.7 TILÁPIA'],
+          m: [79.8, 78, 79.3, 70.1, 76, 77.5, 81.7, 78.7, 78.1, 79.3, 76.8, 79.6],
+          a: 78.43,
+          b: 79.17,
+          f: '',
+          kg: 16900,
+          nm: 3,
+        },
+        {
+          n: '40.CB IGUATEMI FORTALEZA',
+          g: 'NE',
+          r: 78.5,
+          e: 78.52,
+          rl: 78.5,
+          d: -6,
+          dv: ['1.2 PATINHO (CARNE DE SOL)'],
+          m: [75.7, 75.5, 76.7, 77.5, 76.1, 77.3, 78.5, 82.1, 82.3, 81.8, 79.4, 80.5],
+          a: 78.76,
+          b: 75.22,
+          f: '',
+          kg: 23862,
+          nm: 11,
+        },
+        {
+          n: '41.CB NORTE SHOPPING',
+          g: 'SPISE',
+          r: 80.01,
+          e: 77.12,
+          rl: 80.01,
+          d: 513,
+          dv: ['1.2 PATINHO (CARNE DE SOL)'],
+          m: [78.9, 76.9, 78.4, 79, 78.3, 81.3, 83, 81.4, 80, 81.4, 81, 85.9],
+          a: 81.28,
+          b: 79.07,
+          f: '',
+          kg: 17769,
+          nm: 3,
+        },
+        {
+          n: '42.CB PATIO PAULISTA',
+          g: 'SPC',
+          r: 90,
+          e: 91.25,
+          rl: 90,
+          d: 0,
+          dv: ['1.3 PICANHA'],
+          m: [null, null, null, null, null, 90, null, null, null, null, null, null],
+          a: null,
+          b: null,
+          f: 'p',
+          kg: 15,
+          nm: 0,
+        },
+        {
+          n: '44.CB IGUATEMI BRASILIA',
+          g: 'NCO',
+          r: 75.05,
+          e: 76.97,
+          rl: 75.05,
+          d: -297,
+          dv: ['2.1 BACALHAU LOMBO'],
+          m: [69.3, 68.8, 74.2, 75.4, 72.8, 74.1, 74.2, 75.6, 83.3, 79.4, 79.7, 76.5],
+          a: 79.06,
+          b: 71.04,
+          f: '',
+          kg: 15505,
+          nm: 3,
+        },
+        {
+          n: '46.CB SÃO JOSE DO RIO PRETO',
+          g: 'SPISE',
+          r: 75.25,
+          e: 77.61,
+          rl: 75.25,
+          d: -303,
+          dv: ['2.4 PESCADA AMARELA'],
+          m: [76.7, 73.7, 76.7, 76.2, 75.2, 73.2, 75, 74.9, 74.8, 75.8, 75.4, 76.3],
+          a: 75.25,
+          b: 79.21,
+          f: '',
+          kg: 12906,
+          nm: 12,
+        },
+        {
+          n: '47.CB SOROCABA',
+          g: 'SPISE',
+          r: 78.28,
+          e: 76.81,
+          rl: 78.28,
+          d: 197,
+          dv: ['3.2 POLVO'],
+          m: [81.8, 78.9, 79.7, 78.1, 77.2, 76.8, 76.9, 78.5, 77.3, 77.6, 77.7, null],
+          a: 78.28,
+          b: 81.51,
+          f: '',
+          kg: 13392,
+          nm: 11,
+        },
+        {
+          n: '48. VASTO SUL',
+          g: 'NCO',
+          r: 49.59,
+          e: 56.8,
+          rl: 49.59,
+          d: -432,
+          dv: ['5.1 ATUM VASTO'],
+          m: [59.1, 46.1, 47.5, 50.4, 52.2, 40.5, 33.2, 47.4, 56.9, 64.6, 59.3, null],
+          a: 49.78,
+          b: 52.93,
+          f: '',
+          kg: 5995,
+          nm: 10,
+        },
+        {
+          n: '49.CB DEL REY',
+          g: 'SPISE',
+          r: 75.27,
+          e: 76.75,
+          rl: 75.27,
+          d: -233,
+          dv: ['2.4 PESCADA AMARELA'],
+          m: [77.5, 74.6, 73.9, 75.9, 74, 75.7, 77.8, 75, 78.8, 73, 73.7, 74.8],
+          a: 75.27,
+          b: 75.61,
+          f: '',
+          kg: 15684,
+          nm: 12,
+        },
+        {
+          n: '50.CB JUNDIAI',
+          g: 'SPISE',
+          r: 78.23,
+          e: 77.32,
+          rl: 78.23,
+          d: 99,
+          dv: ['1.5 ALCATRA'],
+          m: [79.5, 79.2, 79, 80.6, 78.3, 76.4, 76.5, 75.7, 79.4, 77.6, 77.1, 80.7],
+          a: 78.23,
+          b: 75.89,
+          f: '',
+          kg: 10964,
+          nm: 12,
+        },
+        {
+          n: '51.CB CAMPO GRANDE',
+          g: 'NCO',
+          r: 77.72,
+          e: 77.18,
+          rl: 77.72,
+          d: 66,
+          dv: ['2.5 SALMÃO'],
+          m: [74.4, 76.5, 79.1, 79.7, 78.8, 79.6, 80.9, 78.9, 75.6, 78.4, 75, 74.4],
+          a: 77.72,
+          b: 76.78,
+          f: '',
+          kg: 12254,
+          nm: 12,
+        },
+        {
+          n: '54.CB MINAS SHOPPING',
+          g: 'SPISE',
+          r: 78.11,
+          e: 79.18,
+          rl: 78.11,
+          d: -146,
+          dv: ['2.4 PESCADA AMARELA'],
+          m: [78.8, 79.3, 79, 81, 76.9, 79.6, 79.2, 78.6, 77.2, 77.4, 71.9, null],
+          a: 76.24,
+          b: 75.87,
+          f: '',
+          kg: 13601,
+          nm: 4,
+        },
+        {
+          n: '55.CB CANOAS',
+          g: 'SUL',
+          r: 74.78,
+          e: 76.46,
+          rl: 74.78,
+          d: -76,
+          dv: ['2.4 PESCADA AMARELA'],
+          m: [76.5, 75.7, 72.7, 74, 76.6, 76.8, 76.5, 69.4, 76.4, 73.6, 75.1, null],
+          a: 74.99,
+          b: 75.98,
+          f: '',
+          kg: 4521,
+          nm: 3,
+        },
+        {
+          n: '58.CB TIVOLI',
+          g: 'SPISE',
+          r: 95.76,
+          e: 91.25,
+          rl: 95.76,
+          d: 4,
+          dv: ['1.3 PICANHA'],
+          m: [null, null, null, null, 97.4, null, null, null, null, 93.5, null, 93.3],
+          a: null,
+          b: null,
+          f: 'p',
+          kg: 94,
+          nm: 0,
+        },
+        {
+          n: '59.CB VITÓRIA',
+          g: 'SPISE',
+          r: 79.6,
+          e: 77.59,
+          rl: 79.6,
+          d: 324,
+          dv: ['2.5 SALMÃO'],
+          m: [79.5, 78.4, 81, 80.2, 80.2, 79, 79.9, 79.6, 79, 77.8, 80.7, 80.1],
+          a: 79.6,
+          b: 73.94,
+          f: '',
+          kg: 16104,
+          nm: 12,
+        },
+        {
+          n: '60.CB VASTO FORTALEZA',
+          g: 'NE',
+          r: 78.09,
+          e: 75.84,
+          rl: 78.08,
+          d: 183,
+          dv: ['1.1 FILÉ MIGNON'],
+          m: [78.3, 74, 77.5, 80.6, 77.4, 77.7, 79.6, 78.4, 77.3, 76.6, 78.3, 79.9],
+          a: 78.09,
+          b: 75.78,
+          f: '',
+          kg: 8150,
+          nm: 12,
+        },
+        {
+          n: '61.CB TAGUATINGA SHOPPING',
+          g: 'NCO',
+          r: 98.98,
+          e: 85.99,
+          rl: 98.98,
+          d: 21,
+          dv: ['1.3 PICANHA'],
+          m: [null, null, null, null, null, null, null, null, null, null, null, 99],
+          a: 98.98,
+          b: 94.12,
+          f: 'p',
+          kg: 161,
+          nm: 1,
+        },
+        {
+          n: '62.CB ANAPOLIS',
+          g: 'NCO',
+          r: 79.17,
+          e: 76.87,
+          rl: 79.17,
+          d: 191,
+          dv: ['2.7 TILÁPIA'],
+          m: [80.2, 79.5, 81.3, 80.6, 79.2, 78.8, 77.4, 78.4, 78.8, 77.6, 78.3, 80.9],
+          a: 79.17,
+          b: 78.18,
+          f: '',
+          kg: 8285,
+          nm: 12,
+        },
+        {
+          n: '63.CB MARINGA',
+          g: 'SUL',
+          r: 73.62,
+          e: 75.96,
+          rl: 73.62,
+          d: -233,
+          dv: ['1.1 FILÉ MIGNON'],
+          m: [76.2, 72.6, 74.3, 76.4, 75, 70.8, 71.6, 73.7, 70.7, 77.3, 70.9, 74.1],
+          a: 73.62,
+          b: 72.21,
+          f: '',
+          kg: 9981,
+          nm: 12,
+        },
+        {
+          n: '65.CB BELEM',
+          g: 'NCO',
+          r: 76.47,
+          e: 75.54,
+          rl: 76.39,
+          d: 99,
+          dv: ['2.4 PESCADA AMARELA'],
+          m: [76.7, 75.1, 74.1, 73.6, 75, 77.7, 79.7, 78.5, 80.1, 77.3, 75.9, null],
+          a: 76.47,
+          b: 75.6,
+          f: '',
+          kg: 11594,
+          nm: 11,
+        },
+        {
+          n: '67.CB NITEROI',
+          g: 'SPISE',
+          r: 76,
+          e: 77.2,
+          rl: 75.9,
+          d: -140,
+          dv: ['2.7 TILÁPIA'],
+          m: [75.6, 76.8, 71.8, 75.8, 76.4, 78.6, 77.1, 75.5, 76.8, 76.4, 75.4, 77],
+          a: 76.12,
+          b: 76.78,
+          f: '',
+          kg: 10797,
+          nm: 3,
+        },
+        {
+          n: '69.CB SÃO JOSÉ DOS CAMPOS',
+          g: 'SPISE',
+          r: 73.95,
+          e: 73.62,
+          rl: 73.52,
+          d: -14,
+          dv: ['2.4 PESCADA AMARELA'],
+          m: [78, 73.7, 76.1, 74.4, 72.8, 74.9, 73.6, 72.7, 72.2, 73.9, 71.9, 73.4],
+          a: 73.04,
+          b: 75.08,
+          f: '',
+          kg: 13082,
+          nm: 3,
+        },
+        {
+          n: '71.CB DERBY',
+          g: 'NE',
+          r: 73.13,
+          e: 74.71,
+          rl: 73.13,
+          d: -157,
+          dv: ['2.7 TILÁPIA'],
+          m: [74.3, 69.7, 68.4, 70.6, 72.4, 75.4, 76.7, 73.8, 74.1, 73.2, 75.7, 75.2],
+          a: 73.13,
+          b: 74.35,
+          f: '',
+          kg: 9928,
+          nm: 12,
+        },
+        {
+          n: '74.CB PARALELA',
+          g: 'NE',
+          r: 76.7,
+          e: 75.85,
+          rl: 76.53,
+          d: 62,
+          dv: ['2.4 PESCADA AMARELA'],
+          m: [78.4, 77.8, 76, 80.3, 78.1, 77.2, 78.7, 74.6, 76.5, 75.2, 73.7, 66.3],
+          a: 76.7,
+          b: 77.29,
+          f: '',
+          kg: 9215,
+          nm: 12,
+        },
+        {
+          n: '75.CB PLAZA SUL',
+          g: 'SPC',
+          r: 100,
+          e: 91.25,
+          rl: 100,
+          d: 4,
+          dv: ['1.3 PICANHA'],
+          m: [null, null, null, null, null, null, null, 100, 100, 100, 100, 100],
+          a: null,
+          b: null,
+          f: 'p',
+          kg: 51,
+          nm: 0,
+        },
+        {
+          n: '77.CB CARIOCA SHOPPING',
+          g: 'SPISE',
+          r: 88.43,
+          e: 84.4,
+          rl: 88.43,
+          d: 536,
+          dv: ['1.5 ALCATRA'],
+          m: [83.7, 87.8, 89.8, 89.4, 91.2, 90, 87.1, 89.4, 88.5, 85.9, 87.7, null],
+          a: 85.95,
+          b: 90.9,
+          f: '',
+          kg: 13280,
+          nm: 1,
+        },
+        {
+          n: '78.CB BOURBON',
+          g: 'SPC',
+          r: 98.36,
+          e: 91.25,
+          rl: 98.36,
+          d: 6,
+          dv: ['1.3 PICANHA'],
+          m: [null, null, null, null, null, null, null, 100, 100, null, 96.4, null],
+          a: 96.39,
+          b: 100,
+          f: 'p',
+          kg: 82,
+          nm: 1,
+        },
+        {
+          n: '80.CB TIETE',
+          g: 'SPC',
+          r: 90,
+          e: 91.25,
+          rl: 90,
+          d: 0,
+          dv: ['1.3 PICANHA'],
+          m: [null, null, null, null, null, null, null, 90, null, null, null, null],
+          a: null,
+          b: null,
+          f: 'p',
+          kg: 10,
+          nm: 0,
+        },
+        {
+          n: '81.CB TERESINA SHOPPING',
+          g: 'NE',
+          r: 92.87,
+          e: 83.93,
+          rl: 91.9,
+          d: 246,
+          dv: ['2.2 CORVINA'],
+          m: [90.8, 91.2, 91.8, 90.2, 94.3, 93.2, 93.6, 94.3, 95.7, 94.2, 95.2, 93.4],
+          a: 93,
+          b: 85.1,
+          f: '',
+          kg: 3493,
+          nm: 11,
+        },
+        {
+          n: '82.CB MORUMBI',
+          g: 'SPC',
+          r: 57.76,
+          e: 57.11,
+          rl: 57.76,
+          d: 6,
+          dv: ['4.1 FRANGO'],
+          m: [57.6, 59.4, 55.1, 73.9, 57, 55.9, 55.5, 57.3, 55.9, 51.6, 55.4, null],
+          a: 55.36,
+          b: 64.63,
+          f: 'p',
+          kg: 963,
+          nm: 5,
+        },
+        {
+          n: '83.CB AMAZONAS',
+          g: 'NCO',
+          r: 76.71,
+          e: 78.68,
+          rl: 76.71,
+          d: -153,
+          dv: ['1.1 FILÉ MIGNON'],
+          m: [82.6, 85.1, 81.9, 83.6, 75.4, 73.7, 75.7, 77, 75.8, 74.8, 68.5, 73.1],
+          a: 76.71,
+          b: 83.67,
+          f: '',
+          kg: 7761,
+          nm: 12,
+        },
+        {
+          n: '84.CB LIMEIRA',
+          g: 'SPISE',
+          r: 80.91,
+          e: 76.66,
+          rl: 80.91,
+          d: 187,
+          dv: ['2.7 TILÁPIA'],
+          m: [81.9, 78.5, 78.2, 82.5, 82.4, 80, 79.9, 82.4, 82, 78.9, 83.7, 84.5],
+          a: 80.91,
+          b: 78.69,
+          f: '',
+          kg: 4411,
+          nm: 12,
+        },
+        {
+          n: '85.CB ESTACAO BH',
+          g: 'SPISE',
+          r: 96.71,
+          e: 77.07,
+          rl: 96.71,
+          d: 1224,
+          dv: ['1.5 ALCATRA'],
+          m: [97.1, 97.3, 97.6, 97.9, 49.4, 98.6, 96.8, 95.1, 97.2, 98.2, null, null],
+          a: null,
+          b: null,
+          f: '',
+          kg: 6231,
+          nm: 0,
+        },
+        {
+          n: '86.CB BARRA',
+          g: 'SPISE',
+          r: 75.44,
+          e: 76.61,
+          rl: 75.44,
+          d: -75,
+          dv: ['2.7 TILÁPIA'],
+          m: [76.5, 82.6, 77.7, 76.2, 71.1, 68.3, 77.4, null, null, null, null, null],
+          a: 73.94,
+          b: 75.06,
+          f: '',
+          kg: 6376,
+          nm: 5,
+        },
+        {
+          n: '87.CB ARARAQUARA',
+          g: 'SPISE',
+          r: 82.81,
+          e: 84.58,
+          rl: 82.81,
+          d: -25,
+          dv: ['1.5 ALCATRA'],
+          m: [null, null, null, null, null, null, 71.5, 75.5, 85.2, 85.5, 85, 83],
+          a: null,
+          b: null,
+          f: '',
+          kg: 1390,
+          nm: 0,
+        },
+        {
+          n: '88.CB TATUAPE',
+          g: 'SPC',
+          r: 72.44,
+          e: 75.64,
+          rl: 72.44,
+          d: -182,
+          dv: ['2.4 PESCADA AMARELA'],
+          m: [83.9, 71.6, 71.9, 72, 72.6, 67.9, 68.8, 74.2, 72.7, 74.1, 71.8, 75.6],
+          a: 73.43,
+          b: 82.66,
+          f: '',
+          kg: 5677,
+          nm: 3,
+        },
+        {
+          n: '89.CB RECREIO',
+          g: 'SPISE',
+          r: 77.56,
+          e: 77.05,
+          rl: 77.48,
+          d: 25,
+          dv: ['2.7 TILÁPIA'],
+          m: [75, 75.7, 78.3, 81.7, 77, 82.1, 76.3, 78, 77.9, 74, 78, 77.3],
+          a: 76.85,
+          b: 76.52,
+          f: '',
+          kg: 5713,
+          nm: 6,
+        },
+        {
+          n: '90.CB BOA VISTA',
+          g: 'NCO',
+          r: 82.85,
+          e: 77.26,
+          rl: 82.79,
+          d: 585,
+          dv: ['4.1 FRANGO'],
+          m: [83.3, 82, 84.1, 84, 80.4, 82.9, 86.5, 82.5, 83.4, 81.7, 81.5, 83.3],
+          a: 82.41,
+          b: 80.97,
+          f: '',
+          kg: 10626,
+          nm: 6,
+        },
+        {
+          n: '91.CB GRANDE RIO',
+          g: 'SPISE',
+          r: 79.48,
+          e: 78.58,
+          rl: 79.48,
+          d: 85,
+          dv: ['2.4 PESCADA AMARELA'],
+          m: [76.2, 72, 78.2, 73.2, 74.3, 75.5, 76.2, 82.3, 86, 83, 82.3, null],
+          a: 82.67,
+          b: 73.75,
+          f: '',
+          kg: 9410,
+          nm: 2,
+        },
+        {
+          n: '92.CB VOLTA REDONDA',
+          g: 'SPISE',
+          r: 81.27,
+          e: 80.92,
+          rl: 81.27,
+          d: 33,
+          dv: ['2.4 PESCADA AMARELA'],
+          m: [75.4, 72.1, 73.3, 74.9, 80.8, 88.2, 85.9, 81.8, 82, 81.2, 79.2, null],
+          a: 81.03,
+          b: 75.85,
+          f: '',
+          kg: 9531,
+          nm: 4,
+        },
+        {
+          n: '93.CB ITAQUERA',
+          g: 'SPC',
+          r: 76.55,
+          e: 77.34,
+          rl: 76.55,
+          d: -60,
+          dv: ['2.4 PESCADA AMARELA'],
+          m: [85, 78.3, 76.2, 75.2, 72.4, 75.4, 78.4, 74.6, 77.7, 77.2, 76.7, 76],
+          a: 77.03,
+          b: 87.71,
+          f: '',
+          kg: 7602,
+          nm: 4,
+        },
+        {
+          n: '94.CB JUIZ DE FORA',
+          g: 'SPISE',
+          r: 78.17,
+          e: 78.92,
+          rl: 78.17,
+          d: -61,
+          dv: ['3.1 LULA'],
+          m: [79, 76.4, 68.7, 74.9, 73.4, 75.3, 76.9, 75.1, 80.5, 85.7, 81.4, 84],
+          a: 83.6,
+          b: 79.67,
+          f: '',
+          kg: 8134,
+          nm: 3,
+        },
+        {
+          n: '95.CB MACEIO',
+          g: 'NE',
+          r: 76.36,
+          e: 77,
+          rl: 76.36,
+          d: -68,
+          dv: ['2.4 PESCADA AMARELA'],
+          m: [76.9, 78, 75.8, 77, 75.7, 74.8, 79.8, 77, 78.6, 73.7, 73.7, 74.8],
+          a: 73.91,
+          b: 74.51,
+          f: '',
+          kg: 10575,
+          nm: 2,
+        },
+        {
+          n: '96.CB CAMPINAS SHOP',
+          g: 'SPISE',
+          r: 92.56,
+          e: 91.25,
+          rl: 92.56,
+          d: 2,
+          dv: ['1.3 PICANHA'],
+          m: [null, null, null, null, 92.9, null, 91.8, 92.8, 92.1, 93.3, 92.3, 92.3],
+          a: null,
+          b: null,
+          f: 'p',
+          kg: 146,
+          nm: 0,
+        },
+        {
+          n: '97.CB TIJUCA SHOPPING',
+          g: 'SPISE',
+          r: 100,
+          e: 91.25,
+          rl: 100,
+          d: 1,
+          dv: ['1.3 PICANHA'],
+          m: [null, null, null, null, null, 100, null, null, null, null, null, null],
+          a: null,
+          b: null,
+          f: 'p',
+          kg: 15,
+          nm: 0,
+        },
+        {
+          n: '98.CB JOINVILLE',
+          g: '',
+          r: 74.62,
+          e: 74.36,
+          rl: 74.62,
+          d: 11,
+          dv: ['2.5 SALMÃO'],
+          m: [null, null, null, null, null, 74.6, 74.1, 75, 75.6, 76.2, 70.9, null],
+          a: null,
+          b: null,
+          f: '',
+          kg: 4016,
+          nm: 0,
+        },
+        {
+          n: '99.CB PRAIA GRANDE',
+          g: '',
+          r: 77.45,
+          e: 76.41,
+          rl: 77.45,
+          d: 13,
+          dv: ['2.4 PESCADA AMARELA'],
+          m: [null, null, null, null, null, null, null, null, null, null, 75.7, 79.4],
+          a: null,
+          b: null,
+          f: 'p',
+          kg: 1205,
+          nm: 0,
+        },
+      ]
+      const br = (v, n = 1) =>
+        v.toLocaleString('pt-BR', { minimumFractionDigits: n, maximumFractionDigits: n })
+      const pp = (v, n = 1) => (+v.toFixed(n) === 0 ? '' : v > 0 ? '+' : '−') + br(Math.abs(v), n)
+      const cls = (v) => (+v.toFixed(1) === 0 ? 'm' : v > 0 ? 'su' : 'de')
+      const nome = (x) =>
+        `<b class="nm" style="font-weight:600;display:block" title="${x.n}">${x.n}</b>`
+      const lin = (cols, cel, cab) =>
+        `<div class="lin${cab ? ' cab' : ''}" style="grid-template-columns:${cols}">${cel.map((t) => `<div style="min-width:0">${t}</div>`).join('')}</div>`
+      const ok = D.filter((x) => !x.f),
+        R = REDE
+      const fora = `<p class="nota">Fora da comparação: 12 lojas com pouco volume (menos de 10% do Kg médio por loja) e 1 a conferir: <b class="de">⚠ 34.CB GUARULHOS, 107,51%</b> (aproveitou mais do que liberou).</p>`
+      const pag = (n, t) =>
+        `<div class="leg" style="justify-content:space-between"><span>1–${n} de ${t} lojas</span><span>‹ 1 / ${Math.ceil(t / n)} ›</span></div>`
+      const fH = (c) => {
+        const l = [...D].sort((a, b) => b.r - a.r).slice(0, c ? 6 : 8)
+        return (
+          l
+            .map((x) =>
+              lin(c ? '120px 1fr 62px' : '170px 1fr 70px', [
+                nome(x),
+                `<div class="tr"><i style="left:0;width:${(x.r / 107.51) * 100}%;background:var(--c1);border-radius:3px"></i><u style="left:${(R / 107.51) * 100}%;opacity:.5"></u></div>`,
+                br(x.r, 2) + '%',
+              ])
+            )
+            .join('') + pag(c ? 6 : 8, 83)
+        )
+      }
+      const fA = (c) => {
+        const l = [...ok].sort((a, b) => a.r - b.r),
+          mx = 20,
+          n = c ? 6 : 8,
+          G = c ? '1fr 84px' : '170px 1fr 62px 78px'
+        const b = (x) => {
+          const d = Math.max(-mx, Math.min(mx, x.r - R)),
+            w = (Math.abs(d) / mx) * 50
+          return `<div class="tr"><i style="left:0;width:100%;top:8px;height:1px;background:var(--bd)"></i><i style="left:${d < 0 ? 50 - w : 50}%;width:${w}%;background:var(--${d < 0 ? 'de' : 'su'});border-radius:3px"></i><u style="left:50%;width:1px"></u></div>`
+        }
+        return (
+          `<div class="leg" style="margin:0 0 8px"><span>Traço do meio = lojas escolhidas juntas, ${br(R, 2)}%</span><span>Ordem: pior primeiro</span></div>` +
+          (c ? '' : lin(G, ['Loja', '', 'Real', 'Diferença'], 1)) +
+          l
+            .slice(0, n)
+            .map((x) =>
+              lin(
+                G,
+                c
+                  ? [
+                      nome(x) + `<div class="s">${br(x.r, 2)}% no período</div>` + b(x),
+                      `<b class="${cls(x.r - R)}">${pp(x.r - R)} p.p.</b>`,
+                    ]
+                  : [
+                      nome(x),
+                      b(x),
+                      `<b>${br(x.r, 1)}%</b>`,
+                      `<b class="${cls(x.r - R)}">${pp(x.r - R)} p.p.</b>`,
+                    ]
+              )
+            )
+            .join('') +
+          pag(n, 70) +
+          fora
+        )
+      }
+      const spark = (m) => {
+        const v = m.slice(0, 11),
+          o = v.filter((z) => z != null),
+          a = Math.min(...o, R) - 1,
+          b = Math.max(...o, R) + 1,
+          X = (i) => 2 + i * 9.6,
+          Y = (z) => 26 - ((z - a) / (b - a)) * 24
+        let p = '',
+          pen = 0
+        v.forEach((z, i) => {
+          if (z == null) {
+            pen = 0
+            return
+          }
+          p += (pen ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(z).toFixed(1)
+          pen = 1
+        })
+        return `<svg viewBox="0 0 100 28" style="height:22px;width:56px" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="100" y1="${Y(R)}" y2="${Y(R)}" stroke="var(--mf)" stroke-dasharray="2 3" stroke-width="1"/><path d="${p}" fill="none" stroke="var(--c1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>`
+      }
+      const fB = (c) => {
+        const s = [...ok].sort((a, b) => b.r - a.r),
+          up = s.filter((x) => x.r > R),
+          dw = s.filter((x) => x.r < R).reverse()
+        const bl = (t, k, l) =>
+          `<div style="min-width:0;flex:1 1 ${c ? '100%' : '270px'}"><b style="font-size:13px">${t}</b> <span class="s">· ${l.length} lojas</span>${l
+            .slice(0, 5)
+            .map((x) =>
+              lin('1fr 56px 66px;column-gap:8px', [
+                nome(x),
+                spark(x.m),
+                `<b>${br(x.r, 1)}%</b><div class="s ${k}">${pp(x.r - R)} p.p.</div>`,
+              ])
+            )
+            .join('')}</div>`
+        return (
+          `<div style="display:flex;flex-wrap:wrap;gap:14px 24px">${bl('<span class="de">▼</span> Mais abaixo', 'de', dw)}${bl('<span class="su">▲</span> Mais acima', 'su', up)}</div><p class="nota">Minigráfico: jan a nov/2026; a linha tracejada são as lojas escolhidas juntas (${br(R, 2)}%). Expanda para ver as 83.</p>` +
+          fora
+        )
+      }
+      const fC = (c) => {
+        const g = ['NE', 'NCO', 'SPC', 'SPISE', 'SUL'],
+          W = c ? 330 : 600,
+          H = 58,
+          a = 45,
+          b = 100,
+          x0 = c ? 48 : 56,
+          X = (v) => x0 + ((v - a) / (b - a)) * (W - x0 - 12)
+        let o = ''
+        g.forEach((r, i) => {
+          const l = ok.filter((x) => x.g === r).sort((p, q) => p.r - q.r),
+            cy = 30 + i * H
+          o += `<line x1="${x0}" x2="${W - 8}" y1="${cy}" y2="${cy}" stroke="var(--bd)"/><text x="0" y="${cy + 1}" font-size="12" font-weight="600" fill="var(--fg)">${r}</text><text x="0" y="${cy + 14}" font-size="10" fill="var(--mf)">${l.length} lojas</text>`
+          const pos = []
+          l.forEach((x) => {
+            let k = 0
+            const px = X(x.r)
+            for (;;) {
+              const y = cy + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 8
+              if (!pos.some((p) => Math.hypot(p[0] - px, p[1] - y) < 8)) {
+                pos.push([px, y])
+                o += `<circle cx="${px}" cy="${y}" r="4" fill="var(--c1)" stroke="var(--sf)" stroke-width="1"><title>${x.n}: ${br(x.r, 2)}%</title></circle>`
+                break
+              }
+              k++
+            }
+          })
+          const lo = l[0],
+            hi = l[l.length - 1],
+            sn = (x) => (c ? 'Loja ' + parseInt(x.n) : x.n)
+          const lt = `${sn(lo)} ${br(lo.r)}%`,
+            ht = `${sn(hi)} ${br(hi.r)}%`,
+            w = (t) => t.length * (c ? 5.6 : 5.9),
+            cabeL = X(lo.r) - 8 - w(lt) >= x0,
+            cabeH = X(hi.r) + 8 + w(ht) <= W
+          o += `<text x="${cabeL ? X(lo.r) - 8 : Math.max(x0, X(lo.r) - 4)}" y="${cabeL ? cy + 4 : cy + 18}" ${cabeL ? 'text-anchor="end"' : ''} font-size="10" fill="var(--mf)">${lt}</text><text x="${cabeH ? X(hi.r) + 8 : W - 2}" y="${cabeH ? cy + 4 : cy + 18}" ${cabeH ? '' : 'text-anchor="end"'} font-size="10" fill="var(--mf)">${ht}</text>`
+        })
+        const T = 30 + 5 * H - 18
+        o =
+          `<line x1="${X(R)}" x2="${X(R)}" y1="10" y2="${T}" stroke="var(--fg)" stroke-dasharray="3 3"/><text x="${X(R) + 4}" y="9" font-size="10" fill="var(--fg)">${br(R, 2)}%</text>` +
+          o +
+          [50, 60, 70, 80, 90, 100]
+            .map(
+              (v) =>
+                `<text x="${X(v)}" y="${T + 14}" text-anchor="middle" font-size="10" fill="var(--mf)">${v}%</text>`
+            )
+            .join('')
+        return (
+          `<svg viewBox="0 0 ${W} ${T + 20}" role="img" aria-label="Aproveitamento real das lojas por regional">${o}</svg><p class="nota">Cada ponto é uma loja; o nome aparece na dica (mouse) ou ao tocar. Joinville está sem regional no cadastro usado no teste e não aparece.</p>` +
+          fora
+        )
+      }
+      const fD = (c) => {
+        const l = [...ok].sort((a, b) => a.d - b.d),
+          n = c ? 6 : 8,
+          G = c ? '1fr 84px' : '160px 1fr 110px 74px',
+          mx = -l[0].d,
+          neg = ok.filter((x) => x.d < 0)
+        const it = (x) =>
+          x.dv[0]
+            .replace(/^[\d.]+ /, '')
+            .replace(/ \(.*/, '')
+            .toLowerCase()
+            .replace(/^./, (m) => m.toUpperCase())
+        const b = (x) =>
+          `<div class="tr"><i style="left:0;width:${(-x.d / mx) * 100}%;background:var(--c1);border-radius:3px"></i></div>`
+        return (
+          `<div style="margin-bottom:10px"><div class="num">${br(-neg.reduce((a, x) => a + x.d, 0) / 1000)} t</div><div class="s">a menos de porção em ${neg.length} lojas, contra o que os mesmos itens renderam na rede</div></div>` +
+          (c ? '' : lin(G, ['Loja', '', 'Real × esperado', 'Kg a menos'], 1)) +
+          l
+            .slice(0, n)
+            .map((x) =>
+              lin(
+                G,
+                c
+                  ? [
+                      nome(x) +
+                        `<div class="s">${br(x.rl)}% × ${br(x.e)}% · mais em ${it(x)}</div>` +
+                        b(x),
+                      `<b>${br(-x.d, 0)} kg</b>`,
+                    ]
+                  : [
+                      nome(x) + `<div class="s nm">mais em ${it(x)}</div>`,
+                      b(x),
+                      `${br(x.rl)}% × ${br(x.e)}%`,
+                      `<b>${br(-x.d, 0)} kg</b>`,
+                    ]
+              )
+            )
+            .join('') +
+          pag(n, neg.length) +
+          fora
+        )
+      }
+      const fE = (c) => {
+        const s = ok
+            .filter((x) => x.b != null && x.nm >= 6)
+            .map((x) => ({ ...x, v: x.a - x.b }))
+            .sort((a, b) => b.v - a.v),
+          up = s.filter((x) => x.v > 0),
+          dw = s.filter((x) => x.v < 0).reverse()
+        const bl = (t, k, l) =>
+          `<div style="min-width:0;flex:1 1 ${c ? '100%' : '270px'}"><b class="${k}" style="font-size:13px">${t}</b> <span class="s">· ${l.length} lojas</span>${l
+            .slice(0, 5)
+            .map((x) =>
+              lin('1fr 84px', [
+                nome(x) +
+                  `<div class="s">${br(x.b)}% → <b style="color:var(--fg)">${br(x.a)}%</b></div>`,
+                `<b class="${k}">${pp(x.v)} p.p.</b>`,
+              ])
+            )
+            .join('')}</div>`
+        return (
+          `<div style="display:flex;flex-wrap:wrap;gap:14px 24px">${bl('▼ Caíram', 'de', dw)}${bl('▲ Subiram', 'su', up)}</div><p class="nota">Contra 2025, nos mesmos meses de cada loja. Só as ${s.length} lojas com seis meses ou mais nos dois anos.</p>` +
+          fora
+        )
+      }
+      const P = [
+        [
+          'Hoje',
+          'Como está',
+          'Barras do zero, da maior para a menor. Das 8 lojas da primeira página, 6 liberaram menos de 200 kg no ano e a primeira passa de 100%, o que é impossível. As barras ficam quase iguais, e as lojas com problema só aparecem na página 11.',
+          fH,
+        ],
+        [
+          'A',
+          'Distância da média',
+          'Modelo 2A do dicionário. O meio é o aproveitamento das lojas juntas; a barra mostra só o quanto cada loja se afasta. O pior vem primeiro.',
+          fA,
+          '',
+          'As diferenças ficam visíveis, e todas as lojas continuam na lista, em ordem.',
+          'Ainda é barra deitada com páginas (9). Os melhores ficam no fim.',
+          'Quanto cada loja está acima ou abaixo?',
+          'Todas, em 9 páginas',
+          'Nenhum dado novo',
+        ],
+        [
+          'B',
+          'As piores e as melhores',
+          'Modelo 2B do dicionário. As cinco mais abaixo e as cinco mais acima da média, com a linha dos meses.',
+          fB,
+          'recomendada',
+          'Mostra os dois extremos sem trocar de página e diz se a loja está sempre assim ou se foi só um mês.',
+          'As lojas do meio só aparecem ao expandir o cartão.',
+          'Quem precisa de atenção e quem é exemplo?',
+          '10 no cartão, todas ao expandir',
+          'Buscar loja por mês quando um item estiver escolhido',
+        ],
+        [
+          'C',
+          'Todas as lojas num quadro',
+          'Cada ponto é uma loja, separadas por regional. A linha tracejada são as lojas juntas.',
+          fC,
+          '',
+          'É a única que mostra a rede inteira de uma vez, e quais regionais são mais espalhadas.',
+          'O valor da maioria só aparece na dica. É um tipo de gráfico novo, fora do dicionário.',
+          'Como a rede está distribuída?',
+          'Todas, sem valor à vista',
+          'Componente novo',
+        ],
+        [
+          'D',
+          'Kg que faltaram virar porção',
+          'Compara a loja com o que os mesmos itens renderam nas outras. Assim, quem porciona mais polvo (que rende pouco) não sai prejudicado.',
+          fD,
+          '',
+          'É a mais justa e a melhor para agir: diz quantos Kg faltaram e em qual item. Lago Sul está perto da média, mas é a que mais perde, por causa do filé mignon.',
+          'Muda a pergunta do cartão e traz uma conta nova para explicar. Loja pequena quase não aparece.',
+          'Onde há mais Kg a recuperar?',
+          'Só as abaixo do esperado',
+          'Conta nova, com dados que a tela já tem',
+        ],
+        [
+          'E',
+          'Quem subiu e quem caiu',
+          'Modelo 6B do dicionário. O aproveitamento de cada loja contra o mesmo período de 2025.',
+          fE,
+          '',
+          'Mostra quem melhorou e quem piorou no ano.',
+          'Não diz quem está bem ou mal hoje, e loja nova fica de fora.',
+          'Quem mudou em um ano?',
+          '10 no cartão',
+          'Nenhum dado novo com todos os itens',
+        ],
+      ]
+      let vis = 0
+      const des = () => {
+        document.body.classList.toggle('cel', !!vis)
+        document.getElementById('corpo').innerHTML = P.map(
+          (p) =>
+            `<section class="prop" id="p${p[0]}"><h2>${p[0] === 'Hoje' ? '' : p[0] + '. '}${p[1]}${p[4] ? `<span class="tag">${p[4]}</span>` : ''}</h2><p class="what">${p[2]}</p><div class="card"><b class="t">${p[0] === 'D' ? 'Kg que faltaram virar porção, por loja' : 'Aproveitamento real por loja'}</b><div class="d">jan a dez/2026 · Todos os itens</div>${p[3](vis)}</div>${p[5] ? `<p class="pc"><b>A favor:</b> ${p[5]}<br><b>Contra:</b> ${p[6]}</p>` : ''}</section>`
+        ).join('')
+      }
+      document.getElementById('res').innerHTML = P.slice(1)
+        .map(
+          (p) =>
+            `<tr><td><b>${p[0]}.</b> ${p[1]}</td><td>${p[7]}</td><td>${p[8]}</td><td>${p[9]}</td></tr>`
+        )
+        .join('')
+      const seg = (id, ini, f) => {
+        const bs = [...document.querySelectorAll('#' + id + ' button')],
+          por = (v) => {
+            bs.forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === v))
+            f(v)
+          }
+        bs.forEach((b) => (b.onclick = () => por(b.dataset.v)))
+        por(ini)
+      }
+      seg(
+        'tema',
+        matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark',
+        (v) => (document.documentElement.dataset.theme = v)
+      )
+      seg('vis', innerWidth < 700 ? '1' : '0', (v) => {
+        vis = +v
+        des()
+      })
+    </script>
+  </body>
+</html>
