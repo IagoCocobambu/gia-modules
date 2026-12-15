@@ -1,0 +1,944 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Rendimento por item: propostas de gráfico</title>
+    <style>
+      :root {
+        --bg: oklch(0.965 0.005 250);
+        --sf: oklch(1 0 0);
+        --fg: oklch(0.18 0.02 250);
+        --mu: oklch(0.955 0.006 250);
+        --mf: oklch(0.5 0.02 250);
+        --bd: oklch(0.9 0.008 250);
+        --p: oklch(0.55 0.21 261);
+        --pf: oklch(0.99 0 0);
+        --su: oklch(0.5 0.14 150);
+        --de: oklch(0.55 0.21 25);
+        color-scheme: light;
+      }
+      :root[data-theme='dark'] {
+        --bg: oklch(0.13 0.015 250);
+        --sf: oklch(0.175 0.02 250);
+        --fg: oklch(0.96 0.005 250);
+        --mu: oklch(0.23 0.02 250);
+        --mf: oklch(0.7 0.02 250);
+        --bd: oklch(0.29 0.02 250);
+        --p: oklch(0.68 0.18 260);
+        --pf: oklch(0.15 0.02 250);
+        --su: oklch(0.74 0.16 150);
+        --de: oklch(0.72 0.17 25);
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+        font:
+          15px/1.5 system-ui,
+          -apple-system,
+          'Segoe UI',
+          Roboto,
+          sans-serif;
+      }
+      .w {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 28px 16px 64px;
+      }
+      h1 {
+        font-size: 24px;
+        line-height: 1.2;
+        margin: 0 0 6px;
+      }
+      h2 {
+        font-size: 17px;
+        margin: 0;
+      }
+      p {
+        margin: 0;
+      }
+      .m {
+        color: var(--mf);
+      }
+      .lead {
+        max-width: 85ch;
+        margin-bottom: 14px;
+        color: var(--mf);
+      }
+      .barra {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background: var(--bg);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 14px;
+        padding: 10px 0;
+        margin-bottom: 10px;
+      }
+      .seg {
+        display: inline-flex;
+        gap: 2px;
+        padding: 2px;
+        border: 1px solid var(--bd);
+        border-radius: 8px;
+        background: var(--sf);
+      }
+      .seg button {
+        font: inherit;
+        font-size: 13px;
+        border: 0;
+        background: none;
+        color: var(--mf);
+        padding: 4px 11px;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      .seg button[aria-pressed='true'] {
+        background: var(--fg);
+        color: var(--sf);
+        font-weight: 600;
+      }
+      .prop {
+        margin: 0 0 34px;
+      }
+      .tag {
+        font-size: 12px;
+        font-weight: 600;
+        padding: 1px 8px;
+        border-radius: 99px;
+        background: color-mix(in oklab, var(--p) 16%, transparent);
+        color: var(--p);
+        margin-left: 8px;
+        white-space: nowrap;
+      }
+      .what {
+        margin: 2px 0 10px;
+        max-width: 90ch;
+        color: var(--mf);
+      }
+      .dupla {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        align-items: flex-start;
+      }
+      .card {
+        background: var(--sf);
+        border: 1px solid var(--bd);
+        border-radius: 10px;
+        padding: 14px;
+        min-width: 0;
+      }
+      .card.g {
+        width: 640px;
+        max-width: 100%;
+      }
+      .card.c {
+        width: 358px;
+        max-width: 100%;
+      }
+      .card b.t {
+        font-size: 14px;
+      }
+      .card .d {
+        font-size: 12px;
+        color: var(--mf);
+        margin-bottom: 10px;
+      }
+      .leg {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2px 14px;
+        font-size: 12px;
+        color: var(--mf);
+        margin-top: 8px;
+      }
+      .pc {
+        margin-top: 8px;
+        font-size: 14px;
+        max-width: 100ch;
+      }
+      .num {
+        font-size: 28px;
+        font-weight: 700;
+        line-height: 1.1;
+      }
+      .su {
+        color: var(--su);
+      }
+      .de {
+        color: var(--de);
+      }
+      svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      svg text {
+        font-family: inherit;
+        paint-order: stroke;
+        stroke: var(--sf);
+        stroke-width: 3px;
+        stroke-linejoin: round;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 14px;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 7px 10px 7px 0;
+        border-top: 1px solid var(--bd);
+        vertical-align: top;
+      }
+      th {
+        font-size: 13px;
+        color: var(--mf);
+        font-weight: 600;
+        border: 0;
+      }
+      .rol {
+        overflow-x: auto;
+      }
+
+      :root {
+        --c1: #2b7fff;
+        --c2: #009689;
+        --c3: #f59e0b;
+        --c0: color-mix(in oklab, var(--mf) 30%, var(--sf));
+      }
+      .card {
+        width: 100%;
+      }
+      .cel .card {
+        width: 358px;
+        max-width: 100%;
+      }
+      .sw {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 3px;
+        margin-right: 5px;
+      }
+      .lin {
+        display: grid;
+        gap: 4px 14px;
+        align-items: center;
+        padding: 6px 0;
+        border-top: 1px solid var(--bd);
+        font-size: 13px;
+        font-variant-numeric: tabular-nums;
+      }
+      .lin.cab {
+        border: 0;
+        font-size: 12px;
+        color: var(--mf);
+        padding: 0 0 4px;
+      }
+      .nm {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .s {
+        font-size: 12px;
+        color: var(--mf);
+      }
+      .fx {
+        display: flex;
+        gap: 2px;
+        height: 14px;
+      }
+      .fx i {
+        display: block;
+        height: 100%;
+      }
+      .fx i:first-child {
+        border-radius: 3px 0 0 3px;
+      }
+      .fx i:last-child {
+        border-radius: 0 3px 3px 0;
+      }
+      .tr {
+        position: relative;
+        height: 18px;
+      }
+      .tr i {
+        position: absolute;
+        top: 3px;
+        height: 12px;
+      }
+      .tr u {
+        position: absolute;
+        top: 0;
+        height: 18px;
+        width: 2px;
+        background: var(--fg);
+      }
+      .grade {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+      }
+      .cel .grade {
+        grid-template-columns: 1fr 1fr;
+      }
+      .an svg {
+        width: 108px;
+      }
+      .nota {
+        font-size: 12px;
+        color: var(--mf);
+        margin-top: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="w">
+      <h1>Rendimento por item: 5 propostas</h1>
+      <p class="lead">
+        Dados reais do plano de porcionamento, jan a dez/2026 (dezembro ainda em andamento), todas
+        as lojas menos a 999. Use os botões para ver no celular e trocar o tema.
+      </p>
+      <div class="barra">
+        <span class="seg" id="vis"
+          ><button data-v="0">Computador</button><button data-v="1">Celular</button></span
+        >
+        <span class="seg" id="tema"
+          ><button data-v="dark">Escuro</button><button data-v="light">Claro</button></span
+        >
+      </div>
+      <div id="corpo"></div>
+      <h2>Resumo</h2>
+      <div class="rol">
+        <table>
+          <thead>
+            <tr>
+              <th>Proposta</th>
+              <th>Responde</th>
+              <th>Valor à vista</th>
+              <th>O que precisa</th>
+            </tr>
+          </thead>
+          <tbody id="res"></tbody>
+        </table>
+      </div>
+    </div>
+    <script>
+      const D = [
+        {
+          n: '1.1 FILÉ MIGNON',
+          ref: 0.85,
+          t: 325.5,
+          g: 90.11,
+          re: 83.69,
+          nb: 61.21,
+          sc: 22.47,
+          sb: 6.42,
+          dn: 2.91,
+          dg: 1.54,
+          pk: 78.72,
+          perda: 32.2,
+          perdaR: 2.53,
+          q1: 59.18,
+          q2: 62.27,
+          q3: 63.73,
+        },
+        {
+          n: '2.4 PESCADA AMARELA',
+          ref: 0.75,
+          t: 156.7,
+          g: 82.36,
+          re: 79.27,
+          nb: 59.24,
+          sc: 20.03,
+          sb: 3.09,
+          dn: 8.36,
+          dg: 0.65,
+          pk: 60.29,
+          perda: 27.6,
+          perdaR: 1.67,
+          q1: 54.44,
+          q2: 56.86,
+          q3: 62.12,
+        },
+        {
+          n: '1.2 PATINHO (CARNE DE SOL)',
+          ref: 0.5,
+          t: 128.2,
+          g: 55.68,
+          re: 55.66,
+          nb: 55.66,
+          sc: 0,
+          sb: 0.02,
+          dn: 0.1,
+          dg: -0.21,
+          pk: 36.49,
+          perda: 56.8,
+          perdaR: 2.07,
+          q1: 53.9,
+          q2: 55.69,
+          q3: 58.07,
+        },
+        {
+          n: '2.7 TILÁPIA',
+          ref: 0.9,
+          t: 84.3,
+          g: 92.33,
+          re: 92.24,
+          nb: 86.19,
+          sc: 6.05,
+          sb: 0.09,
+          dn: 2.24,
+          dg: -0.22,
+          pk: 37.6,
+          perda: 6.5,
+          perdaR: 0.24,
+          q1: 74.71,
+          q2: 83.16,
+          q3: 86.63,
+        },
+        {
+          n: '4.1 FRANGO',
+          ref: 0.9,
+          t: 70.5,
+          g: 90.96,
+          re: 90.96,
+          nb: 65.19,
+          sc: 22.04,
+          sb: 3.74,
+          dn: 0.98,
+          dg: -0.82,
+          pk: 18.19,
+          perda: 6.4,
+          perdaR: 0.12,
+          q1: 56.87,
+          q2: 63.46,
+          q3: 70.05,
+        },
+        {
+          n: '2.5 SALMÃO',
+          ref: 0.67,
+          t: 54.3,
+          g: 75.03,
+          re: 75,
+          nb: 74.94,
+          sc: 0.06,
+          sb: 0.03,
+          dn: -1.94,
+          dg: -2.55,
+          pk: 70.13,
+          perda: 13.6,
+          perdaR: 0.95,
+          q1: 70.26,
+          q2: 74.31,
+          q3: 79.08,
+        },
+        {
+          n: '1.5 ALCATRA',
+          ref: 0.7,
+          t: 47.3,
+          g: 79.5,
+          re: 77.07,
+          nb: 76.58,
+          sc: 0.49,
+          sb: 2.43,
+          dn: -3.29,
+          dg: -6.88,
+          pk: 44,
+          perda: 9.7,
+          perdaR: 0.43,
+          q1: 63.37,
+          q2: 71.75,
+          q3: 75.14,
+        },
+        {
+          n: '3.2 POLVO',
+          ref: 0.35,
+          t: 45.8,
+          g: 38.89,
+          re: 38.86,
+          nb: 27,
+          sc: 11.86,
+          sb: 0.03,
+          dn: 3.54,
+          dg: -0.36,
+          pk: 50.55,
+          perda: 28,
+          perdaR: 1.41,
+          q1: 25.28,
+          q2: 27.97,
+          q3: 30.7,
+        },
+        {
+          n: '3.1 LULA',
+          ref: 0.7,
+          t: 41.9,
+          g: 84.9,
+          re: 84.85,
+          nb: 84.83,
+          sc: 0.01,
+          sb: 0.05,
+          dn: 11.2,
+          dg: 10.34,
+          pk: 42.22,
+          perda: 6.3,
+          perdaR: 0.27,
+          q1: 75.46,
+          q2: 77.87,
+          q3: 80.06,
+        },
+        {
+          n: '2.1 BACALHAU LOMBO',
+          ref: 0.6,
+          t: 35.5,
+          g: 65.25,
+          re: 64.9,
+          nb: 3.4,
+          sc: 61.5,
+          sb: 0.35,
+          dn: -16.49,
+          dg: -2.81,
+          pk: 160.64,
+          perda: 12.3,
+          perdaR: 1.98,
+          q1: 0,
+          q2: 0,
+          q3: 0.55,
+        },
+        {
+          n: '2.2 CORVINA',
+          ref: 0.75,
+          t: 26.2,
+          g: 82.86,
+          re: 81.09,
+          nb: 74.19,
+          sc: 6.9,
+          sb: 1.77,
+          dn: 4.6,
+          dg: 1.09,
+          pk: 39.65,
+          perda: 4.5,
+          perdaR: 0.18,
+          q1: 63.11,
+          q2: 71.23,
+          q3: 76.1,
+        },
+        {
+          n: '1.3 PICANHA',
+          ref: 0.9,
+          t: 20.1,
+          g: 91.44,
+          re: 91.31,
+          nb: 91.31,
+          sc: 0,
+          sb: 0.14,
+          dn: -1.21,
+          dg: -1.23,
+          pk: 121.28,
+          perda: 1.7,
+          perdaR: 0.21,
+          q1: 90.61,
+          q2: 92.11,
+          q3: 93.21,
+        },
+        {
+          n: '5.3 SALMÃO FRESCO',
+          ref: 0.5,
+          t: 13.4,
+          g: 55.32,
+          re: 55.32,
+          nb: 55.32,
+          sc: 0,
+          sb: 0,
+          dn: -0.5,
+          dg: -0.89,
+          pk: 109.63,
+          perda: 6,
+          perdaR: 0.66,
+          q1: 53.81,
+          q2: 55.33,
+          q3: 55.87,
+        },
+        {
+          n: '2.6 SIRIGADO',
+          ref: 0.67,
+          t: 9.6,
+          g: 79.4,
+          re: 78.74,
+          nb: 59.19,
+          sc: 19.55,
+          sb: 0.67,
+          dn: 1.98,
+          dg: -0.34,
+          pk: 86.56,
+          perda: 2,
+          perdaR: 0.17,
+          q1: 55.56,
+          q2: 59.01,
+          q3: 64.89,
+        },
+        {
+          n: '2.3 LOMBO DE PIRARUCU',
+          ref: 0.75,
+          t: 4.9,
+          g: 89.83,
+          re: 89.68,
+          nb: 60.62,
+          sc: 29.06,
+          sb: 0.15,
+          dn: 10.96,
+          dg: 1.69,
+          pk: 40.74,
+          perda: 0.5,
+          perdaR: 0.02,
+          q1: 62.58,
+          q2: 62.58,
+          q3: 63.87,
+        },
+        {
+          n: '5.1 ATUM VASTO',
+          ref: 0.9,
+          t: 3.2,
+          g: 83.3,
+          re: 83.3,
+          nb: 30.55,
+          sc: 52.76,
+          sb: 0,
+          dn: -5.17,
+          dg: -5.6,
+          pk: 65.53,
+          perda: 0.5,
+          perdaR: 0.03,
+          q1: 19.37,
+          q2: 26.2,
+          q3: 40.82,
+        },
+        {
+          n: '5.2 ROBALO FRESCO',
+          ref: 0.35,
+          t: 2.8,
+          g: 43.43,
+          re: 43.43,
+          nb: 43.43,
+          sc: 0,
+          sb: 0,
+          dn: 1.85,
+          dg: 0.6,
+          pk: 49.56,
+          perda: 1.6,
+          perdaR: 0.08,
+          q1: 36.85,
+          q2: 41.24,
+          q3: 44.54,
+        },
+        {
+          n: '1.4 RAQUETE BOVINA ANGUS (SHOULDER STEAK)',
+          ref: 0.85,
+          t: 0.9,
+          g: 29.1,
+          re: 29.1,
+          nb: 29.1,
+          sc: 0,
+          sb: 0,
+          dn: 0,
+          dg: 0,
+          pk: 109.15,
+          perda: 0.7,
+          perdaR: 0.07,
+          q1: 22.33,
+          q2: 22.33,
+          q3: 99.65,
+        },
+      ]
+      const br = (v, n = 1) =>
+        v.toLocaleString('pt-BR', { minimumFractionDigits: n, maximumFractionDigits: n })
+      const pp = (v, n = 1) => (+v.toFixed(n) === 0 ? '' : v > 0 ? '+' : '−') + br(Math.abs(v), n)
+      const cls = (v) => (+v.toFixed(1) === 0 ? 'm' : v > 0 ? 'su' : 'de')
+      const nome = (x) => `<b class="nm" style="font-weight:600" title="${x.n}">${x.n}</b>`
+      const C = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c0)']
+      const partes = (x) => [x.nb, x.sc, x.sb, 100 - x.nb - x.sc - x.sb]
+      const maiores = (c) => D.slice(0, c ? 6 : 8)
+      const leg = (...x) =>
+        `<div class="leg" style="margin:0 0 8px">${x.map((t) => `<span>${t}</span>`).join('')}</div>`
+      const q = (i, t) => `<i class="sw" style="background:${C[i]}"></i>${t}`
+      const LP = leg(
+        q(0, 'Nobre'),
+        q(1, 'Secundário'),
+        q(2, 'Subproduto'),
+        q(3, 'Perda (não virou nada)')
+      )
+      const faixa = (p) =>
+        `<div class="fx">${p.map((v, i) => (v >= 0.15 ? `<i style="width:${v}%;background:${C[i]}"></i>` : '')).join('')}</div>`
+      const lin = (cols, cel, cab) =>
+        `<div class="lin${cab ? ' cab' : ''}" style="grid-template-columns:${cols}">${cel.map((t) => `<div style="min-width:0">${t}</div>`).join('')}</div>`
+      const resto = (c) =>
+        `<p class="nota">Os ${c ? 6 : 8} itens com mais Kg liberado, de 18. Expanda o cartão para ver todos.</p>`
+      const n0 = (v) => (v < 0.05 ? '<span class="m">—</span>' : br(v))
+
+      const fH = (c) =>
+        leg(q(0, 'Nobre'), q(1, 'Secundário'), q(2, 'Subproduto')) +
+        maiores(c)
+          .map((x) => {
+            const p = partes(x).slice(0, 3)
+            return c
+              ? `<div style="padding:4px 0">${`<div style="display:flex;justify-content:space-between;font-size:12px"><span>${x.n}</span><b>${br(x.g, 2)}%</b></div>`}${faixa(p.map((v) => v / 0.9233))}</div>`
+              : lin('210px 1fr 60px', [
+                  x.n,
+                  faixa(p.map((v) => v / 0.9233)),
+                  `<b style="font-size:12px">${br(x.g, 2)}%</b>`,
+                ])
+          })
+          .join('') +
+        resto(c)
+
+      const fA = (c) => {
+        const G = '210px 70px minmax(120px,1fr) 58px 74px 74px 58px'
+        return (
+          LP +
+          (c
+            ? ''
+            : lin(
+                G,
+                [
+                  'Item',
+                  'Liberado',
+                  'De cada 100 kg liberados',
+                  'Nobre',
+                  'Secundário',
+                  'Subproduto',
+                  'Perda',
+                ],
+                1
+              )) +
+          maiores(c)
+            .map((x) => {
+              const p = partes(x)
+              return c
+                ? `<div style="padding:8px 0;border-top:1px solid var(--bd)"><div style="display:flex;justify-content:space-between;gap:8px;font-size:13px">${nome(x)}<span class="s">${br(x.t)} t</span></div><div style="margin:5px 0 3px">${faixa(p)}</div><div class="s">Nobre <b style="color:var(--fg)">${n0(p[0])}</b> · Sec. <b style="color:var(--fg)">${n0(p[1])}</b> · Sub. <b style="color:var(--fg)">${n0(p[2])}</b> · Perda <b style="color:var(--fg)">${n0(p[3])}</b></div></div>`
+                : lin(G, [
+                    nome(x),
+                    `<span class="s">${br(x.t)} t</span>`,
+                    faixa(p),
+                    `<b>${n0(p[0])}</b>`,
+                    n0(p[1]),
+                    n0(p[2]),
+                    `<b>${n0(p[3])}</b>`,
+                  ])
+            })
+            .join('') +
+          resto(c)
+        )
+      }
+      const fB = (c) => {
+        const G = c ? '1fr 64px' : '210px minmax(120px,1fr) 70px 80px 90px'
+        const l = maiores(c)
+          .map((x) => ({ ...x, r: x.ref * 100, df: x.re - x.ref * 100 }))
+          .sort((a, b) => a.df - b.df)
+        const barra = (x) =>
+          `<div class="tr"><i style="left:0;width:100%;background:var(--mu);border-radius:3px"></i><i style="left:0;width:${x.re}%;background:var(--c1);border-radius:3px"></i><u style="left:${x.r}%"></u></div>`
+        return (
+          leg(
+            q(0, 'Aproveitamento real'),
+            '<i style="display:inline-block;width:2px;height:12px;background:var(--fg);margin-right:6px;vertical-align:-2px"></i>Referência do item no cadastro'
+          ) +
+          (c ? '' : lin(G, ['Item', '', 'Real', 'Referência', 'Diferença'], 1)) +
+          l
+            .map((x) =>
+              c
+                ? lin(G, [
+                    `${nome(x)}<div class="s">${br(x.re)}% · referência ${br(x.r, 0)}%</div>${barra(x)}`,
+                    `<b class="${cls(x.df)}">${pp(x.df)}</b><div class="s">p.p.</div>`,
+                  ])
+                : lin(G, [
+                    nome(x),
+                    barra(x),
+                    `<b>${br(x.re)}%</b>`,
+                    `<span class="m">${br(x.r, 0)}%</span>`,
+                    `<b class="${cls(x.df)}">${pp(x.df)} p.p.</b>`,
+                  ])
+            )
+            .join('') +
+          resto(c)
+        )
+      }
+      const fC = (c) => {
+        const l = [...D].sort((a, b) => b.perdaR - a.perdaR).slice(0, c ? 6 : 8),
+          mx = l[0].perdaR,
+          G = c ? '1fr 96px' : '210px minmax(120px,1fr) 90px 80px 130px'
+        const b = (x) =>
+          `<div class="tr"><i style="left:0;width:${(x.perdaR / mx) * 100}%;background:var(--c1);border-radius:3px"></i></div>`
+        return (
+          `<div style="display:flex;flex-wrap:wrap;gap:2px 28px;margin-bottom:10px"><div><div class="num">R$ 13,1 mi</div><div class="s">em Kg comprados que não viraram porção</div></div><div><div class="num">216,9 t</div><div class="s">de 1.071,1 t liberadas (20,2%)</div></div></div>` +
+          (c ? '' : lin(G, ['Item', '', 'Perda em R$', 'Perda em Kg', 'Parte do liberado'], 1)) +
+          l
+            .map((x) =>
+              c
+                ? lin(G, [
+                    `${nome(x)}<div class="s">${br(x.perda)} t · ${br(100 - x.g)}% do liberado</div>${b(x)}`,
+                    `<b>R$ ${br(x.perdaR, 2)} mi</b>`,
+                  ])
+                : lin(G, [
+                    nome(x),
+                    b(x),
+                    `<b>R$ ${br(x.perdaR, 2)} mi</b>`,
+                    br(x.perda) + ' t',
+                    br(100 - x.g) + '%',
+                  ])
+            )
+            .join('') +
+          `<p class="nota">Os ${c ? 6 : 8} itens com mais perda em R$, de 18. Perda = liberado − Aproveitamento Global, pelo Preço de Compra.</p>`
+        )
+      }
+      const fD = (c) => {
+        const l = [...D].filter((x) => x.t >= 10).sort((a, b) => b.dn - a.dn),
+          up = l.filter((x) => x.dn > 0).slice(0, 4),
+          dw = l
+            .filter((x) => x.dn < 0)
+            .reverse()
+            .slice(0, 4),
+          mx = 16.49
+        const bl = (t, cor, l) =>
+          `<div style="min-width:0;flex:1 1 300px"><b style="font-size:13px" class="${cor}">${t}</b>${l.map((x) => lin('1fr 84px', [`${nome(x)}<div class="tr" style="height:14px"><i style="left:0;top:2px;height:8px;width:${(Math.abs(x.dn) / mx) * 100}%;background:var(--${cor});border-radius:3px"></i></div>`, `<b class="${cor}">${pp(x.dn)} p.p.</b><div class="s">hoje ${br(x.nb)}%</div>`])).join('')}</div>`
+        return `<div style="display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-start">${bl('▲ Virou mais porção nobre', 'su', up)}${bl('▼ Virou menos porção nobre', 'de', dw)}</div><p class="nota">Rendimento Nobre contra 2025, na mesma loja e no mesmo mês. Só itens com 10 t ou mais liberadas.</p>`
+      }
+      const anel = (p, g) => {
+        const R = 42,
+          L = 2 * Math.PI * R
+        let o = 0
+        return `<svg viewBox="0 0 108 108" role="img" aria-label="Aproveitamento Global ${br(g)}%">${p
+          .map((v, i) => {
+            const a = (v / 100) * L,
+              s =
+                v < 0.4
+                  ? ''
+                  : `<circle cx="54" cy="54" r="${R}" fill="none" stroke="${C[i]}" stroke-width="13" stroke-dasharray="${Math.max(a - 2, 0.5)} ${L}" stroke-dashoffset="${-o}" transform="rotate(-90 54 54)"/>`
+            o += a
+            return s
+          })
+          .join(
+            ''
+          )}<text x="54" y="59" text-anchor="middle" font-size="16" font-weight="700" fill="var(--fg)">${br(g)}%</text></svg>`
+      }
+      const fE = (c) =>
+        LP +
+        `<div class="grade">${maiores(c)
+          .map((x) => {
+            const p = partes(x)
+            return `<div class="an" style="min-width:0"><div style="font-size:13px" class="nm">${nome(x)}</div><div class="s">${br(x.t)} t liberadas</div>${anel(p, x.g)}<div class="s">Nobre ${n0(p[0])} · Sec. ${n0(p[1])} · Sub. ${n0(p[2])}</div></div>`
+          })
+          .join('')}</div>` +
+        resto(c)
+
+      const P = [
+        [
+          'Hoje',
+          'Como está',
+          'Três partes empilhadas. Só o total está escrito: o resto depende do mouse, e o que se perde não aparece. No tema escuro, o “t liberados” embaixo do % fica preto e some (defeito a corrigir em qualquer caso).',
+          fH,
+        ],
+        [
+          'A',
+          'De cada 100 kg',
+          'Modelos 4A e 4B do dicionário. A faixa vai sempre até 100%, com a perda em cinza, e os quatro números ficam em colunas.',
+          fA,
+          'recomendada',
+          'Mantém a ideia de hoje e responde sem o mouse. As colunas deixam comparar cada parte entre os itens, e a perda aparece.',
+          'Tem mais números que hoje; no celular, cada item ocupa três linhas.',
+          'Em que virou cada Kg?',
+          'Sim, todos',
+          'Nenhum dado novo',
+        ],
+        [
+          'B',
+          'Real contra a referência',
+          'A barra é o Aproveitamento Real e o traço, a referência que está no cadastro do item. O pior fica em cima.',
+          fB,
+          'a confirmar',
+          'Diz se o item está bom ou ruim. 39% no polvo parece pouco, mas está acima da referência de 35%.',
+          'Perde a divisão em nobre, secundário e subproduto. O campo “referência” nunca foi usado no módulo: é preciso confirmar com quem cuida do plano o que ele significa.',
+          'O item rende o esperado?',
+          'Sim, todos',
+          'Ler a referência no cadastro',
+        ],
+        [
+          'C',
+          'Onde se perde dinheiro',
+          'Modelo 1A do dicionário, sem a linha dos meses. Ordena os itens pelo valor do que não foi aproveitado.',
+          fC,
+          '',
+          'Mostra onde agir: o bacalhau é só o 10º em Kg liberado e o 3º em dinheiro perdido.',
+          'Parte dessa perda é normal da limpeza (osso, pele, água), e o número pode assustar. Não mostra nobre e secundário.',
+          'Onde a perda custa mais?',
+          'Sim, todos',
+          'Nenhum dado novo',
+        ],
+        [
+          'D',
+          'Subiu e caiu',
+          'Modelo 6B do dicionário. Os itens que mais mudaram a porção nobre contra o ano anterior.',
+          fD,
+          '',
+          'Aponta o que mudou no ano, que hoje não aparece em lugar nenhum da tela.',
+          'Só mostra os extremos. Uma mudança grande, como a do bacalhau, pode ser só o corte lançado em outra classe.',
+          'O que melhorou ou piorou?',
+          'Sim, dos itens que aparecem',
+          'Buscar os itens do ano anterior',
+        ],
+        [
+          'E',
+          'Um anel por item',
+          'Modelo 3C do dicionário (em avaliação). O Aproveitamento Global no meio e as partes em volta.',
+          fE,
+          '',
+          'É o mais bonito e fácil de reconhecer, item por item.',
+          'É difícil comparar um item com o outro pelo anel. Ocupa o dobro da altura e não serve para os 18 itens.',
+          'Como é este item?',
+          'Sim, em texto pequeno',
+          'Nenhum dado novo',
+        ],
+      ]
+      let vis = 0
+      const des = () => {
+        document.body.classList.toggle('cel', !!vis)
+        document.getElementById('corpo').innerHTML = P.map(
+          (p) =>
+            `<section class="prop" id="p${p[0]}"><h2>${p[0] === 'Hoje' ? '' : p[0] + '. '}${p[1]}${p[4] ? `<span class="tag">${p[4]}</span>` : ''}</h2><p class="what">${p[2]}</p><div class="card"><b class="t">Rendimento por item</b><div class="d">jan a dez/2026 · lojas escolhidas</div>${p[3](vis)}</div>${p[5] ? `<p class="pc"><b>A favor:</b> ${p[5]}<br><b>Contra:</b> ${p[6]}</p>` : ''}</section>`
+        ).join('')
+      }
+      document.getElementById('res').innerHTML = P.slice(1)
+        .map(
+          (p) =>
+            `<tr><td><b>${p[0]}.</b> ${p[1]}</td><td>${p[7]}</td><td>${p[8]}</td><td>${p[9]}</td></tr>`
+        )
+        .join('')
+      const seg = (id, ini, f) => {
+        const bs = [...document.querySelectorAll('#' + id + ' button')],
+          por = (v) => {
+            bs.forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === v))
+            f(v)
+          }
+        bs.forEach((b) => (b.onclick = () => por(b.dataset.v)))
+        por(ini)
+      }
+      seg(
+        'tema',
+        matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark',
+        (v) => (document.documentElement.dataset.theme = v)
+      )
+      seg('vis', innerWidth < 700 ? '1' : '0', (v) => {
+        vis = +v
+        des()
+      })
+    </script>
+  </body>
+</html>
