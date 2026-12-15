@@ -9,7 +9,7 @@
 //   - os percentuais seguem R1 (Σ Kg ÷ Σ liberado) e o preço, R2.
 import { MINIMO_DO_VOLUME } from './comparativos'
 import { mesesDoPeriodo, percentual, SOMAS_ZERO } from './helpers'
-import { curvaDaLoja } from './validacoes'
+import { curvaDaLoja, MESES_PARA_A_MEDIANA } from './validacoes'
 import type {
   ItemDoDesperdicio,
   LojaItemPorcionamento,
@@ -274,31 +274,33 @@ export interface MesNaCurva {
 }
 
 /**
- * Separa, em cada mês, as lojas com o mês fora da curva. A mediana é a dos meses da loja em cada
- * janela (período e comparação), como na Validações: lá a regra também é da consulta.
+ * Cada loja numa janela (período ou comparação): o valor por posição do mês e o limite do "Mês fora
+ * da curva". A mediana é a dos meses da loja na própria janela, como na Validações.
  */
+function lojasNaJanela(lojaMes: VisaoGeralDesperdicio['lojaMes'], janela: number[]) {
+  const indice = new Map(janela.map((m, i) => [m, i]))
+  const porLoja = new Map<number, Map<number, number>>()
+  for (const l of lojaMes) {
+    const i = indice.get(l.mes)
+    if (i === undefined) continue
+    porLoja.set(l.loja, (porLoja.get(l.loja) ?? new Map<number, number>()).set(i, l.valor))
+  }
+  return new Map(
+    [...porLoja].map(([loja, valores]) => [
+      loja,
+      { valores, limite: curvaDaLoja([...valores.values()])?.limite ?? Infinity },
+    ])
+  )
+}
+
+/** Separa, em cada mês, as lojas com o mês fora da curva. */
 function mesesNaCurva(
   lojaMes: VisaoGeralDesperdicio['lojaMes'],
   meses: number[],
   comparacao: number[]
 ): MesNaCurva[] {
-  const daJanela = (janela: number[]) => {
-    const indice = new Map(janela.map((m, i) => [m, i]))
-    const porLoja = new Map<number, Map<number, number>>()
-    for (const l of lojaMes) {
-      const i = indice.get(l.mes)
-      if (i === undefined) continue
-      porLoja.set(l.loja, (porLoja.get(l.loja) ?? new Map<number, number>()).set(i, l.valor))
-    }
-    return new Map(
-      [...porLoja].map(([loja, valores]) => [
-        loja,
-        { valores, limite: curvaDaLoja([...valores.values()])?.limite ?? Infinity },
-      ])
-    )
-  }
-  const atual = daJanela(meses)
-  const anterior = daJanela(comparacao)
+  const atual = lojasNaJanela(lojaMes, meses)
+  const anterior = lojasNaJanela(lojaMes, comparacao)
   return meses.map((_, i) => {
     const m: MesNaCurva = {
       fora: [],
@@ -389,6 +391,89 @@ function contasDoDesperdicio(
   return [...contas.values()].filter((c) => c.valor > 0).sort((a, b) => b.valor - a.valor)
 }
 
+export interface LojaNoDesperdicio {
+  loja: number
+  /** R$ por mês, só nos meses normais já terminados. */
+  normal: number
+  /** Quantos meses entraram em `normal`. */
+  meses: number
+  /** Todos os lançamentos do período. */
+  total: number
+  /** Um por mês já terminado; `null` sem plano ou fora da curva. */
+  porMes: Array<number | null>
+  /** Por mês, nos meses normais das duas janelas; `null` com poucos meses para comparar. */
+  atual: number | null
+  anterior: number | null
+  mesesComparados: number
+}
+
+export interface DesperdicioPorLoja {
+  /** Da que mais desperdiça para a que menos. */
+  lojas: LojaNoDesperdicio[]
+  /** Os meses fora da curva, do maior valor para o menor; `normal` é o R$ por mês da loja. */
+  aConferir: Array<{ loja: number; mes: number; valor: number; normal: number }>
+  /** Soma dos meses normais ÷ quantidade deles, nas lojas escolhidas. */
+  media: number
+  /** Os meses de `porMes`. */
+  mesesDaLinha: number[]
+  /** Meses em comum para a variação aparecer. */
+  minimoDeMeses: number
+}
+
+/**
+ * O cartão Desperdício por loja (conceito §22): quanto cada loja desperdiça num mês NORMAL e, à
+ * parte, os meses fora da curva. O mês em andamento não entra na média (puxaria a loja para baixo),
+ * a não ser para a loja que só tem ele.
+ */
+export function desperdicioPorLoja(
+  lojaMes: VisaoGeralDesperdicio['lojaMes'],
+  r: Pick<ResumoDesperdicio, 'meses' | 'mesesComparacao' | 'terminados'>
+): DesperdicioPorLoja {
+  const posicoes = r.meses.flatMap((_, i) => (r.terminados[i] ? [i] : []))
+  const minimoDeMeses = Math.min(MESES_PARA_A_MEDIANA, Math.max(posicoes.length, 1))
+  const anterior = lojasNaJanela(lojaMes, r.mesesComparacao)
+  const lojas: LojaNoDesperdicio[] = []
+  const aConferir: DesperdicioPorLoja['aConferir'] = []
+  const soma = (v: number[]) => v.reduce((t, x) => t + x, 0)
+  for (const [loja, { valores, limite }] of lojasNaJanela(lojaMes, r.meses)) {
+    const normais = [...valores].filter(([, v]) => v <= limite)
+    const prontos = normais.filter(([i]) => r.terminados[i])
+    const base = (prontos.length > 0 ? prontos : normais).map(([, v]) => v)
+    const normal = soma(base) / base.length
+    for (const [i, valor] of valores)
+      if (valor > limite) aConferir.push({ loja, mes: r.meses[i], valor, normal })
+    const total = soma([...valores.values()])
+    if (total <= 0) continue
+    const comp = anterior.get(loja)
+    const pares = prontos.flatMap(([i, v]) => {
+      const par = comp?.valores.get(i)
+      return comp && par !== undefined && par <= comp.limite ? [[v, par]] : []
+    })
+    const compara = pares.length >= minimoDeMeses
+    lojas.push({
+      loja,
+      normal,
+      meses: base.length,
+      total,
+      porMes: posicoes.map((i) => {
+        const v = valores.get(i)
+        return v === undefined || v > limite ? null : v
+      }),
+      atual: compara ? soma(pares.map(([v]) => v)) / pares.length : null,
+      anterior: compara ? soma(pares.map(([, v]) => v)) / pares.length : null,
+      mesesComparados: pares.length,
+    })
+  }
+  const quantosMeses = soma(lojas.map((l) => l.meses))
+  return {
+    lojas: lojas.sort((a, b) => b.normal - a.normal || a.loja - b.loja),
+    aConferir: aConferir.sort((a, b) => b.valor - a.valor),
+    media: quantosMeses > 0 ? soma(lojas.map((l) => l.normal * l.meses)) / quantosMeses : 0,
+    mesesDaLinha: posicoes.map((i) => r.meses[i]),
+    minimoDeMeses,
+  }
+}
+
 export interface ResumoDesperdicio extends MesesDaVariacao {
   meses: number[]
   mesesComparacao: number[]
@@ -406,8 +491,6 @@ export interface ResumoDesperdicio extends MesesDaVariacao {
   /** O R$ por loja-mês (com ou sem par) só nos meses terminados; `null` sem nenhum. */
   porLojaMesAtual: number | null
   porLojaMesAnterior: number | null
-  /** Cada loja no período: o valor e os meses com desperdício. */
-  porLoja: Map<number, { valor: number; meses: number }>
   /** As contas com desperdício no período, da maior para a menor. */
   contas: ContaDoDesperdicio[]
   itens: ItemDoDesperdicio[]
@@ -441,7 +524,7 @@ export function resumirDesperdicio(d: VisaoGeralDesperdicio, mesAtual: number): 
   let valorDaVariacao = 0
   let lojaMesDaVariacao = 0
   let lojaMesNoPeriodo = 0
-  const porLoja = new Map<number, { valor: number; meses: number }>()
+  const lojas = new Set<number>()
   for (const l of d.lojaMes) {
     const i = indice.get(l.mes)
     if (i === undefined) continue
@@ -449,10 +532,7 @@ export function resumirDesperdicio(d: VisaoGeralDesperdicio, mesAtual: number): 
     lojasPorMes[i] += 1
     valor += l.valor
     lojaMesNoPeriodo += 1
-    const lj = porLoja.get(l.loja) ?? { valor: 0, meses: 0 }
-    lj.valor += l.valor
-    lj.meses += 1
-    porLoja.set(l.loja, lj)
+    lojas.add(l.loja)
     if (!terminados[i]) continue
     valorDaVariacao += l.valor
     lojaMesDaVariacao += 1
@@ -473,7 +553,7 @@ export function resumirDesperdicio(d: VisaoGeralDesperdicio, mesAtual: number): 
     curvaPorMes,
     valor,
     lojaMesNoPeriodo,
-    lojas: porLoja.size,
+    lojas: lojas.size,
     mesmasAtual,
     mesmasAnterior,
     porLojaMesAtual: lojaMesDaVariacao > 0 ? valorDaVariacao / lojaMesDaVariacao : null,
@@ -482,7 +562,6 @@ export function resumirDesperdicio(d: VisaoGeralDesperdicio, mesAtual: number): 
     mesesDaVariacao: comparacao.filter((_, i) => terminados[i]),
     lojaMesDaVariacao,
     foraDaVariacao: lojaMesDaVariacao - pares,
-    porLoja,
     contas: contasDoDesperdicio(d, meses, comparacao, terminados, curvaPorMes),
     itens: [...d.itens].sort((a, b) => b.valor - a.valor),
   }

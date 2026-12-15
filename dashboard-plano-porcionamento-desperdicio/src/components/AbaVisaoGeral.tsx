@@ -21,6 +21,7 @@ import {
   quantasLojas,
   quantosItens,
   TEXTO_DESPERDICIO,
+  TEXTO_LOJA,
   TEXTO_PORCIONAMENTO,
   TEXTO_CONTA,
   TEXTO_RENDIMENTO,
@@ -48,6 +49,7 @@ import type {
 } from '../types'
 import {
   aproveitamentoPorLoja,
+  desperdicioPorLoja,
   diferenca,
   resumirDesperdicio,
   resumirPorcionamento,
@@ -56,6 +58,7 @@ import {
   type ResumoDesperdicio,
   type ResumoPorcionamento,
 } from '../visao-geral'
+import { MESES_PARA_A_MEDIANA } from '../validacoes'
 import { CartaoPainel } from './CartaoPainel'
 import { Dica } from './Dica'
 import { BarrasRanking, type ItemRanking } from './graficos/BarrasRanking'
@@ -65,6 +68,7 @@ import { LegendaDeSeries } from './graficos/ColunasAgrupadas'
 import { DesvioDoEsperado, type ItemDesvio } from './graficos/DesvioDoEsperado'
 import { FaixaDeCem, type ItemDaFaixa, type SerieDaFaixa } from './graficos/FaixaDeCem'
 import { ListaComTendencia, type LinhaDaLista } from './graficos/ListaComTendencia'
+import { NormalEAConferir, type LojaNormal, type MesAConferir } from './graficos/NormalEAConferir'
 import { NumeroComLinha } from './graficos/NumeroComLinha'
 import { PioresEMelhores, type LojaComparada } from './graficos/PioresEMelhores'
 import { MensagemErro } from './MensagemErro'
@@ -953,8 +957,6 @@ function VisaoPorcionamento({
 
 // ── Desperdícios ──────────────────────────────────────────────────────────
 
-type PorLoja = 'mes' | 'periodo'
-
 const td = TEXTO_DESPERDICIO
 
 const COLUNAS_ITENS: Coluna<ItemDoDesperdicio>[] = [
@@ -1008,6 +1010,10 @@ const COLUNAS_ITENS: Coluna<ItemDoDesperdicio>[] = [
   },
 ]
 
+/** `7,3×`; de 10 para cima, sem casa: `59×`; quase nada: `<0,1×`. */
+const vezes = (v: number) =>
+  v < 0.05 ? '<0,1×' : `${v.toLocaleString('pt-BR', { maximumFractionDigits: v < 10 ? 1 : 0 })}×`
+
 function VisaoDesperdicio({
   d,
   consulta,
@@ -1018,7 +1024,7 @@ function VisaoDesperdicio({
   acoesDoTopo,
 }: Comum & { d: VisaoGeralDesperdicio }) {
   const r = useMemo(() => resumirDesperdicio(d, mesAtualChave()), [d])
-  const [porLoja, setPorLoja] = useState<PorLoja>('mes')
+  const porLoja = useMemo(() => desperdicioPorLoja(d.lojaMes, r), [d, r])
 
   // Desperdício de cada mês, com as lojas com o mês fora da curva separadas (conceito §20).
   const perdaPorMes = useMemo<MesDividido[]>(() => {
@@ -1122,23 +1128,37 @@ function VisaoDesperdicio({
       valorFormatado: moedaCurta(i.valor),
       detalhe: `${formatQtd(i.quantidade)} ${i.medida} · ${i.conta}`,
     }))
-  const lojas = [...r.porLoja.entries()].map(([numero, l]) => ({
-    numero,
-    nome: nomeDaLoja(mapaDeLojas, numero),
-    ...l,
+  const rotuloDoMes = rotuladorDeMes(r.meses)
+  const umaLoja = porLoja.lojas.length === 1
+  const lojasNormais: LojaNormal[] = porLoja.lojas.map((l) => ({
+    chave: String(l.loja),
+    rotulo: nomeDaLoja(mapaDeLojas, l.loja),
+    valor: moedaCurta(l.normal),
+    vezes: umaLoja || porLoja.media <= 0 ? undefined : vezes(l.normal / porLoja.media),
+    porMes: l.porMes,
+    variacao: l.atual !== null && l.anterior !== null ? variacao(l.atual, l.anterior) : null,
+    detalhes: [
+      { rotulo: 'Por mês normal', valor: formatMoeda(l.normal) },
+      { rotulo: 'Meses na conta', valor: String(l.meses) },
+      { rotulo: 'Total lançado', valor: formatMoeda(l.total) },
+    ],
+    nota:
+      l.atual !== null && l.anterior !== null
+        ? `Na variação, ${l.mesesComparados} ${l.mesesComparados === 1 ? 'mês' : 'meses'} em comum: ${formatMoeda(l.atual)} por mês agora e ${formatMoeda(l.anterior)} antes.`
+        : undefined,
   }))
-  const valorDaLoja = (l: { valor: number; meses: number }) =>
-    porLoja === 'mes' ? l.valor / l.meses : l.valor
-  const rankingLojas: ItemRanking[] = lojas
-    .map((l) => ({
-      chave: String(l.numero),
-      rotulo: l.nome,
-      valor: valorDaLoja(l),
-      valorFormatado: moedaCurta(valorDaLoja(l)),
-      detalhe: `${formatMoeda(l.valor)} em ${l.meses} ${l.meses === 1 ? 'mês' : 'meses'} com plano`,
-    }))
-    .sort((a, b) => b.valor - a.valor)
-  const mediaLojas = porLoja === 'mes' ? porLojaMes : r.valor / Math.max(1, r.lojas)
+  const mesesAConferir: MesAConferir[] = porLoja.aConferir.map((m) => ({
+    chave: `${m.loja}|${m.mes}`,
+    rotulo: nomeDaLoja(mapaDeLojas, m.loja),
+    mes: rotuloDoMes(m.mes),
+    valor: moedaCurta(m.valor),
+    vezes: vezes(m.valor / m.normal),
+    detalhes: [
+      { rotulo: `Lançado em ${mesCurto(m.mes)}`, valor: formatMoeda(m.valor) },
+      { rotulo: 'Mês normal da loja', valor: formatMoeda(m.normal) },
+    ],
+  }))
+  const linhaDeMeses = porLoja.mesesDaLinha
   const anos = [...d.anos].sort((a, b) => a.ano - b.ano)
   const maxAnos = anos.reduce((m, a) => Math.max(m, a.valor), 0)
 
@@ -1349,33 +1369,39 @@ function VisaoDesperdicio({
       <Secao titulo="Desempenho das lojas" tourId={tour(comTour, 'lojas')}>
         <CartaoPainel
           titulo="Desperdício por loja"
-          descricao={
-            porLoja === 'mes'
-              ? 'O valor jogado fora por mês com plano, em cada loja (valor ÷ meses com plano). O traço é a média por loja-mês.'
-              : 'O valor jogado fora no período, em cada loja. O traço é a média por loja.'
-          }
-          acao={
-            <SegmentedControl<PorLoja>
-              value={porLoja}
-              onChange={setPorLoja}
-              ariaLabel="Como somar cada loja"
-              className={compacto ? SEG_CELULAR : undefined}
-              options={[
-                { value: 'mes', label: 'Por mês' },
-                { value: 'periodo', label: 'No período' },
-              ]}
-            />
-          }
+          descricao={`Quanto cada loja joga fora num mês normal${umaLoja ? '' : ` (média ${formatMoeda(porLoja.media)})`} e, à parte, os meses muito acima do normal dela, a conferir.${temVariacao ? ' “—” = poucos meses para comparar.' : ''}`}
           compacto={compacto}
           grafico={(cheia) => (
-            <BarrasRanking
-              key={porLoja}
-              itens={rankingLojas}
-              referencia={mediaLojas}
-              referenciaFormatada={moedaCurta(mediaLojas)}
-              rotuloReferencia="Média"
-              substantivoPlural="lojas"
-              porPagina={cheia || compacto ? 8 : 10}
+            <NormalEAConferir
+              lojas={lojasNormais}
+              conferir={mesesAConferir}
+              porPagina={compacto || cheia ? 5 : 8}
+              temMeses={linhaDeMeses.length > 1}
+              temVariacao={temVariacao}
+              colunas={{
+                loja: { titulo: 'Loja', dica: TEXTO_LOJA.loja },
+                meses: {
+                  titulo:
+                    linhaDeMeses.length > 1
+                      ? `${rotuloDoMes(linhaDeMeses[0])} a ${rotuloDoMes(linhaDeMeses[linhaDeMeses.length - 1])}`
+                      : 'Meses',
+                  dica: TEXTO_LOJA.meses,
+                },
+                valor: { titulo: 'Por mês', dica: TEXTO_LOJA.valor },
+                vezes: { titulo: '× média', dica: TEXTO_LOJA.vezes },
+                variacao: {
+                  titulo: rotuloVariacao,
+                  dica: `${TEXTO_LOJA.variacao} Precisa de ${porLoja.minimoDeMeses} ${porLoja.minimoDeMeses === 1 ? 'mês' : 'meses'} em comum.`,
+                },
+                mes: { titulo: 'Mês', dica: TEXTO_LOJA.mes },
+                valorDoMes: { titulo: 'Valor', dica: TEXTO_LOJA.valorDoMes },
+                passou: { titulo: 'Passou', dica: TEXTO_LOJA.passou },
+              }}
+              semConferir={
+                r.meses.length < MESES_PARA_A_MEDIANA
+                  ? `Só dá para saber com ${MESES_PARA_A_MEDIANA} meses ou mais no período.`
+                  : 'Nenhum mês fora da curva no período.'
+              }
             />
           )}
           tabela={tabela('lojas')}

@@ -342,6 +342,22 @@ export const TEXTO_CONTA = {
     'Quanto mudou contra a comparação, nas mesmas lojas e meses, sem os meses fora da curva e o mês em andamento. Vermelho = subiu; verde = caiu.',
 } as const
 
+/** As colunas do cartão Desperdício por loja: as dicas e a FAQ usam os mesmos textos. */
+export const TEXTO_LOJA = {
+  loja: 'A loja do plano. Coco Bambu e Vasto do mesmo número aparecem juntos.',
+  meses:
+    'O valor de cada mês normal já terminado. A linha para no mês a conferir ou sem plano. Cada loja tem a sua escala.',
+  valor:
+    'Quanto a loja joga fora num mês normal. Conta: soma dos meses normais já terminados ÷ quantidade desses meses.',
+  vezes:
+    'Quantas vezes a média das lojas escolhidas. Conta: Por mês da loja ÷ média por loja num mês normal.',
+  variacao:
+    'Quanto o valor por mês mudou contra a comparação, só nos meses normais dos dois lados. Vermelho = subiu; verde = caiu.',
+  mes: 'O mês que passou de 3 vezes a mediana dos meses da loja no período.',
+  valorDoMes: 'O valor lançado nesse mês. Confira o lançamento com a loja.',
+  passou: 'Quantas vezes o normal da loja. Conta: Valor do mês ÷ Por mês da loja.',
+} as const
+
 /** `1.038,3 t` ou `850,5 kg`. */
 export function kgCurto(v: number): string {
   return Math.abs(v) >= 1000

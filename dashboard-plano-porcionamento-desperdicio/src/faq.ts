@@ -3,6 +3,7 @@ import { DICA_DA_REF, dicaDoSub, TITULO_SUB, type Sub } from './comparativos'
 import {
   DICA_KPI,
   TEXTO_DESPERDICIO,
+  TEXTO_LOJA,
   TEXTO_PCT,
   TEXTO_PORCIONAMENTO,
   TEXTO_CONTA,
@@ -77,10 +78,11 @@ Depois de consultar, a tela mostra a **Visão geral** do plano, de cima para bai
 2. **Evolução**: o mês a mês do período ao lado do mesmo mês da comparação.
 3. **Composição**: do que é feito o resultado (as partes do rendimento, ou as contas
    e os itens do desperdício).
-4. **Desempenho das lojas**: cada loja ao lado das lojas escolhidas juntas (o traço). No
+4. **Desempenho das lojas**: cada loja ao lado das outras. No
    aproveitamento, as lojas **mais abaixo** e **mais acima** (ver **Aproveitamento real por loja**,
    em *Como as contas são feitas*); no preço do Kg, cada loja contra o **esperado** (ver **Preço real do Kg por loja**, em *Como as contas são
-   feitas*).
+   feitas*). Em Desperdícios, **quem mais desperdiça num mês normal** e os **meses a conferir** (ver
+   **Desperdício por loja**, na mesma seção).
 
 ## Comparar com
 
@@ -283,6 +285,30 @@ O **Valor** e a **linha** contam todos os lançamentos, também os **fora da cur
 linha pode ser lançamento a conferir na aba **Validações**. Com o mouse sobre a conta, aparecem o
 valor inteiro, o mês de pico e quanto veio de meses fora da curva. Na tela cheia, a tabela mostra a
 **categoria** de cada item.
+
+## Desperdício por loja
+
+O cartão tem duas listas, com páginas. No celular, uma fica embaixo da outra.
+
+**Quem mais desperdiça num mês normal**, da que mais joga fora para a que menos joga:
+
+- **Loja** — ${TEXTO_LOJA.loja}
+- **A linha dos meses** — ${TEXTO_LOJA.meses} Sai quando o espaço é pouco, como no celular.
+- **Por mês** — ${TEXTO_LOJA.valor}
+- **× média** — ${TEXTO_LOJA.vezes}
+- **A variação** (**vs. 2025**, por exemplo) — ${TEXTO_LOJA.variacao} Precisa de 4 meses em comum
+  (ou de todos, num período menor); sem isso, aparece **—**.
+
+**Meses a conferir**, do maior valor para o menor:
+
+- **Mês** — ${TEXTO_LOJA.mes}
+- **Valor** — ${TEXTO_LOJA.valorDoMes}
+- **Passou** — ${TEXTO_LOJA.passou}
+
+É a regra do **Mês fora da curva** da aba **Validações**: precisa de 4 meses ou mais com desperdício
+na loja. Esses meses ficam fora da primeira lista, para um lançamento errado não pôr a loja no topo.
+O **mês em andamento** também não entra no valor por mês, a não ser quando a loja só tem ele. O
+total lançado, com todos os meses, está na tabela da **tela cheia**.
 
 ## Desperdícios
 
@@ -610,6 +636,10 @@ casos** abre a lista, item a item. A vista **Cadastro** mostra um cartão por it
         {
           q: 'Por que a seta do Valor desperdiçado não combina com os % do Desperdício mês a mês?',
           a: 'A seta do topo conta **todos** os lançamentos. O gráfico compara só as lojas com o mês **dentro da curva** nos dois anos. Um lançamento muito alto (provável erro de digitação) no ano anterior faz a seta mostrar uma queda grande que as outras lojas não tiveram. O listrado do gráfico e a aba **Validações** mostram onde conferir.',
+        },
+        {
+          q: 'Por que uma loja com um total alto não aparece no topo do Desperdício por loja?',
+          a: 'Porque a lista usa só os **meses normais** da loja. Um mês muito acima dos outros (provável erro de digitação) vai para a lista **Meses a conferir**, ao lado, e não conta no valor por mês. O total lançado está na tabela da **tela cheia**.',
         },
         {
           q: 'Apareceu uma mensagem de erro. O que faço?',

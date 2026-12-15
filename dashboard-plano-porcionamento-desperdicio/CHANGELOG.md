@@ -52,6 +52,12 @@ Primeira versão: migração do painel **Plano de Porcionamento e Desperdícios*
   ranking em duas páginas, todas as contas numa lista, com a linha dos meses, o valor, a parte do
   total e a variação nas mesmas lojas, sem os meses fora da curva. A categoria continua na tabela da
   tela cheia. O handler `visao-geral` passa a mandar o valor de cada conta por loja e mês.
+- **Desperdício por loja: duas listas** (15/12/2026, proposta A de
+  `docs/artefatos/desperdicio-por-loja-propostas.html`): no lugar do ranking em barras, quem mais
+  desperdiça num mês normal (a linha dos meses, o valor por mês, quantas vezes a média e a variação) e,
+  ao lado, os meses fora da curva a conferir. Um lançamento errado não põe mais a loja no topo. O
+  seletor Por mês / No período saiu; o total de cada loja está na tabela da tela cheia. Sem mudança
+  nos handlers.
 - **A variação ignora o mês em andamento** (15/12/2026, decisão do usuário): as setas dos números do
   topo, nos dois planos, e a do cartão Aproveitamento, mês a mês comparam só os meses já terminados
   com os correspondentes a eles; contra um mês inteiro, o mês corrente parecia uma queda. Os números

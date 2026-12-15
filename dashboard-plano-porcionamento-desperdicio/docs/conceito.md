@@ -588,3 +588,29 @@ R$ 781 mil da rede; a segunda loja do mês lançou R$ 25 mil.
 Feito em `src/visao-geral.ts` (`contasDoDesperdicio`), `src/components/graficos/ListaComTendencia.tsx`,
 `TEXTO_CONTA` em `src/helpers.ts` (as dicas e a FAQ) e `contaLoja` no handler `visao-geral`. O
 `BarrasEmpilhadas` saiu do módulo: só este cartão usava.
+
+## 22. Desperdício por loja: o mês normal e os meses a conferir (15/12/2026)
+
+Pergunta do usuário: “tem um gráfico melhor para desperdício por loja?”. Propostas com dados reais em
+`docs/artefatos/desperdicio-por-loja-propostas.html`. **Escolha (15/12/2026): A — Duas listas.**
+
+Um lançamento só mandava no gráfico: com R$ 508 mil em jun/2026, a 02.CB ANALIA FRANCO ficava no topo
+e as outras barras sumiam. Agora a lista da esquerda compara as lojas pelo mês normal, e a da direita
+mostra o que conferir. O seletor Por mês / No período saiu: o total de cada loja, com todos os
+lançamentos, está no Comparativo Lojas da tela cheia e na dica do mouse.
+
+| #   | Regra                                                                                                                                               |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| DL1 | Mês a conferir = mês fora da curva, a regra da §20 e da Validações: acima de 3× a mediana dos meses da loja na janela, com 4 meses ou mais          |
+| DL2 | Por mês = Σ R$ dos meses normais já terminados ÷ quantidade deles. A loja que só tem o mês em andamento usa esse mês                                |
+| DL3 | × média = Por mês da loja ÷ média; média = Σ dos meses normais de todas as lojas ÷ quantidade de loja-mês                                           |
+| DL4 | Variação = R$ por mês nos meses normais das duas janelas, já terminados. Precisa de 4 meses em comum (ou de todos, em período menor); sem isso, “—” |
+| DL5 | A linha dos meses começa no zero, tem escala própria e para no mês a conferir e no mês sem plano                                                    |
+| DL6 | Meses a conferir: do maior valor para o menor; “passou” = valor do mês ÷ Por mês da loja. O mês em andamento entra, se passar do limite             |
+| DL7 | Loja com plano e R$ 0,00 no período não aparece na lista, mas conta em Lojas com perda                                                              |
+
+Com jan–nov/2026 e a rede toda: 91 lojas, média de R$ 5,3 mil, 50 meses a conferir.
+
+Feito em `src/visao-geral.ts` (`desperdicioPorLoja`),
+`src/components/graficos/NormalEAConferir.tsx` e `TEXTO_LOJA` em `src/helpers.ts` (as dicas e a FAQ).
+O handler não mudou.

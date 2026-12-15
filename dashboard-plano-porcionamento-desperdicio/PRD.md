@@ -135,6 +135,11 @@ quantos viraram Nobre, Secundário e Subproduto e quantos se perderam. A faixa v
 quatro números ficam escritos, no computador em colunas e no celular embaixo da faixa. Na página, os
 8 itens com mais Kg liberado (6 no celular e no tablet em pé); na tela cheia, todos.
 
+**Desperdício por loja** (15/12/2026, conceito §22, proposta A): duas listas com páginas. À esquerda,
+as lojas pelo valor jogado fora num mês normal, com a linha dos meses, quantas vezes a média e a
+variação; à direita, os meses acima de 3× a mediana da loja, a conferir. No celular, uma embaixo da
+outra. O total com todos os lançamentos está na tabela da tela cheia.
+
 **Aproveitamento real por loja** (15/12/2026, conceito §18, proposta B): duas listas, as cinco lojas
 **mais abaixo** e as cinco **mais acima** das lojas escolhidas juntas, com a linha dos meses, o
 percentual e a diferença em p.p.; “Todos os itens” ou um item. Na tela cheia, todas, em páginas. As
@@ -466,3 +471,9 @@ seta do Valor desperdiçado, no topo, continua com todos os lançamentos (decis�
 
 O cartão passou da barra de categorias com o ranking para a lista com tendência (proposta A de
 `docs/artefatos/desperdicio-por-conta-propostas.html`, conceito §21). O valor das contas não muda.
+
+### 2026-12-15 — Desperdício por loja
+
+O cartão passou do ranking em barras para as duas listas (proposta A de
+`docs/artefatos/desperdicio-por-loja-propostas.html`, conceito §22). A ordem das lojas muda: agora é
+pelo mês normal, sem os meses fora da curva e o mês em andamento.
