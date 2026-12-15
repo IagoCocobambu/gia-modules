@@ -111,6 +111,11 @@ anterior, na mesma loja e no mesmo mês, e o risquinho do mês a mês), **Evolu�
 no alto e a tabela completa embaixo (as oito visões de RF-3, mais o preço por loja e os itens que
 mais pesam). Handler `visao-geral`.
 
+**Rendimento por item** (15/12/2026, conceito §17, proposta A): de cada 100 kg liberados do item,
+quantos viraram Nobre, Secundário e Subproduto e quantos se perderam. A faixa vai sempre até 100 e os
+quatro números ficam escritos, no computador em colunas e no celular embaixo da faixa. Na página, os
+8 itens com mais Kg liberado (6 no celular e no tablet em pé); na tela cheia, todos.
+
 ### RF-7: Comparativos (14/12/2026, conceito §12, proposta A)
 
 Aba ao lado da Visão geral: o plano em árvore nas linhas (Total do plano → conta → item) e uma
@@ -281,6 +286,9 @@ Detalhe e confirmações em `docs/conceito.md` §5.
 - [x] Validações no celular (cartões, "Ver os casos", filtros recolhidos) e no tema escuro (1440,
       1024 e 390 px); sem rolagem lateral em 1440, 1280, 1024, 900, 820, 768, 640 e 390 px
       (14/12/2026).
+- [x] Rendimento por item (15/12/2026, gia dev, rede, jan–dez/2026): Filé mignon 61,2 nobre, 22,5
+      secundário, 6,4 subproduto e 9,9 de perda, os mesmos percentuais do Plano Consolidado na tela
+      cheia; sem rolagem lateral em 1440, 1280, 1024, 900, 820, 768, 640 e 390 px; claro e escuro.
 - [ ] Na homologação: a mesma conferência de números com uma loja e com a rede.
 
 ## 8. Fora de escopo
@@ -383,3 +391,9 @@ aviso; o mês corrente entra no Mês sem plano.
 Os quatro pacotes `@gia-cb/*` passaram da alpha.74 para a alpha.77. Os handlers passaram a
 considerar só as Empresas do grupo Coco Bambu, porque o portal atende mais de uma rede e a loja é
 casada pelo número. Nenhum número da tela muda.
+
+### 2026-12-15 — Rendimento por item
+
+O cartão passou para a faixa “De cada 100 kg liberados”, com a perda e os quatro números escritos
+(proposta A de `docs/artefatos/rendimento-por-item-propostas.html`, conceito §17). Nenhuma conta
+muda. Em aberto: o sentido do campo `referencia` do cadastro do item (proposta B).

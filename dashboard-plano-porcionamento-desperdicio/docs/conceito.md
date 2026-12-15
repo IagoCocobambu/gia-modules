@@ -417,3 +417,26 @@ rede no ano), `src/validacoes.ts` (as regras e os textos, os mesmos das dicas e 
 Regras e Mostrar). A vista Cadastro do porcionamento junta por item os casos de preço (sem preço
 e fora da curva). Visto no `gia dev` com a rede, jan–dez/2026: o mês corrente (dez) aparece como
 “Mês sem plano” em quase toda loja de desperdício, como combinado.
+
+## 17. Rendimento por item, de cada 100 kg (15/12/2026)
+
+Pergunta do usuário: “tem alguma opção melhor de gráfico para rendimento por item?”. Propostas com
+dados reais em `docs/artefatos/rendimento-por-item-propostas.html`. **Escolha (15/12/2026): A — De
+cada 100 kg** (modelos 4A e 4B do dicionário de gráficos).
+
+A barra empilhada só tinha o total escrito: as partes dependiam do mouse (que o celular não tem) e
+a perda não aparecia, a barra só acabava antes.
+
+| #   | Regra                                                                                                       |
+| --- | ----------------------------------------------------------------------------------------------------------- |
+| RI1 | Nobre, Secundário e Subproduto = Kg da parte ÷ Kg liberado × 100, no período e nas lojas escolhidas (a R1)  |
+| RI2 | Perda = 100 − Nobre − Secundário − Subproduto. Inclui a limpeza normal do item (casca, osso, gordura)       |
+| RI3 | Perda negativa = mais Kg aproveitado do que liberado: aparece com o sinal e um aviso que leva às Validações |
+| RI4 | Traço (—) = o plano não lançou nada na parte; 0,0 = lançou menos de 0,05 de 100                             |
+
+Em aberto: o cadastro tem um campo `referencia` por item (Filé mignon 85%, Polvo 35%) que o módulo
+não usa. Se quem cuida do plano confirmar que é o aproveitamento esperado, a proposta **B** (Real
+contra a referência) pode entrar junto.
+
+Feito em `src/components/graficos/FaixaDeCem.tsx` (o gráfico) e `TEXTO_RENDIMENTO` em
+`src/helpers.ts` (as dicas e a FAQ). O handler `visao-geral` não mudou.

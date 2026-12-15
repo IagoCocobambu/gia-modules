@@ -1,6 +1,12 @@
 import type { ModuleFaq } from '@gia-cb/sdk/modules'
 import { DICA_DA_REF, dicaDoSub, TITULO_SUB, type Sub } from './comparativos'
-import { DICA_KPI, TEXTO_DESPERDICIO, TEXTO_PCT, TEXTO_PORCIONAMENTO } from './helpers'
+import {
+  DICA_KPI,
+  TEXTO_DESPERDICIO,
+  TEXTO_PCT,
+  TEXTO_PORCIONAMENTO,
+  TEXTO_RENDIMENTO,
+} from './helpers'
 import { INDICES_PORCIONAMENTO } from './por-indice'
 import { REGRAS, REGRAS_DO_CADASTRO } from './validacoes'
 
@@ -97,6 +103,21 @@ uma tabela:
 
 A tabela é buscada quando a tela cheia abre; ao abrir de novo, ela aparece na hora. Para voltar,
 use o botão de fechar ou a tecla Esc.
+
+## Rendimento por item
+
+O cartão mostra, para cada item, em que viraram **100 kg liberados**. A faixa tem sempre o mesmo
+comprimento: azul é a porção nobre, verde a secundária, amarelo o subproduto e **cinza a perda**.
+Os itens com mais Kg liberado vêm primeiro; a tela cheia mostra todos.
+
+${Object.values(TEXTO_RENDIMENTO)
+  .map((t) => `- **${t.titulo}** — ${t.dica}`)
+  .join('\n')}
+
+Um traço (—) quer dizer que o plano não lançou nada naquela parte. Perda alta não é sempre
+problema: parte dela é a limpeza do item (casca, osso, gordura). **Perda negativa** quer dizer que
+o plano lançou mais Kg aproveitado do que liberado: confira na aba **Validações**. No celular, cada
+item ocupa três linhas, com **Sec.** para secundário e **Sub.** para subproduto.
 
 ## Contas e itens
 

@@ -10,6 +10,13 @@ Primeira versão: migração do painel **Plano de Porcionamento e Desperdícios*
   loja, mesmo mês) e os cartões de Evolução, Composição e Desempenho das lojas. As tabelas viraram
   gráficos: cada cartão abre em tela cheia com a tabela completa embaixo. Novo handler
   `visao-geral`. A barra de abas de baixo saiu.
+- **Rendimento por item: de cada 100 kg** (15/12/2026, proposta A de
+  `docs/artefatos/rendimento-por-item-propostas.html`): no lugar da barra que parava no
+  Aproveitamento Global, uma faixa que vai sempre até 100 kg liberados, com a **perda** em cinza, e
+  os números de Nobre, Secundário, Subproduto e Perda escritos em colunas (no celular, três linhas
+  por item). Nada depende mais do mouse. Na tela cheia do computador a lista rola por dentro e a
+  tabela completa continua à vista. Corrigido o texto “t liberados”, que sumia no tema escuro. Sem
+  mudança nos handlers.
 - **Aba Comparativos** (14/12/2026, proposta A de `docs/artefatos/comparativos-propostas.html`):
   o plano em árvore e uma coluna por loja, região ou estado, contra a média, a melhor ou a pior
   loja da seleção — Kg liberado, aproveitamento real, Δ e Ganho R$ em compra no porcionamento; R$,

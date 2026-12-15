@@ -65,7 +65,7 @@ export const tour = defineTour({
       screen: '/dashboard-plano-porcionamento-desperdicio',
       target: '[data-tour="dashboard-plano-porcionamento-desperdicio-visao-composicao"]',
       title: 'Composição',
-      body: 'Do que é feito o resultado: em que virou o Kg liberado de cada item (**nobre**, **secundário**, **subproduto**), ou em que contas, categorias e itens está o dinheiro jogado fora.',
+      body: 'Do que é feito o resultado: em que viraram 100 kg liberados de cada item (**nobre**, **secundário**, **subproduto** e a **perda**), ou em que contas, categorias e itens está o dinheiro jogado fora.',
       placement: 'top',
     },
     {

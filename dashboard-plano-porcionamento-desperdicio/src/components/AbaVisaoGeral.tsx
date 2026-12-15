@@ -21,6 +21,7 @@ import {
   quantosItens,
   TEXTO_DESPERDICIO,
   TEXTO_PORCIONAMENTO,
+  TEXTO_RENDIMENTO,
   textoDoPeriodo,
   type MedidaKg,
 } from '../helpers'
@@ -44,10 +45,11 @@ import {
 } from '../visao-geral'
 import { CartaoPainel } from './CartaoPainel'
 import { Dica } from './Dica'
-import { BarrasEmpilhadas, type ItemEmpilhado } from './graficos/BarrasEmpilhadas'
+import { BarrasEmpilhadas } from './graficos/BarrasEmpilhadas'
 import { BarrasRanking, type ItemRanking } from './graficos/BarrasRanking'
 import { CartaoKpi } from './graficos/CartaoKpi'
 import { ColunasAgrupadas, LegendaDeSeries } from './graficos/ColunasAgrupadas'
+import { FaixaDeCem, type ItemDaFaixa, type SerieDaFaixa } from './graficos/FaixaDeCem'
 import { LinhasNoTempo } from './graficos/LinhasNoTempo'
 import { MensagemErro } from './MensagemErro'
 import { TabelaDaVisao } from './TabelaDaVisao'
@@ -73,6 +75,15 @@ const COMPARACOES: { value: ModoDeComparacao; label: string }[] = [
 const COR_NOBRE = 'var(--color-blue-500, #2b7fff)'
 const COR_SECUNDARIO = 'var(--color-teal-600, #009689)'
 const COR_SUBPRODUTO = 'var(--color-amber-500, #f59e0b)'
+/** A perda é o que sobrou, não uma parte aproveitada: cinza, como o fundo. */
+const COR_PERDA = 'color-mix(in oklab, var(--color-muted-foreground) 30%, var(--color-surface))'
+/** As colunas do Rendimento por item; a última é o que falta para os 100 kg. */
+const PARTES_DO_RENDIMENTO: SerieDaFaixa[] = [
+  { id: 'nobre', curto: 'Nobre', cor: COR_NOBRE, ...TEXTO_RENDIMENTO.nobre },
+  { id: 'secundario', curto: 'Sec.', cor: COR_SECUNDARIO, ...TEXTO_RENDIMENTO.secundario },
+  { id: 'subproduto', curto: 'Sub.', cor: COR_SUBPRODUTO, ...TEXTO_RENDIMENTO.subproduto },
+  { id: 'perda', curto: 'Perda', cor: COR_PERDA, ...TEXTO_RENDIMENTO.perda },
+]
 /** As categorias do desperdício: as 4 maiores com cor própria, o resto em "Outras". */
 const CORES_CATEGORIA = [
   'var(--color-orange-600, #f54900)',
@@ -469,26 +480,17 @@ function VisaoPorcionamento({
     }))
     .sort((a, b) => (a.valor ?? 0) - (b.valor ?? 0))
 
-  // Rendimento por item: as partes em % do liberado; a barra inteira é o Aproveitamento Global.
-  const rendimento = (cheia: boolean): ItemEmpilhado[] =>
-    r.itens.slice(0, cheia ? undefined : compacto ? 6 : 8).map((i) => {
-      const parte = (rotuloParte: string, m: MedidaKg, cor: string) => {
-        const v = percentual(i.somas, m) ?? 0
-        return { rotulo: rotuloParte, valor: v, cor, formatado: formatPct(v) }
-      }
-      return {
-        chave: i.item,
-        rotulo: i.item,
-        partes: [
-          parte('Nobre', 'nobre', COR_NOBRE),
-          parte('Secundário', 'secundario', COR_SECUNDARIO),
-          parte('Subproduto', 'subproduto', COR_SUBPRODUTO),
-        ],
-        total: formatPct(percentual(i.somas, 'global')),
-        rotuloTotal: 'Aproveitamento Global',
-        destaque: `${kgCurto(i.somas.liberado)} liberados`,
-      }
-    })
+  // Rendimento por item: de cada 100 kg liberados, quantos viraram cada parte (a perda é o resto).
+  const rendimento = (cheia: boolean): ItemDaFaixa[] =>
+    r.itens.slice(0, cheia ? undefined : compacto ? 6 : 8).map((i) => ({
+      chave: i.item,
+      rotulo: i.item,
+      total: kgCurto(i.somas.liberado),
+      partes:
+        i.somas.liberado > 0
+          ? (['nobre', 'secundario', 'subproduto'] as const).map((m) => percentual(i.somas, m) ?? 0)
+          : null,
+    }))
 
   return (
     <div className="flex flex-col gap-5 pb-4">
@@ -673,22 +675,29 @@ function VisaoPorcionamento({
       <Secao titulo="Composição" tourId={tour(comTour, 'composicao')}>
         <CartaoPainel
           titulo="Rendimento por item"
-          descricao="Em que virou cada Kg liberado de cada item: porção nobre, porção secundária e subproduto, em % do liberado. A barra inteira é o Aproveitamento Global. Os itens com mais Kg liberado primeiro."
+          descricao="De cada 100 kg liberados do item, quantos viraram porção nobre, porção secundária e subproduto, e quantos se perderam. Os itens com mais Kg liberado primeiro."
           compacto={compacto}
           grafico={(cheia) => (
             <div className="flex flex-col gap-1.5">
               <LegendaDeSeries
-                series={[
-                  { id: 'nobre', nome: 'Nobre', cor: COR_NOBRE },
-                  { id: 'sec', nome: 'Secundário', cor: COR_SECUNDARIO },
-                  { id: 'sub', nome: 'Subproduto', cor: COR_SUBPRODUTO },
-                ]}
+                series={PARTES_DO_RENDIMENTO.map((p) => ({ id: p.id, nome: p.titulo, cor: p.cor }))}
               />
-              <BarrasEmpilhadas
+              <FaixaDeCem
                 itens={rendimento(cheia)}
-                substantivoPlural="itens"
-                classeDestaque="text-muted-foreground"
+                series={PARTES_DO_RENDIMENTO}
+                tituloItem={TEXTO_RENDIMENTO.item}
+                tituloTotal={TEXTO_RENDIMENTO.liberado}
+                tituloFaixa={TEXTO_RENDIMENTO.faixa}
+                rolar={cheia && !compacto}
               />
+              {rendimento(cheia).some(
+                (i) => (i.partes ?? []).reduce((s, p) => s + p, 0) > 1.0005
+              ) && (
+                <p className="text-xs text-muted-foreground">
+                  Perda negativa: o plano lançou mais Kg aproveitado do que liberado. Veja os casos
+                  na aba Validações.
+                </p>
+              )}
               {!cheia && r.itens.length > (compacto ? 6 : 8) && (
                 <p className="text-xs text-muted-foreground">
                   Os {compacto ? 6 : 8} itens com mais Kg liberado, de{' '}

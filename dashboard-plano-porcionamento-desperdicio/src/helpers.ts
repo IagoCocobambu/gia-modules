@@ -296,6 +296,37 @@ export const DICA_KPI = {
   lojas: 'Quantas das lojas escolhidas lançaram desperdício no período.',
 } as const
 
+// ── Rendimento por item (proposta A de docs/artefatos/rendimento-por-item-propostas.html): a dica
+// de cada coluna do cartão, a mesma da FAQ ──
+
+export const TEXTO_RENDIMENTO = {
+  item: { titulo: 'Item', dica: 'O item do plano de porcionamento.' },
+  liberado: {
+    titulo: 'Liberado',
+    dica: 'O que saiu para porcionar no período, nas lojas escolhidas (t = mil Kg).',
+  },
+  faixa: {
+    titulo: 'De cada 100 kg liberados',
+    dica: 'A faixa inteira são os 100 kg. Cada cor é uma parte, e o cinza é a perda.',
+  },
+  nobre: {
+    titulo: 'Nobre',
+    dica: 'De cada 100 kg liberados, quantos viraram a porção principal. Conta: Kg nobre ÷ Kg liberado × 100.',
+  },
+  secundario: {
+    titulo: 'Secundário',
+    dica: 'De cada 100 kg liberados, quantos viraram porção secundária (aparas). Conta: Kg secundário ÷ Kg liberado × 100.',
+  },
+  subproduto: {
+    titulo: 'Subproduto',
+    dica: 'De cada 100 kg liberados, quantos viraram subproduto (caldo, base). Conta: Kg subproduto ÷ Kg liberado × 100.',
+  },
+  perda: {
+    titulo: 'Perda',
+    dica: 'De cada 100 kg liberados, quantos não viraram nada. Conta: 100 − Nobre − Secundário − Subproduto.',
+  },
+} as const
+
 /** `1.038,3 t` ou `850,5 kg`. */
 export function kgCurto(v: number): string {
   return Math.abs(v) >= 1000
