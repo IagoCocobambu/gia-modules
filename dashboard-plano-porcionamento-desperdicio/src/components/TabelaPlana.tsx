@@ -2,7 +2,9 @@ import { useMemo, type ReactNode } from 'react'
 import { DataReport, toast, type ColumnDef } from '@gia-cb/ui'
 import { exportarAba } from '../exportar'
 import { MODULO_ID } from '../helpers'
+import { ALTURA_NO_CELULAR } from '../hooks/use-altura-minima'
 import { comDica, formatar } from '../titulos'
+import { MolduraDaTabela } from './MolduraDaTabela'
 import type { Coluna } from './TabelaPorConta'
 
 // Uma lista sem árvore na tela cheia de um cartão da Visão geral (ex.: as lojas do ranking de
@@ -70,30 +72,33 @@ export function TabelaPlana<T>({
     [colunas]
   )
   return (
-    <DataReport<T>
-      columns={columns}
-      data={linhas}
-      loading={carregando}
-      title={titulo}
-      subtitle={subtitulo}
-      getRowId={idDe}
-      countNoun={countNoun}
-      pageSize={100}
-      enableSorting
-      globalSearch
-      searchPlaceholder={busca}
-      calculadora
-      fillHeight={preencher}
-      fullscreenToggle={false}
-      columnVisibilityToggle
-      onExport={async (visiveis) => {
-        try {
-          await exportarAba<T>({ aba, contexto, periodo, fixas: [], colunas, linhas: visiveis })
-        } catch (e) {
-          console.error(`[${MODULO_ID}] exportar tabela do cartão:`, e)
-          toast.error('Não foi possível gerar o Excel. Tente de novo.')
-        }
-      }}
-    />
+    <MolduraDaTabela preencher={preencher}>
+      <DataReport<T>
+        columns={columns}
+        data={linhas}
+        loading={carregando}
+        title={titulo}
+        subtitle={subtitulo}
+        getRowId={idDe}
+        countNoun={countNoun}
+        pageSize={100}
+        enableSorting
+        globalSearch
+        searchPlaceholder={busca}
+        calculadora
+        fillHeight={preencher}
+        maxBodyHeight={ALTURA_NO_CELULAR}
+        fullscreenToggle={false}
+        columnVisibilityToggle
+        onExport={async (visiveis) => {
+          try {
+            await exportarAba<T>({ aba, contexto, periodo, fixas: [], colunas, linhas: visiveis })
+          } catch (e) {
+            console.error(`[${MODULO_ID}] exportar tabela do cartão:`, e)
+            toast.error('Não foi possível gerar o Excel. Tente de novo.')
+          }
+        }}
+      />
+    </MolduraDaTabela>
   )
 }

@@ -1,4 +1,4 @@
-// Cópia de dashboard-preco/src/components/CartaoPainel.tsx (0.1.1; padrão 16 do AGENTS.md da raiz — o SDK não tem o cartão) — cópia, não altere; ajuste por props.
+// Cópia de dashboard-preco/src/components/CartaoPainel.tsx (0.1.4; padrão 16 do AGENTS.md da raiz — o SDK não tem o cartão) — cópia, não altere; ajuste por props.
 import { useState, type ReactNode } from 'react'
 import { Maximize2, Minimize2 } from 'lucide-react'
 import { Button, TelaCheia } from '@gia-cb/ui'
@@ -17,9 +17,10 @@ import { Dica } from './Dica'
 //   cartão fica leve.
 // - No computador a tabela preenche o que sobra da tela (`preencher` → `fillHeight` do
 //   `DataReport`) e rola por dentro; no celular a tela cheia rola inteira e a tabela vira os
-//   cartões do `DataReport`.
+//   cartões do `DataReport`. Em tela baixa, se a tabela tiver altura mínima (padrão 26), a tela
+//   cheia também rola.
 // - O botão de expandir aparece ao passar o mouse no cartão; em tela de toque, sempre (sem
-//   tooltip — padrão 2).
+//   tooltip — padrão 2). Ao lado dele, o de baixar os dados em Excel (`botoes`).
 //
 // Não é a `MolduraGrafico` dos outros módulos: aquelas mostram na tela cheia uma tabela simples
 // e uma delas traz a permissão e o nome do módulo de origem no código.
@@ -29,6 +30,8 @@ interface Props {
   descricao: ReactNode
   /** À direita do título (legenda, seletor). */
   acao?: ReactNode
+  /** Ao lado do botão de expandir (ex.: o `BaixarGrafico`). */
+  botoes?: ReactNode
   /** O gráfico — `cheia` diz se está em tela cheia (para ajustar a altura). */
   grafico: (cheia: boolean) => ReactNode
   /**
@@ -49,6 +52,7 @@ export function CartaoPainel({
   titulo,
   descricao,
   acao,
+  botoes,
   grafico,
   tabela,
   compacto,
@@ -71,9 +75,7 @@ export function CartaoPainel({
         data-tour={tourId}
         className={cn(
           'group/cartao flex min-w-0 flex-col gap-2 rounded-lg border border-border bg-surface p-3 sm:p-4',
-          cheia
-            ? cn('min-h-0 flex-1 gap-3', compacto && 'custom-scrollbar overflow-y-auto')
-            : className
+          cheia ? 'custom-scrollbar min-h-0 flex-1 gap-3 overflow-y-auto' : className
         )}
       >
         {/* No celular: título e botão na 1ª linha, a ação (o seletor) embaixo, na largura
@@ -83,26 +85,29 @@ export function CartaoPainel({
             <h3 className="text-sm font-semibold text-foreground">{titulo}</h3>
             <p className="text-xs text-muted-foreground">{descricao}</p>
           </div>
-          <Dica content={cheia ? 'Sair da tela cheia (Esc)' : 'Expandir com a tabela completa'}>
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label={rotulo}
-              aria-pressed={cheia}
-              onClick={() => setCheia(!cheia)}
-              className={cn(
-                'h-8 w-8 shrink-0 transition-opacity duration-fast sm:order-last [@media(hover:none)]:h-10 [@media(hover:none)]:w-10',
-                !cheia &&
-                  'opacity-0 group-focus-within/cartao:opacity-100 group-hover/cartao:opacity-100 [@media(hover:none)]:opacity-100'
-              )}
-            >
-              {cheia ? (
-                <Minimize2 className="h-4 w-4" aria-hidden />
-              ) : (
-                <Maximize2 className="h-4 w-4" aria-hidden />
-              )}
-            </Button>
-          </Dica>
+          <div className="flex shrink-0 items-center gap-0.5 sm:order-last">
+            {botoes}
+            <Dica content={cheia ? 'Sair da tela cheia (Esc)' : 'Expandir com a tabela completa'}>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label={rotulo}
+                aria-pressed={cheia}
+                onClick={() => setCheia(!cheia)}
+                className={cn(
+                  'h-8 w-8 shrink-0 transition-opacity duration-fast [@media(hover:none)]:h-10 [@media(hover:none)]:w-10',
+                  !cheia &&
+                    'opacity-0 group-focus-within/cartao:opacity-100 group-hover/cartao:opacity-100 [@media(hover:none)]:opacity-100'
+                )}
+              >
+                {cheia ? (
+                  <Minimize2 className="h-4 w-4" aria-hidden />
+                ) : (
+                  <Maximize2 className="h-4 w-4" aria-hidden />
+                )}
+              </Button>
+            </Dica>
+          </div>
           {acao && <div className="w-full min-w-0 sm:w-auto sm:max-w-full sm:shrink-0">{acao}</div>}
         </div>
         <div className={cn('min-w-0', cheia && 'shrink-0')}>{grafico(cheia)}</div>

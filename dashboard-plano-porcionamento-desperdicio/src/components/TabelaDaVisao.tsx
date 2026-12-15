@@ -37,6 +37,7 @@ import {
   TEXTO_PORCIONAMENTO,
   textoDoPeriodo,
 } from '../helpers'
+import { ALTURA_NO_CELULAR } from '../hooks/use-altura-minima'
 import { comDica, formatar } from '../titulos'
 import type {
   Consulta,
@@ -46,6 +47,7 @@ import type {
   VisaoPorcionamento,
 } from '../types'
 import { MensagemErro } from './MensagemErro'
+import { MolduraDaTabela } from './MolduraDaTabela'
 import { TabelaPorConta, type Coluna } from './TabelaPorConta'
 
 // A tabela completa de uma visão do plano — as tabelas que eram as abas da tela até a 0.1.0
@@ -189,7 +191,7 @@ export function TabelaDaVisao(props: Props) {
   if (query.error && !carregando) {
     const handler = (query.error as { requisicao?: { handler?: string } }).requisicao?.handler
     return (
-      <div className="custom-scrollbar flex min-h-0 flex-1 justify-center overflow-y-auto px-4 py-12">
+      <div className="flex shrink-0 grow justify-center px-4 py-12">
         <MensagemErro
           erro={query.error}
           origem={handler === 'desperdicio' ? 'Plano de desperdícios' : 'Plano de porcionamento'}
@@ -209,58 +211,59 @@ export function TabelaDaVisao(props: Props) {
     </div>
   )
 
-  const subtitulo = (
-    <span className="tabular-nums">
-      {textoDaConsulta} · {rotuloLojas}
-      {plano === 'desperdicio' && despItens.length > 0 && (
-        <> · {moedaCurta(valorDa(despItens))} jogados fora</>
-      )}
-      {plano === 'porcionamento' && visao === 'consolidado' && porcItens.length > 0 && (
-        <>
-          {' '}
-          · Aproveitamento Real{' '}
-          {formatPct(percentual(somar(porcItens.map((i) => i.somas)), 'real'))}
-        </>
-      )}
-    </span>
-  )
+  // O período e as lojas já estão na barra de filtros (padrão 26): aqui, só o que ela não diz.
+  const subtitulo = [
+    ehAnos && mesesDoAno.length < 12 && `Em cada ano, ${textoDosMesesDoAno}`,
+    plano === 'desperdicio' &&
+      despItens.length > 0 &&
+      `${moedaCurta(valorDa(despItens))} jogados fora`,
+    plano === 'porcionamento' &&
+      visao === 'consolidado' &&
+      porcItens.length > 0 &&
+      `Aproveitamento Real ${formatPct(percentual(somar(porcItens.map((i) => i.somas)), 'real'))}`,
+  ]
+    .filter(Boolean)
+    .join(' · ')
 
   if (plano === 'porcionamento' && visao === 'base') {
     return (
-      <DataReport<LinhaBase>
-        columns={COLUNAS_BASE}
-        data={linhasBase}
-        loading={carregando}
-        title="BD Porcionamento"
-        subtitle={subtitulo}
-        getRowId={(l) => l.id}
-        globalSearch
-        searchPlaceholder="Buscar loja, conta ou item…"
-        countNoun="linhas"
-        pageSize={100}
-        mobileLayout="table"
-        calculadora
-        fillHeight={preencher}
-        fullscreenToggle={false}
-        columnVisibilityToggle
-        conditionalFilters
-        emptyState={semDado}
-        onExport={(visiveis) =>
-          exportarAba<LinhaBase>({
-            aba: `${NOME_PLANO.porcionamento} - BD Porcionamento`,
-            contexto,
-            periodo: periodoDoArquivo,
-            fixas: [
-              { titulo: 'Loja', largura: 30, valor: (l) => l.nomeLoja },
-              { titulo: 'Mês', largura: 10, valor: (l) => mesCurto(l.mes ?? 0) },
-              { titulo: 'Conta', largura: 22, valor: (l) => l.conta },
-              { titulo: 'Item', largura: 40, valor: (l) => l.item },
-            ],
-            colunas: COLUNAS_BASE_EXCEL,
-            linhas: visiveis,
-          })
-        }
-      />
+      <MolduraDaTabela preencher={preencher}>
+        <DataReport<LinhaBase>
+          columns={COLUNAS_BASE}
+          data={linhasBase}
+          loading={carregando}
+          title="BD Porcionamento"
+          subtitle={subtitulo || undefined}
+          getRowId={(l) => l.id}
+          globalSearch
+          searchPlaceholder="Buscar loja, conta ou item…"
+          countNoun="linhas"
+          pageSize={100}
+          mobileLayout="table"
+          calculadora
+          fillHeight={preencher}
+          maxBodyHeight={ALTURA_NO_CELULAR}
+          fullscreenToggle={false}
+          columnVisibilityToggle
+          conditionalFilters
+          emptyState={semDado}
+          onExport={(visiveis) =>
+            exportarAba<LinhaBase>({
+              aba: `${NOME_PLANO.porcionamento} - BD Porcionamento`,
+              contexto,
+              periodo: periodoDoArquivo,
+              fixas: [
+                { titulo: 'Loja', largura: 30, valor: (l) => l.nomeLoja },
+                { titulo: 'Mês', largura: 10, valor: (l) => mesCurto(l.mes ?? 0) },
+                { titulo: 'Conta', largura: 22, valor: (l) => l.conta },
+                { titulo: 'Item', largura: 40, valor: (l) => l.item },
+              ],
+              colunas: COLUNAS_BASE_EXCEL,
+              linhas: visiveis,
+            })
+          }
+        />
+      </MolduraDaTabela>
     )
   }
   if (plano === 'porcionamento') {
@@ -273,7 +276,7 @@ export function TabelaDaVisao(props: Props) {
         somarConta={contaDoPorcionamento}
         colunas={colunasPorc}
         titulo={nomeAba}
-        subtitulo={subtitulo}
+        subtitulo={subtitulo || undefined}
         carregando={carregando}
         vazio={semDado}
         onExportar={(itens) => exportar(itens, colunasPorc)}
@@ -290,7 +293,7 @@ export function TabelaDaVisao(props: Props) {
       somarConta={contaDoDesperdicio}
       colunas={colunasDesp}
       titulo={nomeAba}
-      subtitulo={subtitulo}
+      subtitulo={subtitulo || undefined}
       carregando={carregando}
       vazio={semDado}
       onExportar={(itens) => exportar(itens, colunasDesp)}

@@ -350,6 +350,11 @@ Detalhe e confirmações em `docs/conceito.md` §5.
       Kg por loja soma menos (1.072.479,67 Kg), porque deixa fora o Kg sem preço e o preço fora da
       curva, e a planilha diz isso; imagem do gráfico certa no claro e no escuro; botão dentro do cartão em 1440,
       1280, 1024, 900, 820, 768, 640 e 390 px.
+- [x] Tela baixa (padrão 26; 15/12/2026, gia dev, rede, jan–dez/2026): todas as tabelas dos dois planos
+      com 4 linhas ou mais e rolagem até o rodapé em 1366×600, 1024×420 e 844×390; abas em 900, 768,
+      700, 560, 460 e 360 px de altura e de volta a 900, sem piscar. A tela cheia do próprio
+      `DataReport` (Comparativos e Validações) mostra 2 a 3 linhas com 390 px de altura, mas rola (SDK,
+      `dashboard-plano-contas-planilha` Q-01). Celular em pé e deitado também.
 - [ ] Na homologação: a mesma conferência de números com uma loja e com a rede.
 
 ## 8. Fora de escopo
@@ -386,6 +391,8 @@ Não há telemetria própria.
 - **Título do grupo de colunas centrado** (Q-01 deste módulo, **aberto**): no Plano Individual o
   mês fica no meio das 13 colunas dele; o menu de colunas e a FAQ dizem o mês. Sem contorno
   (padrão 21).
+- **Altura mínima do `DataReport`** (`dashboard-plano-contas-planilha` Q-01, **aberto**): contorno no
+  hook `use-altura-minima.ts`; a tela cheia do próprio `DataReport` não passa por ele.
 - **Chave de ação reservada** (`couvert` Q-03, **aberto**): a `.exportar` não libera nada.
 
 ## 11. Dependências
@@ -517,3 +524,7 @@ cada parte, na unidade do tamanho dele (pedido do usuário, conceito §17, RI5).
 
 Pedido do usuário, como no Dashboard de Contas (conceito §25). Sem mudança nos handlers nem nas
 permissões.
+
+### 2026-12-15 — 4 linhas à vista em tela baixa e topo das tabelas enxuto
+
+Pedidos do usuário (conceito §26). O gráfico da aba Por índice também ganhou o Baixar os dados em Excel.

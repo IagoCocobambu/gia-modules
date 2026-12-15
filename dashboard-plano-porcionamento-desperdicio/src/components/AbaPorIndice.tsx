@@ -33,6 +33,7 @@ import {
 import { exportarAba } from '../exportar'
 import { fmtPontos, TRACO } from '../formato'
 import { formatMoeda, formatPct, kgCurto, NOME_PLANO, textoDoPeriodo } from '../helpers'
+import { ALTURA_NO_CELULAR, PREENCHE } from '../hooks/use-altura-minima'
 import { useComHover } from '../hooks/use-com-hover'
 import { useJanelaDeColunas } from '../hooks/use-janela-de-colunas'
 import { useTamanho } from '../hooks/use-tamanho'
@@ -57,10 +58,12 @@ import {
 import type { Consulta, LojaDoPlano, Plano } from '../types'
 import { AlturaDoCorpoDoGrafico } from './graficos/contexto-grafico'
 import { BarrasRanking, type ItemRanking } from './graficos/BarrasRanking'
+import { BotaoDoExcel, type ExcelDoCartao } from './CartaoComExcel'
 import { Dica } from './Dica'
 import { DicaDaGrade } from './DicaDaGrade'
 import { Escolha } from './Escolha'
 import { MensagemErro } from './MensagemErro'
+import { MolduraDaTabela } from './MolduraDaTabela'
 import type { Coluna } from './TabelaPorConta'
 
 // A aba Por índice (docs/conceito.md §13; proposta A de docs/artefatos/por-indice-propostas.html,
@@ -329,11 +332,13 @@ function CartaoDaLinha({
 function QuadroDoGrafico({
   titulo,
   subtitulo,
+  excel,
   preencher,
   children,
 }: {
   titulo: string
   subtitulo: string
+  excel: ExcelDoCartao
   preencher: boolean
   children: ReactNode
 }) {
@@ -341,14 +346,17 @@ function QuadroDoGrafico({
   return (
     <section
       className={cn(
-        'flex min-w-0 flex-col gap-2 rounded-lg border border-border bg-surface p-3 sm:p-4',
+        'group/cartao flex min-w-0 flex-col gap-2 rounded-lg border border-border bg-surface p-3 sm:p-4',
         preencher && 'h-full min-h-0'
       )}
       data-tour="dashboard-plano-porcionamento-desperdicio-por-indice-grafico"
     >
-      <div className="min-w-0">
-        <h3 className="truncate text-sm font-semibold text-foreground">{titulo}</h3>
-        <p className="text-xs text-muted-foreground">{subtitulo}</p>
+      <div className="flex items-start gap-2">
+        <div className="min-w-0 flex-1">
+          <h3 className="truncate text-sm font-semibold text-foreground">{titulo}</h3>
+          <p className="text-xs text-muted-foreground">{subtitulo}</p>
+        </div>
+        <BotaoDoExcel excel={excel} />
       </div>
       <div ref={refDoCorpo} className={cn('min-w-0', preencher && 'min-h-0 flex-1')}>
         <AlturaDoCorpoDoGrafico.Provider value={preencher ? altura : 0}>
@@ -631,6 +639,40 @@ export function AbaPorIndice({ consulta, plano, mapaDeLojas, compacto, comTour }
     })
   }, [linhas, foco, mostrarExibido, medias, indiceDoFoco])
 
+  // O Excel do gráfico (conceito §25): as barras, na ordem delas, e a medida escolhida no Mostrar.
+  const excelDoGrafico = (e: IndiceDaAba): ExcelDoCartao => {
+    const delta = mostrarExibido === 'delta'
+    const unidade = e.unidade === 'moedaMes' ? ' · R$ por mês' : ''
+    return {
+      titulo: `${NOME_PLANO[plano]} - Por índice - ${e.rotulo}`,
+      contexto: `${NOME_PLANO[plano]} · ${textoDoPeriodo(consulta.periodo)} · linhas por ${singular.toLowerCase()}`,
+      periodo:
+        consulta.periodo.de === consulta.periodo.ate
+          ? consulta.periodo.de
+          : `${consulta.periodo.de} a ${consulta.periodo.ate}`,
+      folhas: () => [
+        {
+          nome: 'Dados',
+          fixas: 1,
+          colunas: [
+            { titulo: singular, formato: 'texto', largura: 30 },
+            {
+              titulo: `${e.rotulo}${unidade}${delta ? ' · Δ média' : ''}`,
+              formato:
+                e.unidade === 'pct' ? (delta ? 'pp' : 'pct') : e.unidade === 'kg' ? 'kg' : 'moeda',
+            },
+            { titulo: 'Situação', formato: 'texto', largura: 16 },
+          ],
+          linhas: itensDoGrafico.map((i) => [i.rotulo, i.valor, i.detalhe ? 'Pouco volume' : null]),
+          notas:
+            !delta && reguaDoGrafico !== null
+              ? [`Média das linhas: ${textoDoValor(reguaDoGrafico, e, 'valor')}.`]
+              : undefined,
+        },
+      ],
+    }
+  }
+
   const exportar = async () => {
     type L = LinhaPorIndice | 'media'
     const formatoDe = (e: IndiceDaAba): Coluna<L>['formato'] =>
@@ -728,7 +770,7 @@ export function AbaPorIndice({ consulta, plano, mapaDeLojas, compacto, comTour }
 
   if (q.error && !q.isFetching)
     return (
-      <div className="custom-scrollbar flex min-h-0 flex-1 justify-center overflow-y-auto px-4 py-12">
+      <div className="flex shrink-0 grow justify-center px-4 py-12">
         <MensagemErro
           erro={q.error}
           origem={`Por índice do ${NOME_PLANO[plano].toLowerCase()}`}
@@ -940,10 +982,11 @@ export function AbaPorIndice({ consulta, plano, mapaDeLojas, compacto, comTour }
   const mostrarGrafico = temGrafico && (larga ? comGrafico : vistaEstreita === 'grafico')
   const preencher = !compacto || cheia
 
-  const ordenadoPor =
-    colunaOrdenada >= 0 && indiceDoFoco ? ` · ordenado por ${indiceDoFoco.rotulo}` : ''
+  // O período, as lojas e a ordem já aparecem na barra de filtros e na seta da coluna.
   const poucos =
-    quantosPoucos > 0 ? ` · ${quantosPoucos.toLocaleString('pt-BR')} com pouco volume no fim` : ''
+    quantosPoucos > 0
+      ? `${quantosPoucos.toLocaleString('pt-BR')} com pouco volume, no fim da lista`
+      : undefined
   const vazio =
     escolhidos.length === 0 && !carregando ? (
       <EmptyState
@@ -963,12 +1006,13 @@ export function AbaPorIndice({ consulta, plano, mapaDeLojas, compacto, comTour }
     <DataReport<LinhaPorIndice>
       title={`${pluralDasLinhas[0].toUpperCase()}${pluralDasLinhas.slice(1)} por índice`}
       titleExtra={comHover ? legenda : undefined}
-      subtitle={`${plural(linhas.length, singular.toLowerCase(), pluralDasLinhas)} · ${plural(escolhidos.length, 'índice', 'índices')} · ${textoDoPeriodo(consulta.periodo)}${ordenadoPor}${poucos}`}
+      subtitle={poucos}
       data={carregando ? [] : linhas}
       columns={colunas}
       loading={carregando}
       getRowId={(l) => l.chave}
       fillHeight={preencher}
+      maxBodyHeight={ALTURA_NO_CELULAR}
       enableSorting={false}
       pageSize={500}
       countNoun={pluralDasLinhas}
@@ -1018,10 +1062,14 @@ export function AbaPorIndice({ consulta, plano, mapaDeLojas, compacto, comTour }
   )
 
   return (
-    <TelaCheia ativa={cheia} onSair={() => setCheia(false)} className="gap-2 p-2 md:p-4">
+    <TelaCheia
+      ativa={cheia}
+      onSair={() => setCheia(false)}
+      className="custom-scrollbar gap-2 overflow-y-auto p-2 md:p-4"
+    >
       <div
         ref={refDaRaiz}
-        className={cn('flex flex-col gap-2', preencher ? 'min-h-0 flex-1' : 'shrink-0')}
+        className={cn('flex flex-col gap-2', preencher ? PREENCHE : 'shrink-0')}
         data-tour={comTour ? 'dashboard-plano-porcionamento-desperdicio-por-indice' : undefined}
       >
         {/* O `@container` fica NESTA linha, e não na raiz da aba: ele prenderia o
@@ -1032,66 +1080,70 @@ export function AbaPorIndice({ consulta, plano, mapaDeLojas, compacto, comTour }
         </div>
         {!larga && ajustes}
 
-        <div
-          className={cn(
-            'flex gap-2',
-            preencher && 'min-h-0 flex-1',
-            larga ? 'flex-row' : 'flex-col'
-          )}
-        >
-          {comHover ? (
-            <DicaDaGrade
-              alvo={alvo}
-              className={cn(
-                'flex min-w-0 flex-col',
-                preencher && 'min-h-0 flex-1',
-                !mostrarTabela && 'hidden'
-              )}
-            >
-              {grade}
-            </DicaDaGrade>
-          ) : (
-            <div
-              ref={alvo}
-              className={cn(
-                'flex min-w-0 flex-col',
-                preencher && 'min-h-0 flex-1',
-                !mostrarTabela && 'hidden'
-              )}
-            >
-              {grade}
-            </div>
-          )}
-          {temGrafico && (
-            <div
-              className={cn(
-                'min-w-0',
-                larga ? 'shrink-0' : preencher && 'min-h-0 flex-1',
-                !mostrarGrafico && 'hidden'
-              )}
-              style={larga ? { width: LARGURA_DO_GRAFICO } : undefined}
-            >
-              <QuadroDoGrafico
-                titulo={`${indiceDoFoco.rotulo}${indiceDoFoco.unidade === 'moedaMes' ? ' · R$ por mês' : ''}`}
-                subtitulo={`${plural(itensDoGrafico.length, singular.toLowerCase(), pluralDasLinhas)} na ordem da tabela, em ${NOME_DO_MOSTRAR[mostrarExibido]}. A régua tracejada é ${mostrarExibido === 'delta' ? 'a média, no zero' : 'a média das linhas'}.`}
-                preencher={preencher}
+        {/* A moldura leva a tabela e o gráfico ao lado: os dois param na mesma altura. */}
+        <MolduraDaTabela preencher={preencher}>
+          <div
+            className={cn(
+              'flex gap-2',
+              preencher && 'min-h-0 flex-1',
+              larga ? 'flex-row' : 'flex-col'
+            )}
+          >
+            {comHover ? (
+              <DicaDaGrade
+                alvo={alvo}
+                className={cn(
+                  'flex min-w-0 flex-col',
+                  preencher && 'min-h-0 flex-1',
+                  !mostrarTabela && 'hidden'
+                )}
               >
-                <BarrasRanking
-                  itens={itensDoGrafico}
-                  preencherAltura={preencher}
-                  referencia={reguaDoGrafico}
-                  referenciaFormatada={
-                    reguaDoGrafico === null
-                      ? undefined
-                      : textoDoValor(reguaDoGrafico, indiceDoFoco, mostrarExibido)
-                  }
-                  rotuloReferencia="Média"
-                  substantivoPlural={pluralDasLinhas}
-                />
-              </QuadroDoGrafico>
-            </div>
-          )}
-        </div>
+                {grade}
+              </DicaDaGrade>
+            ) : (
+              <div
+                ref={alvo}
+                className={cn(
+                  'flex min-w-0 flex-col',
+                  preencher && 'min-h-0 flex-1',
+                  !mostrarTabela && 'hidden'
+                )}
+              >
+                {grade}
+              </div>
+            )}
+            {temGrafico && (
+              <div
+                className={cn(
+                  'min-w-0',
+                  larga ? 'shrink-0' : preencher && 'min-h-0 flex-1',
+                  !mostrarGrafico && 'hidden'
+                )}
+                style={larga ? { width: LARGURA_DO_GRAFICO } : undefined}
+              >
+                <QuadroDoGrafico
+                  titulo={`${indiceDoFoco.rotulo}${indiceDoFoco.unidade === 'moedaMes' ? ' · R$ por mês' : ''}`}
+                  subtitulo={`${plural(itensDoGrafico.length, singular.toLowerCase(), pluralDasLinhas)} na ordem da tabela, em ${NOME_DO_MOSTRAR[mostrarExibido]}. A régua tracejada é ${mostrarExibido === 'delta' ? 'a média, no zero' : 'a média das linhas'}.`}
+                  excel={excelDoGrafico(indiceDoFoco)}
+                  preencher={preencher}
+                >
+                  <BarrasRanking
+                    itens={itensDoGrafico}
+                    preencherAltura={preencher}
+                    referencia={reguaDoGrafico}
+                    referenciaFormatada={
+                      reguaDoGrafico === null
+                        ? undefined
+                        : textoDoValor(reguaDoGrafico, indiceDoFoco, mostrarExibido)
+                    }
+                    rotuloReferencia="Média"
+                    substantivoPlural={pluralDasLinhas}
+                  />
+                </QuadroDoGrafico>
+              </div>
+            )}
+          </div>
+        </MolduraDaTabela>
       </div>
     </TelaCheia>
   )

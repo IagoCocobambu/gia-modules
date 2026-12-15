@@ -21,6 +21,7 @@ import {
   nomeDaLoja,
   textoDoPeriodo,
 } from '../helpers'
+import { ALTURA_NO_CELULAR, PREENCHE } from '../hooks/use-altura-minima'
 import { comDica } from '../titulos'
 import type { Consulta, LojaDoPlano, Plano } from '../types'
 import {
@@ -36,6 +37,7 @@ import {
 } from '../validacoes'
 import { Escolha } from './Escolha'
 import { MensagemErro } from './MensagemErro'
+import { MolduraDaTabela } from './MolduraDaTabela'
 
 // A aba VALIDAÇÕES (conceito §14, proposta E escolhida pelo usuário em 14/12/2026): o mapa da
 // Validações do Dashboard de Manutenção para o que é DA LOJA (Lançamentos: uma linha por mês e
@@ -530,7 +532,7 @@ export function AbaValidacoes({ consulta, plano, mapaDeLojas, compacto, comTour 
 
   if (q.error && !q.isFetching)
     return (
-      <div className="custom-scrollbar flex min-h-0 flex-1 justify-center overflow-y-auto px-4 py-12">
+      <div className="flex shrink-0 grow justify-center px-4 py-12">
         <MensagemErro
           erro={q.error}
           origem={`Validações do ${NOME_PLANO[plano].toLowerCase()}`}
@@ -707,107 +709,110 @@ export function AbaValidacoes({ consulta, plano, mapaDeLojas, compacto, comTour 
     )
   }
 
-  const periodo = textoDoPeriodo(consulta.periodo)
   const totalLancamentos = new Set(todasAsLinhas.map((l) => l.id)).size
 
   return (
     <div
-      className={cn('flex flex-col gap-2', compacto ? 'shrink-0' : 'min-h-0 flex-1')}
+      className={cn('flex flex-col gap-2', compacto ? 'shrink-0' : PREENCHE)}
       data-tour={comTour ? 'dashboard-plano-porcionamento-desperdicio-validacoes' : undefined}
     >
       {controles}
-      {ver === 'lancamentos' ? (
-        <DataReport<LinhaDaGrade>
-          key="lancamentos"
-          fillHeight={!compacto}
-          title="Validações por mês e loja"
-          subtitle={
-            q.data
-              ? `${periodo} · ${plural(comCasos, 'loja e mês', 'lojas e meses')} com algo a conferir, de ${totalLancamentos.toLocaleString('pt-BR')}`
-              : periodo
-          }
-          loading={carregando}
-          data={carregando ? [] : grade}
-          columns={colunas}
-          getRowId={(l) => l.id}
-          columnPinning={{ left: ['mes', 'loja'] }}
-          enableSorting={false}
-          zebra={false}
-          rowClassName={(l) =>
-            l.tipo === 'loja'
-              ? l.base.casos.length > 0
-                ? 'cursor-pointer'
+      <MolduraDaTabela preencher={!compacto}>
+        {ver === 'lancamentos' ? (
+          <DataReport<LinhaDaGrade>
+            key="lancamentos"
+            fillHeight={!compacto}
+            maxBodyHeight={ALTURA_NO_CELULAR}
+            title="Validações por mês e loja"
+            subtitle={
+              q.data
+                ? `${plural(comCasos, 'loja e mês', 'lojas e meses')} com algo a conferir, de ${totalLancamentos.toLocaleString('pt-BR')}`
                 : undefined
-              : '[&>td]:!bg-muted/40 [&>td]:!py-1'
-          }
-          onRowClick={(l) => {
-            if (l.tipo === 'loja' && l.base.casos.length > 0) alternar(l.id)
-          }}
-          countNoun="linhas"
-          globalSearch
-          searchPlaceholder="Buscar loja, mês ou item…"
-          columnVisibilityToggle
-          fullscreenToggle={!compacto}
-          pageSize={compacto ? 10 : 2000}
-          onRefresh={() => void q.refetch()}
-          refreshing={q.isFetching}
-          onExport={exportarLancamentos}
-          renderCard={compacto ? cartao : undefined}
-          actions={
-            compacto ? undefined : (
-              <Button
-                variant="ghost"
-                className="h-9 shrink-0 gap-1.5 px-3"
-                onClick={() =>
-                  setAbertas(tudoAberto ? new Set() : new Set(comCaso.map((l) => l.id)))
-                }
-                disabled={comCaso.length === 0}
-              >
-                {tudoAberto ? (
-                  <ChevronsDownUp className="h-4 w-4" aria-hidden />
-                ) : (
-                  <ChevronsUpDown className="h-4 w-4" aria-hidden />
-                )}
-                {tudoAberto ? 'Fechar todas' : 'Abrir todas'}
-              </Button>
-            )
-          }
-          calculadora={{
-            rotulo: 'Validações',
-            contexto: `val|${plano}|${consulta.periodo.de}|${consulta.periodo.ate}|${consulta.lojas.join(',')}|${marcadas.join(',')}`,
-          }}
-          emptyState={vazio}
-        />
-      ) : (
-        <DataReport<LinhaDoCadastro>
-          key="cadastro"
-          fillHeight={!compacto}
-          title="Cadastro dos itens"
-          subtitle={`${periodo} · ${plural(cadastro.length, 'item', 'itens')} a conferir · ${regrasDoCadastro
-            .map((r) => `${r.curto}: ${cadastro.filter((l) => l.regra === r.id).length}`)
-            .join(' · ')}`}
-          loading={carregando}
-          data={carregando ? [] : cadastro}
-          columns={colunasDoCadastro}
-          getRowId={(l) => l.id}
-          columnPinning={{ left: ['item'] }}
-          countNoun="itens"
-          globalSearch
-          searchPlaceholder="Buscar item…"
-          columnVisibilityToggle
-          fullscreenToggle={!compacto}
-          pageSize={compacto ? 10 : 2000}
-          onRefresh={() => void q.refetch()}
-          refreshing={q.isFetching}
-          onExport={exportarCadastro}
-          renderCard={compacto ? cartaoDoCadastro : undefined}
-          calculadora={{
-            rotulo: 'Cadastro dos itens',
-            contexto: `cad|${plano}|${consulta.periodo.de}|${consulta.periodo.ate}|${consulta.lojas.join(',')}`,
-          }}
-          emptyState={vazio}
-        />
-      )}
+            }
+            loading={carregando}
+            data={carregando ? [] : grade}
+            columns={colunas}
+            getRowId={(l) => l.id}
+            columnPinning={{ left: ['mes', 'loja'] }}
+            enableSorting={false}
+            zebra={false}
+            rowClassName={(l) =>
+              l.tipo === 'loja'
+                ? l.base.casos.length > 0
+                  ? 'cursor-pointer'
+                  : undefined
+                : '[&>td]:!bg-muted/40 [&>td]:!py-1'
+            }
+            onRowClick={(l) => {
+              if (l.tipo === 'loja' && l.base.casos.length > 0) alternar(l.id)
+            }}
+            countNoun="linhas"
+            globalSearch
+            searchPlaceholder="Buscar loja, mês ou item…"
+            columnVisibilityToggle
+            fullscreenToggle={!compacto}
+            pageSize={compacto ? 10 : 2000}
+            onRefresh={() => void q.refetch()}
+            refreshing={q.isFetching}
+            onExport={exportarLancamentos}
+            renderCard={compacto ? cartao : undefined}
+            actions={
+              compacto ? undefined : (
+                <Button
+                  variant="ghost"
+                  className="h-9 shrink-0 gap-1.5 px-3"
+                  onClick={() =>
+                    setAbertas(tudoAberto ? new Set() : new Set(comCaso.map((l) => l.id)))
+                  }
+                  disabled={comCaso.length === 0}
+                >
+                  {tudoAberto ? (
+                    <ChevronsDownUp className="h-4 w-4" aria-hidden />
+                  ) : (
+                    <ChevronsUpDown className="h-4 w-4" aria-hidden />
+                  )}
+                  {tudoAberto ? 'Fechar todas' : 'Abrir todas'}
+                </Button>
+              )
+            }
+            calculadora={{
+              rotulo: 'Validações',
+              contexto: `val|${plano}|${consulta.periodo.de}|${consulta.periodo.ate}|${consulta.lojas.join(',')}|${marcadas.join(',')}`,
+            }}
+            emptyState={vazio}
+          />
+        ) : (
+          <DataReport<LinhaDoCadastro>
+            key="cadastro"
+            fillHeight={!compacto}
+            maxBodyHeight={ALTURA_NO_CELULAR}
+            title="Cadastro dos itens"
+            subtitle={regrasDoCadastro
+              .map((r) => `${r.curto}: ${cadastro.filter((l) => l.regra === r.id).length}`)
+              .join(' · ')}
+            loading={carregando}
+            data={carregando ? [] : cadastro}
+            columns={colunasDoCadastro}
+            getRowId={(l) => l.id}
+            columnPinning={{ left: ['item'] }}
+            countNoun="itens"
+            globalSearch
+            searchPlaceholder="Buscar item…"
+            columnVisibilityToggle
+            fullscreenToggle={!compacto}
+            pageSize={compacto ? 10 : 2000}
+            onRefresh={() => void q.refetch()}
+            refreshing={q.isFetching}
+            onExport={exportarCadastro}
+            renderCard={compacto ? cartaoDoCadastro : undefined}
+            calculadora={{
+              rotulo: 'Cadastro dos itens',
+              contexto: `cad|${plano}|${consulta.periodo.de}|${consulta.periodo.ate}|${consulta.lojas.join(',')}`,
+            }}
+            emptyState={vazio}
+          />
+        )}
+      </MolduraDaTabela>
       {ver === 'cadastro' && ehDesperdicio && cadastro.some((l) => l.regra === 'semCusto') && (
         <p className="shrink-0 px-1 text-xs text-muted-foreground">
           Os itens sem custo no cadastro entram com R$ 0 em toda a tela. A coluna “Perda pelo custo

@@ -154,5 +154,7 @@ Valem os de outros módulos:
 - **`dashboard-preco` Q-03** (canto entre as barras de rolagem no tema escuro): aberto.
   Contorno: `[&_*::-webkit-scrollbar-corner]:bg-transparent` no `WidthFrame` — apagar quando o
   SDK pintar o canto.
+- **`dashboard-plano-contas-planilha` Q-01** (altura mínima do `DataReport`): aberto. Contorno: o hook
+  `src/hooks/use-altura-minima.ts` (padrão 26).
 - **`couvert` Q-03** (chave de ação em módulo só de leitura): aberto. Contorno: a `.exportar`
   reservada.

@@ -578,7 +578,8 @@ está em entrega aparece enquanto o plano não chega.
       content: `
 ## Baixar os dados de um cartão
 
-Na **Visão geral**, o botão **Baixar os dados em Excel** no canto do cartão baixa os **números do
+Na **Visão geral** e no gráfico da aba **Por índice**, o botão **Baixar os dados em Excel** no canto
+do cartão baixa os **números do
 gráfico**, com o período e as lojas da consulta:
 
 - **Todas as linhas**, também as que não cabem na página do cartão, e número como número: dá para
@@ -631,7 +632,7 @@ uma nova consulta. Se faltar algo (nenhuma loja marcada), a barra fica aberta.
 
 No celular não aparecem as dicas dos números, dos títulos e dos botões: a explicação de cada
 número está em **Os números do topo** e a de cada coluna em **O que é cada coluna**, acima. Os
-cartões ficam um embaixo do outro e a tela rola inteira; na tela cheia, a tabela rola para o
+cartões ficam um embaixo do outro e a tela rola inteira (com o aparelho deitado também); na tela cheia, a tabela rola para o
 lado e a coluna do item fica fixa.
 
 Na aba **Comparativos**, os controles viram seletores, dois por linha, e a grade continua uma
@@ -719,6 +720,10 @@ casos** abre a lista, item a item. A vista **Cadastro** mostra um cartão por it
         {
           q: 'Por que vejo só algumas lojas e um colega vê a rede inteira?',
           a: 'Sem permissão extra, a tela mostra as lojas do **seu acesso** no portal. Quem compara a rede (diretoria, controladoria) recebe também a permissão **Consultar todas as lojas da rede**, que mostra todas as lojas. Peça ao seu gestor se precisar dela.',
+        },
+        {
+          q: 'A janela está baixa e a tabela mostra poucas linhas. Como vejo o resto?',
+          a: 'A tabela sempre mantém umas 4 linhas à vista. Role a tela para chegar até ela e, com o mouse sobre as linhas, role a própria tabela para ver as outras. A **tela cheia** também ajuda.',
         },
         {
           q: 'Quem pode exportar o Excel?',

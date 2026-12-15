@@ -8,8 +8,8 @@ import { CartaoPainel } from './CartaoPainel'
 import { Dica } from './Dica'
 
 // O cartão da Visão geral com o "Baixar os dados em Excel" do Dashboard de Contas (pedido do
-// usuário em 15/12/2026; conceito §25). O `CartaoPainel` é cópia (padrão 16): o botão entra por
-// fora, pela `acao`, ao lado do de expandir. Baixa os números do gráfico e, quando o cartão tem
+// usuário em 15/12/2026; conceito §25), ao lado do de expandir (`botoes` do `CartaoPainel`). O
+// gráfico da aba Por índice usa o mesmo `BotaoDoExcel`. Baixa os números do gráfico e, quando o cartão tem
 // desenho, a imagem dele. A tabela completa continua no Exportar da tela cheia. Vale a `.ler`
 // (padrão 20).
 
@@ -22,7 +22,7 @@ export interface ExcelDoCartao {
   folhas: () => Folha[]
 }
 
-function BotaoDoExcel({ excel }: { excel: ExcelDoCartao }) {
+export function BotaoDoExcel({ excel }: { excel: ExcelDoCartao }) {
   const botao = useRef<HTMLButtonElement>(null)
   const [baixando, setBaixando] = useState(false)
 
@@ -59,7 +59,7 @@ function BotaoDoExcel({ excel }: { excel: ExcelDoCartao }) {
         disabled={baixando}
         // Com mouse, aparece ao passar no cartão, como o de expandir. No toque, sempre à vista e
         // com o rótulo (padrão 2).
-        className="ml-auto h-8 w-8 shrink-0 gap-1.5 px-0 opacity-0 transition-opacity duration-fast group-focus-within/cartao:opacity-100 group-hover/cartao:opacity-100 [@media(hover:none)]:h-10 [@media(hover:none)]:w-auto [@media(hover:none)]:px-3 [@media(hover:none)]:opacity-100"
+        className="h-8 w-8 shrink-0 gap-1.5 px-0 opacity-0 transition-opacity duration-fast group-focus-within/cartao:opacity-100 group-hover/cartao:opacity-100 [@media(hover:none)]:h-10 [@media(hover:none)]:w-auto [@media(hover:none)]:px-3 [@media(hover:none)]:opacity-100"
       >
         <Icone className={baixando ? 'h-4 w-4 animate-spin' : 'h-4 w-4'} aria-hidden />
         <span className="hidden [@media(hover:none)]:inline">Excel</span>
@@ -70,18 +70,7 @@ function BotaoDoExcel({ excel }: { excel: ExcelDoCartao }) {
 
 export function CartaoComExcel({
   excel,
-  acao,
   ...cartao
 }: ComponentProps<typeof CartaoPainel> & { excel: ExcelDoCartao }) {
-  return (
-    <CartaoPainel
-      {...cartao}
-      acao={
-        <div className="flex items-center gap-2">
-          {acao && <div className="min-w-0 flex-1">{acao}</div>}
-          <BotaoDoExcel excel={excel} />
-        </div>
-      }
-    />
-  )
+  return <CartaoPainel {...cartao} botoes={<BotaoDoExcel excel={excel} />} />
 }

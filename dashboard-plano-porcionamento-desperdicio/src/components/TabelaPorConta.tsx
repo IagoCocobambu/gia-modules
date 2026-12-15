@@ -4,6 +4,8 @@ import { Button, DataReport, EmptyState, Input, type ColumnDef } from '@gia-cb/u
 import { cn } from '@gia-cb/ui/cn'
 import { paraBusca } from '../comparativos'
 import { comDica, formatar } from '../titulos'
+import { ALTURA_NO_CELULAR } from '../hooks/use-altura-minima'
+import { MolduraDaTabela } from './MolduraDaTabela'
 
 // A tabela de uma visão: cada CONTA do plano (1 PROTEÍNAS, 2 …) é uma linha que abre e fecha, com
 // os ITENS dela dentro (pedido do usuário em 15/12/2026; antes, a conta e o item iam em duas
@@ -254,79 +256,87 @@ export function TabelaPorConta<T>({
   }, [colunas, largura, nomeDe, preencher, buscando])
 
   return (
-    <DataReport<Linha<T>>
-      columns={columns}
-      data={linhas}
-      loading={carregando}
-      title={titulo}
-      subtitle={subtitulo}
-      toolbarTourId={tourId}
-      getRowId={(l) => l.id}
-      enableSorting={false}
-      columnPinning={{ left: ['nome'] }}
-      // A conta aberta fica presa no alto até o fim dos itens dela (cada conta num <tbody>).
-      linhaFixa={(l) => l.tipo === 'conta' && l.aberta}
-      secaoDaLinha={(l) => l.conta}
-      zebra={false}
-      rowClassName={(l) =>
-        l.tipo === 'conta' ? '[&>td]:!bg-muted cursor-pointer font-medium' : undefined
-      }
-      onRowClick={(l) => {
-        if (l.tipo === 'conta' && !buscando) alternar(l.conta)
-      }}
-      dadosAoVivo
-      countNoun="linhas"
-      pageSize={1000}
-      mobileLayout="table"
-      calculadora={{
-        // Shift + clique: a conta aberta não entra junto com os itens dela (sairia em dobro).
-        linhaNoIntervalo: (l) => l.tipo === 'item' || !l.aberta,
-      }}
-      fillHeight={preencher}
-      fullscreenToggle={false}
-      columnVisibilityToggle
-      emptyState={
-        buscando && contas.length > 0 ? (
-          <EmptyState title="Nada encontrado" description="Nenhuma conta ou item com esse nome." />
-        ) : (
-          vazio
-        )
-      }
-      filters={
-        <div className="relative w-full min-w-0 sm:w-64">
-          <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-            aria-hidden
-          />
-          <Input
-            value={busca}
-            onChange={(e) => setBusca(e.target.value)}
-            placeholder="Buscar conta ou item…"
-            aria-label="Buscar conta ou item"
-            className="pl-9"
-          />
-        </div>
-      }
-      actions={
-        <>
-          <Button
-            variant="ghost"
-            className="h-9 shrink-0 gap-1.5 px-3 [@media(hover:none)]:h-11"
-            onClick={() => setAbertas(tudoAberto ? new Set() : new Set(contas.map((c) => c.nome)))}
-            disabled={buscando || contas.length === 0}
-          >
-            {tudoAberto ? (
-              <ChevronsDownUp className="h-4 w-4" aria-hidden />
-            ) : (
-              <ChevronsUpDown className="h-4 w-4" aria-hidden />
-            )}
-            {tudoAberto ? 'Fechar todas' : 'Abrir todas'}
-          </Button>
-          {acoes}
-        </>
-      }
-      // O Excel leva os itens da busca, das contas abertas ou não, uma linha por item.
-      onExport={() => onExportar(achadas.flatMap((c) => c.itens))}
-    />
+    <MolduraDaTabela preencher={preencher}>
+      <DataReport<Linha<T>>
+        columns={columns}
+        data={linhas}
+        loading={carregando}
+        title={titulo}
+        subtitle={subtitulo}
+        toolbarTourId={tourId}
+        getRowId={(l) => l.id}
+        enableSorting={false}
+        columnPinning={{ left: ['nome'] }}
+        // A conta aberta fica presa no alto até o fim dos itens dela (cada conta num <tbody>).
+        linhaFixa={(l) => l.tipo === 'conta' && l.aberta}
+        secaoDaLinha={(l) => l.conta}
+        zebra={false}
+        rowClassName={(l) =>
+          l.tipo === 'conta' ? '[&>td]:!bg-muted cursor-pointer font-medium' : undefined
+        }
+        onRowClick={(l) => {
+          if (l.tipo === 'conta' && !buscando) alternar(l.conta)
+        }}
+        dadosAoVivo
+        countNoun="linhas"
+        pageSize={1000}
+        mobileLayout="table"
+        calculadora={{
+          // Shift + clique: a conta aberta não entra junto com os itens dela (sairia em dobro).
+          linhaNoIntervalo: (l) => l.tipo === 'item' || !l.aberta,
+        }}
+        fillHeight={preencher}
+        maxBodyHeight={ALTURA_NO_CELULAR}
+        fullscreenToggle={false}
+        columnVisibilityToggle
+        emptyState={
+          buscando && contas.length > 0 ? (
+            <EmptyState
+              title="Nada encontrado"
+              description="Nenhuma conta ou item com esse nome."
+            />
+          ) : (
+            vazio
+          )
+        }
+        filters={
+          <div className="relative w-full min-w-0 sm:w-64">
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden
+            />
+            <Input
+              value={busca}
+              onChange={(e) => setBusca(e.target.value)}
+              placeholder="Buscar conta ou item…"
+              aria-label="Buscar conta ou item"
+              className="pl-9"
+            />
+          </div>
+        }
+        actions={
+          <>
+            <Button
+              variant="ghost"
+              className="h-9 shrink-0 gap-1.5 px-3 [@media(hover:none)]:h-11"
+              onClick={() =>
+                setAbertas(tudoAberto ? new Set() : new Set(contas.map((c) => c.nome)))
+              }
+              disabled={buscando || contas.length === 0}
+            >
+              {tudoAberto ? (
+                <ChevronsDownUp className="h-4 w-4" aria-hidden />
+              ) : (
+                <ChevronsUpDown className="h-4 w-4" aria-hidden />
+              )}
+              {tudoAberto ? 'Fechar todas' : 'Abrir todas'}
+            </Button>
+            {acoes}
+          </>
+        }
+        // O Excel leva os itens da busca, das contas abertas ou não, uma linha por item.
+        onExport={() => onExportar(achadas.flatMap((c) => c.itens))}
+      />
+    </MolduraDaTabela>
   )
 }

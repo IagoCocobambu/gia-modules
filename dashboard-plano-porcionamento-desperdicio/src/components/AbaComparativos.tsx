@@ -45,6 +45,7 @@ import {
 import { exportarAba } from '../exportar'
 import { fmtPontos, TRACO } from '../formato'
 import { formatMoeda, formatPct, kgCurto, NOME_PLANO, nomeDaLoja, textoDoPeriodo } from '../helpers'
+import { ALTURA_NO_CELULAR, PREENCHE } from '../hooks/use-altura-minima'
 import { useCabeOResumo } from '../hooks/use-cabe-o-resumo'
 import { useComHover } from '../hooks/use-com-hover'
 import { useJanelaDeColunas } from '../hooks/use-janela-de-colunas'
@@ -55,6 +56,7 @@ import { Dica } from './Dica'
 import { DicaDaGrade } from './DicaDaGrade'
 import { Escolha } from './Escolha'
 import { MensagemErro } from './MensagemErro'
+import { MolduraDaTabela } from './MolduraDaTabela'
 import type { Coluna } from './TabelaPorConta'
 
 // A aba Comparativos (docs/conceito.md §12; proposta A de
@@ -656,7 +658,7 @@ export function AbaComparativos({ consulta, plano, mapaDeLojas, compacto, comTou
 
   if (q.error && !q.isFetching)
     return (
-      <div className="custom-scrollbar flex min-h-0 flex-1 justify-center overflow-y-auto px-4 py-12">
+      <div className="flex shrink-0 grow justify-center px-4 py-12">
         <MensagemErro
           erro={q.error}
           origem={`Comparativos do ${NOME_PLANO[plano].toLowerCase()}`}
@@ -770,33 +772,35 @@ export function AbaComparativos({ consulta, plano, mapaDeLojas, compacto, comTou
     plano === 'porcionamento'
       ? `aproveitamento abaixo de ${NOME_DA_REFERENCIA[referencia]}`
       : `desperdício acima de ${NOME_DA_REFERENCIA[referencia]}`
-  const linhaDoResumo = !carregando && !umaLoja && base && (
+  // Só o que a tela não diz em outro lugar: o período e as lojas estão na barra de filtros.
+  const avisosDoResumo = base
+    ? [
+        resumo.colunas > 0 && (
+          <span key="ganho">
+            {ladoRuim[0].toUpperCase() + ladoRuim.slice(1)} em {resumo.colunas}{' '}
+            {resumo.colunas === 1 ? 'coluna' : 'colunas'}:{' '}
+            <b className="font-semibold text-foreground">{moedaCompacta(resumo.ganho)}</b>
+            {plano === 'porcionamento' ? ' em compra' : ' de desperdício'}
+          </span>
+        ),
+        base.foraDaFaixa > 0 && (
+          <span key="faixa" className="text-warning">
+            {base.foraDaFaixa} {base.foraDaFaixa === 1 ? 'loja-item' : 'lojas-itens'} com o % fora
+            de 0–100% (⚠) {base.foraDaFaixa === 1 ? 'fica' : 'ficam'} fora do Melhor e do Pior
+          </span>
+        ),
+        semPlano.length > 0 && (
+          <span key="semPlano" className="text-warning">
+            {semPlano.length} {semPlano.length === 1 ? 'loja' : 'lojas'} sem plano no período{' '}
+            {semPlano.length === 1 ? 'fica' : 'ficam'} de fora
+            {semPlano.length <= 3 && ` (${semPlano.join(', ')})`}
+          </span>
+        ),
+      ].filter((a) => a !== false)
+    : []
+  const linhaDoResumo = !carregando && !umaLoja && avisosDoResumo.length > 0 && (
     <p className="shrink-0 text-xs text-muted-foreground">
-      {colunas.length} {colunas.length === 1 ? 'coluna' : 'colunas'} · {lojas.length} lojas ·{' '}
-      {textoDoPeriodo(consulta.periodo)}
-      {resumo.colunas > 0 && (
-        <>
-          {' '}
-          · {ladoRuim} em {resumo.colunas} {resumo.colunas === 1 ? 'coluna' : 'colunas'}:{' '}
-          <b className="font-semibold text-foreground">{moedaCompacta(resumo.ganho)}</b>
-          {plano === 'porcionamento' ? ' em compra' : ' de desperdício'}
-        </>
-      )}
-      {base.foraDaFaixa > 0 && (
-        <span className="text-warning">
-          {' '}
-          · {base.foraDaFaixa} {base.foraDaFaixa === 1 ? 'loja-item' : 'lojas-itens'} com o % fora
-          de 0–100% (⚠) {base.foraDaFaixa === 1 ? 'fica' : 'ficam'} fora do Melhor e do Pior
-        </span>
-      )}
-      {semPlano.length > 0 && (
-        <span className="text-warning">
-          {' '}
-          · {semPlano.length} {semPlano.length === 1 ? 'loja' : 'lojas'} sem plano no período{' '}
-          {semPlano.length === 1 ? 'fica' : 'ficam'} de fora
-          {semPlano.length <= 3 && ` (${semPlano.join(', ')})`}
-        </span>
-      )}
+      {avisosDoResumo.flatMap((a, k) => (k === 0 ? [a] : [' · ', a]))}
     </p>
   )
 
@@ -835,6 +839,7 @@ export function AbaComparativos({ consulta, plano, mapaDeLojas, compacto, comTou
       countNoun="linhas"
       pageSize={1000}
       fillHeight={!compacto}
+      maxBodyHeight={ALTURA_NO_CELULAR}
       fullscreenToggle
       emptyState={
         <EmptyState
@@ -883,7 +888,7 @@ export function AbaComparativos({ consulta, plano, mapaDeLojas, compacto, comTou
   return (
     <div
       ref={setAreaDaAba}
-      className={cn('flex flex-col gap-2', compacto ? 'shrink-0' : 'min-h-0 flex-1')}
+      className={cn('flex flex-col gap-2', compacto ? 'shrink-0' : PREENCHE)}
       data-tour={comTour ? 'dashboard-plano-porcionamento-desperdicio-comparativos' : undefined}
     >
       {controles}
@@ -899,20 +904,25 @@ export function AbaComparativos({ consulta, plano, mapaDeLojas, compacto, comTou
       )}
       {linhaDoResumo}
       {umaLoja ? (
-        <div className="flex min-h-0 flex-1 items-start justify-center rounded-lg border border-border bg-surface">
+        <div className="flex shrink-0 grow items-start justify-center rounded-lg border border-border bg-surface">
           <EmptyState
             title="Escolha duas ou mais lojas"
             description="A aba compara as lojas escolhidas entre si. Com uma loja só (ou só uma com plano no período), não há média, melhor nem pior. Marque mais lojas na barra e clique em Consultar."
           />
         </div>
-      ) : comHover ? (
-        <DicaDaGrade alvo={alvo} className={cn('flex flex-col', !compacto && 'min-h-0 flex-1')}>
-          {grade}
-        </DicaDaGrade>
       ) : (
-        <div ref={alvo} className={cn('flex flex-col', !compacto && 'min-h-0 flex-1')}>
-          {grade}
-        </div>
+        // O Total do plano fica preso no alto: soma às 4 linhas.
+        <MolduraDaTabela preencher={!compacto} fixas={1}>
+          {comHover ? (
+            <DicaDaGrade alvo={alvo} className={cn('flex flex-col', !compacto && 'min-h-0 flex-1')}>
+              {grade}
+            </DicaDaGrade>
+          ) : (
+            <div ref={alvo} className={cn('flex flex-col', !compacto && 'min-h-0 flex-1')}>
+              {grade}
+            </div>
+          )}
+        </MolduraDaTabela>
       )}
     </div>
   )

@@ -117,7 +117,10 @@ export function FaixaDeCem({
   return (
     <div
       ref={ref}
-      className={cn('min-w-0', rolar && 'custom-scrollbar max-h-[40dvh] overflow-y-auto')}
+      className={cn(
+        'min-w-0',
+        rolar && 'custom-scrollbar max-h-[max(40dvh,14rem)] overflow-y-auto'
+      )}
     >
       {largura > 0 && emTabela && (
         <table className="w-full table-fixed border-collapse text-left text-[13px] tabular-nums">

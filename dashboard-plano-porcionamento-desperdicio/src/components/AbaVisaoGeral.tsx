@@ -175,7 +175,7 @@ export function AbaVisaoGeral({
 
   if (q.error && !q.isFetching) {
     return (
-      <div className="custom-scrollbar flex min-h-0 flex-1 justify-center overflow-y-auto px-4 py-12">
+      <div className="flex shrink-0 grow justify-center px-4 py-12">
         <MensagemErro
           erro={q.error}
           origem={plano === 'desperdicio' ? 'Plano de desperdícios' : 'Plano de porcionamento'}
@@ -238,7 +238,8 @@ export function AbaVisaoGeral({
       className={cn(
         // `relative`: os elementos `absolute` das tabelas ficam presos aqui dentro.
         '@container relative',
-        compacto ? 'shrink-0' : 'custom-scrollbar min-h-0 flex-1 overflow-y-auto pr-1'
+        // Em tela baixa ela para em 20rem e o corpo do módulo rola (padrão 26).
+        compacto ? 'shrink-0' : 'custom-scrollbar min-h-[20rem] flex-1 overflow-y-auto pr-1'
       )}
       data-tour={comTour ? 'dashboard-plano-porcionamento-desperdicio-visao' : undefined}
     >
@@ -991,7 +992,7 @@ function VisaoPorcionamento({
                 idDe={(l) => String(l.numero)}
                 colunas={COLUNAS_LOJA_PRECO}
                 titulo="Preço real do Kg por loja"
-                subtitulo={`${textoDoPeriodo(consulta.periodo)} · ${itemPreco || 'Todos os itens'}`}
+                subtitulo={itemPreco || undefined}
                 aba="Porcionamento - Preço por loja"
                 contexto={`${contextoDoArquivo(consulta, 'Porcionamento', rotuloLojas)} · ${itemPreco || 'Todos os itens'}`}
                 periodo={periodoDoArquivo(consulta)}
@@ -1489,7 +1490,7 @@ function VisaoDesperdicio({
                 idDe={(i) => `${i.conta}|${i.item}`}
                 colunas={COLUNAS_ITENS}
                 titulo="Itens que mais pesam"
-                subtitulo={`${textoDoPeriodo(consulta.periodo)} · ${rotuloLojas} · ${moedaCurta(r.valor)} jogados fora`}
+                subtitulo={`${moedaCurta(r.valor)} jogados fora`}
                 aba="Desperdícios - Itens"
                 contexto={contextoDoArquivo(consulta, 'Desperdícios', rotuloLojas)}
                 periodo={periodoDoArquivo(consulta)}

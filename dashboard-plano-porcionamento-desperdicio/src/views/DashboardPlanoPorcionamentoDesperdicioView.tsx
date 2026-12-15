@@ -8,7 +8,6 @@ import {
   WidthFrame,
   type PeriodoDeMeses,
 } from '@gia-cb/ui'
-import { cn } from '@gia-cb/ui/cn'
 import { useTourReplayTrigger } from '@gia-cb/sdk/modules'
 import { useCanAccessState } from '@gia-cb/sdk/permissions'
 import { useLojas, useVisaoGeral } from '../api/dashboard-plano-porcionamento-desperdicio'
@@ -125,7 +124,7 @@ export function DashboardPlanoPorcionamentoDesperdicioView() {
   if (erro && !carregando) {
     const handler = (erro as { requisicao?: { handler?: string } }).requisicao?.handler
     aviso = (
-      <div className="custom-scrollbar flex min-h-0 flex-1 justify-center overflow-y-auto px-4 py-12">
+      <div className="flex shrink-0 grow justify-center px-4 py-12">
         <MensagemErro
           erro={erro}
           origem={handler ? ORIGEM[handler] : undefined}
@@ -136,7 +135,7 @@ export function DashboardPlanoPorcionamentoDesperdicioView() {
   } else if (!consulta) {
     const semLojas = lojasQuery.isSuccess && todasAsLojas.length === 0
     aviso = (
-      <div className="flex min-h-0 flex-1 items-start justify-center rounded-lg border border-border bg-surface">
+      <div className="flex shrink-0 grow items-start justify-center rounded-lg border border-border bg-surface">
         <EmptyState
           icon={ChefHat}
           title={
@@ -167,14 +166,9 @@ export function DashboardPlanoPorcionamentoDesperdicioView() {
       data-tour="dashboard-plano-porcionamento-desperdicio-frame"
     >
       {/* No celular a página tem UMA rolagem só (esta div) e a lista cresce com o conteúdo.
-          No computador rola a Visão geral; a tabela de cada cartão abre em tela cheia. */}
-      <div
-        ref={setArea}
-        className={cn(
-          'flex h-full flex-col gap-3',
-          compacto ? 'custom-scrollbar overflow-y-auto' : 'overflow-hidden'
-        )}
-      >
+          No computador rola a Visão geral ou o corpo da tabela, por dentro; em tela baixa, a tabela
+          para em 4 linhas e o que passar rola aqui (padrão 26, `MolduraDaTabela`). */}
+      <div ref={setArea} className="custom-scrollbar flex h-full flex-col gap-3 overflow-y-auto">
         <FiltrosBar
           className="shrink-0"
           plano={plano}

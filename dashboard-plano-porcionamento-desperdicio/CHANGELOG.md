@@ -10,6 +10,13 @@ Primeira versão: migração do painel **Plano de Porcionamento e Desperdícios*
   loja, mesmo mês) e os cartões de Evolução, Composição e Desempenho das lojas. As tabelas viraram
   gráficos: cada cartão abre em tela cheia com a tabela completa embaixo. Novo handler
   `visao-geral`. A barra de abas de baixo saiu.
+- **Tela baixa: toda tabela mostra pelo menos 4 linhas** (15/12/2026, pedido do usuário; padrão 26): o
+  que passar da tela rola no corpo do módulo, ou na tela cheia do cartão. Antes a tabela encolhia até
+  sobrar só o cabeçalho, sem como rolar.
+- **Topo das tabelas mais enxuto** (15/12/2026, pedido do usuário): saíram o período, as lojas e as
+  contagens que a barra de filtros e o rodapé já mostram. Ficou só o que não está em outro lugar. O
+  Excel continua com o período e as lojas.
+- **Baixar os dados em Excel também no gráfico da aba Por índice** (15/12/2026).
 - **Baixar os dados em Excel em cada cartão da Visão geral** (15/12/2026, pedido do usuário, como no
   Dashboard de Contas): os números do gráfico, com todas as linhas e o recorte escolhido no cartão, e a
   imagem do desenho quando ele existe. Vale a `.ler`. O Exportar das tabelas não muda. Sem mudança nos

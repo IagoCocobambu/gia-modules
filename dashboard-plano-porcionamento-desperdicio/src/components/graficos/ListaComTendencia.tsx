@@ -107,7 +107,7 @@ export function ListaComTendencia({
 
   return (
     <div ref={ref} className="relative min-w-0" onPointerLeave={() => setDica(null)}>
-      <div className={cn(rolar && 'custom-scrollbar max-h-[35dvh] overflow-y-auto')}>
+      <div className={cn(rolar && 'custom-scrollbar max-h-[max(35dvh,12rem)] overflow-y-auto')}>
         {largura > 0 && (
           <table className="w-full table-fixed border-collapse text-left text-xs tabular-nums">
             <colgroup>

@@ -190,11 +190,12 @@ Aberto por este módulo:
 
 Os que valem para este módulo e já foram abertos por outros:
 
-| Nº                            | Tema                                                                   | Situação | Solução provisória                                                                                                                                                                   |
-| ----------------------------- | ---------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `acompanhamento-consumo` Q-03 | leitura da rede **por Empresa** (o modo leitura do SDK é por operação) | aberto   | a `.ler-rede` decidida no handler com `ctx.hasPermission`, com comentário apontando o Q-03 (padrão 24); o `INTEGRATION.md` avisa que o `gia install` não vai mostrar a leitura ampla |
-| `dashboard-preco` Q-03        | canto entre as barras de rolagem no tema escuro                        | aberto   | classe no `WidthFrame` (padrão 22)                                                                                                                                                   |
-| `dashboard-preco` Q-04        | `gia dev` não simula o modo leitura da rede                            | aberto   | testar a `.ler-rede` com o trecho do wrapper, como no padrão 24                                                                                                                      |
+| Nº                                     | Tema                                                                   | Situação | Solução provisória                                                                                                                                                                   |
+| -------------------------------------- | ---------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `acompanhamento-consumo` Q-03          | leitura da rede **por Empresa** (o modo leitura do SDK é por operação) | aberto   | a `.ler-rede` decidida no handler com `ctx.hasPermission`, com comentário apontando o Q-03 (padrão 24); o `INTEGRATION.md` avisa que o `gia install` não vai mostrar a leitura ampla |
+| `dashboard-preco` Q-03                 | canto entre as barras de rolagem no tema escuro                        | aberto   | classe no `WidthFrame` (padrão 22)                                                                                                                                                   |
+| `dashboard-plano-contas-planilha` Q-01 | altura mínima do `DataReport`                                          | aberto   | o hook `use-altura-minima.ts` (padrão 26)                                                                                                                                            |
+| `dashboard-preco` Q-04                 | `gia dev` não simula o modo leitura da rede                            | aberto   | testar a `.ler-rede` com o trecho do wrapper, como no padrão 24                                                                                                                      |
 
 ## 10. Perguntas em aberto
 
@@ -681,6 +682,24 @@ Pedido do usuário: o botão que o Dashboard de Contas tem no canto de cada grá
 | BX5 | O botão aparece ao passar o mouse no cartão, ao lado do de expandir; no toque, sempre à vista e com o rótulo “Excel” (padrão 2)           |
 | BX6 | Vale a `.ler`, como o Exportar (padrão 20). No Contas é a `.exportar`, que aqui é só reservada                                            |
 
+O gráfico da aba Por índice tem o mesmo botão: as barras, na ordem delas, na medida do Mostrar.
+
 Feito em `src/components/CartaoComExcel.tsx`, `src/planilhas-da-visao.ts`, `src/imagem-do-grafico.ts`
-(trecho do Contas) e `src/exportar.ts` (`exportarFolhas`). O `CartaoPainel` é cópia e não mudou: o botão
-entra pela `acao`.
+(trecho do Contas) e `src/exportar.ts` (`exportarFolhas`). O botão entra pela prop `botoes` do
+`CartaoPainel`, que a referência (`dashboard-preco` 0.1.4) ganhou no mesmo dia.
+
+## 26. Tela baixa e topo das tabelas (15/12/2026)
+
+Pedidos do usuário: em tela muito baixa, a tabela mostrava só o cabeçalho, sem como rolar; e o topo das
+tabelas repetia o período.
+
+| #   | Regra                                                                                                                                                                                                                           |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| TB1 | Toda tabela mostra pelo menos 4 linhas, fora as presas no alto (o Total do plano). O que passar da tela rola no corpo do módulo (padrão 26)                                                                                     |
+| TB2 | No cartão em tela cheia, quem rola é o cartão: gráfico em cima, tabela embaixo com as 4 linhas                                                                                                                                  |
+| TB3 | A Visão geral para em 20rem de altura, e as listas da tela cheia, em 12 a 14rem, pelo mesmo motivo                                                                                                                              |
+| TB4 | O topo da tabela não repete o período, as lojas nem as contagens (estão na barra de filtros e no rodapé). Fica só o que não está em outro lugar: o total desperdiçado, o aproveitamento, o item escolhido, os avisos a conferir |
+| TB5 | O Comparativo Anos diz os meses que entram em cada ano quando não é o ano inteiro: a barra de filtros não diz isso                                                                                                              |
+| TB6 | O Excel continua com o período e as lojas na 2ª linha                                                                                                                                                                           |
+
+Feito em `src/components/MolduraDaTabela.tsx` e `src/hooks/use-altura-minima.ts` (cópia).
