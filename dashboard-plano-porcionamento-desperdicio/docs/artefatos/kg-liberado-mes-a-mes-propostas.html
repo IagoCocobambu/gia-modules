@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kg liberado, mês a mês: propostas de gráfico</title>
+    <style>
+      :root {
+        --bg: oklch(0.965 0.005 250);
+        --sf: oklch(1 0 0);
+        --fg: oklch(0.18 0.02 250);
+        --mu: oklch(0.955 0.006 250);
+        --mf: oklch(0.5 0.02 250);
+        --bd: oklch(0.9 0.008 250);
+        --p: oklch(0.55 0.21 261);
+        --pf: oklch(0.99 0 0);
+        --su: oklch(0.5 0.14 150);
+        --de: oklch(0.55 0.21 25);
+        color-scheme: light;
+      }
+      :root[data-theme='dark'] {
+        --bg: oklch(0.13 0.015 250);
+        --sf: oklch(0.175 0.02 250);
+        --fg: oklch(0.96 0.005 250);
+        --mu: oklch(0.23 0.02 250);
+        --mf: oklch(0.7 0.02 250);
+        --bd: oklch(0.29 0.02 250);
+        --p: oklch(0.68 0.18 260);
+        --pf: oklch(0.15 0.02 250);
+        --su: oklch(0.74 0.16 150);
+        --de: oklch(0.72 0.17 25);
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+        font:
+          15px/1.5 system-ui,
+          -apple-system,
+          'Segoe UI',
+          Roboto,
+          sans-serif;
+      }
+      .w {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 28px 16px 64px;
+      }
+      h1 {
+        font-size: 24px;
+        line-height: 1.2;
+        margin: 0 0 6px;
+      }
+      h2 {
+        font-size: 17px;
+        margin: 0;
+      }
+      p {
+        margin: 0;
+      }
+      .m {
+        color: var(--mf);
+      }
+      .lead {
+        max-width: 85ch;
+        margin-bottom: 14px;
+        color: var(--mf);
+      }
+      .barra {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background: var(--bg);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 14px;
+        padding: 10px 0;
+        margin-bottom: 10px;
+      }
+      .seg {
+        display: inline-flex;
+        gap: 2px;
+        padding: 2px;
+        border: 1px solid var(--bd);
+        border-radius: 8px;
+        background: var(--sf);
+      }
+      .seg button {
+        font: inherit;
+        font-size: 13px;
+        border: 0;
+        background: none;
+        color: var(--mf);
+        padding: 4px 11px;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      .seg button[aria-pressed='true'] {
+        background: var(--fg);
+        color: var(--sf);
+        font-weight: 600;
+      }
+      .prop {
+        margin: 0 0 34px;
+      }
+      .tag {
+        font-size: 12px;
+        font-weight: 600;
+        padding: 1px 8px;
+        border-radius: 99px;
+        background: color-mix(in oklab, var(--p) 16%, transparent);
+        color: var(--p);
+        margin-left: 8px;
+        white-space: nowrap;
+      }
+      .what {
+        margin: 2px 0 10px;
+        max-width: 90ch;
+        color: var(--mf);
+      }
+      .dupla {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        align-items: flex-start;
+      }
+      .card {
+        background: var(--sf);
+        border: 1px solid var(--bd);
+        border-radius: 10px;
+        padding: 14px;
+        min-width: 0;
+      }
+      .card.g {
+        width: 640px;
+        max-width: 100%;
+      }
+      .card.c {
+        width: 358px;
+        max-width: 100%;
+      }
+      .card b.t {
+        font-size: 14px;
+      }
+      .card .d {
+        font-size: 12px;
+        color: var(--mf);
+        margin-bottom: 10px;
+      }
+      .leg {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2px 14px;
+        font-size: 12px;
+        color: var(--mf);
+        margin-top: 8px;
+      }
+      .pc {
+        margin-top: 8px;
+        font-size: 14px;
+        max-width: 100ch;
+      }
+      .num {
+        font-size: 28px;
+        font-weight: 700;
+        line-height: 1.1;
+      }
+      .su {
+        color: var(--su);
+      }
+      .de {
+        color: var(--de);
+      }
+      svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      svg text {
+        font-family: inherit;
+        paint-order: stroke;
+        stroke: var(--sf);
+        stroke-width: 3px;
+        stroke-linejoin: round;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 14px;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 7px 10px 7px 0;
+        border-top: 1px solid var(--bd);
+        vertical-align: top;
+      }
+      th {
+        font-size: 13px;
+        color: var(--mf);
+        font-weight: 600;
+        border: 0;
+      }
+      .rol {
+        overflow-x: auto;
+      }
+      @media (max-width: 700px) {
+        .card.g {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="w">
+      <h1>Kg liberado, mês a mês: 5 propostas</h1>
+      <p class="lead">
+        Dados reais do plano de porcionamento, 2026 contra 2025, todas as lojas menos a 999.
+        Dezembro ainda está em andamento. À esquerda, o cartão na tela do computador; à direita, no
+        celular.
+      </p>
+      <p class="pc" id="achado" style="margin-bottom: 14px"></p>
+      <div class="barra">
+        <span class="seg" id="tema"
+          ><button data-v="dark">Escuro</button><button data-v="light">Claro</button></span
+        >
+      </div>
+      <div id="corpo"></div>
+      <h2>Resumo</h2>
+      <div class="rol">
+        <table>
+          <thead>
+            <tr>
+              <th>Proposta</th>
+              <th>Responde</th>
+              <th>Valor à vista</th>
+              <th>Altura do desenho</th>
+            </tr>
+          </thead>
+          <tbody id="res"></tbody>
+        </table>
+      </div>
+    </div>
+    <script>
+      // Kg por mês. t = total; m = só as lojas com plano nos dois anos; n = quantas lojas.
+      const D = {
+        t25: [60036, 55713, 68091, 76184, 73575, 69669, 75178, 78500, 72609, 88338, 89281, 112478],
+        t26: [85993, 85391, 102182, 94221, 102530, 97470, 93571, 98309, 89947, 95761, 93253, 32557],
+        m25: [58446, 53754, 66035, 73908, 73575, 69669, 75178, 77508, 71605, 87246, 88007, 97075],
+        m26: [64910, 65384, 80080, 75414, 78236, 73610, 74190, 79457, 72873, 93822, 90702, 31599],
+        n25: [48, 48, 49, 51, 50, 52, 53, 56, 59, 71, 72, 71],
+        n26: [70, 70, 70, 70, 73, 74, 74, 77, 76, 75, 76, 63],
+      }
+      const M = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
+      const PARCIAL = 11
+      const br = (v, n = 1) =>
+        v.toLocaleString('pt-BR', { minimumFractionDigits: n, maximumFractionDigits: n })
+      const ton = (kg, n = 1) => br(kg / 1000, n)
+      const soma = (a, n = 11) => a.slice(0, n).reduce((x, y) => x + y, 0)
+      const pct = (a, b, n = 0) => {
+        const v = (a / b - 1) * 100
+        return (+v.toFixed(n) === 0 ? '' : v > 0 ? '+' : '−') + br(Math.abs(v), n) + '%'
+      }
+      const T = (x, y, t, o = {}) =>
+        `<text x="${x}" y="${y}" font-size="${o.s || 11}" text-anchor="${o.a || 'middle'}" fill="var(--${o.c || 'mf'})" ${o.b ? 'font-weight="650"' : ''}>${t}</text>`
+      const L = (x1, y1, x2, y2, c = 'bd', e = '') =>
+        `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--${c})" ${e}/>`
+      const R = (x, y, w, h, cor, e = '') =>
+        `<rect x="${x}" y="${y}" width="${w}" height="${Math.max(0, h)}" rx="2.5" fill="${cor}" ${e}/>`
+      const svg = (w, h, c, a) =>
+        `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${a}">${c}</svg>`
+      const leg = (...x) => `<div class="leg">${x.map((t) => `<span>${t}</span>`).join('')}</div>`
+      const q = (cor) =>
+        `<span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${cor};margin-right:5px"></span>`
+      const CLARA = 'color-mix(in oklab, var(--p) 38%, var(--sf))'
+      const CINZA = 'color-mix(in oklab, var(--mf) 70%, var(--sf))'
+      const risco =
+        '<span style="display:inline-block;width:16px;border-top:3px solid var(--fg);vertical-align:3px;margin-right:5px"></span>'
+
+      // Colunas em pares (Hoje e A).
+      function pares(c, a, b, rot) {
+        const w = c ? 330 : 610,
+          h = c ? 200 : 220,
+          l = 34,
+          t = 14,
+          bs = rot ? 36 : 22,
+          mx = 120000,
+          cw = (w - l - 6) / 12,
+          bw = c ? 8 : 14,
+          Y = (v) => t + ((mx - v) * (h - t - bs)) / mx
+        let s = ''
+        for (let v = 0; v <= mx; v += 40000)
+          s += L(l, Y(v), w - 6, Y(v)) + T(l - 6, Y(v) + 4, v / 1000 + ' t', { a: 'end' })
+        for (let i = 0; i < 12; i++) {
+          const x = l + i * cw + cw / 2,
+            e = i === PARCIAL ? 'opacity=".5"' : ''
+          s +=
+            R(x - bw - 1, Y(a[i]), bw, Y(0) - Y(a[i]), CINZA) +
+            R(x + 1, Y(b[i]), bw, Y(0) - Y(b[i]), 'var(--p)', e)
+          if (!c || i % 2 === 0) s += T(x, Y(0) + 14, M[i])
+          if (rot && !c)
+            s += T(x, Y(0) + 29, i === PARCIAL ? 'parcial' : pct(b[i], a[i]), {
+              c: 'fg',
+              b: i !== PARCIAL,
+            })
+        }
+        return svg(w, h, s, 'Kg liberado por mês, 2025 e 2026')
+      }
+      const fH = (c) =>
+        pares(c, D.t25, D.t26) + leg(q(CINZA) + 'mesmo mês de 2025', q('var(--p)') + '2026')
+      const fA = (c) =>
+        pares(c, D.m25, D.m26, 1) +
+        leg(
+          q(CINZA) + 'mesmo mês de 2025',
+          q('var(--p)') + '2026',
+          'só as lojas com plano nos dois anos'
+        )
+
+      // B: coluna de 2026 dividida, com a marca de 2025. No celular, uma linha por mês.
+      const fB = (c) => {
+        const mx = 108000
+        let s = ''
+        if (c) {
+          const w = 330,
+            x0 = 30,
+            lw = 196,
+            lh = 25
+          for (let i = 0; i < 12; i++) {
+            const y = i * lh,
+              e = i === PARCIAL ? 'opacity=".5"' : '',
+              X = (v) => (v * lw) / mx
+            s +=
+              T(0, y + 16, M[i], { a: 'start' }) +
+              R(x0, y + 5, X(D.m26[i]), 14, 'var(--p)', e) +
+              R(x0 + X(D.m26[i]) + 1, y + 5, X(D.t26[i] - D.m26[i]), 14, CLARA, e)
+            if (i !== PARCIAL)
+              s += L(x0 + X(D.m25[i]), y + 2, x0 + X(D.m25[i]), y + 22, 'fg', 'stroke-width="2.5"')
+            s +=
+              T(274, y + 16, ton(D.t26[i]), { a: 'end', c: 'fg', b: 1, s: 12 }) +
+              T(w, y + 16, i === PARCIAL ? 'parcial' : pct(D.m26[i], D.m25[i]), { a: 'end' })
+          }
+          s = svg(w, 12 * lh, s, 'Kg liberado de cada mês, mesmas lojas e lojas novas')
+        } else {
+          const w = 610,
+            h = 236,
+            t = 18,
+            z = 190,
+            cw = w / 12,
+            Y = (v) => z - (v * (z - t)) / mx
+          s = L(0, z, w, z)
+          for (let i = 0; i < 12; i++) {
+            const x = i * cw + cw / 2,
+              e = i === PARCIAL ? 'opacity=".5"' : ''
+            s +=
+              R(x - 14, Y(D.m26[i]), 28, z - Y(D.m26[i]), 'var(--p)', e) +
+              R(x - 14, Y(D.t26[i]), 28, Y(D.m26[i]) - Y(D.t26[i]) - 1, CLARA, e)
+            if (i !== PARCIAL)
+              s += L(x - 19, Y(D.m25[i]), x + 19, Y(D.m25[i]), 'fg', 'stroke-width="2.5"')
+            s +=
+              T(x, Y(D.t26[i]) - 6, ton(D.t26[i]), { c: 'fg', b: 1 }) +
+              T(x, z + 16, M[i]) +
+              T(x, z + 34, i === PARCIAL ? 'parcial' : pct(D.m26[i], D.m25[i]), {
+                c: 'fg',
+                b: i !== PARCIAL,
+                s: 12,
+              })
+          }
+          s = svg(w, h, s, 'Kg liberado de cada mês, mesmas lojas e lojas novas')
+        }
+        return (
+          s +
+          leg(
+            q('var(--p)') + 'lojas com plano nos dois anos',
+            q(CLARA) + 'lojas sem plano no mesmo mês de 2025',
+            risco + 'as mesmas lojas em 2025',
+            'toneladas no total; % nas mesmas lojas'
+          )
+        )
+      }
+
+      // C: acumulado do ano, nas mesmas lojas.
+      const fC = (c) => {
+        const ac = (a) => a.reduce((r, v) => [...r, (r.at(-1) || 0) + v], []),
+          a = ac(D.m25.slice(0, 11)),
+          b = ac(D.m26.slice(0, 11)),
+          w = c ? 330 : 610,
+          h = c ? 190 : 220,
+          l = 38,
+          r = c ? 48 : 60,
+          t = 12,
+          bs = 22,
+          mx = 900000,
+          X = (i) => l + 6 + (i * (w - l - r - 6)) / 10,
+          Y = (v) => t + ((mx - v) * (h - t - bs)) / mx,
+          P = (v) =>
+            v.map((k, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(k).toFixed(1)).join('')
+        let s = ''
+        for (let v = 0; v <= mx; v += 300000)
+          s += L(l, Y(v), w - r, Y(v)) + T(l - 5, Y(v) + 4, v / 1000 + ' t', { a: 'end' })
+        s += `<path d="${P(a)}" fill="none" stroke="var(--mf)" stroke-width="1.6" stroke-dasharray="4 3"/><path d="${P(b)}" fill="none" stroke="var(--p)" stroke-width="2.4"/>`
+        s +=
+          `<circle cx="${X(10)}" cy="${Y(b[10])}" r="3.5" fill="var(--p)"/>` +
+          T(X(10) + 8, Y(b[10]) + 1, ton(b[10], 0) + ' t', { a: 'start', c: 'fg', b: 1, s: 12 }) +
+          T(X(10) + 8, Y(a[10]) + 13, ton(a[10], 0) + ' t', { a: 'start' })
+        for (let i = 0; i < 11; i++) if (!c || i % 2 === 0) s += T(X(i), h - 5, M[i])
+        return (
+          `<div style="font-size:13px;margin-bottom:6px"><b>${pct(b[10], a[10], 1)}</b> <span class="m">de jan a nov contra 2025, nas mesmas lojas</span></div>` +
+          svg(w, h, s, 'Kg liberado acumulado no ano') +
+          leg(
+            '<b style="color:var(--p)">━</b> 2026',
+            '<span style="display:inline-block;width:18px;border-top:2px dashed var(--mf);vertical-align:4px"></span> 2025',
+            'cada ponto soma desde janeiro'
+          )
+        )
+      }
+
+      // D: média por loja. E: fita de meses (5B do dicionário).
+      const fD = (c) => {
+        const w = c ? 330 : 610,
+          h = c ? 190 : 220,
+          l = 34,
+          r = 12,
+          t = 20,
+          bs = 22,
+          hi = 1800,
+          X = (i) => l + 12 + (i * (w - l - r - 24)) / 10,
+          Y = (v) => t + ((hi - v) * (h - t - bs)) / hi,
+          a = D.t25.slice(0, 11).map((v, i) => v / D.n25[i]),
+          b = D.t26.slice(0, 11).map((v, i) => v / D.n26[i]),
+          P = (v) =>
+            v.map((k, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(k).toFixed(1)).join(''),
+          im = b.indexOf(Math.max(...b)),
+          mi = b.indexOf(Math.min(...b))
+        let s = ''
+        for (let v = 0; v <= hi; v += 600)
+          s += L(l, Y(v), w - r, Y(v)) + T(l - 5, Y(v) + 4, br(v / 1000) + ' t', { a: 'end' })
+        s += `<path d="${P(a)}" fill="none" stroke="var(--mf)" stroke-width="1.6" stroke-dasharray="4 3"/><path d="${P(b)}" fill="none" stroke="var(--p)" stroke-width="2.4"/>`
+        b.forEach((v, i) => {
+          s += `<circle cx="${X(i)}" cy="${Y(v)}" r="3" fill="var(--p)"/>`
+          if (!c || i === im || i === mi)
+            s += T(X(i), Y(v) + (v < a[i] ? 18 : -9), br(v / 1000, 2), { c: 'fg', b: 1 })
+          if (!c || i % 2 === 0) s += T(X(i), h - 5, M[i])
+        })
+        return (
+          svg(w, h, s, 'Toneladas liberadas por loja em cada mês') +
+          leg(
+            '<b style="color:var(--p)">━</b> 2026',
+            '<span style="display:inline-block;width:18px;border-top:2px dashed var(--mf);vertical-align:4px"></span> mesmo mês de 2025',
+            'toneladas por loja com plano no mês',
+            'dez fora: em andamento'
+          )
+        )
+      }
+      const fE = (c) => {
+        const n = c ? 6 : 12,
+          w = c ? 330 : 610,
+          cw = w / n,
+          bl = 122,
+          mx = Math.max(...D.t26)
+        let s = ''
+        for (let i = 0; i < 12; i++) {
+          const y = Math.floor(i / n) * bl,
+            x = (i % n) * cw + cw / 2,
+            h = (D.t26[i] / mx) * 56
+          s +=
+            R(
+              x - 10,
+              y + 62 - h,
+              20,
+              h,
+              D.t26[i] === mx ? 'var(--p)' : CLARA,
+              i === PARCIAL ? 'opacity=".6"' : ''
+            ) +
+            L(x - cw / 2 + 3, y + 62, x + cw / 2 - 3, y + 62) +
+            T(x, y + 77, M[i]) +
+            T(x, y + 94, ton(D.t26[i]), { c: 'fg', b: 1, s: 13 }) +
+            T(x, y + 109, i === PARCIAL ? 'parcial' : pct(D.m26[i], D.m25[i]))
+        }
+        return (
+          svg(w, (bl * 12) / n, s, 'Toneladas de cada mês') +
+          leg('toneladas do mês', 'embaixo, a variação contra 2025 nas mesmas lojas')
+        )
+      }
+
+      const P = [
+        [
+          'Hoje',
+          'Como está',
+          'As colunas somam todas as lojas com plano em cada ano. Como entraram lojas, 2026 parece muito maior até setembro.',
+          fH,
+        ],
+        [
+          'A',
+          'Mesmas lojas',
+          'O mesmo gráfico, contando só as lojas que têm plano nos dois anos, com a variação escrita embaixo.',
+          fA,
+          '',
+          'Menor mudança, e a comparação fica justa.',
+          'As colunas deixam de mostrar o total do mês: não batem com o Kg liberado do alto da página. No celular, a variação só aparece ao tocar no mês.',
+          'As mesmas lojas liberaram mais?',
+          'Só a variação',
+          '220 px',
+        ],
+        [
+          'B',
+          'Coluna dividida com a marca de 2025',
+          'Uma coluna por mês: embaixo, as lojas que já tinham plano; em cima, as que não tinham. O risco mostra quanto as mesmas lojas liberaram em 2025.',
+          fB,
+          'recomendada',
+          'Mostra o total e separa o que é loja nova do que é aumento de verdade. Todos os valores ficam à vista, inclusive no celular.',
+          'Tem mais partes para entender na primeira vez. A legenda e a ajuda explicam.',
+          'Quanto foi, e por que cresceu?',
+          'Sim, todos',
+          '236 px; no celular, 300 px',
+        ],
+        [
+          'C',
+          'Acumulado do ano',
+          'Cada ponto soma os meses desde janeiro, nas mesmas lojas.',
+          fC,
+          '',
+          'Responde em uma olhada se o ano está à frente do anterior.',
+          'Não mostra quanto foi cada mês, e uma queda isolada quase some.',
+          'O ano está à frente de 2025?',
+          'Só o do período',
+          '220 px',
+        ],
+        [
+          'D',
+          'Média por loja',
+          'O Kg liberado dividido pelo número de lojas com plano no mês.',
+          fD,
+          '',
+          'O número de lojas deixa de atrapalhar a comparação.',
+          'Não mostra o total. Loja nova costuma ser menor e puxa a média para baixo.',
+          'Cada loja está liberando mais ou menos?',
+          'Sim; no celular, só o maior e o menor',
+          '220 px',
+        ],
+        [
+          'E',
+          'Fita de meses',
+          'Modelo 5B do dicionário: uma coluna por mês, com as toneladas e a variação escritas embaixo.',
+          fE,
+          '',
+          'A mais baixa de todas, com os valores à vista, inclusive no celular.',
+          'O ano anterior só aparece no texto, e não se vê o que é loja nova.',
+          'Quanto foi cada mês?',
+          'Sim, todos',
+          '122 px',
+        ],
+      ]
+      document.getElementById('corpo').innerHTML = P.map(
+        (p) =>
+          `<section class="prop" id="p${p[0]}"><h2>${p[0] === 'Hoje' ? '' : p[0] + '. '}${p[1]}${p[4] ? `<span class="tag">${p[4]}</span>` : ''}</h2><p class="what">${p[2]}</p><div class="dupla">${[0, 1].map((c) => `<div class="card ${c ? 'c' : 'g'}"><b class="t">Kg liberado, mês a mês</b><div class="d">Quanto foi liberado para porcionar em cada mês</div>${p[3](c)}</div>`).join('')}</div>${p[5] ? `<p class="pc"><b>A favor:</b> ${p[5]}<br><b>Contra:</b> ${p[6]}</p>` : ''}</section>`
+      ).join('')
+      document.getElementById('achado').innerHTML =
+        `De janeiro a novembro, o total variou <b>${pct(soma(D.t26), soma(D.t25), 1)}</b> contra 2025. Nas lojas que têm plano nos dois anos, a alta foi de <b>${pct(soma(D.m26), soma(D.m25), 1)}</b>. O resto é loja que não tinha plano: eram ${D.n25[0]} em jan/2025 e ${D.n26[0]} em jan/2026.`
+      document.getElementById('res').innerHTML = P.slice(1)
+        .map(
+          (p) =>
+            `<tr><td><b>${p[0]}.</b> ${p[1]}</td><td>${p[7]}</td><td>${p[8]}</td><td>${p[9]}</td></tr>`
+        )
+        .join('')
+      const bs = [...document.querySelectorAll('#tema button')],
+        por = (v) => {
+          bs.forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === v))
+          document.documentElement.dataset.theme = v
+        }
+      bs.forEach((b) => (b.onclick = () => por(b.dataset.v)))
+      por(matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
+    </script>
+  </body>
+</html>
