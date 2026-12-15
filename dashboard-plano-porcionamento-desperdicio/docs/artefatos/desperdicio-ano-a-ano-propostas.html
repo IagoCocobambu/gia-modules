@@ -292,6 +292,7 @@
         v.toLocaleString('pt-BR', { minimumFractionDigits: n, maximumFractionDigits: n })
       const rs = (v) => (Math.abs(v) >= 999500 ? br(v / 1e6, 1) + ' mi' : br(v / 1000) + ' mil')
       const sg = (v) => (v > 0 ? '+' : '−') + rs(Math.abs(v))
+      const st = (v) => (v > 0 ? '▲ ' : '▼ ') + sg(v)
       const pct = (b, a, n = 0) => {
         const v = (b / a - 1) * 100
         return (v > 0 ? '+' : '−') + br(Math.abs(v), n) + '%'
@@ -338,7 +339,7 @@
         const w = c ? 330 : 610,
           x0 = c ? 0 : 218,
           lh = c ? 42 : 34,
-          x1 = w - (c ? 0 : 66),
+          x1 = w - (c ? 0 : 84),
           k = (x1 - x0) / D.tot[0]
         const p1 = D.tot[0],
           p2 = p1 + D.fora[1] - D.fora[0],
@@ -346,9 +347,9 @@
           p4 = D.tot[1]
         const ls = [
           ['2025, jan a nov', 0, p1, rs(p1), CINZA, 1],
-          ['Meses fora da curva', p2, p1, sg(p2 - p1), 'url(#hx)'],
-          ['Lojas sem o mês em 2025', p2, p3, sg(p3 - p2), 'url(#hx)'],
-          ['Mesmas lojas', p4, p3, sg(p4 - p3), 'var(--su)', 1],
+          ['Meses fora da curva', p2, p1, st(p2 - p1), 'url(#hx)'],
+          ['Lojas sem o mês em 2025', p2, p3, st(p3 - p2), 'url(#hx)'],
+          ['Mesmas lojas', p4, p3, st(p4 - p3), 'var(--su)', 1],
           ['2026, jan a nov', 0, p4, rs(p4), 'var(--p)', 1],
         ]
         const pos = [p1, p2, p3, p4]
@@ -375,7 +376,8 @@
           svg(w, lh * 5, s, 'O que mudou do desperdício de 2025 para 2026') +
           leg(
             q('var(--su)') + 'desperdício que caiu de fato',
-            q(HX) + 'diferença que não é melhora nem piora'
+            q(HX) + 'diferença que não é melhora nem piora',
+            '▼ diminuiu o total · ▲ aumentou o total'
           )
         )
       }
@@ -542,7 +544,7 @@
           fB,
           '',
           'A mais próxima da de hoje, e a comparação justa está na primeira parte da barra.',
-          'Fica parecida com a coluna dividida, recomendada para o cartão ao lado (Desperdício mês a mês).',
+          'Não diz se cada parte subiu ou caiu: as barras vão todas para a direita e os valores são todos positivos. A queda só aparece na porcentagem do alto. Também fica parecida com a coluna dividida, recomendada para o cartão ao lado (Desperdício mês a mês).',
           'Quanto de cada ano é comparável?',
           'Sim',
           'Uma barra por ano',
