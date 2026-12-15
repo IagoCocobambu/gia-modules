@@ -268,6 +268,7 @@ export interface MesNaCurva {
   normal: number
   /** Só as lojas com o mês dentro da curva aqui E no mês da comparação. */
   mesmas: number
+  lojasMesmas: Set<number>
   mesmasAtual: number
   mesmasAnterior: number
 }
@@ -299,7 +300,14 @@ function mesesNaCurva(
   const atual = daJanela(meses)
   const anterior = daJanela(comparacao)
   return meses.map((_, i) => {
-    const m: MesNaCurva = { fora: [], normal: 0, mesmas: 0, mesmasAtual: 0, mesmasAnterior: 0 }
+    const m: MesNaCurva = {
+      fora: [],
+      normal: 0,
+      mesmas: 0,
+      lojasMesmas: new Set(),
+      mesmasAtual: 0,
+      mesmasAnterior: 0,
+    }
     for (const [loja, { valores, limite }] of atual) {
       const valor = valores.get(i)
       if (valor === undefined) continue
@@ -312,12 +320,73 @@ function mesesNaCurva(
       const par = comp?.valores.get(i)
       if (!comp || par === undefined || par > comp.limite) continue
       m.mesmas += 1
+      m.lojasMesmas.add(loja)
       m.mesmasAtual += valor
       m.mesmasAnterior += par
     }
     m.fora.sort((a, b) => b.valor - a.valor)
     return m
   })
+}
+
+/** Uma conta no cartão Desperdício por conta (conceito §21). */
+export interface ContaDoDesperdicio {
+  conta: string
+  valor: number
+  /** Um por mês do período. */
+  porMes: number[]
+  /** Nos meses terminados, só as lojas com o mês dentro da curva nas duas janelas. */
+  mesmasAtual: number
+  mesmasAnterior: number
+  /** Quanto do valor veio de lojas com o mês fora da curva (a conferir). */
+  foraDaCurva: number
+}
+
+/**
+ * Cada conta no período, da maior para a menor. A variação usa as lojas do mês a mês
+ * (`curvaPorMes`): a loja que não lançou a conta num dos dois meses conta como zero nele.
+ */
+function contasDoDesperdicio(
+  d: VisaoGeralDesperdicio,
+  meses: number[],
+  comparacao: number[],
+  terminados: boolean[],
+  curva: MesNaCurva[]
+): ContaDoDesperdicio[] {
+  const contas = new Map<string, ContaDoDesperdicio>()
+  const daConta = (conta: string) => {
+    let c = contas.get(conta)
+    if (!c) {
+      c = {
+        conta,
+        valor: 0,
+        porMes: meses.map(() => 0),
+        mesmasAtual: 0,
+        mesmasAnterior: 0,
+        foraDaCurva: 0,
+      }
+      contas.set(conta, c)
+    }
+    return c
+  }
+  for (const it of d.itens) daConta(it.conta).valor += it.valor
+  const indice = new Map(meses.map((m, i) => [m, i]))
+  const indiceComp = new Map(comparacao.map((m, i) => [m, i]))
+  const fora = curva.map((m) => new Set(m.fora.map((l) => l.loja)))
+  for (const l of d.contaLoja)
+    for (const [mes, valor] of l.meses) {
+      const c = daConta(l.conta)
+      const i = indice.get(mes)
+      if (i !== undefined) {
+        c.porMes[i] += valor
+        if (fora[i].has(l.loja)) c.foraDaCurva += valor
+        if (terminados[i] && curva[i].lojasMesmas.has(l.loja)) c.mesmasAtual += valor
+      }
+      const k = indiceComp.get(mes)
+      if (k !== undefined && terminados[k] && curva[k].lojasMesmas.has(l.loja))
+        c.mesmasAnterior += valor
+    }
+  return [...contas.values()].filter((c) => c.valor > 0).sort((a, b) => b.valor - a.valor)
 }
 
 export interface ResumoDesperdicio extends MesesDaVariacao {
@@ -339,9 +408,8 @@ export interface ResumoDesperdicio extends MesesDaVariacao {
   porLojaMesAnterior: number | null
   /** Cada loja no período: o valor e os meses com desperdício. */
   porLoja: Map<number, { valor: number; meses: number }>
-  /** Cada conta no período, com o valor de cada categoria. */
-  contas: Array<{ conta: string; valor: number; categorias: Map<string, number> }>
-  categorias: Array<{ categoria: string; valor: number }>
+  /** As contas com desperdício no período, da maior para a menor. */
+  contas: ContaDoDesperdicio[]
   itens: ItemDoDesperdicio[]
 }
 
@@ -395,25 +463,14 @@ export function resumirDesperdicio(d: VisaoGeralDesperdicio, mesAtual: number): 
       pares += 1
     }
   }
-  const contas = new Map<
-    string,
-    { conta: string; valor: number; categorias: Map<string, number> }
-  >()
-  const categorias = new Map<string, number>()
-  for (const it of d.itens) {
-    const c = contas.get(it.conta) ?? { conta: it.conta, valor: 0, categorias: new Map() }
-    c.valor += it.valor
-    c.categorias.set(it.categoria, (c.categorias.get(it.categoria) ?? 0) + it.valor)
-    contas.set(it.conta, c)
-    categorias.set(it.categoria, (categorias.get(it.categoria) ?? 0) + it.valor)
-  }
+  const curvaPorMes = mesesNaCurva(d.lojaMes, meses, comparacao)
   return {
     meses,
     mesesComparacao: comparacao,
     porMes,
     porMesComparacao,
     lojasPorMes,
-    curvaPorMes: mesesNaCurva(d.lojaMes, meses, comparacao),
+    curvaPorMes,
     valor,
     lojaMesNoPeriodo,
     lojas: porLoja.size,
@@ -426,10 +483,7 @@ export function resumirDesperdicio(d: VisaoGeralDesperdicio, mesAtual: number): 
     lojaMesDaVariacao,
     foraDaVariacao: lojaMesDaVariacao - pares,
     porLoja,
-    contas: [...contas.values()].sort((a, b) => b.valor - a.valor),
-    categorias: [...categorias.entries()]
-      .map(([categoria, v]) => ({ categoria, valor: v }))
-      .sort((a, b) => b.valor - a.valor),
+    contas: contasDoDesperdicio(d, meses, comparacao, terminados, curvaPorMes),
     itens: [...d.itens].sort((a, b) => b.valor - a.valor),
   }
 }

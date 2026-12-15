@@ -126,6 +126,10 @@ mês, também no celular (barras deitadas). O mês em andamento sai como “parc
 mês normal embaixo e, listradas, as com o mês fora da curva (a regra da Validações). O total e a
 variação das mesmas lojas, sem os meses fora da curva, ficam escritos em cada mês.
 
+**Desperdício por conta** (15/12/2026, conceito §21, proposta A): uma linha por conta, com a linha dos
+meses terminados, o valor, a parte do total e a variação nas mesmas lojas, sem os meses fora da
+curva.
+
 **Rendimento por item** (15/12/2026, conceito §17, proposta A): de cada 100 kg liberados do item,
 quantos viraram Nobre, Secundário e Subproduto e quantos se perderam. A faixa vai sempre até 100 e os
 quatro números ficam escritos, no computador em colunas e no celular embaixo da faixa. Na página, os
@@ -457,3 +461,8 @@ terminados (conceito §11, VG1). O número de cada cartão não muda.
 O cartão passou das colunas lado a lado para a coluna dividida, com os meses fora da curva à parte
 (proposta B de `docs/artefatos/desperdicio-mes-a-mes-propostas.html`, conceito §20). Em aberto: a
 seta do Valor desperdiçado, no topo, ainda inclui esses meses.
+
+### 2026-12-15 — Desperdício por conta
+
+O cartão passou da barra de categorias com o ranking para a lista com tendência (proposta A de
+`docs/artefatos/desperdicio-por-conta-propostas.html`, conceito §21). O valor das contas não muda.

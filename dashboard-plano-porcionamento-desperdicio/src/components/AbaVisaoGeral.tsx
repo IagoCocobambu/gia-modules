@@ -4,7 +4,6 @@ import { Button, EmptyState, SearchableSelect, SegmentedControl, Skeleton } from
 import { cn } from '@gia-cb/ui/cn'
 import type { useVisaoGeral } from '../api/dashboard-plano-porcionamento-desperdicio'
 import { fmtPontos } from '../formato'
-import { COR } from '../graficos'
 import {
   DICA_KPI,
   formatKg,
@@ -23,6 +22,7 @@ import {
   quantosItens,
   TEXTO_DESPERDICIO,
   TEXTO_PORCIONAMENTO,
+  TEXTO_CONTA,
   TEXTO_RENDIMENTO,
   textoDoPeriodo,
   type MedidaKg,
@@ -58,13 +58,13 @@ import {
 } from '../visao-geral'
 import { CartaoPainel } from './CartaoPainel'
 import { Dica } from './Dica'
-import { BarrasEmpilhadas } from './graficos/BarrasEmpilhadas'
 import { BarrasRanking, type ItemRanking } from './graficos/BarrasRanking'
 import { CartaoKpi } from './graficos/CartaoKpi'
 import { ColunaDividida, type MesDividido } from './graficos/ColunaDividida'
 import { LegendaDeSeries } from './graficos/ColunasAgrupadas'
 import { DesvioDoEsperado, type ItemDesvio } from './graficos/DesvioDoEsperado'
 import { FaixaDeCem, type ItemDaFaixa, type SerieDaFaixa } from './graficos/FaixaDeCem'
+import { ListaComTendencia, type LinhaDaLista } from './graficos/ListaComTendencia'
 import { NumeroComLinha } from './graficos/NumeroComLinha'
 import { PioresEMelhores, type LojaComparada } from './graficos/PioresEMelhores'
 import { MensagemErro } from './MensagemErro'
@@ -100,14 +100,6 @@ const PARTES_DO_RENDIMENTO: SerieDaFaixa[] = [
   { id: 'subproduto', curto: 'Sub.', cor: COR_SUBPRODUTO, ...TEXTO_RENDIMENTO.subproduto },
   { id: 'perda', curto: 'Perda', cor: COR_PERDA, ...TEXTO_RENDIMENTO.perda },
 ]
-/** As categorias do desperdício: as 4 maiores com cor própria, o resto em "Outras". */
-const CORES_CATEGORIA = [
-  'var(--color-orange-600, #f54900)',
-  'var(--color-blue-500, #2b7fff)',
-  'var(--color-teal-600, #009689)',
-  'var(--color-amber-500, #f59e0b)',
-]
-
 /** Classe do seletor dentro do cartão no celular: largura toda, botões altos. */
 const SEG_CELULAR =
   'w-full [&>button]:min-h-10 [&>button]:flex-1 [&>button]:justify-center [&>button]:px-1'
@@ -1094,35 +1086,33 @@ function VisaoDesperdicio({
   const lojaMesComp = d.lojaMes.filter((l) => l.mes >= d.comparacao.de && l.mes <= d.comparacao.ate)
   const lojasComp = new Set(lojaMesComp.map((l) => l.loja)).size
 
-  // Categorias: as 4 maiores com cor, o resto junto.
-  const categorias = r.categorias.filter((c) => c.valor > 0)
-  const partesCategoria = [
-    ...categorias.slice(0, 4).map((c, k) => ({
-      rotulo: c.categoria,
-      valor: c.valor,
-      cor: CORES_CATEGORIA[k],
-      formatado: `${moedaCurta(c.valor)} · ${formatPct(c.valor / r.valor)}`,
-    })),
-    ...(categorias.length > 4
-      ? [
-          {
-            rotulo: 'Outras',
-            valor: categorias.slice(4).reduce((s, c) => s + c.valor, 0),
-            cor: COR.apagada,
-            formatado: moedaCurta(categorias.slice(4).reduce((s, c) => s + c.valor, 0)),
-          },
-        ]
-      : []),
-  ]
-  const rankingContas: ItemRanking[] = r.contas
-    .filter((c) => c.valor > 0)
-    .map((c) => ({
+  // As contas, com a linha dos meses já terminados: o mês em andamento faria todas "caírem".
+  const mesesDaLinha = r.meses.filter((_, k) => r.terminados[k])
+  const listaDeContas: LinhaDaLista[] = r.contas.map((c) => {
+    const porMes = c.porMes.filter((_, k) => r.terminados[k])
+    const pico = porMes.indexOf(Math.max(...porMes))
+    return {
       chave: c.conta,
       rotulo: c.conta,
-      valor: c.valor,
-      valorFormatado: moedaCurta(c.valor),
-      detalhe: `${formatPct(c.valor / r.valor)} do desperdício`,
-    }))
+      valor: moedaCurta(c.valor),
+      parte: c.valor / r.valor,
+      porMes,
+      variacao: variacao(c.mesmasAtual, c.mesmasAnterior),
+      detalhes: [
+        { rotulo: 'Valor', valor: formatMoeda(c.valor) },
+        { rotulo: 'Do total', valor: formatPct(c.valor / r.valor) },
+        ...(porMes.length > 1
+          ? [{ rotulo: `Pico, ${mesCurto(mesesDaLinha[pico])}`, valor: formatMoeda(porMes[pico]) }]
+          : []),
+        ...(c.foraDaCurva > 0
+          ? [{ rotulo: 'Fora da curva', valor: formatMoeda(c.foraDaCurva) }]
+          : []),
+      ],
+      nota: temVariacao
+        ? `Na variação: ${formatMoeda(c.mesmasAtual)} agora e ${formatMoeda(c.mesmasAnterior)} antes.`
+        : undefined,
+    }
+  })
   const rankingItens: ItemRanking[] = r.itens
     .filter((i) => i.valor > 0)
     .map((i) => ({
@@ -1297,37 +1287,32 @@ function VisaoDesperdicio({
         <div className="grid grid-cols-1 gap-3 @4xl:grid-cols-2">
           <CartaoPainel
             titulo="Desperdício por conta"
-            descricao="Onde está o dinheiro jogado fora: no alto, o peso de cada categoria; embaixo, o valor de cada conta do plano."
+            descricao={`O valor jogado fora em cada conta do plano.${temVariacao ? ` A variação compara com ${nomeComp === 'do ano anterior' ? 'o ano anterior, nas mesmas lojas e meses' : 'o período anterior, nas mesmas lojas'}, sem os meses fora da curva.` : ''}`}
             compacto={compacto}
             grafico={(cheia) => (
-              <div className="flex flex-col gap-3">
-                <div className="flex flex-col gap-1.5">
-                  <LegendaDeSeries
-                    series={partesCategoria.map((p) => ({
-                      id: p.rotulo,
-                      nome: p.rotulo,
-                      cor: p.cor,
-                    }))}
-                  />
-                  <BarrasEmpilhadas
-                    itens={[
-                      {
-                        chave: 'total',
-                        rotulo: 'Lojas escolhidas',
-                        partes: partesCategoria,
-                        total: moedaCurta(r.valor),
-                        rotuloTotal: 'Valor desperdiçado',
-                      },
-                    ]}
-                    substantivoPlural="grupos"
-                  />
-                </div>
-                <BarrasRanking
-                  itens={rankingContas}
-                  substantivoPlural="contas"
-                  porPagina={cheia || compacto ? 5 : 6}
-                />
-              </div>
+              <ListaComTendencia
+                rolar={cheia && !compacto}
+                linhas={listaDeContas}
+                temMeses={mesesDaLinha.length > 1}
+                temVariacao={temVariacao}
+                colunas={{
+                  rotulo: { titulo: 'Conta', dica: TEXTO_CONTA.conta },
+                  meses: {
+                    titulo:
+                      mesesDaLinha.length > 1
+                        ? `${rotuladorDeMes(r.meses)(mesesDaLinha[0])} a ${rotuladorDeMes(r.meses)(mesesDaLinha[mesesDaLinha.length - 1])}`
+                        : 'Meses',
+                    dica: TEXTO_CONTA.meses,
+                  },
+                  valor: { titulo: 'Valor', dica: TEXTO_CONTA.valor },
+                  parte: { titulo: '%', dica: TEXTO_CONTA.parte },
+                  variacao: {
+                    // “vs. período anterior” quebraria em três linhas na coluna.
+                    titulo: modo === 'anterior' ? 'vs. anterior' : rotuloVariacao,
+                    dica: TEXTO_CONTA.variacao,
+                  },
+                }}
+              />
             )}
             tabela={tabela('consolidado')}
           />

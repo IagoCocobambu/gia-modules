@@ -160,6 +160,8 @@ export interface VisaoGeralDesperdicio extends VisaoGeralBase {
   plano: 'desperdicio'
   lojaMes: LojaMesDesperdicio[]
   itens: ItemDoDesperdicio[]
+  /** Cada conta em cada loja, nas duas janelas; `meses` = [AAAAMM, valor], em ordem. */
+  contaLoja: Array<{ conta: string; loja: number; meses: Array<[number, number]> }>
   /** `terminados`: a mesma contagem sem o mês em andamento (e o par dele), para a variação. */
   itensComPerda: {
     periodo: number

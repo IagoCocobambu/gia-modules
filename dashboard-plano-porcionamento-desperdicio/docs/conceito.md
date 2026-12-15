@@ -561,3 +561,29 @@ da curva. Com período menor que 4 meses, a regra não separa nada e o lançamen
 Feito em `src/visao-geral.ts` (`curvaPorMes`), `src/validacoes.ts` (`curvaDaLoja`, a mesma conta do
 mapa) e `src/components/graficos/ColunaDividida.tsx`, que passou a servir ao Kg liberado e ao
 desperdício. O handler não mudou.
+
+## 21. Desperdício por conta, em lista com tendência (15/12/2026)
+
+Pergunta do usuário: “tem um grafico melhor para desperdicio por conta?”. Propostas com dados reais
+em `docs/artefatos/desperdicio-por-conta-propostas.html`. **Escolha (15/12/2026): A — Lista com
+tendência** (modelo 1A do dicionário de gráficos).
+
+Proteínas é 61% do total: na mesma régua, as outras barras ficavam quase iguais, e três das nove
+contas só apareciam na página 2. A barra de categorias repetia as contas (98% da categoria
+DESPERDÍCIO é Proteínas, e SOBREMESA é a conta 5) e saiu; a categoria continua na tabela da tela
+cheia.
+
+| #   | Regra                                                                                                                               |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| DC1 | Todas as contas com valor no período, da maior para a menor, sem páginas                                                            |
+| DC2 | Linha dos meses = R$ de cada mês **já terminado**, do zero, com escala própria em cada conta. Com menos de dois meses, a coluna sai |
+| DC3 | Variação = R$ da conta nas lojas com os dois meses normais (a DM4, §20) ÷ R$ delas na comparação − 1, só em meses terminados        |
+| DC4 | A loja que não lançou a conta num dos dois meses conta como zero nele: a loja é a mesma, e a conta pode ter sumido ou aparecido     |
+| DC5 | Valor e linha contam todos os lançamentos; a dica do mouse diz quanto da conta veio de meses fora da curva                          |
+
+**A conferir com a loja:** a 02.CB ANALIA FRANCO lançou R$ 495 mil de Proteínas em jun/2026, de
+R$ 781 mil da rede; a segunda loja do mês lançou R$ 25 mil.
+
+Feito em `src/visao-geral.ts` (`contasDoDesperdicio`), `src/components/graficos/ListaComTendencia.tsx`,
+`TEXTO_CONTA` em `src/helpers.ts` (as dicas e a FAQ) e `contaLoja` no handler `visao-geral`. O
+`BarrasEmpilhadas` saiu do módulo: só este cartão usava.

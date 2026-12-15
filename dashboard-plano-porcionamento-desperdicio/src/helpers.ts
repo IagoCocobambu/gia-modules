@@ -330,6 +330,18 @@ export const TEXTO_RENDIMENTO = {
   },
 } as const
 
+/** As colunas do cartão Desperdício por conta: as dicas e a FAQ usam os mesmos textos. */
+export const TEXTO_CONTA = {
+  conta: 'O grupo do item no plano de desperdícios (1 PROTEÍNAS, 7 HORTIFRUTI…).',
+  meses:
+    'O valor de cada mês já terminado, do primeiro ao último. Cada conta tem a sua escala: a linha mostra o andamento, e não compara uma conta com a outra.',
+  valor:
+    'O valor jogado fora no período, nas lojas escolhidas. Conta: quantidade × custo do cadastro do item.',
+  parte: 'Quanto a conta pesa no total. Conta: Valor da conta ÷ valor de todas as contas × 100.',
+  variacao:
+    'Quanto mudou contra a comparação, nas mesmas lojas e meses, sem os meses fora da curva e o mês em andamento. Vermelho = subiu; verde = caiu.',
+} as const
+
 /** `1.038,3 t` ou `850,5 kg`. */
 export function kgCurto(v: number): string {
   return Math.abs(v) >= 1000

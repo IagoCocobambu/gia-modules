@@ -16,7 +16,8 @@ import { defineHandler, HttpError, sql } from '@gia-cb/sdk/server'
 //     real do Kg por loja compara as lojas: um preço digitado errado mudaria a loja e o esperado;
 //     e com os `meses` (liberado e real), a linha dos meses do cartão Aproveitamento real por loja;
 //   - desperdício: `itens` (conta, item, categoria e valor no período), `itensComPerda` no
-//     período e na comparação (e só nos meses já terminados, para a variação) e `anos` (o total de cada ano, nos MESMOS meses do período, R10).
+//     período e na comparação (e só nos meses já terminados, para a variação), `contaLoja` (o
+//     valor de cada conta por loja e mês nas duas janelas, para o cartão Desperdício por conta) e `anos` (o total de cada ano, nos MESMOS meses do período, R10).
 //
 // Mesma fonte e mesmas regras do `porcionamento.ts` e do `desperdicio.ts` (schemas
 // `plano_porcionamento` e `plano_desperdicio`, versão final de cada plano, loja pelo número do
@@ -90,6 +91,8 @@ interface Resposta {
     /** Só os meses já terminados e os correspondentes a eles: é o que a variação compara. */
     terminados: { periodo: number; comparacao: number }
   }
+  /** Cada conta em cada loja, nas duas janelas; `meses` = [AAAAMM, valor], em ordem. */
+  contaLoja?: Array<{ conta: string; loja: number; meses: Array<[number, number]> }>
   anos?: Array<{ ano: number; valor: number }>
 }
 
@@ -351,7 +354,7 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
     k = k % 100 === 12 ? k + 89 : k + 1
   }
   const terminados = mesesTerminados(periodo, comparacao)
-  const [lojaMes, itens, comPerda, anos] = await Promise.all([
+  const [lojaMes, itens, comPerda, contaLoja, anos] = await Promise.all([
     consultar(
       'visão geral do desperdício (loja × mês)',
       () => sql<Array<Record<string, unknown>>>`
@@ -404,6 +407,30 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
       `
     ),
     consultar(
+      'visão geral do desperdício (contas por loja e mês)',
+      () => sql<Array<Record<string, unknown>>>`
+        with base as (
+          select
+            coalesce(g.indice_formatado || ' ' || trim(g.descricao), split_part(r.indice_formatado, '.', 1)) as conta,
+            nullif(substring(p.loc_ref from '^ *([0-9]+)'), '')::int as loja, p.ano * 100 + p.mes as mes,
+            sum(coalesce(r.qtd_desperdicada, 0) * coalesce(i.custo, 0)) as valor
+          from plano_desperdicio.planos p
+          join plano_desperdicio.resumo r on r.plano_id = p.plano_id
+          join plano_desperdicio.indices i on i.indice = r.indice and not i.is_group
+          left join plano_desperdicio.indices g
+            on g.is_group and g.indice_formatado = split_part(r.indice_formatado, '.', 1)
+          where p.is_last and p.deletado_em is null
+            and ((p.ano * 100 + p.mes) between ${periodo.de} and ${periodo.ate} or (p.ano * 100 + p.mes) between ${comparacao.de} and ${comparacao.ate})
+            and nullif(substring(p.loc_ref from '^ *([0-9]+)'), '')::int = any(${lojas})
+          group by 1, 2, 3
+          having sum(coalesce(r.qtd_desperdicada, 0) * coalesce(i.custo, 0)) > 0
+        )
+        select conta, loja, json_agg(json_build_array(mes, round(valor::numeric, 2)) order by mes) as meses
+        from base
+        group by 1, 2
+      `
+    ),
+    consultar(
       'visão geral do desperdício (anos)',
       () => sql<Array<Record<string, unknown>>>`
         select p.ano, sum(coalesce(r.qtd_desperdicada, 0) * coalesce(i.custo, 0)) as valor
@@ -440,6 +467,14 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
         comparacao: num(comPerda[0]?.comparacao_terminada),
       },
     },
+    contaLoja: contaLoja.map((l) => ({
+      conta: String(l.conta),
+      loja: num(l.loja),
+      meses: (l.meses as unknown[][]).map<[number, number]>(([mes, valor]) => [
+        num(mes),
+        num(valor),
+      ]),
+    })),
     anos: anos.map((l) => ({ ano: num(l.ano), valor: num(l.valor) })),
   }
 })

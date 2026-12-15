@@ -5,6 +5,7 @@ import {
   TEXTO_DESPERDICIO,
   TEXTO_PCT,
   TEXTO_PORCIONAMENTO,
+  TEXTO_CONTA,
   TEXTO_RENDIMENTO,
 } from './helpers'
 import { INDICES_PORCIONAMENTO } from './por-indice'
@@ -74,8 +75,8 @@ Depois de consultar, a tela mostra a **Visão geral** do plano, de cima para bai
 1. **Desempenho geral**: quatro números do período (ver **Os números do topo**, abaixo), cada um
    com a seta da variação e, no computador, o risquinho do mês a mês.
 2. **Evolução**: o mês a mês do período ao lado do mesmo mês da comparação.
-3. **Composição**: do que é feito o resultado (as partes do rendimento, ou as contas,
-   categorias e itens do desperdício).
+3. **Composição**: do que é feito o resultado (as partes do rendimento, ou as contas
+   e os itens do desperdício).
 4. **Desempenho das lojas**: cada loja ao lado das lojas escolhidas juntas (o traço). No
    aproveitamento, as lojas **mais abaixo** e **mais acima** (ver **Aproveitamento real por loja**,
    em *Como as contas são feitas*); no preço do Kg, cada loja contra o **esperado** (ver **Preço real do Kg por loja**, em *Como as contas são
@@ -266,6 +267,22 @@ para um lançamento errado não parecer desperdício da rede inteira:
 A seta do **Valor desperdiçado**, no topo, conta **todos** os lançamentos, também os fora da curva.
 Por isso ela pode ser bem diferente dos % do gráfico. Para ver quais são as lojas e os meses, abra a
 aba **Validações**; com o mouse sobre a coluna, aparecem as três maiores do mês.
+
+## Desperdício por conta
+
+Uma linha para cada conta do plano, da que mais pesa para a que menos pesa:
+
+- **Conta** — ${TEXTO_CONTA.conta}
+- **A linha dos meses** — ${TEXTO_CONTA.meses} No celular e em tela estreita, ela não aparece.
+- **Valor** — ${TEXTO_CONTA.valor}
+- **%** — ${TEXTO_CONTA.parte}
+- **A variação** (**vs. 2025**, por exemplo) — ${TEXTO_CONTA.variacao} São as mesmas lojas do
+  **Desperdício mês a mês**. **Sem base** quer dizer que não houve essa conta na comparação.
+
+O **Valor** e a **linha** contam todos os lançamentos, também os **fora da curva**: um salto na
+linha pode ser lançamento a conferir na aba **Validações**. Com o mouse sobre a conta, aparecem o
+valor inteiro, o mês de pico e quanto veio de meses fora da curva. Na tela cheia, a tabela mostra a
+**categoria** de cada item.
 
 ## Desperdícios
 

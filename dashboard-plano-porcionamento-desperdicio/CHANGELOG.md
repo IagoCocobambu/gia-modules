@@ -47,6 +47,11 @@ Primeira versão: migração do painel **Plano de Porcionamento e Desperdícios*
   curva (a regra da Validações), o total em R$ mil e a variação escritos. A variação é das mesmas
   lojas, sem os meses fora da curva dos dois lados. O `ColunaDividida` passou a servir aos dois
   planos. Sem mudança nos handlers; a seta do topo continua com todos os lançamentos.
+- **Desperdício por conta: lista com tendência** (15/12/2026, proposta A de
+  `docs/artefatos/desperdicio-por-conta-propostas.html`): no lugar da barra de categorias e do
+  ranking em duas páginas, todas as contas numa lista, com a linha dos meses, o valor, a parte do
+  total e a variação nas mesmas lojas, sem os meses fora da curva. A categoria continua na tabela da
+  tela cheia. O handler `visao-geral` passa a mandar o valor de cada conta por loja e mês.
 - **A variação ignora o mês em andamento** (15/12/2026, decisão do usuário): as setas dos números do
   topo, nos dois planos, e a do cartão Aproveitamento, mês a mês comparam só os meses já terminados
   com os correspondentes a eles; contra um mês inteiro, o mês corrente parecia uma queda. Os números
