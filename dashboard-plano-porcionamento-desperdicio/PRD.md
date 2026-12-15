@@ -10,8 +10,8 @@
 | **Autor**              | Iago Pereira                                                                                                       |
 | **Versão do PRD**      | 1.0                                                                                                                |
 | **Status**             | em-review                                                                                                          |
-| **Última atualização** | 2026-12-11                                                                                                         |
-| **SDK version mínima** | `@gia-cb/*` `0.1.0-alpha.74` (fixada)                                                                              |
+| **Última atualização** | 2026-12-15                                                                                                         |
+| **SDK version mínima** | `@gia-cb/*` `0.1.0-alpha.77` (fixada)                                                                              |
 
 > O entendimento completo e as decisões com data ficam em `docs/conceito.md`, no repositório do
 > módulo (não vai no pacote). Este PRD resume e aponta para ele.
@@ -309,6 +309,9 @@ Não há telemetria própria.
   SDK ainda não tem o modo de leitura por Empresa
   (`acompanhamento-consumo` Q-03, **aberto**); o `gia install` não mostra a leitura ampla.
   Mitigação: aviso no `INTEGRATION.md` §4.
+- **Mais de uma rede no portal** (SDK alpha.76): a loja é casada pelo número do nome, que pode se
+  repetir na Cajú Limão. Os handlers consideram só as Empresas do Coco Bambu; liberar o módulo (ou
+  a `.ler-rede-cjl`) para outra rede pede uma versão nova.
 - **Canto da barra de rolagem no escuro** (`dashboard-preco` Q-03, **aberto**): contorno no
   `WidthFrame`.
 - **Título do grupo de colunas centrado** (Q-01 deste módulo, **aberto**): no Plano Individual o
@@ -374,3 +377,9 @@ próprios planos, por mês e loja (Lançamentos) e por item (Cadastro). O Plano 
 de régua aqui (só tem as compras de Carnes, Peixes e Camarão). Decisões: tolerâncias como
 propostas; os casos do 4.1 Frango (Real = Global) ficam na validação; itens sem custo só como
 aviso; o mês corrente entra no Mês sem plano.
+
+### 2026-12-15 — SDK alpha.77
+
+Os quatro pacotes `@gia-cb/*` passaram da alpha.74 para a alpha.77. Os handlers passaram a
+considerar só as Empresas do grupo Coco Bambu, porque o portal atende mais de uma rede e a loja é
+casada pelo número. Nenhum número da tela muda.

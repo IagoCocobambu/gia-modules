@@ -5,7 +5,7 @@
 - **Módulo**: `dashboard-plano-porcionamento-desperdicio` — Dashboards de Porcionamento e Desperdícios
 - **Versão do pacote**: 0.1.0
 - **Autor / contato**: Iago Pereira
-- **Versão do SDK usada**: `@gia-cb/*` 0.1.0-alpha.74 (fixada)
+- **Versão do SDK usada**: `@gia-cb/*` 0.1.0-alpha.77 (fixada)
 
 ## 2. Fontes de dados
 
@@ -34,6 +34,10 @@ Módulo **só leitura** — não cria tabela nem migration no portal e não grav
   ponto (`01.CB GOIANIA` → 1). Para quem tem a `.ler-rede`, a loja fora do próprio cadastro
   ganha nome e região pela RPC `empresas_da_rede` do portal (padrão 24); sem a RPC no ambiente,
   aparece o código da operação (`49 CONC`).
+- **Só o grupo Coco Bambu** (`organizacao` `GCB`, SDK alpha.76): os planos do DW são dele, e a loja
+  é casada pelo número do nome. Os handlers ignoram as Empresas de outras redes (a 1 da Cajú Limão
+  não abre a 01 do Coco Bambu). **Não liberar o módulo para outra rede** sem uma versão que trate
+  isso: a chave `.ler-rede-cjl` responde como a `.ler-rede` e abriria as lojas do Coco Bambu.
 - **Meses**: há planos de porcionamento criados para meses futuros (até 2028); o seletor vai só
   até o mês atual.
 - **Período**: um mês ou de um mês até outro (`{ de, ate }` em `AAAA-MM`, pedido do usuário em

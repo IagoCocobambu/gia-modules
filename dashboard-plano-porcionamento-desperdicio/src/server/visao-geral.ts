@@ -100,6 +100,15 @@ function numeroDaLoja(nome: string): number | null {
 }
 
 /**
+ * Só as Empresas do grupo Coco Bambu (`organizacao` `GCB`, SDK alpha.76). Os planos do DW são
+ * dele, e a loja se casa pelo número do nome: a 1 de outra rede abriria a 01 do Coco Bambu.
+ * Portal anterior à alpha.76 não manda o campo: vale o Coco Bambu.
+ */
+function doCocoBambu(e: { organizacao?: string }): boolean {
+  return (e.organizacao ?? 'GCB') === 'GCB'
+}
+
+/**
  * As lojas que o usuário pode consultar: `todas` (escopo total ou `.ler-rede`) ou os números
  * das Empresas do escopo. `.ler-rede` por `hasPermission`: o SDK não tem o modo leitura por
  * Empresa (acompanhamento-consumo/docs/questionamentos-sdk/Q-03-leitura-da-rede-por-empresa.md,
@@ -107,12 +116,13 @@ function numeroDaLoja(nome: string): number | null {
  */
 async function lojasDoAcesso(ctx: {
   empresaScope: () => Promise<{ all: boolean; empresaIds: number[] }>
-  empresas: () => Promise<Array<{ id: number; nome: string }>>
+  empresas: () => Promise<Array<{ id: number; nome: string; organizacao?: string }>>
   hasPermission: (key: string) => Promise<boolean>
 }): Promise<{ todas: boolean; doEscopo: Map<number, string> }> {
   const escopo = await ctx.empresaScope()
   const doEscopo = new Map<number, string>()
   for (const e of await ctx.empresas()) {
+    if (!doCocoBambu(e)) continue
     if (!escopo.all && !escopo.empresaIds.includes(e.id)) continue
     const n = numeroDaLoja(e.nome)
     if (n !== null && !doEscopo.has(n)) doEscopo.set(n, e.nome.trim())

@@ -89,6 +89,15 @@ function numeroDaLoja(nome: string): number | null {
 }
 
 /**
+ * Só as Empresas do grupo Coco Bambu (`organizacao` `GCB`, SDK alpha.76). Os planos do DW são
+ * dele, e a loja se casa pelo número do nome: a 1 de outra rede abriria a 01 do Coco Bambu.
+ * Portal anterior à alpha.76 não manda o campo: vale o Coco Bambu.
+ */
+function doCocoBambu(e: { organizacao?: string }): boolean {
+  return (e.organizacao ?? 'GCB') === 'GCB'
+}
+
+/**
  * As lojas que o usuário pode consultar: `todas` (escopo total ou `.ler-rede`) ou os números
  * das Empresas do escopo, com o nome do cadastro.
  */
@@ -98,6 +107,7 @@ async function lojasDoAcesso(ctx: {
     Array<{
       id: number
       nome: string
+      organizacao?: string
       tipoRegistro?: string
       regiaoCb?: string | null
       endereco?: { uf?: string | null } | null
@@ -108,6 +118,7 @@ async function lojasDoAcesso(ctx: {
   const escopo = await ctx.empresaScope()
   const doEscopo = new Map<number, string>()
   for (const e of await ctx.empresas()) {
+    if (!doCocoBambu(e)) continue
     if (!escopo.all && !escopo.empresaIds.includes(e.id)) continue
     const n = numeroDaLoja(e.nome)
     if (n !== null && !doEscopo.has(n)) doEscopo.set(n, e.nome.trim())
@@ -124,6 +135,7 @@ export default defineHandler<Record<string, never>, Resposta>(async (ctx) => {
   // O cadastro: nome e região por número de loja (das Empresas que o portal devolve).
   const cadastro = new Map<number, { nome: string; regiao: string; uf: string }>()
   for (const e of await ctx.empresas()) {
+    if (!doCocoBambu(e)) continue
     if (e.tipoRegistro && e.tipoRegistro !== 'empresa') continue
     const n = numeroDaLoja(e.nome)
     if (n !== null && !cadastro.has(n))

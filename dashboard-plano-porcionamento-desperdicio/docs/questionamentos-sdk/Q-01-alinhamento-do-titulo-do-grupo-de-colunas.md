@@ -6,7 +6,7 @@
 | SDK usado          | `@gia-cb/*` `0.1.0-alpha.74`                                                             |
 | Data               | 14/12/2026                                                                               |
 | Para               | Equipe de desenvolvimento do SDK / Portal GIA                                            |
-| Situação           | aberto                                                                                   |
+| Situação           | aberto (conferido na alpha.77 em 15/12/2026: continua centrado)                          |
 | Bloqueia o módulo? | não — há solução provisória (seção 6)                                                    |
 
 ## 1. Contexto

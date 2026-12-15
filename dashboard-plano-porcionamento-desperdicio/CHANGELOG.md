@@ -56,4 +56,13 @@ Primeira versão: migração do painel **Plano de Porcionamento e Desperdícios*
   usuário em 14/12/2026, no lugar das tabelas do Superset `planos_superset.fato_*_mat`). Loja
   pelo número do código da operação (CB e Vasto juntas); nome e região do cadastro de Empresas.
   Custo do desperdício pelo cadastro do item. Só leitura.
-- SDK `@gia-cb/*` 0.1.0-alpha.74 (fixada).
+- **SDK `@gia-cb/*` 0.1.0-alpha.77** (fixada; subida da alpha.74 em 15/12/2026). As novidades são
+  acréscimos: nome do anexo pelo tipo real (o módulo não usa anexos), o portal com mais de uma rede
+  (Coco Bambu e Cajú Limão) e o componente `Indicador`. O que mudou no módulo:
+  - os seis handlers consideram só as Empresas do grupo Coco Bambu (`organizacao` `GCB`). A loja é
+    casada pelo número do nome, e uma Empresa de outra rede com o mesmo número abriria a loja do
+    Coco Bambu. No portal de hoje nada muda para quem usa;
+  - o `CartaoKpi` da Visão geral fica: o `Indicador` do SDK não tem o minigráfico nem a variação em
+    pontos percentuais;
+  - continuam os contornos do canto da barra de rolagem, do `Checkbox` e da `.ler-rede` por
+    Empresa, que a alpha.77 não resolve.

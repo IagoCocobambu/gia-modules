@@ -1,6 +1,6 @@
 # Dashboards de Porcionamento e Desperdícios — conceito
 
-> Módulo `dashboard-plano-porcionamento-desperdicio` · SDK `0.1.0-alpha.74` · template `rich-api` (leitura do DW por handler)
+> Módulo `dashboard-plano-porcionamento-desperdicio` · SDK `0.1.0-alpha.77` · template `rich-api` (leitura do DW por handler)
 > Situação: **confirmado em 11/12/2026** (ok para implementar)
 > Marque com **(suposição)** tudo que não veio do usuário.
 
@@ -82,6 +82,10 @@ As tabelas com lojas ou meses nas colunas são largas; no celular rolam para o l
 - **Loja ↔ Empresa** pelo número antes do ponto (`01.CB GOIANIA` → Empresa 01), como no
   Plano de Adega. Uma grafia foge: `98. CB JOINVILLE` (com espaço). **(suposição: casar
   pelo número resolve as duas)**.
+- **Só Empresas do Coco Bambu** (15/12/2026, SDK alpha.77): o portal passa a ter mais de uma rede,
+  e o número pode se repetir na Cajú Limão. Os handlers ignoram a Empresa cuja `organizacao` não é
+  `GCB`. Testado com uma Empresa `01.` de outra rede: 403 nos cinco handlers de consulta e nenhuma
+  loja no `lojas`; sem o filtro, ela abria a 01 do Coco Bambu.
 
 ### O que há no DW (medido em 11/12/2026, na tabela do Superset — a fonte até 14/12/2026)
 
