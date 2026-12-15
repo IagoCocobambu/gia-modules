@@ -91,7 +91,9 @@ export function NumeroComLinha(props: Props) {
           <p className="text-3xl font-semibold leading-tight text-foreground">{formatar(total)}</p>
           <p className="text-xs text-muted-foreground">no período</p>
           {diferenca === null ? (
-            <p className="text-xs text-muted-foreground">— sem plano na comparação</p>
+            <p className="text-xs text-muted-foreground">
+              — {fechados.length > 0 ? 'sem plano na comparação' : 'mês em andamento, sem variação'}
+            </p>
           ) : (
             <p
               className={cn(

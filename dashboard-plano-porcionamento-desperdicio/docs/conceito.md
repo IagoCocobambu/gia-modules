@@ -255,6 +255,13 @@ As abas Comparativos e Por índice vêm depois, cada uma com a sua rodada de pro
 - "Por loja, por mês" compara a média de todos os loja-mês das duas janelas (com o par, a
   variação seria a mesma do valor).
 
+**VG1 — A variação ignora o mês em andamento** (decisão do usuário, 15/12/2026). As setas dos números
+do topo, nos dois planos, e a do cartão Aproveitamento, mês a mês (§19) comparam só os meses já
+terminados (horário de São Paulo) com os correspondentes a eles. Com dezembro de 2026 incompleto
+contra dezembro de 2025 inteiro, o Kg liberado mostrava −1,4%, e as mesmas lojas tinham subido 6,8%
+até novembro. O número do cartão continua com o mês em andamento, e a linha do Desempenho geral diz
+qual ficou fora. Só com o mês em andamento no período, não há seta.
+
 ## 12. Aba Comparativos (fase 2, 14/12/2026)
 
 A comparação **entre as lojas selecionadas**, item a item, no modelo da aba Comparativos dos
@@ -459,8 +466,8 @@ parecia aumento: de janeiro a novembro de 2026, +28,7% no total e +6,8% nas mesm
 | KL3 | Variação = Kg das mesmas lojas no mês ÷ Kg delas no mês comparado − 1, em número inteiro e sem verde ou vermelho            |
 | KL4 | Mês corrente (horário de São Paulo) ou depois dele = “parcial”: apagado, sem risco e sem variação                           |
 
-A seta do **Kg liberado** no topo não mudou: soma todos os meses do período, inclusive o corrente
-(decisão em aberto; a FAQ explica a diferença).
+A seta do **Kg liberado** no topo também ignora o mês corrente (§11, VG1): as duas contam a mesma
+história.
 
 Feito em `src/visao-geral.ts` (`mesmasPorMes`) e `src/components/graficos/ColunaDividida.tsx` (o
 gráfico). O handler `visao-geral` não mudou.

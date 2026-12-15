@@ -160,7 +160,12 @@ export interface VisaoGeralDesperdicio extends VisaoGeralBase {
   plano: 'desperdicio'
   lojaMes: LojaMesDesperdicio[]
   itens: ItemDoDesperdicio[]
-  itensComPerda: { periodo: number; comparacao: number }
+  /** `terminados`: a mesma contagem sem o mês em andamento (e o par dele), para a variação. */
+  itensComPerda: {
+    periodo: number
+    comparacao: number
+    terminados: { periodo: number; comparacao: number }
+  }
   anos: Array<{ ano: number; valor: number }>
 }
 

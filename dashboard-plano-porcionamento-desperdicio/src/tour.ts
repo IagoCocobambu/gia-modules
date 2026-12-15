@@ -49,7 +49,7 @@ export const tour = defineTour({
       screen: '/dashboard-plano-porcionamento-desperdicio',
       target: '[data-tour="dashboard-plano-porcionamento-desperdicio-visao-numeros"]',
       title: 'Os quatro números',
-      body: 'No **Porcionamento**: aproveitamento real, aproveitamento global, Kg liberado e preço real do Kg. Em **Desperdícios**: o valor jogado fora, a média por loja e por mês, os itens e as lojas com perda. A seta compara com o **ano anterior** ou o **período anterior** (escolha em **Comparar com**), sempre a mesma loja no mesmo mês. Passe o mouse no número para ver a conta.',
+      body: 'No **Porcionamento**: aproveitamento real, aproveitamento global, Kg liberado e preço real do Kg. Em **Desperdícios**: o valor jogado fora, a média por loja e por mês, os itens e as lojas com perda. A seta compara com o **ano anterior** ou o **período anterior** (escolha em **Comparar com**), sempre a mesma loja no mesmo mês e só nos meses já terminados. Passe o mouse no número para ver a conta.',
       placement: 'bottom',
     },
     {

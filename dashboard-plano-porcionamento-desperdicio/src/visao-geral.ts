@@ -4,6 +4,8 @@
 //   - a VARIAÇÃO compara só a mesma loja no mesmo mês (o k-ésimo mês do período com o k-ésimo
 //     da comparação): o plano chega loja a loja, e loja nova ou que ainda não entregou o mês
 //     inflaria a variação. O loja-mês sem par fica fora dela, e a tela diz quantos;
+//   - o MÊS EM ANDAMENTO também fica fora da variação (decisão do usuário de 15/12/2026): contra
+//     um mês inteiro, ele mostraria uma queda que não existe. Os números continuam com ele;
 //   - os percentuais seguem R1 (Σ Kg ÷ Σ liberado) e o preço, R2.
 import { MINIMO_DO_VOLUME } from './comparativos'
 import { mesesDoPeriodo, percentual, SOMAS_ZERO } from './helpers'
@@ -43,6 +45,17 @@ function janelas(d: { periodo: { de: number; ate: number }; comparacao: { de: nu
   return { meses, comparacao }
 }
 
+/** O que a variação compara: os meses já terminados e o par de cada um na comparação. */
+export interface MesesDaVariacao {
+  /** Um por mês do período: já terminou? */
+  terminados: boolean[]
+  /** Os meses da comparação que entram na variação. */
+  mesesDaVariacao: number[]
+  /** Loja-mês dos meses terminados, e quantos deles não têm o mês da comparação. */
+  lojaMesDaVariacao: number
+  foraDaVariacao: number
+}
+
 function somarEm(alvo: SomasPorcionamento, s: SomasPorcionamento) {
   alvo.liberado += s.liberado
   alvo.global += s.global
@@ -70,7 +83,7 @@ export interface ItemDoResumo {
   somas: SomasPorcionamento
 }
 
-export interface ResumoPorcionamento {
+export interface ResumoPorcionamento extends MesesDaVariacao {
   meses: number[]
   mesesComparacao: number[]
   /** Somas de cada mês do período e do mês correspondente da comparação. */
@@ -85,19 +98,22 @@ export interface ResumoPorcionamento {
   mesmasPorMes: Array<{ lojas: number; atual: number; anterior: number }>
   periodo: SomasPorcionamento
   lojas: number
-  /** Só os loja-mês com par, nas duas janelas. */
+  /** Só os loja-mês com par, nos meses terminados das duas janelas. */
   mesmasAtual: SomasPorcionamento
   mesmasAnterior: SomasPorcionamento
   lojaMesNoPeriodo: number
-  foraDaVariacao: number
   /** Os itens no período, do maior liberado para o menor. */
   itens: ItemDoResumo[]
   /** Cada loja no período: todos os itens e item a item. */
   porLoja: Map<number, { total: SomasPorcionamento; itens: Map<string, LojaItemPorcionamento> }>
 }
 
-export function resumirPorcionamento(d: VisaoGeralPorcionamento): ResumoPorcionamento {
+export function resumirPorcionamento(
+  d: VisaoGeralPorcionamento,
+  mesAtual: number
+): ResumoPorcionamento {
   const { meses, comparacao } = janelas(d)
+  const terminados = meses.map((m) => m < mesAtual)
   const novo = () => ({ ...SOMAS_ZERO })
   const porMes = meses.map(novo)
   const porMesComparacao = meses.map(novo)
@@ -117,6 +133,7 @@ export function resumirPorcionamento(d: VisaoGeralPorcionamento): ResumoPorciona
   }
   const lojas = new Set<number>()
   let lojaMesNoPeriodo = 0
+  let lojaMesDaVariacao = 0
   let foraDaVariacao = 0
   for (const l of d.lojaMes) {
     const i = indice.get(l.mes)
@@ -127,13 +144,18 @@ export function resumirPorcionamento(d: VisaoGeralPorcionamento): ResumoPorciona
     lojas.add(l.loja)
     lojaMesNoPeriodo += 1
     const par = daComparacao.get(`${l.loja}|${i}`)
+    if (terminados[i]) {
+      lojaMesDaVariacao += 1
+      if (par) {
+        somarEm(mesmasAtual, l)
+        somarEm(mesmasAnterior, par)
+      } else foraDaVariacao += 1
+    }
     if (par) {
-      somarEm(mesmasAtual, l)
-      somarEm(mesmasAnterior, par)
       mesmasPorMes[i].lojas += 1
       mesmasPorMes[i].atual += l.liberado
       mesmasPorMes[i].anterior += par.liberado
-    } else foraDaVariacao += 1
+    }
   }
   const porItem = new Map<string, ItemDoResumo>()
   const porLoja: ResumoPorcionamento['porLoja'] = new Map()
@@ -158,6 +180,9 @@ export function resumirPorcionamento(d: VisaoGeralPorcionamento): ResumoPorciona
     mesmasAtual,
     mesmasAnterior,
     lojaMesNoPeriodo,
+    terminados,
+    mesesDaVariacao: comparacao.filter((_, i) => terminados[i]),
+    lojaMesDaVariacao,
     foraDaVariacao,
     itens: [...porItem.values()].sort((a, b) => b.somas.liberado - a.somas.liberado),
     porLoja,
@@ -235,7 +260,7 @@ export function aproveitamentoPorLoja(r: ResumoPorcionamento, item: string): Apr
 
 // ── Desperdício ───────────────────────────────────────────────────────────
 
-export interface ResumoDesperdicio {
+export interface ResumoDesperdicio extends MesesDaVariacao {
   meses: number[]
   mesesComparacao: number[]
   porMes: number[]
@@ -244,11 +269,12 @@ export interface ResumoDesperdicio {
   valor: number
   lojaMesNoPeriodo: number
   lojas: number
+  /** Só os loja-mês com par, nos meses terminados das duas janelas. */
   mesmasAtual: number
   mesmasAnterior: number
-  /** Loja-mês com par nas duas janelas (o "por loja, por mês" da variação). */
-  pares: number
-  foraDaVariacao: number
+  /** O R$ por loja-mês (com ou sem par) só nos meses terminados; `null` sem nenhum. */
+  porLojaMesAtual: number | null
+  porLojaMesAnterior: number | null
   /** Cada loja no período: o valor e os meses com desperdício. */
   porLoja: Map<number, { valor: number; meses: number }>
   /** Cada conta no período, com o valor de cada categoria. */
@@ -257,24 +283,33 @@ export interface ResumoDesperdicio {
   itens: ItemDoDesperdicio[]
 }
 
-export function resumirDesperdicio(d: VisaoGeralDesperdicio): ResumoDesperdicio {
+export function resumirDesperdicio(d: VisaoGeralDesperdicio, mesAtual: number): ResumoDesperdicio {
   const { meses, comparacao } = janelas(d)
+  const terminados = meses.map((m) => m < mesAtual)
   const porMes = meses.map(() => 0)
   const porMesComparacao = meses.map(() => 0)
   const lojasPorMes = meses.map(() => 0)
   const indice = new Map(meses.map((m, i) => [m, i]))
   const indiceComp = new Map(comparacao.map((m, i) => [m, i]))
   const daComparacao = new Map<string, number>()
+  let valorAnterior = 0
+  let lojaMesAnterior = 0
   for (const l of d.lojaMes) {
     const i = indiceComp.get(l.mes)
     if (i === undefined) continue
     porMesComparacao[i] += l.valor
+    if (terminados[i]) {
+      valorAnterior += l.valor
+      lojaMesAnterior += 1
+    }
     daComparacao.set(`${l.loja}|${i}`, l.valor)
   }
   let valor = 0
   let mesmasAtual = 0
   let mesmasAnterior = 0
   let pares = 0
+  let valorDaVariacao = 0
+  let lojaMesDaVariacao = 0
   let lojaMesNoPeriodo = 0
   const porLoja = new Map<number, { valor: number; meses: number }>()
   for (const l of d.lojaMes) {
@@ -288,6 +323,9 @@ export function resumirDesperdicio(d: VisaoGeralDesperdicio): ResumoDesperdicio 
     lj.valor += l.valor
     lj.meses += 1
     porLoja.set(l.loja, lj)
+    if (!terminados[i]) continue
+    valorDaVariacao += l.valor
+    lojaMesDaVariacao += 1
     const par = daComparacao.get(`${l.loja}|${i}`)
     if (par !== undefined) {
       mesmasAtual += l.valor
@@ -318,8 +356,12 @@ export function resumirDesperdicio(d: VisaoGeralDesperdicio): ResumoDesperdicio 
     lojas: porLoja.size,
     mesmasAtual,
     mesmasAnterior,
-    pares,
-    foraDaVariacao: lojaMesNoPeriodo - pares,
+    porLojaMesAtual: lojaMesDaVariacao > 0 ? valorDaVariacao / lojaMesDaVariacao : null,
+    porLojaMesAnterior: lojaMesAnterior > 0 ? valorAnterior / lojaMesAnterior : null,
+    terminados,
+    mesesDaVariacao: comparacao.filter((_, i) => terminados[i]),
+    lojaMesDaVariacao,
+    foraDaVariacao: lojaMesDaVariacao - pares,
     porLoja,
     contas: [...contas.values()].sort((a, b) => b.valor - a.valor),
     categorias: [...categorias.entries()]

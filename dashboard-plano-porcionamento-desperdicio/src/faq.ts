@@ -86,7 +86,8 @@ Depois de consultar, a tela mostra a **Visão geral** do plano, de cima para bai
 Em **Comparar com**, escolha **Ano anterior** (os mesmos meses, um ano antes) ou **Período
 anterior** (os meses logo antes do período, a mesma quantidade). A variação compara **cada loja
 com ela mesma, no mês correspondente**: o loja-mês que não tem o mês da comparação (loja nova,
-plano ainda não lançado) fica fora da variação, e a linha do Desempenho geral diz quantos.
+plano ainda não lançado) fica fora da variação, e a linha do Desempenho geral diz quantos. O **mês
+em andamento** também fica fora da variação, porque ainda não terminou; os números continuam com ele.
 
 ## A tela cheia de cada cartão
 
@@ -154,6 +155,9 @@ busca da tabela procura no nome do item e da conta.
 
 Verde é melhora e vermelho é piora: no aproveitamento, subir é bom; no preço e no desperdício,
 cair é bom. Sem a comparação (nenhum plano no período comparado), aparece um traço.
+
+A seta compara só os **meses já terminados**. O número ao lado é do período inteiro, com o mês em
+andamento. Se o período tem só o mês em andamento, aparece “mês em andamento, sem variação”.
       `,
     },
     {
@@ -198,7 +202,7 @@ juntas. Escolha um item para ver só ele.
 
 - **O número grande**: o aproveitamento do período inteiro. Escolha **Real**, **Global** ou **Nobre**.
 - **A seta**: a diferença em pontos percentuais (p.p.) contra a comparação, só nas lojas que têm plano
-  nos dois meses. Verde = subiu; vermelho = caiu.
+  nos dois meses e sem o mês em andamento, como no topo. Verde = subiu; vermelho = caiu.
 - **Melhor mês** e **Pior mês**: o maior e o menor percentual do período. O mês em andamento não conta.
 - **A linha**: o percentual de cada mês. A **tracejada** é o mês correspondente da comparação, com
   todas as lojas que tinham plano nele. Uma loja nova muda a linha, mas não a seta; por isso as duas
@@ -536,8 +540,8 @@ casos** abre a lista, item a item. A vista **Cadastro** mostra um cartão por it
           a: 'As lojas escolhidas não têm plano lançado no período. O porcionamento tem dado desde 2024 (em 2024, de poucas lojas) e o desperdício desde 2025; o mês atual costuma ainda não ter dado. Troque o período ou as lojas e consulte de novo.',
         },
         {
-          q: 'Por que a seta do Kg liberado, no topo, não bate com os % do gráfico mês a mês?',
-          a: 'As duas comparam as mesmas lojas, mas a seta do topo soma **todos os meses** do período, inclusive o mês em andamento, que ainda tem poucos lançamentos e puxa a variação para baixo. No gráfico, esse mês aparece como **parcial**, sem %. Para comparar só meses completos, escolha o período até o mês passado.',
+          q: 'Por que o número do topo inclui o mês em andamento, mas a seta não?',
+          a: 'O número mostra tudo o que já foi lançado no período. A seta compara com o ano anterior (ou o período anterior), e um mês que ainda não terminou, contra um mês inteiro, pareceria uma queda. Por isso a seta usa só os **meses já terminados** e os meses correspondentes a eles; a linha do **Desempenho geral** diz qual mês ficou fora. Quando o mês virar, ele entra na conta sozinho.',
         },
         {
           q: 'Por que uma loja aparece com ⚠ na aba Comparativos?',

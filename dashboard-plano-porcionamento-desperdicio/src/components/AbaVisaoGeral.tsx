@@ -12,7 +12,7 @@ import {
   formatPct,
   formatQtd,
   kgCurto,
-  mesAtualSp,
+  mesAtualChave,
   mesCurto,
   moedaCurta,
   nomeDaLoja,
@@ -53,6 +53,8 @@ import {
   resumirPorcionamento,
   variacao,
   type AproveitamentoPorLoja,
+  type ResumoDesperdicio,
+  type ResumoPorcionamento,
 } from '../visao-geral'
 import { CartaoPainel } from './CartaoPainel'
 import { Dica } from './Dica'
@@ -254,8 +256,20 @@ interface Comum {
 const tour = (comTour: boolean, parte: string) =>
   comTour ? `dashboard-plano-porcionamento-desperdicio-visao-${parte}` : undefined
 
-/** "vs. 2025" quando a comparação cabe num ano; senão, o modo por extenso. */
-function textosDaComparacao(modo: ModoDeComparacao, meses: number[]) {
+/** `jan/25 a nov/25`; um mês só, `jan/25`. */
+const faixaDeMeses = (meses: number[]) =>
+  meses.length > 1
+    ? `${mesCurto(meses[0])} a ${mesCurto(meses[meses.length - 1])}`
+    : meses.map(mesCurto).join('')
+
+/**
+ * "vs. 2025" quando a comparação cabe num ano; senão, o modo por extenso. `periodo` são os meses
+ * que a variação compara: o mês em andamento fica fora, e `emAndamento` diz isso por escrito.
+ */
+function textosDaComparacao(modo: ModoDeComparacao, r: ResumoPorcionamento | ResumoDesperdicio) {
+  const soEmAndamento = r.mesesDaVariacao.length === 0
+  const meses = soEmAndamento ? r.mesesComparacao : r.mesesDaVariacao
+  const fora = r.meses.filter((_, k) => !r.terminados[k])
   const anos = new Set(meses.map((m) => Math.floor(m / 100)))
   const rotuloVariacao =
     modo === 'anterior'
@@ -263,10 +277,20 @@ function textosDaComparacao(modo: ModoDeComparacao, meses: number[]) {
       : anos.size === 1
         ? `vs. ${[...anos][0]}`
         : 'vs. ano anterior'
-  const periodo =
-    meses.length > 0 ? `${mesCurto(meses[0])} a ${mesCurto(meses[meses.length - 1])}` : ''
   const nome = modo === 'ano' ? 'do ano anterior' : 'do período anterior'
-  return { rotuloVariacao, periodo, nome }
+  const emAndamento =
+    fora.length === 0
+      ? ''
+      : `${faixaDeMeses(fora)}, em andamento, ${fora.length === 1 ? 'fica' : 'ficam'} fora da variação`
+  const semVariacao = soEmAndamento ? 'mês em andamento, sem variação' : 'sem plano na comparação'
+  return {
+    rotuloVariacao,
+    periodo: faixaDeMeses(meses),
+    nome,
+    emAndamento,
+    semVariacao,
+    temVariacao: !soEmAndamento,
+  }
 }
 
 /** O rótulo do mês no eixo: só o nome com um ano só (com o ano, os rótulos se encostavam). */
@@ -492,7 +516,7 @@ function VisaoPorcionamento({
   modo,
   acoesDoTopo,
 }: Comum & { d: VisaoGeralPorcionamento }) {
-  const r = useMemo(() => resumirPorcionamento(d), [d])
+  const r = useMemo(() => resumirPorcionamento(d, mesAtualChave()), [d])
   const [medida, setMedida] = useState<(typeof MEDIDAS)[number]['value']>('real')
   const [itemAprov, setItemAprov] = useState('')
   const [itemPreco, setItemPreco] = useState('')
@@ -507,13 +531,12 @@ function VisaoPorcionamento({
   // Kg liberado de cada mês, com as mesmas lojas da variação separadas das demais.
   const liberadoPorMes = useMemo<MesDividido[]>(() => {
     const rotulo = rotuladorDeMes(r.meses)
-    const mesAtual = Number(mesAtualSp().replace('-', ''))
     return r.meses.map((mes, k) => ({
       rotulo: rotulo(mes),
       total: r.porMes[k].liberado,
       mesmas: r.mesmasPorMes[k].atual,
       mesmasAnterior: r.mesmasPorMes[k].anterior,
-      parcial: mes >= mesAtual,
+      parcial: !r.terminados[k],
       lojas: r.lojasPorMes[k],
       lojasMesmas: r.mesmasPorMes[k].lojas,
       rotuloComparacao: mesCurto(r.mesesComparacao[k]),
@@ -546,13 +569,18 @@ function VisaoPorcionamento({
     rotuloVariacao,
     periodo: periodoComp,
     nome: nomeComp,
-  } = textosDaComparacao(modo, r.mesesComparacao)
+    emAndamento,
+    semVariacao,
+    temVariacao,
+  } = textosDaComparacao(modo, r)
   const rotulo = rotuladorDeMes(r.meses)
   const serie = (f: (s: SomasPorcionamento) => number | null) =>
     compacto ? undefined : r.porMes.map(f)
-  const comp = { rotuloVariacao, semVariacao: 'sem plano na comparação' }
+  const comp = { rotuloVariacao, semVariacao }
   const seta = (pontos: boolean, melhor: 'maior' | 'menor' | null) =>
-    `Seta: a variação ${rotuloVariacao}${periodoComp ? ` (${periodoComp})` : ''}${pontos ? ', em pontos percentuais' : ''}, comparando cada loja com ela mesma no mês correspondente (o loja-mês sem o mês da comparação fica fora).${melhor === 'maior' ? ' Verde = subiu; vermelho = caiu.' : melhor === 'menor' ? ' Verde = caiu; vermelho = subiu.' : ''}`
+    !temVariacao
+      ? `${emAndamento}.`
+      : `Seta: a variação ${rotuloVariacao}${periodoComp ? ` (${periodoComp})` : ''}${pontos ? ', em pontos percentuais' : ''}, comparando cada loja com ela mesma no mês correspondente (o loja-mês sem o mês da comparação fica fora).${emAndamento && ` ${emAndamento}.`}${melhor === 'maior' ? ' Verde = subiu; vermelho = caiu.' : melhor === 'menor' ? ' Verde = caiu; vermelho = subiu.' : ''}`
   const rotuloLojas = quantasLojas(consulta.lojas.length)
   const tabela =
     (visao: 'consolidado' | 'individual' | 'comparativo' | 'base') =>
@@ -566,7 +594,6 @@ function VisaoPorcionamento({
       />
     )
   const nomeMedida = MEDIDAS.find((m) => m.value === medida)!.label
-  const mesAgora = Number(mesAtualSp().replace('-', ''))
 
   // Aproveitamento real por loja: as piores e as melhores (o item escolhido, ou todos).
   const redeAprov = (() => {
@@ -614,10 +641,12 @@ function VisaoPorcionamento({
         extra={
           <span className="text-xs text-muted-foreground">
             {r.lojas} {r.lojas === 1 ? 'loja com plano' : 'lojas com plano'} em{' '}
-            {textoDoPeriodo(consulta.periodo)} · variação {rotuloVariacao}
-            {periodoComp && ` (${periodoComp})`}, na mesma loja e no mesmo mês
+            {textoDoPeriodo(consulta.periodo)}
+            {temVariacao &&
+              ` · variação ${rotuloVariacao} (${periodoComp}), na mesma loja e no mesmo mês`}
+            {emAndamento && ` · ${emAndamento}`}
             {r.foraDaVariacao > 0 &&
-              ` · ${r.foraDaVariacao} de ${r.lojaMesNoPeriodo} loja-mês sem o mês da comparação ${r.foraDaVariacao === 1 ? 'fica' : 'ficam'} fora da variação`}
+              ` · ${r.foraDaVariacao} de ${r.lojaMesDaVariacao} loja-mês sem o mês da comparação ${r.foraDaVariacao === 1 ? 'fica' : 'ficam'} fora da variação`}
           </span>
         }
         acoes={acoesDoTopo}
@@ -685,7 +714,7 @@ function VisaoPorcionamento({
               serie={serie(precoReal)}
               atraso={120}
               {...comp}
-              semVariacao="sem preço na comparação"
+              semVariacao={temVariacao ? 'sem preço na comparação' : semVariacao}
             />
           )}
         </div>
@@ -718,7 +747,7 @@ function VisaoPorcionamento({
                   rotulo: rotulo(m),
                   valor: percentual(r.porMes[k], medida),
                   comparacao: percentual(r.porMesComparacao[k], medida),
-                  emAndamento: m === mesAgora,
+                  emAndamento: !r.terminados[k],
                 }))}
                 nomeComparacao={nomeComp.replace(/^do /, 'Mês do ')}
                 formatar={formatPct}
@@ -980,7 +1009,7 @@ function VisaoDesperdicio({
   modo,
   acoesDoTopo,
 }: Comum & { d: VisaoGeralDesperdicio }) {
-  const r = useMemo(() => resumirDesperdicio(d), [d])
+  const r = useMemo(() => resumirDesperdicio(d, mesAtualChave()), [d])
   const [porLoja, setPorLoja] = useState<PorLoja>('mes')
 
   if (r.lojaMesNoPeriodo === 0) return <SemDado plano="desperdícios" consulta={consulta} />
@@ -989,10 +1018,14 @@ function VisaoDesperdicio({
     rotuloVariacao,
     periodo: periodoComp,
     nome: nomeComp,
-  } = textosDaComparacao(modo, r.mesesComparacao)
+    emAndamento,
+    semVariacao,
+    temVariacao,
+  } = textosDaComparacao(modo, r)
   const rotulo = rotuladorDeMes(r.meses)
-  const comp = { rotuloVariacao, semVariacao: 'sem plano na comparação' }
+  const comp = { rotuloVariacao, semVariacao }
   const textoComp = `${rotuloVariacao}${periodoComp ? ` (${periodoComp})` : ''}`
+  const seta = (texto: string) => (temVariacao ? texto : `${emAndamento}.`)
   const rotuloLojas = quantasLojas(consulta.lojas.length)
   const tabela =
     (visao: 'consolidado' | 'individual' | 'anos' | 'lojas') =>
@@ -1006,11 +1039,9 @@ function VisaoDesperdicio({
       />
     )
 
-  // Por loja por mês: todos os loja-mês das duas janelas (a média não precisa do par).
+  // Por loja por mês: todos os loja-mês do período (a média não precisa do par).
   const porLojaMes = r.valor / r.lojaMesNoPeriodo
   const lojaMesComp = d.lojaMes.filter((l) => l.mes >= d.comparacao.de && l.mes <= d.comparacao.ate)
-  const valorComp = lojaMesComp.reduce((s, l) => s + l.valor, 0)
-  const porLojaMesComp = lojaMesComp.length > 0 ? valorComp / lojaMesComp.length : 0
   const lojasComp = new Set(lojaMesComp.map((l) => l.loja)).size
 
   // Categorias: as 4 maiores com cor, o resto junto.
@@ -1079,9 +1110,11 @@ function VisaoDesperdicio({
         extra={
           <span className="text-xs text-muted-foreground">
             {r.lojas} {r.lojas === 1 ? 'loja com desperdício' : 'lojas com desperdício'} em{' '}
-            {textoDoPeriodo(consulta.periodo)} · variação {textoComp}
+            {textoDoPeriodo(consulta.periodo)}
+            {temVariacao && ` · variação ${textoComp}`}
+            {emAndamento && ` · ${emAndamento}`}
             {r.foraDaVariacao > 0 &&
-              ` · ${r.foraDaVariacao} de ${r.lojaMesNoPeriodo} loja-mês sem o mês da comparação ${r.foraDaVariacao === 1 ? 'fica' : 'ficam'} fora da variação do valor`}
+              ` · ${r.foraDaVariacao} de ${r.lojaMesDaVariacao} loja-mês sem o mês da comparação ${r.foraDaVariacao === 1 ? 'fica' : 'ficam'} fora da variação do valor`}
           </span>
         }
         acoes={acoesDoTopo}
@@ -1089,7 +1122,9 @@ function VisaoDesperdicio({
         <div className="grid grid-cols-1 gap-2 @sm:grid-cols-2 @4xl:grid-cols-4">
           {comDicaKpi(
             DICA_KPI.valor,
-            `Seta: a variação ${textoComp}, comparando cada loja com ela mesma no mês correspondente (o loja-mês sem o mês da comparação fica fora). Verde = caiu; vermelho = subiu.`,
+            seta(
+              `Seta: a variação ${textoComp}, comparando cada loja com ela mesma no mês correspondente (o loja-mês sem o mês da comparação fica fora).${emAndamento && ` ${emAndamento}.`} Verde = caiu; vermelho = subiu.`
+            ),
             <CartaoKpi
               rotulo="Valor desperdiçado"
               valor={moedaCurta(r.valor)}
@@ -1102,11 +1137,17 @@ function VisaoDesperdicio({
           )}
           {comDicaKpi(
             DICA_KPI.porLojaMes,
-            `Seta: a variação ${textoComp}, contra a média de todos os loja-mês da comparação. Verde = caiu; vermelho = subiu.`,
+            seta(
+              `Seta: a variação ${textoComp}, contra a média de todos os loja-mês da comparação.${emAndamento && ` ${emAndamento}.`} Verde = caiu; vermelho = subiu.`
+            ),
             <CartaoKpi
               rotulo="Por loja, por mês"
               valor={moedaCurta(porLojaMes)}
-              variacao={variacao(porLojaMes, porLojaMesComp)}
+              variacao={
+                r.porLojaMesAtual !== null && r.porLojaMesAnterior !== null
+                  ? variacao(r.porLojaMesAtual, r.porLojaMesAnterior)
+                  : null
+              }
               melhorQuando="menor"
               serie={
                 compacto
@@ -1119,11 +1160,20 @@ function VisaoDesperdicio({
           )}
           {comDicaKpi(
             DICA_KPI.itens,
-            `Seta: a variação ${textoComp}, nas mesmas lojas escolhidas. Verde = caiu; vermelho = subiu.`,
+            seta(
+              `Seta: a variação ${textoComp}, nas mesmas lojas escolhidas.${emAndamento && ` ${emAndamento}.`} Verde = caiu; vermelho = subiu.`
+            ),
             <CartaoKpi
               rotulo="Itens com perda"
               valor={d.itensComPerda.periodo.toLocaleString('pt-BR')}
-              variacao={variacao(d.itensComPerda.periodo, d.itensComPerda.comparacao)}
+              variacao={
+                temVariacao
+                  ? variacao(
+                      d.itensComPerda.terminados.periodo,
+                      d.itensComPerda.terminados.comparacao
+                    )
+                  : null
+              }
               melhorQuando="menor"
               atraso={80}
               {...comp}
@@ -1131,7 +1181,7 @@ function VisaoDesperdicio({
           )}
           {comDicaKpi(
             DICA_KPI.lojas,
-            `Sem seta: mais lojas lançando não é melhor nem pior. Ao lado, quantas lançaram na comparação (${periodoComp}).`,
+            `Sem seta: mais lojas lançando não é melhor nem pior. Ao lado, quantas lançaram na comparação (${faixaDeMeses(r.mesesComparacao)}).`,
             <CartaoKpi
               rotulo="Lojas com perda"
               valor={r.lojas.toLocaleString('pt-BR')}

@@ -109,7 +109,8 @@ Manutenção: **Desempenho geral** (4 números com a variação contra o ano ant
 anterior, na mesma loja e no mesmo mês, e o risquinho do mês a mês), **Evolução**, **Composição** e
 **Desempenho das lojas**, em cartões de gráfico. Cada cartão expande em tela cheia com o gráfico
 no alto e a tabela completa embaixo (as oito visões de RF-3, mais o preço por loja e os itens que
-mais pesam). Handler `visao-geral`.
+mais pesam). Handler `visao-geral`. A variação usa só os meses já terminados: o mês em andamento
+entra nos números e fica fora das setas, nos dois planos.
 
 **Aproveitamento, mês a mês** (15/12/2026, conceito §19, proposta B): Real, Global ou Nobre; o
 percentual do período, a diferença em pontos contra a comparação (nas mesmas lojas), o melhor e o
@@ -418,8 +419,7 @@ casada pelo número. Nenhum número da tela muda.
 ### 2026-12-15 — Kg liberado, mês a mês
 
 O cartão passou das colunas lado a lado para a coluna dividida (proposta B de
-`docs/artefatos/kg-liberado-mes-a-mes-propostas.html`, conceito §16). Em aberto: a seta do Kg
-liberado no topo continua somando o mês em andamento.
+`docs/artefatos/kg-liberado-mes-a-mes-propostas.html`, conceito §16).
 
 ### 2026-12-15 — Rendimento por item
 
@@ -442,3 +442,8 @@ ainda inclui os preços de compra fora da curva.
 
 O cartão passou das duas linhas na escala do 0% para o número com linha (proposta B de
 `docs/artefatos/aproveitamento-mes-a-mes-propostas.html`, conceito §19). Nenhuma conta muda.
+
+### 2026-12-15 — Variação sem o mês em andamento
+
+As setas dos números do topo (e a do Aproveitamento, mês a mês) passaram a comparar só os meses já
+terminados (conceito §11, VG1). O número de cada cartão não muda.

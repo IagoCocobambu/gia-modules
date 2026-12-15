@@ -41,6 +41,11 @@ Primeira versão: migração do painel **Plano de Porcionamento e Desperdícios*
   lojas), o melhor e o pior mês, e a linha dos meses numa escala perto dos valores, escrita na
   legenda. O mês em andamento sai com o ponto vazado. Na tela cheia, o percentual aparece escrito em
   cada mês. Sem mudança nos handlers.
+- **A variação ignora o mês em andamento** (15/12/2026, decisão do usuário): as setas dos números do
+  topo, nos dois planos, e a do cartão Aproveitamento, mês a mês comparam só os meses já terminados
+  com os correspondentes a eles; contra um mês inteiro, o mês corrente parecia uma queda. Os números
+  continuam com ele, e a linha do Desempenho geral diz qual mês ficou fora. O handler `visao-geral`
+  passa a mandar também os itens com perda só dos meses terminados.
 - **Aba Comparativos** (14/12/2026, proposta A de `docs/artefatos/comparativos-propostas.html`):
   o plano em árvore e uma coluna por loja, região ou estado, contra a média, a melhor ou a pior
   loja da seleção — Kg liberado, aproveitamento real, Δ e Ganho R$ em compra no porcionamento; R$,

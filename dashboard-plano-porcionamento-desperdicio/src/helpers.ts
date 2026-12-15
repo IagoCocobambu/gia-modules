@@ -90,6 +90,9 @@ export function mesAtualSp(): string {
   return partes.slice(0, 7)
 }
 
+/** O mês corrente como a chave dos dados (AAAAMM): dele em diante, o mês está em andamento. */
+export const mesAtualChave = () => Number(mesAtualSp().replace('-', ''))
+
 /** A tela abre de janeiro até o mês corrente, como os outros dashboards de plano; o usuário
  *  troca no seletor (pedido do usuário em 11/12/2026). */
 export function periodoInicial(): Meses {

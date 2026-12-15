@@ -16,7 +16,7 @@ import { defineHandler, HttpError, sql } from '@gia-cb/sdk/server'
 //     real do Kg por loja compara as lojas: um preço digitado errado mudaria a loja e o esperado;
 //     e com os `meses` (liberado e real), a linha dos meses do cartão Aproveitamento real por loja;
 //   - desperdício: `itens` (conta, item, categoria e valor no período), `itensComPerda` no
-//     período e na comparação e `anos` (o total de cada ano, nos MESMOS meses do período, R10).
+//     período e na comparação (e só nos meses já terminados, para a variação) e `anos` (o total de cada ano, nos MESMOS meses do período, R10).
 //
 // Mesma fonte e mesmas regras do `porcionamento.ts` e do `desperdicio.ts` (schemas
 // `plano_porcionamento` e `plano_desperdicio`, versão final de cada plano, loja pelo número do
@@ -84,7 +84,12 @@ interface Resposta {
     quantidade: number
     valor: number
   }>
-  itensComPerda?: { periodo: number; comparacao: number }
+  itensComPerda?: {
+    periodo: number
+    comparacao: number
+    /** Só os meses já terminados e os correspondentes a eles: é o que a variação compara. */
+    terminados: { periodo: number; comparacao: number }
+  }
   anos?: Array<{ ano: number; valor: number }>
 }
 
@@ -190,6 +195,29 @@ const SOMAS_P = (l: Record<string, unknown>): SomasP => ({
   compraVezesLiberado: num(l.compra_vezes_liberado),
   liberadoComPreco: num(l.liberado_com_preco),
 })
+
+/**
+ * Até onde vão os meses já terminados do período e os correspondentes na comparação (AAAAMM). O mês
+ * em andamento (horário de São Paulo) fica fora da variação: contra um mês inteiro, mostraria uma
+ * queda que não existe. Sem nenhum mês terminado, a ponta fica antes do começo e nada entra.
+ */
+function mesesTerminados(periodo: { de: number; ate: number }, comparacao: { de: number }) {
+  const [ano, mes] = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Sao_Paulo',
+    year: 'numeric',
+    month: '2-digit',
+  })
+    .format(new Date())
+    .split('-')
+    .map(Number)
+  const ordem = (k: number) => Math.floor(k / 100) * 12 + (k % 100) - 1
+  const chave = (n: number) => Math.floor(n / 12) * 100 + (n % 12) + 1
+  const ultimo = Math.min(ordem(periodo.ate), ano * 12 + mes - 2)
+  return {
+    periodoAte: chave(ultimo),
+    comparacaoAte: chave(ordem(comparacao.de) + ultimo - ordem(periodo.de)),
+  }
+}
 
 export default defineHandler<Body, Resposta>(async (ctx) => {
   await ctx.requirePermission(`${MODULO}.ler`)
@@ -322,6 +350,7 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
     if (!mesesDoAno.includes(k % 100)) mesesDoAno.push(k % 100)
     k = k % 100 === 12 ? k + 89 : k + 1
   }
+  const terminados = mesesTerminados(periodo, comparacao)
   const [lojaMes, itens, comPerda, anos] = await Promise.all([
     consultar(
       'visão geral do desperdício (loja × mês)',
@@ -359,10 +388,12 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
     ),
     consultar(
       'visão geral do desperdício (itens com perda)',
-      () => sql<Array<{ periodo: unknown; comparacao: unknown }>>`
+      () => sql<Array<Record<string, unknown>>>`
         select
           count(distinct r.indice) filter (where (p.ano * 100 + p.mes) between ${periodo.de} and ${periodo.ate}) as periodo,
-          count(distinct r.indice) filter (where (p.ano * 100 + p.mes) between ${comparacao.de} and ${comparacao.ate}) as comparacao
+          count(distinct r.indice) filter (where (p.ano * 100 + p.mes) between ${comparacao.de} and ${comparacao.ate}) as comparacao,
+          count(distinct r.indice) filter (where (p.ano * 100 + p.mes) between ${periodo.de} and ${terminados.periodoAte}) as periodo_terminado,
+          count(distinct r.indice) filter (where (p.ano * 100 + p.mes) between ${comparacao.de} and ${terminados.comparacaoAte}) as comparacao_terminada
         from plano_desperdicio.planos p
         join plano_desperdicio.resumo r on r.plano_id = p.plano_id
         join plano_desperdicio.indices i on i.indice = r.indice and not i.is_group
@@ -401,7 +432,14 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
       quantidade: num(l.quantidade),
       valor: num(l.valor),
     })),
-    itensComPerda: { periodo: num(comPerda[0]?.periodo), comparacao: num(comPerda[0]?.comparacao) },
+    itensComPerda: {
+      periodo: num(comPerda[0]?.periodo),
+      comparacao: num(comPerda[0]?.comparacao),
+      terminados: {
+        periodo: num(comPerda[0]?.periodo_terminado),
+        comparacao: num(comPerda[0]?.comparacao_terminada),
+      },
+    },
     anos: anos.map((l) => ({ ano: num(l.ano), valor: num(l.valor) })),
   }
 })
