@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Desperdício ano a ano: variantes da D e da E</title>
+    <style>
+      :root {
+        --bg: oklch(0.965 0.005 250);
+        --sf: oklch(1 0 0);
+        --fg: oklch(0.18 0.02 250);
+        --mu: oklch(0.955 0.006 250);
+        --mf: oklch(0.5 0.02 250);
+        --bd: oklch(0.9 0.008 250);
+        --p: oklch(0.55 0.21 261);
+        --pf: oklch(0.99 0 0);
+        --su: oklch(0.5 0.14 150);
+        --de: oklch(0.55 0.21 25);
+        color-scheme: light;
+      }
+      :root[data-theme='dark'] {
+        --bg: oklch(0.13 0.015 250);
+        --sf: oklch(0.175 0.02 250);
+        --fg: oklch(0.96 0.005 250);
+        --mu: oklch(0.23 0.02 250);
+        --mf: oklch(0.7 0.02 250);
+        --bd: oklch(0.29 0.02 250);
+        --p: oklch(0.68 0.18 260);
+        --pf: oklch(0.15 0.02 250);
+        --su: oklch(0.74 0.16 150);
+        --de: oklch(0.72 0.17 25);
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+        font:
+          15px/1.5 system-ui,
+          -apple-system,
+          'Segoe UI',
+          Roboto,
+          sans-serif;
+      }
+      .w {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 28px 16px 64px;
+      }
+      h1 {
+        font-size: 24px;
+        line-height: 1.2;
+        margin: 0 0 6px;
+      }
+      h2 {
+        font-size: 17px;
+        margin: 0;
+      }
+      p {
+        margin: 0;
+      }
+      .m {
+        color: var(--mf);
+      }
+      .lead {
+        max-width: 85ch;
+        margin-bottom: 14px;
+        color: var(--mf);
+      }
+      .barra {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background: var(--bg);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 14px;
+        padding: 10px 0;
+        margin-bottom: 10px;
+      }
+      .seg {
+        display: inline-flex;
+        gap: 2px;
+        padding: 2px;
+        border: 1px solid var(--bd);
+        border-radius: 8px;
+        background: var(--sf);
+      }
+      .seg button {
+        font: inherit;
+        font-size: 13px;
+        border: 0;
+        background: none;
+        color: var(--mf);
+        padding: 4px 11px;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      .seg button[aria-pressed='true'] {
+        background: var(--fg);
+        color: var(--sf);
+        font-weight: 600;
+      }
+      .prop {
+        margin: 0 0 34px;
+      }
+      .tag {
+        font-size: 12px;
+        font-weight: 600;
+        padding: 1px 8px;
+        border-radius: 99px;
+        background: color-mix(in oklab, var(--p) 16%, transparent);
+        color: var(--p);
+        margin-left: 8px;
+        white-space: nowrap;
+      }
+      .what {
+        margin: 2px 0 10px;
+        max-width: 90ch;
+        color: var(--mf);
+      }
+      .dupla {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        align-items: flex-start;
+      }
+      .card {
+        background: var(--sf);
+        border: 1px solid var(--bd);
+        border-radius: 10px;
+        padding: 14px;
+        min-width: 0;
+      }
+      .card.g {
+        width: 640px;
+        max-width: 100%;
+      }
+      .card.c {
+        width: 358px;
+        max-width: 100%;
+      }
+      .card b.t {
+        font-size: 14px;
+      }
+      .card .d {
+        font-size: 12px;
+        color: var(--mf);
+        margin-bottom: 10px;
+      }
+      .leg {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2px 14px;
+        font-size: 12px;
+        color: var(--mf);
+        margin-top: 8px;
+      }
+      .pc {
+        margin-top: 8px;
+        font-size: 14px;
+        max-width: 100ch;
+      }
+      .num {
+        font-size: 28px;
+        font-weight: 700;
+        line-height: 1.1;
+      }
+      .su {
+        color: var(--su);
+      }
+      .de {
+        color: var(--de);
+      }
+      svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      svg text {
+        font-family: inherit;
+        paint-order: stroke;
+        stroke: var(--sf);
+        stroke-width: 3px;
+        stroke-linejoin: round;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 14px;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 7px 10px 7px 0;
+        border-top: 1px solid var(--bd);
+        vertical-align: top;
+      }
+      th {
+        font-size: 13px;
+        color: var(--mf);
+        font-weight: 600;
+        border: 0;
+      }
+      .rol {
+        overflow-x: auto;
+      }
+      @media (max-width: 700px) {
+        .card.g {
+          display: none;
+        }
+      }
+      .esc {
+        display: inline-flex;
+        gap: 2px;
+        padding: 2px;
+        border: 1px solid var(--bd);
+        border-radius: 8px;
+        margin-bottom: 10px;
+      }
+      .esc button {
+        font: inherit;
+        font-size: 12px;
+        border: 0;
+        background: none;
+        color: var(--mf);
+        padding: 3px 11px;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      .esc button[aria-pressed='true'] {
+        background: var(--fg);
+        color: var(--sf);
+        font-weight: 600;
+      }
+      .pe {
+        font-size: 12px;
+        color: var(--mf);
+        margin-top: 8px;
+        padding-top: 8px;
+        border-top: 1px solid var(--bd);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="w">
+      <h1>Desperdício ano a ano: variantes da D e da E</h1>
+      <p class="lead">
+        Dados reais, janeiro a novembro de 2026 contra 2025, todas as lojas. À esquerda, o cartão na
+        tela do computador; à direita, no celular.
+      </p>
+      <p class="pc" style="margin-bottom: 14px">
+        <b>O que vale para todas:</b> barra para a esquerda e verde = desperdiçou menos; para a
+        direita e vermelha = desperdiçou mais. O alto do cartão traz o valor dos dois anos, que
+        faltava na D e na E. A conta é nas mesmas lojas e nos mesmos meses, sem os meses fora da
+        curva; a última linha do cartão diz o total lançado e o que ficou de fora.
+      </p>
+      <div class="barra">
+        <span class="seg" id="tema"
+          ><button data-v="dark">Escuro</button><button data-v="light">Claro</button></span
+        >
+      </div>
+      <div id="corpo"></div>
+      <h2>Resumo</h2>
+      <div class="rol">
+        <table>
+          <thead>
+            <tr>
+              <th>Variante</th>
+              <th>Responde</th>
+              <th>Repete outro cartão?</th>
+            </tr>
+          </thead>
+          <tbody id="res"></tbody>
+        </table>
+      </div>
+    </div>
+    <script>
+      const MES = [3553111, 3293183]
+      const CT = [
+        ['Grãos e massas', 110347, 124389],
+        ['Sobremesas', 464820, 477104],
+        ['Pré-preparos', 21663, 20706],
+        ['Bebidas', 5635, 4104],
+        ['Leites e manteigas', 55495, 39064],
+        ['Guarnições', 235231, 185090],
+        ['Caldas e molhos', 357714, 289597],
+        ['Proteínas', 1974095, 1902311],
+        ['Hortifruti', 328110, 250817],
+      ]
+      const IT = {
+        sobe: [
+          ['Torta de banana fatia', 50808, 79729],
+          ['Filé mignon ponta 300 g', 6372, 25734],
+          ['Aparas limpas de salmão', 6509, 22604],
+          ['Filé de salmão', 263443, 274252],
+          ['Bacon fatiado', 24050, 31390],
+        ],
+        cai: [
+          ['Camarão 36/40', 579231, 464283],
+          ['Arroz branco', 57018, 28598],
+          ['Camarão 21/25', 307983, 289928],
+          ['Creme de leite', 42909, 28374],
+          ['Alcaparras', 24770, 10865],
+        ],
+      }
+      // Lojas com ao menos 6 dos 11 meses para comparar, da que mais caiu para a que mais subiu.
+      const LJ = [
+        ['33.CB ELDORADO', 426056, 375143],
+        ['61.CB TAGUATINGA SHOPPING', 75028, 30986],
+        ['08.CB TERESINA', 92147, 51165],
+        ['07.CB BAHIA', 103965, 68637],
+        ['26.CB UBERLANDIA', 41280, 8570],
+        ['02.CB ANALIA FRANCO', 85998, 69143],
+        ['29.CB CUIABA', 68547, 52922],
+        ['87.CB ARARAQUARA', 27236, 12574],
+        ['19.CB PORTO ALEGRE', 148666, 134175],
+        ['18.VASTO BSB', 148827, 134683],
+        ['51.CB CAMPO GRANDE', 52802, 39295],
+        ['76.CB PASSEIO DAS AGUAS', 44383, 31550],
+        ['56.CB CONTAGEM', 34252, 22078],
+        ['16.CB VILA VELHA', 76218, 64841],
+        ['75.CB PLAZA SUL', 29400, 18514],
+        ['23.CB MANAUS', 50465, 40512],
+        ['79.CB TUCURUVI', 15477, 7585],
+        ['06.CB BSB SHOPPING', 188538, 180848],
+        ['74.CB PARALELA', 32801, 25818],
+        ['46.CB SÃO JOSE DO RIO PRETO', 38767, 31894],
+        ['09.CB RIBEIRÃO PRETO', 16676, 11200],
+        ['25.CB BELO HORIZONTE', 22682, 17656],
+        ['81.CB TERESINA SHOPPING', 39355, 34708],
+        ['80.CB TIETE', 19972, 15656],
+        ['71.CB DERBY', 17211, 12968],
+        ['15.CB CURITIBA', 22328, 18302],
+        ['58.CB TIVOLI', 34094, 30627],
+        ['38.CB BARIGUI', 21270, 18024],
+        ['21.CB AGUAS CLARAS', 43883, 40765],
+        ['35.CB PARKSHOPPING', 35900, 32947],
+        ['82.CB MORUMBI', 36124, 34168],
+        ['10.CB MEIRELES', 8255, 6599],
+        ['05.CB LAGO SUL', 46767, 45307],
+        ['34.CB GUARULHOS', 13134, 11719],
+        ['48.VASTO SUL', 14688, 13773],
+        ['66.CB ITAGUAÇU', 4646, 4790],
+        ['47.CB SOROCABA', 12185, 12331],
+        ['36.CB BH SHOPPING', 20622, 21203],
+        ['37.CB FLORIPA', 9944, 11566],
+        ['65.CB BELEM', 21938, 23733],
+        ['40.CB IGUATEMI FORTALEZA', 46119, 48235],
+        ['49.CB DEL REY', 85663, 87800],
+        ['32.CB LONDRINA', 20110, 24107],
+        ['28.CB SANTO ANDRE', 31561, 36004],
+        ['83.CB AMAZONAS', 41513, 46474],
+        ['03.CB JK', 149273, 154670],
+        ['50.CB JUNDIAI', 27783, 33931],
+        ['11.CB DOM PASTEL', 7894, 14380],
+        ['78.CB BOURBON', 17252, 26382],
+        ['24.CB ALPHAVILLE', 74016, 84056],
+        ['62.CB ANAPOLIS', 24516, 35849],
+        ['12.CB BEIRA MAR', 38124, 50171],
+        ['04.CB SAO LUIS', 71734, 84524],
+        ['01.CB GOIANIA', 42800, 62565],
+        ['84.CB LIMEIRA', 36447, 57933],
+        ['59.CB VITÓRIA', 47484, 71364],
+        ['72.CB GRANJA VIANA', 32866, 64143],
+        ['13.CB MARKET PLACE', 87880, 130502],
+        ['31.CB OSASCO', 13060, 125051],
+      ].reverse()
+      const br = (v, n = 0) =>
+        v.toLocaleString('pt-BR', { minimumFractionDigits: n, maximumFractionDigits: n })
+      const rs = (v) => (Math.abs(v) >= 999500 ? br(v / 1e6, 1) + ' mi' : br(v / 1000) + ' mil')
+      const sg = (v) => (v > 0 ? '+' : '−') + rs(Math.abs(v))
+      const pct = (b, a, n = 0) => {
+        const v = (b / a - 1) * 100
+        return v >= 200 ? br(b / a, 1) + '×' : (v > 0 ? '+' : '−') + br(Math.abs(v), n) + '%'
+      }
+      const T = (x, y, t, o = {}) =>
+        `<text x="${x}" y="${y}" font-size="${o.s || 12}" text-anchor="${o.a || 'start'}" fill="var(--${o.c || 'mf'})" ${o.b ? 'font-weight="650"' : ''}>${t}</text>`
+      const B = (x, y, w, h, cor) =>
+        `<rect x="${x}" y="${y}" width="${Math.max(1.5, w)}" height="${h}" rx="2" fill="${cor}"/>`
+      const svg = (w, h, c, a) =>
+        `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${a}">${c}</svg>`
+      const q = (cor) =>
+        `<span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${cor};margin-right:5px"></span>`
+      const leg = (...x) => `<div class="leg">${x.map((t) => `<span>${t}</span>`).join('')}</div>`
+      const VD = 'var(--su)',
+        VM = 'var(--de)'
+      const LEG = leg(q(VM) + 'desperdiçou mais', q(VD) + 'desperdiçou menos')
+
+      const alto = () =>
+        `<div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin-bottom:10px"><span style="font-size:13px" class="m">2025 <b style="font-size:17px">R$ ${rs(MES[0])}</b></span><span class="m">→</span><span style="font-size:13px" class="m">2026 <b style="font-size:20px;color:var(--fg)">R$ ${rs(MES[1])}</b></span><b class="su" style="font-size:17px">▼ 7,3%</b></div>`
+      const pe = (x = '') =>
+        `<div class="pe">Total lançado: R$ 8,3 mi em 2025 e R$ 6,1 mi em 2026. Ficam fora da comparação os meses fora da curva e as lojas sem o mês nos dois anos.${x}</div>`
+
+      const linhas = (c, ls, al) => {
+        const w = c ? 330 : 610,
+          lh = c ? 27 : 25,
+          x0 = c ? 124 : 200,
+          x1 = c ? 218 : 372,
+          neg = Math.max(0, ...ls.map((l) => l[1] - l[2])),
+          ps = Math.max(0, ...ls.map((l) => l[2] - l[1])),
+          k = (x1 - x0) / (neg + ps),
+          z = x0 + neg * k
+        let s = `<line x1="${z}" y1="0" x2="${z}" y2="${ls.length * lh}" stroke="var(--mf)"/>`
+        ls.forEach(([n, a, b], i) => {
+          const y = i * lh,
+            d = b - a,
+            nm = c && n.length > 18 ? n.slice(0, 15).trim() + '…' : n
+          s += T(0, y + 17, nm, { c: 'fg', s: c ? 12 : 13 })
+          s += B(d < 0 ? z + d * k : z, y + 6, Math.abs(d) * k, 13, d < 0 ? VD : VM)
+          if (!c) s += T(490, y + 17, rs(a) + ' → ' + rs(b), { a: 'end' })
+          s += T(c ? 282 : 562, y + 17, sg(d), { a: 'end', c: 'fg', b: 1 })
+          s += T(w, y + 17, pct(b, a), { a: 'end' })
+        })
+        return svg(w, ls.length * lh + 2, s, al)
+      }
+      const placar = (c, mais, menos, nome) => {
+        const w = c ? 330 : 610,
+          k = w / (mais + menos)
+        return svg(
+          w,
+          40,
+          T(0, 13, `${mais} ${nome} desperdiçaram mais`, { c: 'fg', b: 1, s: c ? 11.5 : 13 }) +
+            T(w, 13, c ? `${menos} menos` : `${menos} desperdiçaram menos`, {
+              a: 'end',
+              c: 'fg',
+              b: 1,
+              s: c ? 11.5 : 13,
+            }) +
+            B(0, 20, mais * k - 1, 12, VM) +
+            B(mais * k + 1, 20, menos * k - 1, 12, VD),
+          `${mais} ${nome} desperdiçaram mais e ${menos} menos`
+        )
+      }
+      const nMais = LJ.filter((l) => l[2] > l[1]).length,
+        nMenos = LJ.length - nMais
+      const pontas = (n) => [...LJ.slice(0, n), ...LJ.slice(-n)]
+      const notaLoja = ` Aqui, só as ${LJ.length} lojas com 6 meses ou mais para comparar.`
+
+      const D1 = (c) => alto() + linhas(c, CT, 'Diferença por conta') + LEG + pe()
+
+      const D2 = (c) => {
+        const n = c ? 4 : 5,
+          w = c ? 330 : 293,
+          mx = 114948
+        const bloco = (ls, t, cor, seta) =>
+          `<div style="flex:1 1 280px;min-width:0"><b style="font-size:13px;color:${cor}">${seta} ${t}</b>${svg(
+            w,
+            n * 35 + 2,
+            ls
+              .slice(0, n)
+              .map(([nm, a, b], i) => {
+                const y = i * 35
+                return (
+                  T(0, y + 17, nm, { c: 'fg', s: 13 }) +
+                  T(w - 46, y + 17, sg(b - a), { a: 'end', c: 'fg', b: 1 }) +
+                  T(w, y + 17, pct(b, a), { a: 'end' }) +
+                  B(0, y + 23, w, 5, 'var(--mu)') +
+                  B(0, y + 23, (Math.abs(b - a) / mx) * w, 5, cor)
+                )
+              })
+              .join(''),
+            t
+          )}</div>`
+        return (
+          alto() +
+          `<div style="display:flex;flex-wrap:wrap;gap:8px 24px">${bloco(IT.sobe, 'O que mais subiu', VM, '▲')}${bloco(IT.cai, 'O que mais caiu', VD, '▼')}</div>` +
+          pe()
+        )
+      }
+
+      const E1 = (c) =>
+        alto() +
+        placar(c, nMais, nMenos, 'lojas') +
+        linhas(c, pontas(c ? 3 : 4), 'Lojas que mais mudaram') +
+        pe(notaLoja)
+
+      const E2 = (c) => {
+        const w = c ? 330 : 610,
+          n = LJ.length,
+          cw = w / n,
+          z = 118,
+          k = 108 / 112000,
+          f = c ? 11 : 12
+        let s = `<line x1="0" y1="${z}" x2="${w}" y2="${z}" stroke="var(--mf)"/>`
+        LJ.forEach(([, a, b], i) => {
+          const d = b - a
+          s += B(i * cw + 0.6, d > 0 ? z - d * k : z, cw - 1.2, Math.abs(d) * k, d > 0 ? VM : VD)
+        })
+        const xr = c ? 92 : 190
+        s += T(xr, 14, `${nMais} lojas desperdiçaram mais`, { c: 'de', b: 1, s: f + 1 })
+        LJ.slice(0, 4).forEach((l, i) => {
+          s +=
+            T(xr, 33 + i * 17, l[0], { c: 'fg', s: f }) +
+            T(w - (c ? 0 : 130), 33 + i * 17, sg(l[2] - l[1]), { a: 'end', c: 'fg', b: 1, s: f })
+        })
+        const xe = c ? 238 : 420
+        s += T(0, z + 22, `${nMenos} lojas desperdiçaram menos`, { c: 'su', b: 1, s: f + 1 })
+        LJ.slice(-4)
+          .reverse()
+          .forEach((l, i) => {
+            s +=
+              T(0, z + 41 + i * 17, l[0], { c: 'fg', s: f }) +
+              T(xe - (c ? 18 : 140), z + 41 + i * 17, sg(l[2] - l[1]), {
+                a: 'end',
+                c: 'fg',
+                b: 1,
+                s: f,
+              })
+          })
+        return (
+          alto() +
+          svg(w, z + 98, s, 'Diferença de cada loja contra 2025') +
+          leg('cada barra é uma loja, da que mais piorou para a que mais melhorou') +
+          pe(notaLoja)
+        )
+      }
+
+      const vista = (c, v) =>
+        v === 'contas'
+          ? linhas(c, CT, 'Diferença por conta') + LEG
+          : placar(c, nMais, nMenos, 'lojas') +
+            linhas(c, pontas(c ? 3 : 4), 'Lojas que mais mudaram') +
+            leg(`só as ${LJ.length} lojas com 6 meses ou mais para comparar`)
+      const F = (c) =>
+        alto() +
+        `<div class="esc" data-c="${c}"><button data-v="contas" aria-pressed="true">Contas</button><button data-v="lojas" aria-pressed="false">Lojas</button></div><div class="vis">${vista(c, 'contas')}</div>` +
+        pe()
+
+      const P = [
+        [
+          'D+E',
+          'Contas e lojas no mesmo cartão',
+          'Um botão troca entre o que mudou por conta e o que mudou por loja. O alto do cartão não muda. Clique em Contas e em Lojas para ver.',
+          F,
+          'recomendada',
+          'Responde as duas perguntas, onde piorou e quem piorou, sem ocupar mais espaço.',
+          'Uma das vistas fica atrás do botão.',
+          'Onde piorou e quem piorou?',
+          'Não, se os cartões por conta e por loja ficarem com o valor do ano',
+        ],
+        [
+          'D1',
+          'Por conta, com os dois anos no alto',
+          'A D que você viu, com o valor de cada ano, as contas que pioraram primeiro e a diferença em R$.',
+          D1,
+          '',
+          'As nove contas à vista, e as linhas somam exatamente a diferença do alto (−R$ 260 mil).',
+          'Proteínas cai R$ 72 mil, mas são só 4%: a conta esconde itens que subiram e itens que caíram.',
+          'Em que conta piorou?',
+          'Em parte: o Desperdício por conta também terá a variação, se ficar com a lista recomendada',
+        ],
+        [
+          'D2',
+          'Por item, o que subiu e o que caiu',
+          'Desce da conta para o item: os cinco que mais subiram e os cinco que mais caíram.',
+          D2,
+          '',
+          'É o mais direto para agir: torta de banana subiu 57% e camarão 36/40 caiu 20%.',
+          'Mostra 10 de 170 itens; os demais só na tela cheia.',
+          'Que item piorou?',
+          'Em parte: o Itens que mais pesam também terá a variação',
+        ],
+        [
+          'E1',
+          'Placar de lojas e as que mais mudaram',
+          'A E que você viu, com o valor de cada ano e as que pioraram primeiro.',
+          E1,
+          '',
+          'Diz se a melhora é da rede ou de poucas lojas, e quem cobrar.',
+          'As lojas do meio só aparecem no placar.',
+          'Quem piorou?',
+          'Não: o Desperdício por loja mostra quem desperdiça mais, não quem piorou',
+        ],
+        [
+          'E2',
+          'Uma barra por loja',
+          'Todas as lojas lado a lado, da que mais piorou para a que mais melhorou, com as quatro de cada ponta escritas.',
+          E2,
+          '',
+          'Mostra a rede inteira de uma vez e que poucas lojas pesam muito.',
+          'As lojas do meio não têm nome; com poucas lojas escolhidas, o desenho fica vazio.',
+          'A mudança é de muitas ou de poucas lojas?',
+          'Não',
+        ],
+      ]
+      document.getElementById('corpo').innerHTML = P.map(
+        (p) =>
+          `<section class="prop" id="p${p[0].replace('+', '')}"><h2>${p[0]}. ${p[1]}${p[4] ? `<span class="tag">${p[4]}</span>` : ''}</h2><p class="what">${p[2]}</p><div class="dupla">${[0, 1].map((c) => `<div class="card ${c ? 'c' : 'g'}"><b class="t">Ano a ano</b><div class="d">O que mudou no valor jogado fora contra 2025, de jan a nov, nas mesmas lojas</div>${p[3](c)}</div>`).join('')}</div><p class="pc"><b>A favor:</b> ${p[5]}<br><b>Contra:</b> ${p[6]}</p></section>`
+      ).join('')
+      document.querySelectorAll('.esc').forEach((e) => {
+        e.onclick = (ev) => {
+          const v = ev.target.dataset.v
+          if (!v) return
+          e.querySelectorAll('button').forEach((b) =>
+            b.setAttribute('aria-pressed', b.dataset.v === v)
+          )
+          e.nextElementSibling.innerHTML = vista(+e.dataset.c, v)
+        }
+      })
+      document.getElementById('res').innerHTML = P.map(
+        (p) => `<tr><td><b>${p[0]}.</b> ${p[1]}</td><td>${p[7]}</td><td>${p[8]}</td></tr>`
+      ).join('')
+      const bs = [...document.querySelectorAll('#tema button')],
+        por = (v) => {
+          bs.forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === v))
+          document.documentElement.dataset.theme = v
+        }
+      bs.forEach((b) => (b.onclick = () => por(b.dataset.v)))
+      por(matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
+    </script>
+  </body>
+</html>
