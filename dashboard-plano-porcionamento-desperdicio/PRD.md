@@ -326,6 +326,9 @@ Detalhe e confirmações em `docs/conceito.md` §5.
 - [x] Rendimento por item (15/12/2026, gia dev, rede, jan–dez/2026): Filé mignon 61,2 nobre, 22,5
       secundário, 6,4 subproduto e 9,9 de perda, os mesmos percentuais do Plano Consolidado na tela
       cheia; sem rolagem lateral em 1440, 1280, 1024, 900, 820, 768, 640 e 390 px; claro e escuro.
+- [x] Barra de filtros no tablet em pé (15/12/2026): Plano e Lojas numa linha, Período e Consultar
+      na outra, as duas na largura toda, antes e depois de consultar (820, 768, 700 e 640 px); sem
+      mudança em 1440, 1280, 1024, 900, 639 e 390 px.
 - [ ] Na homologação: a mesma conferência de números com uma loja e com a rede.
 
 ## 8. Fora de escopo

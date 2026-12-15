@@ -148,7 +148,7 @@ export function FiltrosBar({
 
   const botao = (
     <Button
-      className={cn(altura, compacto && 'w-full sm:w-auto')}
+      className={cn(altura, compacto && 'w-full')}
       onClick={consultarERecolher}
       loading={consultando}
       disabled={semAlteracao && !consultando}
@@ -165,7 +165,7 @@ export function FiltrosBar({
           tabIndex={0}
           className={cn(
             'inline-flex rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-            compacto && 'w-full sm:w-auto'
+            compacto && 'w-full'
           )}
         >
           {botao}
@@ -227,11 +227,19 @@ export function FiltrosBar({
             className
           )}
         >
-          <div className="flex w-full flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
-            <div className="w-full">{seletorPlano}</div>
-            <div className="min-w-0 sm:w-0 sm:min-w-40 sm:flex-1">{seletorLojas}</div>
-            {seletorPeriodo(false)}
-            <div className="sm:shrink-0">{consultar}</div>
+          {/* No tablet em pé, duas linhas cheias (padrão 19): Plano e Lojas / Período e Consultar.
+              O período de/até (~435 px) não cabe ao lado das lojas e do botão. O Consultar ocupa
+              o resto da linha e, se a área for estreita demais (menu do portal aberto), desce
+              com a largura toda. */}
+          <div className="flex w-full flex-col gap-3">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <div className="min-w-0 sm:shrink-0">{seletorPlano}</div>
+              <div className="min-w-0 sm:w-0 sm:min-w-40 sm:flex-1">{seletorLojas}</div>
+            </div>
+            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+              {seletorPeriodo(false)}
+              <div className="sm:min-w-32 sm:flex-1">{consultar}</div>
+            </div>
           </div>
         </ListHeader>
       </div>
