@@ -535,3 +535,29 @@ linhas viravam dois riscos colados.
 
 Feito em `src/components/graficos/NumeroComLinha.tsx`. O `LinhasNoTempo` saiu do módulo: só este
 cartão usava.
+
+## 20. Desperdício mês a mês, em coluna dividida (15/12/2026)
+
+Pergunta do usuário: “tem um gráfico melhor para desperdício mês a mês”. Propostas com dados reais em
+`docs/artefatos/desperdicio-mes-a-mes-propostas.html`. **Escolha (15/12/2026): B — Coluna dividida,
+com o fora da curva à parte.**
+
+Dois lançamentos de 2025 puxavam a escala e achatavam os outros meses: 46.859 de Camarão 36/40 na
+03.CB JK em março (R$ 2,9 mi) e 18.036 de Filé de salmão na 33.CB ELDORADO em maio (R$ 902 mil). Nas
+mesmas lojas, de janeiro a novembro, a variação é de −45,1% com eles e de −7,3% sem os meses fora da
+curva.
+
+| #   | Regra                                                                                                                            |
+| --- | -------------------------------------------------------------------------------------------------------------------------------- |
+| DM1 | Fora da curva = a regra da Validações (§14): mês acima de 3× a mediana dos meses da loja, com 4 meses ou mais                    |
+| DM2 | A mediana é a de cada janela: os meses do período para o período, os da comparação para a comparação                             |
+| DM3 | Coluna = R$ de todas as lojas do mês: mês normal embaixo, fora da curva em cima, listrado                                        |
+| DM4 | Variação = R$ das lojas com os dois meses normais no mês ÷ R$ delas no mês comparado − 1, em número inteiro e sem verde/vermelho |
+| DM5 | Mês corrente = “parcial”, sem variação, como no Kg liberado (§16)                                                                |
+
+**Em aberto:** a seta do **Valor desperdiçado** (e a do Por loja, por mês) ainda conta os meses fora
+da curva. Com período menor que 4 meses, a regra não separa nada e o lançamento errado volta à conta.
+
+Feito em `src/visao-geral.ts` (`curvaPorMes`), `src/validacoes.ts` (`curvaDaLoja`, a mesma conta do
+mapa) e `src/components/graficos/ColunaDividida.tsx`, que passou a servir ao Kg liberado e ao
+desperdício. O handler não mudou.

@@ -41,6 +41,12 @@ Primeira versão: migração do painel **Plano de Porcionamento e Desperdícios*
   lojas), o melhor e o pior mês, e a linha dos meses numa escala perto dos valores, escrita na
   legenda. O mês em andamento sai com o ponto vazado. Na tela cheia, o percentual aparece escrito em
   cada mês. Sem mudança nos handlers.
+- **Desperdício mês a mês: coluna dividida** (15/12/2026, proposta B de
+  `docs/artefatos/desperdicio-mes-a-mes-propostas.html`): no lugar das colunas lado a lado, uma
+  coluna por mês com as lojas em mês normal embaixo e, listradas em cima, as lojas com o mês fora da
+  curva (a regra da Validações), o total em R$ mil e a variação escritos. A variação é das mesmas
+  lojas, sem os meses fora da curva dos dois lados. O `ColunaDividida` passou a servir aos dois
+  planos. Sem mudança nos handlers; a seta do topo continua com todos os lançamentos.
 - **A variação ignora o mês em andamento** (15/12/2026, decisão do usuário): as setas dos números do
   topo, nos dois planos, e a do cartão Aproveitamento, mês a mês comparam só os meses já terminados
   com os correspondentes a eles; contra um mês inteiro, o mês corrente parecia uma queda. Os números

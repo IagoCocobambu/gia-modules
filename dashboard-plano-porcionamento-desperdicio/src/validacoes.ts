@@ -215,6 +215,17 @@ function mediana(v: number[]): number {
 }
 
 /**
+ * A mediana dos meses de uma loja e o limite do "Mês fora da curva" (`FATOR_DO_MES` × a mediana);
+ * `null` com menos de `MESES_PARA_A_MEDIANA` meses ou mediana zerada. A mesma conta vale no mapa e
+ * no Desperdício mês a mês da Visão geral.
+ */
+export function curvaDaLoja(valores: number[]): { mediana: number; limite: number } | null {
+  if (valores.length < MESES_PARA_A_MEDIANA) return null
+  const med = mediana(valores)
+  return med > 0 ? { mediana: med, limite: FATOR_DO_MES * med } : null
+}
+
+/**
  * O mapa: uma linha por mês e loja com plano no período (ou que devia ter), do mês mais recente
  * para o mais antigo e, no mês, quem tem mais a conferir primeiro. `mesAtual` (AAAAMM) corta o
  * "Mês sem plano": mês que ainda não chegou não conta.
@@ -244,11 +255,11 @@ export function linhasDoMapa(
 
   if (resp.plano === 'desperdicio')
     for (const [loja, meses] of porLoja) {
-      if (meses.length < MESES_PARA_A_MEDIANA) continue
-      const med = mediana(meses.map((m) => m.valor))
-      if (med <= 0) continue
+      const curva = curvaDaLoja(meses.map((m) => m.valor))
+      if (!curva) continue
+      const med = curva.mediana
       for (const m of meses)
-        if (m.valor > FATOR_DO_MES * med)
+        if (m.valor > curva.limite)
           linha(m.mes, loja).casos.push({
             regra: 'mesForaDaCurva',
             item: '',

@@ -122,6 +122,10 @@ entre as lojas com plano também no mês da comparação e as que não tinham; o
 mesmas lojas liberaram na comparação. O total e a variação das mesmas lojas ficam escritos em cada
 mês, também no celular (barras deitadas). O mês em andamento sai como “parcial”, sem variação.
 
+**Desperdício mês a mês** (15/12/2026, conceito §20, proposta B): uma coluna por mês, com as lojas em
+mês normal embaixo e, listradas, as com o mês fora da curva (a regra da Validações). O total e a
+variação das mesmas lojas, sem os meses fora da curva, ficam escritos em cada mês.
+
 **Rendimento por item** (15/12/2026, conceito §17, proposta A): de cada 100 kg liberados do item,
 quantos viraram Nobre, Secundário e Subproduto e quantos se perderam. A faixa vai sempre até 100 e os
 quatro números ficam escritos, no computador em colunas e no celular embaixo da faixa. Na página, os
@@ -447,3 +451,9 @@ O cartão passou das duas linhas na escala do 0% para o número com linha (propo
 
 As setas dos números do topo (e a do Aproveitamento, mês a mês) passaram a comparar só os meses já
 terminados (conceito §11, VG1). O número de cada cartão não muda.
+
+### 2026-12-15 — Desperdício mês a mês
+
+O cartão passou das colunas lado a lado para a coluna dividida, com os meses fora da curva à parte
+(proposta B de `docs/artefatos/desperdicio-mes-a-mes-propostas.html`, conceito §20). Em aberto: a
+seta do Valor desperdiçado, no topo, ainda inclui esses meses.

@@ -248,6 +248,25 @@ porciona: quem só trabalha itens baratos pareceria barata sem ser.
   o aproveitamento **fora de 0–100%** e a que não tem preço. Elas ficam no fim da tabela do cartão
   expandido, com o motivo na coluna **No gráfico**.
 
+## Desperdício mês a mês
+
+Cada mês é uma coluna, com o **total do mês** escrito em cima, em R$ mil. A coluna tem duas partes,
+para um lançamento errado não parecer desperdício da rede inteira:
+
+- **Embaixo, o azul cheio**: as lojas em **mês normal**.
+- **Em cima, o listrado**: as lojas com o **mês fora da curva**, acima de 3× a mediana dos meses
+  dela no período. É a regra da aba **Validações** e costuma ser lançamento a conferir. Precisa de
+  4 meses ou mais com desperdício: num período menor, nada aparece listrado.
+- **O %** embaixo do mês compara com o mês correspondente do ano anterior (ou do período anterior,
+  conforme o **Comparar com**). Entram só as lojas com os **dois meses normais**. Conta: R$ dessas
+  lojas no mês ÷ R$ delas no mês da comparação − 1.
+- O **mês em andamento** sai apagado e com **parcial** no lugar do %. Um **—** quer dizer que não
+  há o que comparar.
+
+A seta do **Valor desperdiçado**, no topo, conta **todos** os lançamentos, também os fora da curva.
+Por isso ela pode ser bem diferente dos % do gráfico. Para ver quais são as lojas e os meses, abra a
+aba **Validações**; com o mouse sobre a coluna, aparecem as três maiores do mês.
+
 ## Desperdícios
 
 - **Valor** = quantidade jogada fora × custo da unidade, em **todas as categorias**
@@ -570,6 +589,10 @@ casos** abre a lista, item a item. A vista **Cadastro** mostra um cartão por it
         {
           q: 'Por que o Preço real do Kg de uma loja no cartão é diferente do que vejo nas outras tabelas?',
           a: 'O cartão **Preço real do Kg por loja** deixa de fora os preços de compra **fora da curva** (provável erro de digitação), para a comparação ser justa. O número do topo, as outras tabelas e as outras abas mostram o plano **como foi lançado**. A aba **Validações** lista esses preços, para a loja corrigir.',
+        },
+        {
+          q: 'Por que a seta do Valor desperdiçado não combina com os % do Desperdício mês a mês?',
+          a: 'A seta do topo conta **todos** os lançamentos. O gráfico compara só as lojas com o mês **dentro da curva** nos dois anos. Um lançamento muito alto (provável erro de digitação) no ano anterior faz a seta mostrar uma queda grande que as outras lojas não tiveram. O listrado do gráfico e a aba **Validações** mostram onde conferir.',
         },
         {
           q: 'Apareceu uma mensagem de erro. O que faço?',

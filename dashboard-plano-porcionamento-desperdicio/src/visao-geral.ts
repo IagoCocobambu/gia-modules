@@ -9,6 +9,7 @@
 //   - os percentuais seguem R1 (Σ Kg ÷ Σ liberado) e o preço, R2.
 import { MINIMO_DO_VOLUME } from './comparativos'
 import { mesesDoPeriodo, percentual, SOMAS_ZERO } from './helpers'
+import { curvaDaLoja } from './validacoes'
 import type {
   ItemDoDesperdicio,
   LojaItemPorcionamento,
@@ -260,12 +261,73 @@ export function aproveitamentoPorLoja(r: ResumoPorcionamento, item: string): Apr
 
 // ── Desperdício ───────────────────────────────────────────────────────────
 
+export interface MesNaCurva {
+  /** As lojas com o mês fora da curva (a regra da aba Validações), da maior para a menor. */
+  fora: Array<{ loja: number; valor: number }>
+  /** R$ das demais lojas no mês. */
+  normal: number
+  /** Só as lojas com o mês dentro da curva aqui E no mês da comparação. */
+  mesmas: number
+  mesmasAtual: number
+  mesmasAnterior: number
+}
+
+/**
+ * Separa, em cada mês, as lojas com o mês fora da curva. A mediana é a dos meses da loja em cada
+ * janela (período e comparação), como na Validações: lá a regra também é da consulta.
+ */
+function mesesNaCurva(
+  lojaMes: VisaoGeralDesperdicio['lojaMes'],
+  meses: number[],
+  comparacao: number[]
+): MesNaCurva[] {
+  const daJanela = (janela: number[]) => {
+    const indice = new Map(janela.map((m, i) => [m, i]))
+    const porLoja = new Map<number, Map<number, number>>()
+    for (const l of lojaMes) {
+      const i = indice.get(l.mes)
+      if (i === undefined) continue
+      porLoja.set(l.loja, (porLoja.get(l.loja) ?? new Map<number, number>()).set(i, l.valor))
+    }
+    return new Map(
+      [...porLoja].map(([loja, valores]) => [
+        loja,
+        { valores, limite: curvaDaLoja([...valores.values()])?.limite ?? Infinity },
+      ])
+    )
+  }
+  const atual = daJanela(meses)
+  const anterior = daJanela(comparacao)
+  return meses.map((_, i) => {
+    const m: MesNaCurva = { fora: [], normal: 0, mesmas: 0, mesmasAtual: 0, mesmasAnterior: 0 }
+    for (const [loja, { valores, limite }] of atual) {
+      const valor = valores.get(i)
+      if (valor === undefined) continue
+      if (valor > limite) {
+        m.fora.push({ loja, valor })
+        continue
+      }
+      m.normal += valor
+      const comp = anterior.get(loja)
+      const par = comp?.valores.get(i)
+      if (!comp || par === undefined || par > comp.limite) continue
+      m.mesmas += 1
+      m.mesmasAtual += valor
+      m.mesmasAnterior += par
+    }
+    m.fora.sort((a, b) => b.valor - a.valor)
+    return m
+  })
+}
+
 export interface ResumoDesperdicio extends MesesDaVariacao {
   meses: number[]
   mesesComparacao: number[]
   porMes: number[]
   porMesComparacao: number[]
   lojasPorMes: number[]
+  /** O mês a mês sem as lojas com o mês fora da curva (conceito §20), um por mês do período. */
+  curvaPorMes: MesNaCurva[]
   valor: number
   lojaMesNoPeriodo: number
   lojas: number
@@ -351,6 +413,7 @@ export function resumirDesperdicio(d: VisaoGeralDesperdicio, mesAtual: number): 
     porMes,
     porMesComparacao,
     lojasPorMes,
+    curvaPorMes: mesesNaCurva(d.lojaMes, meses, comparacao),
     valor,
     lojaMesNoPeriodo,
     lojas: porLoja.size,

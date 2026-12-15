@@ -62,7 +62,7 @@ import { BarrasEmpilhadas } from './graficos/BarrasEmpilhadas'
 import { BarrasRanking, type ItemRanking } from './graficos/BarrasRanking'
 import { CartaoKpi } from './graficos/CartaoKpi'
 import { ColunaDividida, type MesDividido } from './graficos/ColunaDividida'
-import { ColunasAgrupadas, LegendaDeSeries } from './graficos/ColunasAgrupadas'
+import { LegendaDeSeries } from './graficos/ColunasAgrupadas'
 import { DesvioDoEsperado, type ItemDesvio } from './graficos/DesvioDoEsperado'
 import { FaixaDeCem, type ItemDaFaixa, type SerieDaFaixa } from './graficos/FaixaDeCem'
 import { NumeroComLinha } from './graficos/NumeroComLinha'
@@ -531,16 +531,31 @@ function VisaoPorcionamento({
   // Kg liberado de cada mês, com as mesmas lojas da variação separadas das demais.
   const liberadoPorMes = useMemo<MesDividido[]>(() => {
     const rotulo = rotuladorDeMes(r.meses)
-    return r.meses.map((mes, k) => ({
-      rotulo: rotulo(mes),
-      total: r.porMes[k].liberado,
-      mesmas: r.mesmasPorMes[k].atual,
-      mesmasAnterior: r.mesmasPorMes[k].anterior,
-      parcial: !r.terminados[k],
-      lojas: r.lojasPorMes[k],
-      lojasMesmas: r.mesmasPorMes[k].lojas,
-      rotuloComparacao: mesCurto(r.mesesComparacao[k]),
-    }))
+    const kg = (v: number) => `${Math.round(v).toLocaleString('pt-BR')} Kg`
+    return r.meses.map((mes, k) => {
+      const total = r.porMes[k].liberado
+      const { atual, anterior, lojas: mesmas } = r.mesmasPorMes[k]
+      const lojas = r.lojasPorMes[k]
+      const comp = mesCurto(r.mesesComparacao[k])
+      return {
+        rotulo: rotulo(mes),
+        total,
+        base: atual,
+        risco: anterior > 0 ? anterior : null,
+        variacao: variacao(atual, anterior),
+        parcial: !r.terminados[k],
+        linhas: [
+          { rotulo: 'Total', valor: kg(total) },
+          { marca: 'base', rotulo: 'Mesmas lojas', valor: kg(atual) },
+          { marca: 'topo', rotulo: 'Outras lojas', valor: kg(total - atual) },
+          { marca: 'risco', rotulo: `Mesmas em ${comp}`, valor: mesmas > 0 ? kg(anterior) : '—' },
+        ],
+        nota:
+          lojas === 0
+            ? 'Nenhuma loja com plano no mês.'
+            : `${lojas} ${lojas === 1 ? 'loja' : 'lojas'} com plano no mês, ${mesmas} também em ${comp}. A variação é só delas.`,
+      }
+    })
   }, [r])
 
   // Preço real do Kg de cada loja contra o esperado (`src/preco-esperado.ts`).
@@ -766,17 +781,18 @@ function VisaoPorcionamento({
                 nomes={
                   modo === 'ano'
                     ? {
-                        mesmas: 'Com plano nos dois anos',
-                        novas: 'Sem plano no ano anterior',
+                        base: 'Com plano nos dois anos',
+                        topo: 'Sem plano no ano anterior',
                         risco: 'As mesmas lojas no ano anterior',
                       }
                     : {
-                        mesmas: 'Com plano nos dois períodos',
-                        novas: 'Sem plano no período anterior',
+                        base: 'Com plano nos dois períodos',
+                        topo: 'Sem plano no período anterior',
                         risco: 'As mesmas lojas no período anterior',
                       }
                 }
-                formatarValor={(v) => `${Math.round(v).toLocaleString('pt-BR')} Kg`}
+                medida="kg"
+                notaDaVariacao="só nas mesmas lojas"
                 altura={cheia ? 200 : 240}
               />
             )}
@@ -1012,6 +1028,41 @@ function VisaoDesperdicio({
   const r = useMemo(() => resumirDesperdicio(d, mesAtualChave()), [d])
   const [porLoja, setPorLoja] = useState<PorLoja>('mes')
 
+  // Desperdício de cada mês, com as lojas com o mês fora da curva separadas (conceito §20).
+  const perdaPorMes = useMemo<MesDividido[]>(() => {
+    const rotulo = rotuladorDeMes(r.meses)
+    return r.meses.map((mes, k) => {
+      const c = r.curvaPorMes[k]
+      const total = r.porMes[k]
+      const maiores = c.fora.slice(0, 3)
+      return {
+        rotulo: rotulo(mes),
+        total,
+        base: c.normal,
+        risco: null,
+        variacao: variacao(c.mesmasAtual, c.mesmasAnterior),
+        parcial: !r.terminados[k],
+        linhas: [
+          { rotulo: 'Total', valor: moedaCurta(total) },
+          { marca: 'base', rotulo: 'Mês normal', valor: moedaCurta(c.normal) },
+          {
+            marca: 'topo',
+            rotulo: `Fora da curva (${c.fora.length})`,
+            valor: moedaCurta(total - c.normal),
+          },
+          ...maiores.map((l) => ({
+            rotulo: nomeDaLoja(mapaDeLojas, l.loja),
+            valor: moedaCurta(l.valor),
+          })),
+        ],
+        nota:
+          r.lojasPorMes[k] === 0
+            ? 'Nenhuma loja com desperdício no mês.'
+            : `Variação contra ${mesCurto(r.mesesComparacao[k])}: ${c.mesmas} ${c.mesmas === 1 ? 'loja' : 'lojas'} com os dois meses normais.`,
+      }
+    })
+  }, [r, mapaDeLojas])
+
   if (r.lojaMesNoPeriodo === 0) return <SemDado plano="desperdícios" consulta={consulta} />
 
   const {
@@ -1022,7 +1073,6 @@ function VisaoDesperdicio({
     semVariacao,
     temVariacao,
   } = textosDaComparacao(modo, r)
-  const rotulo = rotuladorDeMes(r.meses)
   const comp = { rotuloVariacao, semVariacao }
   const textoComp = `${rotuloVariacao}${periodoComp ? ` (${periodoComp})` : ''}`
   const seta = (texto: string) => (temVariacao ? texto : `${emAndamento}.`)
@@ -1198,36 +1248,17 @@ function VisaoDesperdicio({
         <div className="grid grid-cols-1 gap-3 @4xl:grid-cols-2">
           <CartaoPainel
             titulo="Desperdício mês a mês"
-            descricao={`O valor jogado fora pelas lojas escolhidas em cada mês, ao lado do mesmo mês ${nomeComp}.`}
+            descricao={`O valor jogado fora em cada mês. O listrado são as lojas com o mês fora da curva, a conferir; o % compara com o mês correspondente ${nomeComp}, sem elas.`}
             compacto={compacto}
             grafico={(cheia) => (
-              <>
-                <LegendaDeSeries
-                  series={[
-                    { id: 'comp', nome: nomeComp.replace(/^do /, 'Mês do '), cor: COR.apagada },
-                    { id: 'atual', nome: 'Período', cor: COR.serie },
-                  ]}
-                />
-                <ColunasAgrupadas
-                  meses={r.meses.map((m, k) => ({
-                    rotulo: rotulo(m),
-                    noPeriodo: false,
-                    lojas: r.lojasPorMes[k],
-                  }))}
-                  series={[
-                    {
-                      id: 'comp',
-                      nome: nomeComp.replace(/^do /, 'Mês do '),
-                      cor: COR.apagada,
-                      valores: r.porMesComparacao.map((v) => (v > 0 ? v : null)),
-                    },
-                    { id: 'atual', nome: 'Período', cor: COR.serie, valores: r.porMes },
-                  ]}
-                  formatarEixo={moedaCurta}
-                  formatarValor={(v) => (v === null ? '—' : formatMoeda(v))}
-                  altura={cheia ? 180 : 240}
-                />
-              </>
+              <ColunaDividida
+                meses={perdaPorMes}
+                nomes={{ base: 'Lojas em mês normal', topo: 'Lojas com o mês fora da curva' }}
+                listrada
+                medida="reais"
+                notaDaVariacao="nas mesmas lojas, sem os meses fora da curva"
+                altura={cheia ? 200 : 240}
+              />
             )}
             tabela={tabela('individual')}
           />
