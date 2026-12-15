@@ -97,8 +97,10 @@ No formato do Superset (pedido do usuário em 14/12/2026, para comparar os dados
 
 ### RF-4: Tabela
 
-Conta e Item em duas colunas fixas, uma linha por item, o nome da conta só na 1ª linha dela e
-sem linha de total da conta (formato do Superset, 14/12/2026), busca no nome do item e da conta, dica em cada título com o que mostra e a conta (padrão 25),
+Cada conta é uma linha que abre e fecha, com os itens dela dentro (pedido do usuário, 15/12/2026,
+conceito §24; antes, Conta e Item em duas colunas). Começam fechadas; abrem na seta, na linha, no
+Abrir todas e sozinhas na busca. A conta traz a soma dos itens (no desperdício, só o valor). Busca no
+nome do item e da conta, dica em cada título com o que mostra e a conta (padrão 25),
 tudo alinhado à esquerda (padrão 21). Desde 14/12/2026 a tabela abre na **tela cheia** de um cartão da
 Visão geral (RF-6), não mais nas abas de baixo.
 
@@ -335,6 +337,10 @@ Detalhe e confirmações em `docs/conceito.md` §5.
 - [x] Barra de filtros no tablet em pé (15/12/2026): Plano e Lojas numa linha, Período e Consultar
       na outra, as duas na largura toda, antes e depois de consultar (820, 768, 700 e 640 px); sem
       mudança em 1440, 1280, 1024, 900, 639 e 390 px.
+- [x] Contas que abrem e fecham nas tabelas da tela cheia (15/12/2026, gia dev, rede, jan–dez/2026):
+      1 PROTEÍNAS = soma dos seus 119 itens em jan e fev; as 9 contas somam os R$ 618 mil de
+      janeiro do gráfico; Abrir todas = 410 itens + 9 contas; Excel com as contas fechadas leva todos
+      os itens. Plano Comparativo com a rede: abre uma conta em ~1 s.
 - [ ] Na homologação: a mesma conferência de números com uma loja e com a rede.
 
 ## 8. Fora de escopo

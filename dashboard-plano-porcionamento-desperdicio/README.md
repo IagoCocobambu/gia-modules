@@ -35,7 +35,7 @@ npm run pack           # gia pack — gera o .tgz (+ Edge Functions dos handlers
   vista Cadastro.
 - `src/components/AbaVisaoGeral.tsx` (+ `src/visao-geral.ts`, as contas) — números e cartões; cada
   cartão abre em tela cheia com `TabelaDaVisao.tsx` ou `TabelaPlana.tsx`.
-- `src/components/TabelaPorConta.tsx` — a tabela por conta e item (formato do Superset) sobre o `DataReport`.
+- `src/components/TabelaPorConta.tsx` — a tabela por conta e item (cada conta abre e fecha) sobre o `DataReport`.
 - `src/colunas.ts` — as colunas de cada visão; `src/helpers.ts` — contas e textos das dicas
   (os mesmos da FAQ).
 - `src/exportar.ts` — o Excel de cada aba.

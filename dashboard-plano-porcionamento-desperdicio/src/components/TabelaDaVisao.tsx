@@ -10,6 +10,8 @@ import {
   colunasPorcionamentoComparativo,
   colunasPorcionamentoConsolidado,
   colunasPorcionamentoIndividual,
+  contaDoDesperdicio,
+  contaDoPorcionamento,
   itensDoDesperdicio,
   itensDoPorcionamento,
   ordemDoPlano,
@@ -60,6 +62,10 @@ type Props = {
   | { plano: 'porcionamento'; visao: VisaoPorcionamento }
   | { plano: 'desperdicio'; visao: VisaoDesperdicio }
 )
+
+// Fora do componente, para a tabela não refazer as linhas a cada desenho.
+const contaDe = (i: { conta: string }) => i.conta
+const nomeDe = (i: { item: string }) => i.item
 
 /** Uma linha do BD Porcionamento (lista plana, sem árvore). */
 interface LinhaBase extends LinhaPorcionamento {
@@ -261,9 +267,10 @@ export function TabelaDaVisao(props: Props) {
     return (
       <TabelaPorConta<ItemPorcionamento>
         itens={porcItens}
-        contaDe={(i) => i.conta}
-        nomeDe={(i) => i.item}
-        idDe={(i) => i.item}
+        contaDe={contaDe}
+        nomeDe={nomeDe}
+        idDe={nomeDe}
+        somarConta={contaDoPorcionamento}
         colunas={colunasPorc}
         titulo={nomeAba}
         subtitulo={subtitulo}
@@ -277,9 +284,10 @@ export function TabelaDaVisao(props: Props) {
   return (
     <TabelaPorConta<ItemDesperdicio>
       itens={despItens}
-      contaDe={(i) => i.conta}
-      nomeDe={(i) => i.item}
-      idDe={(i) => i.item}
+      contaDe={contaDe}
+      nomeDe={nomeDe}
+      idDe={nomeDe}
+      somarConta={contaDoDesperdicio}
       colunas={colunasDesp}
       titulo={nomeAba}
       subtitulo={subtitulo}
@@ -287,7 +295,7 @@ export function TabelaDaVisao(props: Props) {
       vazio={semDado}
       onExportar={(itens) => exportar(itens, colunasDesp)}
       preencher={preencher}
-      largura={280}
+      largura={320}
     />
   )
 }

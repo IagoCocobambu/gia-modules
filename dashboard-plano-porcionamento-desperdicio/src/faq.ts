@@ -130,10 +130,22 @@ item ocupa três linhas, com **Sec.** para secundário e **Sub.** para subprodut
 
 ## Contas e itens
 
-As tabelas da tela cheia têm uma linha por **item**, com a **Conta** (1 CARNES, 2 PEIXES…) e o **Item** nas
-duas primeiras colunas, que ficam paradas quando você rola para o lado. O nome da conta aparece
-na primeira linha dela, e os itens seguem na ordem do plano. Não há linha de total da conta. A
-busca da tabela procura no nome do item e da conta.
+Nas tabelas da tela cheia, cada **conta** do plano (1 PROTEÍNAS, 2 CALDAS…) é uma linha que abre e
+fecha, com os **itens** dela dentro. As contas começam fechadas: clique na linha (ou na seta) para
+abrir uma, ou em **Abrir todas** para ver todos os itens. A coluna Conta / item fica parada quando
+você rola para o lado, e a conta aberta fica no alto enquanto os itens dela rolam.
+
+A linha da conta mostra a **conta inteira**, mesmo durante uma busca:
+
+- **Porcionamento**: os Kg somados; os percentuais e os preços são calculados sobre essas somas (não
+  é a média dos itens).
+- **Desperdícios**: só o **Valor** em reais. A quantidade, o custo, a menor e a maior perda são de
+  cada item e ficam com um traço (—) na conta, porque os itens têm medidas diferentes (kg, litro,
+  unidade).
+
+A **busca** procura no nome da conta e do item, e abre sozinha as contas que têm o que você procura.
+Os **filtros por coluna** olham só as linhas que estão à vista: use **Abrir todas** antes de filtrar
+os itens. O **BD Porcionamento** continua uma lista, com uma linha por loja, mês e item.
       `,
     },
     {
@@ -561,7 +573,7 @@ está em entrega aparece enquanto o plano não chega.
 
 O botão **Exportar** da barra da tabela, na tela cheia de cada cartão, baixa a tabela em Excel: uma linha por item, com a
 conta numa coluna (para filtrar e somar no Excel) e as mesmas colunas da tela. Ele leva os
-itens da **busca** da tabela. No **BD Porcionamento**,
+itens da **busca** da tabela, também os das contas fechadas. No **BD Porcionamento**,
 leva as linhas que os filtros da tabela deixam. O Excel sai com a mesma permissão de ver a
 tela.
 

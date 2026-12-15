@@ -41,6 +41,10 @@ Primeira versão: migração do painel **Plano de Porcionamento e Desperdícios*
   lojas), o melhor e o pior mês, e a linha dos meses numa escala perto dos valores, escrita na
   legenda. O mês em andamento sai com o ponto vazado. Na tela cheia, o percentual aparece escrito em
   cada mês. Sem mudança nos handlers.
+- **Tabelas da tela cheia: a conta abre e fecha** (15/12/2026, pedido do usuário): cada conta do plano
+  é uma linha com os itens dentro, com a soma deles (no desperdício, só o valor), no lugar das duas
+  colunas Conta e Item. Botão Abrir todas / Fechar todas; a busca abre sozinha. O Excel não muda. Sem
+  mudança nos handlers.
 - **Desperdício mês a mês: coluna dividida** (15/12/2026, proposta B de
   `docs/artefatos/desperdicio-mes-a-mes-propostas.html`): no lugar das colunas lado a lado, uma
   coluna por mês com as lojas em mês normal embaixo e, listradas em cima, as lojas com o mês fora da

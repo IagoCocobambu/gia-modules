@@ -54,6 +54,19 @@ export function itensDoPorcionamento(
   return [...mapa.values()].sort(ordemDoPlano)
 }
 
+/** Os itens de uma conta somados: os Kg se somam e os percentuais e preços saem das somas. */
+export function contaDoPorcionamento(itens: ItemPorcionamento[]): ItemPorcionamento {
+  const por = new Map<number, SomasPorcionamento>()
+  for (const i of itens)
+    for (const [k, s] of i.por) por.set(k, somar([por.get(k) ?? SOMAS_ZERO, s]))
+  return {
+    conta: itens[0].conta,
+    item: itens[0].conta,
+    somas: somar(itens.map((i) => i.somas)),
+    por,
+  }
+}
+
 /** Conta e item pela numeração do plano (`1.2` antes de `1.10`). */
 export function ordemDoPlano(
   a: { conta: string; item: string },
@@ -221,6 +234,27 @@ export function itensDoDesperdicio(
   return [...mapa.values()].sort(ordemDoPlano)
 }
 
+/**
+ * Os itens de uma conta somados. Só o valor (R$) se soma: a quantidade junta medidas diferentes
+ * (as colunas dela são `soNoItem`) e a menor e a maior perda por loja são de cada item.
+ */
+export function contaDoDesperdicio(itens: ItemDesperdicio[]): ItemDesperdicio {
+  const por = new Map<number, Desperdicio>()
+  for (const i of itens)
+    for (const [k, d] of i.por)
+      por.set(k, { quantidade: 0, valor: (por.get(k)?.valor ?? 0) + d.valor })
+  return {
+    conta: itens[0].conta,
+    item: itens[0].conta,
+    categoria: '',
+    medida: '',
+    quantidade: 0,
+    valor: valorDa(itens),
+    perdas: null,
+    por,
+  }
+}
+
 const td = TEXTO_DESPERDICIO
 const valorDa = (itens: ItemDesperdicio[]) => itens.reduce((s, i) => s + i.valor, 0)
 
@@ -231,6 +265,7 @@ const colunaMedida: Coluna<ItemDesperdicio> = {
   dica: td.medida.dica,
   formato: 'texto',
   item: (i) => i.medida,
+  soNoItem: true,
 }
 
 /** Plano Consolidado do desperdício: a ordem do Superset, com a categoria depois da medida. */
@@ -262,6 +297,7 @@ export function colunasDesperdicioConsolidado(
       dica: td.categoria.dica,
       formato: 'texto',
       item: (i) => i.categoria,
+      soNoItem: true,
     },
     perda('menor'),
     loja('lojaMenor'),
@@ -283,6 +319,7 @@ export function colunasDesperdicioConsolidado(
       dica: td.quantidade.dica,
       formato: 'qtd',
       item: (i) => i.quantidade,
+      soNoItem: true,
     },
   ]
 }
@@ -302,6 +339,7 @@ function colunasDoGrupo(
     grupo,
     formato: 'qtd',
     item: (i) => i.por.get(k)?.quantidade ?? null,
+    soNoItem: true,
   }
   const valor: Coluna<ItemDesperdicio> = {
     id: `${grupo.id}-valor`,
@@ -323,6 +361,7 @@ function colunasDoGrupo(
       const d = i.por.get(k)
       return d && d.quantidade > 0 ? d.valor / d.quantidade : null
     },
+    soNoItem: true,
   }
   const base = valorPrimeiro ? [valor, qtd] : [qtd, valor]
   return comCusto ? [...base, custo] : base
