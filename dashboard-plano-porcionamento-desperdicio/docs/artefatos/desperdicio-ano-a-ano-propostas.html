@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Desperdício ano a ano: propostas de gráfico</title>
+    <style>
+      :root {
+        --bg: oklch(0.965 0.005 250);
+        --sf: oklch(1 0 0);
+        --fg: oklch(0.18 0.02 250);
+        --mu: oklch(0.955 0.006 250);
+        --mf: oklch(0.5 0.02 250);
+        --bd: oklch(0.9 0.008 250);
+        --p: oklch(0.55 0.21 261);
+        --pf: oklch(0.99 0 0);
+        --su: oklch(0.5 0.14 150);
+        --de: oklch(0.55 0.21 25);
+        color-scheme: light;
+      }
+      :root[data-theme='dark'] {
+        --bg: oklch(0.13 0.015 250);
+        --sf: oklch(0.175 0.02 250);
+        --fg: oklch(0.96 0.005 250);
+        --mu: oklch(0.23 0.02 250);
+        --mf: oklch(0.7 0.02 250);
+        --bd: oklch(0.29 0.02 250);
+        --p: oklch(0.68 0.18 260);
+        --pf: oklch(0.15 0.02 250);
+        --su: oklch(0.74 0.16 150);
+        --de: oklch(0.72 0.17 25);
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+        font:
+          15px/1.5 system-ui,
+          -apple-system,
+          'Segoe UI',
+          Roboto,
+          sans-serif;
+      }
+      .w {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 28px 16px 64px;
+      }
+      h1 {
+        font-size: 24px;
+        line-height: 1.2;
+        margin: 0 0 6px;
+      }
+      h2 {
+        font-size: 17px;
+        margin: 0;
+      }
+      p {
+        margin: 0;
+      }
+      .m {
+        color: var(--mf);
+      }
+      .lead {
+        max-width: 85ch;
+        margin-bottom: 14px;
+        color: var(--mf);
+      }
+      .barra {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background: var(--bg);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 14px;
+        padding: 10px 0;
+        margin-bottom: 10px;
+      }
+      .seg {
+        display: inline-flex;
+        gap: 2px;
+        padding: 2px;
+        border: 1px solid var(--bd);
+        border-radius: 8px;
+        background: var(--sf);
+      }
+      .seg button {
+        font: inherit;
+        font-size: 13px;
+        border: 0;
+        background: none;
+        color: var(--mf);
+        padding: 4px 11px;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      .seg button[aria-pressed='true'] {
+        background: var(--fg);
+        color: var(--sf);
+        font-weight: 600;
+      }
+      .prop {
+        margin: 0 0 34px;
+      }
+      .tag {
+        font-size: 12px;
+        font-weight: 600;
+        padding: 1px 8px;
+        border-radius: 99px;
+        background: color-mix(in oklab, var(--p) 16%, transparent);
+        color: var(--p);
+        margin-left: 8px;
+        white-space: nowrap;
+      }
+      .what {
+        margin: 2px 0 10px;
+        max-width: 90ch;
+        color: var(--mf);
+      }
+      .dupla {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        align-items: flex-start;
+      }
+      .card {
+        background: var(--sf);
+        border: 1px solid var(--bd);
+        border-radius: 10px;
+        padding: 14px;
+        min-width: 0;
+      }
+      .card.g {
+        width: 640px;
+        max-width: 100%;
+      }
+      .card.c {
+        width: 358px;
+        max-width: 100%;
+      }
+      .card b.t {
+        font-size: 14px;
+      }
+      .card .d {
+        font-size: 12px;
+        color: var(--mf);
+        margin-bottom: 10px;
+      }
+      .leg {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2px 14px;
+        font-size: 12px;
+        color: var(--mf);
+        margin-top: 8px;
+      }
+      .pc {
+        margin-top: 8px;
+        font-size: 14px;
+        max-width: 100ch;
+      }
+      .num {
+        font-size: 28px;
+        font-weight: 700;
+        line-height: 1.1;
+      }
+      .su {
+        color: var(--su);
+      }
+      .de {
+        color: var(--de);
+      }
+      svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      svg text {
+        font-family: inherit;
+        paint-order: stroke;
+        stroke: var(--sf);
+        stroke-width: 3px;
+        stroke-linejoin: round;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 14px;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 7px 10px 7px 0;
+        border-top: 1px solid var(--bd);
+        vertical-align: top;
+      }
+      th {
+        font-size: 13px;
+        color: var(--mf);
+        font-weight: 600;
+        border: 0;
+      }
+      .rol {
+        overflow-x: auto;
+      }
+      @media (max-width: 700px) {
+        .card.g {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="w">
+      <h1>Desperdício ano a ano: 5 propostas</h1>
+      <p class="lead">
+        Dados reais do plano de desperdícios, 2025 contra 2026, todas as lojas. À esquerda, o cartão
+        na tela do computador; à direita, no celular.
+      </p>
+      <p class="pc" style="margin-bottom: 14px">
+        <b>O que distorce hoje:</b> o cartão mostra 2025 com doze meses (R$ 8,8 mi) e 2026 com onze,
+        porque dezembro de 2026 ainda não foi lançado. Além disso, duas lojas têm em 2025 um
+        lançamento que parece erro de digitação: 03.CB JK, R$ 2,9 mi de Camarão 36/40 em março, e
+        33.CB ELDORADO, R$ 902 mil de Filé de salmão em maio. Parece que o desperdício caiu
+        <b>30,6%</b>; nas mesmas lojas e nos mesmos meses, sem os meses fora da curva, caiu
+        <b>7,3%</b>. “Fora da curva” é a regra da aba Validações: mês acima de 3 vezes a mediana dos
+        meses da loja.
+      </p>
+      <div class="barra">
+        <span class="seg" id="tema"
+          ><button data-v="dark">Escuro</button><button data-v="light">Claro</button></span
+        >
+      </div>
+      <div id="corpo"></div>
+      <h2>Resumo</h2>
+      <div class="rol">
+        <table>
+          <thead>
+            <tr>
+              <th>Proposta</th>
+              <th>Responde</th>
+              <th>Total de cada ano</th>
+              <th>Com três anos ou mais</th>
+            </tr>
+          </thead>
+          <tbody id="res"></tbody>
+        </table>
+      </div>
+    </div>
+    <script>
+      // Jan a nov, os dois anos. mesmas = loja com plano no mês nos dois anos, sem mês fora da curva;
+      // fora = par em que um dos dois meses está fora da curva; outras = loja sem o mês no outro ano.
+      const D = {
+        hoje: [8827384, 6130458],
+        tot: [8279606, 6130458],
+        mesmas: [3553111, 3293183],
+        outras: [39958, 1379570],
+        fora: [4686538, 1457705],
+        s25: [
+          278795, 303421, 284546, 317559, 274527, 297640, 275542, 315007, 305169, 496419, 404486,
+        ],
+        s26: [
+          223206, 265621, 264442, 325279, 300557, 298574, 337401, 360088, 290884, 332076, 295055,
+        ],
+      }
+      const CT = [
+        ['Proteínas', 1974095, 1902311],
+        ['Sobremesas', 464820, 477104],
+        ['Caldas e molhos', 357714, 289597],
+        ['Hortifruti', 328110, 250817],
+        ['Guarnições', 235231, 185090],
+        ['Grãos e massas', 110347, 124389],
+        ['Leites e manteigas', 55495, 39064],
+        ['Pré-preparos', 21663, 20706],
+        ['Bebidas', 5635, 4104],
+      ]
+      const LJ = [
+        ['33.CB ELDORADO', 426056, 375143],
+        ['61.CB TAGUATINGA', 75028, 30986],
+        ['08.CB TERESINA', 92147, 51165],
+        ['31.CB OSASCO', 13060, 125051],
+        ['13.CB MARKET PLACE', 87880, 130502],
+        ['72.CB GRANJA VIANA', 32866, 64143],
+      ]
+      const M = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov']
+      const br = (v, n = 0) =>
+        v.toLocaleString('pt-BR', { minimumFractionDigits: n, maximumFractionDigits: n })
+      const rs = (v) => (Math.abs(v) >= 999500 ? br(v / 1e6, 1) + ' mi' : br(v / 1000) + ' mil')
+      const sg = (v) => (v > 0 ? '+' : '−') + rs(Math.abs(v))
+      const pct = (b, a, n = 0) => {
+        const v = (b / a - 1) * 100
+        return (v > 0 ? '+' : '−') + br(Math.abs(v), n) + '%'
+      }
+      const T = (x, y, t, o = {}) =>
+        `<text x="${x}" y="${y}" font-size="${o.s || 12}" text-anchor="${o.a || 'start'}" fill="var(--${o.c || 'mf'})" ${o.b ? 'font-weight="650"' : ''}>${t}</text>`
+      const L = (x1, y1, x2, y2, c = 'bd', e = '') =>
+        `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--${c})" ${e}/>`
+      const B = (x, y, w, h, cor) =>
+        `<rect x="${x}" y="${y}" width="${Math.max(1.5, w)}" height="${h}" rx="2.5" fill="${cor}"/>`
+      const svg = (w, h, c, a) =>
+        `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${a}"><defs><pattern id="hx" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="color-mix(in oklab, var(--mf) 14%, var(--sf))"/><rect width="2" height="6" fill="var(--mf)"/></pattern></defs>${c}</svg>`
+      const CINZA = 'color-mix(in oklab, var(--mf) 70%, var(--sf))'
+      const CLARA = 'color-mix(in oklab, var(--p) 42%, var(--sf))'
+      const HX =
+        'repeating-linear-gradient(45deg,var(--mf) 0 1.5px,color-mix(in oklab, var(--mf) 14%, var(--sf)) 1.5px 5px)'
+      const q = (cor) =>
+        `<span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${cor};margin-right:5px"></span>`
+      const leg = (...x) => `<div class="leg">${x.map((t) => `<span>${t}</span>`).join('')}</div>`
+      const topo = (t) =>
+        `<div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;margin-bottom:10px"><span class="num su">${pct(D.mesmas[1], D.mesmas[0], 1)}</span><span class="m" style="font-size:13px">${t}</span></div>`
+
+      const fH = (c) => {
+        const w = c ? 330 : 610,
+          x0 = c ? 44 : 84,
+          k = (w - x0 - 62) / D.hoje[0]
+        return svg(
+          w,
+          52,
+          D.hoje
+            .map(
+              (v, i) =>
+                T(0, 15 + i * 26, 2025 + i, { c: 'fg', b: 1 }) +
+                B(x0, 5 + i * 26, v * k, 13, 'var(--p)') +
+                T(x0 + v * k + 6, 16 + i * 26, rs(v))
+            )
+            .join(''),
+          'Desperdício de 2025 e 2026'
+        )
+      }
+
+      // A: do total de 2025 ao de 2026, uma linha por motivo.
+      const fA = (c) => {
+        const w = c ? 330 : 610,
+          x0 = c ? 0 : 218,
+          lh = c ? 42 : 34,
+          x1 = w - (c ? 0 : 66),
+          k = (x1 - x0) / D.tot[0]
+        const p1 = D.tot[0],
+          p2 = p1 + D.fora[1] - D.fora[0],
+          p3 = p2 + D.outras[1] - D.outras[0],
+          p4 = D.tot[1]
+        const ls = [
+          ['2025, jan a nov', 0, p1, rs(p1), CINZA, 1],
+          ['Meses fora da curva', p2, p1, sg(p2 - p1), 'url(#hx)'],
+          ['Lojas sem o mês em 2025', p2, p3, sg(p3 - p2), 'url(#hx)'],
+          ['Mesmas lojas', p4, p3, sg(p4 - p3), 'var(--su)', 1],
+          ['2026, jan a nov', 0, p4, rs(p4), 'var(--p)', 1],
+        ]
+        const pos = [p1, p2, p3, p4]
+        let s = ''
+        ls.forEach(([n, a, b, t, cor, f], i) => {
+          const y = i * lh,
+            by = c ? y + 20 : y + 7,
+            bh = c ? 13 : 18
+          if (i < 4)
+            s += L(
+              x0 + pos[i] * k,
+              by + bh,
+              x0 + pos[i] * k,
+              by + lh,
+              'mf',
+              'stroke-dasharray="2 2"'
+            )
+          s += T(0, c ? y + 14 : y + 21, n, { c: f ? 'fg' : 'mf', b: f, s: 13 })
+          s += B(x0 + a * k, by, (b - a) * k, bh, cor)
+          s += T(w, c ? y + 14 : y + 21, t, { a: 'end', c: 'fg', b: 1, s: 13 })
+        })
+        return (
+          topo('nas mesmas lojas, de jan a nov') +
+          svg(w, lh * 5, s, 'O que mudou do desperdício de 2025 para 2026') +
+          leg(
+            q('var(--su)') + 'desperdício que caiu de fato',
+            q(HX) + 'diferença que não é melhora nem piora'
+          )
+        )
+      }
+
+      // B: a barra de cada ano, dividida.
+      const fB = (c) => {
+        const w = c ? 330 : 610,
+          k = w / D.tot[0]
+        let s = ''
+        ;[0, 1].forEach((i) => {
+          const y = i * 74,
+            ps = [
+              [D.mesmas[i], i ? 'var(--p)' : CINZA],
+              [D.outras[i], CLARA],
+              [D.fora[i], 'url(#hx)'],
+            ]
+          s +=
+            T(0, y + 14, 2025 + i, { c: 'fg', b: 1, s: 14 }) +
+            T(44, y + 14, rs(D.tot[i]), { s: 13 })
+          let x = 0
+          ps.forEach(([v, cor]) => {
+            s += B(x, y + 22, v * k - 1, 20, cor)
+            if (v * k > 46) s += T(x, y + 58, rs(v), { c: 'fg', b: 1 })
+            x += v * k
+          })
+        })
+        return (
+          topo('nas mesmas lojas, de jan a nov') +
+          svg(w, 138, s, 'Desperdício de cada ano, dividido') +
+          leg(
+            q(CINZA) + q('var(--p)') + 'mesmas lojas nos dois anos',
+            q(CLARA) + 'lojas sem o mês no outro ano',
+            q(HX) + 'meses fora da curva'
+          )
+        )
+      }
+
+      // C: acumulado do ano, mesmas lojas.
+      const fC = (c) => {
+        const w = c ? 330 : 610,
+          h = 200,
+          l = 44,
+          r = 58,
+          ac = (a) => a.reduce((o, v) => [...o, (o.at(-1) || 0) + v], []),
+          a = ac(D.s25),
+          b = ac(D.s26),
+          hi = 4e6,
+          X = (i) => l + (i * (w - l - r)) / 10,
+          Y = (v) => 12 + ((hi - v) * (h - 36)) / hi,
+          P = (z) =>
+            z.map((v, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1)).join('')
+        let s = ''
+        for (let v = 0; v <= hi; v += 1e6)
+          s +=
+            L(l, Y(v), w - r, Y(v)) +
+            T(l - 6, Y(v) + 4, v ? br(v / 1e6) + ' mi' : '0', { a: 'end', s: 11 })
+        M.forEach((m, i) => {
+          if (!c || i % 2 === 0) s += T(X(i), h - 4, m, { a: 'middle', s: 11 })
+        })
+        s += `<path d="${P(a)}" fill="none" stroke="var(--mf)" stroke-width="1.8" stroke-dasharray="4 3"/><path d="${P(b)}" fill="none" stroke="var(--p)" stroke-width="2.4"/>`
+        s += `<circle cx="${X(10)}" cy="${Y(b[10])}" r="3.5" fill="var(--p)"/>`
+        s +=
+          T(X(10) + 7, Y(a[10]) - 1, br(a[10] / 1e6, 1) + ' mi') +
+          T(X(10) + 7, Y(b[10]) + 11, br(b[10] / 1e6, 1) + ' mi', { c: 'fg', b: 1 })
+        return (
+          topo('no acumulado, nas mesmas lojas') +
+          svg(w, h, s, 'Desperdício acumulado no ano') +
+          leg('<b style="color:var(--p)">━</b> 2026', '┅ 2025', 'sem os meses fora da curva')
+        )
+      }
+
+      const desvio = (c, ls, al) => {
+        const w = c ? 330 : 610,
+          lh = 27,
+          nx = c ? 124 : 150,
+          x0 = nx,
+          x1 = c ? 218 : 400,
+          mx = Math.max(...ls.map((l) => Math.abs(l[2] - l[1]))),
+          neg = Math.max(0, ...ls.map((l) => l[1] - l[2])),
+          ps = Math.max(0, ...ls.map((l) => l[2] - l[1])),
+          k = (x1 - x0) / (neg + ps),
+          z = x0 + neg * k
+        let s = L(z, 0, z, ls.length * lh, 'mf')
+        ls.forEach(([n, a, b], i) => {
+          const y = i * lh,
+            d = b - a
+          s += T(0, y + 18, n, { c: 'fg', s: c ? 12 : 13 })
+          s += B(
+            d < 0 ? z + d * k : z,
+            y + 7,
+            Math.abs(d) * k,
+            13,
+            d < 0 ? 'var(--su)' : 'var(--de)'
+          )
+          if (!c) s += T(522, y + 18, rs(a) + ' → ' + rs(b), { a: 'end' })
+          s += T(c ? 279 : 574, y + 18, c ? sg(d) : '', { a: 'end', c: 'fg', b: 1 })
+          s += T(w, y + 18, pct(b, a), { a: 'end', c: c ? 'mf' : 'fg', b: !c })
+        })
+        return svg(w, ls.length * lh + 2, s, al)
+      }
+      const fD = (c) =>
+        topo('nas mesmas lojas, de jan a nov') +
+        desvio(
+          c,
+          [...CT].sort((a, b) => a[2] - a[1] - (b[2] - b[1])),
+          'Diferença de desperdício por conta'
+        ) +
+        leg(
+          q('var(--su)') + 'desperdiçou menos',
+          q('var(--de)') + 'desperdiçou mais',
+          'mesmas lojas, sem os meses fora da curva'
+        )
+
+      const fE = (c) => {
+        const w = c ? 330 : 610,
+          k = w / 85
+        return (
+          svg(
+            w,
+            52,
+            T(0, 15, '53 lojas desperdiçaram menos', { c: 'fg', b: 1, s: c ? 11.5 : 14 }) +
+              T(w, 15, c ? '32 mais' : '32 desperdiçaram mais', {
+                a: 'end',
+                c: 'fg',
+                b: 1,
+                s: c ? 11.5 : 14,
+              }) +
+              B(0, 23, 53 * k - 1, 18, 'var(--su)') +
+              B(53 * k + 1, 23, 32 * k - 1, 18, 'var(--de)'),
+            'Lojas que desperdiçaram menos e mais que em 2025'
+          ) +
+          '<div class="d" style="margin:2px 0 4px">As três de cada lado que mais mudaram, em R$</div>' +
+          desvio(c, LJ, 'Lojas que mais mudaram') +
+          leg(
+            'mesmos meses nos dois anos, sem os fora da curva',
+            'na lista, só lojas com 6 meses ou mais para comparar'
+          )
+        )
+      }
+
+      const P = [
+        [
+          'Hoje',
+          'Como está',
+          'Duas barras com o total de cada ano. Sobra quase todo o cartão, e a comparação não é justa: doze meses contra onze.',
+          fH,
+        ],
+        [
+          'A',
+          'O que mudou de um ano para o outro',
+          'Sai do total de 2025, mostra cada motivo da diferença e chega ao total de 2026. Só o que é desperdício de verdade tem cor.',
+          fA,
+          'recomendada',
+          'É a única que explica por que o total caiu R$ 2,1 mi: os meses fora da curva tiraram R$ 3,2 mi, as lojas novas somaram R$ 1,3 mi, e a melhora de fato foi de R$ 260 mil.',
+          'Pede uma frase de leitura na primeira vez. Compara sempre dois anos.',
+          'Por que o total mudou?',
+          'Sim',
+          'Compara os dois últimos',
+        ],
+        [
+          'B',
+          'A barra de cada ano, dividida',
+          'Uma barra por ano, separada em mesmas lojas, lojas sem o mês no outro ano e meses fora da curva.',
+          fB,
+          '',
+          'A mais próxima da de hoje, e a comparação justa está na primeira parte da barra.',
+          'Fica parecida com a coluna dividida, recomendada para o cartão ao lado (Desperdício mês a mês).',
+          'Quanto de cada ano é comparável?',
+          'Sim',
+          'Uma barra por ano',
+        ],
+        [
+          'C',
+          'Acumulado do ano',
+          'O desperdício somado mês a mês, 2026 contra 2025, nas mesmas lojas.',
+          fC,
+          '',
+          'Mostra quando 2026 ficou abaixo de 2025, e já serve para acompanhar o ano em andamento.',
+          'As linhas ficam próximas, e o total da rede não aparece. É outro gráfico por mês, ao lado do mês a mês.',
+          'Estamos melhor que no ano passado até aqui?',
+          'Não, só o das mesmas lojas',
+          'Uma linha por ano',
+        ],
+        [
+          'D',
+          'O que subiu e o que caiu, por conta',
+          'Modelo 6B do dicionário: a diferença de cada conta do plano entre os dois anos.',
+          fD,
+          '',
+          'Aponta onde agir: Hortifruti e Caldas caíram; Grãos e massas e Sobremesas subiram.',
+          'O total de cada ano some, e o assunto repete o cartão Desperdício por conta, logo abaixo.',
+          'Em que conta melhorou ou piorou?',
+          'Não',
+          'Compara os dois últimos',
+        ],
+        [
+          'E',
+          'Quantas lojas melhoraram',
+          'Quantas lojas desperdiçaram menos e quantas desperdiçaram mais, com as que mais mudaram.',
+          fE,
+          '',
+          'Mostra quem puxou: a 31.CB OSASCO passou de R$ 13 mil para R$ 125 mil.',
+          'O total de cada ano some, e já existe um cartão por loja mais abaixo.',
+          'A melhora foi da rede ou de poucas lojas?',
+          'Não',
+          'Compara os dois últimos',
+        ],
+      ]
+      document.getElementById('corpo').innerHTML = P.map(
+        (p) =>
+          `<section class="prop" id="p${p[0]}"><h2>${p[0] === 'Hoje' ? '' : p[0] + '. '}${p[1]}${p[4] ? `<span class="tag">${p[4]}</span>` : ''}</h2><p class="what">${p[2]}</p><div class="dupla">${[0, 1].map((c) => `<div class="card ${c ? 'c' : 'g'}"><b class="t">Ano a ano</b><div class="d">${p[0] === 'Hoje' ? 'O valor jogado fora em cada ano, nas lojas escolhidas' : 'O valor jogado fora em 2026 contra 2025, nas lojas escolhidas'}</div>${p[3](c)}</div>`).join('')}</div>${p[5] ? `<p class="pc"><b>A favor:</b> ${p[5]}<br><b>Contra:</b> ${p[6]}</p>` : ''}</section>`
+      ).join('')
+      document.getElementById('res').innerHTML = P.slice(1)
+        .map(
+          (p) =>
+            `<tr><td><b>${p[0]}.</b> ${p[1]}</td><td>${p[7]}</td><td>${p[8]}</td><td>${p[9]}</td></tr>`
+        )
+        .join('')
+      const bs = [...document.querySelectorAll('#tema button')],
+        por = (v) => {
+          bs.forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === v))
+          document.documentElement.dataset.theme = v
+        }
+      bs.forEach((b) => (b.onclick = () => por(b.dataset.v)))
+      por(matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
+    </script>
+  </body>
+</html>
