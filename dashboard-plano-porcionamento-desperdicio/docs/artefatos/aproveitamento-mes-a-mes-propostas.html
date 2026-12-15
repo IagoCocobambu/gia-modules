@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Aproveitamento, mês a mês: propostas de gráfico</title>
+    <style>
+      :root {
+        --bg: oklch(0.965 0.005 250);
+        --sf: oklch(1 0 0);
+        --fg: oklch(0.18 0.02 250);
+        --mu: oklch(0.955 0.006 250);
+        --mf: oklch(0.5 0.02 250);
+        --bd: oklch(0.9 0.008 250);
+        --p: oklch(0.55 0.21 261);
+        --pf: oklch(0.99 0 0);
+        --su: oklch(0.5 0.14 150);
+        --de: oklch(0.55 0.21 25);
+        color-scheme: light;
+      }
+      :root[data-theme='dark'] {
+        --bg: oklch(0.13 0.015 250);
+        --sf: oklch(0.175 0.02 250);
+        --fg: oklch(0.96 0.005 250);
+        --mu: oklch(0.23 0.02 250);
+        --mf: oklch(0.7 0.02 250);
+        --bd: oklch(0.29 0.02 250);
+        --p: oklch(0.68 0.18 260);
+        --pf: oklch(0.15 0.02 250);
+        --su: oklch(0.74 0.16 150);
+        --de: oklch(0.72 0.17 25);
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+        font:
+          15px/1.5 system-ui,
+          -apple-system,
+          'Segoe UI',
+          Roboto,
+          sans-serif;
+      }
+      .w {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 28px 16px 64px;
+      }
+      h1 {
+        font-size: 24px;
+        line-height: 1.2;
+        margin: 0 0 6px;
+      }
+      h2 {
+        font-size: 17px;
+        margin: 0;
+      }
+      p {
+        margin: 0;
+      }
+      .m {
+        color: var(--mf);
+      }
+      .lead {
+        max-width: 85ch;
+        margin-bottom: 14px;
+        color: var(--mf);
+      }
+      .barra {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background: var(--bg);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 14px;
+        padding: 10px 0;
+        margin-bottom: 10px;
+      }
+      .seg {
+        display: inline-flex;
+        gap: 2px;
+        padding: 2px;
+        border: 1px solid var(--bd);
+        border-radius: 8px;
+        background: var(--sf);
+      }
+      .seg button {
+        font: inherit;
+        font-size: 13px;
+        border: 0;
+        background: none;
+        color: var(--mf);
+        padding: 4px 11px;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      .seg button[aria-pressed='true'] {
+        background: var(--fg);
+        color: var(--sf);
+        font-weight: 600;
+      }
+      .prop {
+        margin: 0 0 34px;
+      }
+      .tag {
+        font-size: 12px;
+        font-weight: 600;
+        padding: 1px 8px;
+        border-radius: 99px;
+        background: color-mix(in oklab, var(--p) 16%, transparent);
+        color: var(--p);
+        margin-left: 8px;
+        white-space: nowrap;
+      }
+      .what {
+        margin: 2px 0 10px;
+        max-width: 90ch;
+        color: var(--mf);
+      }
+      .dupla {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        align-items: flex-start;
+      }
+      .card {
+        background: var(--sf);
+        border: 1px solid var(--bd);
+        border-radius: 10px;
+        padding: 14px;
+        min-width: 0;
+      }
+      .card.g {
+        width: 640px;
+        max-width: 100%;
+      }
+      .card.c {
+        width: 358px;
+        max-width: 100%;
+      }
+      .card b.t {
+        font-size: 14px;
+      }
+      .card .d {
+        font-size: 12px;
+        color: var(--mf);
+        margin-bottom: 10px;
+      }
+      .leg {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2px 14px;
+        font-size: 12px;
+        color: var(--mf);
+        margin-top: 8px;
+      }
+      .pc {
+        margin-top: 8px;
+        font-size: 14px;
+        max-width: 100ch;
+      }
+      .num {
+        font-size: 28px;
+        font-weight: 700;
+        line-height: 1.1;
+      }
+      .su {
+        color: var(--su);
+      }
+      .de {
+        color: var(--de);
+      }
+      svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      svg text {
+        font-family: inherit;
+        paint-order: stroke;
+        stroke: var(--sf);
+        stroke-width: 3px;
+        stroke-linejoin: round;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 14px;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 7px 10px 7px 0;
+        border-top: 1px solid var(--bd);
+        vertical-align: top;
+      }
+      th {
+        font-size: 13px;
+        color: var(--mf);
+        font-weight: 600;
+        border: 0;
+      }
+      .rol {
+        overflow-x: auto;
+      }
+      @media (max-width: 700px) {
+        .card.g {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="w">
+      <h1>Aproveitamento, mês a mês: 5 propostas</h1>
+      <p class="lead">
+        Dados reais do plano de porcionamento, jan a dez/2026 (dezembro ainda em andamento), todas
+        as lojas menos a 999. Use os botões para trocar a medida e o tema. À esquerda, o cartão na
+        tela do computador; à direita, no celular.
+      </p>
+      <div class="barra">
+        <span class="seg" id="med"
+          ><button data-v="real">Real</button><button data-v="global">Global</button
+          ><button data-v="nobre">Nobre</button></span
+        ><span class="seg" id="tema"
+          ><button data-v="dark">Escuro</button><button data-v="light">Claro</button></span
+        >
+      </div>
+      <div id="corpo"></div>
+      <h2>Resumo</h2>
+      <div class="rol">
+        <table>
+          <thead>
+            <tr>
+              <th>Proposta</th>
+              <th>Responde</th>
+              <th>Valor à vista</th>
+              <th>Altura do desenho</th>
+            </tr>
+          </thead>
+          <tbody id="res"></tbody>
+        </table>
+      </div>
+    </div>
+    <script>
+      const D = {
+        real: {
+          a: [77.06, 76.23, 76.56, 76.81, 79.14, 77.51, 77.38, 76.97, 77.61, 77.14, 76.31, 76.89],
+          p: [75.16, 79.54, 74.14, 75.32, 75.35, 75.25, 75.5, 75.89, 76.58, 76.87, 76.86, 77.41],
+          d: [1.74, -3.72, 2.32, 1.13, 4.56, 0.68, 1.3, 0.85, 0.48, 0.22, -0.65, -0.39],
+          q1: [75.49, 74.1, 74.12, 74.45, 73.36, 73.72, 75.1, 74.61, 74.73, 74.68, 74.27, 74.6],
+          q3: [80.07, 79.13, 79.0, 79.77, 78.57, 79.26, 79.76, 79.58, 81.23, 79.67, 79.42, 80.83],
+          tot: 77.17,
+          dt: 0.73,
+        },
+        global: {
+          a: [79.25, 78.49, 78.89, 78.94, 81.45, 79.78, 79.97, 79.82, 81.05, 79.87, 79.9, 79.0],
+          p: [77.9, 82.47, 77.03, 77.65, 77.87, 77.84, 78.15, 78.36, 78.72, 78.99, 78.99, 79.42],
+          d: [1.25, -4.34, 1.7, 1.0, 4.32, 0.63, 1.49, 1.52, 2.31, 0.86, -0.46, -0.25],
+          q1: [77.6, 76.49, 77.63, 76.24, 75.83, 76.49, 77.23, 76.8, 76.65, 76.55, 76.05, 76.23],
+          q3: [81.79, 81.59, 81.48, 81.74, 81.91, 81.75, 81.87, 82.11, 83.43, 81.68, 81.52, 82.84],
+          tot: 79.76,
+          dt: 0.91,
+        },
+        nobre: {
+          a: [59.34, 60.65, 60.77, 61.17, 64.8, 63.76, 62.41, 62.69, 62.43, 62.31, 61.77, 61.19],
+          p: [57.8, 59.71, 57.77, 58.5, 58.66, 59.22, 57.53, 57.88, 59.09, 59.45, 60.14, 60.01],
+          d: [1.38, 0.54, 2.76, 2.08, 6.71, 1.84, 3.75, 3.93, 2.11, 2.8, 1.39, 1.56],
+          q1: [55.51, 57.13, 57.07, 57.43, 57.26, 57.09, 58.61, 57.7, 57.14, 57.31, 56.6, 56.41],
+          q3: [61.97, 63.9, 64.0, 64.75, 63.94, 65.32, 65.79, 66.17, 66.24, 67.06, 66.73, 65.4],
+          tot: 62.04,
+          dt: 2.61,
+        },
+      }
+      const M = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
+      let med = 'nobre'
+      const br = (v, n = 1) =>
+        v.toLocaleString('pt-BR', { minimumFractionDigits: n, maximumFractionDigits: n })
+      const pp = (v, n = 1) => (+v.toFixed(n) === 0 ? '' : v > 0 ? '+' : '−') + br(Math.abs(v), n)
+      const cls = (v) => (+v.toFixed(1) === 0 ? 'mf' : v > 0 ? 'su' : 'de')
+      const T = (x, y, t, o = {}) =>
+        `<text x="${x}" y="${y}" font-size="${o.s || 11}" text-anchor="${o.a || 'middle'}" fill="var(--${o.c || 'mf'})" ${o.b ? 'font-weight="650"' : ''}>${t}</text>`
+      const L = (x1, y1, x2, y2, c = 'bd', e = '') =>
+        `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--${c})" ${e}/>`
+      const svg = (w, h, c, a) =>
+        `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${a}">${c}</svg>`
+      const path = (v, X, Y) =>
+        v.map((q, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(q).toFixed(1)).join('')
+      const nomeMed = () => ({ real: 'real', global: 'global', nobre: 'nobre' })[med]
+      // linhas: escala [lo,hi], opções de valores e faixa
+      function linhas(w, h, lo, hi, passo, { vals, faixa, cel, comp = true, eixo = true } = {}) {
+        const d = D[med],
+          l = eixo ? 38 : 8,
+          r = 14,
+          t = 16,
+          b = 22,
+          X = (i) => l + 12 + (i * (w - l - r - 24)) / 11,
+          Y = (v) => t + ((hi - v) * (h - t - b)) / (hi - lo)
+        let s = ''
+        if (eixo)
+          for (let v = Math.ceil(lo / passo) * passo; v <= hi + 0.001; v += passo)
+            s += L(l, Y(v), w - r, Y(v)) + T(l - 6, Y(v) + 4, br(v, 0) + '%', { a: 'end' })
+        if (faixa)
+          s += `<path d="${path(d.q3, X, Y)}${d.q1
+            .map((q, i) => [q, i])
+            .reverse()
+            .map(([q, i]) => 'L' + X(i).toFixed(1) + ' ' + Y(q).toFixed(1))
+            .join('')}Z" fill="var(--p)" opacity=".18"/>`
+        if (comp)
+          s += `<path d="${path(d.p, X, Y)}" fill="none" stroke="var(--mf)" stroke-width="1.5" stroke-dasharray="4 3"/>`
+        s += `<path d="${path(d.a, X, Y)}" fill="none" stroke="var(--p)" stroke-width="2.2" stroke-linejoin="round"/>`
+        const mx = d.a.indexOf(Math.max(...d.a)),
+          mn = d.a.indexOf(Math.min(...d.a))
+        d.a.forEach((v, i) => {
+          const quer = vals === 'todos' && (!cel || i === mx || i === mn || i === 11)
+          s += `<circle cx="${X(i)}" cy="${Y(v)}" r="3" fill="var(--${i === 11 ? 'sf' : 'p'})" stroke="var(--p)" stroke-width="1.5"/>`
+          if (quer) {
+            const baixo = v < d.p[i]
+            s += T(X(i), Y(v) + (baixo ? 16 : -8), br(v), { c: 'fg', b: 1 })
+          }
+          if (!cel || i % 2 === 0 || (i === 11 && 0)) s += T(X(i), h - 5, M[i])
+        })
+        return svg(w, h, s, 'Aproveitamento ' + nomeMed() + ' por mês')
+      }
+      const faixaDe = (...a) => {
+        const v = a.flat()
+        return [Math.floor((Math.min(...v) - 1) / 2) * 2, Math.ceil((Math.max(...v) + 1) / 2) * 2]
+      }
+      const leg = (...x) => `<div class="leg">${x.map((t) => `<span>${t}</span>`).join('')}</div>`
+      const sw = '<b style="color:var(--p)">━</b> 2026',
+        sp =
+          '<span style="display:inline-block;width:18px;border-top:2px dashed var(--mf);vertical-align:4px"></span> mesmo mês de 2025'
+      const fH = (c) =>
+        linhas(c ? 330 : 610, c ? 190 : 210, 0, med === 'nobre' ? 80 : 100, 20, { cel: c }) +
+        leg(sw, sp)
+      const fA = (c) => {
+        const [a, b] = faixaDe(D[med].a, D[med].p)
+        return (
+          linhas(c ? 330 : 610, c ? 200 : 230, a, b, 2, { vals: 'todos', cel: c }) +
+          leg(sw, sp, `escala de ${a}% a ${b}%`, '○ dez em andamento')
+        )
+      }
+      const fB = (c) => {
+        const d = D[med],
+          [a, b] = faixaDe(d.a, d.p),
+          mx = d.a.indexOf(Math.max(...d.a)),
+          mn = d.a.indexOf(Math.min(...d.a))
+        const n = `<div><div class="num">${br(d.tot, 2)}%</div><div class="m" style="font-size:12.5px">no período</div><div class="${cls(d.dt)}" style="font-size:13px;margin-top:6px">${d.dt > 0 ? '▲' : '▼'} ${pp(d.dt, 2)} p.p. contra 2025</div><div class="m" style="font-size:12.5px;margin-top:6px">Melhor mês: ${M[mx]}, ${br(d.a[mx])}%<br>Pior mês: ${M[mn]}, ${br(d.a[mn])}%</div></div>`
+        return (
+          `<div style="display:grid;grid-template-columns:${c ? '1fr' : '180px 1fr'};gap:14px;align-items:center">${n}<div>${linhas(c ? 330 : 420, c ? 120 : 160, a, b, 2, { cel: 1, eixo: false })}</div></div>` +
+          leg(sw, sp, `escala de ${a}% a ${b}%`)
+        )
+      }
+      // C: fita (coluna a partir do zero); D: coluna = diferença
+      function fita(c, tipo) {
+        const d = D[med],
+          n = c ? 6 : 12,
+          w = c ? 330 : 610,
+          cw = w / n,
+          bl = tipo === 'C' ? 98 : 148
+        let s = ''
+        const mxv = Math.max(...d.a),
+          im = d.a.indexOf(mxv),
+          mxd = Math.max(...d.d.map(Math.abs), 2),
+          neg = Math.max(0, ...d.d.map((v) => -v))
+        for (let i = 0; i < 12; i++) {
+          const ln = Math.floor(i / n),
+            x = (i % n) * cw,
+            y0 = ln * bl,
+            cx = x + cw / 2
+          if (tipo === 'C') {
+            const h = (d.a[i] / mxv) * 40
+            s +=
+              `<rect x="${cx - 9}" y="${y0 + 44 - h}" width="18" height="${h}" rx="3" fill="${i === im ? 'var(--p)' : 'color-mix(in oklab,var(--p) 45%,var(--sf))'}"/>` +
+              L(x + 3, y0 + 44, x + cw - 3, y0 + 44) +
+              T(cx, y0 + 59, M[i]) +
+              T(cx, y0 + 75, br(d.a[i]), { c: 'fg', b: 1, s: 13 }) +
+              T(cx, y0 + 90, pp(d.d[i]), { c: cls(d.d[i]) })
+          } else {
+            const e = 64 / (mxd + neg),
+              z = y0 + 16 + mxd * e - (mxd - Math.max(...d.d)) * e,
+              v = d.d[i],
+              h = Math.max(1.5, Math.abs(v) * e)
+            s +=
+              L(x, z, x + cw, z, 'mf') +
+              `<rect x="${cx - 11}" y="${v >= 0 ? z - h : z}" width="22" height="${h}" rx="3" fill="var(--${v >= 0 ? 'su' : 'de'})" ${i === 11 ? 'opacity=".55"' : ''}/>` +
+              T(cx, v >= 0 ? z - h - 5 : z + h + 13, pp(v), { c: cls(v), b: 1 }) +
+              T(cx, y0 + bl - 32, M[i]) +
+              T(cx, y0 + bl - 16, br(d.a[i]) + '%', { c: 'fg', b: 1, s: 12 })
+          }
+        }
+        return svg(
+          w,
+          (bl * 12) / n,
+          s,
+          'Aproveitamento ' + nomeMed() + ' de cada mês e diferença para 2025'
+        )
+      }
+      const fC = (c) =>
+        fita(c, 'C') +
+        leg(
+          '% aproveitado · embaixo, a diferença em p.p. contra o mesmo mês de 2025, nas mesmas lojas'
+        )
+      const fD = (c) =>
+        fita(c, 'D') +
+        leg(
+          'Coluna: diferença em p.p. contra o mesmo mês de 2025, nas mesmas lojas',
+          'Embaixo: o % de 2026',
+          'dez mais claro: mês em andamento'
+        )
+      const fE = (c) => {
+        const d = D[med],
+          [a, b] = faixaDe(d.q1, d.q3, d.a)
+        return (
+          linhas(c ? 330 : 610, c ? 200 : 230, a, b, 2, {
+            faixa: 1,
+            comp: false,
+            vals: 'todos',
+            cel: c,
+          }) +
+          leg(
+            '<b style="color:var(--p)">━</b> todas as lojas juntas',
+            '<span style="display:inline-block;width:14px;height:9px;background:var(--p);opacity:.25;border-radius:2px"></span> onde fica a metade do meio das lojas',
+            `escala de ${a}% a ${b}%`
+          )
+        )
+      }
+      const P = [
+        [
+          'Hoje',
+          'Como está',
+          'A escala começa no 0%, e as duas linhas ficam coladas no alto. Uma diferença de 2 pontos quase não aparece.',
+          fH,
+        ],
+        [
+          'A',
+          'Linha com a escala ajustada',
+          'O mesmo gráfico, com a escala perto dos valores e o % escrito em cada mês.',
+          fA,
+          '',
+          'Menor mudança: quem já usa reconhece.',
+          'Como a escala não começa no zero, uma variação pequena parece grande. A legenda avisa.',
+          'Como andou o ano?',
+          'Sim; no celular, só o maior, o menor e o último',
+          '230 px',
+        ],
+        [
+          'B',
+          'Número com linha',
+          'Modelo 5A do dicionário: o % do período em destaque e a linha ao lado.',
+          fB,
+          '',
+          'Leitura rápida, com melhor e pior mês.',
+          'Repete o número do alto da página em Real e Global. O valor dos outros meses só aparece na dica do mouse.',
+          'Qual é o resultado do período?',
+          'Só o do período',
+          '160 px',
+        ],
+        [
+          'C',
+          'Fita de meses',
+          'Modelo 5B do dicionário: uma coluna por mês, com o % e a diferença escritos embaixo.',
+          fC,
+          '',
+          'Todos os valores à vista, inclusive no celular.',
+          'As colunas ficam quase iguais, porque o % muda pouco: quem informa é o texto. Fica parecido com o Kg liberado, ao lado.',
+          'Quanto foi cada mês?',
+          'Sim, todos',
+          '100 px',
+        ],
+        [
+          'D',
+          'Melhorou ou piorou',
+          'A coluna é a diferença para o mesmo mês do ano anterior: verde para cima, vermelho para baixo. O % do mês fica embaixo.',
+          fD,
+          'recomendada',
+          'Mostra na hora o que as linhas de hoje escondem, e os valores ficam todos à vista. Compara as mesmas lojas, como os números do alto da página.',
+          'O nível do % aparece só em texto, não no desenho.',
+          'Estamos melhor que no ano passado?',
+          'Sim, todos',
+          '150 px',
+        ],
+        [
+          'E',
+          'Faixa das lojas',
+          'A linha de todas as lojas juntas e, em volta, a faixa onde fica a metade do meio das lojas.',
+          fE,
+          '',
+          'Mostra se as lojas andam juntas ou se estão espalhadas.',
+          'Perde a comparação com o ano anterior e pede explicação na ajuda. Com uma loja só, não há faixa.',
+          'As lojas estão parecidas entre si?',
+          'Sim; no celular, só o maior, o menor e o último',
+          '230 px',
+        ],
+      ]
+      function des() {
+        document.getElementById('corpo').innerHTML = P.map(
+          (p) =>
+            `<section class="prop" id="p${p[0]}"><h2>${p[0] === 'Hoje' ? '' : p[0] + '. '}${p[1]}${p[4] ? `<span class="tag">${p[4]}</span>` : ''}</h2><p class="what">${p[2]}</p><div class="dupla">${[0, 1].map((c) => `<div class="card ${c ? 'c' : 'g'}"><b class="t">Aproveitamento, mês a mês</b><div class="d">Aproveitamento ${nomeMed()} das lojas escolhidas</div>${p[3](c)}</div>`).join('')}</div>${p[5] ? `<p class="pc"><b>A favor:</b> ${p[5]}<br><b>Contra:</b> ${p[6]}</p>` : ''}</section>`
+        ).join('')
+      }
+      document.getElementById('res').innerHTML = P.slice(1)
+        .map(
+          (p) =>
+            `<tr><td><b>${p[0]}.</b> ${p[1]}</td><td>${p[7]}</td><td>${p[8]}</td><td>${p[9]}</td></tr>`
+        )
+        .join('')
+      const seg = (id, ini, f) => {
+        const bs = [...document.querySelectorAll('#' + id + ' button')],
+          por = (v) => {
+            bs.forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === v))
+            f(v)
+          }
+        bs.forEach((b) => (b.onclick = () => por(b.dataset.v)))
+        por(ini)
+      }
+      seg(
+        'tema',
+        matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark',
+        (v) => (document.documentElement.dataset.theme = v)
+      )
+      seg('med', 'nobre', (v) => {
+        med = v
+        des()
+      })
+    </script>
+  </body>
+</html>
