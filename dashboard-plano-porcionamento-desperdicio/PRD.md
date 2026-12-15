@@ -121,6 +121,13 @@ quantos viraram Nobre, Secundário e Subproduto e quantos se perderam. A faixa v
 quatro números ficam escritos, no computador em colunas e no celular embaixo da faixa. Na página, os
 8 itens com mais Kg liberado (6 no celular e no tablet em pé); na tela cheia, todos.
 
+**Preço real do Kg por loja** (15/12/2026, conceito §15, proposta A): cada loja contra o
+**esperado** — o preço das lojas escolhidas juntas nos mesmos itens, pelo Kg aproveitado da loja —,
+com Preço real, Esperado e Diferença (%), da mais cara para a mais barata; “Todos os itens” ou um
+item. Sem os preços de compra fora da curva; as lojas com menos de 10% do Kg liberado médio, com
+aproveitamento fora de 0–100% ou sem preço saem do gráfico e ficam no fim da tabela, com o motivo.
+O número **Preço real do Kg** do topo continua com o plano como foi lançado.
+
 ### RF-7: Comparativos (14/12/2026, conceito §12, proposta A)
 
 Aba ao lado da Visão geral: o plano em árvore nas linhas (Total do plano → conta → item) e uma
@@ -408,3 +415,9 @@ liberado no topo continua somando o mês em andamento.
 O cartão passou para a faixa “De cada 100 kg liberados”, com a perda e os quatro números escritos
 (proposta A de `docs/artefatos/rendimento-por-item-propostas.html`, conceito §17). Nenhuma conta
 muda. Em aberto: o sentido do campo `referencia` do cadastro do item (proposta B).
+
+### 2026-12-15 — Preço real do Kg por loja
+
+O cartão passou do ranking em barras para cada loja contra o esperado (proposta A de
+`docs/artefatos/preco-real-por-loja-propostas.html`, conceito §15). Em aberto: o número do topo
+ainda inclui os preços de compra fora da curva.

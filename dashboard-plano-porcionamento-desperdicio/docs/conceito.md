@@ -418,6 +418,31 @@ Regras e Mostrar). A vista Cadastro do porcionamento junta por item os casos de 
 e fora da curva). Visto no `gia dev` com a rede, jan–dez/2026: o mês corrente (dez) aparece como
 “Mês sem plano” em quase toda loja de desperdício, como combinado.
 
+## 15. Preço real do Kg por loja contra o esperado (15/12/2026)
+
+Pergunta do usuário: “tem opção melhor de gráfico para preço real do kg por loja?”. Propostas com
+dados reais em `docs/artefatos/preco-real-por-loja-propostas.html`. **Escolha (15/12/2026): A —
+Preço contra o esperado** (modelo 2A do dicionário de gráficos).
+
+O ranking em barras comparava preços que não se comparam: com “Todos os itens”, o preço depende do
+que a loja porciona; três das oito “mais baratas” tinham liberado de 15 a 51 Kg no ano; e um preço
+digitado errado dobrava o preço de uma loja.
+
+| #   | Regra                                                                                                                                                  |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| PE1 | Esperado da loja = Σ (preço real do item nas lojas escolhidas juntas × Kg aproveitado do item na loja) ÷ Σ Kg aproveitado. Com um item, o preço dele   |
+| PE2 | Preço real da loja = R2, só nos itens com preço e Kg aproveitado                                                                                       |
+| PE3 | Diferença = Preço real ÷ Esperado − 1. Vermelho com + = mais cara; verde com − = mais barata                                                           |
+| PE4 | Preço de compra fora da curva (regra da §14) não entra, nem na loja nem no esperado                                                                    |
+| PE5 | Fora do gráfico, no fim da tabela com o motivo: menos de 10% do Kg liberado médio por loja, aproveitamento fora de 0–100% (regras da §13) ou sem preço |
+
+O esperado é das **lojas escolhidas**: muda com a seleção. Com menos de duas lojas comparáveis, o
+cartão pede mais lojas no lugar do gráfico. O **Preço real do Kg** do topo não mudou: segue o plano
+como foi lançado, com os preços fora da curva (decisão em aberto).
+
+Feito em `src/preco-esperado.ts` (a conta), `src/components/graficos/DesvioDoEsperado.tsx` (o
+gráfico) e `semForaDaCurva` no handler `visao-geral`.
+
 ## 16. Kg liberado, mês a mês, em coluna dividida (15/12/2026)
 
 Pergunta do usuário: “tem outra opção melhor de gráfico para kg liberado, mês a mês?”. Propostas com

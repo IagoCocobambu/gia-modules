@@ -10,7 +10,10 @@ import { defineHandler, HttpError, sql } from '@gia-cb/sdk/server'
 //     mesmo mês (como o Dashboard de Manutenção, VG2): o plano chega loja a loja, e lojas que
 //     abriram no meio do caminho inflariam a variação.
 //   - porcionamento: `lojaItem`, uma linha por loja e item no período (rendimento por item e
-//     aproveitamento por loja do item escolhido);
+//     aproveitamento por loja do item escolhido), com as somas `semForaDaCurva`: as mesmas, sem
+//     os meses com o preço de compra fora da curva (abaixo de ⅓ ou acima de 3× a mediana do item
+//     nas lojas e meses da consulta, a regra do `validacoes.ts`). É com elas que o cartão Preço
+//     real do Kg por loja compara as lojas: um preço digitado errado mudaria a loja e o esperado;
 //   - desperdício: `itens` (conta, item, categoria e valor no período), `itensComPerda` no
 //     período e na comparação e `anos` (o total de cada ano, nos MESMOS meses do período, R10).
 //
@@ -45,6 +48,16 @@ interface SomasP {
   liberadoComPreco: number
 }
 
+/** As somas do preço, sem os meses com o preço de compra fora da curva. */
+interface SomasDoPreco {
+  liberado: number
+  real: number
+  compraVezesLiberado: number
+  liberadoComPreco: number
+  /** Quantos meses saíram por estarem fora da curva. */
+  mesesFora: number
+}
+
 interface Resposta {
   plano: Plano
   /** AAAAMM das duas janelas. */
@@ -52,7 +65,9 @@ interface Resposta {
   comparacao: { de: number; ate: number }
   /** Porcionamento: as somas; desperdício: `valor`. `mes` em AAAAMM. */
   lojaMes: Array<{ loja: number; mes: number } & Partial<SomasP> & { valor?: number }>
-  lojaItem?: Array<{ loja: number; conta: string; item: string } & SomasP>
+  lojaItem?: Array<
+    { loja: number; conta: string; item: string; semForaDaCurva: SomasDoPreco } & SomasP
+  >
   itens?: Array<{
     conta: string
     item: string
@@ -214,27 +229,54 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
       consultar(
         'visão geral do porcionamento (loja × item)',
         () => sql<Array<Record<string, unknown>>>`
-          select nullif(substring(p.loc_ref from '^ *([0-9]+)'), '')::int as loja,
-            coalesce(g.indice_formatado || ' ' || trim(g.descricao), split_part(r.indice_formatado, '.', 1)) as conta,
-            r.indice_formatado || ' ' || trim(i.descricao) as item,
-            sum(coalesce(r.qtd_liberada, 0)) as liberado,
-            sum(coalesce(r.aproveitamento_global_kg, 0)) as global,
-            sum(coalesce(r.aproveitamento_real_kg, 0)) as real,
-            sum(coalesce(r.rendimento_nobre_kg, 0)) as nobre,
-            sum(coalesce(r.rendimento_secundario_kg, 0)) as secundario,
-            sum(coalesce(r.rendimento_subproduto_kg, 0)) as subproduto,
-            sum(r.preco_compra * r.qtd_liberada) filter (where r.preco_compra > 0) as compra_vezes_liberado,
-            sum(r.qtd_liberada) filter (where r.preco_compra > 0) as liberado_com_preco
-          from plano_porcionamento.planos p
-          join plano_porcionamento.resumo r on r.plano_id = p.plano_id
-          join plano_porcionamento.indices i on i.indice = r.indice and not i.is_group
-          left join plano_porcionamento.indices g
-            on g.is_group and g.indice_formatado = split_part(r.indice_formatado, '.', 1)
-          where p.is_last and p.deletado_em is null
-            and (p.ano * 100 + p.mes) between ${periodo.de} and ${periodo.ate}
-            and nullif(substring(p.loc_ref from '^ *([0-9]+)'), '')::int = any(${lojas})
+          with base as (
+            select nullif(substring(p.loc_ref from '^ *([0-9]+)'), '')::int as loja,
+              p.ano * 100 + p.mes as mes,
+              coalesce(g.indice_formatado || ' ' || trim(g.descricao), split_part(r.indice_formatado, '.', 1)) as conta,
+              r.indice_formatado || ' ' || trim(i.descricao) as item,
+              sum(coalesce(r.qtd_liberada, 0)) as liberado,
+              sum(coalesce(r.aproveitamento_global_kg, 0)) as global,
+              sum(coalesce(r.aproveitamento_real_kg, 0)) as real,
+              sum(coalesce(r.rendimento_nobre_kg, 0)) as nobre,
+              sum(coalesce(r.rendimento_secundario_kg, 0)) as secundario,
+              sum(coalesce(r.rendimento_subproduto_kg, 0)) as subproduto,
+              sum(r.preco_compra * r.qtd_liberada) filter (where r.preco_compra > 0) as compra_vezes_liberado,
+              sum(r.qtd_liberada) filter (where r.preco_compra > 0) as liberado_com_preco
+            from plano_porcionamento.planos p
+            join plano_porcionamento.resumo r on r.plano_id = p.plano_id
+            join plano_porcionamento.indices i on i.indice = r.indice and not i.is_group
+            left join plano_porcionamento.indices g
+              on g.is_group and g.indice_formatado = split_part(r.indice_formatado, '.', 1)
+            where p.is_last and p.deletado_em is null
+              and (p.ano * 100 + p.mes) between ${periodo.de} and ${periodo.ate}
+              and nullif(substring(p.loc_ref from '^ *([0-9]+)'), '')::int = any(${lojas})
+            group by 1, 2, 3, 4
+            having sum(coalesce(r.qtd_liberada, 0)) > 0
+          ),
+          com_preco as (
+            select b.*, b.compra_vezes_liberado / nullif(b.liberado_com_preco, 0) as preco from base b
+          ),
+          medianas as (
+            select item, percentile_cont(0.5) within group (order by preco) as mediana
+            from com_preco where preco > 0 group by item
+          ),
+          marcados as (
+            select c.*,
+              coalesce(m.mediana > 0 and (c.preco > 3 * m.mediana or c.preco < m.mediana / 3), false) as fora
+            from com_preco c left join medianas m on m.item = c.item
+          )
+          select loja, conta, item,
+            sum(liberado) as liberado, sum(global) as global, sum(real) as real,
+            sum(nobre) as nobre, sum(secundario) as secundario, sum(subproduto) as subproduto,
+            sum(compra_vezes_liberado) as compra_vezes_liberado,
+            sum(liberado_com_preco) as liberado_com_preco,
+            sum(liberado) filter (where not fora) as c_liberado,
+            sum(real) filter (where not fora) as c_real,
+            sum(compra_vezes_liberado) filter (where not fora) as c_compra_vezes_liberado,
+            sum(liberado_com_preco) filter (where not fora) as c_liberado_com_preco,
+            count(*) filter (where fora) as c_meses_fora
+          from marcados
           group by 1, 2, 3
-          having sum(coalesce(r.qtd_liberada, 0)) > 0
         `
       ),
     ])
@@ -248,6 +290,13 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
         conta: String(l.conta),
         item: String(l.item).trim(),
         ...SOMAS_P(l),
+        semForaDaCurva: {
+          liberado: num(l.c_liberado),
+          real: num(l.c_real),
+          compraVezesLiberado: num(l.c_compra_vezes_liberado),
+          liberadoComPreco: num(l.c_liberado_com_preco),
+          mesesFora: num(l.c_meses_fora),
+        },
       })),
     }
   }

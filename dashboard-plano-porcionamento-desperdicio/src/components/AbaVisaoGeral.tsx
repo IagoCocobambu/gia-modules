@@ -27,6 +27,14 @@ import {
   type MedidaKg,
 } from '../helpers'
 import { useEntradaEmCascata } from '../hooks/use-entrada'
+import {
+  precoPorLoja,
+  TEXTO_DIFERENCA,
+  TEXTO_DO_MOTIVO,
+  TEXTO_ESPERADO,
+  type LojaNoPreco,
+  type PrecoPorLoja,
+} from '../preco-esperado'
 import type {
   Consulta,
   ItemDoDesperdicio,
@@ -51,6 +59,7 @@ import { BarrasRanking, type ItemRanking } from './graficos/BarrasRanking'
 import { CartaoKpi } from './graficos/CartaoKpi'
 import { ColunaDividida, type MesDividido } from './graficos/ColunaDividida'
 import { ColunasAgrupadas, LegendaDeSeries } from './graficos/ColunasAgrupadas'
+import { DesvioDoEsperado, type ItemDesvio } from './graficos/DesvioDoEsperado'
 import { FaixaDeCem, type ItemDaFaixa, type SerieDaFaixa } from './graficos/FaixaDeCem'
 import { LinhasNoTempo } from './graficos/LinhasNoTempo'
 import { MensagemErro } from './MensagemErro'
@@ -337,14 +346,14 @@ const MEDIDAS: { value: Extract<MedidaKg, 'real' | 'global' | 'nobre'>; label: s
 
 const tp = TEXTO_PORCIONAMENTO
 
-/** Uma loja na tabela do cartão de preço (o item escolhido, ou todos). */
-interface LojaDoPreco {
+/** Uma loja no ranking de aproveitamento (o item escolhido, ou todos). */
+interface LojaDoItem {
   numero: number
   nome: string
   somas: SomasPorcionamento
 }
 
-const COLUNAS_LOJA_PRECO: Coluna<LojaDoPreco>[] = [
+const COLUNAS_LOJA_PRECO: Coluna<LojaNoPreco>[] = [
   {
     id: 'loja',
     titulo: 'Loja',
@@ -371,7 +380,7 @@ const COLUNAS_LOJA_PRECO: Coluna<LojaDoPreco>[] = [
   },
   {
     id: 'compra',
-    titulo: 'Preço de Compra (R$/Kg)',
+    titulo: 'Compra (R$/Kg)',
     nome: tp.compra.nome,
     dica: tp.compra.dica,
     formato: 'moeda',
@@ -383,7 +392,31 @@ const COLUNAS_LOJA_PRECO: Coluna<LojaDoPreco>[] = [
     nome: tp.precoReal.nome,
     dica: tp.precoReal.dica,
     formato: 'moeda',
-    item: (l) => precoReal(l.somas),
+    item: (l) => l.preco,
+  },
+  {
+    id: 'esperado',
+    titulo: 'Esperado (R$/Kg)',
+    nome: 'Preço Real esperado do Kg',
+    dica: TEXTO_ESPERADO,
+    formato: 'moeda',
+    item: (l) => l.esperado,
+  },
+  {
+    id: 'diferenca',
+    titulo: 'Diferença (%)',
+    nome: 'Diferença para o esperado (%)',
+    dica: TEXTO_DIFERENCA,
+    formato: 'pct',
+    item: (l) => l.diferenca,
+  },
+  {
+    id: 'comparacao',
+    titulo: 'No gráfico',
+    nome: 'No gráfico',
+    dica: 'Se a loja entra no gráfico. Não entra com menos de 10% do Kg liberado médio por loja, com aproveitamento fora de 0–100% ou sem preço válido.',
+    formato: 'texto',
+    item: (l) => (l.fora ? TEXTO_DO_MOTIVO[l.fora] : 'Sim'),
   },
 ]
 
@@ -392,13 +425,40 @@ function lojasDoItem(
   r: ResumoPorcionamento,
   item: string,
   mapa: ReadonlyMap<number, LojaDoPlano>
-): LojaDoPreco[] {
-  const saida: LojaDoPreco[] = []
+): LojaDoItem[] {
+  const saida: LojaDoItem[] = []
   for (const [numero, l] of r.porLoja) {
     const somas = item ? l.itens.get(item) : l.total
     if (somas && somas.liberado > 0) saida.push({ numero, nome: nomeDaLoja(mapa, numero), somas })
   }
   return saida
+}
+
+/** O que ficou de fora do gráfico de preço, numa frase (vazio = nada ficou). */
+function notaDoPreco(p: PrecoPorLoja): string {
+  const frases: string[] = []
+  const n = p.fora.length
+  if (n > 0) {
+    const motivos = [
+      { m: 'pouco', texto: 'com pouco Kg liberado' },
+      { m: 'aproveitamento', texto: 'com aproveitamento fora de 0–100%' },
+      { m: 'semPreco', texto: 'sem preço válido' },
+    ]
+      .map(({ m, texto }) => ({ q: p.fora.filter((l) => l.fora === m).length, texto }))
+      .filter((x) => x.q > 0)
+    const detalhe =
+      motivos.length === 1 ? motivos[0].texto : motivos.map((x) => `${x.q} ${x.texto}`).join(', ')
+    frases.push(
+      `${quantasLojas(n)} fora do gráfico (${detalhe}): ${n === 1 ? 'aparece' : 'aparecem'} na tabela do cartão expandido.`
+    )
+  }
+  if (p.mesesFora > 0)
+    frases.push(
+      p.mesesFora === 1
+        ? '1 preço de compra fora da curva não entrou na conta (veja em Validações).'
+        : `${p.mesesFora} preços de compra fora da curva não entraram na conta (veja em Validações).`
+    )
+  return frases.join(' ')
 }
 
 function VisaoPorcionamento({
@@ -437,6 +497,25 @@ function VisaoPorcionamento({
       rotuloComparacao: mesCurto(r.mesesComparacao[k]),
     }))
   }, [r])
+
+  // Preço real do Kg de cada loja contra o esperado (`src/preco-esperado.ts`).
+  const preco = useMemo(
+    () => precoPorLoja(d.lojaItem, itemPreco, mapaDeLojas),
+    [d.lojaItem, itemPreco, mapaDeLojas]
+  )
+  const desviosDoPreco = useMemo<ItemDesvio[]>(
+    () =>
+      preco.comparadas.map((l) => ({
+        chave: String(l.numero),
+        rotulo: l.nome,
+        desvio: l.diferenca ?? 0,
+        valorFormatado: formatMoeda(l.preco),
+        esperadoFormatado: formatMoeda(l.esperado),
+        detalhe: `Compra ${formatMoeda(precoCompra(l.somas))} · Aprov. Real ${formatPct(percentual(l.somas, 'real'))}`,
+      })),
+    [preco]
+  )
+  const tabelaDoPreco = useMemo(() => [...preco.comparadas, ...preco.fora], [preco])
 
   if (r.lojaMesNoPeriodo === 0) return <SemDado plano="porcionamento" consulta={consulta} />
 
@@ -480,23 +559,6 @@ function VisaoPorcionamento({
       detalhe: `${formatKg(l.somas.liberado)} Kg liberados`,
     }))
     .sort((a, b) => (b.valor ?? -1) - (a.valor ?? -1))
-
-  // Ranking do preço real do Kg por loja: do mais barato para o mais caro.
-  const lojasPreco = lojasDoItem(r, itemPreco, mapaDeLojas)
-  const redePreco = (() => {
-    const s = itemPreco ? r.itens.find((i) => i.item === itemPreco)?.somas : r.periodo
-    return s ? precoReal(s) : null
-  })()
-  const rankingPreco: ItemRanking[] = lojasPreco
-    .filter((l) => precoReal(l.somas) !== null)
-    .map((l) => ({
-      chave: String(l.numero),
-      rotulo: l.nome,
-      valor: precoReal(l.somas),
-      valorFormatado: formatMoeda(precoReal(l.somas)),
-      detalhe: `Compra ${formatMoeda(precoCompra(l.somas))} · Aprov. Real ${formatPct(percentual(l.somas, 'real'))}`,
-    }))
-    .sort((a, b) => (a.valor ?? 0) - (b.valor ?? 0))
 
   // Rendimento por item: de cada 100 kg liberados, quantos viraram cada parte (a perda é o resto).
   const rendimento = (cheia: boolean): ItemDaFaixa[] =>
@@ -749,7 +811,11 @@ function VisaoPorcionamento({
           />
           <CartaoPainel
             titulo="Preço real do Kg por loja"
-            descricao="Quanto custou o Kg que virou porção em cada loja, do mais barato para o mais caro. O traço é o das lojas escolhidas juntas."
+            descricao={
+              itemPreco
+                ? 'Quanto custou o Kg do item que virou porção em cada loja, contra o esperado: o preço das lojas escolhidas juntas. As mais caras primeiro.'
+                : 'Quanto custou o Kg que virou porção em cada loja, contra o esperado: o preço das lojas escolhidas juntas, nos mesmos itens. As mais caras primeiro.'
+            }
             acao={
               <SeletorDeItem
                 itens={nomesDosItens}
@@ -760,25 +826,32 @@ function VisaoPorcionamento({
             }
             compacto={compacto}
             grafico={(cheia) =>
-              rankingPreco.length === 0 ? (
+              preco.comparadas.length < 2 ? (
                 <p className="py-6 text-left text-sm text-muted-foreground">
-                  Nenhuma loja escolhida tem preço para o item no período.
+                  {tabelaDoPreco.every((l) => l.preco === null)
+                    ? 'Nenhuma loja escolhida tem preço para o item no período.'
+                    : 'A comparação precisa de ao menos duas lojas com preço e volume no período. Expanda o cartão para ver o preço de cada loja.'}
                 </p>
               ) : (
-                <BarrasRanking
-                  key={itemPreco}
-                  itens={rankingPreco}
-                  referencia={redePreco}
-                  referenciaFormatada={formatMoeda(redePreco)}
-                  rotuloReferencia="Lojas escolhidas"
-                  substantivoPlural="lojas"
-                  porPagina={cheia || compacto ? 6 : 8}
-                />
+                <div className="flex flex-col gap-2">
+                  <DesvioDoEsperado
+                    key={itemPreco}
+                    itens={desviosDoPreco}
+                    tituloValor="Preço real"
+                    rotuloAbaixo="Mais barata"
+                    rotuloAcima="Mais cara"
+                    substantivoPlural="lojas"
+                    porPagina={cheia || compacto ? 6 : 8}
+                  />
+                  {notaDoPreco(preco) && (
+                    <p className="text-xs text-muted-foreground">{notaDoPreco(preco)}</p>
+                  )}
+                </div>
               )
             }
             tabela={({ preencher }) => (
-              <TabelaPlana<LojaDoPreco>
-                linhas={lojasPreco}
+              <TabelaPlana<LojaNoPreco>
+                linhas={tabelaDoPreco}
                 idDe={(l) => String(l.numero)}
                 colunas={COLUNAS_LOJA_PRECO}
                 titulo="Preço real do Kg por loja"

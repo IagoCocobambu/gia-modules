@@ -109,10 +109,21 @@ export interface LojaMesPorcionamento extends SomasPorcionamento {
   mes: number
 }
 
+/** As somas do preço, sem os meses com o preço de compra fora da curva (a regra da Validações). */
+export interface SomasDoPreco {
+  liberado: number
+  real: number
+  compraVezesLiberado: number
+  liberadoComPreco: number
+  /** Quantos meses saíram por estarem fora da curva. */
+  mesesFora: number
+}
+
 export interface LojaItemPorcionamento extends SomasPorcionamento {
   loja: number
   conta: string
   item: string
+  semForaDaCurva: SomasDoPreco
 }
 
 export interface LojaMesDesperdicio {

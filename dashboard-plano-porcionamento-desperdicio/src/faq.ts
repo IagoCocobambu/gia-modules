@@ -8,6 +8,7 @@ import {
   TEXTO_RENDIMENTO,
 } from './helpers'
 import { INDICES_PORCIONAMENTO } from './por-indice'
+import { TEXTO_DIFERENCA, TEXTO_ESPERADO } from './preco-esperado'
 import { REGRAS, REGRAS_DO_CADASTRO } from './validacoes'
 
 // A FAQ é o treinamento de quem usa a tela (padrão 4: sem comparar com o sistema anterior).
@@ -75,7 +76,9 @@ Depois de consultar, a tela mostra a **Visão geral** do plano, de cima para bai
 2. **Evolução**: o mês a mês do período ao lado do mesmo mês da comparação.
 3. **Composição**: do que é feito o resultado (as partes do rendimento, ou as contas,
    categorias e itens do desperdício).
-4. **Desempenho das lojas**: cada loja ao lado das lojas escolhidas juntas (o traço).
+4. **Desempenho das lojas**: cada loja ao lado das lojas escolhidas juntas (o traço); no preço do
+   Kg, cada loja contra o **esperado** (ver **Preço real do Kg por loja**, em *Como as contas são
+   feitas*).
 
 ## Comparar com
 
@@ -94,7 +97,8 @@ uma tabela:
   e preços, mês a mês); *Kg liberado, mês a mês* → **BD Porcionamento** (a lista por loja, mês e
   item); *Rendimento por item* → **Plano Consolidado** (o período inteiro); *Aproveitamento real
   por loja* → **Plano Comparativo** (todos os atributos, loja a loja); *Preço real do Kg por
-  loja* → a lista das lojas com o liberado, o aproveitamento e os dois preços.
+  loja* → a lista das lojas com o liberado, o aproveitamento, os dois preços, o esperado, a
+  diferença e se a loja entra no gráfico.
 - **Desperdícios**: *Desperdício mês a mês* → **Plano Individual**; *Ano a ano* → **Comparativo
   Anos** (todos os anos com dado, sempre nos **mesmos meses** do período: escolhendo jan a
   mar/2026, cada ano mostra o seu jan a mar); *Desperdício por conta* → **Plano Consolidado**
@@ -188,6 +192,22 @@ nova não parecer aumento:
 
 No celular, cada mês é uma barra deitada, com o total e o % à direita. Com muitos meses, só parte
 deles leva os números escritos; os outros estão na tabela da tela cheia.
+
+## Preço real do Kg por loja
+
+O cartão compara cada loja com o **esperado**, porque o preço do Kg depende do que a loja
+porciona: quem só trabalha itens baratos pareceria barata sem ser.
+
+- **Esperado** — ${TEXTO_ESPERADO} Com um item só escolhido, é o preço das lojas escolhidas juntas
+  naquele item.
+- **Diferença** — ${TEXTO_DIFERENCA} Vermelho com **+** é mais cara; verde com **−** é mais barata.
+- A linha do meio é o esperado de cada loja; o ponto à **direita** está mais caro, à **esquerda**,
+  mais barato. A lista começa pela mais cara.
+- **Fora da conta**: os preços de compra **fora da curva** (abaixo de ⅓ ou acima de 3× a mediana do
+  item, a regra da aba **Validações**). Um preço digitado errado mudaria a loja e o esperado.
+- **Fora do gráfico**: a loja que liberou menos de **10% do Kg liberado médio por loja**, a que tem
+  o aproveitamento **fora de 0–100%** e a que não tem preço. Elas ficam no fim da tabela do cartão
+  expandido, com o motivo na coluna **No gráfico**.
 
 ## Desperdícios
 
@@ -507,6 +527,10 @@ casos** abre a lista, item a item. A vista **Cadastro** mostra um cartão por it
         {
           q: 'Em Desperdícios, por que o Melhor não é a loja com a menor perda de todas?',
           a: 'Porque o Melhor só considera as lojas que lançaram perda no item (ou na conta) em **ao menos metade dos meses** delas. Uma loja que lançou o item uma vez só teria um R$ por mês quase zero e viraria uma régua que ninguém alcança.',
+        },
+        {
+          q: 'Por que o Preço real do Kg de uma loja no cartão é diferente do que vejo nas outras tabelas?',
+          a: 'O cartão **Preço real do Kg por loja** deixa de fora os preços de compra **fora da curva** (provável erro de digitação), para a comparação ser justa. O número do topo, as outras tabelas e as outras abas mostram o plano **como foi lançado**. A aba **Validações** lista esses preços, para a loja corrigir.',
         },
         {
           q: 'Apareceu uma mensagem de erro. O que faço?',

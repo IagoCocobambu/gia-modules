@@ -73,7 +73,7 @@ export const tour = defineTour({
       screen: '/dashboard-plano-porcionamento-desperdicio',
       target: '[data-tour="dashboard-plano-porcionamento-desperdicio-visao-lojas"]',
       title: 'Desempenho das lojas',
-      body: 'Cada loja ao lado das lojas escolhidas juntas (o traço). O botão **⤢** no canto de cada cartão abre a **tela cheia**, com o gráfico e a **tabela completa** — Plano Consolidado, Individual, Comparativo e as demais —, com busca, filtros, calculadora e **Exportar**.',
+      body: 'Cada loja ao lado das lojas escolhidas juntas (o traço); no preço do Kg, cada loja contra o **esperado** para os itens que ela porciona. O botão **⤢** no canto de cada cartão abre a **tela cheia**, com o gráfico e a **tabela completa** — Plano Consolidado, Individual, Comparativo e as demais —, com busca, filtros, calculadora e **Exportar**.',
       placement: 'top',
     },
   ],

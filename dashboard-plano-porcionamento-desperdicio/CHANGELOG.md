@@ -22,6 +22,13 @@ Primeira versão: migração do painel **Plano de Porcionamento e Desperdícios*
   por item). Nada depende mais do mouse. Na tela cheia do computador a lista rola por dentro e a
   tabela completa continua à vista. Corrigido o texto “t liberados”, que sumia no tema escuro. Sem
   mudança nos handlers.
+- **Preço real do Kg por loja contra o esperado** (15/12/2026, proposta A de
+  `docs/artefatos/preco-real-por-loja-propostas.html`): no lugar do ranking em barras, cada loja
+  contra o preço das lojas escolhidas nos mesmos itens que ela porcionou, da mais cara para a mais
+  barata. Não entram os preços de compra fora da curva (regra da Validações); ficam fora do
+  gráfico, e no fim da tabela com o motivo, as lojas com menos de 10% do Kg médio, com
+  aproveitamento fora de 0–100% ou sem preço. A tabela ganhou Esperado, Diferença e No gráfico. O
+  handler `visao-geral` passa a mandar, por loja e item, as somas sem os preços fora da curva.
 - **Aba Comparativos** (14/12/2026, proposta A de `docs/artefatos/comparativos-propostas.html`):
   o plano em árvore e uma coluna por loja, região ou estado, contra a média, a melhor ou a pior
   loja da seleção — Kg liberado, aproveitamento real, Δ e Ganho R$ em compra no porcionamento; R$,
