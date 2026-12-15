@@ -1,0 +1,1622 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Desperdício por loja: propostas de gráfico</title>
+    <style>
+      :root {
+        --bg: oklch(0.965 0.005 250);
+        --sf: oklch(1 0 0);
+        --fg: oklch(0.18 0.02 250);
+        --mu: oklch(0.955 0.006 250);
+        --mf: oklch(0.5 0.02 250);
+        --bd: oklch(0.9 0.008 250);
+        --p: oklch(0.55 0.21 261);
+        --pf: oklch(0.99 0 0);
+        --su: oklch(0.5 0.14 150);
+        --de: oklch(0.55 0.21 25);
+        --wa: oklch(0.56 0.13 65);
+        color-scheme: light;
+      }
+      :root[data-theme='dark'] {
+        --bg: oklch(0.13 0.015 250);
+        --sf: oklch(0.175 0.02 250);
+        --fg: oklch(0.96 0.005 250);
+        --mu: oklch(0.23 0.02 250);
+        --mf: oklch(0.7 0.02 250);
+        --bd: oklch(0.29 0.02 250);
+        --p: oklch(0.68 0.18 260);
+        --pf: oklch(0.15 0.02 250);
+        --su: oklch(0.74 0.16 150);
+        --de: oklch(0.72 0.17 25);
+        --wa: oklch(0.8 0.15 75);
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+        font:
+          15px/1.5 system-ui,
+          -apple-system,
+          'Segoe UI',
+          Roboto,
+          sans-serif;
+      }
+      .w {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 28px 16px 64px;
+      }
+      h1 {
+        font-size: 24px;
+        line-height: 1.2;
+        margin: 0 0 6px;
+      }
+      h2 {
+        font-size: 17px;
+        margin: 0;
+      }
+      p {
+        margin: 0;
+      }
+      .m {
+        color: var(--mf);
+      }
+      .lead {
+        max-width: 85ch;
+        margin-bottom: 14px;
+        color: var(--mf);
+      }
+      .barra {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background: var(--bg);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 14px;
+        padding: 10px 0;
+        margin-bottom: 10px;
+      }
+      .seg {
+        display: inline-flex;
+        gap: 2px;
+        padding: 2px;
+        border: 1px solid var(--bd);
+        border-radius: 8px;
+        background: var(--sf);
+      }
+      .seg button {
+        font: inherit;
+        font-size: 13px;
+        border: 0;
+        background: none;
+        color: var(--mf);
+        padding: 4px 11px;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      .seg button[aria-pressed='true'] {
+        background: var(--fg);
+        color: var(--sf);
+        font-weight: 600;
+      }
+      .prop {
+        margin: 0 0 34px;
+      }
+      .tag {
+        font-size: 12px;
+        font-weight: 600;
+        padding: 1px 8px;
+        border-radius: 99px;
+        background: color-mix(in oklab, var(--p) 16%, transparent);
+        color: var(--p);
+        margin-left: 8px;
+        white-space: nowrap;
+      }
+      .what {
+        margin: 2px 0 10px;
+        max-width: 90ch;
+        color: var(--mf);
+      }
+      .dupla {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        align-items: flex-start;
+      }
+      .card {
+        background: var(--sf);
+        border: 1px solid var(--bd);
+        border-radius: 10px;
+        padding: 14px;
+        min-width: 0;
+      }
+      .card.g {
+        width: 100%;
+        max-width: 100%;
+      }
+      .card.c {
+        width: 358px;
+        max-width: 100%;
+      }
+      .card b.t {
+        font-size: 14px;
+      }
+      .card .d {
+        font-size: 12px;
+        color: var(--mf);
+        margin-bottom: 10px;
+      }
+      .leg {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2px 14px;
+        font-size: 12px;
+        color: var(--mf);
+        margin-top: 8px;
+      }
+      .pc {
+        margin-top: 8px;
+        font-size: 14px;
+        max-width: 100ch;
+      }
+      .num {
+        font-size: 28px;
+        font-weight: 700;
+        line-height: 1.1;
+      }
+      .su {
+        color: var(--su);
+      }
+      .de {
+        color: var(--de);
+      }
+      .wa {
+        color: var(--wa);
+      }
+      .r {
+        display: grid;
+        gap: 2px 12px;
+        align-items: center;
+        font-size: 12.5px;
+        padding: 5px 0;
+        font-variant-numeric: tabular-nums;
+      }
+      .r + .r {
+        border-top: 1px solid var(--bd);
+      }
+      .r b {
+        font-weight: 600;
+      }
+      .n {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .r.h {
+        grid-template-columns: 190px 1fr;
+      }
+      .r.h.cel {
+        grid-template-columns: 1fr;
+      }
+      .r.h + .r.h {
+        border: 0;
+      }
+      .r.a {
+        grid-template-columns: minmax(0, 1fr) 96px 76px 52px 54px;
+      }
+      .r.cab {
+        color: var(--mf);
+        font-size: 11.5px;
+      }
+      .r.ac {
+        grid-template-columns: minmax(0, 1fr) 96px;
+      }
+      .dois {
+        display: grid;
+        grid-template-columns: 50px 1fr;
+        gap: 8px;
+        align-items: center;
+      }
+      .r.c {
+        grid-template-columns: 12px minmax(0, 1fr) 78px auto;
+      }
+      .r.c > :last-child {
+        min-width: 42px;
+      }
+      .g .r.c > :last-child {
+        min-width: 96px;
+      }
+      .g .anel .r.c > :last-child {
+        min-width: 42px;
+      }
+      .r.mv {
+        grid-template-columns: minmax(0, 1fr) 96px 84px;
+      }
+      .r.cf {
+        grid-template-columns: minmax(0, 1fr) 34px 82px 146px;
+      }
+      .c .r.cf {
+        grid-template-columns: minmax(0, 1fr) 28px 78px 32px;
+      }
+      .tt {
+        font-size: 13px;
+        font-weight: 600;
+        padding-bottom: 4px;
+      }
+      .r.mp {
+        grid-template-columns: 190px repeat(11, minmax(0, 1fr)) 84px;
+        gap: 3px;
+        padding: 2px 0;
+        border: 0;
+      }
+      .r.mp.cel {
+        grid-template-columns: 108px repeat(11, minmax(0, 1fr)) 32px;
+        gap: 2px;
+      }
+      .r.mp > :last-child {
+        padding-left: 6px;
+      }
+      .cx {
+        height: 22px;
+        line-height: 22px;
+        text-align: center;
+        border-radius: 3px;
+        font-size: 12px;
+      }
+      .q {
+        width: 10px;
+        height: 10px;
+        border-radius: 2px;
+      }
+      .bar {
+        display: flex;
+        align-items: center;
+      }
+      .bar i {
+        height: 12px;
+        border-radius: 0 3px 3px 0;
+      }
+      .bar > :last-child {
+        margin-left: 6px;
+        white-space: nowrap;
+      }
+      .fita {
+        display: flex;
+        gap: 2px;
+        height: 26px;
+        margin-bottom: 8px;
+      }
+      .fita i {
+        border-radius: 3px;
+      }
+      .duas {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px 28px;
+      }
+      .anel {
+        display: grid;
+        grid-template-columns: 190px minmax(0, 1fr);
+        gap: 14px 22px;
+        align-items: center;
+      }
+      .uma {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .pag {
+        display: flex;
+        justify-content: space-between;
+        border-top: 1px solid var(--bd);
+        margin-top: 8px;
+        padding-top: 8px;
+        font-size: 12px;
+        color: var(--mf);
+      }
+      svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      svg text {
+        font-family: inherit;
+        paint-order: stroke;
+        stroke: var(--sf);
+        stroke-width: 3px;
+        stroke-linejoin: round;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 14px;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 7px 10px 7px 0;
+        border-top: 1px solid var(--bd);
+        vertical-align: top;
+      }
+      th {
+        font-size: 13px;
+        color: var(--mf);
+        font-weight: 600;
+        border: 0;
+      }
+      .rol {
+        overflow-x: auto;
+      }
+      @media (max-width: 700px) {
+        .card.g {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="w">
+      <h1>Desperdício por loja: 5 propostas</h1>
+      <p class="lead">
+        Dados reais do plano de desperdícios, jan a nov de 2026, todas as lojas. Primeiro, o cartão
+        na tela do computador; embaixo, no celular.
+      </p>
+      <p class="pc" id="achado" style="margin-bottom: 14px"></p>
+      <div class="barra">
+        <span class="seg" id="tema"
+          ><button data-v="dark">Escuro</button><button data-v="light">Claro</button></span
+        >
+      </div>
+      <div id="corpo"></div>
+      <h2>Resumo</h2>
+      <div class="rol">
+        <table>
+          <thead>
+            <tr>
+              <th>Proposta</th>
+              <th>Responde</th>
+              <th>Valor à vista</th>
+              <th>Mostra o que conferir</th>
+            </tr>
+          </thead>
+          <tbody id="res"></tbody>
+        </table>
+      </div>
+    </div>
+    <script>
+      // R = lojas com perda, jan–nov/2026: n nome; k meses com plano; m valor ÷ meses; o o mesmo sem os
+      // meses fora da curva (acima de 3x a mediana dos meses da loja, a regra da aba Validações);
+      // a/b = 2025/2026 por mês, nos mesmos meses sem fora da curva (0 = menos de 4 meses em comum);
+      // s = cada mês; f = 1 no mês fora da curva.
+      const D = {
+        media: 6346,
+        mediaN: 5245,
+        n27: '27.CB SP MARKET',
+        n93: '93.CB ITAQUERA',
+        R: [
+          {
+            n: '02.CB ANALIA FRANCO',
+            k: 11,
+            m: 59297,
+            o: 8643,
+            a: 10750,
+            b: 8643,
+            s: [5873, 4722, 6770, 5012, 9230, 507770, 14115, 22398, 46205, 29152, 1024],
+            f: [0, 0, 0, 0, 0, 1, 0, 0, 1, 1, 0],
+          },
+          {
+            n: '33.CB ELDORADO',
+            k: 11,
+            m: 38033,
+            o: 38033,
+            a: 42606,
+            b: 37514,
+            s: [27918, 29219, 34733, 53272, 43220, 37554, 43231, 56912, 32851, 36134, 23321],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '77.CB CARIOCA SHOPPING',
+            k: 11,
+            m: 23232,
+            o: 23232,
+            a: 0,
+            b: 0,
+            s: [70266, 33041, 30885, 24145, 29956, 25310, 25385, 11500, 3782, 239, 1037],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '17.CB RECIFE',
+            k: 11,
+            m: 22323,
+            o: 22323,
+            a: 0,
+            b: 0,
+            s: [38387, 8955, 32687, 27772, 37427, 23976, 15928, 13643, 13643, 17309, 15831],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '86.CB BARRA',
+            k: 7,
+            m: 17860,
+            o: 17860,
+            a: 7620,
+            b: 11809,
+            s: [43792, 22183, 17259, 11283, 15615, 8523, 6367, null, null, null, null],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '06.CB BSB SHOPPING',
+            k: 11,
+            m: 16441,
+            o: 16441,
+            a: 17140,
+            b: 16441,
+            s: [13161, 20553, 16822, 25577, 605, 16822, 18787, 25577, 15989, 17750, 9206],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '03.CB JK',
+            k: 11,
+            m: 16225,
+            o: 16225,
+            a: 14927,
+            b: 15467,
+            s: [9551, 27273, 23802, 13792, 14234, 5777, 15820, 10353, 20543, 20543, 16784],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '18.VASTO BSB',
+            k: 11,
+            m: 12244,
+            o: 12244,
+            a: 13530,
+            b: 12244,
+            s: [605, 16506, 20660, 1250, 21896, 605, 18787, 16453, 20659, 16506, 758],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '19.CB PORTO ALEGRE',
+            k: 11,
+            m: 12198,
+            o: 12198,
+            a: 13515,
+            b: 12198,
+            s: [11528, 9201, 11728, 12303, 11682, 13129, 11706, 14807, 12843, 12843, 12407],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '24.CB ALPHAVILLE',
+            k: 11,
+            m: 12180,
+            o: 9933,
+            a: 9252,
+            b: 10507,
+            s: [7654, 7617, 34653, 8518, 11424, 20729, 23363, 16860, 1453, 1541, 168],
+            f: [0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '13.CB MARKET PLACE',
+            k: 11,
+            m: 11864,
+            o: 11864,
+            a: 7989,
+            b: 11864,
+            s: [2365, 6144, 5900, 15273, 4970, 16930, 12802, 12917, 24356, 15954, 12891],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '84.CB LIMEIRA',
+            k: 11,
+            m: 11849,
+            o: 6763,
+            a: 5207,
+            b: 8276,
+            s: [12459, 34587, 34883, 11319, 9797, 4374, 5206, 7033, 7745, 259, 2679],
+            f: [0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '80.CB TIETE',
+            k: 11,
+            m: 11435,
+            o: 2237,
+            a: 2853,
+            b: 2237,
+            s: [3007, 4291, 2604, 2196, 39793, 28849, 12670, 1811, 1455, 291, 28822],
+            f: [0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 1],
+          },
+          {
+            n: '31.CB OSASCO',
+            k: 11,
+            m: 11368,
+            o: 11368,
+            a: 1187,
+            b: 11368,
+            s: [1315, 7778, 7857, 18248, 16298, 11267, 10187, 11115, 10102, 9539, 21344],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '69.CB SÃO JOSÉ DOS CAMPOS',
+            k: 11,
+            m: 11303,
+            o: 4315,
+            a: 0,
+            b: 0,
+            s: [32023, 7045, 30813, 26981, 7057, 6185, 2199, 3122, 3835, 1991, 3086],
+            f: [1, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '04.CB SAO LUIS',
+            k: 10,
+            m: 11008,
+            o: 9392,
+            a: 7970,
+            b: 9392,
+            s: [8244, 9263, 7541, 25559, 24490, 7085, 9123, 8549, 5535, 4694, null],
+            f: [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '63.CB MARINGA',
+            k: 11,
+            m: 10298,
+            o: 10298,
+            a: 0,
+            b: 0,
+            s: [16869, 8913, 12675, 9579, 12816, 13302, 14400, 8685, 5853, 3532, 6660],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '29.CB CUIABA',
+            k: 11,
+            m: 9756,
+            o: 7644,
+            a: 9792,
+            b: 7560,
+            s: [6351, 30869, 8975, 8197, 6827, 6734, 6882, 9428, 7368, 10607, 5075],
+            f: [0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '14.CB CAMPINAS',
+            k: 11,
+            m: 9187,
+            o: 9187,
+            a: 0,
+            b: 0,
+            s: [18379, 10304, 11154, 9570, 6482, 5315, 10391, 15673, 5396, 4645, 3751],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '49.CB DEL REY',
+            k: 11,
+            m: 7982,
+            o: 7982,
+            a: 7788,
+            b: 7982,
+            s: [7277, 8697, 10199, 6388, 8829, 8047, 7251, 7770, 7106, 7604, 8632],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '27.CB SP MARKET',
+            k: 11,
+            m: 7458,
+            o: 6194,
+            a: 0,
+            b: 0,
+            s: [3783, 3783, 3783, 3680, 844, 8231, 13630, 20102, 11760, 6339, 6108],
+            f: [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
+          },
+          {
+            n: '89.CB RECREIO',
+            k: 11,
+            m: 6990,
+            o: 4413,
+            a: 4575,
+            b: 4490,
+            s: [32764, 4319, 5358, 3598, 4487, 3914, 4663, 4471, 6377, 2603, 4335],
+            f: [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '94.CB JUIZ DE FORA',
+            k: 11,
+            m: 6706,
+            o: 5080,
+            a: 0,
+            b: 0,
+            s: [3754, 3632, 4333, 4447, 4268, 5227, 4227, 3508, 12326, 13626, 14421],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1],
+          },
+          {
+            n: '59.CB VITÓRIA',
+            k: 11,
+            m: 6488,
+            o: 6488,
+            a: 4317,
+            b: 6488,
+            s: [4770, 7379, 5642, 8761, 8923, 6354, 8991, 6299, 5428, 4038, 4777],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '07.CB BAHIA',
+            k: 11,
+            m: 6240,
+            o: 6240,
+            a: 9451,
+            b: 6240,
+            s: [9281, 4928, 5581, 5488, 11076, 4704, 4556, 6300, 5834, 6071, 4820],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '16.CB VILA VELHA',
+            k: 11,
+            m: 5895,
+            o: 5895,
+            a: 6929,
+            b: 5895,
+            s: [5566, 7245, 7446, 5628, 5627, 6476, 5347, 5405, 4136, 5619, 6346],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '72.CB GRANJA VIANA',
+            k: 11,
+            m: 5831,
+            o: 5831,
+            a: 2988,
+            b: 5831,
+            s: [2591, 2128, 3690, 2710, 6010, 9096, 5794, 6921, 9498, 8994, 6713],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '01.CB GOIANIA',
+            k: 11,
+            m: 5688,
+            o: 5688,
+            a: 3891,
+            b: 5688,
+            s: [4348, 4321, 8396, 8190, 4902, 6407, 6316, 5972, 4536, 4697, 4481],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '67.CB NITEROI',
+            k: 11,
+            m: 5674,
+            o: 5674,
+            a: 0,
+            b: 0,
+            s: [7540, 3240, 5168, 6471, 4804, 3016, 1305, 8003, 7833, 7803, 7229],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '90.CB BOA VISTA',
+            k: 11,
+            m: 5668,
+            o: 4155,
+            a: 0,
+            b: 0,
+            s: [1674, 1492, 2900, 5652, 6149, 4572, 20801, 7987, 4542, 3587, 2998],
+            f: [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0],
+          },
+          {
+            n: '51.CB CAMPO GRANDE',
+            k: 11,
+            m: 5222,
+            o: 3929,
+            a: 5280,
+            b: 3929,
+            s: [4059, 4171, 3051, 8573, 4219, 3376, 3041, 2958, 18144, 2762, 3084],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0],
+          },
+          {
+            n: '76.CB PASSEIO DAS AGUAS',
+            k: 11,
+            m: 5195,
+            o: 3155,
+            a: 4438,
+            b: 3155,
+            s: [4529, 3124, 2805, 2759, 2722, 7493, 3769, 25596, 1636, 1835, 878],
+            f: [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
+          },
+          {
+            n: '95.CB MACEIO',
+            k: 11,
+            m: 5149,
+            o: 5149,
+            a: 0,
+            b: 0,
+            s: [6316, 6200, 6376, 2946, 6954, 4063, 5048, 6043, 5932, 4682, 2082],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '82.CB MORUMBI',
+            k: 11,
+            m: 5008,
+            o: 3417,
+            a: 3612,
+            b: 3417,
+            s: [2749, 2199, 2968, 3528, 3544, 4024, 3213, 5227, 20916, 3972, 2743],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0],
+          },
+          {
+            n: '22.CB SUL',
+            k: 11,
+            m: 4945,
+            o: 4945,
+            a: 0,
+            b: 0,
+            s: [709, 646, 5076, 5525, 6970, 7990, 7724, 7248, 7592, 12, 4902],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '37.CB FLORIPA',
+            k: 11,
+            m: 4736,
+            o: 1369,
+            a: 1243,
+            b: 1446,
+            s: [22227, 1208, 1017, 1628, 2735, 1756, 17556, 752, 637, 767, 1817],
+            f: [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0],
+          },
+          {
+            n: '08.CB TERESINA',
+            k: 11,
+            m: 4651,
+            o: 4651,
+            a: 8377,
+            b: 4651,
+            s: [6840, 5267, 5363, 4806, 4196, 4543, 3871, 4353, 4442, 4349, 3134],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '12.CB BEIRA MAR',
+            k: 11,
+            m: 4561,
+            o: 4561,
+            a: 3466,
+            b: 4561,
+            s: [3458, 3658, 4482, 5104, 5587, 5157, 4464, 5053, 4615, 5410, 3181],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '40.CB IGUATEMI FORTALEZA',
+            k: 11,
+            m: 4385,
+            o: 4385,
+            a: 4193,
+            b: 4385,
+            s: [3361, 3387, 4422, 3523, 4865, 5022, 4412, 4803, 5725, 5036, 3677],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '23.CB MANAUS',
+            k: 11,
+            m: 4281,
+            o: 4281,
+            a: 5047,
+            b: 4051,
+            s: [6578, 5119, 5513, 5851, 7033, 5006, 2247, 1784, 2111, 2673, 3176],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '43.CB SÃO BERNARDO',
+            k: 11,
+            m: 4232,
+            o: 2545,
+            a: 0,
+            b: 0,
+            s: [1609, 1642, 2918, 21099, 3021, 2609, 2749, 2898, 2828, 1236, 3944],
+            f: [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '83.CB AMAZONAS',
+            k: 11,
+            m: 4225,
+            o: 4225,
+            a: 3774,
+            b: 4225,
+            s: [3923, 3741, 4723, 4528, 8446, 3553, 2692, 3114, 3123, 5133, 3498],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '21.CB AGUAS CLARAS',
+            k: 11,
+            m: 4141,
+            o: 4141,
+            a: 4388,
+            b: 4076,
+            s: [3885, 2613, 4782, 6841, 4126, 4447, 5583, 6241, 2543, 2168, 2316],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '98.CB JOINVILLE',
+            k: 6,
+            m: 4135,
+            o: 4135,
+            a: 0,
+            b: 0,
+            s: [null, null, null, null, null, 4150, 6040, 4805, 3504, 3689, 2620],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '05.CB LAGO SUL',
+            k: 11,
+            m: 4119,
+            o: 4119,
+            a: 4252,
+            b: 4119,
+            s: [5244, 5913, 3611, 6486, 5495, 5523, 4365, 2133, 2559, 1062, 2915],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '41.CB NORTE SHOPPING',
+            k: 11,
+            m: 3804,
+            o: 3804,
+            a: 0,
+            b: 0,
+            s: [1248, 1554, 1978, 1710, 1891, 7486, 7291, 4389, 6686, 4427, 3185],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '88.CB TATUAPE',
+            k: 11,
+            m: 3402,
+            o: 3402,
+            a: 0,
+            b: 0,
+            s: [3849, 3569, 2707, 1311, 3474, 5061, 3999, 4105, 3861, 2794, 2689],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '54.CB MINAS SHOPPING',
+            k: 11,
+            m: 3284,
+            o: 3284,
+            a: 3349,
+            b: 2737,
+            s: [3467, 3429, 3933, 3553, 3860, 3468, 3460, 2881, 3093, 2971, 2002],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '28.CB SANTO ANDRE',
+            k: 11,
+            m: 3273,
+            o: 3273,
+            a: 2869,
+            b: 3273,
+            s: [2311, 4264, 3819, 3125, 2504, 6741, 2764, 4005, 1299, 3536, 1636],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '62.CB ANAPOLIS',
+            k: 11,
+            m: 3259,
+            o: 3259,
+            a: 2229,
+            b: 3259,
+            s: [3219, 2867, 3727, 3858, 4292, 3830, 3328, 3699, 4184, 2247, 596],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '55.CB CANOAS',
+            k: 11,
+            m: 3228,
+            o: 3228,
+            a: 0,
+            b: 0,
+            s: [2324, 3426, 3774, 3152, 3371, 3653, 2365, 4171, 3453, 3547, 2268],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '78.CB BOURBON',
+            k: 11,
+            m: 3204,
+            o: 3204,
+            a: 2157,
+            b: 3298,
+            s: [2101, 3427, 2338, 2471, 3542, 2386, 6846, 5137, 2602, 1461, 2939],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '74.CB PARALELA',
+            k: 11,
+            m: 3180,
+            o: 2582,
+            a: 3280,
+            b: 2582,
+            s: [1822, 1864, 1685, 2363, 2089, 3875, 3107, 3119, 1389, 9157, 4503],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0],
+          },
+          {
+            n: '81.CB TERESINA SHOPPING',
+            k: 11,
+            m: 3155,
+            o: 3155,
+            a: 3578,
+            b: 3155,
+            s: [2873, 4363, 3089, 2864, 3088, 4341, 3278, 3399, 3001, 2843, 1569],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '38.CB BARIGUI',
+            k: 11,
+            m: 3149,
+            o: 2055,
+            a: 2363,
+            b: 2003,
+            s: [2763, 2531, 3547, 14091, 1752, 1736, 1777, 1879, 439, 2522, 1599],
+            f: [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '20.CB ANHEMBI',
+            k: 11,
+            m: 3119,
+            o: 2108,
+            a: 0,
+            b: 0,
+            s: [1800, 1717, 1714, 1692, 1674, 1969, 3321, 13235, 1344, 1318, 4527],
+            f: [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
+          },
+          {
+            n: '58.CB TIVOLI',
+            k: 11,
+            m: 3101,
+            o: 3101,
+            a: 3409,
+            b: 3063,
+            s: [3092, 3728, 3480, 2830, 2941, 3008, 3512, 4309, 3325, 2591, 1292],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '50.CB JUNDIAI',
+            k: 11,
+            m: 3085,
+            o: 3085,
+            a: 2526,
+            b: 3085,
+            s: [3880, 2660, 2779, 3134, 2982, 3904, 2906, 3259, 5832, 422, 2173],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '35.CB PARKSHOPPING',
+            k: 11,
+            m: 2995,
+            o: 2995,
+            a: 3264,
+            b: 2995,
+            s: [3400, 2758, 3290, 3936, 3325, 4131, 3590, 3660, 2577, 348, 1932],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '65.CB BELEM',
+            k: 11,
+            m: 2905,
+            o: 2373,
+            a: 2194,
+            b: 2373,
+            s: [4160, 1504, 1841, 1916, 8219, 879, 2195, 1414, 2830, 3662, 3332],
+            f: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '46.CB SÃO JOSE DO RIO PRETO',
+            k: 11,
+            m: 2899,
+            o: 2899,
+            a: 3524,
+            b: 2899,
+            s: [3074, 3543, 3549, 3761, 3350, 2838, 2884, 2475, 1884, 2764, 1773],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '96.CB CAMPINAS SHOP',
+            k: 9,
+            m: 2837,
+            o: 2837,
+            a: 0,
+            b: 0,
+            s: [null, null, 3340, 3843, 3332, 3674, 3993, 2862, 1315, 1811, 1361],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '56.CB CONTAGEM',
+            k: 11,
+            m: 2833,
+            o: 2208,
+            a: 3425,
+            b: 2208,
+            s: [2830, 2006, 1765, 2022, 1905, 1617, 9087, 2442, 2413, 2000, 3078],
+            f: [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0],
+          },
+          {
+            n: '61.CB TAGUATINGA SHOPPING',
+            k: 11,
+            m: 2817,
+            o: 2817,
+            a: 6821,
+            b: 2817,
+            s: [2793, 2940, 3003, 2971, 3812, 2577, 2771, 3232, 2845, 3029, 1014],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '93.CB ITAQUERA',
+            k: 11,
+            m: 2718,
+            o: 2718,
+            a: 0,
+            b: 0,
+            s: [5580, 4185, 2589, 5832, 3929, 2437, 1377, 1074, 1101, 897, 897],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '26.CB UBERLANDIA',
+            k: 11,
+            m: 2414,
+            o: 857,
+            a: 4128,
+            b: 857,
+            s: [17984, 833, 786, 1205, 611, 712, 450, 656, 685, 636, 1996],
+            f: [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '15.CB CURITIBA',
+            k: 11,
+            m: 2369,
+            o: 1830,
+            a: 2233,
+            b: 1830,
+            s: [1822, 1733, 2605, 2240, 2575, 7753, 2668, 1855, 1399, 764, 640],
+            f: [0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '25.CB BELO HORIZONTE',
+            k: 11,
+            m: 2297,
+            o: 1766,
+            a: 2268,
+            b: 1766,
+            s: [1516, 1670, 3148, 2679, 1997, 2110, 7608, 1483, 920, 1324, 809],
+            f: [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0],
+          },
+          {
+            n: '32.CB LONDRINA',
+            k: 11,
+            m: 2192,
+            o: 2192,
+            a: 1828,
+            b: 2192,
+            s: [2146, 3050, 2932, 2074, 2103, 1602, 1005, 1290, 1092, 2818, 3994],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '87.CB ARARAQUARA',
+            k: 11,
+            m: 2142,
+            o: 2142,
+            a: 3891,
+            b: 1796,
+            s: [3100, 2964, 3016, 2197, 2025, 1953, 1566, 1903, 1435, 1707, 1690],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '36.CB BH SHOPPING',
+            k: 11,
+            m: 1928,
+            o: 1928,
+            a: 1875,
+            b: 1928,
+            s: [3922, 1420, 1922, 1874, 3058, 2076, 1487, 1691, 1685, 1137, 932],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '09.CB RIBEIRÃO PRETO',
+            k: 11,
+            m: 1911,
+            o: 1911,
+            a: 2382,
+            b: 1600,
+            s: [2835, 3258, 2545, 1186, 1900, 1231, 1266, 2238, 1936, 1147, 1482],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '66.CB ITAGUAÇU',
+            k: 11,
+            m: 1897,
+            o: 532,
+            a: 516,
+            b: 532,
+            s: [13851, 461, 233, 571, 355, 180, 415, 776, 523, 2228, 1277],
+            f: [1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0],
+          },
+          {
+            n: '30.CB VILA OLIMPIA',
+            k: 1,
+            m: 1880,
+            o: 1880,
+            a: 0,
+            b: 0,
+            s: [null, null, null, null, null, null, null, null, null, 1880, null],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '75.CB PLAZA SUL',
+            k: 11,
+            m: 1683,
+            o: 1683,
+            a: 2673,
+            b: 1683,
+            s: [1293, 1377, 1964, 1170, 1214, 1639, 2837, 2361, 1860, 1659, 1140],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '79.CB TUCURUVI',
+            k: 11,
+            m: 1598,
+            o: 758,
+            a: 1548,
+            b: 758,
+            s: [995, 271, 698, 760, 877, 735, 2067, 9991, 388, 557, 234],
+            f: [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
+          },
+          {
+            n: '60.CB VASTO FORTALEZA',
+            k: 11,
+            m: 1564,
+            o: 394,
+            a: 2418,
+            b: 386,
+            s: [3142, 1802, 2620, 2734, 334, 4544, 237, 463, 509, 522, 299],
+            f: [1, 1, 1, 1, 0, 1, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '71.CB DERBY',
+            k: 11,
+            m: 1557,
+            o: 1297,
+            a: 1721,
+            b: 1297,
+            s: [4160, 305, 627, 1443, 1219, 1553, 1133, 2628, 1332, 1158, 1570],
+            f: [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '44.CB IGUATEMI BRASILIA',
+            k: 11,
+            m: 1456,
+            o: 103,
+            a: 0,
+            b: 0,
+            s: [102, 57, 40, 84, 17, 4080, 2951, 3275, 2021, 315, 3077],
+            f: [0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 1],
+          },
+          {
+            n: '92.CB VOLTA REDONDA',
+            k: 11,
+            m: 1322,
+            o: 1322,
+            a: 2076,
+            b: 542,
+            s: [1970, 1531, 2454, 2231, 2032, 1355, 796, 585, 716, 579, 287],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '11.CB DOM PASTEL',
+            k: 11,
+            m: 1307,
+            o: 1307,
+            a: 718,
+            b: 1307,
+            s: [994, 1234, 647, 851, 663, 739, 2180, 2052, 1691, 2130, 1199],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '48. VASTO SUL',
+            k: 11,
+            m: 1252,
+            o: 1252,
+            a: 1335,
+            b: 1252,
+            s: [1360, 1823, 585, 1236, 1399, 1353, 1373, 889, 908, 1338, 1509],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '39.CB BOTAFOGO',
+            k: 11,
+            m: 1197,
+            o: 847,
+            a: 0,
+            b: 0,
+            s: [4698, 426, 1097, 680, 1656, 1093, 798, 855, 567, 792, 507],
+            f: [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '10.CB MEIRELES',
+            k: 11,
+            m: 1188,
+            o: 1188,
+            a: 1179,
+            b: 943,
+            s: [927, 591, 490, 804, 820, 1091, 1333, 1654, 2390, 1440, 1527],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '85.CB ESTACAO BH',
+            k: 11,
+            m: 1150,
+            o: 1150,
+            a: 0,
+            b: 0,
+            s: [1456, 453, 1037, 1389, 1444, 2394, 1198, 941, 497, 752, 1088],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '47.CB SOROCABA',
+            k: 11,
+            m: 1121,
+            o: 1121,
+            a: 1108,
+            b: 1121,
+            s: [965, 1096, 1360, 1246, 1207, 1169, 818, 1051, 1554, 1027, 837],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '34.CB GUARULHOS',
+            k: 11,
+            m: 1065,
+            o: 1065,
+            a: 1194,
+            b: 1065,
+            s: [1042, 1252, 1230, 843, 756, 1225, 1324, 1353, 905, 892, 897],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '42.CB PATIO PAULISTA',
+            k: 11,
+            m: 983,
+            o: 787,
+            a: 1014,
+            b: 808,
+            s: [596, 449, 1237, 545, 1003, 310, 665, 790, 1321, 956, 2938],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+          },
+          {
+            n: '91.CB GRANDE RIO',
+            k: 11,
+            m: 904,
+            o: 904,
+            a: 0,
+            b: 0,
+            s: [2207, 936, 1004, 1650, 1003, 1475, 611, 285, 324, 203, 248],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '97.CB TIJUCA SHOPPING',
+            k: 6,
+            m: 864,
+            o: 864,
+            a: 0,
+            b: 0,
+            s: [null, null, null, null, null, 2119, 62, 293, 671, 765, 1277],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+          {
+            n: '99.CB PRAIA GRANDE',
+            k: 2,
+            m: 631,
+            o: 631,
+            a: 0,
+            b: 0,
+            s: [null, null, null, null, null, null, null, null, null, 14, 1249],
+            f: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+          },
+        ],
+      }
+      const M = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov'],
+        N = M.length
+      const br = (v, n = 0) =>
+        v.toLocaleString('pt-BR', { minimumFractionDigits: n, maximumFractionDigits: n })
+      const mil = (v) => br(v / 1000, v < 9950 ? 1 : 0)
+      const rs = (v) => 'R$ ' + mil(v) + ' mil'
+      const pct = (x) => {
+        if (!x.a) return '—'
+        const v = Math.round((x.b / x.a - 1) * 100)
+        return (v === 0 ? '' : v > 0 ? '+' : '−') + br(Math.abs(v)) + '%'
+      }
+      const corVar = (x) => (!x.a || pct(x) === '0%' ? 'm' : x.b > x.a ? 'de' : 'su')
+      const HX =
+        'repeating-linear-gradient(45deg,var(--wa) 0 2px,color-mix(in oklab, var(--wa) 18%, var(--sf)) 2px 5px)'
+      const leg = (...x) => `<div class="leg">${x.map((t) => `<span>${t}</span>`).join('')}</div>`
+      const q = (cor) =>
+        `<span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${cor};margin-right:5px"></span>`
+      const pag = (n, t, o = 'lojas') =>
+        `<div class="pag"><span>1–${n} de ${t} ${o}</span><span>‹ &nbsp;1 / ${Math.ceil(t / n)}&nbsp; ›</span></div>`
+      const hoje = D.R,
+        nor = [...D.R].sort((a, b) => b.o - a.o)
+      const casos = D.R.flatMap((x) =>
+        x.s.map((v, i) => (x.f[i] ? { n: x.n, i, v, z: v / x.o } : null)).filter(Boolean)
+      ).sort((a, b) => b.v - a.v)
+
+      const fH = (c) => {
+        const k = hoje.slice(0, c ? 6 : 10),
+          mx = k[0].m
+        return (
+          k
+            .map(
+              (x) =>
+                `<div class="r h${c ? ' cel' : ''}"><b class="n">${x.n}</b><span class="bar"><i style="width:${(x.m / mx) * (c ? 72 : 90)}%;background:var(--p)"></i><span class="m">${rs(x.m)}</span></span></div>`
+            )
+            .join('') +
+          leg(`média por loja-mês: ${rs(D.media)}`) +
+          pag(k.length, D.R.length)
+        )
+      }
+
+      // A linha dos meses, interrompida no mês fora da curva.
+      const spark = (x) => {
+        const w = 100,
+          h = 22,
+          ok = x.s.map((v, i) => (v == null || x.f[i] ? null : v)),
+          mx = Math.max(...ok.filter((v) => v != null)),
+          X = (i) => 3 + ((w - 6) * i) / (N - 1),
+          Y = (v) => h - 3 - ((h - 6) * v) / mx
+        let d = '',
+          pen = false,
+          p = ''
+        ok.forEach((v, i) => {
+          if (v == null) return (pen = false)
+          const so = !pen && (i === N - 1 || ok[i + 1] == null)
+          if (so) p += `<circle cx="${X(i)}" cy="${Y(v)}" r="1.4" fill="var(--p)"/>`
+          d += (pen ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1)
+          pen = true
+        })
+        return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Valor de cada mês, jan a nov"><path d="${d}" fill="none" stroke="var(--p)" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>${p}</svg>`
+      }
+      const fA = (c) => {
+        const k = nor.slice(0, c ? 5 : 8),
+          z = casos.slice(0, c ? 5 : 8)
+        return (
+          `<div class="duas la${c ? ' uma' : ''}"><div><div class="tt">Quem mais desperdiça num mês normal</div>` +
+          (c
+            ? ''
+            : '<div class="r a cab"><span>Loja</span><span>jan a nov</span><span>Por mês</span><span>× média</span><span>vs. 2025</span></div>') +
+          k
+            .map((x) =>
+              c
+                ? `<div class="r ac"><b class="n">${x.n}</b><b>${rs(x.o)}</b><span class="m">${br(x.o / D.mediaN, 1)}× a média · <span class="${corVar(x)}">${pct(x)}</span></span><span>${spark(x)}</span></div>`
+                : `<div class="r a"><b class="n">${x.n}</b><span>${spark(x)}</span><b>${rs(x.o)}</b><span class="m">${br(x.o / D.mediaN, 1)}×</span><span class="${corVar(x)}">${pct(x)}</span></div>`
+            )
+            .join('') +
+          pag(k.length, D.R.length) +
+          `</div><div><div class="tt">Meses a conferir</div>` +
+          (c
+            ? ''
+            : '<div class="r cf cab"><span>Loja</span><span>Mês</span><span>Valor</span><span>Quanto passou</span></div>') +
+          z
+            .map(
+              (x) =>
+                `<div class="r cf"><b class="n">${x.n}</b><span class="m">${M[x.i]}</span><b class="wa">${rs(x.v)}</b><span class="m">${br(x.z)}×${c ? '' : ' o normal da loja'}</span></div>`
+            )
+            .join('') +
+          pag(z.length, casos.length, 'meses') +
+          '</div></div>' +
+          leg(
+            `média por loja num mês normal: ${rs(D.mediaN)}`,
+            'a conferir: mês acima de 3 vezes a mediana da loja',
+            '— = menos de 4 meses para comparar com 2025'
+          )
+        )
+      }
+
+      const fB = (c) => {
+        const k = hoje.slice(0, c ? 6 : 10),
+          mx = k[0].m
+        return (
+          k
+            .map((x) => {
+              const fo = x.s.reduce((t, v, i) => t + (x.f[i] ? v : 0), 0) / x.k,
+                e = c ? 66 : 86
+              return `<div class="r h${c ? ' cel' : ''}"><b class="n">${x.n}</b><span class="bar"><i style="width:${((x.m - fo) / mx) * e}%;background:var(--p);border-radius:3px 0 0 3px"></i>${fo ? `<i style="width:${(fo / mx) * e}%;background:${HX};margin-left:1px"></i>` : ''}<b>${rs(x.m)}</b></span></div>`
+            })
+            .join('') +
+          leg(
+            q('var(--p)') + 'meses normais',
+            q(HX) + 'meses fora da curva (a conferir)',
+            `média por loja-mês: ${rs(D.media)}`
+          ) +
+          pag(k.length, D.R.length)
+        )
+      }
+
+      // C: todas as lojas numa régua só (escala de raiz, para as pequenas não se empilharem).
+      const fC = (c) => {
+        const w = c ? 330 : 1050,
+          l = 8,
+          mx = 40000,
+          X = (v) => l + Math.sqrt(v / mx) * (w - 2 * l),
+          rr = c ? 3.6 : 5.5,
+          por = [],
+          z = c ? 150 : 170
+        ;[...nor]
+          .filter((x) => x.o > 0)
+          .forEach((x) => {
+            let n = 0
+            while (
+              por.some(
+                (p) => Math.hypot(p.x - X(x.o), p.n * (2 * rr + 1) - n * (2 * rr + 1)) < 2 * rr + 1
+              )
+            )
+              n++
+            por.push({ x: X(x.o), n, d: x })
+          })
+        let s = ''
+        for (const v of c
+          ? [1000, 5000, 20000, 40000]
+          : [500, 1000, 2000, 5000, 10000, 20000, 40000])
+          s +=
+            `<line x1="${X(v)}" x2="${X(v)}" y1="24" y2="${z + 6}" stroke="var(--bd)"/>` +
+            `<text x="${Math.min(X(v), w - 18)}" y="${z + 20}" font-size="11" text-anchor="middle" fill="var(--mf)">${br(v / 1000, v < 1000 ? 1 : 0)} mil</text>`
+        s += `<line x1="${X(D.mediaN)}" x2="${X(D.mediaN)}" y1="16" y2="${z + 6}" stroke="var(--fg)" stroke-dasharray="4 3"/><text x="${X(D.mediaN)}" y="11" font-size="11" text-anchor="middle" fill="var(--fg)">média ${mil(D.mediaN)} mil</text>`
+        por.forEach((p, i) => {
+          const y = z - rr - p.n * (2 * rr + 1)
+          s += `<circle cx="${p.x}" cy="${y}" r="${rr}" fill="${p.d.o > D.mediaN ? 'var(--p)' : 'color-mix(in oklab, var(--mf) 55%, var(--sf))'}"/>`
+          if (i < (c ? 3 : 6)) {
+            const alto = [0, 26, 52, 0, 26, 52][i]
+            s += `<line x1="${p.x}" x2="${p.x}" y1="${y - rr}" y2="${z - 30 - alto + 4}" stroke="var(--mf)" stroke-width=".8"/><text x="${Math.min(p.x, w - (c ? 52 : 60))}" y="${z - 30 - alto}" font-size="${c ? 10 : 11}" text-anchor="middle" fill="var(--fg)" font-weight="600">${p.d.n.replace('CARIOCA SHOPPING', 'CARIOCA')}</text>`
+          }
+        })
+        return (
+          `<svg viewBox="0 0 ${w} ${z + 28}" role="img" aria-label="As lojas pelo valor jogado fora por mês">${s}</svg>` +
+          leg(
+            'cada bolinha é uma loja, pelo valor por mês, sem os meses fora da curva',
+            `${nor.filter((x) => x.o > D.mediaN).length} lojas acima da média`,
+            'a distância entre os valores menores foi ampliada'
+          )
+        )
+      }
+
+      // D: mapa loja x mês; a cor compara o mês com a mediana da própria loja.
+      const med = (a) => {
+        const b = [...a].sort((x, y) => x - y),
+          n = b.length
+        return n % 2 ? b[n >> 1] : (b[n / 2 - 1] + b[n / 2]) / 2
+      }
+      const fD = (c) => {
+        const k = hoje.slice(0, c ? 6 : 10)
+        const cel = (v, x, i, md) => {
+          if (v == null) return '<span class="cx m">·</span>'
+          const p = Math.min(1, v / md / 3)
+          return `<span class="cx" style="${x.f[i] ? 'background:var(--wa);color:var(--sf);font-weight:700' : `background:color-mix(in oklab, var(--p) ${Math.round(p * 55)}%, var(--sf))`}">${c ? '' : mil(v)}</span>`
+        }
+        return (
+          `<div class="r mp cab${c ? ' cel' : ''}"><span>Loja</span>${M.map((m) => `<span style="text-align:center">${c ? m[0] : m}</span>`).join('')}<span>Por mês</span></div>` +
+          k
+            .map((x) => {
+              const md = med(x.s.filter((v) => v != null))
+              return `<div class="r mp${c ? ' cel' : ''}"><b class="n">${c ? x.n.replace(/\.\s*(CB|VASTO) /, '.') : x.n}</b>${x.s.map((v, i) => cel(v, x, i, md)).join('')}<b>${c ? mil(x.m) : rs(x.m)}</b></div>`
+            })
+            .join('') +
+          leg(
+            q('color-mix(in oklab, var(--p) 18%, var(--sf))') + 'mês comum da loja',
+            q('color-mix(in oklab, var(--p) 55%, var(--sf))') + 'alto para a loja',
+            q('var(--wa)') + 'fora da curva (a conferir)',
+            'R$ mil'
+          ) +
+          pag(k.length, D.R.length)
+        )
+      }
+
+      // E: subiu e caiu (6B do dicionário).
+      const mud = D.R.filter((x) => x.a)
+          .map((x) => ({ n: x.n, a: x.a, b: x.b, d: x.b - x.a }))
+          .sort((a, b) => b.d - a.d),
+        sobe = mud.filter((x) => x.d > 0),
+        cai = mud.filter((x) => x.d < 0).reverse()
+      const lado = (l, t, k, c) =>
+        `<div><div class="num ${k}">${l.length} lojas</div><div class="m" style="font-size:12.5px;margin-bottom:4px">${t}</div>${l
+          .slice(0, c ? 4 : 6)
+          .map(
+            (x) =>
+              `<div class="r mv"><b class="n">${x.n}</b><span class="m">${mil(x.a)} → ${mil(x.b)} mil</span><b>${x.d > 0 ? '+' : '−'}${rs(Math.abs(x.d))}</b></div>`
+          )
+          .join('')}</div>`
+      const fE = (c) =>
+        `<div class="duas${c ? ' uma' : ''}">${lado(sobe, 'desperdiçam mais que em 2025', 'de', c)}${lado(cai, 'desperdiçam menos que em 2025', 'su', c)}</div>` +
+        leg(
+          'R$ por mês, nos mesmos meses de 2025 e 2026, sem os meses fora da curva',
+          `${D.R.length - mud.length} lojas sem 4 meses para comparar`
+        )
+      const P = [
+        [
+          'Hoje',
+          'Como está',
+          'A primeira loja estica a escala, e as outras viram barras curtas. Para ver as 91 lojas são dez páginas, e um mês lançado errado muda o ranking.',
+          fH,
+          '',
+          '',
+          '',
+        ],
+        [
+          'A',
+          'Quem mais desperdiça e os meses a conferir',
+          'Duas listas lado a lado. À esquerda, o ranking só com os meses normais. À direita, os meses que fugiram do normal da loja.',
+          fA,
+          'recomendada',
+          'Separa duas ações diferentes: cobrar a loja que desperdiça sempre e conferir o lançamento estranho. Usa bem a largura do cartão.',
+          'O ranking deixa de ser o total bruto, então a ordem muda em relação à de hoje. O bruto continua na tabela da tela cheia.',
+          'Quem desperdiça sempre, e o que conferir?',
+          'Sim',
+          'Sim, com o mês',
+        ],
+        [
+          'B',
+          'Barra dividida',
+          'A barra de hoje, com a parte dos meses fora da curva listrada.',
+          fB,
+          '',
+          'Muda pouco, e fica claro que quase toda a barra da 02.CB ANALIA FRANCO é de conferir.',
+          'A ordem continua puxada pelo lançamento estranho, e a escala segue esticada por ele.',
+          'Quanto foi, e quanto disso é de conferir?',
+          'Sim',
+          'Sim, sem dizer o mês',
+        ],
+        [
+          'C',
+          'Todas as lojas numa régua',
+          'Cada loja é uma bolinha, da que menos para a que mais desperdiça por mês, sem os meses fora da curva.',
+          fC,
+          '',
+          'Mostra a rede inteira de uma vez: a maioria fica perto da média e poucas disparam.',
+          'Só as maiores têm nome; as outras, só na dica do mouse. No celular, quase não se acha uma loja.',
+          'Quem está longe do grupo?',
+          'Não, só na dica',
+          'Não',
+        ],
+        [
+          'D',
+          'Mapa de loja por mês',
+          'Uma linha por loja e uma coluna por mês. A cor compara o mês com o normal da própria loja.',
+          fD,
+          '',
+          'Mostra se a loja desperdiça o ano todo ou se foi um mês só.',
+          'Muitos números para ler, e só dez lojas por página. No celular, o valor de cada mês some.',
+          'É sempre assim ou foi um mês?',
+          'Sim, mês a mês',
+          'Sim, com o mês',
+        ],
+        [
+          'E',
+          'Subiu e caiu',
+          'Modelo 6B do dicionário: as lojas que mais pioraram e as que mais melhoraram contra 2025.',
+          fE,
+          '',
+          'Mostra para onde cada loja está indo.',
+          'Não responde quem desperdiça mais, e deixa de fora as lojas sem histórico.',
+          'Quem piorou e quem melhorou?',
+          'Sim, 2025 e 2026',
+          'Fica fora da conta',
+        ],
+      ]
+      document.getElementById('corpo').innerHTML = P.map(
+        (p) =>
+          `<section class="prop" id="p${p[0]}"><h2>${p[0] === 'Hoje' ? '' : p[0] + '. '}${p[1]}${p[4] ? `<span class="tag">${p[4]}</span>` : ''}</h2><p class="what">${p[2]}</p><div class="dupla">${[0, 1].map((c) => `<div class="card ${c ? 'c' : 'g'}"><b class="t">Desperdício por loja</b><div class="d">O valor jogado fora por mês com plano, em cada loja.</div>${p[3](c)}</div>`).join('')}</div>${p[5] ? `<p class="pc"><b>A favor:</b> ${p[5]}<br><b>Contra:</b> ${p[6]}</p>` : ''}</section>`
+      ).join('')
+      const af = hoje[0]
+      document.getElementById('achado').innerHTML =
+        `<b>O que distorce hoje:</b> a ${af.n} aparece em 1º, com ${rs(af.m)} por mês, por causa de três meses fora da curva. Só junho teve R$ 508 mil, 59 vezes o normal dela. Sem esses meses são ${rs(af.o)}, e ela vai para o ${nor.indexOf(af) + 1}º lugar. Quem desperdiça muito o ano todo é a ${nor[0].n}, com ${rs(nor[0].o)} por mês, ${br(nor[0].o / D.mediaN, 1)} vezes a média.<br><b>Meses repetidos:</b> sete lojas têm meses com os mesmos itens e as mesmas quantidades, como se o plano tivesse sido copiado: 03.CB JK (set e out), 06.CB BSB SHOPPING (mar e jun; abr e ago), 17.CB RECIFE (ago e set), 18.VASTO BSB (jan e jun; fev e out), 19.CB PORTO ALEGRE (set e out), ${D.n27} (jan, fev e mar) e ${D.n93} (out e nov). Nenhuma proposta corrige isso: precisa conferir com as lojas.`
+      document.getElementById('res').innerHTML = P.slice(1)
+        .map(
+          (p) =>
+            `<tr><td><b>${p[0]}.</b> ${p[1]}</td><td>${p[7]}</td><td>${p[8]}</td><td>${p[9]}</td></tr>`
+        )
+        .join('')
+      const bs = [...document.querySelectorAll('#tema button')],
+        por = (v) => {
+          bs.forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === v))
+          document.documentElement.dataset.theme = v
+        }
+      bs.forEach((b) => (b.onclick = () => por(b.dataset.v)))
+      por(matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
+    </script>
+  </body>
+</html>
