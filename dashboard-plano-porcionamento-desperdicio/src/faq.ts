@@ -92,6 +92,12 @@ com ela mesma, no mês correspondente**: o loja-mês que não tem o mês da comp
 plano ainda não lançado) fica fora da variação, e a linha do Desempenho geral diz quantos. O **mês
 em andamento** também fica fora da variação, porque ainda não terminou; os números continuam com ele.
 
+## Baixar os dados de um cartão
+
+O botão **Baixar os dados em Excel** (a seta para baixo), no canto de cada cartão, baixa os números
+daquele gráfico. Com mouse ele aparece ao passar no cartão; no celular está sempre à vista. O que vem
+em cada arquivo está em **Exportar para o Excel**.
+
 ## A tela cheia de cada cartão
 
 O botão **⤢** no canto de cada cartão abre a **tela cheia**: o gráfico no alto e, embaixo, a
@@ -570,6 +576,23 @@ está em entrega aparece enquanto o plano não chega.
       id: 'exportar',
       title: 'Exportar para o Excel',
       content: `
+## Baixar os dados de um cartão
+
+Na **Visão geral**, o botão **Baixar os dados em Excel** no canto do cartão baixa os **números do
+gráfico**, com o período e as lojas da consulta:
+
+- **Todas as linhas**, também as que não cabem na página do cartão, e número como número: dá para
+  somar e ordenar no Excel.
+- O que estiver escolhido no cartão vale no arquivo: o aproveitamento **Real, Global ou Nobre** e o
+  **item** dos cartões por loja (ele aparece na 2ª linha da planilha).
+- **Desperdício por loja** traz duas planilhas, **Mês normal** e **Meses a conferir**. **Ano a ano**
+  também: **Contas** e **Lojas**.
+- Nos cartões com gráfico desenhado (os mês a mês e o **Itens que mais pesam**), a planilha
+  **Gráfico** traz a imagem dele como estava na tela.
+- No mês a mês, a coluna **Situação** diz se o mês já terminou ou está em andamento.
+
+Para a tabela completa do plano, com todos os atributos, abra a **tela cheia** e use o **Exportar**.
+
 ## Exportar
 
 O botão **Exportar** da barra da tabela, na tela cheia de cada cartão, baixa a tabela em Excel: uma linha por item, com a
@@ -697,7 +720,7 @@ casos** abre a lista, item a item. A vista **Cadastro** mostra um cartão por it
         },
         {
           q: 'Quem pode exportar o Excel?',
-          a: 'Quem pode ver a tela: o **Exportar** usa a mesma permissão de consultar os dashboards.',
+          a: 'Quem pode ver a tela: o **Exportar** e o **Baixar os dados em Excel** usam a mesma permissão de consultar os dashboards.',
         },
       ],
     },

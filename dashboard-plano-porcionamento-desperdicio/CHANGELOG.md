@@ -10,6 +10,10 @@ Primeira versão: migração do painel **Plano de Porcionamento e Desperdícios*
   loja, mesmo mês) e os cartões de Evolução, Composição e Desempenho das lojas. As tabelas viraram
   gráficos: cada cartão abre em tela cheia com a tabela completa embaixo. Novo handler
   `visao-geral`. A barra de abas de baixo saiu.
+- **Baixar os dados em Excel em cada cartão da Visão geral** (15/12/2026, pedido do usuário, como no
+  Dashboard de Contas): os números do gráfico, com todas as linhas e o recorte escolhido no cartão, e a
+  imagem do desenho quando ele existe. Vale a `.ler`. O Exportar das tabelas não muda. Sem mudança nos
+  handlers.
 - **Kg liberado, mês a mês: coluna dividida** (15/12/2026, proposta B de
   `docs/artefatos/kg-liberado-mes-a-mes-propostas.html`): no lugar das colunas lado a lado, uma
   coluna por mês com as lojas que têm plano também no mês da comparação embaixo e as que não tinham

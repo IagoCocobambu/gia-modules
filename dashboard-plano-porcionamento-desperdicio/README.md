@@ -38,4 +38,5 @@ npm run pack           # gia pack — gera o .tgz (+ Edge Functions dos handlers
 - `src/components/TabelaPorConta.tsx` — a tabela por conta e item (cada conta abre e fecha) sobre o `DataReport`.
 - `src/colunas.ts` — as colunas de cada visão; `src/helpers.ts` — contas e textos das dicas
   (os mesmos da FAQ).
-- `src/exportar.ts` — o Excel de cada aba.
+- `src/exportar.ts` — o Excel das abas e dos cartões; `src/planilhas-da-visao.ts` — o que vai no Excel de
+  cada cartão da Visão geral; `src/imagem-do-grafico.ts` — a imagem do desenho.

@@ -667,3 +667,20 @@ colunas, sem linha da conta). O BD Porcionamento continua lista: a linha dele é
 
 Feito em `src/components/TabelaPorConta.tsx`, `contaDoPorcionamento`, `contaDoDesperdicio` e `soNoItem`
 em `src/colunas.ts`. Os handlers não mudaram.
+
+## 25. Baixar os dados em Excel em cada cartão (15/12/2026)
+
+Pedido do usuário: o botão que o Dashboard de Contas tem no canto de cada gráfico.
+
+| #   | Regra                                                                                                                                     |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| BX1 | Vai o que o gráfico mostra, dos mesmos resumos que o desenham: nenhuma conta refeita. A tabela completa do plano continua no Exportar     |
+| BX2 | Todas as linhas, também as das outras páginas e as lojas fora da comparação (com o motivo), e número como número, com o formato na célula |
+| BX3 | Vale o que está escolhido no cartão (aproveitamento, item). Ano a ano e Desperdício por loja levam as duas vistas, cada uma numa planilha |
+| BX4 | Cartão com desenho leva a imagem na planilha Gráfico, como no Contas. Cartão que é lista leva só os números                               |
+| BX5 | O botão aparece ao passar o mouse no cartão, ao lado do de expandir; no toque, sempre à vista e com o rótulo “Excel” (padrão 2)           |
+| BX6 | Vale a `.ler`, como o Exportar (padrão 20). No Contas é a `.exportar`, que aqui é só reservada                                            |
+
+Feito em `src/components/CartaoComExcel.tsx`, `src/planilhas-da-visao.ts`, `src/imagem-do-grafico.ts`
+(trecho do Contas) e `src/exportar.ts` (`exportarFolhas`). O `CartaoPainel` é cópia e não mudou: o botão
+entra pela `acao`.

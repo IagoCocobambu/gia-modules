@@ -30,7 +30,18 @@ import {
   textoDoPeriodo,
   type MedidaKg,
 } from '../helpers'
+import { folhaDe } from '../exportar'
 import { useEntradaEmCascata } from '../hooks/use-entrada'
+import {
+  folhaDasContas,
+  folhaDoAproveitamento,
+  folhaDoAproveitamentoPorLoja,
+  folhaDoDesperdicioPorMes,
+  folhaDoLiberado,
+  folhaDoRendimento,
+  folhasDoAnoAAno,
+  folhasDoDesperdicioPorLoja,
+} from '../planilhas-da-visao'
 import {
   precoPorLoja,
   TEXTO_DIFERENCA,
@@ -61,7 +72,7 @@ import {
   type ResumoPorcionamento,
 } from '../visao-geral'
 import { MESES_PARA_A_MEDIANA } from '../validacoes'
-import { CartaoPainel } from './CartaoPainel'
+import { CartaoComExcel, type ExcelDoCartao } from './CartaoComExcel'
 import { Dica } from './Dica'
 import { BarrasRanking, type ItemRanking } from './graficos/BarrasRanking'
 import { CartaoKpi } from './graficos/CartaoKpi'
@@ -320,6 +331,16 @@ function periodoDoArquivo(consulta: Consulta) {
   return p.de === p.ate ? p.de : `${p.de} a ${p.ate}`
 }
 
+/** O "Baixar os dados em Excel" dos cartões de um plano; `recorte` = o item escolhido no cartão. */
+const excelDosCartoes =
+  (consulta: Consulta, plano: string, lojas: string) =>
+  (titulo: string, folhas: ExcelDoCartao['folhas'], recorte?: string): ExcelDoCartao => ({
+    titulo: `${plano} - ${titulo}`,
+    contexto: [contextoDoArquivo(consulta, plano, lojas), recorte].filter(Boolean).join(' · '),
+    periodo: periodoDoArquivo(consulta),
+    folhas,
+  })
+
 function SemDado({ plano, consulta }: { plano: string; consulta: Consulta }) {
   return (
     <div className="flex min-h-[16rem] flex-1 items-start justify-center rounded-lg border border-border bg-surface">
@@ -349,7 +370,7 @@ function SeletorDeItem({
     [itens]
   )
   return (
-    <div className="w-full min-w-0 sm:w-64">
+    <div className="w-full min-w-0 sm:w-52 md:w-64">
       <SearchableSelect<string>
         options={opcoes}
         value={valor}
@@ -596,6 +617,7 @@ function VisaoPorcionamento({
       ? `${emAndamento}.`
       : `Seta: a variação ${rotuloVariacao}${periodoComp ? ` (${periodoComp})` : ''}${pontos ? ', em pontos percentuais' : ''}, comparando cada loja com ela mesma no mês correspondente (o loja-mês sem o mês da comparação fica fora).${emAndamento && ` ${emAndamento}.`}${melhor === 'maior' ? ' Verde = subiu; vermelho = caiu.' : melhor === 'menor' ? ' Verde = caiu; vermelho = subiu.' : ''}`
   const rotuloLojas = quantasLojas(consulta.lojas.length)
+  const excel = excelDosCartoes(consulta, 'Porcionamento', rotuloLojas)
   const tabela =
     (visao: 'consolidado' | 'individual' | 'comparativo' | 'base') =>
     ({ preencher }: { preencher: boolean }) => (
@@ -736,8 +758,11 @@ function VisaoPorcionamento({
 
       <Secao titulo="Evolução" tourId={tour(comTour, 'evolucao')}>
         <div className="grid grid-cols-1 gap-3 @4xl:grid-cols-2">
-          <CartaoPainel
+          <CartaoComExcel
             titulo="Aproveitamento, mês a mês"
+            excel={excel(`Aproveitamento ${nomeMedida} por mês`, () =>
+              folhaDoAproveitamento(r, medida, nomeMedida)
+            )}
             descricao={`Aproveitamento ${nomeMedida.toLowerCase()} das lojas escolhidas em cada mês (Kg ÷ Kg liberado).${r.meses.length > 1 ? ` A tracejada é o mesmo mês ${nomeComp}.` : ''}`}
             acao={
               <SegmentedControl<(typeof MEDIDAS)[number]['value']>
@@ -770,8 +795,9 @@ function VisaoPorcionamento({
             )}
             tabela={tabela('individual')}
           />
-          <CartaoPainel
+          <CartaoComExcel
             titulo="Kg liberado, mês a mês"
+            excel={excel('Kg liberado por mês', () => folhaDoLiberado(r))}
             descricao={`Quanto foi liberado para porcionar em cada mês. O risco é o que as mesmas lojas liberaram no mês correspondente ${nomeComp}, e o % é a variação delas.`}
             compacto={compacto}
             grafico={(cheia) => (
@@ -801,8 +827,9 @@ function VisaoPorcionamento({
       </Secao>
 
       <Secao titulo="Composição" tourId={tour(comTour, 'composicao')}>
-        <CartaoPainel
+        <CartaoComExcel
           titulo="Rendimento por item"
+          excel={excel('Rendimento por item', () => folhaDoRendimento(r))}
           descricao="Em que virou o que foi liberado de cada item: porção nobre, porção secundária, subproduto ou perda. Os itens com mais Kg liberado primeiro."
           compacto={compacto}
           grafico={(cheia) => (
@@ -841,8 +868,13 @@ function VisaoPorcionamento({
 
       <Secao titulo="Desempenho das lojas" tourId={tour(comTour, 'lojas')}>
         <div className="grid grid-cols-1 gap-3 @4xl:grid-cols-2">
-          <CartaoPainel
+          <CartaoComExcel
             titulo="Aproveitamento real por loja"
+            excel={excel(
+              'Aproveitamento por loja',
+              () => folhaDoAproveitamentoPorLoja(r, aprov, redeAprov, nomeNoAprov),
+              itemAprov || 'Todos os itens'
+            )}
             descricao="As lojas mais abaixo e mais acima das lojas escolhidas juntas no período, com o mês a mês de cada uma."
             acao={
               <SeletorDeItem
@@ -897,8 +929,13 @@ function VisaoPorcionamento({
             )}
             tabela={tabela('comparativo')}
           />
-          <CartaoPainel
+          <CartaoComExcel
             titulo="Preço real do Kg por loja"
+            excel={excel(
+              'Preço real do Kg por loja',
+              () => [folhaDe('Dados', [], COLUNAS_LOJA_PRECO, tabelaDoPreco)],
+              itemPreco || 'Todos os itens'
+            )}
             descricao={
               itemPreco
                 ? 'Quanto custou o Kg do item que virou porção em cada loja, contra o esperado: o preço das lojas escolhidas juntas. As mais caras primeiro.'
@@ -1169,6 +1206,8 @@ function VisaoDesperdicio({
   const textoComp = `${rotuloVariacao}${periodoComp ? ` (${periodoComp})` : ''}`
   const seta = (texto: string) => (temVariacao ? texto : `${emAndamento}.`)
   const rotuloLojas = quantasLojas(consulta.lojas.length)
+  const excel = excelDosCartoes(consulta, 'Desperdícios', rotuloLojas)
+  const nomeNaLista = (loja: number) => nomeDaLoja(mapaDeLojas, loja)
   const tabela =
     (visao: 'consolidado' | 'individual' | 'anos' | 'lojas') =>
     ({ preencher }: { preencher: boolean }) => (
@@ -1348,8 +1387,9 @@ function VisaoDesperdicio({
 
       <Secao titulo="Evolução" tourId={tour(comTour, 'evolucao')}>
         <div className="grid grid-cols-1 gap-3 @4xl:grid-cols-2">
-          <CartaoPainel
+          <CartaoComExcel
             titulo="Desperdício mês a mês"
+            excel={excel('Desperdício por mês', () => folhaDoDesperdicioPorMes(r, nomeNaLista))}
             descricao={`O valor jogado fora em cada mês. O listrado são as lojas com o mês fora da curva, a conferir; o % compara com o mês correspondente ${nomeComp}, sem elas.`}
             compacto={compacto}
             grafico={(cheia) => (
@@ -1364,8 +1404,11 @@ function VisaoDesperdicio({
             )}
             tabela={tabela('individual')}
           />
-          <CartaoPainel
+          <CartaoComExcel
             titulo="Ano a ano"
+            excel={excel('Ano a ano', () =>
+              folhasDoAnoAAno(anoAAno, rotulosDosAnos(anoAAno), nomeDaConta, nomeNaLista)
+            )}
             descricao={descricaoDoAnoAAno(anoAAno)}
             compacto={compacto}
             grafico={(cheia) => (
@@ -1383,8 +1426,9 @@ function VisaoDesperdicio({
 
       <Secao titulo="Composição" tourId={tour(comTour, 'composicao')}>
         <div className="grid grid-cols-1 gap-3 @4xl:grid-cols-2">
-          <CartaoPainel
+          <CartaoComExcel
             titulo="Desperdício por conta"
+            excel={excel('Desperdício por conta', () => folhaDasContas(r))}
             descricao={`O valor jogado fora em cada conta do plano.${temVariacao ? ` A variação compara com ${nomeComp === 'do ano anterior' ? 'o ano anterior, nas mesmas lojas e meses' : 'o período anterior, nas mesmas lojas'}, sem os meses fora da curva.` : ''}`}
             compacto={compacto}
             grafico={(cheia) => (
@@ -1414,8 +1458,11 @@ function VisaoDesperdicio({
             )}
             tabela={tabela('consolidado')}
           />
-          <CartaoPainel
+          <CartaoComExcel
             titulo="Itens que mais pesam"
+            excel={excel('Itens que mais pesam', () => [
+              folhaDe('Dados', [], COLUNAS_ITENS, r.itens),
+            ])}
             descricao="Os itens com mais valor jogado fora nas lojas escolhidas, no período."
             compacto={compacto}
             grafico={(cheia) => (
@@ -1445,8 +1492,11 @@ function VisaoDesperdicio({
       </Secao>
 
       <Secao titulo="Desempenho das lojas" tourId={tour(comTour, 'lojas')}>
-        <CartaoPainel
+        <CartaoComExcel
           titulo="Desperdício por loja"
+          excel={excel('Desperdício por loja', () =>
+            folhasDoDesperdicioPorLoja(porLoja, nomeNaLista)
+          )}
           descricao={`Quanto cada loja joga fora num mês normal${umaLoja ? '' : ` (média ${formatMoeda(porLoja.media)})`} e, à parte, os meses muito acima do normal dela, a conferir.${temVariacao ? ' “—” = poucos meses para comparar.' : ''}`}
           compacto={compacto}
           grafico={(cheia) => (

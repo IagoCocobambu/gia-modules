@@ -193,6 +193,9 @@ sem plano. **Ver: Cadastro** — uma linha por item: sem custo no cadastro e cus
 
 ### RF-5: Exportar
 
+Cada cartão da Visão geral tem **Baixar os dados em Excel** (15/12/2026): os números do gráfico, todas as
+linhas, com o recorte do cartão (aproveitamento, item), e a imagem do desenho quando ele existe.
+
 Excel da tabela aberta na tela cheia (uma linha por item, com a conta numa coluna; valores numéricos com formato
 de Kg, % e R$), com a permissão `.ler` (padrão 20). Na aba Comparativos, a grade inteira (todas as
 linhas, ou as da busca) com as colunas do Mostrar. Na aba Por índice, a média e as linhas na
@@ -341,6 +344,10 @@ Detalhe e confirmações em `docs/conceito.md` §5.
       1 PROTEÍNAS = soma dos seus 119 itens em jan e fev; as 9 contas somam os R$ 618 mil de
       janeiro do gráfico; Abrir todas = 410 itens + 9 contas; Excel com as contas fechadas leva todos
       os itens. Plano Comparativo com a rede: abre uma conta em ~1 s.
+- [x] Baixar os dados em Excel nos 10 cartões (15/12/2026, gia dev, rede, jan–dez/2026): o Kg liberado é
+      o mesmo nos quatro arquivos que o trazem (1.074.591,70 Kg), e o desperdício também
+      (R$ 6.130.457,85); imagem do gráfico certa no claro e no escuro; botão dentro do cartão em 1440,
+      1280, 1024, 900, 820, 768, 640 e 390 px.
 - [ ] Na homologação: a mesma conferência de números com uma loja e com a rede.
 
 ## 8. Fora de escopo
@@ -503,3 +510,8 @@ D+E de `docs/artefatos/desperdicio-ano-a-ano-variantes.html`, conceito §23). O 
 
 As colunas Nobre, Secundário, Subproduto e Perda passaram de “quantos kg de cada 100” para o peso de
 cada parte, na unidade do tamanho dele (pedido do usuário, conceito §17, RI5).
+
+### 2026-12-15 — Baixar os dados em Excel em cada cartão
+
+Pedido do usuário, como no Dashboard de Contas (conceito §25). Sem mudança nos handlers nem nas
+permissões.

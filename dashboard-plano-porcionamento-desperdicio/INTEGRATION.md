@@ -128,7 +128,9 @@ passou de 30 s). O detalhe técnico fica no log com o prefixo
   - menor/maior perda calculadas no período e nas lojas da consulta (o Superset usava a tabela
     inteira, de todos os anos);
   - acima do item (conta), só o valor em R$ é somado no desperdício.
-- Excel gerado no navegador com `exceljs` (import dinâmico).
+- Excel gerado no navegador com `exceljs` (import dinâmico). O dos cartões da Visão geral leva também a
+  imagem do gráfico, tirada do SVG da tela (`data:` numa `Image`, depois `canvas`). Se a CSP do portal
+  barrar `data:` em `img-src`, o arquivo sai sem a planilha Gráfico, com todos os números.
 - `Dica` (ref. `fechamento-maestro`) e `MensagemErro` (ref. `fechamento-ifood-mensal`) são
   cópias sem alteração (padrão 16). `DicaDaGrade`, `Escolha`, `janela-de-colunas.ts` e os hooks
   `use-janela-de-colunas`, `use-cabe-o-resumo` e `use-com-hover` são cópias sem alteração das do
