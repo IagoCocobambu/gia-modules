@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Itens que mais pesam: propostas de gráfico</title>
+    <style>
+      :root {
+        --bg: oklch(0.965 0.005 250);
+        --sf: oklch(1 0 0);
+        --fg: oklch(0.18 0.02 250);
+        --mu: oklch(0.955 0.006 250);
+        --mf: oklch(0.5 0.02 250);
+        --bd: oklch(0.9 0.008 250);
+        --p: oklch(0.55 0.21 261);
+        --pf: oklch(0.99 0 0);
+        --su: oklch(0.5 0.14 150);
+        --de: oklch(0.55 0.21 25);
+        --wa: oklch(0.56 0.13 65);
+        color-scheme: light;
+      }
+      :root[data-theme='dark'] {
+        --bg: oklch(0.13 0.015 250);
+        --sf: oklch(0.175 0.02 250);
+        --fg: oklch(0.96 0.005 250);
+        --mu: oklch(0.23 0.02 250);
+        --mf: oklch(0.7 0.02 250);
+        --bd: oklch(0.29 0.02 250);
+        --p: oklch(0.68 0.18 260);
+        --pf: oklch(0.15 0.02 250);
+        --su: oklch(0.74 0.16 150);
+        --de: oklch(0.72 0.17 25);
+        --wa: oklch(0.8 0.15 75);
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+        font:
+          15px/1.5 system-ui,
+          -apple-system,
+          'Segoe UI',
+          Roboto,
+          sans-serif;
+      }
+      .w {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 28px 16px 64px;
+      }
+      h1 {
+        font-size: 24px;
+        line-height: 1.2;
+        margin: 0 0 6px;
+      }
+      h2 {
+        font-size: 17px;
+        margin: 0;
+      }
+      p {
+        margin: 0;
+      }
+      .m {
+        color: var(--mf);
+      }
+      .lead {
+        max-width: 85ch;
+        margin-bottom: 14px;
+        color: var(--mf);
+      }
+      .barra {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background: var(--bg);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 14px;
+        padding: 10px 0;
+        margin-bottom: 10px;
+      }
+      .seg {
+        display: inline-flex;
+        gap: 2px;
+        padding: 2px;
+        border: 1px solid var(--bd);
+        border-radius: 8px;
+        background: var(--sf);
+      }
+      .seg button {
+        font: inherit;
+        font-size: 13px;
+        border: 0;
+        background: none;
+        color: var(--mf);
+        padding: 4px 11px;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      .seg button[aria-pressed='true'] {
+        background: var(--fg);
+        color: var(--sf);
+        font-weight: 600;
+      }
+      .prop {
+        margin: 0 0 34px;
+      }
+      .tag {
+        font-size: 12px;
+        font-weight: 600;
+        padding: 1px 8px;
+        border-radius: 99px;
+        background: color-mix(in oklab, var(--p) 16%, transparent);
+        color: var(--p);
+        margin-left: 8px;
+        white-space: nowrap;
+      }
+      .what {
+        margin: 2px 0 10px;
+        max-width: 90ch;
+        color: var(--mf);
+      }
+      .dupla {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        align-items: flex-start;
+      }
+      .card {
+        background: var(--sf);
+        border: 1px solid var(--bd);
+        border-radius: 10px;
+        padding: 14px;
+        min-width: 0;
+      }
+      .card.g {
+        width: 640px;
+        max-width: 100%;
+      }
+      .card.c {
+        width: 358px;
+        max-width: 100%;
+      }
+      .card b.t {
+        font-size: 14px;
+      }
+      .card .d {
+        font-size: 12px;
+        color: var(--mf);
+        margin-bottom: 10px;
+      }
+      .leg {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2px 14px;
+        font-size: 12px;
+        color: var(--mf);
+        margin-top: 8px;
+      }
+      .pc {
+        margin-top: 8px;
+        font-size: 14px;
+        max-width: 100ch;
+      }
+      .num {
+        font-size: 28px;
+        font-weight: 700;
+        line-height: 1.1;
+      }
+      .su {
+        color: var(--su);
+      }
+      .de {
+        color: var(--de);
+      }
+      .wa {
+        color: var(--wa);
+      }
+      .r {
+        display: grid;
+        gap: 2px 12px;
+        align-items: center;
+        font-size: 12.5px;
+        padding: 5px 0;
+        font-variant-numeric: tabular-nums;
+      }
+      .r + .r {
+        border-top: 1px solid var(--bd);
+      }
+      .r b {
+        font-weight: 600;
+      }
+      .n {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .r.h {
+        grid-template-columns: 190px 1fr;
+      }
+      .r.h.cel {
+        grid-template-columns: 1fr;
+      }
+      .r.h + .r.h {
+        border: 0;
+      }
+      .r.a {
+        grid-template-columns: minmax(0, 1fr) 100px 50px 78px 70px 54px;
+      }
+      .r.cab {
+        color: var(--mf);
+        font-size: 11.5px;
+      }
+      .r.ac {
+        grid-template-columns: minmax(0, 1fr) 96px;
+      }
+      .dois {
+        display: grid;
+        grid-template-columns: 50px 1fr;
+        gap: 8px;
+        align-items: center;
+      }
+      .r.c {
+        grid-template-columns: 12px minmax(0, 1fr) 78px auto;
+      }
+      .r.c > :last-child {
+        min-width: 42px;
+      }
+      .g .r.c > :last-child {
+        min-width: 96px;
+      }
+      .g .anel .r.c > :last-child {
+        min-width: 42px;
+      }
+      .r.mv {
+        grid-template-columns: minmax(0, 1fr) 86px;
+      }
+      .q {
+        width: 10px;
+        height: 10px;
+        border-radius: 2px;
+      }
+      .bar {
+        display: flex;
+        align-items: center;
+      }
+      .bar i {
+        height: 12px;
+        border-radius: 0 3px 3px 0;
+      }
+      .bar > :last-child {
+        margin-left: 6px;
+        white-space: nowrap;
+      }
+      .fita {
+        display: flex;
+        gap: 2px;
+        height: 26px;
+        margin-bottom: 8px;
+      }
+      .fita i {
+        border-radius: 3px;
+      }
+      .duas {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px 28px;
+      }
+      .anel {
+        display: grid;
+        grid-template-columns: 190px minmax(0, 1fr);
+        gap: 14px 22px;
+        align-items: center;
+      }
+      .uma {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .pag {
+        display: flex;
+        justify-content: space-between;
+        border-top: 1px solid var(--bd);
+        margin-top: 8px;
+        padding-top: 8px;
+        font-size: 12px;
+        color: var(--mf);
+      }
+      svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      svg text {
+        font-family: inherit;
+        paint-order: stroke;
+        stroke: var(--sf);
+        stroke-width: 3px;
+        stroke-linejoin: round;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 14px;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 7px 10px 7px 0;
+        border-top: 1px solid var(--bd);
+        vertical-align: top;
+      }
+      th {
+        font-size: 13px;
+        color: var(--mf);
+        font-weight: 600;
+        border: 0;
+      }
+      .rol {
+        overflow-x: auto;
+      }
+      @media (max-width: 700px) {
+        .card.g {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="w">
+      <h1>Itens que mais pesam: 5 propostas</h1>
+      <p class="lead">
+        Dados reais do plano de desperdícios, jan a nov de 2026, todas as lojas. À esquerda, o
+        cartão na tela do computador; à direita, no celular.
+      </p>
+      <p class="pc" id="achado" style="margin-bottom: 14px"></p>
+      <div class="barra">
+        <span class="seg" id="tema"
+          ><button data-v="dark">Escuro</button><button data-v="light">Claro</button></span
+        >
+      </div>
+      <div id="corpo"></div>
+      <h2>Resumo</h2>
+      <div class="rol">
+        <table>
+          <thead>
+            <tr>
+              <th>Proposta</th>
+              <th>Responde</th>
+              <th>Valor à vista</th>
+              <th>Mostra o que conferir</th>
+            </tr>
+          </thead>
+          <tbody id="res"></tbody>
+        </table>
+      </div>
+    </div>
+    <script>
+      // v = valor jan–nov/2026; f = parte lançada por lojas com o mês fora da curva (acima de 3x a mediana
+      // dos meses da loja, a regra da aba Validações); a/b = 2025/2026 nas mesmas lojas, sem esses meses;
+      // m = cada mês sem o fora da curva, mf = a parte fora da curva; p = posição sem o fora da curva.
+      const D = {
+        T: 6130458,
+        F: 1326125,
+        n: 175,
+        itens: [
+          {
+            n: '1.4 CAMARAO 36/40',
+            v: 876512,
+            f: 224803,
+            a: 579231,
+            b: 464283,
+            p: 1,
+            m: [60923, 50998, 56244, 64080, 58791, 75061, 67436, 83897, 52317, 44839, 37121],
+            mf: [15339, 7256, 10753, 24121, 3596, 135996, 2196, 10785, 5076, 8539, 1147],
+          },
+          {
+            n: '1.24 FILE DE SALMAO',
+            v: 580107,
+            f: 227049,
+            a: 263443,
+            b: 274252,
+            p: 4,
+            m: [21584, 30322, 32825, 32084, 34907, 32215, 37902, 41769, 29782, 34555, 25114],
+            mf: [4396, 7443, 12477, 7957, 0, 182292, 1494, 1454, 5042, 3680, 814],
+          },
+          {
+            n: '1.2 CAMARAO 21/25 SEM CABECA',
+            v: 566443,
+            f: 147758,
+            a: 307983,
+            b: 289928,
+            p: 2,
+            m: [48167, 55610, 41026, 32224, 42840, 33467, 31538, 33014, 42710, 31999, 26090],
+            mf: [32887, 14446, 21597, 16260, 10415, 25192, 1260, 8232, 15952, 535, 980],
+          },
+          {
+            n: '1.15 FILE DE PESCADA AMARELA',
+            v: 513059,
+            f: 127079,
+            a: 279466,
+            b: 283021,
+            p: 3,
+            m: [23250, 34528, 37430, 32379, 40251, 30438, 39939, 42215, 41177, 35976, 28398],
+            mf: [6309, 6662, 9170, 5894, 0, 81134, 1140, 3705, 3386, 6911, 2767],
+          },
+          {
+            n: '5.4 BROWNIE',
+            v: 332462,
+            f: 13243,
+            a: 228362,
+            b: 227599,
+            p: 5,
+            m: [22390, 25574, 35972, 33108, 33187, 32938, 34513, 35094, 27270, 23634, 15540],
+            mf: [182, 66, 100, 663, 464, 816, 2235, 2998, 1837, 3052, 829],
+          },
+          {
+            n: '1.19 QUEIJO COALHO',
+            v: 191770,
+            f: 28950,
+            a: 100347,
+            b: 100063,
+            p: 6,
+            m: [19997, 14416, 17585, 16420, 18725, 14584, 14291, 12092, 12075, 11198, 11436],
+            mf: [6659, 2604, 3921, 2773, 1305, 2523, 1008, 3761, 2807, 774, 813],
+          },
+          {
+            n: '1.22 QUEIJO PARMESAO',
+            v: 172550,
+            f: 57428,
+            a: 79171,
+            b: 78186,
+            p: 8,
+            m: [13071, 9242, 14530, 10151, 15036, 9015, 8020, 8513, 7995, 9153, 10396],
+            mf: [10761, 5428, 7962, 124, 2654, 3418, 16069, 4466, 5198, 746, 602],
+          },
+          {
+            n: '1.102 CARNE MOIDA DE PRIMEIRA',
+            v: 128395,
+            f: 78114,
+            a: 16145,
+            b: 19268,
+            p: 17,
+            m: [1635, 6089, 6280, 4665, 8943, 4749, 6314, 7111, 3471, 377, 645],
+            mf: [2364, 3287, 4427, 2646, 0, 58374, 109, 2192, 2392, 2323, 0],
+          },
+        ],
+        resto: { n: 167, v: 2769160, f: 421701, a: 1698282, b: 1556583 },
+        up: {
+          n: 67,
+          t: 174860,
+          l: [
+            { n: '5.19 TORTA DE BANANA FATIA', d: 28921, a: 50807, b: 79729 },
+            { n: '1.8 PC FILE MIGNON PONTA (300g) Aperitivo', d: 19362, a: 6371, b: 25733 },
+            { n: '1.72 PC APARAS LIMPAS SALMAO', d: 16095, a: 6509, b: 22604 },
+            { n: '1.24 FILE DE SALMAO', d: 10809, a: 263442, b: 274251 },
+          ],
+        },
+        dn: {
+          n: 103,
+          t: -434788,
+          l: [
+            { n: '1.4 CAMARAO 36/40', d: -114947, a: 579230, b: 464283 },
+            { n: '4.3 ARROZ BRANCO T1 (T.JOAO/ALTEZA/CAMIL)', d: -28420, a: 57017, b: 28597 },
+            { n: '1.2 CAMARAO 21/25 SEM CABECA', d: -18055, a: 307982, b: 289927 },
+            { n: '9.2 CREME DE LEITE CAIXA', d: -14535, a: 42909, b: 28374 },
+          ],
+        },
+      }
+      const M = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov'],
+        N = M.length
+      const br = (v, n = 0) =>
+        v.toLocaleString('pt-BR', { minimumFractionDigits: n, maximumFractionDigits: n })
+      const rs = (v) =>
+        'R$ ' + (Math.abs(v) >= 999500 ? br(v / 1e6, 1) + ' mi' : br(v / 1000) + ' mil')
+      const soma = (a) => a.reduce((x, y) => x + y, 0)
+      const pct = (a, b) => {
+        const v = Math.round((a / b - 1) * 100)
+        return (v === 0 ? '' : v > 0 ? '+' : '−') + Math.abs(v) + '%'
+      }
+      const corVar = (a, b) => {
+        const v = Math.round((a / b - 1) * 100)
+        return v > 0 ? 'de' : v < 0 ? 'su' : 'm'
+      }
+      const parte = (v) => br((v / D.T) * 100, 1) + '%'
+      const HX =
+        'repeating-linear-gradient(45deg,var(--wa) 0 2px,color-mix(in oklab, var(--wa) 18%, var(--sf)) 2px 5px)'
+      const leg = (...x) => `<div class="leg">${x.map((t) => `<span>${t}</span>`).join('')}</div>`
+      const q = (cor) =>
+        `<span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${cor};margin-right:5px"></span>`
+      const ponto =
+        '<span style="display:inline-block;width:8px;height:8px;border-radius:9px;background:var(--wa);margin-right:5px"></span>'
+      const pag = (n) =>
+        `<div class="pag"><span>1–${n} de ${D.n} itens</span><span>‹ &nbsp;1 / ${Math.ceil(D.n / n)}&nbsp; ›</span></div>`
+      const itens = (c) => D.itens.slice(0, c ? 6 : 8)
+
+      const fH = (c) => {
+        const mx = D.itens[0].v
+        return (
+          itens(c)
+            .map(
+              (x) =>
+                `<div class="r h${c ? ' cel' : ''}"><b class="n">${x.n}</b><span class="bar"><i style="width:${(x.v / mx) * 82}%;background:var(--p)"></i><span class="m">${rs(x.v)}</span></span></div>`
+            )
+            .join('') + pag(itens(c).length)
+        )
+      }
+
+      // A: lista com tendência (1A do dicionário). Mês em que o fora da curva passa o normal: ponto no alto.
+      const spark = (x) => {
+        const w = 100,
+          h = 24,
+          mx = Math.max(...x.m),
+          X = (i) => 3 + ((w - 6) * i) / (N - 1),
+          Y = (v) => h - 2 - ((h - 10) * v) / mx
+        return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Valor de cada mês, jan a nov"><polyline points="${x.m.map((v, i) => X(i).toFixed(1) + ',' + Y(v).toFixed(1)).join(' ')}" fill="none" stroke="var(--p)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>${x.mf.map((v, i) => (v > x.m[i] ? `<circle cx="${X(i)}" cy="3.4" r="2.4" fill="var(--wa)"/>` : '')).join('')}</svg>`
+      }
+      const fA = (c) =>
+        (c
+          ? ''
+          : '<div class="r a cab"><span>Item</span><span>jan a nov</span><span>do total</span><span>Valor</span><span>A conferir</span><span>vs. 2025</span></div>') +
+        itens(c)
+          .map((x) =>
+            c
+              ? `<div class="r ac"><b class="n">${x.n}</b><b>${rs(x.v)}</b><span class="m">${parte(x.v)}${x.f / x.v > 0.1 ? ` · <span class="wa">${rs(x.f)} a conferir</span>` : ''}</span><span class="dois">${spark(x)}<span class="${corVar(x.b, x.a)}">${pct(x.b, x.a)}</span></span></div>`
+              : `<div class="r a"><b class="n">${x.n}</b><span>${spark(x)}</span><span class="m">${parte(x.v)}</span><b>${rs(x.v)}</b><span class="${x.f / x.v > 0.1 ? 'wa' : 'm'}">${rs(x.f)}</span><span class="${corVar(x.b, x.a)}">${pct(x.b, x.a)}</span></div>`
+          )
+          .join('') +
+        leg(
+          ponto + 'mês em que o valor a conferir passou do normal (fora da linha)',
+          '% contra 2025: mesmas lojas, sem os meses fora da curva'
+        ) +
+        pag(itens(c).length)
+
+      // B: a barra de hoje, dividida.
+      const fB = (c) => {
+        const mx = D.itens[0].v
+        return (
+          itens(c)
+            .map(
+              (x) =>
+                `<div class="r h${c ? ' cel' : ''}"><b class="n">${x.n}</b><span class="bar"><i style="width:${((x.v - x.f) / mx) * 78}%;background:var(--p);border-radius:3px 0 0 3px"></i><i style="width:${(x.f / mx) * 78}%;background:${HX};margin-left:1px"></i><b>${rs(x.v)}</b></span></div>`
+            )
+            .join('') +
+          leg(
+            q('var(--p)') + 'lojas em mês normal',
+            q(HX) + 'lojas com o mês fora da curva (a conferir)'
+          ) +
+          pag(itens(c).length)
+        )
+      }
+
+      // C: quantos itens fazem a metade.
+      const tom = (i) => `color-mix(in oklab, var(--p) ${100 - i * 11}%, var(--sf))`
+      const fC = (c) => {
+        const k = D.itens.slice(0, 7),
+          s = soma(k.map((x) => x.v))
+        let ac = 0
+        return (
+          `<div class="num">7 de ${D.n} itens</div><div class="m" style="margin-bottom:10px">somam ${rs(s)}, ${br((s / D.T) * 100)}% de todo o desperdício</div>` +
+          `<div class="fita">${k.map((x, i) => `<i style="flex:${x.v};background:${tom(i)}"></i>`).join('')}<i style="flex:${D.T - s};background:var(--mu)"></i></div>` +
+          k
+            .map((x, i) => {
+              ac += x.v
+              return `<div class="r c"><span class="q" style="background:${tom(i)}"></span><b class="n">${x.n}</b><b>${rs(x.v)}</b><span class="m">${c ? '' : 'acumulado '}${br((ac / D.T) * 100)}%</span></div>`
+            })
+            .join('') +
+          `<div class="r c"><span class="q" style="background:var(--mu)"></span><span class="m n">Demais ${D.n - 7} itens</span><b>${rs(D.T - s)}</b><span class="m">${c ? '' : 'acumulado '}100%</span></div>` +
+          (c ? leg('à direita, a parte acumulada do total') : '')
+        )
+      }
+
+      // D: subiu e caiu (6B do dicionário).
+      const lado = (o, t, k) =>
+        `<div><div class="m" style="font-size:12.5px">${t}, ${o.n} itens</div><div class="num ${k}">${o.t > 0 ? '+' : '−'}${rs(Math.abs(o.t))}</div>${o.l.map((x) => `<div class="r mv"><b class="n">${x.n}</b><b>${x.d > 0 ? '+' : '−'}${rs(Math.abs(x.d))}</b></div>`).join('')}</div>`
+      const fD = (c) =>
+        `<div class="duas${c ? ' uma' : ''}">${lado(D.up, 'Subiu', 'de')}${lado(D.dn, 'Caiu', 'su')}</div>` +
+        leg('contra jan a nov de 2025, mesmas lojas, sem os meses fora da curva')
+
+      // E: anel dos maiores (1B do dicionário, ainda a avaliar).
+      const fE = (c) => {
+        const k = D.itens.slice(0, 5),
+          s = soma(k.map((x) => x.v)),
+          fs = [
+            ...k.map((x, i) => ({ n: x.n, v: x.v, c: tom(i * 1.6) })),
+            {
+              n: `Demais ${D.n - 5} itens`,
+              v: D.T - s,
+              c: 'color-mix(in oklab, var(--mf) 45%, var(--sf))',
+            },
+          ],
+          C = 2 * Math.PI * 40
+        let ini = 0
+        const arcos = fs
+          .map((x) => {
+            const t = (x.v / D.T) * C,
+              r = `<circle cx="50" cy="50" r="40" fill="none" stroke="${x.c}" stroke-width="14" stroke-dasharray="${t - 1} ${C - t + 1}" stroke-dashoffset="${-ini}" transform="rotate(-90 50 50)"/>`
+            ini += t
+            return r
+          })
+          .join('')
+        return `<div class="anel${c ? ' uma' : ''}"><svg viewBox="0 0 100 100" style="max-width:180px;margin:auto" role="img" aria-label="Parte de cada item no total">${arcos}<text x="50" y="50" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--fg)">${rs(D.T)}</text><text x="50" y="60" text-anchor="middle" font-size="6.5" fill="var(--mf)">${D.n} itens</text></svg><div>${fs.map((x) => `<div class="r c"><span class="q" style="background:${x.c}"></span><b class="n">${x.n}</b><b>${rs(x.v)}</b><span class="m">${parte(x.v)}</span></div>`).join('')}</div></div>`
+      }
+      const P = [
+        [
+          'Hoje',
+          'Como está',
+          'A barra só repete o valor escrito ao lado. Não diz se o item piorou nem se o número é de confiar.',
+          fH,
+          '',
+          '',
+          '',
+        ],
+        [
+          'A',
+          'Lista com tendência',
+          'Modelo 1A do dicionário, o indicado para este cartão. Valor, parte do total, os meses e a variação, com uma coluna para o que precisa conferir.',
+          fA,
+          'recomendada',
+          'Responde em uma linha quanto pesa, se está subindo e se o número é de confiar.',
+          'Mais coluna para ler. A linha de cada item tem a sua própria escala: compara os meses do item, não um item com outro.',
+          'Quanto pesa, está piorando, posso confiar?',
+          'Sim, e a parte do total',
+          'Sim',
+        ],
+        [
+          'B',
+          'Barra dividida',
+          'A barra de hoje, com a parte das lojas em mês fora da curva listrada.',
+          fB,
+          '',
+          'É a que menos muda: quem já usa reconhece, e o lançamento estranho aparece.',
+          'Continua sendo mais uma barra deitada na tela e não mostra se o item subiu ou caiu.',
+          'Quanto pesa, e quanto disso é de conferir?',
+          'Sim',
+          'Sim',
+        ],
+        [
+          'C',
+          'Quantos itens fazem a metade',
+          'A frase pronta no alto, uma fita com a parte de cada item e o acumulado.',
+          fC,
+          '',
+          'Diz onde atacar primeiro: poucos itens resolvem metade do problema.',
+          'Não mostra os meses, a variação nem o que é de conferir. O resto dos itens só na tela cheia.',
+          'Por onde começar?',
+          'Sim, e o acumulado',
+          'Não',
+        ],
+        [
+          'D',
+          'Subiu e caiu',
+          'Modelo 6B do dicionário: quanto subiu, quanto caiu e os quatro itens que mais puxaram cada lado.',
+          fD,
+          '',
+          'Mostra o que mudou, e não sempre os mesmos itens caros no topo.',
+          'Deixa de responder o título do cartão: salmão e pescada, que pesam muito, quase somem.',
+          'O que piorou e o que melhorou?',
+          'Não, só a diferença',
+          'Fica fora da conta',
+        ],
+        [
+          'E',
+          'Anel dos maiores',
+          'Modelo 1B do dicionário, ainda em avaliação: os cinco maiores e o resto em cinza.',
+          fE,
+          '',
+          'Mostra de relance que cinco itens são quase metade.',
+          'Com 175 itens, a maior fatia é “Demais”. Fatias parecidas (salmão, camarão 21/25, pescada) não se distinguem pelo desenho.',
+          'Está concentrado em poucos itens?',
+          'Sim, só dos cinco maiores',
+          'Não',
+        ],
+      ]
+      document.getElementById('corpo').innerHTML = P.map(
+        (p) =>
+          `<section class="prop" id="p${p[0]}"><h2>${p[0] === 'Hoje' ? '' : p[0] + '. '}${p[1]}${p[4] ? `<span class="tag">${p[4]}</span>` : ''}</h2><p class="what">${p[2]}</p><div class="dupla">${[0, 1].map((c) => `<div class="card ${c ? 'c' : 'g'}"><b class="t">Itens que mais pesam</b><div class="d">Os itens com mais valor jogado fora nas lojas escolhidas, no período.</div>${p[3](c)}</div>`).join('')}</div>${p[5] ? `<p class="pc"><b>A favor:</b> ${p[5]}<br><b>Contra:</b> ${p[6]}</p>` : ''}</section>`
+      ).join('')
+      const moida = D.itens[7],
+        salmao = D.itens[1]
+      document.getElementById('achado').innerHTML =
+        `<b>O que o gráfico de hoje esconde:</b> ${rs(D.F)} dos ${rs(D.T)} vêm de lojas com o mês fora da curva. O maior caso é a 02.CB ANALIA FRANCO em junho, com R$ 508 mil, entre eles 3.637 kg de filé de salmão. Sem esses meses, o salmão cai do 2º para o ${salmao.p}º lugar e a carne moída, do 8º para o ${moida.p}º. Pode ser erro de digitação: vale conferir com a loja. “Fora da curva” é a regra da aba Validações: mês acima de 3 vezes a mediana dos meses da loja.`
+      document.getElementById('res').innerHTML = P.slice(1)
+        .map(
+          (p) =>
+            `<tr><td><b>${p[0]}.</b> ${p[1]}</td><td>${p[7]}</td><td>${p[8]}</td><td>${p[9]}</td></tr>`
+        )
+        .join('')
+      const bs = [...document.querySelectorAll('#tema button')],
+        por = (v) => {
+          bs.forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === v))
+          document.documentElement.dataset.theme = v
+        }
+      bs.forEach((b) => (b.onclick = () => por(b.dataset.v)))
+      por(matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
+    </script>
+  </body>
+</html>
