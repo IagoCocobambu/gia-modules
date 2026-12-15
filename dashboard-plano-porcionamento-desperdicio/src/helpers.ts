@@ -309,24 +309,24 @@ export const TEXTO_RENDIMENTO = {
     dica: 'O que saiu para porcionar no período, nas lojas escolhidas (t = mil Kg).',
   },
   faixa: {
-    titulo: 'De cada 100 kg liberados',
-    dica: 'A faixa inteira são os 100 kg. Cada cor é uma parte, e o cinza é a perda.',
+    titulo: 'Divisão do liberado',
+    dica: 'A faixa inteira é tudo o que foi liberado do item. Cada cor é uma parte, e o cinza é a perda.',
   },
   nobre: {
     titulo: 'Nobre',
-    dica: 'De cada 100 kg liberados, quantos viraram a porção principal. Conta: Kg nobre ÷ Kg liberado × 100.',
+    dica: 'O peso que virou a porção principal.',
   },
   secundario: {
     titulo: 'Secundário',
-    dica: 'De cada 100 kg liberados, quantos viraram porção secundária (aparas). Conta: Kg secundário ÷ Kg liberado × 100.',
+    dica: 'O peso que virou porção secundária (aparas).',
   },
   subproduto: {
     titulo: 'Subproduto',
-    dica: 'De cada 100 kg liberados, quantos viraram subproduto (caldo, base). Conta: Kg subproduto ÷ Kg liberado × 100.',
+    dica: 'O peso que virou subproduto (caldo, base).',
   },
   perda: {
     titulo: 'Perda',
-    dica: 'De cada 100 kg liberados, quantos não viraram nada. Conta: 100 − Nobre − Secundário − Subproduto.',
+    dica: 'O peso que não virou nada. Conta: Liberado − Nobre − Secundário − Subproduto.',
   },
 } as const
 
@@ -357,6 +357,25 @@ export const TEXTO_LOJA = {
   valorDoMes: 'O valor lançado nesse mês. Confira o lançamento com a loja.',
   passou: 'Quantas vezes o normal da loja. Conta: Valor do mês ÷ Por mês da loja.',
 } as const
+
+const peso1 = new Intl.NumberFormat('pt-BR', {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+})
+
+/**
+ * O peso na unidade do tamanho dele: `199,6 t`, `850,5 kg` ou `320 g`; `—` quando não há nada. A
+ * unidade sai do valor já arredondado: 999,96 kg é `1,0 t`, e não `1.000,0 kg`.
+ */
+export function pesoCurto(kg: number): string {
+  const sinal = kg < 0 ? '−' : ''
+  const a = Math.abs(kg)
+  const gramas = Math.round(a * 1000)
+  if (gramas === 0) return '—'
+  if (gramas < 1000) return `${sinal}${gramas} g`
+  if (Math.round(a * 10) < 10_000) return `${sinal}${peso1.format(a)} kg`
+  return `${sinal}${peso1.format(a / 1000)} t`
+}
 
 /** `1.038,3 t` ou `850,5 kg`. */
 export function kgCurto(v: number): string {

@@ -6,13 +6,14 @@ import { useAnimarMarcas } from '../../hooks/use-entrada'
 import { useTamanho } from '../../hooks/use-tamanho'
 import { Dica } from '../Dica'
 
-// De cada 100 kg — o cartão Rendimento por item (proposta A de
+// A divisão do liberado — o cartão Rendimento por item (proposta A de
 // docs/artefatos/rendimento-por-item-propostas.html, escolha do usuário em 15/12/2026): uma faixa
 // por item, sempre do mesmo comprimento, dividida nas partes e no que sobrou (a perda, em cinza).
-// Os números ficam escritos em colunas: nada depende do mouse.
+// O peso de cada parte fica escrito em colunas, na unidade do tamanho dele (t, kg ou g; pedido do
+// usuário em 15/12/2026): nada depende do mouse.
 //
 // - Cartão largo: uma tabela, com a dica em cada título (padrão 25) e tudo à esquerda (padrão 21).
-// - Cartão estreito (celular, tablet em pé): três linhas por item — nome e total, faixa, números.
+// - Cartão estreito (celular, tablet em pé): o nome e o total, a faixa e os números, um embaixo do outro.
 // - Partes que somam mais de 100 (lançamento com mais aproveitado do que liberado): o resto fica
 //   negativo no número e a faixa encolhe as partes para caber nos 100.
 
@@ -28,8 +29,8 @@ export interface SerieDaFaixa {
 export interface ItemDaFaixa {
   chave: string
   rotulo: string
-  /** O total pronto (ex.: "325,5 t"). */
-  total: string
+  /** O total, na unidade que o `formatar` recebe. */
+  total: number
   /** As partes na ordem das séries, em fração do total; `null` sem total no período. */
   partes: number[] | null
 }
@@ -38,6 +39,8 @@ interface Props {
   itens: ItemDaFaixa[]
   /** As partes e, por último, a série do resto (o que falta para 100). */
   series: SerieDaFaixa[]
+  /** O texto do total e de cada parte. */
+  formatar: (v: number) => string
   tituloItem: { titulo: string; dica: string }
   tituloTotal: { titulo: string; dica: string }
   tituloFaixa: { titulo: string; dica: string }
@@ -48,23 +51,16 @@ interface Props {
   rolar?: boolean
 }
 
-/** Abaixo disto as colunas espremeriam a faixa: cada item ocupa três linhas. */
+/** Abaixo disto as colunas espremeriam a faixa: os números vão para baixo dela. */
 const LARGURA_TABELA = 760
-
-const f1 = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+/** Abaixo disto (celular), os números de cada item ficam em colunas. */
+const LARGURA_EM_LINHA = 440
 
 /** Com o resto no fim: as quatro somam 1. */
 function comResto(partes: number[]): number[] {
   const resto = 1 - partes.reduce((s, p) => s + p, 0)
   // Sobra de ponto flutuante não é perda.
   return [...partes, Math.abs(resto) < 1e-9 ? 0 : resto]
-}
-
-/** De cada 100: `61,2`; `—` quando não há nada. */
-function deCem(v: number | undefined): string {
-  if (v === undefined || v === 0) return '—'
-  const texto = f1.format(v * 100)
-  return (texto === '-0,0' ? '0,0' : texto).replace('-', '−')
 }
 
 function Faixa({ partes, series }: { partes: number[] | null; series: SerieDaFaixa[] }) {
@@ -103,6 +99,7 @@ function Titulo({ titulo, dica }: { titulo: string; dica: string }) {
 export function FaixaDeCem({
   itens,
   series,
+  formatar,
   tituloItem,
   tituloTotal,
   tituloFaixa,
@@ -110,6 +107,7 @@ export function FaixaDeCem({
 }: Props) {
   const { ref, largura } = useTamanho<HTMLDivElement>()
   const emTabela = largura >= LARGURA_TABELA
+  const emColunas = largura < LARGURA_EM_LINHA
   // Só a troca dos dados repete a animação, não cada desenho da tela.
   const chaves = itens.map((i) => `${i.chave}:${i.partes?.join()}`).join('|')
   useAnimarMarcas(ref, largura > 0, chaves)
@@ -160,7 +158,7 @@ export function FaixaDeCem({
                   <th scope="row" className="py-1.5 pr-3 font-semibold text-foreground">
                     {item.rotulo}
                   </th>
-                  <td className="text-xs text-muted-foreground">{item.total}</td>
+                  <td className="text-xs text-muted-foreground">{formatar(item.total)}</td>
                   <td>
                     <Faixa partes={partes} series={series} />
                   </td>
@@ -169,7 +167,7 @@ export function FaixaDeCem({
                       key={s.id}
                       className={forte(k) ? 'font-semibold text-foreground' : 'text-foreground'}
                     >
-                      {deCem(partes?.[k])}
+                      {partes ? formatar(partes[k] * item.total) : '—'}
                     </td>
                   ))}
                 </tr>
@@ -187,16 +185,26 @@ export function FaixaDeCem({
               <li key={item.chave} className="border-t border-border py-2 first:border-t-0">
                 <div className="flex flex-wrap items-baseline gap-x-2 text-[13px]">
                   <span className="font-semibold text-foreground">{item.rotulo}</span>
-                  <span className="text-xs tabular-nums text-muted-foreground">{item.total}</span>
+                  <span className="text-xs tabular-nums text-muted-foreground">
+                    {formatar(item.total)}
+                  </span>
                 </div>
                 <div className="pb-1 pt-1.5">
                   <Faixa partes={partes} series={series} />
                 </div>
-                <p className="flex flex-wrap gap-x-3 text-xs tabular-nums text-muted-foreground">
+                <p
+                  className={cn(
+                    'text-xs tabular-nums text-muted-foreground',
+                    // No celular os quatro pesos não cabem numa linha: colunas, com o nome em cima.
+                    emColunas ? 'grid grid-cols-4 gap-x-2' : 'flex flex-wrap gap-x-3'
+                  )}
+                >
                   {series.map((s, k) => (
                     <span key={s.id} className="whitespace-nowrap">
                       {s.curto}{' '}
-                      <span className="font-semibold text-foreground">{deCem(partes?.[k])}</span>
+                      <span className={cn('font-semibold text-foreground', emColunas && 'block')}>
+                        {partes ? formatar(partes[k] * item.total) : '—'}
+                      </span>
                     </span>
                   ))}
                 </p>

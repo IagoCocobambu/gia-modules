@@ -138,9 +138,9 @@ subiu ou caiu; em Lojas, quantas subiram e quantas caíram, com as maiores mudan
 as mesmas lojas nos mesmos meses, sem os meses fora da curva e sem o mês em andamento. O total
 lançado de cada ano fica escrito embaixo. Não muda com o “Comparar com”.
 
-**Rendimento por item** (15/12/2026, conceito §17, proposta A): de cada 100 kg liberados do item,
-quantos viraram Nobre, Secundário e Subproduto e quantos se perderam. A faixa vai sempre até 100 e os
-quatro números ficam escritos, no computador em colunas e no celular embaixo da faixa. Na página, os
+**Rendimento por item** (15/12/2026, conceito §17, proposta A): em que virou o liberado de cada
+item: Nobre, Secundário, Subproduto e perda. A faixa tem sempre o mesmo comprimento e o peso de cada
+parte fica escrito em t, kg ou g, conforme o tamanho, no computador em colunas e no celular embaixo da faixa. Na página, os
 8 itens com mais Kg liberado (6 no celular e no tablet em pé); na tela cheia, todos.
 
 **Desperdício por loja** (15/12/2026, conceito §22, proposta A): duas listas com páginas. À esquerda,
@@ -498,3 +498,8 @@ pelo mês normal, sem os meses fora da curva e o mês em andamento.
 O cartão passou das barras com o total de cada ano para o que mudou por conta ou por loja (variante
 D+E de `docs/artefatos/desperdicio-ano-a-ano-variantes.html`, conceito §23). O total lançado caía
 26% entre 2025 e 2026 por causa dos meses fora da curva; nas mesmas lojas, a queda é de 7,3%.
+
+### 2026-12-15 — Rendimento por item em t, kg ou g
+
+As colunas Nobre, Secundário, Subproduto e Perda passaram de “quantos kg de cada 100” para o peso de
+cada parte, na unidade do tamanho dele (pedido do usuário, conceito §17, RI5).

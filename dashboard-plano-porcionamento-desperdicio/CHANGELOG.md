@@ -15,11 +15,11 @@ Primeira versão: migração do painel **Plano de Porcionamento e Desperdícios*
   coluna por mês com as lojas que têm plano também no mês da comparação embaixo e as que não tinham
   em cima, um risco no que as mesmas lojas liberaram na comparação, o total e a variação delas
   escritos em cada mês. O mês em andamento aparece como parcial. Sem mudança nos handlers.
-- **Rendimento por item: de cada 100 kg** (15/12/2026, proposta A de
+- **Rendimento por item: a divisão do liberado** (15/12/2026, proposta A de
   `docs/artefatos/rendimento-por-item-propostas.html`): no lugar da barra que parava no
-  Aproveitamento Global, uma faixa que vai sempre até 100 kg liberados, com a **perda** em cinza, e
-  os números de Nobre, Secundário, Subproduto e Perda escritos em colunas (no celular, três linhas
-  por item). Nada depende mais do mouse. Na tela cheia do computador a lista rola por dentro e a
+  Aproveitamento Global, uma faixa com todo o liberado, com a **perda** em cinza, e o peso de
+  Nobre, Secundário, Subproduto e Perda escrito em colunas, em t, kg ou g conforme o tamanho (no celular,
+  embaixo da faixa). Nada depende mais do mouse. Na tela cheia do computador a lista rola por dentro e a
   tabela completa continua à vista. Corrigido o texto “t liberados”, que sumia no tema escuro. Sem
   mudança nos handlers.
 - **Aproveitamento real por loja: as piores e as melhores** (15/12/2026, proposta B de

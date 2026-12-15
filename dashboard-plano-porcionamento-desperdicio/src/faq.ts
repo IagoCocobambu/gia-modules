@@ -115,18 +115,19 @@ use o botão de fechar ou a tecla Esc.
 
 ## Rendimento por item
 
-O cartão mostra, para cada item, em que viraram **100 kg liberados**. A faixa tem sempre o mesmo
-comprimento: azul é a porção nobre, verde a secundária, amarelo o subproduto e **cinza a perda**.
+O cartão mostra, para cada item, em que virou o que foi **liberado**. A faixa tem sempre o mesmo
+comprimento, para comparar a proporção entre os itens: azul é a porção nobre, verde a secundária, amarelo o subproduto e **cinza a perda**.
 Os itens com mais Kg liberado vêm primeiro; a tela cheia mostra todos.
 
 ${Object.values(TEXTO_RENDIMENTO)
   .map((t) => `- **${t.titulo}** — ${t.dica}`)
   .join('\n')}
 
-Um traço (—) quer dizer que o plano não lançou nada naquela parte. Perda alta não é sempre
+Cada peso aparece na unidade do tamanho dele: **t** a partir de mil Kg, **kg** a partir de 1 Kg e **g**
+abaixo disso. Um traço (—) quer dizer que o plano não lançou nada naquela parte. Perda alta não é sempre
 problema: parte dela é a limpeza do item (casca, osso, gordura). **Perda negativa** quer dizer que
-o plano lançou mais Kg aproveitado do que liberado: confira na aba **Validações**. No celular, cada
-item ocupa três linhas, com **Sec.** para secundário e **Sub.** para subproduto.
+o plano lançou mais Kg aproveitado do que liberado: confira na aba **Validações**. No celular, os
+pesos ficam embaixo da faixa, com **Sec.** para secundário e **Sub.** para subproduto.
 
 ## Contas e itens
 

@@ -481,12 +481,17 @@ cada 100 kg** (modelos 4A e 4B do dicionário de gráficos).
 A barra empilhada só tinha o total escrito: as partes dependiam do mouse (que o celular não tem) e
 a perda não aparecia, a barra só acabava antes.
 
-| #   | Regra                                                                                                       |
-| --- | ----------------------------------------------------------------------------------------------------------- |
-| RI1 | Nobre, Secundário e Subproduto = Kg da parte ÷ Kg liberado × 100, no período e nas lojas escolhidas (a R1)  |
-| RI2 | Perda = 100 − Nobre − Secundário − Subproduto. Inclui a limpeza normal do item (casca, osso, gordura)       |
-| RI3 | Perda negativa = mais Kg aproveitado do que liberado: aparece com o sinal e um aviso que leva às Validações |
-| RI4 | Traço (—) = o plano não lançou nada na parte; 0,0 = lançou menos de 0,05 de 100                             |
+| #   | Regra                                                                                                                  |
+| --- | ---------------------------------------------------------------------------------------------------------------------- |
+| RI1 | Faixa = Kg da parte ÷ Kg liberado, no período e nas lojas escolhidas (a R1)                                            |
+| RI2 | Perda = Liberado − Nobre − Secundário − Subproduto. Inclui a limpeza normal do item (casca, osso, gordura)             |
+| RI3 | Perda negativa = mais Kg aproveitado do que liberado: aparece com o sinal e um aviso que leva às Validações            |
+| RI4 | Traço (—) = o plano não lançou nada na parte; menos de meio grama também é traço                                       |
+| RI5 | Os números são o peso de cada parte, cada um na sua unidade: t a partir de mil Kg, kg a partir de 1 Kg, g abaixo disso |
+
+**Mudança (15/12/2026, pedido do usuário):** as colunas mostravam quantos kg de cada 100 (61,2) e
+passaram a mostrar o peso (199,6 t), na unidade do tamanho dele (`pesoCurto`). A proporção ficou na
+faixa.
 
 Em aberto: o cadastro tem um campo `referencia` por item (Filé mignon 85%, Polvo 35%) que o módulo
 não usa. Se quem cuida do plano confirmar que é o aproveitamento esperado, a proposta **B** (Real

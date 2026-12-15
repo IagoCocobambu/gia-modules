@@ -12,6 +12,7 @@ import {
   formatPct,
   formatQtd,
   kgCurto,
+  pesoCurto,
   mesAtualChave,
   mesCurto,
   moedaCurta,
@@ -99,7 +100,7 @@ const COR_SECUNDARIO = 'var(--color-teal-600, #009689)'
 const COR_SUBPRODUTO = 'var(--color-amber-500, #f59e0b)'
 /** A perda é o que sobrou, não uma parte aproveitada: cinza, como o fundo. */
 const COR_PERDA = 'color-mix(in oklab, var(--color-muted-foreground) 30%, var(--color-surface))'
-/** As colunas do Rendimento por item; a última é o que falta para os 100 kg. */
+/** As colunas do Rendimento por item; a última é o que falta para o liberado. */
 const PARTES_DO_RENDIMENTO: SerieDaFaixa[] = [
   { id: 'nobre', curto: 'Nobre', cor: COR_NOBRE, ...TEXTO_RENDIMENTO.nobre },
   { id: 'secundario', curto: 'Sec.', cor: COR_SECUNDARIO, ...TEXTO_RENDIMENTO.secundario },
@@ -634,12 +635,12 @@ function VisaoPorcionamento({
       (pior) => lojasAprov.filter((l) => l.valor < redeAprov === pior).length > LOJAS_POR_LISTA
     )
 
-  // Rendimento por item: de cada 100 kg liberados, quantos viraram cada parte (a perda é o resto).
+  // Rendimento por item: em que virou o liberado (a perda é o resto).
   const rendimento = (cheia: boolean): ItemDaFaixa[] =>
     r.itens.slice(0, cheia ? undefined : compacto ? 6 : 8).map((i) => ({
       chave: i.item,
       rotulo: i.item,
-      total: kgCurto(i.somas.liberado),
+      total: i.somas.liberado,
       partes:
         i.somas.liberado > 0
           ? (['nobre', 'secundario', 'subproduto'] as const).map((m) => percentual(i.somas, m) ?? 0)
@@ -802,7 +803,7 @@ function VisaoPorcionamento({
       <Secao titulo="Composição" tourId={tour(comTour, 'composicao')}>
         <CartaoPainel
           titulo="Rendimento por item"
-          descricao="De cada 100 kg liberados do item, quantos viraram porção nobre, porção secundária e subproduto, e quantos se perderam. Os itens com mais Kg liberado primeiro."
+          descricao="Em que virou o que foi liberado de cada item: porção nobre, porção secundária, subproduto ou perda. Os itens com mais Kg liberado primeiro."
           compacto={compacto}
           grafico={(cheia) => (
             <div className="flex flex-col gap-1.5">
@@ -812,6 +813,7 @@ function VisaoPorcionamento({
               <FaixaDeCem
                 itens={rendimento(cheia)}
                 series={PARTES_DO_RENDIMENTO}
+                formatar={pesoCurto}
                 tituloItem={TEXTO_RENDIMENTO.item}
                 tituloTotal={TEXTO_RENDIMENTO.liberado}
                 tituloFaixa={TEXTO_RENDIMENTO.faixa}
