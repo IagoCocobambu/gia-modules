@@ -10,6 +10,11 @@ Primeira versão: migração do painel **Plano de Porcionamento e Desperdícios*
   loja, mesmo mês) e os cartões de Evolução, Composição e Desempenho das lojas. As tabelas viraram
   gráficos: cada cartão abre em tela cheia com a tabela completa embaixo. Novo handler
   `visao-geral`. A barra de abas de baixo saiu.
+- **Kg liberado, mês a mês: coluna dividida** (15/12/2026, proposta B de
+  `docs/artefatos/kg-liberado-mes-a-mes-propostas.html`): no lugar das colunas lado a lado, uma
+  coluna por mês com as lojas que têm plano também no mês da comparação embaixo e as que não tinham
+  em cima, um risco no que as mesmas lojas liberaram na comparação, o total e a variação delas
+  escritos em cada mês. O mês em andamento aparece como parcial. Sem mudança nos handlers.
 - **Rendimento por item: de cada 100 kg** (15/12/2026, proposta A de
   `docs/artefatos/rendimento-por-item-propostas.html`): no lugar da barra que parava no
   Aproveitamento Global, uma faixa que vai sempre até 100 kg liberados, com a **perda** em cinza, e

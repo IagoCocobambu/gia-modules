@@ -76,6 +76,11 @@ export interface ResumoPorcionamento {
   porMesComparacao: SomasPorcionamento[]
   /** Lojas com plano em cada mês do período. */
   lojasPorMes: number[]
+  /**
+   * Kg liberado de cada mês só nas lojas com plano também no mês da comparação — as mesmas da
+   * variação — e quanto elas liberaram lá. `lojas` = quantas são.
+   */
+  mesmasPorMes: Array<{ lojas: number; atual: number; anterior: number }>
   periodo: SomasPorcionamento
   lojas: number
   /** Só os loja-mês com par, nas duas janelas. */
@@ -95,6 +100,7 @@ export function resumirPorcionamento(d: VisaoGeralPorcionamento): ResumoPorciona
   const porMes = meses.map(novo)
   const porMesComparacao = meses.map(novo)
   const lojasPorMes = meses.map(() => 0)
+  const mesmasPorMes = meses.map(() => ({ lojas: 0, atual: 0, anterior: 0 }))
   const periodo = novo()
   const mesmasAtual = novo()
   const mesmasAnterior = novo()
@@ -122,6 +128,9 @@ export function resumirPorcionamento(d: VisaoGeralPorcionamento): ResumoPorciona
     if (par) {
       somarEm(mesmasAtual, l)
       somarEm(mesmasAnterior, par)
+      mesmasPorMes[i].lojas += 1
+      mesmasPorMes[i].atual += l.liberado
+      mesmasPorMes[i].anterior += par.liberado
     } else foraDaVariacao += 1
   }
   const porItem = new Map<string, ItemDoResumo>()
@@ -141,6 +150,7 @@ export function resumirPorcionamento(d: VisaoGeralPorcionamento): ResumoPorciona
     porMes,
     porMesComparacao,
     lojasPorMes,
+    mesmasPorMes,
     periodo,
     lojas: lojas.size,
     mesmasAtual,

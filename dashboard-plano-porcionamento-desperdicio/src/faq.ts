@@ -171,6 +171,24 @@ porcionou 10 Kg não pesa o mesmo que uma que porcionou 10 toneladas.
 - **Preço Real** = Preço de Compra ÷ Aproveitamento Real (%). É quanto custa o Kg que virou
   porção: com 80% de aproveitamento, o Kg de R$ 64,00 sai a R$ 80,00.
 
+## Kg liberado, mês a mês
+
+Cada mês é uma coluna, com o **total do mês** escrito em cima. A coluna tem duas partes, para loja
+nova não parecer aumento:
+
+- **Embaixo, o azul forte**: as lojas que têm plano no mês **e** no mês correspondente do ano
+  anterior (ou do período anterior, conforme o **Comparar com**).
+- **Em cima, o azul apagado**: as lojas que não tinham plano naquele mês da comparação.
+- **O risco**: quanto as **mesmas lojas** (o azul forte) liberaram no mês da comparação. Azul forte
+  acima do risco = elas liberaram mais.
+- **O %** embaixo do mês é a variação só dessas lojas. Conta: Kg das mesmas lojas no mês ÷ Kg delas
+  no mês da comparação − 1.
+- O **mês em andamento** sai apagado, sem risco e com **parcial** no lugar do %, porque ainda
+  não terminou. Um **—** quer dizer que nenhuma loja tem plano nos dois meses.
+
+No celular, cada mês é uma barra deitada, com o total e o % à direita. Com muitos meses, só parte
+deles leva os números escritos; os outros estão na tabela da tela cheia.
+
 ## Desperdícios
 
 - **Valor** = quantidade jogada fora × custo da unidade, em **todas as categorias**
@@ -461,6 +479,10 @@ casos** abre a lista, item a item. A vista **Cadastro** mostra um cartão por it
         {
           q: 'A Visão geral apareceu vazia. O que houve?',
           a: 'As lojas escolhidas não têm plano lançado no período. O porcionamento tem dado desde 2024 (em 2024, de poucas lojas) e o desperdício desde 2025; o mês atual costuma ainda não ter dado. Troque o período ou as lojas e consulte de novo.',
+        },
+        {
+          q: 'Por que a seta do Kg liberado, no topo, não bate com os % do gráfico mês a mês?',
+          a: 'As duas comparam as mesmas lojas, mas a seta do topo soma **todos os meses** do período, inclusive o mês em andamento, que ainda tem poucos lançamentos e puxa a variação para baixo. No gráfico, esse mês aparece como **parcial**, sem %. Para comparar só meses completos, escolha o período até o mês passado.',
         },
         {
           q: 'Por que uma loja aparece com ⚠ na aba Comparativos?',

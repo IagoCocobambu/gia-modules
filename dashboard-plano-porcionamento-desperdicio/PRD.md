@@ -111,6 +111,11 @@ anterior, na mesma loja e no mesmo mês, e o risquinho do mês a mês), **Evolu�
 no alto e a tabela completa embaixo (as oito visões de RF-3, mais o preço por loja e os itens que
 mais pesam). Handler `visao-geral`.
 
+**Kg liberado, mês a mês** (15/12/2026, conceito §16, proposta B): uma coluna por mês, dividida
+entre as lojas com plano também no mês da comparação e as que não tinham; o risco marca o que as
+mesmas lojas liberaram na comparação. O total e a variação das mesmas lojas ficam escritos em cada
+mês, também no celular (barras deitadas). O mês em andamento sai como “parcial”, sem variação.
+
 **Rendimento por item** (15/12/2026, conceito §17, proposta A): de cada 100 kg liberados do item,
 quantos viraram Nobre, Secundário e Subproduto e quantos se perderam. A faixa vai sempre até 100 e os
 quatro números ficam escritos, no computador em colunas e no celular embaixo da faixa. Na página, os
@@ -391,6 +396,12 @@ aviso; o mês corrente entra no Mês sem plano.
 Os quatro pacotes `@gia-cb/*` passaram da alpha.74 para a alpha.77. Os handlers passaram a
 considerar só as Empresas do grupo Coco Bambu, porque o portal atende mais de uma rede e a loja é
 casada pelo número. Nenhum número da tela muda.
+
+### 2026-12-15 — Kg liberado, mês a mês
+
+O cartão passou das colunas lado a lado para a coluna dividida (proposta B de
+`docs/artefatos/kg-liberado-mes-a-mes-propostas.html`, conceito §16). Em aberto: a seta do Kg
+liberado no topo continua somando o mês em andamento.
 
 ### 2026-12-15 — Rendimento por item
 

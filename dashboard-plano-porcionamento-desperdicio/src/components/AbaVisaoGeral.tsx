@@ -11,6 +11,7 @@ import {
   formatPct,
   formatQtd,
   kgCurto,
+  mesAtualSp,
   mesCurto,
   moedaCurta,
   nomeDaLoja,
@@ -48,6 +49,7 @@ import { Dica } from './Dica'
 import { BarrasEmpilhadas } from './graficos/BarrasEmpilhadas'
 import { BarrasRanking, type ItemRanking } from './graficos/BarrasRanking'
 import { CartaoKpi } from './graficos/CartaoKpi'
+import { ColunaDividida, type MesDividido } from './graficos/ColunaDividida'
 import { ColunasAgrupadas, LegendaDeSeries } from './graficos/ColunasAgrupadas'
 import { FaixaDeCem, type ItemDaFaixa, type SerieDaFaixa } from './graficos/FaixaDeCem'
 import { LinhasNoTempo } from './graficos/LinhasNoTempo'
@@ -420,6 +422,22 @@ function VisaoPorcionamento({
     [r.itens]
   )
 
+  // Kg liberado de cada mês, com as mesmas lojas da variação separadas das demais.
+  const liberadoPorMes = useMemo<MesDividido[]>(() => {
+    const rotulo = rotuladorDeMes(r.meses)
+    const mesAtual = Number(mesAtualSp().replace('-', ''))
+    return r.meses.map((mes, k) => ({
+      rotulo: rotulo(mes),
+      total: r.porMes[k].liberado,
+      mesmas: r.mesmasPorMes[k].atual,
+      mesmasAnterior: r.mesmasPorMes[k].anterior,
+      parcial: mes >= mesAtual,
+      lojas: r.lojasPorMes[k],
+      lojasMesmas: r.mesmasPorMes[k].lojas,
+      rotuloComparacao: mesCurto(r.mesesComparacao[k]),
+    }))
+  }, [r])
+
   if (r.lojaMesNoPeriodo === 0) return <SemDado plano="porcionamento" consulta={consulta} />
 
   const {
@@ -631,41 +649,27 @@ function VisaoPorcionamento({
           />
           <CartaoPainel
             titulo="Kg liberado, mês a mês"
-            descricao={`Quanto foi liberado para porcionar em cada mês, ao lado do mesmo mês ${nomeComp}.`}
+            descricao={`Quanto foi liberado para porcionar em cada mês. O risco é o que as mesmas lojas liberaram no mês correspondente ${nomeComp}, e o % é a variação delas.`}
             compacto={compacto}
             grafico={(cheia) => (
-              <>
-                <LegendaDeSeries
-                  series={[
-                    { id: 'comp', nome: nomeComp.replace(/^do /, 'Mês do '), cor: COR.apagada },
-                    { id: 'atual', nome: 'Período', cor: COR.serie },
-                  ]}
-                />
-                <ColunasAgrupadas
-                  meses={r.meses.map((m, k) => ({
-                    rotulo: rotulo(m),
-                    noPeriodo: false,
-                    lojas: r.lojasPorMes[k],
-                  }))}
-                  series={[
-                    {
-                      id: 'comp',
-                      nome: nomeComp.replace(/^do /, 'Mês do '),
-                      cor: COR.apagada,
-                      valores: r.porMesComparacao.map((s) => (s.liberado > 0 ? s.liberado : null)),
-                    },
-                    {
-                      id: 'atual',
-                      nome: 'Período',
-                      cor: COR.serie,
-                      valores: r.porMes.map((s) => s.liberado),
-                    },
-                  ]}
-                  formatarEixo={kgCurto}
-                  formatarValor={(v) => (v === null ? '—' : `${formatKg(v)} Kg`)}
-                  altura={cheia ? 180 : 240}
-                />
-              </>
+              <ColunaDividida
+                meses={liberadoPorMes}
+                nomes={
+                  modo === 'ano'
+                    ? {
+                        mesmas: 'Com plano nos dois anos',
+                        novas: 'Sem plano no ano anterior',
+                        risco: 'As mesmas lojas no ano anterior',
+                      }
+                    : {
+                        mesmas: 'Com plano nos dois períodos',
+                        novas: 'Sem plano no período anterior',
+                        risco: 'As mesmas lojas no período anterior',
+                      }
+                }
+                formatarValor={(v) => `${Math.round(v).toLocaleString('pt-BR')} Kg`}
+                altura={cheia ? 200 : 240}
+              />
             )}
             tabela={tabela('base')}
           />

@@ -418,6 +418,28 @@ Regras e Mostrar). A vista Cadastro do porcionamento junta por item os casos de 
 e fora da curva). Visto no `gia dev` com a rede, jan–dez/2026: o mês corrente (dez) aparece como
 “Mês sem plano” em quase toda loja de desperdício, como combinado.
 
+## 16. Kg liberado, mês a mês, em coluna dividida (15/12/2026)
+
+Pergunta do usuário: “tem outra opção melhor de gráfico para kg liberado, mês a mês?”. Propostas com
+dados reais em `docs/artefatos/kg-liberado-mes-a-mes-propostas.html`. **Escolha (15/12/2026): B —
+Coluna dividida com a marca de 2025.**
+
+As colunas lado a lado somavam todas as lojas de cada ano. Como entraram lojas no plano, a diferença
+parecia aumento: de janeiro a novembro de 2026, +28,7% no total e +6,8% nas mesmas lojas.
+
+| #   | Regra                                                                                                                       |
+| --- | --------------------------------------------------------------------------------------------------------------------------- |
+| KL1 | Mesmas lojas = as que têm plano no mês e no mês correspondente da comparação (a mesma regra da variação do topo), mês a mês |
+| KL2 | Coluna = Kg de todas as lojas do mês: mesmas lojas embaixo, as demais em cima. Risco = Kg das mesmas lojas no mês comparado |
+| KL3 | Variação = Kg das mesmas lojas no mês ÷ Kg delas no mês comparado − 1, em número inteiro e sem verde ou vermelho            |
+| KL4 | Mês corrente (horário de São Paulo) ou depois dele = “parcial”: apagado, sem risco e sem variação                           |
+
+A seta do **Kg liberado** no topo não mudou: soma todos os meses do período, inclusive o corrente
+(decisão em aberto; a FAQ explica a diferença).
+
+Feito em `src/visao-geral.ts` (`mesmasPorMes`) e `src/components/graficos/ColunaDividida.tsx` (o
+gráfico). O handler `visao-geral` não mudou.
+
 ## 17. Rendimento por item, de cada 100 kg (15/12/2026)
 
 Pergunta do usuário: “tem alguma opção melhor de gráfico para rendimento por item?”. Propostas com
