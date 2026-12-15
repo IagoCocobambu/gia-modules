@@ -58,6 +58,13 @@ Primeira versão: migração do painel **Plano de Porcionamento e Desperdícios*
   ao lado, os meses fora da curva a conferir. Um lançamento errado não põe mais a loja no topo. O
   seletor Por mês / No período saiu; o total de cada loja está na tabela da tela cheia. Sem mudança
   nos handlers.
+- **Ano a ano: o que mudou, por conta ou por loja** (15/12/2026, variante D+E de
+  `docs/artefatos/desperdicio-ano-a-ano-variantes.html`): no lugar das barras com o total de cada
+  ano, os dois totais com a variação e, pelo botão **Contas | Lojas**, quanto cada conta ou loja
+  subiu ou caiu, com a barra para a direita (mais) ou para a esquerda (menos). São as mesmas lojas
+  nos mesmos meses, sem os meses fora da curva. Compara sempre com o ano anterior, também com o
+  Comparar com em Período anterior. No handler `visao-geral`, o valor de cada conta por loja e mês
+  passa a trazer também o ano anterior, e o total de cada ano saiu.
 - **A variação ignora o mês em andamento** (15/12/2026, decisão do usuário): as setas dos números do
   topo, nos dois planos, e a do cartão Aproveitamento, mês a mês comparam só os meses já terminados
   com os correspondentes a eles; contra um mês inteiro, o mês corrente parecia uma queda. Os números

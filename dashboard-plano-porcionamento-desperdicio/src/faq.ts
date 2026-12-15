@@ -270,6 +270,30 @@ A seta do **Valor desperdiçado**, no topo, conta **todos** os lançamentos, tam
 Por isso ela pode ser bem diferente dos % do gráfico. Para ver quais são as lojas e os meses, abra a
 aba **Validações**; com o mouse sobre a coluna, aparecem as três maiores do mês.
 
+## Ano a ano
+
+O cartão compara o período com os **mesmos meses do ano anterior**, sempre, mesmo com o
+**Comparar com** em **Período anterior**. Em cima, o valor dos dois anos e quanto mudou: **▼ verde**
+quer dizer que caiu, **▲ vermelho** que subiu. Embaixo, o botão escolhe o que ver:
+
+- **Contas**: quanto cada conta do plano subiu ou caiu, da que mais subiu para a que mais caiu. As
+  diferenças somam a mudança dos dois totais de cima.
+- **Lojas**: quantas lojas desperdiçaram menos e quantas desperdiçaram mais, com as que **mais
+  subiram** e as que **mais caíram**. Entra a loja com ao menos **metade dos meses** para comparar.
+
+Em cada linha, a barra parte do meio: para a **direita**, em vermelho, desperdiçou **mais**; para a
+**esquerda**, em verde, desperdiçou **menos**. Ao lado ficam o valor de cada ano (no celular, só a
+diferença), a **Diferença** em reais e o **%**. Conta do %: valor deste ano ÷ valor do ano anterior
+− 1. Quando o valor triplicou ou mais, aparece quantas **vezes** ele é (**9,6×**); **nova** quer dizer
+que não havia valor no ano anterior.
+
+A comparação usa **cada loja com ela mesma, no mesmo mês**. Ficam fora o **mês em andamento**, os
+meses **fora da curva** (acima de 3× a mediana dos meses da loja no ano, a regra da aba
+**Validações**) e o mês que a loja só tem num dos dois anos. O **Total lançado**, embaixo, é tudo o
+que foi lançado nos mesmos meses, com esses casos. A regra da curva precisa de **4 meses** da loja em cada
+ano: num período menor, um lançamento errado entra na conta, e o cartão avisa. Num período com mais de 12 meses, valem os 12
+últimos.
+
 ## Desperdício por conta
 
 Uma linha para cada conta do plano, da que mais pesa para a que menos pesa:
@@ -620,6 +644,10 @@ casos** abre a lista, item a item. A vista **Cadastro** mostra um cartão por it
         {
           q: 'Na aba Validações, por que quase toda loja tem o 4.1 Frango em “Somas”?',
           a: 'Em muitos lançamentos do Frango, o **Aproveitamento real** já inclui o **Subproduto** (fica igual ao Global), e Nobre + Secundário não chegam a ele. A aba mostra os casos para a loja conferir o lançamento.',
+        },
+        {
+          q: 'Por que o Ano a ano mostra um valor menor que o Valor desperdiçado do topo?',
+          a: 'Porque o Ano a ano compara só **as mesmas lojas nos mesmos meses**, sem os meses **fora da curva** e sem o mês em andamento. O **Valor desperdiçado** soma tudo o que foi lançado. O **Total lançado**, embaixo do cartão, mostra a soma inteira dos dois anos: um lançamento errado de um mês pode mudar esse total em milhões.',
         },
         {
           q: 'Por que um item de desperdício aparece com R$ 0?',

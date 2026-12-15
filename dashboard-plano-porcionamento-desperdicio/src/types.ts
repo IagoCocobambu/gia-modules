@@ -160,7 +160,10 @@ export interface VisaoGeralDesperdicio extends VisaoGeralBase {
   plano: 'desperdicio'
   lojaMes: LojaMesDesperdicio[]
   itens: ItemDoDesperdicio[]
-  /** Cada conta em cada loja, nas duas janelas; `meses` = [AAAAMM, valor], em ordem. */
+  /**
+   * Cada conta em cada loja, nas duas janelas e nos mesmos meses do ano anterior (o cartão Ano a
+   * ano não muda com o "Comparar com"); `meses` = [AAAAMM, valor], em ordem.
+   */
   contaLoja: Array<{ conta: string; loja: number; meses: Array<[number, number]> }>
   /** `terminados`: a mesma contagem sem o mês em andamento (e o par dele), para a variação. */
   itensComPerda: {
@@ -168,7 +171,6 @@ export interface VisaoGeralDesperdicio extends VisaoGeralBase {
     comparacao: number
     terminados: { periodo: number; comparacao: number }
   }
-  anos: Array<{ ano: number; valor: number }>
 }
 
 export type VisaoGeralResposta = VisaoGeralPorcionamento | VisaoGeralDesperdicio

@@ -614,3 +614,33 @@ Com jan–nov/2026 e a rede toda: 91 lojas, média de R$ 5,3 mil, 50 meses a con
 Feito em `src/visao-geral.ts` (`desperdicioPorLoja`),
 `src/components/graficos/NormalEAConferir.tsx` e `TEXTO_LOJA` em `src/helpers.ts` (as dicas e a FAQ).
 O handler não mudou.
+
+## 23. Ano a ano, por contas e lojas (15/12/2026)
+
+Pergunta do usuário: “tem um grafico melhor para desperdicio ano a ano?”. Propostas com dados reais
+em `docs/artefatos/desperdicio-ano-a-ano-propostas.html` e variantes em
+`docs/artefatos/desperdicio-ano-a-ano-variantes.html`. **Escolha (15/12/2026): D+E, com botão** — as
+contas (modelo 6B do dicionário de gráficos) e as lojas no mesmo cartão.
+
+As barras com o total de cada ano misturavam a mudança de verdade com lançamento errado e com loja
+que entrou no plano: de jan a nov, R$ 8,2 mi em 2025 e R$ 6,1 mi em 2026 (−26%); nas mesmas lojas,
+sem os meses fora da curva, −7,3%. Sobre a proposta B, o usuário observou que barra sempre para a
+direita e sem sinal não diz se o valor é queda ou aumento: aqui o lado, a cor e o sinal escrito dizem
+o mesmo.
+
+| #   | Regra                                                                                                                                                     |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AA1 | Compara sempre com os mesmos meses do ano anterior, também com o “Comparar com” em Período anterior. Período maior que 12 meses: os 12 últimos            |
+| AA2 | Só meses já terminados, e só o loja-mês que existe nos dois anos e está dentro da curva nos dois (acima de 3× a mediana da loja no ano = fora da curva)   |
+| AA3 | Contas: da que mais subiu para a que mais caiu; as diferenças somam a dos dois totais. Conta que a loja não lançou num dos anos conta como zero nele      |
+| AA4 | Lojas: entra a que tem ao menos metade dos meses para comparar. O placar conta todas elas; a página mostra 4 de cada lado (3 no celular; 8 na tela cheia) |
+| AA5 | O % vira “quantas vezes” a partir do triplo (9,6×)                                                                                                        |
+| AA6 | O total lançado dos dois anos fica escrito embaixo, com o que ficou fora da comparação                                                                    |
+| AA7 | A regra da curva precisa de 4 meses da loja em cada ano. Quando a maior parte do que se compara não tem, o cartão avisa que um lançamento errado entra    |
+
+Conferido na rede, jan–nov (657 loja-mês): R$ 3,55 mi → R$ 3,29 mi; 85 lojas com algum mês, 59 com 6
+ou mais, 24 subiram e 35 caíram. A variação de cada conta é a mesma do Desperdício por conta (§21).
+
+Feito em `src/ano-a-ano.ts` (`compararAnos`), `src/components/graficos/MudancaNoAno.tsx`,
+`CartaoAnoAAno` em `src/components/AbaVisaoGeral.tsx` e `contaLoja` no handler `visao-geral` (que
+passou a trazer também o ano anterior; o `anos` saiu). A tela cheia continua com o Comparativo Anos.

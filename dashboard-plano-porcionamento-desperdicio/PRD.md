@@ -130,6 +130,12 @@ variação das mesmas lojas, sem os meses fora da curva, ficam escritos em cada 
 meses terminados, o valor, a parte do total e a variação nas mesmas lojas, sem os meses fora da
 curva.
 
+**Ano a ano**, em Desperdícios (15/12/2026, conceito §23, variante D+E): o valor do período e o dos
+mesmos meses do ano anterior, com a variação, e, pelo botão Contas | Lojas, quanto cada conta ou loja
+subiu ou caiu; em Lojas, quantas subiram e quantas caíram, com as maiores mudanças de cada lado. Só
+as mesmas lojas nos mesmos meses, sem os meses fora da curva e sem o mês em andamento. O total
+lançado de cada ano fica escrito embaixo. Não muda com o “Comparar com”.
+
 **Rendimento por item** (15/12/2026, conceito §17, proposta A): de cada 100 kg liberados do item,
 quantos viraram Nobre, Secundário e Subproduto e quantos se perderam. A faixa vai sempre até 100 e os
 quatro números ficam escritos, no computador em colunas e no celular embaixo da faixa. Na página, os
@@ -480,3 +486,9 @@ O cartão passou da barra de categorias com o ranking para a lista com tendênci
 O cartão passou do ranking em barras para as duas listas (proposta A de
 `docs/artefatos/desperdicio-por-loja-propostas.html`, conceito §22). A ordem das lojas muda: agora é
 pelo mês normal, sem os meses fora da curva e o mês em andamento.
+
+### 2026-12-15 — Ano a ano
+
+O cartão passou das barras com o total de cada ano para o que mudou por conta ou por loja (variante
+D+E de `docs/artefatos/desperdicio-ano-a-ano-variantes.html`, conceito §23). O total lançado caía
+26% entre 2025 e 2026 por causa dos meses fora da curva; nas mesmas lojas, a queda é de 7,3%.

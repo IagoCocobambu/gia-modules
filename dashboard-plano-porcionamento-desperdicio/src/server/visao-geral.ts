@@ -17,7 +17,8 @@ import { defineHandler, HttpError, sql } from '@gia-cb/sdk/server'
 //     e com os `meses` (liberado e real), a linha dos meses do cartão Aproveitamento real por loja;
 //   - desperdício: `itens` (conta, item, categoria e valor no período), `itensComPerda` no
 //     período e na comparação (e só nos meses já terminados, para a variação), `contaLoja` (o
-//     valor de cada conta por loja e mês nas duas janelas, para o cartão Desperdício por conta) e `anos` (o total de cada ano, nos MESMOS meses do período, R10).
+//     valor de cada conta por loja e mês nas duas janelas, para o cartão Desperdício por conta, e
+//     nos mesmos meses do ano anterior, para o cartão Ano a ano, que não muda com o "Comparar com").
 //
 // Mesma fonte e mesmas regras do `porcionamento.ts` e do `desperdicio.ts` (schemas
 // `plano_porcionamento` e `plano_desperdicio`, versão final de cada plano, loja pelo número do
@@ -91,9 +92,8 @@ interface Resposta {
     /** Só os meses já terminados e os correspondentes a eles: é o que a variação compara. */
     terminados: { periodo: number; comparacao: number }
   }
-  /** Cada conta em cada loja, nas duas janelas; `meses` = [AAAAMM, valor], em ordem. */
+  /** Cada conta em cada loja, nas duas janelas e no ano anterior; `meses` = [AAAAMM, valor]. */
   contaLoja?: Array<{ conta: string; loja: number; meses: Array<[number, number]> }>
-  anos?: Array<{ ano: number; valor: number }>
 }
 
 const MODULO = 'dashboard-plano-porcionamento-desperdicio'
@@ -347,14 +347,8 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
   }
 
   // Desperdício: valor = quantidade × custo do CADASTRO do item (R6; decisão de 14/12/2026).
-  // Comparativo Anos: os meses do ano que o período cobre (período de 12 meses ou mais = o ano).
-  const mesesDoAno: number[] = []
-  for (let k = periodo.de; k <= periodo.ate && mesesDoAno.length < 12;) {
-    if (!mesesDoAno.includes(k % 100)) mesesDoAno.push(k % 100)
-    k = k % 100 === 12 ? k + 89 : k + 1
-  }
   const terminados = mesesTerminados(periodo, comparacao)
-  const [lojaMes, itens, comPerda, contaLoja, anos] = await Promise.all([
+  const [lojaMes, itens, comPerda, contaLoja] = await Promise.all([
     consultar(
       'visão geral do desperdício (loja × mês)',
       () => sql<Array<Record<string, unknown>>>`
@@ -420,7 +414,8 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
           left join plano_desperdicio.indices g
             on g.is_group and g.indice_formatado = split_part(r.indice_formatado, '.', 1)
           where p.is_last and p.deletado_em is null
-            and ((p.ano * 100 + p.mes) between ${periodo.de} and ${periodo.ate} or (p.ano * 100 + p.mes) between ${comparacao.de} and ${comparacao.ate})
+            and ((p.ano * 100 + p.mes) between ${periodo.de} and ${periodo.ate} or (p.ano * 100 + p.mes) between ${comparacao.de} and ${comparacao.ate}
+              or (p.ano * 100 + p.mes) between ${periodo.de - 100} and ${periodo.ate - 100})
             and nullif(substring(p.loc_ref from '^ *([0-9]+)'), '')::int = any(${lojas})
           group by 1, 2, 3
           having sum(coalesce(r.qtd_desperdicada, 0) * coalesce(i.custo, 0)) > 0
@@ -428,21 +423,6 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
         select conta, loja, json_agg(json_build_array(mes, round(valor::numeric, 2)) order by mes) as meses
         from base
         group by 1, 2
-      `
-    ),
-    consultar(
-      'visão geral do desperdício (anos)',
-      () => sql<Array<Record<string, unknown>>>`
-        select p.ano, sum(coalesce(r.qtd_desperdicada, 0) * coalesce(i.custo, 0)) as valor
-        from plano_desperdicio.planos p
-        join plano_desperdicio.resumo r on r.plano_id = p.plano_id
-        join plano_desperdicio.indices i on i.indice = r.indice and not i.is_group
-        where p.is_last and p.deletado_em is null
-          and p.mes = any(${mesesDoAno})
-          and nullif(substring(p.loc_ref from '^ *([0-9]+)'), '')::int = any(${lojas})
-        group by 1
-        having sum(coalesce(r.qtd_desperdicada, 0) * coalesce(i.custo, 0)) > 0
-        order by 1
       `
     ),
   ])
@@ -475,7 +455,6 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
         num(valor),
       ]),
     })),
-    anos: anos.map((l) => ({ ano: num(l.ano), valor: num(l.valor) })),
   }
 })
 

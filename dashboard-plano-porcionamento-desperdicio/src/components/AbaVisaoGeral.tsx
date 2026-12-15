@@ -2,6 +2,7 @@ import { useMemo, useRef, useState, type ReactNode } from 'react'
 import { ChefHat, RefreshCw } from 'lucide-react'
 import { Button, EmptyState, SearchableSelect, SegmentedControl, Skeleton } from '@gia-cb/ui'
 import { cn } from '@gia-cb/ui/cn'
+import { compararAnos, nomeDaConta, type AnoAAno } from '../ano-a-ano'
 import type { useVisaoGeral } from '../api/dashboard-plano-porcionamento-desperdicio'
 import { fmtPontos } from '../formato'
 import {
@@ -68,6 +69,7 @@ import { LegendaDeSeries } from './graficos/ColunasAgrupadas'
 import { DesvioDoEsperado, type ItemDesvio } from './graficos/DesvioDoEsperado'
 import { FaixaDeCem, type ItemDaFaixa, type SerieDaFaixa } from './graficos/FaixaDeCem'
 import { ListaComTendencia, type LinhaDaLista } from './graficos/ListaComTendencia'
+import { MudancaNoAno } from './graficos/MudancaNoAno'
 import { NormalEAConferir, type LojaNormal, type MesAConferir } from './graficos/NormalEAConferir'
 import { NumeroComLinha } from './graficos/NumeroComLinha'
 import { PioresEMelhores, type LojaComparada } from './graficos/PioresEMelhores'
@@ -1010,6 +1012,95 @@ const COLUNAS_ITENS: Coluna<ItemDoDesperdicio>[] = [
   },
 ]
 
+/** Os rótulos dos dois lados: o ano, ou a faixa de meses quando o período cruza o ano. */
+function rotulosDosAnos(a: AnoAAno) {
+  const rotulo = (meses: number[]) => {
+    const anos = new Set(meses.map((m) => Math.floor(m / 100)))
+    return anos.size === 1 ? String([...anos][0]) : faixaDeMeses(meses)
+  }
+  return { anterior: rotulo(a.mesesAnterior), atual: rotulo(a.meses) }
+}
+
+function descricaoDoAnoAAno(a: AnoAAno): string {
+  if (a.meses.length === 0) return 'O que mudou no valor jogado fora contra o ano anterior.'
+  const { anterior } = rotulosDosAnos(a)
+  const umAno = /^\d{4}$/.test(anterior)
+  const nome = (m: number) => mesCurto(m).slice(0, 3)
+  const faixa =
+    a.meses.length === 1
+      ? `, em ${nome(a.meses[0])}`
+      : `, de ${nome(a.meses[0])} a ${nome(a.meses[a.meses.length - 1])}`
+  return `O que mudou no valor jogado fora contra ${anterior}${umAno ? faixa : ''}, nas mesmas lojas.`
+}
+
+/**
+ * O valor sem o `R$`, para as linhas do cartão: `1,97 mi`, `72 mil`, `957`. Com uma casa só no
+ * milhão, as Proteínas iam de "2 mi" a "1,9 mi" com uma diferença de 72 mil.
+ */
+function reaisCurtos(v: number): string {
+  const f = (n: number, casas: number) =>
+    n.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas })
+  if (v >= 1e6) return `${f(v / 1e6, 2)} mi`
+  return v >= 1e3 ? `${f(v / 1e3, 0)} mil` : f(v, 0)
+}
+
+/** O cartão Ano a ano (conceito §23): o que mudou, por conta ou por loja. */
+function CartaoAnoAAno({
+  a,
+  mapaDeLojas,
+  compacto,
+  cheia,
+}: {
+  a: AnoAAno
+  mapaDeLojas: ReadonlyMap<number, LojaDoPlano>
+  compacto: boolean
+  cheia: boolean
+}) {
+  if (a.comparado.lojaMes === 0)
+    return (
+      <p className="py-6 text-left text-sm text-muted-foreground">
+        {a.meses.length === 0
+          ? 'O período só tem o mês em andamento: ele entra na comparação quando terminar.'
+          : 'Nenhuma loja tem desperdício normal no mesmo mês dos dois anos para comparar. A tela cheia mostra cada ano como foi lançado.'}
+      </p>
+    )
+  const { anterior, atual } = rotulosDosAnos(a)
+  const todas = a.lojas.length + a.lojasComPoucosMeses
+  const fora = [
+    a.foraDaCurva > 0 ? 'os meses fora da curva' : '',
+    a.semPar > 0 ? 'as lojas sem o mês nos dois anos' : '',
+  ].filter(Boolean)
+  // Período curto: quase nenhuma loja tem os 4 meses da regra da curva.
+  const semCurva = a.semCurva > a.comparado.lojaMes / 2
+  return (
+    <MudancaNoAno
+      rotuloAnterior={anterior}
+      rotuloAtual={atual}
+      anterior={a.comparado.anterior}
+      atual={a.comparado.atual}
+      contas={a.contas.map((c) => ({ ...c, rotulo: nomeDaConta(c.chave) }))}
+      lojas={a.lojas.map((l) => ({
+        ...l,
+        rotulo: nomeDaLoja(mapaDeLojas, Number(l.chave)),
+        detalhe: `${l.meses} ${l.meses === 1 ? 'mês comparado' : 'meses comparados'}`,
+      }))}
+      lojasPorPonta={cheia ? 8 : compacto ? 3 : 4}
+      ladoALado={cheia}
+      rolar={cheia && !compacto}
+      notaDasLojas={
+        a.lojasComPoucosMeses > 0
+          ? `Só as ${a.lojas.length} de ${todas} lojas com ${a.minimoDeMeses} meses ou mais para comparar.`
+          : ''
+      }
+      rodape={`Total lançado: ${moedaCurta(a.lancado.anterior)} em ${anterior} e ${moedaCurta(a.lancado.atual)} em ${atual}.${fora.length > 0 ? ` Ficam fora da comparação ${fora.join(' e ')}.` : ''}${semCurva ? ' Com menos de 4 meses num dos anos, o cartão não separa os meses fora da curva: um lançamento errado entra na conta.' : ''}`}
+      formatar={moedaCurta}
+      formatarCurto={reaisCurtos}
+      formatarInteiro={formatMoeda}
+      classeDoSeletor={compacto ? SEG_CELULAR : undefined}
+    />
+  )
+}
+
 /** `7,3×`; de 10 para cima, sem casa: `59×`; quase nada: `<0,1×`. */
 const vezes = (v: number) =>
   v < 0.05 ? '<0,1×' : `${v.toLocaleString('pt-BR', { maximumFractionDigits: v < 10 ? 1 : 0 })}×`
@@ -1024,6 +1115,7 @@ function VisaoDesperdicio({
   acoesDoTopo,
 }: Comum & { d: VisaoGeralDesperdicio }) {
   const r = useMemo(() => resumirDesperdicio(d, mesAtualChave()), [d])
+  const anoAAno = useMemo(() => compararAnos(d, mesAtualChave()), [d])
   const porLoja = useMemo(() => desperdicioPorLoja(d.lojaMes, r), [d, r])
 
   // Desperdício de cada mês, com as lojas com o mês fora da curva separadas (conceito §20).
@@ -1159,8 +1251,6 @@ function VisaoDesperdicio({
     ],
   }))
   const linhaDeMeses = porLoja.mesesDaLinha
-  const anos = [...d.anos].sort((a, b) => a.ano - b.ano)
-  const maxAnos = anos.reduce((m, a) => Math.max(m, a.valor), 0)
 
   return (
     <div className="flex flex-col gap-5 pb-4">
@@ -1274,30 +1364,16 @@ function VisaoDesperdicio({
           />
           <CartaoPainel
             titulo="Ano a ano"
-            descricao={`O valor jogado fora em cada ano com plano, sempre nos mesmos meses do período escolhido, nas lojas escolhidas.`}
+            descricao={descricaoDoAnoAAno(anoAAno)}
             compacto={compacto}
-            grafico={() =>
-              anos.length === 0 ? (
-                <p className="py-6 text-left text-sm text-muted-foreground">
-                  Sem desperdício nos anos.
-                </p>
-              ) : (
-                <BarrasRanking
-                  itens={anos.map((a) => ({
-                    chave: String(a.ano),
-                    rotulo: String(a.ano),
-                    valor: a.valor,
-                    valorFormatado: moedaCurta(a.valor),
-                    detalhe:
-                      maxAnos > 0
-                        ? `${formatMoeda(a.valor)} · ${formatPct(a.valor / maxAnos)} do maior ano`
-                        : undefined,
-                  }))}
-                  substantivoPlural="anos"
-                  porPagina={10}
-                />
-              )
-            }
+            grafico={(cheia) => (
+              <CartaoAnoAAno
+                a={anoAAno}
+                mapaDeLojas={mapaDeLojas}
+                compacto={compacto}
+                cheia={cheia}
+              />
+            )}
             tabela={tabela('anos')}
           />
         </div>

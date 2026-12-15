@@ -57,7 +57,7 @@ export const tour = defineTour({
       screen: '/dashboard-plano-porcionamento-desperdicio',
       target: '[data-tour="dashboard-plano-porcionamento-desperdicio-visao-evolucao"]',
       title: 'Evolução',
-      body: 'O **mês a mês** do período ao lado do mesmo mês da comparação (em colunas, ou a **tracejada** nas linhas). No **Kg liberado**, a parte apagada da coluna são as lojas sem plano no mês da comparação, e o risco é o que as mesmas lojas liberaram nele. Em Desperdícios, também o **ano a ano**, nos mesmos meses do período.',
+      body: 'O **mês a mês** do período ao lado do mesmo mês da comparação (em colunas, ou a **tracejada** nas linhas). No **Kg liberado**, a parte apagada da coluna são as lojas sem plano no mês da comparação, e o risco é o que as mesmas lojas liberaram nele. Em Desperdícios, também o **Ano a ano**: o que subiu (vermelho, à direita) e o que caiu (verde, à esquerda) contra o ano anterior, por **Contas** ou por **Lojas**.',
       placement: 'top',
     },
     {
