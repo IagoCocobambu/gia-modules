@@ -555,8 +555,9 @@ curva.
 | DM4 | Variação = R$ das lojas com os dois meses normais no mês ÷ R$ delas no mês comparado − 1, em número inteiro e sem verde/vermelho |
 | DM5 | Mês corrente = “parcial”, sem variação, como no Kg liberado (§16)                                                                |
 
-**Em aberto:** a seta do **Valor desperdiçado** (e a do Por loja, por mês) ainda conta os meses fora
-da curva. Com período menor que 4 meses, a regra não separa nada e o lançamento errado volta à conta.
+**Setas do topo (decisão do usuário, 15/12/2026): ficam como estão.** A do **Valor desperdiçado** e a
+do Por loja, por mês contam todos os lançamentos, também os fora da curva; a FAQ explica por que elas
+diferem dos % do gráfico. Com período menor que 4 meses, a regra não separa nada e o lançamento errado volta à conta.
 
 Feito em `src/visao-geral.ts` (`curvaPorMes`), `src/validacoes.ts` (`curvaDaLoja`, a mesma conta do
 mapa) e `src/components/graficos/ColunaDividida.tsx`, que passou a servir ao Kg liberado e ao

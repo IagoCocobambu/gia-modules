@@ -459,8 +459,8 @@ terminados (conceito §11, VG1). O número de cada cartão não muda.
 ### 2026-12-15 — Desperdício mês a mês
 
 O cartão passou das colunas lado a lado para a coluna dividida, com os meses fora da curva à parte
-(proposta B de `docs/artefatos/desperdicio-mes-a-mes-propostas.html`, conceito §20). Em aberto: a
-seta do Valor desperdiçado, no topo, ainda inclui esses meses.
+(proposta B de `docs/artefatos/desperdicio-mes-a-mes-propostas.html`, conceito §20). A
+seta do Valor desperdiçado, no topo, continua com todos os lançamentos (decisão do usuário).
 
 ### 2026-12-15 — Desperdício por conta
 
