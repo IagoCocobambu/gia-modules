@@ -124,6 +124,8 @@ export interface LojaItemPorcionamento extends SomasPorcionamento {
   conta: string
   item: string
   semForaDaCurva: SomasDoPreco
+  /** Cada mês do período com plano, em ordem: [AAAAMM, Kg liberado, Kg aproveitado (real)]. */
+  meses: Array<[number, number, number]>
 }
 
 export interface LojaMesDesperdicio {

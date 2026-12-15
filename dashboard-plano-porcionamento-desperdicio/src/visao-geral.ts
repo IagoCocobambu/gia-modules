@@ -5,9 +5,11 @@
 //     da comparação): o plano chega loja a loja, e loja nova ou que ainda não entregou o mês
 //     inflaria a variação. O loja-mês sem par fica fora dela, e a tela diz quantos;
 //   - os percentuais seguem R1 (Σ Kg ÷ Σ liberado) e o preço, R2.
-import { mesesDoPeriodo, SOMAS_ZERO } from './helpers'
+import { MINIMO_DO_VOLUME } from './comparativos'
+import { mesesDoPeriodo, percentual, SOMAS_ZERO } from './helpers'
 import type {
   ItemDoDesperdicio,
+  LojaItemPorcionamento,
   Meses,
   ModoDeComparacao,
   SomasPorcionamento,
@@ -91,7 +93,7 @@ export interface ResumoPorcionamento {
   /** Os itens no período, do maior liberado para o menor. */
   itens: ItemDoResumo[]
   /** Cada loja no período: todos os itens e item a item. */
-  porLoja: Map<number, { total: SomasPorcionamento; itens: Map<string, SomasPorcionamento> }>
+  porLoja: Map<number, { total: SomasPorcionamento; itens: Map<string, LojaItemPorcionamento> }>
 }
 
 export function resumirPorcionamento(d: VisaoGeralPorcionamento): ResumoPorcionamento {
@@ -159,6 +161,75 @@ export function resumirPorcionamento(d: VisaoGeralPorcionamento): ResumoPorciona
     foraDaVariacao,
     itens: [...porItem.values()].sort((a, b) => b.somas.liberado - a.somas.liberado),
     porLoja,
+  }
+}
+
+/** Uma loja no cartão Aproveitamento real por loja. */
+export interface LojaNoAproveitamento {
+  loja: number
+  somas: SomasPorcionamento
+  /** Aproveitamento Real no período (fração). */
+  valor: number
+  /** Um por mês do período; `null` = sem plano no mês, ou mês a conferir. */
+  porMes: Array<number | null>
+  /** Meses com aproveitamento de 0% ou acima de 100% (AAAAMM): ficam fora da linha dos meses. */
+  mesesAConferir: number[]
+}
+
+export interface AproveitamentoPorLoja {
+  /** As lojas que se comparam, da pior para a melhor. */
+  lojas: LojaNoAproveitamento[]
+  /** Liberaram menos que `minimoKg`. */
+  poucoVolume: LojaNoAproveitamento[]
+  /** Aproveitamento de 0% ou acima de 100%: lançamento a conferir. */
+  aConferir: LojaNoAproveitamento[]
+  /** 10% do Kg liberado médio por loja. */
+  minimoKg: number
+}
+
+/**
+ * O Aproveitamento Real de cada loja, com todos os itens (`item` vazio) ou só o escolhido
+ * (conceito §18). Pouco volume e aproveitamento impossível ficam fora da comparação, como no
+ * Melhor e no Pior dos Comparativos e na aba Por índice (PI5).
+ */
+export function aproveitamentoPorLoja(r: ResumoPorcionamento, item: string): AproveitamentoPorLoja {
+  const impossivel = (v: number) => v <= 0 || v > 1 + 1e-9
+  const linhas: LojaNoAproveitamento[] = []
+  for (const [loja, l] of r.porLoja) {
+    const doItem = item ? l.itens.get(item) : undefined
+    const somas = item ? doItem : l.total
+    const valor = somas ? percentual(somas, 'real') : null
+    if (!somas || valor === null) continue
+    const meses = new Map<number, { liberado: number; real: number }>()
+    for (const i of item ? [doItem!] : l.itens.values())
+      for (const [mes, liberado, real] of i.meses) {
+        const s = meses.get(mes) ?? { liberado: 0, real: 0 }
+        s.liberado += liberado
+        s.real += real
+        meses.set(mes, s)
+      }
+    const mesesAConferir: number[] = []
+    const porMes = r.meses.map((mes) => {
+      const s = meses.get(mes)
+      if (!s || s.liberado <= 0) return null
+      const v = s.real / s.liberado
+      if (!impossivel(v)) return v
+      mesesAConferir.push(mes)
+      return null
+    })
+    linhas.push({ loja, somas, valor, porMes, mesesAConferir })
+  }
+  const minimoKg =
+    (MINIMO_DO_VOLUME * linhas.reduce((t, l) => t + l.somas.liberado, 0)) / (linhas.length || 1)
+  const ordem = (a: LojaNoAproveitamento, b: LojaNoAproveitamento) =>
+    a.valor - b.valor || a.loja - b.loja
+  const aConferir = linhas.filter((l) => impossivel(l.valor)).sort(ordem)
+  const resto = linhas.filter((l) => !impossivel(l.valor)).sort(ordem)
+  return {
+    lojas: resto.filter((l) => l.somas.liberado >= minimoKg),
+    poucoVolume: resto.filter((l) => l.somas.liberado < minimoKg),
+    aConferir,
+    minimoKg,
   }
 }
 

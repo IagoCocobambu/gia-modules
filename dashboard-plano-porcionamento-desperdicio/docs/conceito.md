@@ -487,3 +487,23 @@ contra a referência) pode entrar junto.
 
 Feito em `src/components/graficos/FaixaDeCem.tsx` (o gráfico) e `TEXTO_RENDIMENTO` em
 `src/helpers.ts` (as dicas e a FAQ). O handler `visao-geral` não mudou.
+
+## 18. Aproveitamento real por loja: as piores e as melhores (15/12/2026)
+
+Pergunta do usuário: “tem alguma opção melhor de gráfico para aproveitamento real por loja?”.
+Propostas com dados reais em `docs/artefatos/aproveitamento-por-loja-propostas.html`. **Escolha
+(15/12/2026): B — As piores e as melhores** (modelo 2B do dicionário de gráficos).
+
+No ranking em barras, a primeira loja passava de 100% (lançamento errado), seis das oito primeiras
+quase não porcionaram no ano e as lojas com problema só apareciam na última página.
+
+| #   | Regra                                                                                                                                                                            |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AL1 | Valor da loja = R1 (Σ Kg real ÷ Σ Kg liberado), com todos os itens ou só o escolhido                                                                                             |
+| AL2 | A referência são as lojas escolhidas juntas, o mesmo número do topo: inclui as lojas que ficam fora da comparação, como a Média das abas Comparativos e Por índice               |
+| AL3 | Fora da comparação: menos de 10% do Kg liberado médio por loja (no item, se houver um escolhido) e aproveitamento de 0% ou acima de 100% (regras da §13). O cartão avisa quantas |
+| AL4 | Linha dos meses: do menor ao maior mês da loja, com a tracejada dentro. Cada loja tem a sua escala. Mês sem plano, de 0% ou acima de 100% interrompe a linha (a dica diz qual)   |
+| AL5 | Cinco de cada lado no cartão; na tela cheia, todas, em páginas, com o Plano Comparativo embaixo. Com uma loja só na comparação, o cartão mostra a loja, sem a diferença          |
+
+Feito em `src/visao-geral.ts` (`aproveitamentoPorLoja`), `src/components/graficos/PioresEMelhores.tsx`
+(deriva do `AcimaEAbaixo` do `dashboard-plano-manutencao`) e `meses` no handler `visao-geral`.

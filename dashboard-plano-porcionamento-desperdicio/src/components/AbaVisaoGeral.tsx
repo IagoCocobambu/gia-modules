@@ -3,6 +3,7 @@ import { ChefHat, RefreshCw } from 'lucide-react'
 import { Button, EmptyState, SearchableSelect, SegmentedControl, Skeleton } from '@gia-cb/ui'
 import { cn } from '@gia-cb/ui/cn'
 import type { useVisaoGeral } from '../api/dashboard-plano-porcionamento-desperdicio'
+import { fmtPontos } from '../formato'
 import { COR } from '../graficos'
 import {
   DICA_KPI,
@@ -46,11 +47,12 @@ import type {
   VisaoGeralPorcionamento,
 } from '../types'
 import {
+  aproveitamentoPorLoja,
   diferenca,
   resumirDesperdicio,
   resumirPorcionamento,
   variacao,
-  type ResumoPorcionamento,
+  type AproveitamentoPorLoja,
 } from '../visao-geral'
 import { CartaoPainel } from './CartaoPainel'
 import { Dica } from './Dica'
@@ -62,6 +64,7 @@ import { ColunasAgrupadas, LegendaDeSeries } from './graficos/ColunasAgrupadas'
 import { DesvioDoEsperado, type ItemDesvio } from './graficos/DesvioDoEsperado'
 import { FaixaDeCem, type ItemDaFaixa, type SerieDaFaixa } from './graficos/FaixaDeCem'
 import { LinhasNoTempo } from './graficos/LinhasNoTempo'
+import { PioresEMelhores, type LojaComparada } from './graficos/PioresEMelhores'
 import { MensagemErro } from './MensagemErro'
 import { TabelaDaVisao } from './TabelaDaVisao'
 import { TabelaPlana } from './TabelaPlana'
@@ -346,13 +349,6 @@ const MEDIDAS: { value: Extract<MedidaKg, 'real' | 'global' | 'nobre'>; label: s
 
 const tp = TEXTO_PORCIONAMENTO
 
-/** Uma loja no ranking de aproveitamento (o item escolhido, ou todos). */
-interface LojaDoItem {
-  numero: number
-  nome: string
-  somas: SomasPorcionamento
-}
-
 const COLUNAS_LOJA_PRECO: Coluna<LojaNoPreco>[] = [
   {
     id: 'loja',
@@ -420,18 +416,44 @@ const COLUNAS_LOJA_PRECO: Coluna<LojaNoPreco>[] = [
   },
 ]
 
-/** As somas de cada loja: de todos os itens (`item` vazio) ou só do item escolhido. */
-function lojasDoItem(
-  r: ResumoPorcionamento,
-  item: string,
-  mapa: ReadonlyMap<number, LojaDoPlano>
-): LojaDoItem[] {
-  const saida: LojaDoItem[] = []
-  for (const [numero, l] of r.porLoja) {
-    const somas = item ? l.itens.get(item) : l.total
-    if (somas && somas.liberado > 0) saida.push({ numero, nome: nomeDaLoja(mapa, numero), somas })
-  }
-  return saida
+/** Quantas lojas em cada lista do Aproveitamento real por loja. */
+const LOJAS_POR_LISTA = 5
+
+/** As lojas que o cartão do aproveitamento não compara, e por quê; por extenso na tela cheia. */
+function ForaDoAproveitamento({
+  a,
+  nome,
+  cheia,
+}: {
+  a: AproveitamentoPorLoja
+  nome: (loja: number) => string
+  cheia: boolean
+}) {
+  const poucas = a.poucoVolume.length
+  if (poucas === 0 && a.aConferir.length === 0) return null
+  return (
+    <p>
+      Fora da comparação:{' '}
+      {a.aConferir.length > 0 && (
+        <span className="font-medium text-destructive">
+          ⚠{' '}
+          {a.aConferir
+            .slice(0, cheia ? undefined : 3)
+            .map((l) => `${nome(l.loja)} (${formatPct(l.valor)})`)
+            .join(', ')}
+          {!cheia && a.aConferir.length > 3 && ` e mais ${a.aConferir.length - 3}`}
+          <span className="font-normal text-muted-foreground">, lançamento a conferir</span>
+        </span>
+      )}
+      {a.aConferir.length > 0 && poucas > 0 && '; '}
+      {poucas > 0 &&
+        `${quantasLojas(poucas)} com pouco volume, menos de ${kgCurto(a.minimoKg)} liberados`}
+      {cheia &&
+        poucas > 0 &&
+        `: ${a.poucoVolume.map((l) => `${nome(l.loja)} (${formatPct(l.valor)} de ${kgCurto(l.somas.liberado)})`).join(', ')}`}
+      .
+    </p>
+  )
 }
 
 /** O que ficou de fora do gráfico de preço, numa frase (vazio = nada ficou). */
@@ -515,6 +537,7 @@ function VisaoPorcionamento({
       })),
     [preco]
   )
+  const aprov = useMemo(() => aproveitamentoPorLoja(r, itemAprov), [r, itemAprov])
   const tabelaDoPreco = useMemo(() => [...preco.comparadas, ...preco.fora], [preco])
 
   if (r.lojaMesNoPeriodo === 0) return <SemDado plano="porcionamento" consulta={consulta} />
@@ -544,21 +567,31 @@ function VisaoPorcionamento({
     )
   const nomeMedida = MEDIDAS.find((m) => m.value === medida)!.label
 
-  // Ranking de aproveitamento real por loja (o item escolhido, ou todos).
-  const lojasAprov = lojasDoItem(r, itemAprov, mapaDeLojas)
+  // Aproveitamento real por loja: as piores e as melhores (o item escolhido, ou todos).
   const redeAprov = (() => {
     const s = itemAprov ? r.itens.find((i) => i.item === itemAprov)?.somas : r.periodo
-    return s ? percentual(s, 'real') : null
+    return (s && percentual(s, 'real')) ?? 0
   })()
-  const rankingAprov: ItemRanking[] = lojasAprov
-    .map((l) => ({
-      chave: String(l.numero),
-      rotulo: l.nome,
-      valor: percentual(l.somas, 'real'),
-      valorFormatado: formatPct(percentual(l.somas, 'real')),
-      detalhe: `${formatKg(l.somas.liberado)} Kg liberados`,
-    }))
-    .sort((a, b) => (b.valor ?? -1) - (a.valor ?? -1))
+  const nomeNoAprov = (loja: number) => nomeDaLoja(mapaDeLojas, loja)
+  const lojasAprov = aprov.lojas.map<LojaComparada>((l) => ({
+    chave: String(l.loja),
+    rotulo: nomeNoAprov(l.loja),
+    valor: l.valor,
+    porMes: l.porMes,
+    detalhes: [
+      `${formatKg(l.somas.liberado)} Kg liberados`,
+      ...(l.mesesAConferir.length > 0
+        ? [
+            `Fora da linha, a conferir (0% ou acima de 100%): ${l.mesesAConferir.map(rotulo).join(', ')}`,
+          ]
+        : []),
+    ],
+  }))
+  const restamNoAprov =
+    lojasAprov.length > 1 &&
+    [true, false].some(
+      (pior) => lojasAprov.filter((l) => l.valor < redeAprov === pior).length > LOJAS_POR_LISTA
+    )
 
   // Rendimento por item: de cada 100 kg liberados, quantos viraram cada parte (a perda é o resto).
   const rendimento = (cheia: boolean): ItemDaFaixa[] =>
@@ -780,7 +813,7 @@ function VisaoPorcionamento({
         <div className="grid grid-cols-1 gap-3 @4xl:grid-cols-2">
           <CartaoPainel
             titulo="Aproveitamento real por loja"
-            descricao="O Aproveitamento Real de cada loja no período, do maior para o menor. O traço é o das lojas escolhidas juntas."
+            descricao="As lojas mais abaixo e mais acima das lojas escolhidas juntas no período, com o mês a mês de cada uma."
             acao={
               <SeletorDeItem
                 itens={nomesDosItens}
@@ -790,23 +823,48 @@ function VisaoPorcionamento({
               />
             }
             compacto={compacto}
-            grafico={(cheia) =>
-              rankingAprov.length === 0 ? (
-                <p className="py-6 text-left text-sm text-muted-foreground">
-                  Nenhuma loja escolhida porcionou o item no período.
-                </p>
-              ) : (
-                <BarrasRanking
-                  key={itemAprov}
-                  itens={rankingAprov}
-                  referencia={redeAprov}
-                  referenciaFormatada={formatPct(redeAprov)}
-                  rotuloReferencia="Lojas escolhidas"
-                  substantivoPlural="lojas"
-                  porPagina={cheia || compacto ? 6 : 8}
-                />
-              )
-            }
+            grafico={(cheia) => (
+              <div className="flex flex-col gap-2">
+                {lojasAprov.length === 0 ? (
+                  <p className="py-6 text-left text-sm text-muted-foreground">
+                    {aprov.poucoVolume.length + aprov.aConferir.length > 0
+                      ? 'Nenhuma loja a comparar no período.'
+                      : 'Nenhuma loja escolhida porcionou o item no período.'}
+                  </p>
+                ) : (
+                  <PioresEMelhores
+                    key={`${itemAprov}|${cheia}`}
+                    itens={lojasAprov}
+                    meses={r.meses.map(rotulo)}
+                    referencia={redeAprov}
+                    formatar={formatPct}
+                    formatarDiferenca={fmtPontos}
+                    porLista={LOJAS_POR_LISTA}
+                    comPaginas={cheia}
+                  />
+                )}
+                <div className="flex flex-col gap-1 text-xs text-muted-foreground">
+                  {lojasAprov.length > 0 && (
+                    <p>
+                      {r.meses.length > 1 &&
+                        `Linha: ${rotulo(r.meses[0])} a ${rotulo(r.meses[r.meses.length - 1])}; tracejada: `}
+                      {r.lojas === 1
+                        ? r.meses.length > 1
+                          ? 'a loja no período inteiro'
+                          : 'A loja no período:'
+                        : r.meses.length > 1
+                          ? 'lojas escolhidas juntas'
+                          : 'Lojas escolhidas juntas:'}{' '}
+                      {r.meses.length > 1 ? `(${formatPct(redeAprov)})` : formatPct(redeAprov)}.
+                      {!cheia &&
+                        restamNoAprov &&
+                        ` Expanda o cartão para ver as ${lojasAprov.length.toLocaleString('pt-BR')} lojas.`}
+                    </p>
+                  )}
+                  <ForaDoAproveitamento a={aprov} nome={nomeNoAprov} cheia={cheia} />
+                </div>
+              </div>
+            )}
             tabela={tabela('comparativo')}
           />
           <CartaoPainel

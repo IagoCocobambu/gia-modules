@@ -14,6 +14,7 @@ import { defineHandler, HttpError, sql } from '@gia-cb/sdk/server'
 //     os meses com o preço de compra fora da curva (abaixo de ⅓ ou acima de 3× a mediana do item
 //     nas lojas e meses da consulta, a regra do `validacoes.ts`). É com elas que o cartão Preço
 //     real do Kg por loja compara as lojas: um preço digitado errado mudaria a loja e o esperado;
+//     e com os `meses` (liberado e real), a linha dos meses do cartão Aproveitamento real por loja;
 //   - desperdício: `itens` (conta, item, categoria e valor no período), `itensComPerda` no
 //     período e na comparação e `anos` (o total de cada ano, nos MESMOS meses do período, R10).
 //
@@ -66,7 +67,14 @@ interface Resposta {
   /** Porcionamento: as somas; desperdício: `valor`. `mes` em AAAAMM. */
   lojaMes: Array<{ loja: number; mes: number } & Partial<SomasP> & { valor?: number }>
   lojaItem?: Array<
-    { loja: number; conta: string; item: string; semForaDaCurva: SomasDoPreco } & SomasP
+    {
+      loja: number
+      conta: string
+      item: string
+      semForaDaCurva: SomasDoPreco
+      /** Cada mês com plano, em ordem: [AAAAMM, liberado, real] — são ~8 mil na rede toda. */
+      meses: Array<[number, number, number]>
+    } & SomasP
   >
   itens?: Array<{
     conta: string
@@ -274,7 +282,8 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
             sum(real) filter (where not fora) as c_real,
             sum(compra_vezes_liberado) filter (where not fora) as c_compra_vezes_liberado,
             sum(liberado_com_preco) filter (where not fora) as c_liberado_com_preco,
-            count(*) filter (where fora) as c_meses_fora
+            count(*) filter (where fora) as c_meses_fora,
+            json_agg(json_build_array(mes, liberado, real) order by mes) as meses
           from marcados
           group by 1, 2, 3
         `
@@ -297,6 +306,11 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
           liberadoComPreco: num(l.c_liberado_com_preco),
           mesesFora: num(l.c_meses_fora),
         },
+        meses: (l.meses as unknown[][]).map<[number, number, number]>(([mes, liberado, real]) => [
+          num(mes),
+          num(liberado),
+          num(real),
+        ]),
       })),
     }
   }

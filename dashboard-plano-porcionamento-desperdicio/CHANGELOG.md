@@ -22,6 +22,12 @@ Primeira versão: migração do painel **Plano de Porcionamento e Desperdícios*
   por item). Nada depende mais do mouse. Na tela cheia do computador a lista rola por dentro e a
   tabela completa continua à vista. Corrigido o texto “t liberados”, que sumia no tema escuro. Sem
   mudança nos handlers.
+- **Aproveitamento real por loja: as piores e as melhores** (15/12/2026, proposta B de
+  `docs/artefatos/aproveitamento-por-loja-propostas.html`): no lugar do ranking em barras, as cinco
+  lojas mais abaixo e as cinco mais acima das lojas escolhidas juntas, cada uma com a linha dos
+  meses; todas na tela cheia. Vale também para um item só. A loja com menos de 10% do Kg liberado
+  médio e a com aproveitamento de 0% ou acima de 100% saem da comparação, com aviso no cartão. O
+  handler `visao-geral` passa a mandar, por loja e item, o liberado e o real de cada mês.
 - **Preço real do Kg por loja contra o esperado** (15/12/2026, proposta A de
   `docs/artefatos/preco-real-por-loja-propostas.html`): no lugar do ranking em barras, cada loja
   contra o preço das lojas escolhidas nos mesmos itens que ela porcionou, da mais cara para a mais

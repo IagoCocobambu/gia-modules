@@ -76,8 +76,9 @@ Depois de consultar, a tela mostra a **Visão geral** do plano, de cima para bai
 2. **Evolução**: o mês a mês do período ao lado do mesmo mês da comparação.
 3. **Composição**: do que é feito o resultado (as partes do rendimento, ou as contas,
    categorias e itens do desperdício).
-4. **Desempenho das lojas**: cada loja ao lado das lojas escolhidas juntas (o traço); no preço do
-   Kg, cada loja contra o **esperado** (ver **Preço real do Kg por loja**, em *Como as contas são
+4. **Desempenho das lojas**: cada loja ao lado das lojas escolhidas juntas (o traço). No
+   aproveitamento, as lojas **mais abaixo** e **mais acima** (ver **Aproveitamento real por loja**,
+   em *Como as contas são feitas*); no preço do Kg, cada loja contra o **esperado** (ver **Preço real do Kg por loja**, em *Como as contas são
    feitas*).
 
 ## Comparar com
@@ -167,6 +168,24 @@ porcionou 10 Kg não pesa o mesmo que uma que porcionou 10 toneladas.
 
 - **Aproveitamento Real** = Rendimento Nobre + Rendimento Secundário.
 - **Aproveitamento Global** = Aproveitamento Real + Rendimento Subproduto.
+
+## Aproveitamento real por loja
+
+O cartão mostra as cinco lojas **mais abaixo** e as cinco **mais acima** das lojas escolhidas
+juntas. Escolha um item para ver só ele.
+
+- Ao lado do nome, a **linha dos meses** da loja no período; a **tracejada** são as lojas escolhidas
+  juntas no período inteiro. Ela diz se a loja está sempre assim ou se foi um mês só. Cada loja tem
+  a sua escala: para comparar duas lojas, use o percentual.
+- À direita, o **Aproveitamento Real** da loja e, embaixo, a diferença em **pontos percentuais**:
+  vermelho com **−** aproveita menos; verde com **+** aproveita mais.
+- **Fora da comparação**: a loja que liberou menos de **10% do Kg liberado médio por loja** (com
+  poucos quilos, o percentual não diz nada) e a com aproveitamento de **0%** ou **acima de 100%**,
+  que é lançamento a conferir (⚠). O cartão diz quantas são. Elas continuam no percentual das lojas
+  juntas e na tabela.
+- O mês com aproveitamento de 0% ou acima de 100% interrompe a linha da loja, mas conta no
+  percentual dela.
+- Em **tela cheia** aparecem todas as lojas, em páginas, e os nomes das que ficaram de fora.
 
 ## Preço do Kg
 
