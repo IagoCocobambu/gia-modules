@@ -194,6 +194,22 @@ juntas. Escolha um item para ver só ele.
 - **Preço Real** = Preço de Compra ÷ Aproveitamento Real (%). É quanto custa o Kg que virou
   porção: com 80% de aproveitamento, o Kg de R$ 64,00 sai a R$ 80,00.
 
+## Aproveitamento, mês a mês
+
+- **O número grande**: o aproveitamento do período inteiro. Escolha **Real**, **Global** ou **Nobre**.
+- **A seta**: a diferença em pontos percentuais (p.p.) contra a comparação, só nas lojas que têm plano
+  nos dois meses. Verde = subiu; vermelho = caiu.
+- **Melhor mês** e **Pior mês**: o maior e o menor percentual do período. O mês em andamento não conta.
+- **A linha**: o percentual de cada mês. A **tracejada** é o mês correspondente da comparação, com
+  todas as lojas que tinham plano nele. Uma loja nova muda a linha, mas não a seta; por isso as duas
+  podem dizer coisas diferentes.
+- **A escala não começa no 0%**: ela fica perto dos valores, para a diferença aparecer. Embaixo do
+  gráfico está escrito de quanto a quanto ela vai.
+- **Ponto vazado**: o mês em andamento, que ainda pode mudar.
+
+Para ver o percentual escrito em cada mês, abra o cartão em tela cheia. Com um mês só no período,
+aparece o número, sem a linha.
+
 ## Kg liberado, mês a mês
 
 Cada mês é uma coluna, com o **total do mês** escrito em cima. A coluna tem duas partes, para loja

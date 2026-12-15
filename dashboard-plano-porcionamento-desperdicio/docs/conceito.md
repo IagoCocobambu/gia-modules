@@ -507,3 +507,24 @@ quase não porcionaram no ano e as lojas com problema só apareciam na última p
 
 Feito em `src/visao-geral.ts` (`aproveitamentoPorLoja`), `src/components/graficos/PioresEMelhores.tsx`
 (deriva do `AcimaEAbaixo` do `dashboard-plano-manutencao`) e `meses` no handler `visao-geral`.
+
+## 19. Aproveitamento, mês a mês, em número com linha (15/12/2026)
+
+Pergunta do usuário: “tem alguma outra opção de gráfico para a sessão aproveitamento mês a mês?”.
+Propostas com dados reais em `docs/artefatos/aproveitamento-mes-a-mes-propostas.html`. **Escolha
+(15/12/2026): B — Número com linha** (modelo 5A do dicionário de gráficos).
+
+O gráfico de antes começava a escala no 0%. O aproveitamento muda poucos pontos no ano, e as duas
+linhas viravam dois riscos colados.
+
+- **Número**: o percentual do período inteiro (R1), o mesmo do topo em Real e Global.
+- **Diferença**: em pontos percentuais, só nas **mesmas lojas** com plano no mês correspondente, como
+  no topo. A tracejada é de **todas** as lojas da comparação; por isso a distância entre as linhas
+  não é igual à diferença escrita (em jun/2026, no Nobre, 4,5 p.p. entre as linhas e 1,8 p.p. nas
+  mesmas lojas).
+- **Melhor e pior mês**: sem o mês em andamento, que sai com o ponto vazado.
+- **Escala**: perto dos valores, com as pontas escritas na legenda.
+- **Um mês só**: o número e a diferença, com o aviso de escolher de um mês até outro.
+
+Feito em `src/components/graficos/NumeroComLinha.tsx`. O `LinhasNoTempo` saiu do módulo: só este
+cartão usava.

@@ -35,6 +35,12 @@ Primeira versão: migração do painel **Plano de Porcionamento e Desperdícios*
   gráfico, e no fim da tabela com o motivo, as lojas com menos de 10% do Kg médio, com
   aproveitamento fora de 0–100% ou sem preço. A tabela ganhou Esperado, Diferença e No gráfico. O
   handler `visao-geral` passa a mandar, por loja e item, as somas sem os preços fora da curva.
+- **Aproveitamento, mês a mês: número com linha** (15/12/2026, proposta B de
+  `docs/artefatos/aproveitamento-mes-a-mes-propostas.html`): no lugar das duas linhas numa escala do
+  0%, o percentual do período em destaque, a diferença em pontos contra a comparação (nas mesmas
+  lojas), o melhor e o pior mês, e a linha dos meses numa escala perto dos valores, escrita na
+  legenda. O mês em andamento sai com o ponto vazado. Na tela cheia, o percentual aparece escrito em
+  cada mês. Sem mudança nos handlers.
 - **Aba Comparativos** (14/12/2026, proposta A de `docs/artefatos/comparativos-propostas.html`):
   o plano em árvore e uma coluna por loja, região ou estado, contra a média, a melhor ou a pior
   loja da seleção — Kg liberado, aproveitamento real, Δ e Ganho R$ em compra no porcionamento; R$,

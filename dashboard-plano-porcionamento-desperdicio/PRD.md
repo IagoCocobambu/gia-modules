@@ -111,6 +111,11 @@ anterior, na mesma loja e no mesmo mês, e o risquinho do mês a mês), **Evolu�
 no alto e a tabela completa embaixo (as oito visões de RF-3, mais o preço por loja e os itens que
 mais pesam). Handler `visao-geral`.
 
+**Aproveitamento, mês a mês** (15/12/2026, conceito §19, proposta B): Real, Global ou Nobre; o
+percentual do período, a diferença em pontos contra a comparação (nas mesmas lojas), o melhor e o
+pior mês (sem contar o mês em andamento) e a linha dos meses com a comparação tracejada, numa escala
+perto dos valores, escrita na legenda. Com um mês só, sem a linha.
+
 **Kg liberado, mês a mês** (15/12/2026, conceito §16, proposta B): uma coluna por mês, dividida
 entre as lojas com plano também no mês da comparação e as que não tinham; o risco marca o que as
 mesmas lojas liberaram na comparação. O total e a variação das mesmas lojas ficam escritos em cada
@@ -432,3 +437,8 @@ O cartão passou do ranking em barras para as lojas mais abaixo e mais acima, co
 O cartão passou do ranking em barras para cada loja contra o esperado (proposta A de
 `docs/artefatos/preco-real-por-loja-propostas.html`, conceito §15). Em aberto: o número do topo
 ainda inclui os preços de compra fora da curva.
+
+### 2026-12-15 — Aproveitamento, mês a mês
+
+O cartão passou das duas linhas na escala do 0% para o número com linha (proposta B de
+`docs/artefatos/aproveitamento-mes-a-mes-propostas.html`, conceito §19). Nenhuma conta muda.

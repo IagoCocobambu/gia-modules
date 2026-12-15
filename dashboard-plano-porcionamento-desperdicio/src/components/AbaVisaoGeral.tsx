@@ -63,7 +63,7 @@ import { ColunaDividida, type MesDividido } from './graficos/ColunaDividida'
 import { ColunasAgrupadas, LegendaDeSeries } from './graficos/ColunasAgrupadas'
 import { DesvioDoEsperado, type ItemDesvio } from './graficos/DesvioDoEsperado'
 import { FaixaDeCem, type ItemDaFaixa, type SerieDaFaixa } from './graficos/FaixaDeCem'
-import { LinhasNoTempo } from './graficos/LinhasNoTempo'
+import { NumeroComLinha } from './graficos/NumeroComLinha'
 import { PioresEMelhores, type LojaComparada } from './graficos/PioresEMelhores'
 import { MensagemErro } from './MensagemErro'
 import { TabelaDaVisao } from './TabelaDaVisao'
@@ -566,6 +566,7 @@ function VisaoPorcionamento({
       />
     )
   const nomeMedida = MEDIDAS.find((m) => m.value === medida)!.label
+  const mesAgora = Number(mesAtualSp().replace('-', ''))
 
   // Aproveitamento real por loja: as piores e as melhores (o item escolhido, ou todos).
   const redeAprov = (() => {
@@ -694,7 +695,7 @@ function VisaoPorcionamento({
         <div className="grid grid-cols-1 gap-3 @4xl:grid-cols-2">
           <CartaoPainel
             titulo="Aproveitamento, mês a mês"
-            descricao={`Aproveitamento ${nomeMedida.toLowerCase()} das lojas escolhidas em cada mês (Kg ÷ Kg liberado). A tracejada é o mesmo mês ${nomeComp}.`}
+            descricao={`Aproveitamento ${nomeMedida.toLowerCase()} das lojas escolhidas em cada mês (Kg ÷ Kg liberado).${r.meses.length > 1 ? ` A tracejada é o mesmo mês ${nomeComp}.` : ''}`}
             acao={
               <SegmentedControl<(typeof MEDIDAS)[number]['value']>
                 value={medida}
@@ -706,39 +707,23 @@ function VisaoPorcionamento({
             }
             compacto={compacto}
             grafico={(cheia) => (
-              <>
-                <LegendaDeSeries
-                  series={[
-                    { id: 'atual', nome: 'Período', cor: COR.serie },
-                    {
-                      id: 'comp',
-                      nome: nomeComp.replace(/^do /, 'Mês do '),
-                      cor: COR.apagada,
-                      tracejada: true,
-                    },
-                  ]}
-                />
-                <LinhasNoTempo
-                  meses={r.meses.map((m) => ({ rotulo: rotulo(m), noPeriodo: false }))}
-                  series={[
-                    {
-                      id: 'atual',
-                      nome: 'Período',
-                      valores: r.porMes.map((s) => percentual(s, medida)),
-                      cor: COR.serie,
-                    },
-                    {
-                      id: 'comp',
-                      nome: nomeComp.replace(/^do /, 'Mês do '),
-                      valores: r.porMesComparacao.map((s) => percentual(s, medida)),
-                      cor: COR.apagada,
-                    },
-                  ]}
-                  formatar={formatPct}
-                  altura={cheia ? 200 : 240}
-                  valoresNosPontos={cheia}
-                />
-              </>
+              <NumeroComLinha
+                total={percentual(r.periodo, medida)}
+                diferenca={diferenca(
+                  percentual(r.mesmasAtual, medida),
+                  percentual(r.mesmasAnterior, medida)
+                )}
+                rotuloDiferenca={rotuloVariacao}
+                meses={r.meses.map((m, k) => ({
+                  rotulo: rotulo(m),
+                  valor: percentual(r.porMes[k], medida),
+                  comparacao: percentual(r.porMesComparacao[k], medida),
+                  emAndamento: m === mesAgora,
+                }))}
+                nomeComparacao={nomeComp.replace(/^do /, 'Mês do ')}
+                formatar={formatPct}
+                cheia={cheia}
+              />
             )}
             tabela={tabela('individual')}
           />
