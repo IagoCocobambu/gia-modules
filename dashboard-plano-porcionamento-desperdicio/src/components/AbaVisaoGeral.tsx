@@ -393,6 +393,11 @@ const MEDIDAS: { value: Extract<MedidaKg, 'real' | 'global' | 'nobre'>; label: s
 
 const tp = TEXTO_PORCIONAMENTO
 
+// Sem a nota, quem soma a coluna no Excel acha menos Kg que nos outros cartões e não sabe por quê.
+const NOTAS_DO_PRECO = [
+  'O Kg e o aproveitamento daqui são só os que entram na conta do preço: ficam fora os itens sem preço na loja e os meses com o preço fora da curva. Por isso a soma do Kg pode ser menor que a dos outros cartões.',
+]
+
 const COLUNAS_LOJA_PRECO: Coluna<LojaNoPreco>[] = [
   {
     id: 'loja',
@@ -933,7 +938,13 @@ function VisaoPorcionamento({
             titulo="Preço real do Kg por loja"
             excel={excel(
               'Preço real do Kg por loja',
-              () => [folhaDe('Dados', [], COLUNAS_LOJA_PRECO, tabelaDoPreco)],
+              () => [
+                {
+                  ...folhaDe('Dados', [], COLUNAS_LOJA_PRECO, tabelaDoPreco),
+                  fixas: 1,
+                  notas: NOTAS_DO_PRECO,
+                },
+              ],
               itemPreco || 'Todos os itens'
             )}
             descricao={

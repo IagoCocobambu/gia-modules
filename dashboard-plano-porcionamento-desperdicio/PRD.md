@@ -346,7 +346,9 @@ Detalhe e confirmações em `docs/conceito.md` §5.
       os itens. Plano Comparativo com a rede: abre uma conta em ~1 s.
 - [x] Baixar os dados em Excel nos 10 cartões (15/12/2026, gia dev, rede, jan–dez/2026): o Kg liberado é
       o mesmo nos quatro arquivos que o trazem (1.074.591,70 Kg), e o desperdício também
-      (R$ 6.130.457,85); imagem do gráfico certa no claro e no escuro; botão dentro do cartão em 1440,
+      (R$ 6.130.457,85); o do Preço real do
+      Kg por loja soma menos (1.072.479,67 Kg), porque deixa fora o Kg sem preço e o preço fora da
+      curva, e a planilha diz isso; imagem do gráfico certa no claro e no escuro; botão dentro do cartão em 1440,
       1280, 1024, 900, 820, 768, 640 e 390 px.
 - [ ] Na homologação: a mesma conferência de números com uma loja e com a rede.
 

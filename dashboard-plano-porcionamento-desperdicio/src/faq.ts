@@ -589,6 +589,8 @@ gráfico**, com o período e as lojas da consulta:
   também: **Contas** e **Lojas**.
 - Nos cartões com gráfico desenhado (os mês a mês e o **Itens que mais pesam**), a planilha
   **Gráfico** traz a imagem dele como estava na tela.
+- No **Preço real do Kg por loja**, a soma do Kg pode ser menor que a dos outros cartões: entram só os
+  Kg que têm preço, sem os meses com o preço fora da curva.
 - No mês a mês, a coluna **Situação** diz se o mês já terminou ou está em andamento.
 
 Para a tabela completa do plano, com todos os atributos, abra a **tela cheia** e use o **Exportar**.
