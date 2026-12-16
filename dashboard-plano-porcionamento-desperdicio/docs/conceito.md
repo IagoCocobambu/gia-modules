@@ -757,3 +757,9 @@ Pedido do usuário, pelo padrão 27: os botões com texto ocupavam mais de uma l
 | IC3 | O baixar em Excel do gráfico perde o rótulo “Excel” e fica ao lado do botão de tela cheia, do mesmo tamanho. Na Por índice, que não tem esse botão, fica no canto do quadro |
 | IC4 | Continuam com texto: os seletores, “Ver as N lojas”, “Ver os casos”, “Ver mais” e “Resumo das N colunas”, que abre uma seção e não é opção da tabela                        |
 | IC5 | O **Exportar** é do SDK: ele mesmo tira o texto quando a tabela é estreita                                                                                                  |
+
+## 30. No celular, as abas num seletor (16/12/2026)
+
+Pedido do usuário: no celular a faixa de abas rolava para o lado e escondia parte delas. Com a área abaixo
+de 640 px, as quatro abas ficam no `Select` do SDK, na largura toda e com 44 px de altura. Acima disso, as
+abas (522 px) cabem inteiras e continuam como estavam; o usuário reforçou que o computador não muda.

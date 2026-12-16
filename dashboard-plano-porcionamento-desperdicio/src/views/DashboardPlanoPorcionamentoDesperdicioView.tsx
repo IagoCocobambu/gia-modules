@@ -1,7 +1,16 @@
 import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react'
-import { BarChart3, ChefHat, ClipboardCheck, Columns3, ListOrdered, Lock } from 'lucide-react'
+import {
+  BarChart3,
+  ChefHat,
+  ClipboardCheck,
+  Columns3,
+  ListOrdered,
+  Lock,
+  type LucideIcon,
+} from 'lucide-react'
 import {
   EmptyState,
+  Select,
   Spinner,
   Tabs,
   TourReplayButton,
@@ -30,7 +39,17 @@ import type { Consulta, LojaDoPlano, ModoDeComparacao, Plano } from '../types'
 /** Abaixo desta largura da área (px), o layout de celular (padrão 19). */
 const LARGURA_COMPACTA = 768
 
+/** Abaixo desta largura da área (px), as abas viram um seletor: em pílulas, a faixa rolava para o lado. */
+const LARGURA_DAS_ABAS = 640
+
 type Aba = 'visao' | 'comparativos' | 'porIndice' | 'validacoes'
+
+const ABAS_DA_TELA: { id: Aba; nome: string; Icone: LucideIcon }[] = [
+  { id: 'visao', nome: 'Visão geral', Icone: BarChart3 },
+  { id: 'comparativos', nome: 'Comparativos', Icone: Columns3 },
+  { id: 'porIndice', nome: 'Por índice', Icone: ListOrdered },
+  { id: 'validacoes', nome: 'Validações', Icone: ClipboardCheck },
+]
 
 const ORIGEM: Record<string, string> = {
   lojas: 'Lojas do plano',
@@ -57,6 +76,7 @@ export function DashboardPlanoPorcionamentoDesperdicioView() {
   const [plano, setPlano] = useState<Plano>('porcionamento')
   const [modo, setModo] = useState<ModoDeComparacao>('ano')
   const [aba, setAba] = useState<Aba>('visao')
+  const abaAberta = ABAS_DA_TELA.find((a) => a.id === aba) ?? ABAS_DA_TELA[0]
 
   // O RASCUNHO da barra (período e lojas) e a CONSULTA (a foto do clique em Consultar).
   // O período abre de janeiro até o mês corrente, como os outros dashboards de plano.
@@ -206,31 +226,35 @@ export function DashboardPlanoPorcionamentoDesperdicioView() {
         {aviso ??
           (consulta && (
             <>
-              {/* No celular as abas ficam sem os ícones; numa tela mais estreita, a faixa rola. */}
-              <div
-                className="custom-scrollbar shrink-0 overflow-x-auto"
-                data-tour="dashboard-plano-porcionamento-desperdicio-abas"
-              >
-                <Tabs value={aba} onValueChange={(v) => setAba(v as Aba)}>
-                  <Tabs.List className="w-max">
-                    <Tabs.Trigger value="visao" className="px-2 sm:px-3">
-                      <BarChart3 className="hidden h-4 w-4 sm:block" aria-hidden />
-                      Visão geral
-                    </Tabs.Trigger>
-                    <Tabs.Trigger value="comparativos" className="px-2 sm:px-3">
-                      <Columns3 className="hidden h-4 w-4 sm:block" aria-hidden />
-                      Comparativos
-                    </Tabs.Trigger>
-                    <Tabs.Trigger value="porIndice" className="px-2 sm:px-3">
-                      <ListOrdered className="hidden h-4 w-4 sm:block" aria-hidden />
-                      Por índice
-                    </Tabs.Trigger>
-                    <Tabs.Trigger value="validacoes" className="px-2 sm:px-3">
-                      <ClipboardCheck className="hidden h-4 w-4 sm:block" aria-hidden />
-                      Validações
-                    </Tabs.Trigger>
-                  </Tabs.List>
-                </Tabs>
+              <div className="shrink-0" data-tour="dashboard-plano-porcionamento-desperdicio-abas">
+                {largura < LARGURA_DAS_ABAS ? (
+                  <Select value={aba} onValueChange={(v) => setAba(v as Aba)}>
+                    <Select.Trigger className="h-11 w-full" aria-label={`Aba: ${abaAberta.nome}`}>
+                      <span className="flex min-w-0 items-center gap-2 font-medium">
+                        <abaAberta.Icone className="h-4 w-4 shrink-0" aria-hidden />
+                        <span className="truncate">{abaAberta.nome}</span>
+                      </span>
+                    </Select.Trigger>
+                    <Select.Content>
+                      {ABAS_DA_TELA.map((a) => (
+                        <Select.Item key={a.id} value={a.id} className="min-h-11">
+                          {a.nome}
+                        </Select.Item>
+                      ))}
+                    </Select.Content>
+                  </Select>
+                ) : (
+                  <Tabs value={aba} onValueChange={(v) => setAba(v as Aba)}>
+                    <Tabs.List className="w-max">
+                      {ABAS_DA_TELA.map(({ id, nome, Icone }) => (
+                        <Tabs.Trigger key={id} value={id}>
+                          <Icone className="h-4 w-4" aria-hidden />
+                          {nome}
+                        </Tabs.Trigger>
+                      ))}
+                    </Tabs.List>
+                  </Tabs>
+                )}
               </div>
               {aba === 'visao' ? (
                 <AbaVisaoGeral

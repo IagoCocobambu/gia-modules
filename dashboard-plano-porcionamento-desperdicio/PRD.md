@@ -366,6 +366,8 @@ Detalhe e confirmações em `docs/conceito.md` §5.
 - [x] Opções das tabelas só com o ícone no celular (conceito §29; 16/12/2026, gia dev, rede): 390 px no claro e
       360 px no escuro, com toque, nos dois planos, em todas as abas e na tela cheia: ícones de 36 px na
       mesma linha, sem rolagem lateral, Abrir todas e Ajustes abrindo e fechando. Em 1440 px o texto continua.
+- [x] Abas num seletor no celular (conceito §30; 16/12/2026, gia dev): seletor em 360, 390 e 640 px, com as
+      quatro abas abrindo; abas inteiras, sem rolar, em 700, 768, 844, 1024 e 1440 px.
 - [ ] Na homologação: a mesma conferência de números com uma loja e com a rede.
 
 ## 8. Fora de escopo
@@ -556,3 +558,7 @@ Pedido do usuário: Comparativos, tabelas da tela cheia e as listas por conta e 
 ### 2026-12-16 — No celular, as opções das tabelas só com o ícone
 
 Pedido do usuário, pelo padrão 27 (conceito §29).
+
+### 2026-12-16 — No celular, as abas num seletor
+
+Pedido do usuário, no lugar da faixa que rolava para o lado (conceito §30).

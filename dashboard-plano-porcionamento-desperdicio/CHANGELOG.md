@@ -10,6 +10,8 @@ Primeira versão: migração do painel **Plano de Porcionamento e Desperdícios*
   loja, mesmo mês) e os cartões de Evolução, Composição e Desempenho das lojas. As tabelas viraram
   gráficos: cada cartão abre em tela cheia com a tabela completa embaixo. Novo handler
   `visao-geral`. A barra de abas de baixo saiu.
+- **No celular, as abas num seletor** (16/12/2026, pedido do usuário): Visão geral, Comparativos, Por índice e
+  Validações saem da faixa que rolava para o lado. No computador, as abas continuam.
 - **No celular, as opções das tabelas só com o ícone** (16/12/2026, pedido do usuário; padrão 27): Abrir
   todas, os Ajustes da Por índice e o baixar em Excel dos gráficos ficam do tamanho dos outros ícones da
   barra, numa linha só. A ajuda diz o que cada ícone faz. O computador não muda.

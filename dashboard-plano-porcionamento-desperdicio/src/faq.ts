@@ -634,6 +634,11 @@ No celular, os filtros ficam um embaixo do outro. Ao clicar em **Consultar**, a 
 filtros **se recolhe** para a tela ficar com a Visão geral; a **seta** do cabeçalho a reabre para
 uma nova consulta. Se faltar algo (nenhuma loja marcada), a barra fica aberta.
 
+## A escolha da aba
+
+**Visão geral**, **Comparativos**, **Por índice** e **Validações** ficam num seletor logo abaixo dos
+filtros: toque nele e escolha a aba.
+
 ## Sem dicas
 
 No celular não aparecem as dicas dos números, dos títulos e dos botões: a explicação de cada
