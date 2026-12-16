@@ -1058,7 +1058,14 @@ export function AbaComparativos({ consulta, plano, mapaDeLojas, compacto, comTou
       actions={
         <Button
           variant="ghost"
-          className="h-9 shrink-0 gap-1.5 px-3 [@media(hover:none)]:h-11"
+          // No celular, só o ícone (padrão 27), do tamanho dos ícones do SDK; o `after` aumenta a área de toque.
+          className={cn(
+            'shrink-0',
+            compacto
+              ? "relative h-9 w-9 px-0 after:absolute after:-inset-1 after:content-['']"
+              : 'h-9 gap-1.5 px-3 [@media(hover:none)]:h-11'
+          )}
+          aria-label={tudoAberto ? 'Fechar todas as contas' : 'Abrir todas as contas'}
           onClick={() => setAbertas(tudoAberto ? new Set() : new Set(idsDasContas))}
           disabled={buscando}
         >
@@ -1067,7 +1074,7 @@ export function AbaComparativos({ consulta, plano, mapaDeLojas, compacto, comTou
           ) : (
             <ChevronsUpDown className="h-4 w-4" aria-hidden />
           )}
-          {tudoAberto ? 'Fechar todas' : 'Abrir todas'}
+          {!compacto && (tudoAberto ? 'Fechar todas' : 'Abrir todas')}
         </Button>
       }
       onExport={() => exportar()}

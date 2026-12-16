@@ -334,12 +334,14 @@ function QuadroDoGrafico({
   subtitulo,
   excel,
   preencher,
+  compacto,
   children,
 }: {
   titulo: string
   subtitulo: string
   excel: ExcelDoCartao
   preencher: boolean
+  compacto: boolean
   children: ReactNode
 }) {
   const { ref: refDoCorpo, altura } = useTamanho<HTMLDivElement>()
@@ -356,7 +358,7 @@ function QuadroDoGrafico({
           <h3 className="truncate text-sm font-semibold text-foreground">{titulo}</h3>
           <p className="text-xs text-muted-foreground">{subtitulo}</p>
         </div>
-        <BotaoDoExcel excel={excel} />
+        <BotaoDoExcel excel={excel} compacto={compacto} />
       </div>
       <div ref={refDoCorpo} className={cn('min-w-0', preencher && 'min-h-0 flex-1')}>
         <AlturaDoCorpoDoGrafico.Provider value={preencher ? altura : 0}>
@@ -871,15 +873,21 @@ export function AbaPorIndice({ consulta, plano, mapaDeLojas, compacto, comTour }
         <Button
           variant="secondary"
           size="sm"
-          className="[@media(hover:none)]:h-11"
+          // No celular, só o ícone (padrão 27), da altura do seletor ao lado: a quantidade de índices vai no
+          // nome do botão.
+          className={compacto ? 'h-11 w-11 px-0' : '[@media(hover:none)]:h-11'}
           onClick={() => setAjustesAbertos(true)}
-          aria-label="Abrir os ajustes da tabela"
+          aria-label={`Abrir os ajustes da tabela (${plural(escolhidos.length, 'índice escolhido', 'índices escolhidos')})`}
         >
-          <SlidersHorizontal className="mr-1.5 h-4 w-4" aria-hidden />
-          Ajustes
-          <span className="ml-1.5 text-xs text-muted-foreground">
-            {plural(escolhidos.length, 'índice', 'índices')}
-          </span>
+          <SlidersHorizontal className={cn('h-4 w-4', !compacto && 'mr-1.5')} aria-hidden />
+          {!compacto && (
+            <>
+              Ajustes
+              <span className="ml-1.5 text-xs text-muted-foreground">
+                {plural(escolhidos.length, 'índice', 'índices')}
+              </span>
+            </>
+          )}
         </Button>
       )}
       {larga ? (
@@ -1126,6 +1134,7 @@ export function AbaPorIndice({ consulta, plano, mapaDeLojas, compacto, comTour }
                   subtitulo={`${plural(itensDoGrafico.length, singular.toLowerCase(), pluralDasLinhas)} na ordem da tabela, em ${NOME_DO_MOSTRAR[mostrarExibido]}. A régua tracejada é ${mostrarExibido === 'delta' ? 'a média, no zero' : 'a média das linhas'}.`}
                   excel={excelDoGrafico(indiceDoFoco)}
                   preencher={preencher}
+                  compacto={compacto}
                 >
                   <BarrasRanking
                     itens={itensDoGrafico}

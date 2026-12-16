@@ -745,3 +745,15 @@ rolavam para o lado, por terem dezenas ou centenas de colunas. Por índice e Val
 
 É o `renderCard` do `DataReport`, sem componente de tabela novo. O conteúdo dos cartões está em
 `src/components/CartaoDaTabela.tsx`, `CabecalhoDaConta.tsx` e `CartaoDaLinha` (em `AbaComparativos.tsx`).
+
+## 29. No celular, as opções das tabelas só com o ícone (16/12/2026)
+
+Pedido do usuário, pelo padrão 27: os botões com texto ocupavam mais de uma linha da barra da tabela.
+
+| #   | Regra                                                                                                                                                                       |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| IC1 | Abaixo de 768 px de área, **Abrir todas** (Comparativos e tabelas da tela cheia) mostra só o ícone, de 36 px como os do SDK, com o nome no `aria-label`                     |
+| IC2 | **Ajustes** da Por índice também, com 44 px, a altura do seletor **Ver** ao lado. A quantidade de índices vai no `aria-label`                                               |
+| IC3 | O baixar em Excel do gráfico perde o rótulo “Excel” e fica ao lado do botão de tela cheia, do mesmo tamanho. Na Por índice, que não tem esse botão, fica no canto do quadro |
+| IC4 | Continuam com texto: os seletores, “Ver as N lojas”, “Ver os casos”, “Ver mais” e “Resumo das N colunas”, que abre uma seção e não é opção da tabela                        |
+| IC5 | O **Exportar** é do SDK: ele mesmo tira o texto quando a tabela é estreita                                                                                                  |

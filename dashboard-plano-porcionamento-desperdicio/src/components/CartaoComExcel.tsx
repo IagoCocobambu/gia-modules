@@ -25,7 +25,14 @@ export interface ExcelDoCartao {
   folhas: () => Folha[]
 }
 
-export function BotaoDoExcel({ excel }: { excel: ExcelDoCartao }) {
+export function BotaoDoExcel({
+  excel,
+  compacto,
+}: {
+  excel: ExcelDoCartao
+  /** Área de celular: só o ícone, como as opções da tabela (padrão 27). */
+  compacto: boolean
+}) {
   const botao = useRef<HTMLButtonElement>(null)
   const [baixando, setBaixando] = useState(false)
 
@@ -61,11 +68,16 @@ export function BotaoDoExcel({ excel }: { excel: ExcelDoCartao }) {
         onClick={() => void baixar()}
         disabled={baixando}
         // Com mouse, aparece ao passar no cartão, como o de expandir. No toque, sempre à vista e
-        // com o rótulo (padrão 2).
-        className="h-8 w-8 shrink-0 gap-1.5 px-0 opacity-0 transition-opacity duration-fast group-focus-within/cartao:opacity-100 group-hover/cartao:opacity-100 [@media(hover:none)]:h-10 [@media(hover:none)]:w-auto [@media(hover:none)]:px-3 [@media(hover:none)]:opacity-100"
+        // com o rótulo (padrão 2), menos no celular, onde fica só o ícone (padrão 27).
+        className={cn(
+          'h-8 w-8 shrink-0 gap-1.5 px-0 opacity-0 transition-opacity duration-fast group-focus-within/cartao:opacity-100 group-hover/cartao:opacity-100 [@media(hover:none)]:h-10 [@media(hover:none)]:opacity-100',
+          compacto
+            ? '[@media(hover:none)]:w-10'
+            : '[@media(hover:none)]:w-auto [@media(hover:none)]:px-3'
+        )}
       >
         <Icone className={baixando ? 'h-4 w-4 animate-spin' : 'h-4 w-4'} aria-hidden />
-        <span className="hidden [@media(hover:none)]:inline">Excel</span>
+        {!compacto && <span className="hidden [@media(hover:none)]:inline">Excel</span>}
       </Button>
     </Dica>
   )
@@ -101,7 +113,7 @@ export function CartaoComExcel({
       <CartaoPainel
         {...cartao}
         className={cn('h-full', className)}
-        botoes={<BotaoDoExcel excel={excel} />}
+        botoes={<BotaoDoExcel excel={excel} compacto={cartao.compacto} />}
         onCheiaChange={(cheia) => {
           // Aberto em tela cheia antes de surgir, o cartão ficaria invisível (ver `revelarJa`).
           if (cheia) revelarJa(bloco.current)

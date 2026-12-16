@@ -363,6 +363,9 @@ Detalhe e confirmações em `docs/conceito.md` §5.
       escuro, nenhuma tabela à vista nos dois planos: Visão geral, as 10 telas cheias, Comparativos (Tudo,
       Ganho R$, por região, busca, tudo aberto), Por índice e Validações. Sem rolagem lateral em 390, 640,
       768, 844, 1024 e 1440 px. No computador, as mesmas tabelas de antes.
+- [x] Opções das tabelas só com o ícone no celular (conceito §29; 16/12/2026, gia dev, rede): 390 px no claro e
+      360 px no escuro, com toque, nos dois planos, em todas as abas e na tela cheia: ícones de 36 px na
+      mesma linha, sem rolagem lateral, Abrir todas e Ajustes abrindo e fechando. Em 1440 px o texto continua.
 - [ ] Na homologação: a mesma conferência de números com uma loja e com a rede.
 
 ## 8. Fora de escopo
@@ -549,3 +552,7 @@ Pedido do usuário, como no Dashboard de Contas, e com os gráficos montados aos
 ### 2026-12-16 — No celular, cartões no lugar das tabelas
 
 Pedido do usuário: Comparativos, tabelas da tela cheia e as listas por conta e por loja (conceito §28).
+
+### 2026-12-16 — No celular, as opções das tabelas só com o ícone
+
+Pedido do usuário, pelo padrão 27 (conceito §29).

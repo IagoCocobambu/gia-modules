@@ -640,6 +640,20 @@ No celular não aparecem as dicas dos números, dos títulos e dos botões: a ex
 número está em **Os números do topo** e a de cada coluna em **O que é cada coluna**, acima. Os
 cartões ficam um embaixo do outro e a tela rola inteira (com o aparelho deitado também).
 
+## Os ícones
+
+No celular, as opções da tabela aparecem só com o ícone, na mesma linha. Cada tabela mostra os que valem
+para ela:
+
+- **setas em círculo** — **Atualizar**, busca os números de novo;
+- **colunas** — escolhe o que cada cartão mostra;
+- **calculadora** — soma os números que você tocar;
+- **duas setas, para cima e para baixo** — **Abrir todas** as contas; toque de novo para fechar;
+- **duas setas para os cantos** — abre em tela cheia; na tela cheia, as setas para dentro voltam;
+- **seta para baixo** — baixa em Excel: na linha da tabela é o **Exportar**, com a tabela inteira; no
+  canto do gráfico, são os números dele;
+- **controles deslizantes** — os **Ajustes** da aba **Por índice**.
+
 ## Cartões no lugar das tabelas
 
 Com o celular em pé, nenhuma tabela precisa rolar para o lado: cada linha vira um **cartão**, com o
@@ -658,7 +672,7 @@ de cinco, aparecem três, e **Ver as N lojas** abre todas. Os números e as rég
 **A aba Comparativos**.
 
 Na aba **Por índice**, cada linha vira um **cartão** com os índices um embaixo do outro. Os
-controles ficam em **Ajustes**, com **Ordenar por** e **Primeiro** (o maior ou o menor) no lugar
+controles ficam em **Ajustes** (o ícone dos controles deslizantes), com **Ordenar por** e **Primeiro** (o maior ou o menor) no lugar
 do clique no título, e **Ver: Tabela | Gráfico** troca a tabela pelo ranking.
 
 Na aba **Validações**, cada mês e loja vira um **cartão** com as regras que têm caso; **Ver os
