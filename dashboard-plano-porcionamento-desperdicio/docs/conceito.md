@@ -553,17 +553,25 @@ Dois lançamentos de 2025 puxavam a escala e achatavam os outros meses: 46.859 d
 mesmas lojas, de janeiro a novembro, a variação é de −45,1% com eles e de −7,3% sem os meses fora da
 curva.
 
-| #   | Regra                                                                                                                            |
-| --- | -------------------------------------------------------------------------------------------------------------------------------- |
-| DM1 | Fora da curva = a regra da Validações (§14): mês acima de 3× a mediana dos meses da loja, com 4 meses ou mais                    |
-| DM2 | A mediana é a de cada janela: os meses do período para o período, os da comparação para a comparação                             |
-| DM3 | Coluna = R$ de todas as lojas do mês: mês normal embaixo, fora da curva em cima, listrado                                        |
-| DM4 | Variação = R$ das lojas com os dois meses normais no mês ÷ R$ delas no mês comparado − 1, em número inteiro e sem verde/vermelho |
-| DM5 | Mês corrente = “parcial”, sem variação, como no Kg liberado (§16)                                                                |
+| #   | Regra                                                                                                                                  |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| DM1 | Fora da curva = a regra da Validações (§14): mês acima de 3× a mediana dos meses da loja, com 4 meses ou mais                          |
+| DM2 | A mediana é a de cada janela: os meses do período para o período, os da comparação para a comparação; em período curto, as duas juntas |
+| DM3 | Coluna = R$ de todas as lojas do mês: mês normal embaixo, fora da curva em cima, listrado                                              |
+| DM4 | Variação = R$ das lojas com os dois meses normais no mês ÷ R$ delas no mês comparado − 1, em número inteiro e sem verde/vermelho       |
+| DM5 | Mês corrente = “parcial”, sem variação, como no Kg liberado (§16)                                                                      |
 
 **Setas do topo (decisão do usuário, 15/12/2026): ficam como estão.** A do **Valor desperdiçado** e a
 do Por loja, por mês contam todos os lançamentos, também os fora da curva; a FAQ explica por que elas
-diferem dos % do gráfico. Com período menor que 4 meses, a regra não separa nada e o lançamento errado volta à conta.
+diferem dos % do gráfico.
+
+**Período curto (decisão do usuário, 16/12/2026):** com menos de 4 meses com dado na janela, a mediana
+não existia e o lançamento errado voltava à conta. Agora ela usa os meses das **duas janelas juntos**
+(`limitesDasJanelas`), nos quatro cartões de Desperdícios que usam a regra: mês a mês, por conta, por
+loja e Ano a ano. Com um mês só, continua sem separar. A aba Validações não muda: olha só o período.
+Nas mesmas lojas, contra 2025, antes e depois: jan–mar −75,5% → **−17,7%**; abr–jun −21,1% → **+3,5%**;
+jul–set +17,2% → **+6,9%**; jan–nov continua em −7,3%. Custo: a loja que de fato passou de 3× o que
+desperdiçava sai da variação nesses períodos (a 31.CB OSASCO, em fev e mar/2026).
 
 Feito em `src/visao-geral.ts` (`curvaPorMes`), `src/validacoes.ts` (`curvaDaLoja`, a mesma conta do
 mapa) e `src/components/graficos/ColunaDividida.tsx`, que passou a servir ao Kg liberado e ao
@@ -634,15 +642,15 @@ sem os meses fora da curva, −7,3%. Sobre a proposta B, o usuário observou que
 direita e sem sinal não diz se o valor é queda ou aumento: aqui o lado, a cor e o sinal escrito dizem
 o mesmo.
 
-| #   | Regra                                                                                                                                                     |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| AA1 | Compara sempre com os mesmos meses do ano anterior, também com o “Comparar com” em Período anterior. Período maior que 12 meses: os 12 últimos            |
-| AA2 | Só meses já terminados, e só o loja-mês que existe nos dois anos e está dentro da curva nos dois (acima de 3× a mediana da loja no ano = fora da curva)   |
-| AA3 | Contas: da que mais subiu para a que mais caiu; as diferenças somam a dos dois totais. Conta que a loja não lançou num dos anos conta como zero nele      |
-| AA4 | Lojas: entra a que tem ao menos metade dos meses para comparar. O placar conta todas elas; a página mostra 4 de cada lado (3 no celular; 8 na tela cheia) |
-| AA5 | O % vira “quantas vezes” a partir do triplo (9,6×)                                                                                                        |
-| AA6 | O total lançado dos dois anos fica escrito embaixo, com o que ficou fora da comparação                                                                    |
-| AA7 | A regra da curva precisa de 4 meses da loja em cada ano. Quando a maior parte do que se compara não tem, o cartão avisa que um lançamento errado entra    |
+| #   | Regra                                                                                                                                                       |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AA1 | Compara sempre com os mesmos meses do ano anterior, também com o “Comparar com” em Período anterior. Período maior que 12 meses: os 12 últimos              |
+| AA2 | Só meses já terminados, e só o loja-mês que existe nos dois anos e está dentro da curva nos dois (acima de 3× a mediana da loja no ano = fora da curva)     |
+| AA3 | Contas: da que mais subiu para a que mais caiu; as diferenças somam a dos dois totais. Conta que a loja não lançou num dos anos conta como zero nele        |
+| AA4 | Lojas: entra a que tem ao menos metade dos meses para comparar. O placar conta todas elas; a página mostra 4 de cada lado (3 no celular; 8 na tela cheia)   |
+| AA5 | O % vira “quantas vezes” a partir do triplo (9,6×)                                                                                                          |
+| AA6 | O total lançado dos dois anos fica escrito embaixo, com o que ficou fora da comparação                                                                      |
+| AA7 | Em período curto (menos de 4 meses com dado num ano), a mediana usa os dois anos juntos (§20). Com um mês só, o cartão avisa que um lançamento errado entra |
 
 Conferido na rede, jan–nov (657 loja-mês): R$ 3,55 mi → R$ 3,29 mi; 85 lojas com algum mês, 59 com 6
 ou mais, 24 subiram e 35 caíram. A variação de cada conta é a mesma do Desperdício por conta (§21).

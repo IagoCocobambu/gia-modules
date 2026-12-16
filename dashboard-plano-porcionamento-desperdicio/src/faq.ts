@@ -278,7 +278,8 @@ para um lançamento errado não parecer desperdício da rede inteira:
 - **Embaixo, o azul cheio**: as lojas em **mês normal**.
 - **Em cima, o listrado**: as lojas com o **mês fora da curva**, acima de 3× a mediana dos meses
   dela no período. É a regra da aba **Validações** e costuma ser lançamento a conferir. Precisa de
-  4 meses ou mais com desperdício: num período menor, nada aparece listrado.
+  4 meses ou mais com desperdício. Num **período curto** (menos de 4 meses), vale a mediana dos meses
+  do período e da comparação **juntos**; com um mês só, nada aparece listrado.
 - **O %** embaixo do mês compara com o mês correspondente do ano anterior (ou do período anterior,
   conforme o **Comparar com**). Entram só as lojas com os **dois meses normais**. Conta: R$ dessas
   lojas no mês ÷ R$ delas no mês da comparação − 1.
@@ -309,8 +310,9 @@ que não havia valor no ano anterior.
 A comparação usa **cada loja com ela mesma, no mesmo mês**. Ficam fora o **mês em andamento**, os
 meses **fora da curva** (acima de 3× a mediana dos meses da loja no ano, a regra da aba
 **Validações**) e o mês que a loja só tem num dos dois anos. O **Total lançado**, embaixo, é tudo o
-que foi lançado nos mesmos meses, com esses casos. A regra da curva precisa de **4 meses** da loja em cada
-ano: num período menor, um lançamento errado entra na conta, e o cartão avisa. Num período com mais de 12 meses, valem os 12
+que foi lançado nos mesmos meses, com esses casos. Num **período curto**
+(menos de 4 meses), a mediana é a dos meses dos **dois anos juntos**; com um mês só, não há como separar
+um lançamento errado, e o cartão avisa. Num período com mais de 12 meses, valem os 12
 últimos.
 
 ## Desperdício por conta
@@ -349,7 +351,8 @@ O cartão tem duas listas, com páginas. No celular, uma fica embaixo da outra.
 - **Passou** — ${TEXTO_LOJA.passou}
 
 É a regra do **Mês fora da curva** da aba **Validações**: precisa de 4 meses ou mais com desperdício
-na loja. Esses meses ficam fora da primeira lista, para um lançamento errado não pôr a loja no topo.
+na loja. Num **período curto**, os meses do período e da comparação contam juntos; a aba **Validações**
+olha só o período e, com menos de 4 meses, não marca nenhum. Esses meses ficam fora da primeira lista, para um lançamento errado não pôr a loja no topo.
 O **mês em andamento** também não entra no valor por mês, a não ser quando a loja só tem ele. O
 total lançado, com todos os meses, está na tabela da **tela cheia**.
 
@@ -687,6 +690,10 @@ casos** abre a lista, item a item. A vista **Cadastro** mostra um cartão por it
         {
           q: 'Por que o Ano a ano mostra um valor menor que o Valor desperdiçado do topo?',
           a: 'Porque o Ano a ano compara só **as mesmas lojas nos mesmos meses**, sem os meses **fora da curva** e sem o mês em andamento. O **Valor desperdiçado** soma tudo o que foi lançado. O **Total lançado**, embaixo do cartão, mostra a soma inteira dos dois anos: um lançamento errado de um mês pode mudar esse total em milhões.',
+        },
+        {
+          q: 'Num período curto, uma loja que cresceu muito pode aparecer como fora da curva?',
+          a: 'Pode. Com menos de 4 meses, o normal da loja sai dos meses do período e da comparação juntos. Se ela passou a desperdiçar **mais de 3 vezes** o que desperdiçava, o mês é separado como a conferir e sai da variação. Consulte um período de **4 meses ou mais** para ver se a alta é mesmo da loja.',
         },
         {
           q: 'Por que um item de desperdício aparece com R$ 0?',

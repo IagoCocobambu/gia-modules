@@ -528,3 +528,8 @@ permissões.
 ### 2026-12-15 — 4 linhas à vista em tela baixa e topo das tabelas enxuto
 
 Pedidos do usuário (conceito §26). O gráfico da aba Por índice também ganhou o Baixar os dados em Excel.
+
+### 2026-12-16 — Mês fora da curva em período curto
+
+Com menos de 4 meses, a mediana da loja passou a usar os meses do período e da comparação juntos, nos
+quatro cartões de Desperdícios que separam o mês fora da curva (conceito §20). A aba Validações não muda.

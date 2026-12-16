@@ -226,6 +226,28 @@ export function curvaDaLoja(valores: number[]): { mediana: number; limite: numbe
 }
 
 /**
+ * O limite do "Mês fora da curva" de cada loja em duas janelas que se comparam (os cartões de
+ * Desperdícios da Visão geral): a mediana é a da própria janela. Em PERÍODO CURTO — janela com menos
+ * de `MESES_PARA_A_MEDIANA` meses com dado —, ela não existe, e o lançamento errado entrava na conta;
+ * aí valem os meses das duas janelas juntos (escolha do usuário em 16/12/2026, conceito §20).
+ * `Infinity` = nem assim há meses bastantes.
+ */
+export function limitesDasJanelas<M extends ReadonlyMap<number, number>>(
+  janela: ReadonlyMap<number, M>,
+  outra: ReadonlyMap<number, M>
+): Map<number, number> {
+  const comDado = new Set([...janela.values()].flatMap((meses) => [...meses.keys()]))
+  const curta = comDado.size < MESES_PARA_A_MEDIANA
+  return new Map(
+    [...janela].map(([loja, meses]) => {
+      const valores = [...meses.values()]
+      if (curta) valores.push(...(outra.get(loja)?.values() ?? []))
+      return [loja, curvaDaLoja(valores)?.limite ?? Infinity]
+    })
+  )
+}
+
+/**
  * O mapa: uma linha por mês e loja com plano no período (ou que devia ter), do mês mais recente
  * para o mais antigo e, no mês, quem tem mais a conferir primeiro. `mesAtual` (AAAAMM) corta o
  * "Mês sem plano": mês que ainda não chegou não conta.

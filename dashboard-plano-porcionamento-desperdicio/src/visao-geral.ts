@@ -9,7 +9,7 @@
 //   - os percentuais seguem R1 (Σ Kg ÷ Σ liberado) e o preço, R2.
 import { MINIMO_DO_VOLUME } from './comparativos'
 import { mesesDoPeriodo, percentual, SOMAS_ZERO } from './helpers'
-import { curvaDaLoja, MESES_PARA_A_MEDIANA } from './validacoes'
+import { FATOR_DO_MES, limitesDasJanelas, MESES_PARA_A_MEDIANA } from './validacoes'
 import type {
   ItemDoDesperdicio,
   LojaItemPorcionamento,
@@ -275,9 +275,23 @@ export interface MesNaCurva {
 
 /**
  * Cada loja numa janela (período ou comparação): o valor por posição do mês e o limite do "Mês fora
- * da curva". A mediana é a dos meses da loja na própria janela, como na Validações.
+ * da curva". A mediana é a dos meses da loja na própria janela, como na Validações; em período curto,
+ * a das duas janelas juntas (`limitesDasJanelas`).
  */
-function lojasNaJanela(lojaMes: VisaoGeralDesperdicio['lojaMes'], janela: number[]) {
+function lojasNaJanela(
+  lojaMes: VisaoGeralDesperdicio['lojaMes'],
+  janela: number[],
+  outra: number[]
+) {
+  const valores = valoresPorLoja(lojaMes, janela)
+  const limites = limitesDasJanelas(valores, valoresPorLoja(lojaMes, outra))
+  return new Map(
+    [...valores].map(([loja, v]) => [loja, { valores: v, limite: limites.get(loja) ?? Infinity }])
+  )
+}
+
+/** O valor de cada loja por posição do mês na janela. */
+function valoresPorLoja(lojaMes: VisaoGeralDesperdicio['lojaMes'], janela: number[]) {
   const indice = new Map(janela.map((m, i) => [m, i]))
   const porLoja = new Map<number, Map<number, number>>()
   for (const l of lojaMes) {
@@ -285,12 +299,7 @@ function lojasNaJanela(lojaMes: VisaoGeralDesperdicio['lojaMes'], janela: number
     if (i === undefined) continue
     porLoja.set(l.loja, (porLoja.get(l.loja) ?? new Map<number, number>()).set(i, l.valor))
   }
-  return new Map(
-    [...porLoja].map(([loja, valores]) => [
-      loja,
-      { valores, limite: curvaDaLoja([...valores.values()])?.limite ?? Infinity },
-    ])
-  )
+  return porLoja
 }
 
 /** Separa, em cada mês, as lojas com o mês fora da curva. */
@@ -299,8 +308,8 @@ function mesesNaCurva(
   meses: number[],
   comparacao: number[]
 ): MesNaCurva[] {
-  const atual = lojasNaJanela(lojaMes, meses)
-  const anterior = lojasNaJanela(lojaMes, comparacao)
+  const atual = lojasNaJanela(lojaMes, meses, comparacao)
+  const anterior = lojasNaJanela(lojaMes, comparacao, meses)
   return meses.map((_, i) => {
     const m: MesNaCurva = {
       fora: [],
@@ -431,19 +440,20 @@ export function desperdicioPorLoja(
 ): DesperdicioPorLoja {
   const posicoes = r.meses.flatMap((_, i) => (r.terminados[i] ? [i] : []))
   const minimoDeMeses = Math.min(MESES_PARA_A_MEDIANA, Math.max(posicoes.length, 1))
-  const anterior = lojasNaJanela(lojaMes, r.mesesComparacao)
+  const anterior = lojasNaJanela(lojaMes, r.mesesComparacao, r.meses)
   const lojas: LojaNoDesperdicio[] = []
   const aConferir: DesperdicioPorLoja['aConferir'] = []
   const soma = (v: number[]) => v.reduce((t, x) => t + x, 0)
-  for (const [loja, { valores, limite }] of lojasNaJanela(lojaMes, r.meses)) {
+  for (const [loja, { valores, limite }] of lojasNaJanela(lojaMes, r.meses, r.mesesComparacao)) {
     const normais = [...valores].filter(([, v]) => v <= limite)
     const prontos = normais.filter(([i]) => r.terminados[i])
     const base = (prontos.length > 0 ? prontos : normais).map(([, v]) => v)
-    const normal = soma(base) / base.length
+    // Em período curto, todos os meses da loja podem passar do limite: o normal é a mediana.
+    const normal = base.length > 0 ? soma(base) / base.length : limite / FATOR_DO_MES
     for (const [i, valor] of valores)
       if (valor > limite) aConferir.push({ loja, mes: r.meses[i], valor, normal })
     const total = soma([...valores.values()])
-    if (total <= 0) continue
+    if (total <= 0 || base.length === 0) continue
     const comp = anterior.get(loja)
     const pares = prontos.flatMap(([i, v]) => {
       const par = comp?.valores.get(i)

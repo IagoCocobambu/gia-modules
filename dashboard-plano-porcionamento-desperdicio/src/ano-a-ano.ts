@@ -6,7 +6,7 @@
 // regra da aba Validações). O total lançado mistura ano com mês a menos, loja que entrou no plano e
 // lançamento errado: de 2025 para 2026 ele caía 26%, e nas mesmas lojas, 7,3%.
 import { somarMeses } from './visao-geral'
-import { curvaDaLoja } from './validacoes'
+import { limitesDasJanelas } from './validacoes'
 import type { VisaoGeralDesperdicio } from './types'
 
 export interface Mudanca {
@@ -31,8 +31,8 @@ export interface AnoAAno {
   foraDaCurva: number
   semPar: number
   /**
-   * Loja-mês comparado em que a loja tem menos de 4 meses num dos anos: a regra da curva não vale
-   * (`curvaDaLoja`), e um lançamento errado entra na conta.
+   * Loja-mês comparado em que a loja não tem meses bastantes para a regra da curva, nem com os dois
+   * anos juntos (`limitesDasJanelas`): um lançamento errado entra na conta.
    */
   semCurva: number
   /** As contas, da que mais subiu para a que mais caiu. */
@@ -79,7 +79,15 @@ export function compararAnos(d: VisaoGeralDesperdicio, mesAtual: number): AnoAAn
   }
 
   const somar = (v: number[] | undefined) => (v ?? []).reduce((t, x) => t + x, 0)
-  const limite = (m: PorMes) => curvaDaLoja([...m.values()].map(somar))?.limite ?? Infinity
+  const totais = (ano: 'atual' | 'anterior') =>
+    new Map(
+      [...porLoja].map(([loja, l]) => [
+        loja,
+        new Map([...l[ano]].map(([mes, v]) => [mes, somar(v)])),
+      ])
+    )
+  const limitesAtual = limitesDasJanelas(totais('atual'), totais('anterior'))
+  const limitesAnterior = limitesDasJanelas(totais('anterior'), totais('atual'))
   const contas: Mudanca[] = nomes.map((c) => ({ chave: c, anterior: 0, atual: 0, meses: 0 }))
   const lojas: Mudanca[] = []
   const comparado = { anterior: 0, atual: 0, lojaMes: 0 }
@@ -88,8 +96,8 @@ export function compararAnos(d: VisaoGeralDesperdicio, mesAtual: number): AnoAAn
   let semPar = 0
   let semCurva = 0
   for (const [loja, l] of porLoja) {
-    const limiteAtual = limite(l.atual)
-    const limiteAnterior = limite(l.anterior)
+    const limiteAtual = limitesAtual.get(loja) ?? Infinity
+    const limiteAnterior = limitesAnterior.get(loja) ?? Infinity
     const linha: Mudanca = { chave: String(loja), anterior: 0, atual: 0, meses: 0 }
     for (const mes of meses) {
       const a = l.atual.get(mes)

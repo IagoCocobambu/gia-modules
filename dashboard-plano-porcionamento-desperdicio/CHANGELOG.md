@@ -80,6 +80,10 @@ Primeira versão: migração do painel **Plano de Porcionamento e Desperdícios*
   nos mesmos meses, sem os meses fora da curva. Compara sempre com o ano anterior, também com o
   Comparar com em Período anterior. No handler `visao-geral`, o valor de cada conta por loja e mês
   passa a trazer também o ano anterior, e o total de cada ano saiu.
+- **Mês fora da curva em período curto** (16/12/2026, decisão do usuário): com menos de 4 meses, a
+  mediana da loja usa os meses do período e da comparação juntos, e um lançamento errado não entra mais
+  na conta. Vale nos cartões Desperdício mês a mês, por conta, por loja e Ano a ano (jan–mar/2026 contra
+  2025: de −75,5% para −17,7%). Sem mudança nos handlers nem na aba Validações.
 - **A variação ignora o mês em andamento** (15/12/2026, decisão do usuário): as setas dos números do
   topo, nos dois planos, e a do cartão Aproveitamento, mês a mês comparam só os meses já terminados
   com os correspondentes a eles; contra um mês inteiro, o mês corrente parecia uma queda. Os números

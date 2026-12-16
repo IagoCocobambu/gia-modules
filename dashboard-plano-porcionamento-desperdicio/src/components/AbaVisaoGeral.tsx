@@ -1121,7 +1121,7 @@ function CartaoAnoAAno({
     a.foraDaCurva > 0 ? 'os meses fora da curva' : '',
     a.semPar > 0 ? 'as lojas sem o mês nos dois anos' : '',
   ].filter(Boolean)
-  // Período curto: quase nenhuma loja tem os 4 meses da regra da curva.
+  // Período de um mês: nem os dois anos juntos dão os 4 meses da regra da curva.
   const semCurva = a.semCurva > a.comparado.lojaMes / 2
   return (
     <MudancaNoAno
@@ -1143,7 +1143,7 @@ function CartaoAnoAAno({
           ? `Só as ${a.lojas.length} de ${todas} lojas com ${a.minimoDeMeses} meses ou mais para comparar.`
           : ''
       }
-      rodape={`Total lançado: ${moedaCurta(a.lancado.anterior)} em ${anterior} e ${moedaCurta(a.lancado.atual)} em ${atual}.${fora.length > 0 ? ` Ficam fora da comparação ${fora.join(' e ')}.` : ''}${semCurva ? ' Com menos de 4 meses num dos anos, o cartão não separa os meses fora da curva: um lançamento errado entra na conta.' : ''}`}
+      rodape={`Total lançado: ${moedaCurta(a.lancado.anterior)} em ${anterior} e ${moedaCurta(a.lancado.atual)} em ${atual}.${fora.length > 0 ? ` Ficam fora da comparação ${fora.join(' e ')}.` : ''}${semCurva ? ' Com tão poucos meses, o cartão não separa os meses fora da curva: um lançamento errado entra na conta.' : ''}`}
       formatar={moedaCurta}
       formatarCurto={reaisCurtos}
       formatarInteiro={formatMoeda}
@@ -1538,8 +1538,8 @@ function VisaoDesperdicio({
                 passou: { titulo: 'Passou', dica: TEXTO_LOJA.passou },
               }}
               semConferir={
-                r.meses.length < MESES_PARA_A_MEDIANA
-                  ? `Só dá para saber com ${MESES_PARA_A_MEDIANA} meses ou mais no período.`
+                2 * r.meses.length < MESES_PARA_A_MEDIANA
+                  ? 'Só dá para saber com 2 meses ou mais no período.'
                   : 'Nenhum mês fora da curva no período.'
               }
             />

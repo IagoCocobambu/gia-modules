@@ -353,7 +353,7 @@ export const TEXTO_LOJA = {
     'Quantas vezes a média das lojas escolhidas. Conta: Por mês da loja ÷ média por loja num mês normal.',
   variacao:
     'Quanto o valor por mês mudou contra a comparação, só nos meses normais dos dois lados. Vermelho = subiu; verde = caiu.',
-  mes: 'O mês que passou de 3 vezes a mediana dos meses da loja no período.',
+  mes: 'O mês que passou de 3 vezes a mediana dos meses da loja no período (com menos de 4 meses, período e comparação juntos).',
   valorDoMes: 'O valor lançado nesse mês. Confira o lançamento com a loja.',
   passou: 'Quantas vezes o normal da loja. Conta: Valor do mês ÷ Por mês da loja.',
 } as const
