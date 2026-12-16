@@ -1,8 +1,11 @@
-import { useRef, useState, type ComponentProps } from 'react'
+import { useRef, useState, type ComponentProps, type CSSProperties } from 'react'
 import { Download, Loader2 } from 'lucide-react'
-import { Button, toast } from '@gia-cb/ui'
+import { Button, Skeleton, toast } from '@gia-cb/ui'
+import { cn } from '@gia-cb/ui/cn'
 import { exportarFolhas, type Folha } from '../exportar'
 import { MODULO_ID } from '../helpers'
+import { entrada, revelarJa } from '../hooks/use-entrada'
+import { useMontarAoRolar } from '../hooks/use-montar-ao-rolar'
 import { graficoDoCartao } from '../imagem-do-grafico'
 import { CartaoPainel } from './CartaoPainel'
 import { Dica } from './Dica'
@@ -68,9 +71,61 @@ export function BotaoDoExcel({ excel }: { excel: ExcelDoCartao }) {
   )
 }
 
+interface PropsDoCartao extends ComponentProps<typeof CartaoPainel> {
+  excel: ExcelDoCartao
+  /** Posição na cascata de entrada, em ms (vale para o que já está à vista ao carregar). */
+  atraso: number
+  /**
+   * A altura que o gráfico costuma ter, em px: `[cartão largo, cartão estreito]` (o do celular).
+   * Guarda o lugar dele até a rolagem chegar perto, para a página quase não mudar de tamanho.
+   */
+  reserva: [number, number]
+}
+
+// O cartão surge quando a rolagem chega nele, como no Dashboard de Contas, e o gráfico só é montado
+// quando está perto da tela (conceito §27). O título e os botões existem desde o começo: quem navega
+// pelo teclado chega a todos os cartões.
 export function CartaoComExcel({
   excel,
+  atraso,
+  reserva,
+  grafico,
+  className,
+  onCheiaChange,
   ...cartao
-}: ComponentProps<typeof CartaoPainel> & { excel: ExcelDoCartao }) {
-  return <CartaoPainel {...cartao} botoes={<BotaoDoExcel excel={excel} />} />
+}: PropsDoCartao) {
+  const bloco = useRef<HTMLDivElement>(null)
+  const montado = useMontarAoRolar(bloco)
+  return (
+    <div ref={bloco} className="grid min-w-0 grid-cols-1" {...entrada(atraso)}>
+      <CartaoPainel
+        {...cartao}
+        className={cn('h-full', className)}
+        botoes={<BotaoDoExcel excel={excel} />}
+        onCheiaChange={(cheia) => {
+          // Aberto em tela cheia antes de surgir, o cartão ficaria invisível (ver `revelarJa`).
+          if (cheia) revelarJa(bloco.current)
+          onCheiaChange?.(cheia)
+        }}
+        grafico={(cheia) =>
+          montado || cheia ? (
+            grafico(cheia)
+          ) : (
+            // `@container` aqui, e não no bloco: nele, prenderia a tela cheia (`fixed`) ao cartão.
+            <div aria-hidden className="@container">
+              <Skeleton
+                className="h-[var(--reserva-estreita)] w-full rounded @sm:h-[var(--reserva)]"
+                style={
+                  {
+                    '--reserva': `${reserva[0]}px`,
+                    '--reserva-estreita': `${reserva[1]}px`,
+                  } as CSSProperties
+                }
+              />
+            </div>
+          )
+        }
+      />
+    </div>
+  )
 }

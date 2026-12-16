@@ -10,6 +10,9 @@ Primeira versão: migração do painel **Plano de Porcionamento e Desperdícios*
   loja, mesmo mês) e os cartões de Evolução, Composição e Desempenho das lojas. As tabelas viraram
   gráficos: cada cartão abre em tela cheia com a tabela completa embaixo. Novo handler
   `visao-geral`. A barra de abas de baixo saiu.
+- **Os cartões da Visão geral surgem conforme a tela rola** (16/12/2026, pedido do usuário, como no
+  Dashboard de Contas): o cartão aparece e o gráfico se desenha quando a rolagem chega nele. O gráfico
+  só é montado perto da tela, e a Visão geral deixa de desenhar tudo ao abrir. Sem mudança nos handlers.
 - **Tela baixa: toda tabela mostra pelo menos 4 linhas** (15/12/2026, pedido do usuário; padrão 26): o
   que passar da tela rola no corpo do módulo, ou na tela cheia do cartão. Antes a tabela encolhia até
   sobrar só o cabeçalho, sem como rolar.

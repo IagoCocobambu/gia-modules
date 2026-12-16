@@ -711,3 +711,20 @@ tabelas repetia o período.
 | TB6 | O Excel continua com o período e as lojas na 2ª linha                                                                                                                                                                           |
 
 Feito em `src/components/MolduraDaTabela.tsx` e `src/hooks/use-altura-minima.ts` (cópia).
+
+## 27. Os cartões surgem conforme a tela rola (16/12/2026)
+
+Pedido do usuário: o efeito do Dashboard de Contas, e os gráficos montados aos poucos, e não todos ao abrir.
+O `use-entrada.ts` já estava no módulo, mas só os quatro números do topo eram marcados para a entrada.
+
+| #   | Regra                                                                                                                                                                                           |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AR1 | O cartão à vista quando os dados chegam entra em cascata; o que está mais abaixo surge quando a rolagem chega nele, e as marcas do gráfico crescem junto. Uma vez só: rolar de volta não repete |
+| AR2 | O gráfico só é montado a 200 px de entrar na tela. No Contas ele já nasce montado e só o efeito espera a rolagem. Até lá, fica um espaço com a altura que ele costuma ter                       |
+| AR3 | O título e os botões do cartão existem desde o começo, para a navegação pelo teclado. Aberto em tela cheia antes de surgir, o cartão aparece na hora                                            |
+| AR4 | Vale a rolagem da Visão geral no computador e a do corpo do módulo no celular                                                                                                                   |
+| AR5 | Com movimento reduzido no aparelho, nada desliza nem espera a rolagem para aparecer; a montagem continua aos poucos. Na impressão, tudo é montado                                               |
+| AR6 | As outras abas não mudam: são uma tabela que ocupa a tela                                                                                                                                       |
+
+Feito em `src/components/CartaoComExcel.tsx` e `src/hooks/use-montar-ao-rolar.ts`; o `use-entrada.ts` continua
+cópia sem alteração (padrão 16).

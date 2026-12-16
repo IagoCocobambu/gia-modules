@@ -84,6 +84,8 @@ Depois de consultar, a tela mostra a **Visão geral** do plano, de cima para bai
    feitas*). Em Desperdícios, **quem mais desperdiça num mês normal** e os **meses a conferir** (ver
    **Desperdício por loja**, na mesma seção).
 
+Os gráficos aparecem conforme você rola a tela: cada um se desenha quando chega à vista.
+
 ## Comparar com
 
 Em **Comparar com**, escolha **Ano anterior** (os mesmos meses, um ano antes) ou **Período

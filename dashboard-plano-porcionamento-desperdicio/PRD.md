@@ -355,6 +355,10 @@ Detalhe e confirmações em `docs/conceito.md` §5.
       700, 560, 460 e 360 px de altura e de volta a 900, sem piscar. A tela cheia do próprio
       `DataReport` (Comparativos e Validações) mostra 2 a 3 linhas com 390 px de altura, mas rola (SDK,
       `dashboard-plano-contas-planilha` Q-01). Celular em pé e deitado também.
+- [x] Cartões que surgem ao rolar (conceito §27; 16/12/2026, gia dev, rede, jan–dez/2026): os dois planos em
+      1440×900 e 390×844; ao abrir, 3 de 5 gráficos montados no computador e 1 ou 2 no celular, e todos
+      até o fim da rolagem. Também 1366×600, 1024×768, 1024×420, 820, 640 e 844×390, o pulo direto
+      para o fim, o teclado, a tela cheia de um cartão ainda escondido, o Excel, o movimento reduzido e o tour.
 - [ ] Na homologação: a mesma conferência de números com uma loja e com a rede.
 
 ## 8. Fora de escopo
@@ -533,3 +537,7 @@ Pedidos do usuário (conceito §26). O gráfico da aba Por índice também ganho
 
 Com menos de 4 meses, a mediana da loja passou a usar os meses do período e da comparação juntos, nos
 quatro cartões de Desperdícios que separam o mês fora da curva (conceito §20). A aba Validações não muda.
+
+### 2026-12-16 — Os cartões da Visão geral surgem ao rolar
+
+Pedido do usuário, como no Dashboard de Contas, e com os gráficos montados aos poucos (conceito §27).

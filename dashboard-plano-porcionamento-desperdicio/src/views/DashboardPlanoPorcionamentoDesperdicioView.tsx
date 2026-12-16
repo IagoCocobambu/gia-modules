@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react'
 import { BarChart3, ChefHat, ClipboardCheck, Columns3, ListOrdered, Lock } from 'lucide-react'
 import {
   EmptyState,
@@ -46,6 +46,11 @@ export function DashboardPlanoPorcionamentoDesperdicioView() {
   const replayTour = useTourReplayTrigger('dashboard-plano-porcionamento-desperdicio')
 
   const [area, setArea] = useState<HTMLDivElement | null>(null)
+  const areaRef = useRef<HTMLDivElement | null>(null)
+  const guardarArea = useCallback((el: HTMLDivElement | null) => {
+    areaRef.current = el
+    setArea(el)
+  }, [])
   const largura = useLargura(area)
   const compacto = largura < LARGURA_COMPACTA
 
@@ -168,7 +173,10 @@ export function DashboardPlanoPorcionamentoDesperdicioView() {
       {/* No celular a página tem UMA rolagem só (esta div) e a lista cresce com o conteúdo.
           No computador rola a Visão geral ou o corpo da tabela, por dentro; em tela baixa, a tabela
           para em 4 linhas e o que passar rola aqui (padrão 26, `MolduraDaTabela`). */}
-      <div ref={setArea} className="custom-scrollbar flex h-full flex-col gap-3 overflow-y-auto">
+      <div
+        ref={guardarArea}
+        className="custom-scrollbar flex h-full flex-col gap-3 overflow-y-auto"
+      >
         <FiltrosBar
           className="shrink-0"
           plano={plano}
@@ -233,6 +241,7 @@ export function DashboardPlanoPorcionamentoDesperdicioView() {
                   modo={modo}
                   onModo={setModo}
                   mapaDeLojas={mapaDeLojas}
+                  areaRef={areaRef}
                   compacto={compacto}
                   comTour
                 />

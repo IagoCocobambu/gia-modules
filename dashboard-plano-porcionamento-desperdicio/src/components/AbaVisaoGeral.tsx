@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type ReactNode } from 'react'
+import { useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { ChefHat, RefreshCw } from 'lucide-react'
 import { Button, EmptyState, SearchableSelect, SegmentedControl, Skeleton } from '@gia-cb/ui'
 import { cn } from '@gia-cb/ui/cn'
@@ -32,6 +32,7 @@ import {
 } from '../helpers'
 import { folhaDe } from '../exportar'
 import { useEntradaEmCascata } from '../hooks/use-entrada'
+import { RolagemDaVisao } from '../hooks/use-montar-ao-rolar'
 import {
   folhaDasContas,
   folhaDoAproveitamento,
@@ -155,6 +156,8 @@ interface Props {
   modo: ModoDeComparacao
   onModo: (m: ModoDeComparacao) => void
   mapaDeLojas: ReadonlyMap<number, LojaDoPlano>
+  /** O corpo do módulo: é ele que rola no celular. */
+  areaRef: RefObject<HTMLDivElement | null>
   compacto: boolean
   comTour: boolean
 }
@@ -166,12 +169,15 @@ export function AbaVisaoGeral({
   modo,
   onModo,
   mapaDeLojas,
+  areaRef,
   compacto,
   comTour,
 }: Props) {
   const raiz = useRef<HTMLDivElement>(null)
+  // Os cartões surgem, e os gráficos são montados, conforme ESTE elemento rola (conceito §27).
+  const rolagem = compacto ? areaRef : raiz
   const dados = q.data && q.data.plano === plano ? q.data : undefined
-  useEntradaEmCascata(raiz, !q.isFetching && dados !== undefined)
+  useEntradaEmCascata(rolagem, !q.isFetching && dados !== undefined)
 
   if (q.error && !q.isFetching) {
     return (
@@ -243,11 +249,13 @@ export function AbaVisaoGeral({
       )}
       data-tour={comTour ? 'dashboard-plano-porcionamento-desperdicio-visao' : undefined}
     >
-      {dados.plano === 'porcionamento' ? (
-        <VisaoPorcionamento d={dados} {...base} />
-      ) : (
-        <VisaoDesperdicio d={dados} {...base} />
-      )}
+      <RolagemDaVisao.Provider value={rolagem}>
+        {dados.plano === 'porcionamento' ? (
+          <VisaoPorcionamento d={dados} {...base} />
+        ) : (
+          <VisaoDesperdicio d={dados} {...base} />
+        )}
+      </RolagemDaVisao.Provider>
     </div>
   )
 }
@@ -766,6 +774,8 @@ function VisaoPorcionamento({
         <div className="grid grid-cols-1 gap-3 @4xl:grid-cols-2">
           <CartaoComExcel
             titulo="Aproveitamento, mês a mês"
+            atraso={160}
+            reserva={[234, 388]}
             excel={excel(`Aproveitamento ${nomeMedida} por mês`, () =>
               folhaDoAproveitamento(r, medida, nomeMedida)
             )}
@@ -803,6 +813,8 @@ function VisaoPorcionamento({
           />
           <CartaoComExcel
             titulo="Kg liberado, mês a mês"
+            atraso={220}
+            reserva={[284, 396]}
             excel={excel('Kg liberado por mês', () => folhaDoLiberado(r))}
             descricao={`Quanto foi liberado para porcionar em cada mês. O risco é o que as mesmas lojas liberaram no mês correspondente ${nomeComp}, e o % é a variação delas.`}
             compacto={compacto}
@@ -835,6 +847,8 @@ function VisaoPorcionamento({
       <Secao titulo="Composição" tourId={tour(comTour, 'composicao')}>
         <CartaoComExcel
           titulo="Rendimento por item"
+          atraso={280}
+          reserva={[324, 614]}
           excel={excel('Rendimento por item', () => folhaDoRendimento(r))}
           descricao="Em que virou o que foi liberado de cada item: porção nobre, porção secundária, subproduto ou perda. Os itens com mais Kg liberado primeiro."
           compacto={compacto}
@@ -876,6 +890,8 @@ function VisaoPorcionamento({
         <div className="grid grid-cols-1 gap-3 @4xl:grid-cols-2">
           <CartaoComExcel
             titulo="Aproveitamento real por loja"
+            atraso={340}
+            reserva={[316, 588]}
             excel={excel(
               'Aproveitamento por loja',
               () => folhaDoAproveitamentoPorLoja(r, aprov, redeAprov, nomeNoAprov),
@@ -937,6 +953,8 @@ function VisaoPorcionamento({
           />
           <CartaoComExcel
             titulo="Preço real do Kg por loja"
+            atraso={400}
+            reserva={[344, 542]}
             excel={excel(
               'Preço real do Kg por loja',
               () => [
@@ -1401,6 +1419,8 @@ function VisaoDesperdicio({
         <div className="grid grid-cols-1 gap-3 @4xl:grid-cols-2">
           <CartaoComExcel
             titulo="Desperdício mês a mês"
+            atraso={160}
+            reserva={[284, 392]}
             excel={excel('Desperdício por mês', () => folhaDoDesperdicioPorMes(r, nomeNaLista))}
             descricao={`O valor jogado fora em cada mês. O listrado são as lojas com o mês fora da curva, a conferir; o % compara com o mês correspondente ${nomeComp}, sem elas.`}
             compacto={compacto}
@@ -1418,6 +1438,8 @@ function VisaoDesperdicio({
           />
           <CartaoComExcel
             titulo="Ano a ano"
+            atraso={220}
+            reserva={[361, 620]}
             excel={excel('Ano a ano', () =>
               folhasDoAnoAAno(anoAAno, rotulosDosAnos(anoAAno), nomeDaConta, nomeNaLista)
             )}
@@ -1440,6 +1462,8 @@ function VisaoDesperdicio({
         <div className="grid grid-cols-1 gap-3 @4xl:grid-cols-2">
           <CartaoComExcel
             titulo="Desperdício por conta"
+            atraso={280}
+            reserva={[291, 398]}
             excel={excel('Desperdício por conta', () => folhaDasContas(r))}
             descricao={`O valor jogado fora em cada conta do plano.${temVariacao ? ` A variação compara com ${nomeComp === 'do ano anterior' ? 'o ano anterior, nas mesmas lojas e meses' : 'o período anterior, nas mesmas lojas'}, sem os meses fora da curva.` : ''}`}
             compacto={compacto}
@@ -1472,6 +1496,8 @@ function VisaoDesperdicio({
           />
           <CartaoComExcel
             titulo="Itens que mais pesam"
+            atraso={340}
+            reserva={[221, 249]}
             excel={excel('Itens que mais pesam', () => [
               folhaDe('Dados', [], COLUNAS_ITENS, r.itens),
             ])}
@@ -1506,6 +1532,8 @@ function VisaoDesperdicio({
       <Secao titulo="Desempenho das lojas" tourId={tour(comTour, 'lojas')}>
         <CartaoComExcel
           titulo="Desperdício por loja"
+          atraso={400}
+          reserva={[370, 558]}
           excel={excel('Desperdício por loja', () =>
             folhasDoDesperdicioPorLoja(porLoja, nomeNaLista)
           )}
