@@ -1,10 +1,12 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { ChevronRight, ChevronsDownUp, ChevronsUpDown, Search } from 'lucide-react'
-import { Button, DataReport, EmptyState, Input, type ColumnDef } from '@gia-cb/ui'
+import { Button, DataReport, EmptyState, Input, SearchableSelect, type ColumnDef } from '@gia-cb/ui'
 import { cn } from '@gia-cb/ui/cn'
 import { paraBusca } from '../comparativos'
 import { comDica, formatar } from '../titulos'
 import { ALTURA_NO_CELULAR } from '../hooks/use-altura-minima'
+import { CabecalhoDaConta } from './CabecalhoDaConta'
+import { CartaoDaTabela, type BlocoDoCartao } from './CartaoDaTabela'
 import { MolduraDaTabela } from './MolduraDaTabela'
 
 // A tabela de uma visão: cada CONTA do plano (1 PROTEÍNAS, 2 …) é uma linha que abre e fecha, com
@@ -19,6 +21,12 @@ import { MolduraDaTabela } from './MolduraDaTabela'
 // leva o nome por extenso (menu de colunas). As colunas com `grupo` ficam sob um cabeçalho de
 // grupo (ex.: “%” sobre os percentuais, o mês, a loja). Tudo à esquerda, com `tabular-nums`
 // (padrão 21).
+//
+// ── NO CELULAR, CARTÕES (conceito §28) ──────────────────────────────────────
+//
+// Um cartão por conta e, ao abrir a conta, um por item. Nas visões por mês ou por loja, cada linha
+// tem até 13 valores POR mês ou loja (centenas de campos): em vez de empilhar tudo, um seletor no
+// alto escolhe o mês ou a loja, e todos os cartões mostram os valores dele. O Excel leva todos.
 
 export type Formato = 'kg' | 'pct' | 'moeda' | 'qtd' | 'texto'
 
@@ -83,7 +91,12 @@ interface Props<T> {
   /** Altura cheia (computador); no celular a lista cresce com a página. */
   preencher: boolean
   tourId?: string
+  /** O que é cada grupo de colunas (Mês, Loja, Ano): o nome do seletor do celular. */
+  nomeDoGrupo?: string
 }
+
+/** Até tantos valores em grupos, o cartão mostra todos; acima, o seletor escolhe o grupo. */
+const VALORES_SEM_SELETOR = 8
 
 export function TabelaPorConta<T>({
   itens,
@@ -101,6 +114,7 @@ export function TabelaPorConta<T>({
   largura = 280,
   preencher,
   tourId,
+  nomeDoGrupo,
 }: Props<T>) {
   const [busca, setBusca] = useState('')
   const termo = paraBusca(busca)
@@ -164,6 +178,66 @@ export function TabelaPorConta<T>({
   )
   const buscando = termo !== ''
   const tudoAberto = contas.length > 0 && contas.every((c) => abertas.has(c.nome))
+
+  // Os meses, anos ou lojas que o seletor do celular oferece; sem seletor, o cartão mostra todos.
+  const grupos = useMemo(() => {
+    if (preencher || !nomeDoGrupo) return []
+    const agrupadas = colunas.filter((c) => c.grupo)
+    if (agrupadas.length <= VALORES_SEM_SELETOR) return []
+    const unicos = new Map(agrupadas.map((c) => [c.grupo!.id, c.grupo!.titulo]))
+    return unicos.size > 1 ? [...unicos].map(([value, label]) => ({ value, label })) : []
+  }, [colunas, nomeDoGrupo, preencher])
+  const [grupoEscolhido, setGrupoEscolhido] = useState<string | null>(null)
+  // Sem escolha (ou com a escolha fora da consulta nova): o último mês, a primeira loja.
+  const grupo =
+    grupos.find((g) => g.value === grupoEscolhido) ??
+    (nomeDoGrupo === 'Loja' ? grupos[0] : grupos[grupos.length - 1])
+
+  const cartao = (l: Linha<T>) => {
+    const blocos: BlocoDoCartao[] = []
+    for (const c of colunas) {
+      if (c.grupo && grupo && c.grupo.id !== grupo.value) continue
+      // Na conta, o que não se soma fica de fora (na tabela é “—”).
+      if (l.tipo === 'conta' && (c.soNoItem || c.item(l.dado) === null)) continue
+      const id = c.grupo?.id ?? 'geral'
+      let b = blocos.find((x) => x.id === id)
+      if (!b) blocos.push((b = { id, titulo: c.grupo?.titulo, campos: [] }))
+      b.campos.push({ id: c.id, rotulo: c.titulo, valor: formatar(c.formato, c.item(l.dado)) })
+    }
+    // O mês ou a loja sem lançamento: uma frase, e não uma grade de traços.
+    const semValor =
+      !!grupo &&
+      colunas.every((c) => c.grupo?.id !== grupo.value || (c.item(l.dado) ?? null) === null)
+    const visiveis = semValor ? [] : blocos
+    const vazio = grupo ? `Sem lançamento em ${grupo.label}.` : undefined
+    if (l.tipo === 'conta')
+      return (
+        <div className={cn('-m-3 p-3', l.aberta && 'bg-muted')}>
+          <CartaoDaTabela
+            cabecalho={
+              <CabecalhoDaConta
+                nome={l.conta}
+                itens={l.itens}
+                aberta={l.aberta}
+                travada={buscando}
+                onAlternar={() => alternar(l.conta)}
+              />
+            }
+            blocos={visiveis}
+            vazio={vazio}
+          />
+        </div>
+      )
+    return (
+      <div className="border-l-2 border-primary/40 pl-3">
+        <CartaoDaTabela
+          cabecalho={<p className="text-sm font-semibold text-foreground">{nomeDe(l.dado)}</p>}
+          blocos={visiveis}
+          vazio={semValor ? vazio : undefined}
+        />
+      </div>
+    )
+  }
 
   const columns = useMemo<ColumnDef<Linha<T>, unknown>[]>(() => {
     const valor = (c: Coluna<T>, l: Linha<T>) =>
@@ -258,7 +332,8 @@ export function TabelaPorConta<T>({
   return (
     <MolduraDaTabela preencher={preencher}>
       <DataReport<Linha<T>>
-        columns={columns}
+        // No celular só o nome: a tabela fica escondida e os valores estão nos cartões.
+        columns={preencher ? columns : columns.slice(0, 1)}
         data={linhas}
         loading={carregando}
         title={titulo}
@@ -274,13 +349,19 @@ export function TabelaPorConta<T>({
         rowClassName={(l) =>
           l.tipo === 'conta' ? '[&>td]:!bg-muted cursor-pointer font-medium' : undefined
         }
-        onRowClick={(l) => {
-          if (l.tipo === 'conta' && !buscando) alternar(l.conta)
-        }}
+        // No celular, o alto do cartão da conta é o botão; o resto do cartão não abre nada.
+        onRowClick={
+          preencher
+            ? (l) => {
+                if (l.tipo === 'conta' && !buscando) alternar(l.conta)
+              }
+            : undefined
+        }
         dadosAoVivo
         countNoun="linhas"
         pageSize={1000}
-        mobileLayout="table"
+        mobileLayout={preencher ? 'table' : 'cards'}
+        renderCard={preencher ? undefined : cartao}
         calculadora={{
           // Shift + clique: a conta aberta não entra junto com os itens dela (sairia em dobro).
           linhaNoIntervalo: (l) => l.tipo === 'item' || !l.aberta,
@@ -288,7 +369,7 @@ export function TabelaPorConta<T>({
         fillHeight={preencher}
         maxBodyHeight={ALTURA_NO_CELULAR}
         fullscreenToggle={false}
-        columnVisibilityToggle
+        columnVisibilityToggle={preencher}
         emptyState={
           buscando && contas.length > 0 ? (
             <EmptyState
@@ -300,19 +381,35 @@ export function TabelaPorConta<T>({
           )
         }
         filters={
-          <div className="relative w-full min-w-0 sm:w-64">
-            <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-              aria-hidden
-            />
-            <Input
-              value={busca}
-              onChange={(e) => setBusca(e.target.value)}
-              placeholder="Buscar conta ou item…"
-              aria-label="Buscar conta ou item"
-              className="pl-9"
-            />
-          </div>
+          <>
+            {grupo && (
+              <div className="flex w-full min-w-0 items-center gap-2 sm:w-64">
+                <span className="shrink-0 text-xs text-muted-foreground">{nomeDoGrupo}</span>
+                <div className="min-w-0 flex-1">
+                  <SearchableSelect<string>
+                    options={grupos}
+                    value={grupo.value}
+                    onChange={setGrupoEscolhido}
+                    searchPlaceholder={`Buscar ${nomeDoGrupo?.toLowerCase()}…`}
+                    triggerProps={{ 'aria-label': `${nomeDoGrupo} dos cartões` }}
+                  />
+                </div>
+              </div>
+            )}
+            <div className="relative w-full min-w-0 sm:w-64">
+              <Search
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                aria-hidden
+              />
+              <Input
+                value={busca}
+                onChange={(e) => setBusca(e.target.value)}
+                placeholder="Buscar conta ou item…"
+                aria-label="Buscar conta ou item"
+                className="pl-9"
+              />
+            </div>
+          </>
         }
         actions={
           <>

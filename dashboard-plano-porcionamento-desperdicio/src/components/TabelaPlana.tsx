@@ -4,6 +4,7 @@ import { exportarAba } from '../exportar'
 import { MODULO_ID } from '../helpers'
 import { ALTURA_NO_CELULAR } from '../hooks/use-altura-minima'
 import { comDica, formatar } from '../titulos'
+import { CartaoDaTabela } from './CartaoDaTabela'
 import { MolduraDaTabela } from './MolduraDaTabela'
 import type { Coluna } from './TabelaPorConta'
 
@@ -85,6 +86,29 @@ export function TabelaPlana<T>({
         enableSorting
         globalSearch
         searchPlaceholder={busca}
+        // No celular: a 1ª coluna é o nome do cartão e as outras, os valores (conceito §28).
+        renderCard={(l, { columnVisible }) => (
+          <CartaoDaTabela
+            cabecalho={
+              <p className="text-sm font-semibold text-foreground">
+                {formatar(colunas[0].formato, colunas[0].item(l))}
+              </p>
+            }
+            blocos={[
+              {
+                id: 'valores',
+                campos: colunas
+                  .slice(1)
+                  .filter((c) => columnVisible(c.id))
+                  .map((c) => ({
+                    id: c.id,
+                    rotulo: c.titulo,
+                    valor: formatar(c.formato, c.item(l)),
+                  })),
+              },
+            ]}
+          />
+        )}
         calculadora
         fillHeight={preencher}
         maxBodyHeight={ALTURA_NO_CELULAR}

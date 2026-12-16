@@ -33,6 +33,7 @@ import {
   resumosDasColunas,
   TITULO_SUB,
   tomDaCelula,
+  type Base,
   type Celula,
   type ColunaDaComparacao,
   type ColunasPor,
@@ -51,6 +52,7 @@ import { useComHover } from '../hooks/use-com-hover'
 import { useJanelaDeColunas } from '../hooks/use-janela-de-colunas'
 import { recortar, somaDeLarguras } from '../janela-de-colunas'
 import type { Consulta, LojaDoPlano, Plano } from '../types'
+import { CabecalhoDaConta } from './CabecalhoDaConta'
 import { CartoesDoComparativo } from './CartoesDoComparativo'
 import { Dica } from './Dica'
 import { DicaDaGrade } from './DicaDaGrade'
@@ -73,10 +75,11 @@ import type { Coluna } from './TabelaPorConta'
 // uma dica só. Em tela de toque ela não é montada (padrão 2): os títulos e a FAQ explicam os
 // números.
 //
-// ── NO CELULAR, A TABELA ────────────────────────────────────────────────────
+// ── NO CELULAR, CARTÕES (conceito §28, pedido do usuário em 16/12/2026) ─────
 //
-// O dado é uma matriz (itens × lojas): o cartão por linha do `DataReport` teria centenas de
-// campos. `mobileLayout="table"` mantém a grade com rolagem lateral e o nome fixo à esquerda.
+// Um cartão por linha do plano (o total, cada conta e, ao abrir a conta, os itens): as três
+// referências e as colunas com o maior Ganho R$ primeiro. O dado é uma matriz (itens × lojas) e
+// todas as lojas em todo cartão dariam centenas de campos: ficam 3 à vista e o resto no botão.
 
 interface OpcaoComDica<T> {
   value: T
@@ -138,6 +141,14 @@ const NOME_COLUNAS: Record<ColunasPor, string> = {
   regiao: 'região',
   estado: 'estado',
 }
+const PLURAL_COLUNAS: Record<ColunasPor, string> = {
+  loja: 'lojas',
+  regiao: 'regiões',
+  estado: 'estados',
+}
+/** No cartão do celular: até 5 colunas, todas à vista; acima, as 3 de maior Ganho R$. */
+const COLUNAS_SEM_DOBRAR = 5
+const COLUNAS_NO_CARTAO = 3
 
 const SUBS: Record<Mostrar, Sub[]> = {
   tudo: ['base', 'valor', 'delta'],
@@ -291,6 +302,155 @@ function CelulaDaColuna({
     >
       {pequeno ? '' : comSinal(c.ganho!)}
     </span>
+  )
+}
+
+/** O cartão do celular: uma linha do plano, com as referências e as colunas da comparação. */
+function CartaoDaLinha({
+  base,
+  plano,
+  linha,
+  colunas,
+  por,
+  refs,
+  referencia,
+  subs,
+  travada,
+  onAlternar,
+}: {
+  base: Base
+  plano: Plano
+  linha: LinhaDoPlano
+  colunas: ColunaDaComparacao[]
+  por: ColunasPor
+  refs: Referencias | undefined
+  referencia: Referencia
+  subs: Sub[]
+  travada: boolean
+  onAlternar: () => void
+}) {
+  const [todas, setTodas] = useState(false)
+  const ref = refs?.[referencia] ?? null
+  // O maior Ganho R$ primeiro, como no resumo das colunas; sem Ganho (⚠ ou sem referência), no fim.
+  const celulas = useMemo(
+    () =>
+      colunas
+        .flatMap((coluna) => {
+          const c = celulaDaLinha(base, linha.id, coluna, ref)
+          return c ? [{ coluna, c }] : []
+        })
+        .sort(
+          (a, b) => (b.c.ganho ?? -Infinity) - (a.c.ganho ?? -Infinity) || b.c.base - a.c.base || 0
+        ),
+    [base, linha.id, colunas, ref]
+  )
+  const dobrar = celulas.length > COLUNAS_SEM_DOBRAR
+  const visiveis = dobrar && !todas ? celulas.slice(0, COLUNAS_NO_CARTAO) : celulas
+  const umValor = subs.length === 1
+  return (
+    <div
+      className={cn(
+        'flex min-w-0 flex-col gap-2',
+        linha.tipo === 'total' && '-m-3 bg-primary/10 p-3',
+        linha.tipo === 'conta' && '-m-3 p-3',
+        linha.tipo === 'conta' && linha.aberto && 'bg-muted',
+        linha.tipo === 'item' && 'border-l-2 border-primary/40 pl-3'
+      )}
+    >
+      {linha.tipo === 'conta' ? (
+        <CabecalhoDaConta
+          nome={linha.nome}
+          itens={linha.itens}
+          aberta={linha.aberto}
+          travada={travada}
+          onAlternar={onAlternar}
+        />
+      ) : (
+        <p className="text-sm font-semibold text-foreground">{linha.nome}</p>
+      )}
+      <dl className="grid grid-cols-3 gap-2">
+        {(['media', 'melhor', 'pior'] as const).map((k) => (
+          <div key={k} className="min-w-0">
+            <dt className="text-[11px] leading-tight text-muted-foreground">
+              {k === 'media' ? 'Média' : k === 'melhor' ? 'Melhor' : 'Pior'}
+            </dt>
+            <dd
+              className={cn(
+                'whitespace-nowrap text-sm font-medium tabular-nums',
+                k === referencia ? 'text-primary' : 'text-foreground'
+              )}
+            >
+              {fmtValor(plano, refs?.[k] ?? null)}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <ul className="flex flex-col">
+        {visiveis.map(({ coluna, c }) => (
+          <li
+            key={coluna.id}
+            className={cn(
+              'min-w-0 border-t border-border py-1.5 text-sm',
+              umValor && 'grid grid-cols-[minmax(0,1fr)_7.5rem] items-center gap-2'
+            )}
+          >
+            <p className="min-w-0 truncate text-foreground">
+              {coluna.nome}
+              {coluna.lojas.length > 1 && (
+                <span className="text-xs text-muted-foreground">
+                  {' '}
+                  · {coluna.lojas.length} lojas
+                </span>
+              )}
+            </p>
+            <div className={cn(!umValor && 'grid grid-cols-[1fr_1fr_1.35fr] gap-2 pt-0.5')}>
+              {subs.map((sub) => (
+                <div key={sub} className="min-w-0">
+                  {!umValor && (
+                    <p className="text-[11px] leading-tight text-muted-foreground">
+                      {TITULO_SUB[plano][sub]}
+                    </p>
+                  )}
+                  {sub === 'ganho' && c.ganho !== null && Math.abs(c.ganho) < GANHO_MINIMO ? (
+                    <span className="text-xs text-muted-foreground">menos de R$ 500</span>
+                  ) : (
+                    <CelulaDaColuna plano={plano} c={c} sub={sub} dica="" />
+                  )}
+                </div>
+              ))}
+            </div>
+          </li>
+        ))}
+      </ul>
+      {dobrar && (
+        <Button
+          variant="ghost"
+          // Com todas abertas, o botão fica preso embaixo: são até 90 lojas para rolar.
+          className={cn(
+            'h-11 gap-1.5 px-2 text-xs',
+            todas
+              ? 'sticky bottom-0 w-full justify-start rounded-none border-t border-border bg-surface'
+              : '-mx-2 w-fit'
+          )}
+          aria-expanded={todas}
+          onClick={(e) => {
+            e.stopPropagation()
+            setTodas(!todas)
+          }}
+        >
+          <ChevronDown
+            className={cn(
+              'h-4 w-4 transition-transform duration-fast ease-default',
+              todas && 'rotate-180'
+            )}
+            aria-hidden
+          />
+          {todas
+            ? `Ver só ${por === 'estado' ? 'os' : 'as'} ${COLUNAS_NO_CARTAO} de maior Ganho R$`
+            : `Ver ${por === 'estado' ? 'os' : 'as'} ${celulas.length} ${PLURAL_COLUNAS[por]}`}
+        </Button>
+      )}
+    </div>
   )
 }
 
@@ -808,7 +968,13 @@ export function AbaComparativos({ consulta, plano, mapaDeLojas, compacto, comTou
     <DataReport<LinhaDoPlano>
       title="Comparativo do plano"
       titleExtra={comHover ? legenda : undefined}
-      columns={columns}
+      subtitle={
+        compacto && colunas.length > 1
+          ? `Em cada cartão, ${por === 'estado' ? 'os' : 'as'} ${PLURAL_COLUNAS[por]} de maior Ganho R$ primeiro`
+          : undefined
+      }
+      // No celular só o nome: a tabela fica escondida e os valores estão nos cartões.
+      columns={compacto ? columns.slice(0, 1) : columns}
       data={linhas}
       loading={carregando}
       getRowId={(l) => l.id}
@@ -824,10 +990,33 @@ export function AbaComparativos({ consulta, plano, mapaDeLojas, compacto, comTou
             ? '[&>td]:!bg-muted cursor-pointer font-medium'
             : undefined
       }
-      onRowClick={(l) => {
-        if (l.tipo === 'conta') alternar(l.id)
-      }}
-      mobileLayout="table"
+      // No celular, o alto do cartão da conta é o botão; o resto do cartão não abre nada.
+      onRowClick={
+        compacto
+          ? undefined
+          : (l) => {
+              if (l.tipo === 'conta') alternar(l.id)
+            }
+      }
+      mobileLayout={compacto ? 'cards' : 'table'}
+      renderCard={
+        compacto && base
+          ? (l) => (
+              <CartaoDaLinha
+                base={base}
+                plano={plano}
+                linha={l}
+                colunas={colunas}
+                por={por}
+                refs={refs.get(l.id)}
+                referencia={referenciaExibida}
+                subs={subs}
+                travada={buscando}
+                onAlternar={() => alternar(l.id)}
+              />
+            )
+          : undefined
+      }
       dadosAoVivo
       calculadora={{
         rotulo: 'Comparativo do plano',

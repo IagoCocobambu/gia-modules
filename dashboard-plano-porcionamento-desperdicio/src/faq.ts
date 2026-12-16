@@ -142,7 +142,8 @@ pesos ficam embaixo da faixa, com **Sec.** para secundário e **Sub.** para subp
 Nas tabelas da tela cheia, cada **conta** do plano (1 PROTEÍNAS, 2 CALDAS…) é uma linha que abre e
 fecha, com os **itens** dela dentro. As contas começam fechadas: clique na linha (ou na seta) para
 abrir uma, ou em **Abrir todas** para ver todos os itens. A coluna Conta / item fica parada quando
-você rola para o lado, e a conta aberta fica no alto enquanto os itens dela rolam.
+você rola para o lado, e a conta aberta fica no alto enquanto os itens dela rolam. No celular não há
+tabela: cada conta e cada item é um **cartão** (veja **No celular**).
 
 A linha da conta mostra a **conta inteira**, mesmo durante uma busca:
 
@@ -322,7 +323,7 @@ um lançamento errado, e o cartão avisa. Num período com mais de 12 meses, val
 Uma linha para cada conta do plano, da que mais pesa para a que menos pesa:
 
 - **Conta** — ${TEXTO_CONTA.conta}
-- **A linha dos meses** — ${TEXTO_CONTA.meses} No celular e em tela estreita, ela não aparece.
+- **A linha dos meses** — ${TEXTO_CONTA.meses} No celular, fica ao lado do nome da conta.
 - **Valor** — ${TEXTO_CONTA.valor}
 - **%** — ${TEXTO_CONTA.parte}
 - **A variação** (**vs. 2025**, por exemplo) — ${TEXTO_CONTA.variacao} São as mesmas lojas do
@@ -340,7 +341,7 @@ O cartão tem duas listas, com páginas. No celular, uma fica embaixo da outra.
 **Quem mais desperdiça num mês normal**, da que mais joga fora para a que menos joga:
 
 - **Loja** — ${TEXTO_LOJA.loja}
-- **A linha dos meses** — ${TEXTO_LOJA.meses} Sai quando o espaço é pouco, como no celular.
+- **A linha dos meses** — ${TEXTO_LOJA.meses} No celular, fica ao lado do nome da loja.
 - **Por mês** — ${TEXTO_LOJA.valor}
 - **× média** — ${TEXTO_LOJA.vezes}
 - **A variação** (**vs. 2025**, por exemplo) — ${TEXTO_LOJA.variacao} Precisa de 4 meses em comum
@@ -637,12 +638,24 @@ uma nova consulta. Se faltar algo (nenhuma loja marcada), a barra fica aberta.
 
 No celular não aparecem as dicas dos números, dos títulos e dos botões: a explicação de cada
 número está em **Os números do topo** e a de cada coluna em **O que é cada coluna**, acima. Os
-cartões ficam um embaixo do outro e a tela rola inteira (com o aparelho deitado também); na tela cheia, a tabela rola para o
-lado e a coluna do item fica fixa.
+cartões ficam um embaixo do outro e a tela rola inteira (com o aparelho deitado também).
 
-Na aba **Comparativos**, os controles viram seletores, dois por linha, e a grade continua uma
-tabela (a coluna da conta fica fixa e as lojas rolam para o lado). As colunas e as réguas estão
-explicadas em **A aba Comparativos**.
+## Cartões no lugar das tabelas
+
+Com o celular em pé, nenhuma tabela precisa rolar para o lado: cada linha vira um **cartão**, com o
+nome de cada número em cima dele.
+
+Na **tela cheia** de um cartão da Visão geral, toque no nome da **conta** para ver os cartões dos
+itens dela. Quando a tabela tem muitos meses ou lojas, um seletor no alto (**Mês** ou **Loja**)
+escolhe qual deles os cartões mostram: começa no último mês, ou na primeira loja. **Ver mais** abre
+os outros números do cartão. O **Exportar** leva todos os meses e todas as lojas, não só os escolhidos.
+Com o aparelho deitado, se a tela for larga o bastante, a tabela volta.
+
+Na aba **Comparativos**, os controles viram seletores, dois por linha. Há um cartão para o total, um
+para cada conta e, tocando no nome da conta, um para cada item. Ele mostra a **Média**, a **Melhor**
+e a **Pior** e, embaixo, as lojas (ou regiões, estados) com o **maior Ganho R$ primeiro**. Com mais
+de cinco, aparecem três, e **Ver as N lojas** abre todas. Os números e as réguas estão explicados em
+**A aba Comparativos**.
 
 Na aba **Por índice**, cada linha vira um **cartão** com os índices um embaixo do outro. Os
 controles ficam em **Ajustes**, com **Ordenar por** e **Primeiro** (o maior ou o menor) no lugar

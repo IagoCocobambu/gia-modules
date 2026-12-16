@@ -59,7 +59,7 @@ caminho e torna os números confiáveis.
   motivo.
 - Item sem Kg liberado num mês: o % fica “—” (não há divisão por zero).
 - Lançamentos fora da curva (mar/2025 com R$ 3,28 mi de desperdício): aparecem como vêm (§10).
-- Celular: filtros empilhados que recolhem ao consultar; tabela rola para o lado.
+- Celular: filtros empilhados que recolhem ao consultar; toda tabela vira cartões (conceito §28).
 
 ## 3. Requisitos funcionais (obrigatório)
 
@@ -359,6 +359,10 @@ Detalhe e confirmações em `docs/conceito.md` §5.
       1440×900 e 390×844; ao abrir, 3 de 5 gráficos montados no computador e 1 ou 2 no celular, e todos
       até o fim da rolagem. Também 1366×600, 1024×768, 1024×420, 820, 640 e 844×390, o pulo direto
       para o fim, o teclado, a tela cheia de um cartão ainda escondido, o Excel, o movimento reduzido e o tour.
+- [x] Celular sem tabela (conceito §28; 16/12/2026, gia dev, rede, jan–dez/2026): em 390×844, claro e
+      escuro, nenhuma tabela à vista nos dois planos: Visão geral, as 10 telas cheias, Comparativos (Tudo,
+      Ganho R$, por região, busca, tudo aberto), Por índice e Validações. Sem rolagem lateral em 390, 640,
+      768, 844, 1024 e 1440 px. No computador, as mesmas tabelas de antes.
 - [ ] Na homologação: a mesma conferência de números com uma loja e com a rede.
 
 ## 8. Fora de escopo
@@ -541,3 +545,7 @@ quatro cartões de Desperdícios que separam o mês fora da curva (conceito §20
 ### 2026-12-16 — Os cartões da Visão geral surgem ao rolar
 
 Pedido do usuário, como no Dashboard de Contas, e com os gráficos montados aos poucos (conceito §27).
+
+### 2026-12-16 — No celular, cartões no lugar das tabelas
+
+Pedido do usuário: Comparativos, tabelas da tela cheia e as listas por conta e por loja (conceito §28).

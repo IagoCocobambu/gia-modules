@@ -46,6 +46,7 @@ import type {
   VisaoDesperdicio,
   VisaoPorcionamento,
 } from '../types'
+import { CartaoDaTabela } from './CartaoDaTabela'
 import { MensagemErro } from './MensagemErro'
 import { MolduraDaTabela } from './MolduraDaTabela'
 import { TabelaPorConta, type Coluna } from './TabelaPorConta'
@@ -68,6 +69,14 @@ type Props = {
 // Fora do componente, para a tabela não refazer as linhas a cada desenho.
 const contaDe = (i: { conta: string }) => i.conta
 const nomeDe = (i: { item: string }) => i.item
+
+/** O que cada grupo de colunas é, para o seletor do celular (o Consolidado não tem seletor). */
+const NOME_DO_GRUPO: Partial<Record<VisaoPorcionamento | VisaoDesperdicio, string>> = {
+  individual: 'Mês',
+  comparativo: 'Loja',
+  anos: 'Ano',
+  lojas: 'Loja',
+}
 
 /** Uma linha do BD Porcionamento (lista plana, sem árvore). */
 interface LinhaBase extends LinhaPorcionamento {
@@ -239,7 +248,8 @@ export function TabelaDaVisao(props: Props) {
           searchPlaceholder="Buscar loja, conta ou item…"
           countNoun="linhas"
           pageSize={100}
-          mobileLayout="table"
+          mobileLayout={preencher ? 'table' : 'cards'}
+          renderCard={preencher ? undefined : cartaoDaBase}
           calculadora
           fillHeight={preencher}
           maxBodyHeight={ALTURA_NO_CELULAR}
@@ -281,6 +291,7 @@ export function TabelaDaVisao(props: Props) {
         vazio={semDado}
         onExportar={(itens) => exportar(itens, colunasPorc)}
         preencher={preencher}
+        nomeDoGrupo={NOME_DO_GRUPO[visao]}
       />
     )
   }
@@ -298,6 +309,7 @@ export function TabelaDaVisao(props: Props) {
       vazio={semDado}
       onExportar={(itens) => exportar(itens, colunasDesp)}
       preencher={preencher}
+      nomeDoGrupo={NOME_DO_GRUPO[visao]}
       largura={320}
     />
   )
@@ -361,6 +373,30 @@ const COLUNAS_BASE_EXCEL: Coluna<LinhaBase>[] = [
     item: (l) => precoReal(l),
   },
 ]
+
+/** No celular, um cartão por lançamento. O Atributo é o mesmo em todas as linhas: sai. */
+const cartaoDaBase = (l: LinhaBase) => (
+  <CartaoDaTabela
+    cabecalho={
+      <div className="min-w-0">
+        <p className="text-sm font-semibold text-foreground">{l.item}</p>
+        <p className="text-xs text-muted-foreground">
+          {l.nomeLoja} · {mesCurto(l.mes ?? 0)} · {l.conta}
+        </p>
+      </div>
+    }
+    blocos={[
+      {
+        id: 'valores',
+        campos: COLUNAS_BASE_EXCEL.filter((c) => c.id !== 'atributo').map((c) => ({
+          id: c.id,
+          rotulo: c.nome,
+          valor: formatar(c.formato, c.item(l)),
+        })),
+      },
+    ]}
+  />
+)
 
 const CALCULADORA_BASE = {
   pct: 'percentual',

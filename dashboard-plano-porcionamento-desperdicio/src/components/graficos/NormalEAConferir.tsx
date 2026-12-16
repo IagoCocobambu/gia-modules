@@ -16,6 +16,9 @@ import { paginar } from './paginar'
 // A linha dos meses começa no ZERO, tem escala própria em cada loja e PARA no mês fora da curva e no
 // mês sem plano: mostra o andamento da loja, e não compara uma loja com a outra (para isso, o valor
 // está escrito ao lado).
+//
+// No celular não são tabelas (conceito §28, pedido do usuário em 16/12/2026): cada loja e cada mês
+// é um bloco, com o nome em cima e os valores, com o nome de cada um, embaixo.
 
 interface Detalhe {
   rotulo: string
@@ -69,6 +72,7 @@ interface Props {
 const LARGURA = 120
 const ALTURA = 22
 const ALTURA_DA_LINHA = 'h-9'
+const ALTURA_DO_BLOCO = 'h-[4.25rem]'
 
 export function NormalEAConferir({
   lojas,
@@ -108,6 +112,25 @@ export function NormalEAConferir({
               {temVariacao && <Titulo {...colunas.variacao} />}
             </>
           }
+          bloco={(l) => (
+            <Bloco
+              rotulo={l.rotulo}
+              aoLado={
+                temMeses && (
+                  <div className="w-24 shrink-0">
+                    <LinhaDosMeses valores={l.porMes} />
+                  </div>
+                )
+              }
+              valores={[
+                { titulo: colunas.valor.titulo, valor: l.valor, classe: 'font-semibold' },
+                ...(temVezes ? [{ titulo: colunas.vezes.titulo, valor: l.vezes ?? '—' }] : []),
+                ...(temVariacao
+                  ? [{ titulo: colunas.variacao.titulo, valor: <Variacao valor={l.variacao} /> }]
+                  : []),
+              ]}
+            />
+          )}
           celulas={(l) => (
             <>
               {temMeses && (
@@ -147,6 +170,20 @@ export function NormalEAConferir({
               <Titulo {...colunas.passou} />
             </>
           }
+          bloco={(m) => (
+            <Bloco
+              rotulo={m.rotulo}
+              valores={[
+                { titulo: colunas.mes.titulo, valor: m.mes },
+                {
+                  titulo: colunas.valorDoMes.titulo,
+                  valor: m.valor,
+                  classe: 'font-semibold text-warning',
+                },
+                { titulo: colunas.passou.titulo, valor: m.vezes },
+              ]}
+            />
+          )}
           celulas={(m) => (
             <>
               <td className="text-muted-foreground">{m.mes}</td>
@@ -173,6 +210,36 @@ function Titulo({ titulo, dica, className }: Coluna & { className?: string }) {
   )
 }
 
+/** Uma linha da lista, no celular. */
+function Bloco({
+  rotulo,
+  aoLado,
+  valores,
+}: {
+  rotulo: string
+  aoLado?: ReactNode
+  valores: Array<{ titulo: string; valor: ReactNode; classe?: string }>
+}) {
+  return (
+    <>
+      <div className="flex min-w-0 items-center gap-3">
+        <p className="min-w-0 flex-1 truncate text-[13px] font-semibold text-foreground">
+          {rotulo}
+        </p>
+        {aoLado}
+      </div>
+      <dl className="grid grid-cols-3 gap-x-2 pt-0.5 text-xs tabular-nums">
+        {valores.map((v) => (
+          <div key={v.titulo} className="min-w-0">
+            <dt className="truncate text-[11px] text-muted-foreground">{v.titulo}</dt>
+            <dd className={cn('text-foreground', v.classe)}>{v.valor}</dd>
+          </div>
+        ))}
+      </dl>
+    </>
+  )
+}
+
 function Lista<T extends { chave: string; rotulo: string; detalhes: Detalhe[]; nota?: string }>({
   titulo,
   itens,
@@ -181,6 +248,7 @@ function Lista<T extends { chave: string; rotulo: string; detalhes: Detalhe[]; n
   vazio,
   larguras,
   cabecalho,
+  bloco,
   celulas,
 }: {
   titulo: string
@@ -190,6 +258,8 @@ function Lista<T extends { chave: string; rotulo: string; detalhes: Detalhe[]; n
   vazio?: string
   larguras: ReactNode
   cabecalho: ReactNode
+  /** O conteúdo do bloco, no celular. */
+  bloco: (item: T) => ReactNode
   celulas: (item: T) => ReactNode
 }) {
   const [estado, setEstado] = useState({ lista: itens, pagina: 0 })
@@ -202,7 +272,22 @@ function Lista<T extends { chave: string; rotulo: string; detalhes: Detalhe[]; n
         <p className="py-2 text-xs text-muted-foreground">{vazio}</p>
       ) : (
         <div className="relative" onPointerLeave={() => setDica(null)}>
-          <table className="w-full table-fixed border-collapse text-left text-xs tabular-nums">
+          <ul className="flex flex-col @md:hidden">
+            {visiveis.map((i) => (
+              <li
+                key={i.chave}
+                className={cn(ALTURA_DO_BLOCO, 'border-t border-border py-1.5 first:border-t-0')}
+              >
+                {bloco(i)}
+              </li>
+            ))}
+            {/* Blocos vazios na última página: os botões não pulam de lugar ao paginar. */}
+            {totalDePaginas > 1 &&
+              Array.from({ length: porPagina - visiveis.length }, (_, k) => (
+                <li key={`vazio-${k}`} aria-hidden className={ALTURA_DO_BLOCO} />
+              ))}
+          </ul>
+          <table className="hidden w-full table-fixed @md:table border-collapse text-left text-xs tabular-nums">
             <colgroup>{larguras}</colgroup>
             <thead onPointerEnter={() => setDica(null)}>
               <tr className="align-bottom text-muted-foreground [&>th]:whitespace-nowrap [&>th]:pb-1 [&>th]:pr-2 [&>th]:font-medium">

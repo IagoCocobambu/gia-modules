@@ -1463,7 +1463,7 @@ function VisaoDesperdicio({
           <CartaoComExcel
             titulo="Desperdício por conta"
             atraso={280}
-            reserva={[291, 398]}
+            reserva={[291, 696]}
             excel={excel('Desperdício por conta', () => folhaDasContas(r))}
             descricao={`O valor jogado fora em cada conta do plano.${temVariacao ? ` A variação compara com ${nomeComp === 'do ano anterior' ? 'o ano anterior, nas mesmas lojas e meses' : 'o período anterior, nas mesmas lojas'}, sem os meses fora da curva.` : ''}`}
             compacto={compacto}
@@ -1533,7 +1533,7 @@ function VisaoDesperdicio({
         <CartaoComExcel
           titulo="Desperdício por loja"
           atraso={400}
-          reserva={[370, 558]}
+          reserva={[370, 822]}
           excel={excel('Desperdício por loja', () =>
             folhasDoDesperdicioPorLoja(porLoja, nomeNaLista)
           )}
