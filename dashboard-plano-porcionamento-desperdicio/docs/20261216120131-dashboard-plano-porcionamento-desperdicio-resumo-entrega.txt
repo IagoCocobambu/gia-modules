@@ -1,0 +1,63 @@
+Dashboards de Porcionamento e Desperdícios 0.1.0 - revisão SDK 0.1.0-alpha.77 e primeira entrega - 16/12/2026
+
+Entrega
+- Módulo: dashboard-plano-porcionamento-desperdicio ("Dashboards de Porcionamento e Desperdícios")
+- Versão: 0.1.0 (primeira entrega)
+- Pacote: modules-dashboard-plano-porcionamento-desperdicio-0.1.0.tgz (273,9 kB, 83 arquivos, sem .env nem segredos)
+- Menu: Dashboards › Planos › Dashboards de Porcionamento e Desperdícios
+- Permissões: dashboard-plano-porcionamento-desperdicio.ler, .ler-rede e .exportar (as três são novas; a .exportar é reservada e não libera nada)
+- Validação SDK: gia validate 56/56 no empacotamento, 0 erros, 0 avisos (ESLint do host e tsc sem erros)
+- SDK: @gia-cb 0.1.0-alpha.77, fixada nos quatro pacotes (a mesma dos módulos mais recentes)
+- Tipo: só leitura (DW, schemas plano_porcionamento e plano_desperdicio)
+
+Incongruências encontradas e corrigidas
+1. A descrição do package.json era a do modelo do scaffold ("exemplo de consumo de API externa") → descreve o módulo: planos de porcionamento e de desperdícios no DW, só leitura. Fonte: packaging.md, conteúdo do pacote.
+2. O CHANGELOG.md não ia no pacote → incluído no "files" do package.json. Fonte: packaging.md (árvore do pacote) e delivery-checklists.md (CHANGELOG com entrada da versão).
+3. Um comentário do handler lojas citava a chamada do modo de leitura do SDK, e o gia pack o contou como uso: o gia install mostraria "lê fora do escopo em 1 handler", quando são seis e nenhum usa esse modo → comentário reescrito; o aviso completo fica no INTEGRATION.md, seção 4. Fonte: AGENTS.md padrão 24.
+4. O INTEGRATION.md dizia na seção 2 que o nome e a região das lojas fora do acesso vêm da RPC empresas_da_rede e, na seção 4, que o módulo não depende dela → seção 4 explica o que a RPC completa e o que aparece sem ela. Fonte: AGENTS.md padrão 24.
+5. O questionamento Q-03 do acompanhamento-consumo (leitura da rede por Empresa) aparecia como aberto, e foi respondido em 14/12/2026 (a solução virá do SDK, sem data) → atualizado no INTEGRATION.md, no PRD.md, no conceito e nos comentários dos seis handlers. Fonte: AGENTS.md padrão 23.
+6. O contorno do Checkbox (Q-05 do dashboard-plano-adega) não estava na lista de questionamentos → incluído no INTEGRATION.md, no PRD.md e no conceito. Fonte: AGENTS.md padrão 23.
+7. O PRD.md citava só três dos seis handlers e tinha a data anterior → lista completa e data de hoje. Fonte: coerência interna.
+8. O CHANGELOG.md descrevia a tabela com Conta e Item em duas colunas, e a tela tem a conta que abre e fecha → texto corrigido. Fonte: coerência interna.
+9. A FAQ da aba Comparativos citava três abas e esquecia a Validações → as quatro abas. Fonte: coerência interna (a FAQ descreve a tela de hoje).
+10. A lista de casos da Validações no celular usava bg-muted/50 como fundo → bg-muted, o tom do tema (o cinza fica um pouco mais marcado). Fonte: conventions.md §7.
+
+Conferido e já de acordo
+- Versão 0.1.0 igual no package.json, no lock, no src/module.ts, no INTEGRATION.md e no CHANGELOG.md; SDK fixada sem ^: AGENTS.md padrão 15.
+- Handlers: permissão antes de tudo, loja fora do acesso recusada com 403, corpo validado com 422, tempo limite de 30 s, erro técnico só no log com o prefixo do módulo: dados-externos.md; AGENTS.md padrão 14.
+- Só as Empresas do grupo Coco Bambu, porque a loja é casada pelo número do nome: api-reference.md, "Mais de uma rede".
+- Componentes copiados sem alteração; o derivado tem outro nome: AGENTS.md padrão 16.
+- Dica em todas as colunas e os mesmos textos na FAQ: AGENTS.md padrão 25.
+- Tudo alinhado à esquerda, custom-scrollbar nas áreas que rolam, 4 linhas à vista em tela baixa, cartões e ícones no celular: AGENTS.md padrões 21, 22, 26 e 27.
+- FAQ e tour sem citar o sistema anterior: AGENTS.md padrão 4.
+- Exportar e Baixar os dados em Excel pela .ler: AGENTS.md padrão 20.
+- Não se aplicam (módulo só de leitura, sem tabela própria): migrations, trava de teste e padrões de gravação (12 e 13).
+- Fontes lidas: docs do @gia-cb 0.1.0-alpha.77 (conventions.md, delivery-checklists.md, packaging.md, commands.md e as partes da api-reference.md e da dados-externos.md que o módulo usa), AGENTS.md da raiz (padrões 1 a 27) e do módulo.
+
+Não corrigido (decisão ou fora do escopo)
+- Quatro arquivos com mais de 800 linhas (conventions.md §13): AbaVisaoGeral (1.580), AbaPorIndice (1.159), AbaComparativos (1.125) e AbaValidacoes (825) - refatoração grande, sem efeito na tela; fica para uma próxima versão. Os outros dashboards de plano têm o mesmo caso.
+- Desperdício por conta e Desperdício por loja continuam como tabela entre cerca de 480 e 768 px de largura (padrão 27) - decisão do usuário em 16/12/2026.
+- Abas em cima da área de conteúdo, e não embaixo (padrão 7), e a "Média das linhas" fixa na aba Por índice (padrão 3) - propostas A escolhidas pelo usuário em 14/12/2026, iguais às dos outros dashboards de plano.
+- Título do mês centrado no Plano Individual (padrão 21) - o SDK não tem como alinhar; Q-01 deste módulo, em aberto.
+- Blocos de texto técnico da MensagemErro rolam sem a custom-scrollbar (padrão 22) - cópia idêntica da referência, não se altera no módulo.
+- npm audit: alertas em dependências do exceljs (unzipper e uuid), usado só para gerar o Excel no navegador; a correção sugerida volta para uma versão antiga do exceljs.
+
+Testes
+- gia validate: 52/52 depois das correções e 56/56 no empacotamento, 0 erros, 0 avisos.
+- gia dev, rede inteira, jan–dez/2026, plano Porcionamento: 1440×900 e 390×844, claro e escuro, nas quatro abas: os handlers lojas, visao-geral, comparativos e validacoes com 200, sem erro na página, sem rolagem lateral e sem tabela no celular; os casos da Validações abrem no celular.
+- Telas e contas dos dois planos foram conferidas nas larguras de 360 a 1440 px ao longo do desenvolvimento (PRD.md, seção 7).
+- gia install em simulação (dry-run), com o pacote final: OK.
+- Falta conferir: em homologação, os mesmos números com uma loja e com a rede; a leitura da rede com um usuário que tenha poucas lojas e a .ler-rede; a planilha Gráfico do Excel, que depende de a CSP do portal aceitar data: em img-src.
+
+Arquivos alterados
+- package.json, CHANGELOG.md, INTEGRATION.md, PRD.md, docs/conceito.md
+- src/faq.ts, src/components/AbaValidacoes.tsx
+- src/server/ (só comentários): comparativos.ts, desperdicio.ts, lojas.ts, porcionamento.ts, validacoes.ts, visao-geral.ts
+
+Pendências com outros times
+- Time GIA: GIA_SERVER_DATABASE_URL com SELECT nos schemas plano_porcionamento e plano_desperdicio (GRANTs no INTEGRATION.md, seção 2.1); sub-grupo Planos na NAV_TREE.
+- Time GIA: o gia install não avisa que os seis handlers leem a rede para quem tem a .ler-rede; conceder a chave só a quem deve ver todas as lojas.
+- Time GIA: não liberar o módulo para outra rede (Cajú Limão), nem a .ler-rede-cjl: abriria as lojas do Coco Bambu.
+- Time do SDK: Q-01 deste módulo; Q-03 do dashboard-preco, Q-01 do dashboard-plano-contas-planilha, Q-05 do dashboard-plano-adega e Q-03 do couvert, em aberto; Q-03 do acompanhamento-consumo, respondido e sem data.
+- Donos dos planos: lançamentos fora da curva e itens de desperdício sem custo no cadastro (saem com R$ 0); a aba Validações lista os casos.
+- Enviar modules-dashboard-plano-porcionamento-desperdicio-0.1.0.tgz ao time do Portal GIA pelo canal combinado.

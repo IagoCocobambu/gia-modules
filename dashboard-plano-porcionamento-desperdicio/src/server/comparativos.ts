@@ -112,7 +112,7 @@ function doCocoBambu(e: { organizacao?: string }): boolean {
  * As lojas que o usuário pode consultar: `todas` (escopo total ou `.ler-rede`) ou os números
  * das Empresas do escopo. `.ler-rede` por `hasPermission`: o SDK não tem o modo leitura por
  * Empresa (acompanhamento-consumo/docs/questionamentos-sdk/Q-03-leitura-da-rede-por-empresa.md,
- * padrão 24). Trocar quando o SDK responder.
+ * padrão 24). Trocar quando o SDK tiver o modo.
  */
 async function lojasDoAcesso(ctx: {
   empresaScope: () => Promise<{ all: boolean; empresaIds: number[] }>

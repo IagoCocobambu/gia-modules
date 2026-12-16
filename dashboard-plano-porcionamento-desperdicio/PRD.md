@@ -10,7 +10,7 @@
 | **Autor**              | Iago Pereira                                                                                                       |
 | **Versão do PRD**      | 1.0                                                                                                                |
 | **Status**             | em-review                                                                                                          |
-| **Última atualização** | 2026-12-15                                                                                                         |
+| **Última atualização** | 2026-12-16                                                                                                         |
 | **SDK version mínima** | `@gia-cb/*` `0.1.0-alpha.77` (fixada)                                                                              |
 
 > O entendimento completo e as decisões com data ficam em `docs/conceito.md`, no repositório do
@@ -230,7 +230,7 @@ Filtros → Consultar → Validações → abrir uma loja e mês (os casos) → 
 
 ### 4.3 Wireframes / Mockups
 
-`docs/artefatos/estrutura-propostas.html` (5 propostas, claro e escuro, celular).
+`docs/artefatos/*-propostas.html` (uma página por tela ou cartão, claro e escuro, celular).
 
 ## 5. Requisitos técnicos
 
@@ -249,8 +249,9 @@ Nenhum no portal. Lê os schemas `plano_porcionamento` e `plano_desperdicio` no 
 
 ### 5.3 Integrações externas
 
-DW (Postgres) pelo `GIA_SERVER_DATABASE_URL`, nos handlers `lojas`, `porcionamento` e
-`desperdicio` — uma visão por chamada, tempo limite de 30 s.
+DW (Postgres) pelo `GIA_SERVER_DATABASE_URL`, nos handlers `lojas`, `porcionamento`,
+`desperdicio` (uma visão por chamada), `visao-geral`, `comparativos` e `validacoes` (uma chamada por
+aba) — tempo limite de 30 s em cada consulta.
 
 ### 5.4 BFF / processamento em segundo plano
 
@@ -394,13 +395,15 @@ Não há telemetria própria.
   R$ 1,01 mi): aparecem como vêm. Mitigação: a FAQ diz para conferir na loja.
 - **Leitura da rede fora do `gia install`**: a `.ler-rede` é decidida com `hasPermission` porque o
   SDK ainda não tem o modo de leitura por Empresa
-  (`acompanhamento-consumo` Q-03, **aberto**); o `gia install` não mostra a leitura ampla.
+  (`acompanhamento-consumo` Q-03, respondido em 14/12/2026: virá do SDK, **sem data**); o `gia install` não mostra a leitura ampla.
   Mitigação: aviso no `INTEGRATION.md` §4.
 - **Mais de uma rede no portal** (SDK alpha.76): a loja é casada pelo número do nome, que pode se
   repetir na Cajú Limão. Os handlers consideram só as Empresas do Coco Bambu; liberar o módulo (ou
   a `.ler-rede-cjl`) para outra rede pede uma versão nova.
 - **Canto da barra de rolagem no escuro** (`dashboard-preco` Q-03, **aberto**): contorno no
   `WidthFrame`.
+- **`Checkbox` indeterminado dentro de `<label>`** (`dashboard-plano-adega` Q-05, **aberto**): contorno na
+  escolha de lojas.
 - **Título do grupo de colunas centrado** (Q-01 deste módulo, **aberto**): no Plano Individual o
   mês fica no meio das 13 colunas dele; o menu de colunas e a FAQ dizem o mês. Sem contorno
   (padrão 21).

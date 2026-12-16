@@ -14,9 +14,9 @@ import { defineHandler, HttpError, sql } from '@gia-cb/sdk/server'
 //   - escopo total (`empresaScope().all`) ou a `.ler-rede`: todas as lojas do DW;
 //   - os demais: as do DW cujo número está numa Empresa do escopo (`ctx.empresas()`).
 // A `.ler-rede` é decidida aqui com `ctx.hasPermission`, e não pelo modo leitura do SDK
-// (`requireOperacao(ref, { modo: 'leitura' })`), porque a chave do módulo é a Empresa, e o SDK
+// (o da conferência por operação), porque a chave do módulo é a Empresa, e o SDK
 // ainda não tem o modo por Empresa: acompanhamento-consumo/docs/questionamentos-sdk/
-// Q-03-leitura-da-rede-por-empresa.md (padrão 24). Trocar quando o SDK responder.
+// Q-03-leitura-da-rede-por-empresa.md (padrão 24). Trocar quando o SDK tiver o modo.
 //
 // Nome, região (`regiaoCb`: NCO, NE, SPC, SPISE, SUL) e estado (`endereco.uf`) vêm do cadastro de Empresas
 // (`ctx.empresas()`). O DW não tem o nome da loja: a loja que o cadastro não traz (fora do

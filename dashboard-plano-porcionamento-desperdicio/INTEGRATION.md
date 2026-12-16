@@ -81,12 +81,13 @@ Módulo **só leitura** — não cria tabela nem migration no portal e não grav
   Quem tem o acesso a todas as Empresas vê a rede inteira.
 - `dashboard-plano-porcionamento-desperdicio.ler-rede` — consultar **todas as lojas da rede**, e
   não só as do acesso. Só funciona **junto com a `.ler`**. Público sugerido: diretoria,
-  controladoria e quem compara a rede. Não depende das RPCs `operacoes_da_rede`/`empresas_da_rede`:
-  a lista de lojas vem das próprias tabelas do DW.
+  controladoria e quem compara a rede. A lista de lojas vem das próprias tabelas do DW; a RPC
+  `empresas_da_rede` do portal só completa o nome, a região e o estado das lojas fora do acesso. Sem
+  ela no ambiente, a loja aparece com o código da operação (`49 CONC`) e a tela funciona igual.
   - **Aviso para a instalação**: a chave do módulo é a loja (Empresa), e o SDK ainda não tem o
     modo de leitura por Empresa
-    (`acompanhamento-consumo/docs/questionamentos-sdk/Q-03-leitura-da-rede-por-empresa.md`). A
-    decisão fica nos handlers, com `ctx.hasPermission('…ler-rede')` (padrão 24), e por isso o
+    (`acompanhamento-consumo/docs/questionamentos-sdk/Q-03-leitura-da-rede-por-empresa.md`,
+    respondido em 14/12/2026: a solução virá do SDK, sem data). A decisão fica nos handlers, com `ctx.hasPermission('…ler-rede')` (padrão 24), e por isso o
     **`gia install` não mostra** que o módulo lê fora do escopo. Os seis handlers ampliam a
     leitura para quem tem a chave: `lojas`, `porcionamento`, `desperdicio`, `visao-geral`,
     `comparativos` e `validacoes`. Nenhum grava.
@@ -149,12 +150,17 @@ Aberto por este módulo:
 
 Valem os de outros módulos:
 
-- **`acompanhamento-consumo` Q-03** (leitura da rede por Empresa): aberto. Contorno: a
-  `.ler-rede` decidida no handler com `hasPermission` (§4).
+- **`acompanhamento-consumo` Q-03** (leitura da rede por Empresa): respondido em 14/12/2026 — procede, e a
+  solução virá do SDK, ainda sem data. Até lá vale o contorno: a `.ler-rede` decidida no handler com
+  `hasPermission` (§4).
 - **`dashboard-preco` Q-03** (canto entre as barras de rolagem no tema escuro): aberto.
   Contorno: `[&_*::-webkit-scrollbar-corner]:bg-transparent` no `WidthFrame` — apagar quando o
   SDK pintar o canto.
 - **`dashboard-plano-contas-planilha` Q-01** (altura mínima do `DataReport`): aberto. Contorno: o hook
   `src/hooks/use-altura-minima.ts` (padrão 26).
+- **`dashboard-plano-adega` Q-05** (`Checkbox` indeterminado dentro de `<label>` repete o clique): aberto.
+  Contorno: `preventDefault` na caixa, em `src/components/EscolhaDeLojasDoPlano.tsx`.
+- **`plano-adega` Q-01** (o SDK não tem gráfico): os gráficos de `src/components/graficos/` são cópias do
+  `dashboard-contas` ou próprios do módulo.
 - **`couvert` Q-03** (chave de ação em módulo só de leitura): aberto. Contorno: a `.exportar`
   reservada.

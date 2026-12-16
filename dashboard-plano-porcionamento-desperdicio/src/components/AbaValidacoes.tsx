@@ -651,7 +651,7 @@ export function AbaValidacoes({ consulta, plano, mapaDeLojas, compacto, comTour 
         {aberta && (
           <ul className="flex flex-col gap-1.5 text-xs">
             {b.casos.map((c, k) => (
-              <li key={k} className="rounded-md bg-muted/50 px-2 py-1">
+              <li key={k} className="rounded-md bg-muted px-2 py-1">
                 {c.item && <span className="font-medium text-foreground">{c.item} · </span>}
                 <span className="text-muted-foreground">{c.texto}</span>
               </li>

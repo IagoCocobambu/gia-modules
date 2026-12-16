@@ -134,8 +134,8 @@ Primeira versão: migração do painel **Plano de Porcionamento e Desperdícios*
 - **Contas corrigidas** em relação ao Superset (R1, R2, R6, R7, R8 do `docs/conceito.md`): % pela
   soma dos Kg ÷ liberado, Preço de Compra e Preço Real no lugar da coluna “R$”, valor do
   desperdício em todas as categorias, perdas no período e nas lojas da consulta.
-- **Tabelas no formato do Superset** (pedido do usuário em 14/12/2026, para comparar os dados com o painel): Conta e Item
-  em duas colunas fixas, uma linha por item, sem linha de total da conta; no Consolidado, os
+- **Tabelas no formato do Superset** (pedido do usuário em 14/12/2026, para comparar os dados com o painel): uma
+  linha por item, dentro da conta, que abre e fecha; no Consolidado, os
   blocos % · Kg · R$; no Individual, todos os atributos de cada mês (sem o seletor de Medida); no
   Comparativo, todos os atributos de cada loja, com o nome inteiro dela; no BD, Loja, Mês, Conta, Item, Atributo, %, Kg, Liberado e
   os dois preços. Os números seguem R1 e R2.

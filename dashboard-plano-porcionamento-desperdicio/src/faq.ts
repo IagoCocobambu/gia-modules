@@ -409,8 +409,8 @@ Passe o mouse no título de uma coluna para ver o mesmo texto na tela.
       content: `
 ## O que ela mostra
 
-As abas **Visão geral**, **Comparativos** e **Por índice** ficam logo abaixo da barra de filtros. A
-**Comparativos** compara as **lojas escolhidas entre si**: o plano fica nas linhas — o **Total do
+As abas **Visão geral**, **Comparativos**, **Por índice** e **Validações** ficam logo abaixo da barra
+de filtros. A **Comparativos** compara as **lojas escolhidas entre si**: o plano fica nas linhas — o **Total do
 plano** no alto e cada **conta**, que abre (na seta ou num clique na linha) nos itens dela — e
 cada loja vira uma **coluna**. **Abrir todas** abre as contas de uma vez; a busca acha uma conta
 ou um item pelo nome.

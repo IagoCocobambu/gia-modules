@@ -1,7 +1,7 @@
 {
   "name": "@modules/dashboard-plano-porcionamento-desperdicio",
   "version": "0.1.0",
-  "description": "Dashboards de Porcionamento e Desperdícios — módulo GIA (exemplo de consumo de API externa)",
+  "description": "Dashboards de Porcionamento e Desperdícios — módulo GIA: planos de porcionamento e de desperdícios no DW (só leitura)",
   "private": true,
   "type": "module",
   "author": "Iago Pereira <iago.pereira@cocobambu.com>",
@@ -9,6 +9,7 @@
     "src",
     "PRD.md",
     "INTEGRATION.md",
+    "CHANGELOG.md",
     "README.md",
     "gia.config.ts",
     "tsconfig.json",
