@@ -1,6 +1,6 @@
 # Changelog — Dashboards de Porcionamento e Desperdícios (`dashboard-plano-porcionamento-desperdicio`)
 
-## 0.1.1 — em desenvolvimento
+## 0.1.1 — 18/12/2026
 
 As quatro primeiras mudanças vêm da devolutiva do time do Portal GIA de 18/12/2026: dois itens bloqueantes e dois
 que não bloqueiam (a loja pela operação e o nome da loja).

@@ -140,6 +140,10 @@ type ServerContext<B = unknown> = {
   empresaScope: () => Promise<EmpresaScope>
   requireEmpresa: (empresaId: number) => Promise<void>
   empresas: () => Promise<GiaEmpresa[]>
+  empresasDoModulo: () => Promise<number[]>
+  empresasDaRede: () => Promise<GiaEmpresa[]>
+  organizacoesDaRede: () => Promise<string[]>
+  requireEmpresas: (empresaIds: number[], opcoes?: OpcoesDeOperacao) => Promise<GiaEmpresa[]>
   callModule: <R = unknown>(moduleId: string, handler: string, body?: unknown) => Promise<R>
   perfilUsuario: () => Promise<GiaPerfilUsuario>
   legacyUserId: () => Promise<string | null>
@@ -153,6 +157,7 @@ type ServerContext<B = unknown> = {
   ) => Promise<GiaUsuarioComPermissao>
   operacoes: () => Promise<GiaOperacao[]>
   requireOperacao: (ref: string, opcoes?: OpcoesDeOperacao) => Promise<GiaOperacao>
+  requireOperacoes: (refs: string[], opcoes?: OpcoesDeOperacao) => Promise<GiaOperacao[]>
   definirTipoEc: (ec: string, tipo: GiaEc['tipo']) => Promise<GiaEcAlterado>
   armazens: () => Promise<GiaArmazem[]>
   requireArmazem: (armazemId: number) => Promise<GiaArmazem>
@@ -219,14 +224,20 @@ type __GiaCacheRow = {
   effective_permissions?: string[]
   empresa_ids?: number[]
   escopo_todas?: boolean
+  // Organizações em que a pessoa tem escopo total DECLARADO (0802). `escopo_todas` é o materializado.
+  escopo_total_organizacoes?: string[]
 }
 async function __giaCacheRow(userId: string): Promise<__GiaCacheRow> {
   const key = env('SUPABASE_SERVICE_ROLE_KEY')
-  const res = await fetch(
+  const url =
     `${env('SUPABASE_URL')}/rest/v1/user_permissions_cache?usuario_id=eq.${userId}` +
-      `&select=effective_permissions,empresa_ids,escopo_todas`,
-    { headers: { apikey: key, Authorization: `Bearer ${key}` } }
-  )
+    `&select=effective_permissions,empresa_ids,escopo_todas`
+  const init = { headers: { apikey: key, Authorization: `Bearer ${key}` } }
+  // Com a coluna da 0802. Banco anterior a ela responde 400 (coluna inexistente): pede de novo sem a
+  // coluna, e o escopo fica como era antes (só `escopo_todas`). Assim uma função empacotada com este
+  // runtime não quebra num ambiente que ainda não recebeu a migration.
+  let res = await fetch(url + ',escopo_total_organizacoes', init)
+  if (res.status === 400) res = await fetch(url, init)
   if (!res.ok) throw new HttpError(500, 'falha ao consultar permissões do usuário')
   const rows = (await res.json()) as __GiaCacheRow[]
   return rows[0] ?? {}
@@ -614,6 +625,9 @@ async function __giaGerarTexto(input: GiaTextoInput, req: Request): Promise<GiaT
 // handler escolha: é o que impede um módulo de pedir a credencial de outro. O
 // BFF ainda checa se a integração autoriza esse módulo.
 const __giaCredCache = new Map<string, { valor: GiaCredencial; expiraEm: number }>()
+// Pedidos em andamento, pela mesma chave do cache: chamadas paralelas da mesma credencial (o Dashboard
+// Simphony pede de 5 a 6 por tela) viram um pedido só ao BFF.
+const __giaCredEmAndamento = new Map<string, Promise<GiaCredencial>>()
 async function __giaCredencial(
   integracao: string,
   opts: { escopo?: string; empresaId?: number } | undefined,
@@ -636,7 +650,17 @@ async function __giaCredencial(
   // Margem de 60s: o token não pode vencer no meio da chamada que ele autoriza.
   const cacheado = __giaCredCache.get(chave)
   if (cacheado && cacheado.expiraEm > Date.now() + 60_000) return cacheado.valor
+  const emAndamento = __giaCredEmAndamento.get(chave)
+  if (emAndamento) return emAndamento
+  const pedido = __giaPedirCredencial()
+  __giaCredEmAndamento.set(chave, pedido)
+  try {
+    return await pedido
+  } finally {
+    __giaCredEmAndamento.delete(chave)
+  }
 
+  async function __giaPedirCredencial(): Promise<GiaCredencial> {
   const base = envOptional('BFF_URL')
   if (!base) {
     throw new HttpError(503, 'credencial de integração indisponível (BFF_URL não configurada)')
@@ -702,8 +726,14 @@ async function __giaCredencial(
   // Chave de API não vence (`expires_at` nulo): guarda por 5 minutos, para que
   // uma chave trocada no hub chegue aos módulos sem reiniciar a função.
   const expiraEm = d.expires_at ? Date.parse(d.expires_at) : Date.now() + 5 * 60_000
+  // Com empresa, a chave leva o JWT de quem pediu: o mapa cresce a cada sessão. Poda os vencidos.
+  if (__giaCredCache.size > 500) {
+    const agora = Date.now()
+    for (const [k, v] of __giaCredCache) if (v.expiraEm <= agora) __giaCredCache.delete(k)
+  }
   __giaCredCache.set(chave, { valor, expiraEm })
   return valor
+  }
 }
 async function __giaEnviarEmail(
   input: GiaEmailInput,
@@ -998,6 +1028,12 @@ async function __giaOrganizacoesDoModulo(): Promise<string[]> {
     return ['GCB']
   }
 }
+/** O escopo total declarado cobre todas as organizações do módulo? (mesma regra do SDK, F1.4) */
+function __giaEscopoTotalCobre(totalOrgs: string[], orgsDoModulo: string[]): boolean {
+  if (orgsDoModulo.length === 0) return false
+  const total = new Set(totalOrgs.map((o) => String(o).toUpperCase()))
+  return orgsDoModulo.every((o) => total.has(String(o).toUpperCase()))
+}
 /** Empresas das organizações informadas (gia.empresas.organizacao_id, 0780). */
 async function __giaEmpresasDasOrganizacoes(orgs: string[]): Promise<Set<number>> {
   if (orgs.length === 0) return new Set()
@@ -1021,11 +1057,29 @@ function __giaBuildContext(body: unknown, req: Request, user: GiaUser): ServerCo
   // Chave de rede responde pela família (geral ou por organização) — ver __giaTemPermissao.
   const hasPermission = (permission: string) =>
     cache().then((r) => __giaTemPermissao(r.effective_permissions ?? [], permission))
-  const empresaScope = () =>
-    cache().then((r) => ({ all: !!r.escopo_todas, empresaIds: r.empresa_ids ?? [] }))
   // Multi-organização (E7d): uma consulta por requisição, só quando alguém pede empresa ou loja.
   let orgsDoModulo: Promise<string[]> | null = null
   const organizacoesDoModulo = () => (orgsDoModulo ??= __giaOrganizacoesDoModulo())
+  // `all` = escopo total em TODAS as organizações liberadas para o módulo (correções antes do cadastro
+  // do Cajú, F1.5). O `escopo_todas` do cache é materializado (0790): quem tem escopo total só no Coco
+  // Bambu, com empresa de outra organização cadastrada, recebe a lista das empresas do Coco Bambu. A
+  // lista segue valendo; o `all` volta a ser o escopo total no Coco Bambu nos módulos só dele, que é o
+  // que os handlers usam como porta ("todas as lojas"). Com escopo materializado, as organizações do
+  // módulo já são lidas por requisição (a mesma consulta da trava).
+  let escopoP: Promise<EmpresaScope> | null = null
+  const empresaScope = () =>
+    (escopoP ??= cache().then(async (r) => {
+      const empresaIds = r.empresa_ids ?? []
+      if (r.escopo_todas) return { all: true, empresaIds }
+      const total = r.escopo_total_organizacoes ?? []
+      if (total.length === 0) return { all: false, empresaIds }
+      return { all: __giaEscopoTotalCobre(total, await organizacoesDoModulo()), empresaIds }
+    }))
+  // Empresas das organizações liberadas para o módulo: uma consulta por requisição. O requireEmpresa é
+  // chamado por loja, às vezes em paralelo (o Dashboard do Plano de Adega confere ~100 de uma vez).
+  let empresasLiberadasP: Promise<Set<number>> | null = null
+  const empresasLiberadas = () =>
+    (empresasLiberadasP ??= organizacoesDoModulo().then((o) => __giaEmpresasDasOrganizacoes(o)))
   let ops: Promise<GiaOperacao[]> | null = null
   const operacoes = () =>
     (ops ??= Promise.all([empresaScope(), organizacoesDoModulo()]).then(([s, o]) =>
@@ -1036,6 +1090,32 @@ function __giaBuildContext(body: unknown, req: Request, user: GiaUser): ServerCo
     (emps ??= Promise.all([empresaScope(), organizacoesDoModulo()]).then(([s, o]) =>
       __giaEmpresas(s, o)
     ))
+  // ── A REDE que a chave `<módulo>.ler-rede` da pessoa alcança (alpha.78) ─────────────────────
+  // Organizações = as liberadas ao módulo ∩ as que a chave alcança: a geral, todas; `-gcb`/`-cjl`,
+  // só a dela. Sem a chave, nenhuma. É o recorte certo para o caminho de leitura da rede — o
+  // `empresasDoModulo()` ignora a chave, e quem tem só a rede do Coco Bambu veria o Cajú por ele.
+  let orgsDaRedeP: Promise<string[]> | null = null
+  const organizacoesDaRede = () =>
+    (orgsDaRedeP ??= (async () => {
+      const perms = (await cache()).effective_permissions ?? []
+      const chave = `${__MODULE_ID}.ler-rede`
+      if (!__giaTemPermissao(perms, chave)) return []
+      const doModulo = await organizacoesDoModulo()
+      const variantes = __giaOrganizacoesDasVariantes(perms, chave)
+      return variantes === null ? doModulo : doModulo.filter((o) => variantes.includes(o))
+    })())
+  let empsDaRede: Promise<GiaEmpresa[]> | null = null
+  const empresasDaRede = () =>
+    (empsDaRede ??= organizacoesDaRede().then((o) =>
+      o.length === 0 ? [] : __giaEmpresas({ all: true, empresaIds: [] }, o)
+    ))
+  let opsDaRede: Promise<GiaOperacao[]> | null = null
+  const operacoesDaRede = () =>
+    (opsDaRede ??= organizacoesDaRede().then((o) =>
+      o.length === 0 ? [] : __giaOperacoes({ all: true, empresaIds: [] }, o)
+    ))
+  // Teto de uma conferência em lote: a rede inteira cabe com folga; mais que isso é pedido abusivo.
+  const __GIA_LOTE_MAX = 2000
   const definirTipoEc = async (ec: string, tipo: GiaEc['tipo']) => {
     const r = await __giaDefinirTipoEc(ec, tipo, req)
     // A lista memoizada ficou velha: a próxima leitura busca de novo.
@@ -1109,6 +1189,35 @@ function __giaBuildContext(body: unknown, req: Request, user: GiaUser): ServerCo
       return user
     },
     empresaScope,
+    // Ids das empresas (e propriedades) das organizações liberadas a este módulo, SEM olhar o escopo da
+    // pessoa (multi-organização; correções antes do cadastro do Cajú, F2.4). Para recortar pela rede do
+    // módulo o que vem de fora do escopo: a visão da rede (`ler-rede`) e cópias externas do cadastro.
+    // Mesma consulta da trava do `requireEmpresa`, uma vez por requisição.
+    empresasDoModulo: async () => [...(await empresasLiberadas())],
+    empresasDaRede,
+    organizacoesDaRede,
+    // Confere uma LISTA de empresas numa ida só (alpha.78): 403 se alguma estiver fora. No modo de
+    // leitura, vale o escopo da pessoa ou a rede que a chave `<módulo>.ler-rede` alcança.
+    requireEmpresas: async (empresaIds: number[], opcoes?: OpcoesDeOperacao) => {
+      const ids = [...new Set((Array.isArray(empresaIds) ? empresaIds : []).map(Number))]
+      if (ids.some((id) => !Number.isSafeInteger(id) || id <= 0)) {
+        throw new HttpError(400, 'empresa inválida na lista')
+      }
+      if (ids.length > __GIA_LOTE_MAX) throw new HttpError(400, 'empresas demais na lista')
+      const doEscopo = new Map((await empresas()).map((e) => [e.id, e]))
+      const faltam = ids.filter((id) => !doEscopo.has(id))
+      const daRede =
+        faltam.length > 0 &&
+        opcoes?.modo === 'leitura' &&
+        (await hasPermission(`${__MODULE_ID}.ler-rede`))
+          ? new Map((await empresasDaRede()).map((e) => [e.id, e]))
+          : new Map<number, GiaEmpresa>()
+      return ids.map((id) => {
+        const e = doEscopo.get(id) ?? daRede.get(id)
+        if (!e) throw new HttpError(403, 'empresa fora do seu escopo de acesso')
+        return e
+      })
+    },
     requireEmpresa: async (empresaId: number) => {
       const s = await empresaScope()
       if (!s.all && !s.empresaIds.includes(empresaId)) {
@@ -1116,12 +1225,32 @@ function __giaBuildContext(body: unknown, req: Request, user: GiaUser): ServerCo
       }
       // Multi-organização (E7d): empresa de organização não liberada para este módulo responde igual
       // a empresa fora do escopo — quem sonda não descobre que ela existe.
-      const liberadas = await __giaEmpresasDasOrganizacoes(await organizacoesDoModulo())
+      const liberadas = await empresasLiberadas()
       if (!liberadas.has(Number(empresaId))) {
         throw new HttpError(403, 'empresa fora do seu escopo de acesso')
       }
     },
     operacoes,
+    // Confere uma LISTA de lojas numa ida só (alpha.78): 403 se alguma estiver fora. Mesma regra do
+    // requireOperacao, com uma consulta para a lista inteira em vez de uma por loja.
+    requireOperacoes: async (refs: string[], opcoes?: OpcoesDeOperacao) => {
+      const lista = [...new Set((Array.isArray(refs) ? refs : []).map(__giaNormRef))]
+      if (lista.some((r) => !r)) throw new HttpError(400, 'loja não informada')
+      if (lista.length > __GIA_LOTE_MAX) throw new HttpError(400, 'lojas demais na lista')
+      const doEscopo = new Map((await operacoes()).map((o) => [__giaNormRef(o.ref), o]))
+      const faltam = lista.filter((r) => !doEscopo.has(r))
+      const daRede =
+        faltam.length > 0 &&
+        opcoes?.modo === 'leitura' &&
+        (await hasPermission(`${__MODULE_ID}.ler-rede`))
+          ? new Map((await operacoesDaRede()).map((o) => [__giaNormRef(o.ref), o]))
+          : new Map<string, GiaOperacao>()
+      return lista.map((r) => {
+        const o = doEscopo.get(r) ?? daRede.get(r)
+        if (!o) throw new HttpError(403, `loja "${r}" fora do seu escopo de acesso`)
+        return o
+      })
+    },
     requireOperacao: async (ref: string, opcoes?: OpcoesDeOperacao) => {
       const alvo = __giaNormRef(ref)
       if (!alvo) throw new HttpError(400, 'loja não informada')
@@ -1136,18 +1265,12 @@ function __giaBuildContext(body: unknown, req: Request, user: GiaUser): ServerCo
       // mensagem. Um erro próprio ("você não tem ler-rede") contaria a quem
       // sonda que existe um modo mais amplo e quem o tem.
       if (opcoes?.modo === 'leitura' && (await hasPermission(`${__MODULE_ID}.ler-rede`))) {
-        let todas = await __giaOperacoes({ all: true, empresaIds: [] }, await organizacoesDoModulo())
-        // Multi-organização (E5): quem só tem a rede de UMA organização (`.ler-rede-gcb`) alcança só
-        // as lojas dela. Com a chave geral, nenhuma consulta a mais: a lista é a de sempre.
-        const orgs = __giaOrganizacoesDasVariantes(
-          (await cache()).effective_permissions ?? [],
-          `${__MODULE_ID}.ler-rede`
-        )
-        if (orgs) {
-          const daRede = await __giaEmpresasDasOrganizacoes(orgs)
-          todas = todas.filter((o) => daRede.has(o.empresaId))
-        }
-        const achada = todas.find((o) => __giaNormRef(o.ref) === alvo)
+        // Multi-organização (E5): a rede é a das organizações que a chave alcança (`.ler-rede-gcb`
+        // = só o Coco Bambu), dentro das liberadas ao módulo. Loja do PRÓPRIO escopo continua
+        // valendo mesmo fora dessa rede — o modo de leitura amplia, nunca restringe.
+        const achada =
+          (await operacoesDaRede()).find((o) => __giaNormRef(o.ref) === alvo) ??
+          (await operacoes()).find((o) => __giaNormRef(o.ref) === alvo)
         if (achada) return achada
         // Loja inexistente no portal responde igual a loja fora do escopo: quem
         // pode ler a rede não precisa saber quais refs existem e quais não.
@@ -1870,11 +1993,11 @@ __giaHandlers["comparativos"] = (() => {
   //     dos meses dela (decisão de 14/12/2026). Os três níveis vêm de uma consulta só
   //     (`grouping sets`): `count(distinct mês)` não se soma de um nível para o outro.
   //
-  // Mesma fonte e mesmas regras dos outros handlers (versão final de cada plano, loja pelo número
-  // do `loc_ref`, CB e VST somados).
+  // Mesma fonte e mesmas regras dos outros handlers (versão final de cada plano, loja pela
+  // operação do `loc_ref`, CB e VST somados).
   //
   // REGRA: handler auto-contido — só importa de @gia-cb/sdk/server. Os trechos `consultar`,
-  // `numeroDaLoja`, `lojasDoAcesso`, `chaveDoMes` e `periodoDoCorpo` são os mesmos dos outros
+  // `operacoesDasLojas`, `chaveDoMes` e `periodoDoCorpo` são os mesmos dos outros
   // handlers.
 
   type Plano = 'porcionamento' | 'desperdicio'
@@ -1883,7 +2006,7 @@ __giaHandlers["comparativos"] = (() => {
     plano: Plano
     /** Meses `AAAA-MM`, as duas pontas incluídas. */
     periodo: { de: string; ate: string }
-    /** Números das lojas (o prefixo do nome). */
+    /** As lojas, pelo id da Empresa no portal. */
     lojas: number[]
   }
 
@@ -1951,42 +2074,38 @@ __giaHandlers["comparativos"] = (() => {
     }
   }
 
-  /** O número antes do ponto (`01.CB GOIANIA` → 1, `98. CB JOINVILLE` → 98); `null` sem número. */
-  function numeroDaLoja(nome: string): number | null {
-    const m = /^\s*(\d+)\s*\./.exec(nome)
-    return m ? Number(m[1]) : null
-  }
+  /** O código da loja como o SDK compara: sem espaço nas pontas e sem maiúsculas. */
+  const chaveDaRef = (ref: unknown): string =>
+    String(ref ?? '')
+      .trim()
+      .toLowerCase()
 
   /**
-   * Só as Empresas do grupo Coco Bambu (`organizacao` `GCB`, SDK alpha.76). Os planos do DW são
-   * dele, e a loja se casa pelo número do nome: a 1 de outra rede abriria a 01 do Coco Bambu.
-   * Portal anterior à alpha.76 não manda o campo: vale o Coco Bambu.
+   * As operações do acesso da pessoa nas lojas pedidas (`ctx.operacoes()`, também no escopo total:
+   * conventions §16). A loja é a Empresa, e o plano do DW casa pela OPERAÇÃO: o `loc_ref` inteiro tem
+   * de ser o `operacao_ref`, nunca só o número, que se repete entre as redes do portal (`01 cb` e
+   * `01 cj loja`). As duas listas andam juntas: `refs[i]` é uma operação da loja `empresas[i]`, e as
+   * consultas leem a loja por esse par. Loja sem operação no acesso: 403, a mesma resposta para a que
+   * não existe.
    */
-  function doCocoBambu(e: { organizacao?: string }): boolean {
-    return (e.organizacao ?? 'GCB') === 'GCB'
-  }
-
-  /**
-   * As lojas que o usuário pode consultar: `todas` (escopo total ou `.ler-rede`) ou os números
-   * das Empresas do escopo. `.ler-rede` por `hasPermission`: o SDK não tem o modo leitura por
-   * Empresa (acompanhamento-consumo/docs/questionamentos-sdk/Q-03-leitura-da-rede-por-empresa.md,
-   * padrão 24). Trocar quando o SDK tiver o modo.
-   */
-  async function lojasDoAcesso(ctx: {
-    empresaScope: () => Promise<{ all: boolean; empresaIds: number[] }>
-    empresas: () => Promise<Array<{ id: number; nome: string; organizacao?: string }>>
-    hasPermission: (key: string) => Promise<boolean>
-  }): Promise<{ todas: boolean; doEscopo: Map<number, string> }> {
-    const escopo = await ctx.empresaScope()
-    const doEscopo = new Map<number, string>()
-    for (const e of await ctx.empresas()) {
-      if (!doCocoBambu(e)) continue
-      if (!escopo.all && !escopo.empresaIds.includes(e.id)) continue
-      const n = numeroDaLoja(e.nome)
-      if (n !== null && !doEscopo.has(n)) doEscopo.set(n, e.nome.trim())
-    }
-    const todas = escopo.all || (await ctx.hasPermission(`${MODULO}.ler-rede`))
-    return { todas, doEscopo }
+  async function operacoesDasLojas(
+    ctx: {
+      operacoes: () => Promise<Array<{ ref: string; empresaId: number }>>
+      requireOperacoes: (refs: string[]) => Promise<Array<{ ref: string; empresaId: number }>>
+    },
+    lojas: number[]
+  ): Promise<{ refs: string[]; empresas: number[] }> {
+    const pedidas = new Set(lojas)
+    const doAcesso = (await ctx.operacoes()).filter(
+      (o) => pedidas.has(o.empresaId) && chaveDaRef(o.ref) !== ''
+    )
+    const comAcesso = new Set(doAcesso.map((o) => o.empresaId))
+    if (lojas.some((id) => !comAcesso.has(id)))
+      throw new HttpError(403, 'Você não tem acesso a uma das lojas escolhidas.')
+    // Cada loja do pedido passa pela conferência do SDK (alpha.78), sem o modo de leitura da rede.
+    const conferidas = await ctx.requireOperacoes(doAcesso.map((o) => o.ref))
+    const empresaDaRef = new Map(conferidas.map((o) => [chaveDaRef(o.ref), o.empresaId]))
+    return { refs: [...empresaDaRef.keys()], empresas: [...empresaDaRef.values()] }
   }
 
   /** `numeric` vem do driver como texto. */
@@ -2037,17 +2156,15 @@ __giaHandlers["comparativos"] = (() => {
       throw new HttpError(422, 'Escolha ao menos uma loja.')
     if (lojas.length > MAX_LOJAS) throw new HttpError(422, 'Lojas demais no pedido.')
 
-    // O ONDE: loja fora do acesso só com a `.ler-rede` (ou escopo total) — 403.
-    const acesso = await lojasDoAcesso(ctx)
-    if (!acesso.todas && lojas.some((n) => !acesso.doEscopo.has(n)))
-      throw new HttpError(403, 'Você não tem acesso a uma das lojas escolhidas.')
+    // O ONDE: só as lojas do acesso — 403.
+    const { refs, empresas } = await operacoesDasLojas(ctx, lojas)
 
     // O `sql` do SDK executa cada template na hora: as consultas vão por extenso.
     if (body.plano === 'porcionamento') {
       const linhas = await consultar(
         'comparativos do porcionamento (loja × item)',
         () => sql<Array<Record<string, unknown>>>`
-          select nullif(substring(p.loc_ref from '^ *([0-9]+)'), '')::int as loja,
+          select op.loja,
             coalesce(g.indice_formatado || ' ' || trim(g.descricao), split_part(r.indice_formatado, '.', 1)) as conta,
             r.indice_formatado || ' ' || trim(i.descricao) as item,
             sum(coalesce(r.qtd_liberada, 0)) as liberado,
@@ -2059,13 +2176,14 @@ __giaHandlers["comparativos"] = (() => {
             sum(r.preco_compra * r.qtd_liberada) filter (where r.preco_compra > 0) as compra_vezes_liberado,
             sum(r.qtd_liberada) filter (where r.preco_compra > 0) as liberado_com_preco
           from plano_porcionamento.planos p
+          join unnest(${refs}::text[], ${empresas}::int[]) as op(ref, loja)
+            on op.ref = lower(trim(p.loc_ref))
           join plano_porcionamento.resumo r on r.plano_id = p.plano_id
           join plano_porcionamento.indices i on i.indice = r.indice and not i.is_group
           left join plano_porcionamento.indices g
             on g.is_group and g.indice_formatado = split_part(r.indice_formatado, '.', 1)
           where p.is_last and p.deletado_em is null
             and (p.ano * 100 + p.mes) between ${periodo.de} and ${periodo.ate}
-            and nullif(substring(p.loc_ref from '^ *([0-9]+)'), '')::int = any(${lojas})
           group by 1, 2, 3
           having sum(coalesce(r.qtd_liberada, 0)) > 0
         `
@@ -2090,7 +2208,7 @@ __giaHandlers["comparativos"] = (() => {
           grouping(b.conta, b.item, b.medida) as nivel,
           sum(b.quantidade) as quantidade, sum(b.valor) as valor, count(distinct b.mes) as meses
         from (
-          select nullif(substring(p.loc_ref from '^ *([0-9]+)'), '')::int as loja,
+          select op.loja,
             coalesce(g.indice_formatado || ' ' || trim(g.descricao), split_part(r.indice_formatado, '.', 1)) as conta,
             r.indice_formatado || ' ' || trim(i.descricao) as item,
             coalesce(i.medida, '') as medida,
@@ -2098,13 +2216,14 @@ __giaHandlers["comparativos"] = (() => {
             r.qtd_desperdicada as quantidade,
             r.qtd_desperdicada * coalesce(i.custo, 0) as valor
           from plano_desperdicio.planos p
+          join unnest(${refs}::text[], ${empresas}::int[]) as op(ref, loja)
+            on op.ref = lower(trim(p.loc_ref))
           join plano_desperdicio.resumo r on r.plano_id = p.plano_id
           join plano_desperdicio.indices i on i.indice = r.indice and not i.is_group
           left join plano_desperdicio.indices g
             on g.is_group and g.indice_formatado = split_part(r.indice_formatado, '.', 1)
           where p.is_last and p.deletado_em is null
             and (p.ano * 100 + p.mes) between ${periodo.de} and ${periodo.ate}
-            and nullif(substring(p.loc_ref from '^ *([0-9]+)'), '')::int = any(${lojas})
             and r.qtd_desperdicada > 0
         ) b
         group by grouping sets ((b.loja, b.conta, b.item, b.medida), (b.loja, b.conta), (b.loja))
@@ -2152,8 +2271,8 @@ __giaHandlers["desperdicio"] = (() => {
   // `planos_superset.fato_desperdicio_mat`): `planos` (um plano por operação e mês; vale a versão
   // `is_last`, não excluída), `resumo` (`qtd_desperdicada` por plano e item) e `indices` (nome,
   // conta, MEDIDA — KG, L, UNIDADE, FATIA… —, CATEGORIA em `classificacao` — DESPERDÍCIO, INSUMO,
-  // ITEM DE PRODUÇÃO, SOBREMESA — e o CUSTO de uma unidade). A loja é o NÚMERO do `loc_ref` da
-  // operação (`01 cb` → 1): CB e Vasto da mesma loja somam juntas.
+  // ITEM DE PRODUÇÃO, SOBREMESA — e o CUSTO de uma unidade). A loja é a EMPRESA da
+  // operação cujo código é o `loc_ref` do plano: CB e Vasto da mesma loja somam juntas.
   //   - CUSTO do CADASTRO (`indices.custo`), decisão do usuário em 14/12/2026: o custo lançado
   //     em cada plano (`resumo.custo`) vem zerado em quase todo 2025 e, em 2026, tem valores fora
   //     da realidade (ex.: R$ 8.874,82 o Kg de pescada).
@@ -2168,7 +2287,7 @@ __giaHandlers["desperdicio"] = (() => {
   // Itens sem nada jogado fora no período ficam de fora.
   //
   // REGRA: handler auto-contido — só importa de @gia-cb/sdk/server. Os trechos `consultar`,
-  // `numeroDaLoja` e `lojasDoAcesso` são os mesmos do lojas.ts e do porcionamento.ts.
+  // `operacoesDasLojas` é o mesmo dos outros handlers.
 
   type Visao = 'consolidado' | 'individual' | 'lojas' | 'anos'
 
@@ -2176,7 +2295,7 @@ __giaHandlers["desperdicio"] = (() => {
     /** Meses `AAAA-MM`, as duas pontas incluídas. Na visão `anos`, valem os MESMOS meses do ano
      *  em todos os anos (pedido do usuário em 11/12/2026). */
     periodo: { de: string; ate: string }
-    /** Números das lojas (o prefixo do nome). */
+    /** As lojas, pelo id da Empresa no portal. */
     lojas: number[]
     visao: Visao
   }
@@ -2244,42 +2363,38 @@ __giaHandlers["desperdicio"] = (() => {
     }
   }
 
-  /** O número antes do ponto (`01.CB GOIANIA` → 1, `98. CB JOINVILLE` → 98); `null` sem número. */
-  function numeroDaLoja(nome: string): number | null {
-    const m = /^\s*(\d+)\s*\./.exec(nome)
-    return m ? Number(m[1]) : null
-  }
+  /** O código da loja como o SDK compara: sem espaço nas pontas e sem maiúsculas. */
+  const chaveDaRef = (ref: unknown): string =>
+    String(ref ?? '')
+      .trim()
+      .toLowerCase()
 
   /**
-   * Só as Empresas do grupo Coco Bambu (`organizacao` `GCB`, SDK alpha.76). Os planos do DW são
-   * dele, e a loja se casa pelo número do nome: a 1 de outra rede abriria a 01 do Coco Bambu.
-   * Portal anterior à alpha.76 não manda o campo: vale o Coco Bambu.
+   * As operações do acesso da pessoa nas lojas pedidas (`ctx.operacoes()`, também no escopo total:
+   * conventions §16). A loja é a Empresa, e o plano do DW casa pela OPERAÇÃO: o `loc_ref` inteiro tem
+   * de ser o `operacao_ref`, nunca só o número, que se repete entre as redes do portal (`01 cb` e
+   * `01 cj loja`). As duas listas andam juntas: `refs[i]` é uma operação da loja `empresas[i]`, e as
+   * consultas leem a loja por esse par. Loja sem operação no acesso: 403, a mesma resposta para a que
+   * não existe.
    */
-  function doCocoBambu(e: { organizacao?: string }): boolean {
-    return (e.organizacao ?? 'GCB') === 'GCB'
-  }
-
-  /**
-   * As lojas que o usuário pode consultar: `todas` (escopo total ou `.ler-rede`) ou os números
-   * das Empresas do escopo. `.ler-rede` por `hasPermission`: o SDK não tem o modo leitura por
-   * Empresa (acompanhamento-consumo/docs/questionamentos-sdk/Q-03-leitura-da-rede-por-empresa.md,
-   * padrão 24). Trocar quando o SDK tiver o modo.
-   */
-  async function lojasDoAcesso(ctx: {
-    empresaScope: () => Promise<{ all: boolean; empresaIds: number[] }>
-    empresas: () => Promise<Array<{ id: number; nome: string; organizacao?: string }>>
-    hasPermission: (key: string) => Promise<boolean>
-  }): Promise<{ todas: boolean; doEscopo: Map<number, string> }> {
-    const escopo = await ctx.empresaScope()
-    const doEscopo = new Map<number, string>()
-    for (const e of await ctx.empresas()) {
-      if (!doCocoBambu(e)) continue
-      if (!escopo.all && !escopo.empresaIds.includes(e.id)) continue
-      const n = numeroDaLoja(e.nome)
-      if (n !== null && !doEscopo.has(n)) doEscopo.set(n, e.nome.trim())
-    }
-    const todas = escopo.all || (await ctx.hasPermission(`${MODULO}.ler-rede`))
-    return { todas, doEscopo }
+  async function operacoesDasLojas(
+    ctx: {
+      operacoes: () => Promise<Array<{ ref: string; empresaId: number }>>
+      requireOperacoes: (refs: string[]) => Promise<Array<{ ref: string; empresaId: number }>>
+    },
+    lojas: number[]
+  ): Promise<{ refs: string[]; empresas: number[] }> {
+    const pedidas = new Set(lojas)
+    const doAcesso = (await ctx.operacoes()).filter(
+      (o) => pedidas.has(o.empresaId) && chaveDaRef(o.ref) !== ''
+    )
+    const comAcesso = new Set(doAcesso.map((o) => o.empresaId))
+    if (lojas.some((id) => !comAcesso.has(id)))
+      throw new HttpError(403, 'Você não tem acesso a uma das lojas escolhidas.')
+    // Cada loja do pedido passa pela conferência do SDK (alpha.78), sem o modo de leitura da rede.
+    const conferidas = await ctx.requireOperacoes(doAcesso.map((o) => o.ref))
+    const empresaDaRef = new Map(conferidas.map((o) => [chaveDaRef(o.ref), o.empresaId]))
+    return { refs: [...empresaDaRef.keys()], empresas: [...empresaDaRef.values()] }
   }
 
   /** `numeric` vem do driver como texto. */
@@ -2322,10 +2437,8 @@ __giaHandlers["desperdicio"] = (() => {
       throw new HttpError(422, 'Escolha ao menos uma loja.')
     if (lojas.length > MAX_LOJAS) throw new HttpError(422, 'Lojas demais no pedido.')
 
-    // O ONDE: loja fora do acesso só com a `.ler-rede` (ou escopo total) — 403.
-    const acesso = await lojasDoAcesso(ctx)
-    if (!acesso.todas && lojas.some((n) => !acesso.doEscopo.has(n)))
-      throw new HttpError(403, 'Você não tem acesso a uma das lojas escolhidas.')
+    // O ONDE: só as lojas do acesso — 403.
+    const { refs, empresas } = await operacoesDasLojas(ctx, lojas)
 
     const visao = body.visao
     const todosOsAnos = visao === 'anos'
@@ -2342,7 +2455,7 @@ __giaHandlers["desperdicio"] = (() => {
       () => sql<Array<Record<string, unknown>>>`
         with base as (
           select
-            nullif(substring(p.loc_ref from '^ *([0-9]+)'), '')::int as loja,
+            op.loja, op.ref,
             p.ano, p.ano * 100 + p.mes as mes,
             coalesce(g.indice_formatado || ' ' || trim(g.descricao), split_part(r.indice_formatado, '.', 1)) as conta,
             r.indice_formatado || ' ' || trim(i.descricao) as item,
@@ -2350,6 +2463,8 @@ __giaHandlers["desperdicio"] = (() => {
             coalesce(r.qtd_desperdicada, 0) as quantidade,
             coalesce(r.qtd_desperdicada, 0) * coalesce(i.custo, 0) as valor
           from plano_desperdicio.planos p
+          join unnest(${refs}::text[], ${empresas}::int[]) as op(ref, loja)
+            on op.ref = lower(trim(p.loc_ref))
           join plano_desperdicio.resumo r on r.plano_id = p.plano_id
           join plano_desperdicio.indices i on i.indice = r.indice and not i.is_group
           left join plano_desperdicio.indices g
@@ -2359,10 +2474,10 @@ __giaHandlers["desperdicio"] = (() => {
               (${todosOsAnos} and p.mes = any(${mesesDoAno}))
               or (not ${todosOsAnos} and (p.ano * 100 + p.mes) between ${periodo.de} and ${periodo.ate})
             )
-            and nullif(substring(p.loc_ref from '^ *([0-9]+)'), '')::int = any(${lojas})
         ),
         por_loja as (
-          select item, loja, sum(valor) as valor
+          -- codigo: desempata a loja de menor e de maior perda (o id da Empresa não diz nada).
+          select item, loja, min(ref) as codigo, sum(valor) as valor
           from base
           where ${visao === 'consolidado'}
           group by item, loja
@@ -2372,10 +2487,10 @@ __giaHandlers["desperdicio"] = (() => {
           select
             item,
             min(valor) as menor,
-            (array_agg(loja order by valor asc, loja))[1] as loja_menor,
+            (array_agg(loja order by valor asc, codigo))[1] as loja_menor,
             avg(valor) as media,
             max(valor) as maior,
-            (array_agg(loja order by valor desc, loja))[1] as loja_maior,
+            (array_agg(loja order by valor desc, codigo))[1] as loja_maior,
             count(*) as lojas
           from por_loja
           group by item
@@ -2439,27 +2554,23 @@ __giaHandlers["lojas"] = (() => {
   // 14/12/2026, no lugar das tabelas do `planos_superset`). Os planos (`planos`, versão `is_last`
   // não excluída) trazem só o código da operação (`loc_ref`: `01 cb`, `17 vst`, `49 conc`).
   //
-  // A LOJA É O NÚMERO do `loc_ref` (`01 cb` → 1, `17 vst` → 17): CB e Vasto da mesma loja somam
-  // juntas, como antes. O cadastro de Empresas do portal usa o mesmo número no nome, e é por ele
-  // que se casa o acesso (conceito §4, como no Plano de Adega).
+  // O plano casa com o portal pela OPERAÇÃO: o `loc_ref` inteiro tem de ser o `operacao_ref` de uma
+  // operação do cadastro. Nunca só pelo número (devolutivas do time do Portal GIA, 18/12/2026): ele
+  // se repete entre as redes, e a `01 cj loja` somaria na loja 01 do Coco Bambu. A LOJA DA TELA é a
+  // EMPRESA dessa operação, e a chave dela em todo o módulo é o id da Empresa: é o que junta o CB e o
+  // Vasto da mesma loja (`17 cb` e `17 vst`) sem juntar lojas de redes diferentes.
   //
-  // Quem vê quais lojas:
-  //   - escopo total (`empresaScope().all`) ou a `.ler-rede`: todas as lojas do DW;
-  //   - os demais: as do DW cujo número está numa Empresa do escopo (`ctx.empresas()`).
-  // A `.ler-rede` é decidida aqui com `ctx.hasPermission`, e não pelo modo leitura do SDK
-  // (o da conferência por operação), porque a chave do módulo é a Empresa, e o SDK
-  // ainda não tem o modo por Empresa: acompanhamento-consumo/docs/questionamentos-sdk/
-  // Q-03-leitura-da-rede-por-empresa.md (padrão 24). Trocar quando o SDK tiver o modo.
+  // Quem vê quais lojas: as operações do acesso da pessoa (`ctx.operacoes()`). Vale também no escopo
+  // total, em que a lista já é a das lojas do módulo. Não há visão da rede para quem não tem o acesso:
+  // saiu na 0.1.1, a pedido do time do Portal GIA, até o novo padrão das chaves de rede.
   //
-  // Nome, região (`regiaoCb`: NCO, NE, SPC, SPISE, SUL) e estado (`endereco.uf`) vêm do cadastro de Empresas
-  // (`ctx.empresas()`). O DW não tem o nome da loja: a loja que o cadastro não traz (fora do
-  // escopo, para quem tem a `.ler-rede`) sai com o código da operação (`49 CONC`), e a tela
-  // completa o nome e a região pelas RPCs da rede do portal (padrão 24).
+  // Nome, região (`regiaoCb`: NCO, NE, SPC, SPISE, SUL) e estado (`endereco.uf`) vêm da Empresa da
+  // operação (`ctx.empresas()`).
   //
   // Os meses com dado vão até o mês atual: há planos criados para meses futuros.
   //
-  // REGRA: handler auto-contido — só importa de @gia-cb/sdk/server. Os trechos `consultar`,
-  // `numeroDaLoja` e `lojasDoAcesso` são os mesmos do porcionamento.ts e do desperdicio.ts.
+  // REGRA: handler auto-contido — só importa de @gia-cb/sdk/server. Os trechos `consultar` e
+  // `chaveDaRef` são os mesmos dos outros handlers.
 
   interface Meses {
     de: string
@@ -2467,8 +2578,8 @@ __giaHandlers["lojas"] = (() => {
   }
 
   interface LojaDoPlano {
-    /** O número da loja (o prefixo do nome). É a chave da loja em todo o módulo. */
-    numero: number
+    /** O id da Empresa no portal. É a chave da loja em todo o módulo. */
+    id: number
     nome: string
     /** Regional da rede (`regiaoCb` do cadastro de Empresas); vazio = não informada. */
     regiao: string
@@ -2477,16 +2588,14 @@ __giaHandlers["lojas"] = (() => {
     /** Em quais planos a loja tem dado. */
     porcionamento: boolean
     desperdicio: boolean
-    /** A loja está no acesso do usuário (e não só na rede, pela `.ler-rede`). */
-    doAcesso: boolean
+    /** A loja de teste da tecnologia (operações `999 …`), fora do "Selecionar todas". */
+    teste: boolean
   }
 
   interface Resposta {
     lojas: LojaDoPlano[]
     /** O primeiro e o último mês (`AAAA-MM`) com dado em cada plano; `null` sem dado. */
     meses: { porcionamento: Meses | null; desperdicio: Meses | null }
-    /** O usuário vê a rede inteira (escopo total ou `.ler-rede`). */
-    rede: boolean
   }
 
   const MODULO = 'dashboard-plano-porcionamento-desperdicio'
@@ -2515,136 +2624,77 @@ __giaHandlers["lojas"] = (() => {
     }
   }
 
-  /** O número antes do ponto (`01.CB GOIANIA` → 1, `98. CB JOINVILLE` → 98); `null` sem número. */
-  function numeroDaLoja(nome: string): number | null {
-    const m = /^\s*(\d+)\s*\./.exec(nome)
-    return m ? Number(m[1]) : null
-  }
-
-  /**
-   * Só as Empresas do grupo Coco Bambu (`organizacao` `GCB`, SDK alpha.76). Os planos do DW são
-   * dele, e a loja se casa pelo número do nome: a 1 de outra rede abriria a 01 do Coco Bambu.
-   * Portal anterior à alpha.76 não manda o campo: vale o Coco Bambu.
-   */
-  function doCocoBambu(e: { organizacao?: string }): boolean {
-    return (e.organizacao ?? 'GCB') === 'GCB'
-  }
-
-  /**
-   * As lojas que o usuário pode consultar: `todas` (escopo total ou `.ler-rede`) ou os números
-   * das Empresas do escopo, com o nome do cadastro.
-   */
-  async function lojasDoAcesso(ctx: {
-    empresaScope: () => Promise<{ all: boolean; empresaIds: number[] }>
-    empresas: () => Promise<
-      Array<{
-        id: number
-        nome: string
-        organizacao?: string
-        tipoRegistro?: string
-        regiaoCb?: string | null
-        endereco?: { uf?: string | null } | null
-      }>
-    >
-    hasPermission: (key: string) => Promise<boolean>
-  }): Promise<{ todas: boolean; doEscopo: Map<number, string> }> {
-    const escopo = await ctx.empresaScope()
-    const doEscopo = new Map<number, string>()
-    for (const e of await ctx.empresas()) {
-      if (!doCocoBambu(e)) continue
-      if (!escopo.all && !escopo.empresaIds.includes(e.id)) continue
-      const n = numeroDaLoja(e.nome)
-      if (n !== null && !doEscopo.has(n)) doEscopo.set(n, e.nome.trim())
-    }
-    // Leitura da rede por Empresa: Q-03 do acompanhamento-consumo (ver o topo do arquivo).
-    const todas = escopo.all || (await ctx.hasPermission(`${MODULO}.ler-rede`))
-    return { todas, doEscopo }
-  }
+  /** O código da loja como o SDK compara: sem espaço nas pontas e sem maiúsculas. */
+  const chaveDaRef = (ref: unknown): string =>
+    String(ref ?? '')
+      .trim()
+      .toLowerCase()
 
   const __giaHandler = defineHandler<Record<string, never>, Resposta>(async (ctx) => {
     await ctx.requirePermission(`${MODULO}.ler`)
-    const acesso = await lojasDoAcesso(ctx)
 
-    // O cadastro: nome e região por número de loja (das Empresas que o portal devolve).
-    const cadastro = new Map<number, { nome: string; regiao: string; uf: string }>()
-    for (const e of await ctx.empresas()) {
-      if (!doCocoBambu(e)) continue
-      if (e.tipoRegistro && e.tipoRegistro !== 'empresa') continue
-      const n = numeroDaLoja(e.nome)
-      if (n !== null && !cadastro.has(n))
-        cadastro.set(n, {
-          nome: e.nome.trim(),
-          regiao: (e.regiaoCb ?? '').trim().toUpperCase(),
-          uf: (e.endereco?.uf ?? '').trim().toUpperCase(),
-        })
-    }
+    const lojasDw = await consultar(
+      'lojas do DW',
+      () => sql<Array<{ ref: string; plano: 'p' | 'd' }>>`
+        select distinct lower(trim(loc_ref)) as ref, 'p' as plano
+          from plano_porcionamento.planos where is_last and deletado_em is null
+        union all
+        select distinct lower(trim(loc_ref)), 'd'
+          from plano_desperdicio.planos where is_last and deletado_em is null
+      `
+    )
 
-    const [lojasDw, mesesDw] = await Promise.all([
-      consultar(
-        'lojas do DW',
-        () => sql<Array<{ numero: number; refs: string; plano: 'p' | 'd' }>>`
-          select nullif(substring(loc_ref from '^ *([0-9]+)'), '')::int as numero,
-            string_agg(distinct upper(trim(loc_ref)), ' / ') as refs, 'p' as plano
-            from plano_porcionamento.planos
-            where is_last and deletado_em is null
-            group by 1
-          union all
-          select nullif(substring(loc_ref from '^ *([0-9]+)'), '')::int,
-            string_agg(distinct upper(trim(loc_ref)), ' / '), 'd'
-            from plano_desperdicio.planos
-            where is_last and deletado_em is null
-            group by 1
-        `
-      ),
-      consultar(
-        'meses do DW',
-        () => sql<Array<{ de: number; ate: number; plano: 'p' | 'd' }>>`
-          with agora as (
-            select to_char(now() at time zone 'America/Sao_Paulo', 'YYYYMM')::int as mes
-          )
-          select min(p.ano * 100 + p.mes) as de, max(p.ano * 100 + p.mes) as ate, 'p' as plano
-            from plano_porcionamento.planos p, agora
-            where p.is_last and p.deletado_em is null and p.ano * 100 + p.mes <= agora.mes
-              and exists (select 1 from plano_porcionamento.resumo r
-                          where r.plano_id = p.plano_id and r.qtd_liberada > 0)
-          union all
-          select min(p.ano * 100 + p.mes), max(p.ano * 100 + p.mes), 'd'
-            from plano_desperdicio.planos p, agora
-            where p.is_last and p.deletado_em is null and p.ano * 100 + p.mes <= agora.mes
-              and exists (select 1 from plano_desperdicio.resumo r
-                          where r.plano_id = p.plano_id and r.qtd_desperdicada > 0)
-        `
-      ),
-    ])
-
-    const porNumero = new Map<number, LojaDoPlano & { refs?: string }>()
+    // Só as lojas do acesso, também no escopo total (conventions §16).
+    const operacoes = new Map((await ctx.operacoes()).map((o) => [chaveDaRef(o.ref), o]))
+    operacoes.delete('') // operação sem código não casa com plano sem loja
+    const empresas = new Map((await ctx.empresas()).map((e) => [e.id, e]))
+    const porEmpresa = new Map<number, LojaDoPlano>()
     for (const l of lojasDw) {
-      const n = l.numero === null || l.numero === undefined ? null : Number(l.numero)
-      if (n === null || !Number.isInteger(n)) continue
-      const doAcesso = acesso.doEscopo.has(n)
-      if (!acesso.todas && !doAcesso) continue
-      const atual = porNumero.get(n) ?? {
-        numero: n,
-        nome: '',
-        regiao: cadastro.get(n)?.regiao ?? '',
-        uf: cadastro.get(n)?.uf ?? '',
+      const op = operacoes.get(l.ref)
+      if (!op) continue
+      const empresa = empresas.get(op.empresaId)
+      const loja = porEmpresa.get(op.empresaId) ?? {
+        id: op.empresaId,
+        nome: (empresa?.nome ?? op.nome).trim(),
+        regiao: (empresa?.regiaoCb ?? '').trim().toUpperCase(),
+        uf: (empresa?.endereco?.uf ?? '').trim().toUpperCase(),
         porcionamento: false,
         desperdicio: false,
-        doAcesso,
+        teste: false,
       }
-      if (l.plano === 'p') atual.porcionamento = true
-      else atual.desperdicio = true
-      if (!atual.refs) atual.refs = l.refs
-      porNumero.set(n, atual)
+      if (l.plano === 'p') loja.porcionamento = true
+      else loja.desperdicio = true
+      if (/^999\b/.test(l.ref)) loja.teste = true
+      porEmpresa.set(op.empresaId, loja)
     }
+    // Pelo nome do cadastro (`01.CB …`, `02.CB …`): é a ordem das lojas em todas as telas.
+    const lojas = [...porEmpresa.values()].sort((a, b) =>
+      a.nome.localeCompare(b.nome, 'pt-BR', { numeric: true })
+    )
 
-    const lojas: LojaDoPlano[] = [...porNumero.values()]
-      .map(({ refs, ...l }) => ({
-        ...l,
-        nome:
-          acesso.doEscopo.get(l.numero) ?? cadastro.get(l.numero)?.nome ?? refs ?? String(l.numero),
-      }))
-      .sort((a, b) => a.numero - b.numero)
+    // Os meses com dado das lojas que a pessoa vê.
+    const refs = [...new Set(lojasDw.map((l) => l.ref))].filter((ref) => operacoes.has(ref))
+    const mesesDw = await consultar(
+      'meses do DW',
+      () => sql<Array<{ de: number; ate: number; plano: 'p' | 'd' }>>`
+        with agora as (
+          select to_char(now() at time zone 'America/Sao_Paulo', 'YYYYMM')::int as mes
+        )
+        select min(p.ano * 100 + p.mes) as de, max(p.ano * 100 + p.mes) as ate, 'p' as plano
+          from plano_porcionamento.planos p, agora
+          where p.is_last and p.deletado_em is null and p.ano * 100 + p.mes <= agora.mes
+            and lower(trim(p.loc_ref)) = any(${refs})
+            and exists (select 1 from plano_porcionamento.resumo r
+                        where r.plano_id = p.plano_id and r.qtd_liberada > 0)
+        union all
+        select min(p.ano * 100 + p.mes), max(p.ano * 100 + p.mes), 'd'
+          from plano_desperdicio.planos p, agora
+          where p.is_last and p.deletado_em is null and p.ano * 100 + p.mes <= agora.mes
+            and lower(trim(p.loc_ref)) = any(${refs})
+            and exists (select 1 from plano_desperdicio.resumo r
+                        where r.plano_id = p.plano_id and r.qtd_desperdicada > 0)
+      `
+    )
 
     const texto = (k: number) => `${Math.floor(k / 100)}-${String(k % 100).padStart(2, '0')}`
     const meses = (plano: 'p' | 'd'): Meses | null => {
@@ -2657,7 +2707,6 @@ __giaHandlers["lojas"] = (() => {
     return {
       lojas,
       meses: { porcionamento: meses('p'), desperdicio: meses('d') },
-      rede: acesso.todas,
     }
   })
 
@@ -2679,8 +2728,8 @@ __giaHandlers["porcionamento"] = (() => {
   // Fonte: o schema `plano_porcionamento` do DW (pedido do usuário em 14/12/2026, no lugar do
   // `planos_superset.fato_porcionamento_mat`): `planos` (um plano por operação e mês; vale a
   // versão `is_last`, não excluída), `resumo` (uma linha por plano e item, com os Kg, os % e os
-  // preços) e `indices` (o nome do item e da conta). A loja é o NÚMERO do `loc_ref` da operação
-  // (`01 cb` → 1, `17 vst` → 17): CB e Vasto da mesma loja somam juntas, como antes. O handler
+  // preços) e `indices` (o nome do item e da conta). A loja é a EMPRESA da operação cujo
+  // código é o `loc_ref` do plano: CB e Vasto da mesma loja somam juntas. O handler
   // devolve SOMAS em Kg e o numerador do preço médio; os percentuais e
   // os preços são calculados na tela, do mesmo jeito para o item e para a conta (conceito §5):
   //   - % = soma do Kg ÷ soma da Quantidade Liberada (R1). O Superset somava os % das lojas e
@@ -2691,14 +2740,14 @@ __giaHandlers["porcionamento"] = (() => {
   // As linhas de grupo (a conta, ex.: `1 CARNES`, `is_group`) ficam de fora (R3).
   //
   // REGRA: handler auto-contido — só importa de @gia-cb/sdk/server. Os trechos `consultar`,
-  // `numeroDaLoja` e `lojasDoAcesso` são os mesmos do lojas.ts e do desperdicio.ts.
+  // `operacoesDasLojas` é o mesmo dos outros handlers.
 
   type Visao = 'consolidado' | 'individual' | 'comparativo' | 'base'
 
   interface Body {
     /** Meses `AAAA-MM`, as duas pontas incluídas. */
     periodo: { de: string; ate: string }
-    /** Números das lojas (o prefixo do nome). */
+    /** As lojas, pelo id da Empresa no portal. */
     lojas: number[]
     visao: Visao
   }
@@ -2762,42 +2811,38 @@ __giaHandlers["porcionamento"] = (() => {
     }
   }
 
-  /** O número antes do ponto (`01.CB GOIANIA` → 1, `98. CB JOINVILLE` → 98); `null` sem número. */
-  function numeroDaLoja(nome: string): number | null {
-    const m = /^\s*(\d+)\s*\./.exec(nome)
-    return m ? Number(m[1]) : null
-  }
+  /** O código da loja como o SDK compara: sem espaço nas pontas e sem maiúsculas. */
+  const chaveDaRef = (ref: unknown): string =>
+    String(ref ?? '')
+      .trim()
+      .toLowerCase()
 
   /**
-   * Só as Empresas do grupo Coco Bambu (`organizacao` `GCB`, SDK alpha.76). Os planos do DW são
-   * dele, e a loja se casa pelo número do nome: a 1 de outra rede abriria a 01 do Coco Bambu.
-   * Portal anterior à alpha.76 não manda o campo: vale o Coco Bambu.
+   * As operações do acesso da pessoa nas lojas pedidas (`ctx.operacoes()`, também no escopo total:
+   * conventions §16). A loja é a Empresa, e o plano do DW casa pela OPERAÇÃO: o `loc_ref` inteiro tem
+   * de ser o `operacao_ref`, nunca só o número, que se repete entre as redes do portal (`01 cb` e
+   * `01 cj loja`). As duas listas andam juntas: `refs[i]` é uma operação da loja `empresas[i]`, e as
+   * consultas leem a loja por esse par. Loja sem operação no acesso: 403, a mesma resposta para a que
+   * não existe.
    */
-  function doCocoBambu(e: { organizacao?: string }): boolean {
-    return (e.organizacao ?? 'GCB') === 'GCB'
-  }
-
-  /**
-   * As lojas que o usuário pode consultar: `todas` (escopo total ou `.ler-rede`) ou os números
-   * das Empresas do escopo. `.ler-rede` por `hasPermission`: o SDK não tem o modo leitura por
-   * Empresa (acompanhamento-consumo/docs/questionamentos-sdk/Q-03-leitura-da-rede-por-empresa.md,
-   * padrão 24). Trocar quando o SDK tiver o modo.
-   */
-  async function lojasDoAcesso(ctx: {
-    empresaScope: () => Promise<{ all: boolean; empresaIds: number[] }>
-    empresas: () => Promise<Array<{ id: number; nome: string; organizacao?: string }>>
-    hasPermission: (key: string) => Promise<boolean>
-  }): Promise<{ todas: boolean; doEscopo: Map<number, string> }> {
-    const escopo = await ctx.empresaScope()
-    const doEscopo = new Map<number, string>()
-    for (const e of await ctx.empresas()) {
-      if (!doCocoBambu(e)) continue
-      if (!escopo.all && !escopo.empresaIds.includes(e.id)) continue
-      const n = numeroDaLoja(e.nome)
-      if (n !== null && !doEscopo.has(n)) doEscopo.set(n, e.nome.trim())
-    }
-    const todas = escopo.all || (await ctx.hasPermission(`${MODULO}.ler-rede`))
-    return { todas, doEscopo }
+  async function operacoesDasLojas(
+    ctx: {
+      operacoes: () => Promise<Array<{ ref: string; empresaId: number }>>
+      requireOperacoes: (refs: string[]) => Promise<Array<{ ref: string; empresaId: number }>>
+    },
+    lojas: number[]
+  ): Promise<{ refs: string[]; empresas: number[] }> {
+    const pedidas = new Set(lojas)
+    const doAcesso = (await ctx.operacoes()).filter(
+      (o) => pedidas.has(o.empresaId) && chaveDaRef(o.ref) !== ''
+    )
+    const comAcesso = new Set(doAcesso.map((o) => o.empresaId))
+    if (lojas.some((id) => !comAcesso.has(id)))
+      throw new HttpError(403, 'Você não tem acesso a uma das lojas escolhidas.')
+    // Cada loja do pedido passa pela conferência do SDK (alpha.78), sem o modo de leitura da rede.
+    const conferidas = await ctx.requireOperacoes(doAcesso.map((o) => o.ref))
+    const empresaDaRef = new Map(conferidas.map((o) => [chaveDaRef(o.ref), o.empresaId]))
+    return { refs: [...empresaDaRef.keys()], empresas: [...empresaDaRef.values()] }
   }
 
   /** `numeric` vem do driver como texto. */
@@ -2840,10 +2885,8 @@ __giaHandlers["porcionamento"] = (() => {
       throw new HttpError(422, 'Escolha ao menos uma loja.')
     if (lojas.length > MAX_LOJAS) throw new HttpError(422, 'Lojas demais no pedido.')
 
-    // O ONDE: loja fora do acesso só com a `.ler-rede` (ou escopo total) — 403.
-    const acesso = await lojasDoAcesso(ctx)
-    if (!acesso.todas && lojas.some((n) => !acesso.doEscopo.has(n)))
-      throw new HttpError(403, 'Você não tem acesso a uma das lojas escolhidas.')
+    // O ONDE: só as lojas do acesso — 403.
+    const { refs, empresas } = await operacoesDasLojas(ctx, lojas)
 
     const porLoja = body.visao === 'comparativo' || body.visao === 'base'
     const porMes = body.visao === 'individual' || body.visao === 'base'
@@ -2853,7 +2896,7 @@ __giaHandlers["porcionamento"] = (() => {
       () => sql<Array<Record<string, unknown>>>`
         with base as (
           select
-            nullif(substring(p.loc_ref from '^ *([0-9]+)'), '')::int as loja,
+            op.loja,
             p.ano * 100 + p.mes as mes,
             coalesce(g.indice_formatado || ' ' || trim(g.descricao), split_part(r.indice_formatado, '.', 1)) as conta,
             r.indice_formatado || ' ' || trim(i.descricao) as item,
@@ -2865,13 +2908,14 @@ __giaHandlers["porcionamento"] = (() => {
             r.rendimento_subproduto_kg as subproduto,
             r.preco_compra as compra
           from plano_porcionamento.planos p
+          join unnest(${refs}::text[], ${empresas}::int[]) as op(ref, loja)
+            on op.ref = lower(trim(p.loc_ref))
           join plano_porcionamento.resumo r on r.plano_id = p.plano_id
           join plano_porcionamento.indices i on i.indice = r.indice and not i.is_group
           left join plano_porcionamento.indices g
             on g.is_group and g.indice_formatado = split_part(r.indice_formatado, '.', 1)
           where p.is_last and p.deletado_em is null
             and (p.ano * 100 + p.mes) between ${periodo.de} and ${periodo.ate}
-            and nullif(substring(p.loc_ref from '^ *([0-9]+)'), '')::int = any(${lojas})
         )
         select
           case when ${porLoja} then loja end as loja,
@@ -2936,11 +2980,11 @@ __giaHandlers["validacoes"] = (() => {
   //     o que é do CADASTRO: item com custo zerado (a perda entra com R$ 0 em toda a tela) e custo
   //     lançado no plano abaixo da metade ou acima do dobro do custo do cadastro.
   //
-  // Mesma fonte e mesmas regras dos outros handlers (versão final de cada plano, loja pelo número
-  // do `loc_ref`).
+  // Mesma fonte e mesmas regras dos outros handlers (versão final de cada plano, loja pela
+  // operação do `loc_ref`).
   //
   // REGRA: handler auto-contido — só importa de @gia-cb/sdk/server. Os trechos `consultar`,
-  // `numeroDaLoja`, `lojasDoAcesso`, `chaveDoMes` e `periodoDoCorpo` são os mesmos dos outros
+  // `operacoesDasLojas`, `chaveDoMes` e `periodoDoCorpo` são os mesmos dos outros
   // handlers.
 
   type Plano = 'porcionamento' | 'desperdicio'
@@ -2949,7 +2993,7 @@ __giaHandlers["validacoes"] = (() => {
     plano: Plano
     /** Meses `AAAA-MM`, as duas pontas incluídas. */
     periodo: { de: string; ate: string }
-    /** Números das lojas (o prefixo do nome). */
+    /** As lojas, pelo id da Empresa no portal. */
     lojas: number[]
   }
 
@@ -3028,42 +3072,38 @@ __giaHandlers["validacoes"] = (() => {
     }
   }
 
-  /** O número antes do ponto (`01.CB GOIANIA` → 1, `98. CB JOINVILLE` → 98); `null` sem número. */
-  function numeroDaLoja(nome: string): number | null {
-    const m = /^\s*(\d+)\s*\./.exec(nome)
-    return m ? Number(m[1]) : null
-  }
+  /** O código da loja como o SDK compara: sem espaço nas pontas e sem maiúsculas. */
+  const chaveDaRef = (ref: unknown): string =>
+    String(ref ?? '')
+      .trim()
+      .toLowerCase()
 
   /**
-   * Só as Empresas do grupo Coco Bambu (`organizacao` `GCB`, SDK alpha.76). Os planos do DW são
-   * dele, e a loja se casa pelo número do nome: a 1 de outra rede abriria a 01 do Coco Bambu.
-   * Portal anterior à alpha.76 não manda o campo: vale o Coco Bambu.
+   * As operações do acesso da pessoa nas lojas pedidas (`ctx.operacoes()`, também no escopo total:
+   * conventions §16). A loja é a Empresa, e o plano do DW casa pela OPERAÇÃO: o `loc_ref` inteiro tem
+   * de ser o `operacao_ref`, nunca só o número, que se repete entre as redes do portal (`01 cb` e
+   * `01 cj loja`). As duas listas andam juntas: `refs[i]` é uma operação da loja `empresas[i]`, e as
+   * consultas leem a loja por esse par. Loja sem operação no acesso: 403, a mesma resposta para a que
+   * não existe.
    */
-  function doCocoBambu(e: { organizacao?: string }): boolean {
-    return (e.organizacao ?? 'GCB') === 'GCB'
-  }
-
-  /**
-   * As lojas que o usuário pode consultar: `todas` (escopo total ou `.ler-rede`) ou os números
-   * das Empresas do escopo. `.ler-rede` por `hasPermission`: o SDK não tem o modo leitura por
-   * Empresa (acompanhamento-consumo/docs/questionamentos-sdk/Q-03-leitura-da-rede-por-empresa.md,
-   * padrão 24). Trocar quando o SDK tiver o modo.
-   */
-  async function lojasDoAcesso(ctx: {
-    empresaScope: () => Promise<{ all: boolean; empresaIds: number[] }>
-    empresas: () => Promise<Array<{ id: number; nome: string; organizacao?: string }>>
-    hasPermission: (key: string) => Promise<boolean>
-  }): Promise<{ todas: boolean; doEscopo: Map<number, string> }> {
-    const escopo = await ctx.empresaScope()
-    const doEscopo = new Map<number, string>()
-    for (const e of await ctx.empresas()) {
-      if (!doCocoBambu(e)) continue
-      if (!escopo.all && !escopo.empresaIds.includes(e.id)) continue
-      const n = numeroDaLoja(e.nome)
-      if (n !== null && !doEscopo.has(n)) doEscopo.set(n, e.nome.trim())
-    }
-    const todas = escopo.all || (await ctx.hasPermission(`${MODULO}.ler-rede`))
-    return { todas, doEscopo }
+  async function operacoesDasLojas(
+    ctx: {
+      operacoes: () => Promise<Array<{ ref: string; empresaId: number }>>
+      requireOperacoes: (refs: string[]) => Promise<Array<{ ref: string; empresaId: number }>>
+    },
+    lojas: number[]
+  ): Promise<{ refs: string[]; empresas: number[] }> {
+    const pedidas = new Set(lojas)
+    const doAcesso = (await ctx.operacoes()).filter(
+      (o) => pedidas.has(o.empresaId) && chaveDaRef(o.ref) !== ''
+    )
+    const comAcesso = new Set(doAcesso.map((o) => o.empresaId))
+    if (lojas.some((id) => !comAcesso.has(id)))
+      throw new HttpError(403, 'Você não tem acesso a uma das lojas escolhidas.')
+    // Cada loja do pedido passa pela conferência do SDK (alpha.78), sem o modo de leitura da rede.
+    const conferidas = await ctx.requireOperacoes(doAcesso.map((o) => o.ref))
+    const empresaDaRef = new Map(conferidas.map((o) => [chaveDaRef(o.ref), o.empresaId]))
+    return { refs: [...empresaDaRef.keys()], empresas: [...empresaDaRef.values()] }
   }
 
   /** `numeric` vem do driver como texto. */
@@ -3106,10 +3146,8 @@ __giaHandlers["validacoes"] = (() => {
       throw new HttpError(422, 'Escolha ao menos uma loja.')
     if (lojas.length > MAX_LOJAS) throw new HttpError(422, 'Lojas demais no pedido.')
 
-    // O ONDE: loja fora do acesso só com a `.ler-rede` (ou escopo total) — 403.
-    const acesso = await lojasDoAcesso(ctx)
-    if (!acesso.todas && lojas.some((n) => !acesso.doEscopo.has(n)))
-      throw new HttpError(403, 'Você não tem acesso a uma das lojas escolhidas.')
+    // O ONDE: só as lojas do acesso — 403.
+    const { refs, empresas } = await operacoesDasLojas(ctx, lojas)
 
     // O `sql` do SDK executa cada template na hora: as consultas vão por extenso.
     if (body.plano === 'porcionamento') {
@@ -3117,19 +3155,20 @@ __giaHandlers["validacoes"] = (() => {
         consultar(
           'validações do porcionamento (meses com plano)',
           () => sql<Array<Record<string, unknown>>>`
-            select distinct nullif(substring(p.loc_ref from '^ *([0-9]+)'), '')::int as loja,
+            select distinct op.loja,
               p.ano * 100 + p.mes as mes
             from plano_porcionamento.planos p
+            join unnest(${refs}::text[], ${empresas}::int[]) as op(ref, loja)
+              on op.ref = lower(trim(p.loc_ref))
             where p.is_last and p.deletado_em is null
               and (p.ano * 100 + p.mes) between ${periodo.de} and ${periodo.ate}
-              and nullif(substring(p.loc_ref from '^ *([0-9]+)'), '')::int = any(${lojas})
           `
         ),
         consultar(
           'validações do porcionamento (casos)',
           () => sql<Array<Record<string, unknown>>>`
             with base as (
-              select nullif(substring(p.loc_ref from '^ *([0-9]+)'), '')::int as loja,
+              select op.loja,
                 p.ano * 100 + p.mes as mes,
                 r.indice_formatado || ' ' || trim(i.descricao) as item,
                 sum(coalesce(r.qtd_liberada, 0)) as liberado,
@@ -3143,11 +3182,12 @@ __giaHandlers["validacoes"] = (() => {
                 coalesce(sum(r.qtd_liberada) filter (where coalesce(r.preco_compra, 0) <= 0), 0)
                   as liberado_sem_preco
               from plano_porcionamento.planos p
+              join unnest(${refs}::text[], ${empresas}::int[]) as op(ref, loja)
+                on op.ref = lower(trim(p.loc_ref))
               join plano_porcionamento.resumo r on r.plano_id = p.plano_id
               join plano_porcionamento.indices i on i.indice = r.indice and not i.is_group
               where p.is_last and p.deletado_em is null
                 and (p.ano * 100 + p.mes) between ${periodo.de} and ${periodo.ate}
-                and nullif(substring(p.loc_ref from '^ *([0-9]+)'), '')::int = any(${lojas})
                 and coalesce(r.qtd_liberada, 0) > 0
               group by 1, 2, 3
             ),
@@ -3193,15 +3233,16 @@ __giaHandlers["validacoes"] = (() => {
       consultar(
         'validações do desperdício (perda por loja e mês)',
         () => sql<Array<Record<string, unknown>>>`
-          select nullif(substring(p.loc_ref from '^ *([0-9]+)'), '')::int as loja,
+          select op.loja,
             p.ano * 100 + p.mes as mes,
             coalesce(sum(r.qtd_desperdicada * coalesce(i.custo, 0)) filter (where r.qtd_desperdicada > 0), 0) as valor
           from plano_desperdicio.planos p
+          join unnest(${refs}::text[], ${empresas}::int[]) as op(ref, loja)
+            on op.ref = lower(trim(p.loc_ref))
           left join plano_desperdicio.resumo r on r.plano_id = p.plano_id
           left join plano_desperdicio.indices i on i.indice = r.indice and not i.is_group
           where p.is_last and p.deletado_em is null
             and (p.ano * 100 + p.mes) between ${periodo.de} and ${periodo.ate}
-            and nullif(substring(p.loc_ref from '^ *([0-9]+)'), '')::int = any(${lojas})
           group by 1, 2
         `
       ),
@@ -3217,7 +3258,7 @@ __giaHandlers["validacoes"] = (() => {
             percentile_cont(0.5) within group (order by b.custo_plano) filter (where b.diverge)
               as mediana_do_plano
           from (
-            select nullif(substring(p.loc_ref from '^ *([0-9]+)'), '')::int as loja,
+            select op.loja,
               coalesce(g.indice_formatado || ' ' || trim(g.descricao), split_part(r.indice_formatado, '.', 1)) as conta,
               r.indice_formatado || ' ' || trim(i.descricao) as item,
               coalesce(i.medida, '') as medida,
@@ -3227,13 +3268,14 @@ __giaHandlers["validacoes"] = (() => {
               coalesce(i.custo, 0) > 0 and coalesce(r.custo, 0) > 0
                 and (r.custo > 2 * i.custo or r.custo < i.custo / 2) as diverge
             from plano_desperdicio.planos p
+            join unnest(${refs}::text[], ${empresas}::int[]) as op(ref, loja)
+              on op.ref = lower(trim(p.loc_ref))
             join plano_desperdicio.resumo r on r.plano_id = p.plano_id
             join plano_desperdicio.indices i on i.indice = r.indice and not i.is_group
             left join plano_desperdicio.indices g
               on g.is_group and g.indice_formatado = split_part(r.indice_formatado, '.', 1)
             where p.is_last and p.deletado_em is null
               and (p.ano * 100 + p.mes) between ${periodo.de} and ${periodo.ate}
-              and nullif(substring(p.loc_ref from '^ *([0-9]+)'), '')::int = any(${lojas})
               and r.qtd_desperdicada > 0
           ) b
           group by 1, 2, 3, 4
@@ -3289,11 +3331,11 @@ __giaHandlers["visao-geral"] = (() => {
   //     nos mesmos meses do ano anterior, para o cartão Ano a ano, que não muda com o "Comparar com").
   //
   // Mesma fonte e mesmas regras do `porcionamento.ts` e do `desperdicio.ts` (schemas
-  // `plano_porcionamento` e `plano_desperdicio`, versão final de cada plano, loja pelo número do
-  // `loc_ref`, R1, R2, R3, R6 e custo do cadastro do item).
+  // `plano_porcionamento` e `plano_desperdicio`, versão final de cada plano, loja pela
+  // operação do `loc_ref`, R1, R2, R3, R6 e custo do cadastro do item).
   //
   // REGRA: handler auto-contido — só importa de @gia-cb/sdk/server. Os trechos `consultar`,
-  // `numeroDaLoja`, `lojasDoAcesso`, `chaveDoMes` e `periodoDoCorpo` são os mesmos dos outros
+  // `operacoesDasLojas`, `chaveDoMes` e `periodoDoCorpo` são os mesmos dos outros
   // handlers.
 
   type Plano = 'porcionamento' | 'desperdicio'
@@ -3304,7 +3346,7 @@ __giaHandlers["visao-geral"] = (() => {
     periodo: { de: string; ate: string }
     /** A janela da comparação, do mesmo tamanho do período. */
     comparacao: { de: string; ate: string }
-    /** Números das lojas (o prefixo do nome). */
+    /** As lojas, pelo id da Empresa no portal. */
     lojas: number[]
   }
 
@@ -3392,42 +3434,38 @@ __giaHandlers["visao-geral"] = (() => {
     }
   }
 
-  /** O número antes do ponto (`01.CB GOIANIA` → 1, `98. CB JOINVILLE` → 98); `null` sem número. */
-  function numeroDaLoja(nome: string): number | null {
-    const m = /^\s*(\d+)\s*\./.exec(nome)
-    return m ? Number(m[1]) : null
-  }
+  /** O código da loja como o SDK compara: sem espaço nas pontas e sem maiúsculas. */
+  const chaveDaRef = (ref: unknown): string =>
+    String(ref ?? '')
+      .trim()
+      .toLowerCase()
 
   /**
-   * Só as Empresas do grupo Coco Bambu (`organizacao` `GCB`, SDK alpha.76). Os planos do DW são
-   * dele, e a loja se casa pelo número do nome: a 1 de outra rede abriria a 01 do Coco Bambu.
-   * Portal anterior à alpha.76 não manda o campo: vale o Coco Bambu.
+   * As operações do acesso da pessoa nas lojas pedidas (`ctx.operacoes()`, também no escopo total:
+   * conventions §16). A loja é a Empresa, e o plano do DW casa pela OPERAÇÃO: o `loc_ref` inteiro tem
+   * de ser o `operacao_ref`, nunca só o número, que se repete entre as redes do portal (`01 cb` e
+   * `01 cj loja`). As duas listas andam juntas: `refs[i]` é uma operação da loja `empresas[i]`, e as
+   * consultas leem a loja por esse par. Loja sem operação no acesso: 403, a mesma resposta para a que
+   * não existe.
    */
-  function doCocoBambu(e: { organizacao?: string }): boolean {
-    return (e.organizacao ?? 'GCB') === 'GCB'
-  }
-
-  /**
-   * As lojas que o usuário pode consultar: `todas` (escopo total ou `.ler-rede`) ou os números
-   * das Empresas do escopo. `.ler-rede` por `hasPermission`: o SDK não tem o modo leitura por
-   * Empresa (acompanhamento-consumo/docs/questionamentos-sdk/Q-03-leitura-da-rede-por-empresa.md,
-   * padrão 24). Trocar quando o SDK tiver o modo.
-   */
-  async function lojasDoAcesso(ctx: {
-    empresaScope: () => Promise<{ all: boolean; empresaIds: number[] }>
-    empresas: () => Promise<Array<{ id: number; nome: string; organizacao?: string }>>
-    hasPermission: (key: string) => Promise<boolean>
-  }): Promise<{ todas: boolean; doEscopo: Map<number, string> }> {
-    const escopo = await ctx.empresaScope()
-    const doEscopo = new Map<number, string>()
-    for (const e of await ctx.empresas()) {
-      if (!doCocoBambu(e)) continue
-      if (!escopo.all && !escopo.empresaIds.includes(e.id)) continue
-      const n = numeroDaLoja(e.nome)
-      if (n !== null && !doEscopo.has(n)) doEscopo.set(n, e.nome.trim())
-    }
-    const todas = escopo.all || (await ctx.hasPermission(`${MODULO}.ler-rede`))
-    return { todas, doEscopo }
+  async function operacoesDasLojas(
+    ctx: {
+      operacoes: () => Promise<Array<{ ref: string; empresaId: number }>>
+      requireOperacoes: (refs: string[]) => Promise<Array<{ ref: string; empresaId: number }>>
+    },
+    lojas: number[]
+  ): Promise<{ refs: string[]; empresas: number[] }> {
+    const pedidas = new Set(lojas)
+    const doAcesso = (await ctx.operacoes()).filter(
+      (o) => pedidas.has(o.empresaId) && chaveDaRef(o.ref) !== ''
+    )
+    const comAcesso = new Set(doAcesso.map((o) => o.empresaId))
+    if (lojas.some((id) => !comAcesso.has(id)))
+      throw new HttpError(403, 'Você não tem acesso a uma das lojas escolhidas.')
+    // Cada loja do pedido passa pela conferência do SDK (alpha.78), sem o modo de leitura da rede.
+    const conferidas = await ctx.requireOperacoes(doAcesso.map((o) => o.ref))
+    const empresaDaRef = new Map(conferidas.map((o) => [chaveDaRef(o.ref), o.empresaId]))
+    return { refs: [...empresaDaRef.keys()], empresas: [...empresaDaRef.values()] }
   }
 
   /** `numeric` vem do driver como texto. */
@@ -3502,10 +3540,8 @@ __giaHandlers["visao-geral"] = (() => {
       throw new HttpError(422, 'Escolha ao menos uma loja.')
     if (lojas.length > MAX_LOJAS) throw new HttpError(422, 'Lojas demais no pedido.')
 
-    // O ONDE: loja fora do acesso só com a `.ler-rede` (ou escopo total) — 403.
-    const acesso = await lojasDoAcesso(ctx)
-    if (!acesso.todas && lojas.some((n) => !acesso.doEscopo.has(n)))
-      throw new HttpError(403, 'Você não tem acesso a uma das lojas escolhidas.')
+    // O ONDE: só as lojas do acesso — 403.
+    const { refs, empresas } = await operacoesDasLojas(ctx, lojas)
 
     // O `sql` do SDK executa cada template na hora: nada de pedaços de consulta aninhados (cada
     // um viraria uma consulta própria). Por isso as consultas vão por extenso.
@@ -3514,7 +3550,7 @@ __giaHandlers["visao-geral"] = (() => {
         consultar(
           'visão geral do porcionamento (loja × mês)',
           () => sql<Array<Record<string, unknown>>>`
-            select nullif(substring(p.loc_ref from '^ *([0-9]+)'), '')::int as loja, p.ano * 100 + p.mes as mes,
+            select op.loja, p.ano * 100 + p.mes as mes,
               sum(coalesce(r.qtd_liberada, 0)) as liberado,
               sum(coalesce(r.aproveitamento_global_kg, 0)) as global,
               sum(coalesce(r.aproveitamento_real_kg, 0)) as real,
@@ -3524,11 +3560,12 @@ __giaHandlers["visao-geral"] = (() => {
               sum(r.preco_compra * r.qtd_liberada) filter (where r.preco_compra > 0) as compra_vezes_liberado,
               sum(r.qtd_liberada) filter (where r.preco_compra > 0) as liberado_com_preco
             from plano_porcionamento.planos p
+            join unnest(${refs}::text[], ${empresas}::int[]) as op(ref, loja)
+              on op.ref = lower(trim(p.loc_ref))
             join plano_porcionamento.resumo r on r.plano_id = p.plano_id
             join plano_porcionamento.indices i on i.indice = r.indice and not i.is_group
             where p.is_last and p.deletado_em is null
               and ((p.ano * 100 + p.mes) between ${periodo.de} and ${periodo.ate} or (p.ano * 100 + p.mes) between ${comparacao.de} and ${comparacao.ate})
-              and nullif(substring(p.loc_ref from '^ *([0-9]+)'), '')::int = any(${lojas})
             group by 1, 2
             having sum(coalesce(r.qtd_liberada, 0)) > 0
           `
@@ -3537,7 +3574,7 @@ __giaHandlers["visao-geral"] = (() => {
           'visão geral do porcionamento (loja × item)',
           () => sql<Array<Record<string, unknown>>>`
             with base as (
-              select nullif(substring(p.loc_ref from '^ *([0-9]+)'), '')::int as loja,
+              select op.loja,
                 p.ano * 100 + p.mes as mes,
                 coalesce(g.indice_formatado || ' ' || trim(g.descricao), split_part(r.indice_formatado, '.', 1)) as conta,
                 r.indice_formatado || ' ' || trim(i.descricao) as item,
@@ -3550,13 +3587,14 @@ __giaHandlers["visao-geral"] = (() => {
                 sum(r.preco_compra * r.qtd_liberada) filter (where r.preco_compra > 0) as compra_vezes_liberado,
                 sum(r.qtd_liberada) filter (where r.preco_compra > 0) as liberado_com_preco
               from plano_porcionamento.planos p
+              join unnest(${refs}::text[], ${empresas}::int[]) as op(ref, loja)
+                on op.ref = lower(trim(p.loc_ref))
               join plano_porcionamento.resumo r on r.plano_id = p.plano_id
               join plano_porcionamento.indices i on i.indice = r.indice and not i.is_group
               left join plano_porcionamento.indices g
                 on g.is_group and g.indice_formatado = split_part(r.indice_formatado, '.', 1)
               where p.is_last and p.deletado_em is null
                 and (p.ano * 100 + p.mes) between ${periodo.de} and ${periodo.ate}
-                and nullif(substring(p.loc_ref from '^ *([0-9]+)'), '')::int = any(${lojas})
               group by 1, 2, 3, 4
               having sum(coalesce(r.qtd_liberada, 0)) > 0
             ),
@@ -3620,13 +3658,14 @@ __giaHandlers["visao-geral"] = (() => {
       consultar(
         'visão geral do desperdício (loja × mês)',
         () => sql<Array<Record<string, unknown>>>`
-          select nullif(substring(p.loc_ref from '^ *([0-9]+)'), '')::int as loja, p.ano * 100 + p.mes as mes, sum(coalesce(r.qtd_desperdicada, 0) * coalesce(i.custo, 0)) as valor
+          select op.loja, p.ano * 100 + p.mes as mes, sum(coalesce(r.qtd_desperdicada, 0) * coalesce(i.custo, 0)) as valor
           from plano_desperdicio.planos p
+          join unnest(${refs}::text[], ${empresas}::int[]) as op(ref, loja)
+            on op.ref = lower(trim(p.loc_ref))
           join plano_desperdicio.resumo r on r.plano_id = p.plano_id
           join plano_desperdicio.indices i on i.indice = r.indice and not i.is_group
           where p.is_last and p.deletado_em is null
             and ((p.ano * 100 + p.mes) between ${periodo.de} and ${periodo.ate} or (p.ano * 100 + p.mes) between ${comparacao.de} and ${comparacao.ate})
-            and nullif(substring(p.loc_ref from '^ *([0-9]+)'), '')::int = any(${lojas})
           group by 1, 2
           having sum(coalesce(r.qtd_desperdicada, 0) * coalesce(i.custo, 0)) > 0
         `
@@ -3640,13 +3679,14 @@ __giaHandlers["visao-geral"] = (() => {
             i.classificacao as categoria, i.medida,
             sum(coalesce(r.qtd_desperdicada, 0)) as quantidade, sum(coalesce(r.qtd_desperdicada, 0) * coalesce(i.custo, 0)) as valor
           from plano_desperdicio.planos p
+          join unnest(${refs}::text[], ${empresas}::int[]) as op(ref, loja)
+            on op.ref = lower(trim(p.loc_ref))
           join plano_desperdicio.resumo r on r.plano_id = p.plano_id
           join plano_desperdicio.indices i on i.indice = r.indice and not i.is_group
           left join plano_desperdicio.indices g
             on g.is_group and g.indice_formatado = split_part(r.indice_formatado, '.', 1)
           where p.is_last and p.deletado_em is null
             and (p.ano * 100 + p.mes) between ${periodo.de} and ${periodo.ate}
-            and nullif(substring(p.loc_ref from '^ *([0-9]+)'), '')::int = any(${lojas})
           group by 1, 2, 3, 4
           having sum(coalesce(r.qtd_desperdicada, 0)) > 0
         `
@@ -3660,11 +3700,12 @@ __giaHandlers["visao-geral"] = (() => {
             count(distinct r.indice) filter (where (p.ano * 100 + p.mes) between ${periodo.de} and ${terminados.periodoAte}) as periodo_terminado,
             count(distinct r.indice) filter (where (p.ano * 100 + p.mes) between ${comparacao.de} and ${terminados.comparacaoAte}) as comparacao_terminada
           from plano_desperdicio.planos p
+          join unnest(${refs}::text[], ${empresas}::int[]) as op(ref, loja)
+            on op.ref = lower(trim(p.loc_ref))
           join plano_desperdicio.resumo r on r.plano_id = p.plano_id
           join plano_desperdicio.indices i on i.indice = r.indice and not i.is_group
           where p.is_last and p.deletado_em is null
             and ((p.ano * 100 + p.mes) between ${periodo.de} and ${periodo.ate} or (p.ano * 100 + p.mes) between ${comparacao.de} and ${comparacao.ate})
-            and nullif(substring(p.loc_ref from '^ *([0-9]+)'), '')::int = any(${lojas})
             and r.qtd_desperdicada > 0
         `
       ),
@@ -3674,9 +3715,11 @@ __giaHandlers["visao-geral"] = (() => {
           with base as (
             select
               coalesce(g.indice_formatado || ' ' || trim(g.descricao), split_part(r.indice_formatado, '.', 1)) as conta,
-              nullif(substring(p.loc_ref from '^ *([0-9]+)'), '')::int as loja, p.ano * 100 + p.mes as mes,
+              op.loja, p.ano * 100 + p.mes as mes,
               sum(coalesce(r.qtd_desperdicada, 0) * coalesce(i.custo, 0)) as valor
             from plano_desperdicio.planos p
+            join unnest(${refs}::text[], ${empresas}::int[]) as op(ref, loja)
+              on op.ref = lower(trim(p.loc_ref))
             join plano_desperdicio.resumo r on r.plano_id = p.plano_id
             join plano_desperdicio.indices i on i.indice = r.indice and not i.is_group
             left join plano_desperdicio.indices g
@@ -3684,7 +3727,6 @@ __giaHandlers["visao-geral"] = (() => {
             where p.is_last and p.deletado_em is null
               and ((p.ano * 100 + p.mes) between ${periodo.de} and ${periodo.ate} or (p.ano * 100 + p.mes) between ${comparacao.de} and ${comparacao.ate}
                 or (p.ano * 100 + p.mes) between ${periodo.de - 100} and ${periodo.ate - 100})
-              and nullif(substring(p.loc_ref from '^ *([0-9]+)'), '')::int = any(${lojas})
             group by 1, 2, 3
             having sum(coalesce(r.qtd_desperdicada, 0) * coalesce(i.custo, 0)) > 0
           )

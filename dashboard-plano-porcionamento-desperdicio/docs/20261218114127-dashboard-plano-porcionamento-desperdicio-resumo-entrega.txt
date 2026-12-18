@@ -1,0 +1,55 @@
+Dashboards de Porcionamento e Desperdícios 0.1.1 - revisão SDK 0.1.0-alpha.78 e devolutiva do time do Portal GIA - 18/12/2026
+
+Entrega
+- Módulo: dashboard-plano-porcionamento-desperdicio ("Dashboards de Porcionamento e Desperdícios")
+- Versão: 0.1.0 → 0.1.1
+- Pacote: modules-dashboard-plano-porcionamento-desperdicio-0.1.1.tgz (284,7 kB, 83 arquivos, sem .env nem segredos)
+- Menu: Dashboards › Planos › Dashboards de Porcionamento e Desperdícios
+- Permissões: dashboard-plano-porcionamento-desperdicio.ler e .exportar (sem chave nova; saiu a .ler-rede; a .exportar é reservada e não libera nada)
+- Validação SDK: gia validate 56/56, 0 erros, 0 avisos (ESLint do host e tsc sem erros)
+- SDK: @gia-cb 0.1.0-alpha.78, fixada nos quatro pacotes (os outros módulos estão em versões anteriores)
+- Tipo: só leitura (DW, schemas plano_porcionamento e plano_desperdicio)
+
+Incongruências encontradas e corrigidas
+1. Bloqueante: o módulo tinha a chave .ler-rede e, com ela ou com o escopo total, qualquer loja do pedido entrava sem conferência → saíram a chave e o caminho da rede; os handlers usam só as lojas do acesso, também no escopo total, e cada loja do pedido é conferida por ctx.requireOperacoes. Fonte: devolutiva; conventions.md §16; AGENTS.md padrão 24.
+2. Bloqueante: a lista de lojas trazia todo número existente no DW, e a loja sem cadastro aparecia com o código (49 CONC) → só entra loja cujo código no DW é o de uma operação do acesso. Fonte: devolutiva; AGENTS.md padrão 31.
+3. A loja era casada pelo número, que se repete entre as redes do portal → o plano casa pelo código inteiro da operação e soma na Empresa dela; a chave da loja passou a ser o id da Empresa. Coco Bambu e Vasto da mesma loja continuam somando juntos. Fonte: devolutiva; AGENTS.md padrão 31.
+4. O nome da loja era completado pela RPC empresas_da_rede, casado pelo número → o handler lojas devolve nome, região e estado da Empresa da operação. Fonte: devolutiva; AGENTS.md padrão 31.
+5. A SDK passou da alpha.77 para a alpha.78, que traz o requireOperacoes. Fonte: api-reference.md, "Ler a rede por organização"; AGENTS.md padrão 15.
+6. O guia para gestores citava a permissão da rede e a versão 0.1.0 → texto atualizado no arquivo .md. Fonte: coerência interna.
+
+Conferido e já de acordo
+- Versão 0.1.1 igual no package.json, no lock, no src/module.ts, no INTEGRATION.md e no CHANGELOG.md: AGENTS.md padrão 15.
+- Nenhum handler usa o escopo total para pular o filtro, e toda loja do pedido é conferida: delivery-checklists.md, "Funciona com duas redes".
+- O pacote não registra nenhum handler com leitura fora do acesso. O _meta.json ainda mostra o nome da chave .ler-rede, com a lista de handlers vazia: é um campo que o gia pack gera em todo módulo.
+- Permissão antes de tudo, 403 para loja fora do acesso, tempo limite e erro técnico só no log: AGENTS.md padrão 14.
+- FAQ e tour sem citar o sistema anterior: AGENTS.md padrão 4.
+- Fontes lidas: o que mudou nas docs do @gia-cb 0.1.0-alpha.78 (conventions.md, api-reference.md, delivery-checklists.md) e os padrões do AGENTS.md da raiz que a mudança toca. A revisão completa contra as docs foi feita na 0.1.0.
+
+Não corrigido (decisão ou fora do escopo)
+- Barra de filtros com rótulos antes da primeira consulta (padrões 8 e 28), cartões montados só ao entrar na tela (padrão 29) e dica dos números do topo (padrão 2) - mudam a tela; ficam para uma próxima versão.
+- Quatro arquivos com mais de 800 linhas (conventions.md §13): AbaVisaoGeral, AbaPorIndice, AbaComparativos e AbaValidacoes - refatoração sem efeito na tela.
+- O PDF do guia para gestores ainda é o da 0.1.0 e cita a permissão da rede - precisa ser gerado de novo antes de circular. Não vai no pacote.
+- Seguem como na 0.1.0: Desperdício por conta e por loja em tabela entre cerca de 480 e 768 px, abas em cima da área de conteúdo e título do mês centrado no Plano Individual.
+
+Testes
+- Números, jan-nov/2026: 14 consultas iguais às da 0.1.0 depois de sair a rede; 112 consultas iguais antes e depois da troca da chave da loja.
+- Acesso: pessoa com 2 lojas e a antiga .ler-rede vê só as 2; loja fora do acesso ou que não existe dá 403, também no escopo total; loja do acesso sem plano no DW responde vazio.
+- Duas redes: com uma loja da Cajú Limão simulada e o mesmo número 17, uma não abre nem soma na outra.
+- gia dev, jan-dez/2026, todas as lojas, 1440×900 e 390×844, nas quatro abas: no claro e no escuro, cada plano em uma das duas combinações de tema; respostas 200, sem erro na página, sem rolagem lateral, sem código no lugar do nome da loja e sem tabela no celular.
+- gia install em simulação (dry-run), com o pacote final: OK, sem aviso de leitura fora do acesso.
+- Falta conferir, em homologação: as lojas e os números com o cadastro real; se as operações do Coco Bambu e do Vasto da mesma loja (08, 17, 25, 69 e 86) estão na mesma Empresa; a planilha Gráfico do Excel, que depende de a CSP do portal aceitar data: em img-src.
+
+Arquivos alterados
+- package.json, package-lock.json, gia.config.ts, CHANGELOG.md, INTEGRATION.md, PRD.md, docs/conceito.md, docs/guia-gestores/ (.md)
+- src/server/: comparativos.ts, desperdicio.ts, lojas.ts, porcionamento.ts, validacoes.ts, visao-geral.ts
+- src/: permissions.ts, types.ts, module.ts, faq.ts, helpers.ts, colunas.ts, comparativos.ts, preco-esperado.ts, validacoes.ts, visao-geral.ts, api/ e views/
+- src/components/: AbaVisaoGeral.tsx, AbaComparativos.tsx, AbaPorIndice.tsx, AbaValidacoes.tsx, EscolhaDeLojasDoPlano.tsx, TabelaDaVisao.tsx
+
+Pendências com outros times
+- Time GIA: remover a chave dashboard-plano-porcionamento-desperdicio.ler-rede de onde já tiver sido criada ou atribuída.
+- Time GIA: avisar quando o novo padrão das chaves de rede estiver liberado, para a visão da rede voltar. Até lá, quem compara a rede precisa do acesso a todas as lojas.
+- Time GIA: GIA_SERVER_DATABASE_URL com SELECT nos schemas plano_porcionamento e plano_desperdicio (INTEGRATION.md, seção 2.1).
+- Time do SDK: Q-01 deste módulo; Q-03 do dashboard-preco, Q-01 do dashboard-plano-contas-planilha, Q-05 do dashboard-plano-adega e Q-03 do couvert, em aberto.
+- Donos dos planos: lançamentos fora da curva e itens de desperdício sem custo no cadastro (saem com R$ 0); a aba Validações lista os casos.
+- Enviar modules-dashboard-plano-porcionamento-desperdicio-0.1.1.tgz ao time do Portal GIA pelo canal combinado.

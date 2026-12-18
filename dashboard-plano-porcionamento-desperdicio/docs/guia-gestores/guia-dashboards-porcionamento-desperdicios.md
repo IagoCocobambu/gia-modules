@@ -1,6 +1,6 @@
 # Dashboards de Porcionamento e Desperdícios
 
-**Guia para gestores** · versão 0.1.0 do módulo · dezembro de 2026
+**Guia para gestores** · versão 0.1.1 do módulo · dezembro de 2026
 
 Este guia explica cada dashboard do módulo: que pergunta ele responde, o que significa cada informação e como ler o resultado. Não é preciso conhecer a tela antes.
 

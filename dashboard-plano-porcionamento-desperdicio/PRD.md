@@ -566,3 +566,8 @@ Pedido do usuário, pelo padrão 27 (conceito §29).
 ### 2026-12-16 — No celular, as abas num seletor
 
 Pedido do usuário, no lugar da faixa que rolava para o lado (conceito §30).
+
+### 2026-12-18 — 0.1.1: devolutiva do time do Portal GIA
+
+Sem a chave `.ler-rede` e sem a visão da rede; só lojas com operação no portal; a loja casada pela operação e
+somada na Empresa, e não mais pelo número; o nome da loja vindo do servidor; SDK alpha.78 (conceito §31).
