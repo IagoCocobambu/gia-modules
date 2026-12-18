@@ -23,7 +23,7 @@ import { defineHandler, HttpError, sql } from '@gia-cb/sdk/server'
 // As linhas de grupo (a conta, ex.: `1 CARNES`, `is_group`) ficam de fora (R3).
 //
 // REGRA: handler auto-contido — só importa de @gia-cb/sdk/server. Os trechos `consultar`,
-// `operacoesPermitidas` e `refsDasLojas` são os mesmos dos outros handlers.
+// `refsDasLojas` é o mesmo dos outros handlers.
 
 type Visao = 'consolidado' | 'individual' | 'comparativo' | 'base'
 
@@ -94,16 +94,6 @@ async function consultar<T>(oQue: string, consulta: () => PromiseLike<T>): Promi
   }
 }
 
-/** Quantas lojas de fora do acesso são conferidas ao mesmo tempo (padrão 24). */
-const CONFERIR_JUNTAS = 10
-
-/** A operação do portal (só os campos usados). */
-interface OperacaoDoPortal {
-  ref: string
-  nome: string
-  empresaId: number
-}
-
 /** O código da loja como o SDK compara: sem espaço nas pontas e sem maiúsculas. */
 const chaveDaRef = (ref: unknown): string =>
   String(ref ?? '')
@@ -111,49 +101,16 @@ const chaveDaRef = (ref: unknown): string =>
     .toLowerCase()
 
 /**
- * A operação do portal de cada código de loja do DW (`loc_ref`), das que o usuário pode consultar:
- * as do escopo (`ctx.operacoes()`) e, com a `.ler-rede`, as de fora dele, cada uma conferida pelo
- * modo de leitura do SDK (padrão 24). O código que o portal não conhece, ou que está fora do
- * acesso, não entra no resultado.
- */
-async function operacoesPermitidas(
-  ctx: {
-    operacoes: () => Promise<OperacaoDoPortal[]>
-    requireOperacao: (ref: string, opcoes?: { modo?: 'leitura' }) => Promise<OperacaoDoPortal>
-  },
-  refs: string[]
-): Promise<Map<string, OperacaoDoPortal & { doAcesso: boolean }>> {
-  const escopo = new Map((await ctx.operacoes()).map((o) => [chaveDaRef(o.ref), o]))
-  const permitidas = new Map<string, OperacaoDoPortal & { doAcesso: boolean }>()
-  const fora: string[] = []
-  for (const ref of refs) {
-    const op = escopo.get(chaveDaRef(ref))
-    if (op) permitidas.set(ref, { ...op, doAcesso: true })
-    else fora.push(ref)
-  }
-  for (let i = 0; i < fora.length; i += CONFERIR_JUNTAS) {
-    await Promise.all(
-      fora.slice(i, i + CONFERIR_JUNTAS).map(async (ref) => {
-        try {
-          const op = await ctx.requireOperacao(ref, { modo: 'leitura' })
-          permitidas.set(ref, { ...op, doAcesso: false })
-        } catch (e) {
-          // 403 = fora do acesso ou desconhecida no portal; outro erro é falha de verdade.
-          if ((e as { status?: unknown })?.status !== 403) throw e
-        }
-      })
-    )
-  }
-  return permitidas
-}
-
-/**
- * Os códigos do DW (`loc_ref`) das lojas pedidas: é por eles que as consultas filtram, e não pelo
- * número, para o plano de uma loja que o portal não tem nunca entrar na soma. Loja sem nenhum
- * código permitido: 403, a mesma resposta para a de fora do acesso e para a que não existe.
+ * Os códigos do DW (`loc_ref`) das lojas pedidas, só os das operações do acesso da pessoa
+ * (`ctx.operacoes()`, também no escopo total: conventions §16). É por eles que as consultas
+ * filtram, e não pelo número: o plano de uma loja fora do acesso, ou que o portal não tem, nunca
+ * entra na soma. Loja sem nenhum código no acesso: 403, a mesma resposta para a que não existe.
  */
 async function refsDasLojas(
-  ctx: Parameters<typeof operacoesPermitidas>[0],
+  ctx: {
+    operacoes: () => Promise<Array<{ ref: string }>>
+    requireOperacoes: (refs: string[]) => Promise<Array<{ ref: string }>>
+  },
   lojas: number[]
 ): Promise<string[]> {
   const doDw = await consultar(
@@ -170,15 +127,14 @@ async function refsDasLojas(
       where numero = any(${lojas})
     `
   )
-  const permitidas = await operacoesPermitidas(
-    ctx,
-    doDw.map((l) => l.ref)
-  )
-  const usadas = doDw.filter((l) => permitidas.has(l.ref))
+  const doAcesso = new Set((await ctx.operacoes()).map((o) => chaveDaRef(o.ref)))
+  const usadas = doDw.filter((l) => doAcesso.has(l.ref))
   const comAcesso = new Set(usadas.map((l) => Number(l.numero)))
   if (lojas.some((n) => !comAcesso.has(n)))
     throw new HttpError(403, 'Você não tem acesso a uma das lojas escolhidas.')
-  return usadas.map((l) => l.ref)
+  // Cada loja do pedido passa pela conferência do SDK (alpha.78), sem o modo de leitura da rede.
+  const conferidas = await ctx.requireOperacoes(usadas.map((l) => l.ref))
+  return conferidas.map((o) => chaveDaRef(o.ref))
 }
 
 /** `numeric` vem do driver como texto. */
@@ -221,7 +177,7 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
     throw new HttpError(422, 'Escolha ao menos uma loja.')
   if (lojas.length > MAX_LOJAS) throw new HttpError(422, 'Lojas demais no pedido.')
 
-  // O ONDE: só loja do portal, e de fora do acesso só com a `.ler-rede` — 403.
+  // O ONDE: só as lojas do acesso — 403.
   const refs = await refsDasLojas(ctx, lojas)
 
   const porLoja = body.visao === 'comparativo' || body.visao === 'base'

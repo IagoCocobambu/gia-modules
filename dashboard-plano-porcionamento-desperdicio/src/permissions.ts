@@ -12,17 +12,6 @@ export const dashboardPlanoPorcionamentoDesperdicioPermissions = definePermissio
       groupPath: ['Planos', 'Dashboards de Porcionamento e Desperdícios'],
     },
     {
-      // A rede inteira (conceito §7, 11/12/2026): quem compara a rede vê todas as lojas; sem
-      // esta chave, só as do próprio acesso. O NOME É IMPOSTO PELA SDK (`<moduleId>.ler-rede`)
-      // e pelas RPCs do portal — renomear desliga a ampliação em silêncio. Só amplia a
-      // CONSULTA: o módulo não grava nada. Quem decide é o SDK, no modo de leitura, loja a loja
-      // (`operacoesPermitidas` nos handlers; padrão 24; conceito §31).
-      key: 'dashboard-plano-porcionamento-desperdicio.ler-rede',
-      description:
-        'Consultar todas as lojas da rede nos dashboards, e não só as do seu acesso. Somente leitura; usar junto com a de consultar',
-      groupPath: ['Planos', 'Dashboards de Porcionamento e Desperdícios'],
-    },
-    {
       key: 'dashboard-plano-porcionamento-desperdicio.exportar',
       // Reservada: o Exportar usa a `.ler` (padrão 20 do workspace). O `gia validate` exige
       // uma chave de ação — ver couvert/docs/questionamentos-sdk/Q-03.

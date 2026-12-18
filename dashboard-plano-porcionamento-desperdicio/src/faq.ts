@@ -759,8 +759,8 @@ casos** abre a lista, item a item. A vista **Cadastro** mostra um cartão por it
       category: 'Acesso',
       items: [
         {
-          q: 'Por que vejo só algumas lojas e um colega vê a rede inteira?',
-          a: 'Sem permissão extra, a tela mostra as lojas do **seu acesso** no portal. Quem compara a rede (diretoria, controladoria) recebe também a permissão **Consultar todas as lojas da rede**, que mostra todas as lojas. Peça ao seu gestor se precisar dela.',
+          q: 'Por que vejo só algumas lojas e um colega vê mais?',
+          a: 'A tela mostra as lojas do **seu acesso** no portal. Quem tem acesso a mais lojas vê mais lojas aqui também. Se faltar alguma que você acompanha, peça ao seu gestor.',
         },
         {
           q: 'A janela está baixa e a tabela mostra poucas linhas. Como vejo o resto?',

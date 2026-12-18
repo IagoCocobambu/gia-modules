@@ -12,8 +12,6 @@ export type Visao = VisaoPorcionamento | VisaoDesperdicio
 /** Uma loja da barra de filtros. A chave é o NÚMERO (o prefixo do nome: `01.CB GOIANIA` → 1). */
 export interface LojaDoPlano {
   numero: number
-  /** A Empresa da loja no portal. */
-  empresaId: number
   nome: string
   /** Regional da rede (NCO, NE, SPC, SPISE, SUL); vazio = não informada. */
   regiao: string
@@ -21,8 +19,6 @@ export interface LojaDoPlano {
   uf: string
   porcionamento: boolean
   desperdicio: boolean
-  /** Do acesso do usuário (e não só da rede, pela `.ler-rede`). */
-  doAcesso: boolean
 }
 
 /** Meses `AAAA-MM`, as duas pontas incluídas (o `PeriodoDeMeses` do SDK). */
@@ -35,7 +31,6 @@ export interface LojasResposta {
   lojas: LojaDoPlano[]
   /** O primeiro e o último mês com dado em cada plano; `null` sem dado. */
   meses: { porcionamento: Meses | null; desperdicio: Meses | null }
-  rede: boolean
 }
 
 /** Somas do porcionamento (Kg) e o numerador do preço médio do Kg. */

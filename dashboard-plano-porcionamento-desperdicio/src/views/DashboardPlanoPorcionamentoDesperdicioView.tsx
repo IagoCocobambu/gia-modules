@@ -93,10 +93,8 @@ export function DashboardPlanoPorcionamentoDesperdicioView() {
     [todasAsLojas]
   )
 
-  // A tela abre com as lojas do acesso marcadas (sem a de teste): quem tem a rede inteira
-  // começa pela rede, quem tem uma loja, pela sua (conceito §4).
-  const lojasMarcadas =
-    marcadas ?? todasAsLojas.filter((l) => !ehDeTeste(l) && l.doAcesso).map((l) => l.numero)
+  // A tela abre com as lojas do acesso marcadas, sem a de teste (conceito §4).
+  const lojasMarcadas = marcadas ?? todasAsLojas.filter((l) => !ehDeTeste(l)).map((l) => l.numero)
 
   const query = useVisaoGeral(consulta, plano, modo)
   const carregando = query.isFetching

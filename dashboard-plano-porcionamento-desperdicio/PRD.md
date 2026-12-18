@@ -11,7 +11,7 @@
 | **Versão do PRD**      | 1.0                                                                                                                |
 | **Status**             | em-review                                                                                                          |
 | **Última atualização** | 2026-12-18                                                                                                         |
-| **SDK version mínima** | `@gia-cb/*` `0.1.0-alpha.77` (fixada)                                                                              |
+| **SDK version mínima** | `@gia-cb/*` `0.1.0-alpha.78` (fixada)                                                                              |
 
 > O entendimento completo e as decisões com data ficam em `docs/conceito.md`, no repositório do
 > módulo (não vai no pacote). Este PRD resume e aponta para ele.
@@ -43,8 +43,8 @@ caminho e torna os números confiáveis.
 
 - **Gerente / chef da loja** (`.ler`, as lojas do acesso): acompanha o aproveitamento e o
   desperdício da própria loja, mês a mês.
-- **Regional / controladoria / diretoria** (`.ler` + `.ler-rede`): compara as lojas da rede, os
-  anos e o preço real do Kg.
+- **Regional / controladoria / diretoria** (`.ler`, com acesso a várias lojas ou a todas): compara as
+  lojas, os anos e o preço real do Kg.
 
 ### 2.2 Cenários primários
 
@@ -244,7 +244,6 @@ Nenhum no portal. Lê os schemas `plano_porcionamento` e `plano_desperdicio` no 
 | Chave                                                | O que libera                                                           |
 | ---------------------------------------------------- | ---------------------------------------------------------------------- |
 | `dashboard-plano-porcionamento-desperdicio.ler`      | abrir a tela, consultar as lojas do acesso e exportar o Excel          |
-| `dashboard-plano-porcionamento-desperdicio.ler-rede` | junto com a `.ler`, consultar todas as lojas da rede (só leitura)      |
 | `dashboard-plano-porcionamento-desperdicio.exportar` | reservada — não libera nada (o `gia validate` exige uma chave de ação) |
 
 ### 5.3 Integrações externas
@@ -298,8 +297,7 @@ Detalhe e confirmações em `docs/conceito.md` §5.
       e 2026 (gia dev, 14/12/2026).
 - [x] BD Porcionamento jan–nov/2026: 8.632 linhas.
 - [x] As 8 visões abrem sem erro e só a aba aberta é buscada (de 0,4 s a 4,7 s com a rede).
-- [x] Leitor com 2 Empresas vê só as 2 lojas; loja fora → 403; com a `.ler-rede`, as 91 lojas e
-      a loja de fora → 200; sem a `.ler` → 403; sem loja → 422 (gia dev, persona pelo cabeçalho,
+- [x] Leitor com 2 Empresas vê só as 2 lojas; loja fora → 403; sem a `.ler` → 403; sem loja → 422 (gia dev, persona pelo cabeçalho,
       11/12/2026).
 - [x] Excel da aba com os mesmos números da tela, % em fração com formato de %.
 - [x] Filtros: barra completa antes, uma linha depois; no celular recolhe ao consultar e a seta
@@ -369,10 +367,11 @@ Detalhe e confirmações em `docs/conceito.md` §5.
       mesma linha, sem rolagem lateral, Abrir todas e Ajustes abrindo e fechando. Em 1440 px o texto continua.
 - [x] Abas num seletor no celular (conceito §30; 16/12/2026, gia dev): seletor em 360, 390 e 640 px, com as
       quatro abas abrindo; abas inteiras, sem rolar, em 700, 768, 844, 1024 e 1440 px.
-- [x] Só lojas do portal (0.1.1; 18/12/2026, gia dev, jan–nov/2026): com o acesso total, as 14
-      consultas iguais às da 0.1.0; com 2 lojas no acesso e a `.ler-rede` (modo simulado), iguais às do
-      acesso total; sem a chave, 403. Tirando a operação da 49 do cadastro, ela some da lista e dá 403.
-- [ ] Na homologação: a mesma conferência de números com uma loja e com a rede.
+- [x] Só as lojas do acesso, sem a rede (0.1.1; 18/12/2026, gia dev, alpha.78, jan–nov/2026): com o acesso
+      total e com 2 lojas, as 14 consultas iguais às da 0.1.0; com a chave `.ler-rede` na persona, só as 2
+      lojas do acesso, e 403 nas outras; loja inexistente, 403 também no acesso total; loja de outra rede com
+      o mesmo número não abre a do Coco Bambu.
+- [ ] Na homologação: a mesma conferência de números com uma loja e com o acesso a todas.
 
 ## 8. Fora de escopo
 
@@ -398,9 +397,8 @@ Não há telemetria própria.
   R$ 1,01 mi): aparecem como vêm. Mitigação: a FAQ diz para conferir na loja.
 - **Loja com plano no DW e sem operação no portal** (0.1.1): não aparece. Mitigação: o
   `INTEGRATION.md` §2 diz o que conferir no cadastro. Em 18/12/2026, as 96 lojas do DW casavam.
-- **Custo do modo de leitura** (`dashboard-preco` Q-04, proposta B **sem versão**): para quem tem a
-  `.ler-rede` e poucas lojas no acesso, ~95 conferências por consulta, em lotes de 10. Falta medir na
-  homologação.
+- **Sem visão da rede** (0.1.1): quem compara a rede precisa do acesso a todas as lojas. Mitigação: a visão
+  volta quando o time do Portal GIA liberar o novo padrão das chaves de rede.
 - **Canto da barra de rolagem no escuro** (`dashboard-preco` Q-03, **aberto**): contorno no
   `WidthFrame`.
 - **`Checkbox` indeterminado dentro de `<label>`** (`dashboard-plano-adega` Q-05, **aberto**): contorno na
@@ -429,7 +427,7 @@ contas e itens (abrir e fechar, busca); como as contas são feitas
 (% pela soma dos Kg, Aproveitamento Real e Global, Preço de Compra ponderado e Preço Real, valor
 do desperdício em todas as categorias, só R$ na conta, menor/média/maior perda); o que é cada
 coluna; Exportar; celular (filtros recolhem, sem dicas); por que uma pessoa vê só as lojas dela
-e outra a rede inteira.
+e outra vê mais.
 
 ## 13. Insumo pra Tour (obrigatório)
 

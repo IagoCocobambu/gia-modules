@@ -383,7 +383,7 @@ Cada linha é uma loja num mês, com uma coluna por regra. **✓** quer dizer qu
 # Acesso e origem dos dados
 
 - **Onde fica**: no portal GIA, em **Dashboards › Planos › Dashboards de Porcionamento e Desperdícios**. Funciona no computador e no celular.
-- **Quem vê o quê**: cada pessoa vê as lojas do próprio acesso. A permissão **Consultar todas as lojas da rede** libera todas, só para consulta.
+- **Quem vê o quê**: cada pessoa vê as lojas do próprio acesso.
 - **Excel**: quem vê a tela pode baixar.
 - **De onde vêm os números**: dos planos lançados pelas lojas, sempre na última versão de cada um. O porcionamento tem dados desde 2024 (naquele ano, de poucas lojas), e o desperdício, desde 2025.
 - **Dúvidas na tela**: a ajuda do próprio módulo explica cada coluna e cada conta.

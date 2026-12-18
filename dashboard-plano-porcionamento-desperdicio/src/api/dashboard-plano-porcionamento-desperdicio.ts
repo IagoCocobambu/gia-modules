@@ -1,8 +1,5 @@
-import { useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { useCanAccess } from '@gia-cb/sdk/permissions'
 import { createServerClient } from '@gia-cb/sdk/server-client'
-import { supabase } from '@gia-cb/sdk/supabase'
 import type {
   ComparativosResposta,
   Consulta,
@@ -23,69 +20,15 @@ import { janelaDeComparacao } from '../visao-geral'
 const server = createServerClient('dashboard-plano-porcionamento-desperdicio')
 const CHAVE = 'dashboard-plano-porcionamento-desperdicio'
 
-/** A linha da RPC `public.empresas_da_rede` do portal (só os campos usados). */
-interface EmpresaDaRede {
-  empresa_id: number
-  nome_fantasia: string | null
-  estado: string | null
-  regiao_cb: string | null
-}
-
-/**
- * Nome, região e estado das Empresas da rede inteira, por id — só para quem tem a `.ler-rede`. O
- * `ctx.empresas()` do handler traz só o cadastro do acesso: a loja de fora chega com o nome da
- * operação e sem região (padrão 24, como no dashboard-contas). Sem a RPC no ambiente, fica o que o
- * handler mandou. A RPC só completa o cadastro: quem diz quais lojas aparecem é o handler.
- */
-function useCadastroDaRede() {
-  const lerRede = useCanAccess(`${CHAVE}.ler-rede`)
-  return useQuery({
-    queryKey: [CHAVE, 'empresas-da-rede', lerRede],
-    enabled: lerRede,
-    staleTime: 30 * 60_000,
-    retry: 1,
-    queryFn: async () => {
-      const { data, error } = await supabase.rpc('empresas_da_rede', {
-        p_permissao: `${CHAVE}.ler-rede`,
-      })
-      if (error) throw error
-      const porEmpresa = new Map<number, { nome: string; regiao: string; uf: string }>()
-      for (const e of (data as unknown as EmpresaDaRede[] | null) ?? [])
-        porEmpresa.set(e.empresa_id, {
-          nome: (e.nome_fantasia ?? '').trim(),
-          regiao: (e.regiao_cb ?? '').trim().toUpperCase(),
-          uf: (e.estado ?? '').trim().toUpperCase(),
-        })
-      return porEmpresa
-    },
-  })
-}
-
-/** Lojas e meses da barra de filtros (handler `lojas`), com o nome da rede nas lojas de fora. */
+/** Lojas do acesso e meses da barra de filtros (handler `lojas`). */
 export function useLojas() {
-  const consulta = useQuery({
+  return useQuery({
     queryKey: [CHAVE, 'lojas'],
     queryFn: () => server.call<LojasResposta>('lojas'),
     staleTime: 10 * 60_000,
     refetchOnWindowFocus: false,
     retry: false,
   })
-  const rede = useCadastroDaRede()
-  const data = useMemo<LojasResposta | undefined>(() => {
-    if (!consulta.data || !rede.data) return consulta.data
-    return {
-      ...consulta.data,
-      lojas: consulta.data.lojas.map((l) => {
-        // O cadastro do acesso (do handler) ganha; a rede só completa a loja de fora.
-        if (l.doAcesso) return l
-        const c = rede.data.get(l.empresaId)
-        return c
-          ? { ...l, nome: c.nome || l.nome, regiao: l.regiao || c.regiao, uf: l.uf || c.uf }
-          : l
-      }),
-    }
-  }, [consulta.data, rede.data])
-  return { ...consulta, data }
 }
 
 /**

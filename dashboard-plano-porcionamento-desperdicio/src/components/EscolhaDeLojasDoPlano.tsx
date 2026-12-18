@@ -12,7 +12,7 @@ import { Dica } from './Dica'
 // DERIVADO (não é cópia — padrão 16) de dashboard-plano-adega/src/components/EscolhaDeLojas.tsx:
 // o mesmo painel (busca, Por loja / Por região, Selecionar todas, caixas de marcar, painel por
 // portal com a altura pela sobra da tela). Muda a chave da loja: aqui é o NÚMERO (o DW não tem o
-// id da Empresa, e a `.ler-rede` traz lojas fora do cadastro do usuário), e sai o "Por estado"
+// id da Empresa), e sai o "Por estado"
 // (a região vem do cadastro de Empresas, `regiaoCb`). Por ser outro componente, leva outro
 // nome. Tooltip pelo `Dica` (padrão 2). Contorno do Checkbox do SDK copiado junto (Q-05 do
 // dashboard-plano-adega).

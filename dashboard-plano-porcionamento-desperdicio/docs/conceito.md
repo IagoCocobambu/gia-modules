@@ -1,6 +1,6 @@
 # Dashboards de Porcionamento e Desperdícios — conceito
 
-> Módulo `dashboard-plano-porcionamento-desperdicio` · SDK `0.1.0-alpha.77` · template `rich-api` (leitura do DW por handler)
+> Módulo `dashboard-plano-porcionamento-desperdicio` · SDK `0.1.0-alpha.78` · template `rich-api` (leitura do DW por handler)
 > Situação: **confirmado em 11/12/2026** (ok para implementar)
 > Marque com **(suposição)** tudo que não veio do usuário.
 
@@ -75,8 +75,7 @@ No celular: a barra de filtros recolhe ao consultar (padrão 1) e toda tabela vi
     do Superset, que tinha custo zero ou desatualizado em parte dos itens).
 - **Loja = número do `loc_ref`** (`01 cb` → 1, `17 vst` → 17): CB e Vasto da mesma loja somam
   juntas (08, 17, 25, 69 e 86 têm as duas), como já acontecia na tabela do Superset. O DW não tem
-  nome nem região da loja: vêm do cadastro de Empresas (`regiaoCb`) e, para a `.ler-rede`, da RPC
-  `empresas_da_rede` do portal.
+  nome nem região da loja: vêm do cadastro de Empresas (`regiaoCb`).
 - **Loja ↔ portal pela operação** (18/12/2026, devolutiva do time do Portal GIA; até a 0.1.0 era pelo
   número do nome da Empresa): o `loc_ref` tem de ser um `operacao_ref` do portal. Ver §31.
 
@@ -141,10 +140,9 @@ unidade dessa medida, e `atributo` = a **categoria** do item (cada item tem uma 
 
 ## 6. Permissões
 
-| Chave                                                | O que libera                                                                                                                    |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `dashboard-plano-porcionamento-desperdicio.ler`      | ver o módulo e exportar o Excel (padrão 20), nas lojas do próprio acesso                                                        |
-| `dashboard-plano-porcionamento-desperdicio.ler-rede` | consultar todas as lojas da rede (comparativos). **Confirmado em 11/12/2026.** Desde a 0.1.1, pelo modo de leitura do SDK (§31) |
+| Chave                                           | O que libera                                                             |
+| ----------------------------------------------- | ------------------------------------------------------------------------ |
+| `dashboard-plano-porcionamento-desperdicio.ler` | ver o módulo e exportar o Excel (padrão 20), nas lojas do próprio acesso |
 
 ## 7. Fora do escopo
 
@@ -183,20 +181,18 @@ Aberto por este módulo:
 
 Os que valem para este módulo e já foram abertos por outros:
 
-| Nº                                     | Tema                                                         | Situação                                                    | Solução provisória                                              |
-| -------------------------------------- | ------------------------------------------------------------ | ----------------------------------------------------------- | --------------------------------------------------------------- |
-| `acompanhamento-consumo` Q-03          | leitura da rede **por Empresa**                              | não vale mais aqui (0.1.1): a chave passou a ser a operação | —                                                               |
-| `dashboard-preco` Q-03                 | canto entre as barras de rolagem no tema escuro              | aberto                                                      | classe no `WidthFrame` (padrão 22)                              |
-| `dashboard-plano-contas-planilha` Q-01 | altura mínima do `DataReport`                                | aberto                                                      | o hook `use-altura-minima.ts` (padrão 26)                       |
-| `dashboard-preco` Q-04                 | `gia dev` não simula o modo leitura da rede                  | aberto                                                      | testar a `.ler-rede` com o trecho do wrapper, como no padrão 24 |
-| `dashboard-plano-adega` Q-05           | `Checkbox` indeterminado dentro de `<label>` repete o clique | aberto                                                      | `preventDefault` na caixa, em `EscolhaDeLojasDoPlano.tsx`       |
+| Nº                                     | Tema                                                         | Situação | Solução provisória                                        |
+| -------------------------------------- | ------------------------------------------------------------ | -------- | --------------------------------------------------------- |
+| `dashboard-preco` Q-03                 | canto entre as barras de rolagem no tema escuro              | aberto   | classe no `WidthFrame` (padrão 22)                        |
+| `dashboard-plano-contas-planilha` Q-01 | altura mínima do `DataReport`                                | aberto   | o hook `use-altura-minima.ts` (padrão 26)                 |
+| `dashboard-plano-adega` Q-05           | `Checkbox` indeterminado dentro de `<label>` repete o clique | aberto   | `preventDefault` na caixa, em `EscolhaDeLojasDoPlano.tsx` |
 
 ## 10. Perguntas em aberto
 
 - [x] R1 — percentual pela soma dos Kg ÷ liberado (11/12/2026).
 - [x] R2 — coluna R$ trocada por Preço de Compra e Preço Real (11/12/2026).
 - [x] R6 — valor desperdiçado contando todas as categorias (11/12/2026).
-- [x] Permissão `.ler-rede` para comparar a rede (11/12/2026).
+- [x] Permissão `.ler-rede` para comparar a rede (11/12/2026). **Saiu na 0.1.1** (§31).
 - [x] Filtros: ano + lojas (11/12/2026).
 - [x] R7, R8 e R10 (11/12/2026).
 - [ ] Suposições que restam: R9 (custo médio), perfis de uso, celular, outliers mostrados como vêm, PDF fora.
@@ -765,15 +761,19 @@ abas (522 px) cabem inteiras e continuam como estavam; o usuário reforçou que 
 Devolutiva do time do Portal GIA, bloqueante: a lista de lojas trazia todo número que existisse no DW, e a
 loja sem cadastro aparecia com o código (`49 CONC`).
 
-| Nº  | Regra                                                                                                                                                                         |
-| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| LP1 | A loja entra se o `loc_ref` do plano é o `operacao_ref` de uma operação do portal: do acesso (`ctx.operacoes()`) ou, com a `.ler-rede`, conferida pelo modo de leitura do SDK |
-| LP2 | A regra vale nos seis handlers. Loja sem operação e loja fora do acesso dão o mesmo 403                                                                                       |
-| LP3 | As consultas filtram pelos `loc_ref` conferidos, e não pelo número: se só a `17 cb` existir no portal, a `17 vst` não entra na soma                                           |
-| LP4 | O número continua sendo a chave da loja na tela; CB e Vasto somam juntas                                                                                                      |
+| Nº  | Regra                                                                                                                                   |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| LP1 | A loja entra se o `loc_ref` do plano é o `operacao_ref` de uma operação do acesso da pessoa (`ctx.operacoes()`), também no escopo total |
+| LP2 | A regra vale nos seis handlers. Loja sem operação e loja fora do acesso dão o mesmo 403                                                 |
+| LP3 | As consultas filtram pelos `loc_ref` conferidos, e não pelo número: se só a `17 cb` existir no portal, a `17 vst` não entra na soma     |
+| LP4 | O número continua sendo a chave da loja na tela; CB e Vasto somam juntas                                                                |
 
-O `ctx.operacoes()` sozinho, como a devolutiva escreveu, deixaria quem tem a `.ler-rede` só com as lojas do
-acesso. Por isso a rede passa pelo modo de leitura, que também confere no cadastro do portal.
+**A rede saiu.** Outro item bloqueante da mesma devolutiva: as chaves de rede foram renomeadas
+(`-gcb`/`-cjl`), a `.ler-rede` passou a valer para todas as redes do portal, e o time não aceita módulo novo com
+ela. Saíram a chave, o modo de leitura e a RPC `empresas_da_rede`. Cada loja do pedido passa por
+`ctx.requireOperacoes(refs)` (SDK alpha.78). Quando o time liberar o novo padrão, a rede volta por
+`ctx.empresasDaRede()` e `requireOperacoes(refs, { modo: 'leitura' })` (api-reference, "Ler a rede por
+organização").
 
 Medido em 18/12/2026: as 96 lojas com plano no DW têm operação com o mesmo código, sempre na Empresa do mesmo
 número. Nenhum total mudou.

@@ -15,16 +15,6 @@ export default {
       name: 'Leitor',
       permissions: ['dashboard-plano-porcionamento-desperdicio.ler'],
     },
-    {
-      // A rede inteira (padrão 24): no painel do dev, desmarque "Todas as empresas" para ver a
-      // diferença entre a `.ler` e a `.ler` + `.ler-rede`.
-      id: 'rede',
-      name: 'Rede inteira',
-      permissions: [
-        'dashboard-plano-porcionamento-desperdicio.ler',
-        'dashboard-plano-porcionamento-desperdicio.ler-rede',
-      ],
-    },
     { id: 'sem-acesso', name: 'Sem acesso', permissions: [] },
   ],
 
