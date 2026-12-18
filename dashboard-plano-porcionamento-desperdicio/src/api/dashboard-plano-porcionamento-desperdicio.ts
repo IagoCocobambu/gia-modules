@@ -25,16 +25,17 @@ const CHAVE = 'dashboard-plano-porcionamento-desperdicio'
 
 /** A linha da RPC `public.empresas_da_rede` do portal (só os campos usados). */
 interface EmpresaDaRede {
+  empresa_id: number
   nome_fantasia: string | null
   estado: string | null
   regiao_cb: string | null
 }
 
 /**
- * Nome, região e estado das Empresas da rede inteira, por número de loja — só para quem tem a
- * `.ler-rede`. O DW guarda só o código da operação (`49 conc`), e o `ctx.empresas()` do handler
- * traz só o cadastro do acesso: a loja de fora chegaria sem nome e sem região (padrão 24, como no
- * dashboard-contas). Sem a RPC no ambiente, fica o que o handler mandou.
+ * Nome, região e estado das Empresas da rede inteira, por id — só para quem tem a `.ler-rede`. O
+ * `ctx.empresas()` do handler traz só o cadastro do acesso: a loja de fora chega com o nome da
+ * operação e sem região (padrão 24, como no dashboard-contas). Sem a RPC no ambiente, fica o que o
+ * handler mandou. A RPC só completa o cadastro: quem diz quais lojas aparecem é o handler.
  */
 function useCadastroDaRede() {
   const lerRede = useCanAccess(`${CHAVE}.ler-rede`)
@@ -48,18 +49,14 @@ function useCadastroDaRede() {
         p_permissao: `${CHAVE}.ler-rede`,
       })
       if (error) throw error
-      const porNumero = new Map<number, { nome: string; regiao: string; uf: string }>()
-      for (const e of (data as unknown as EmpresaDaRede[] | null) ?? []) {
-        const nome = (e.nome_fantasia ?? '').trim()
-        const m = /^\s*(\d+)\s*\./.exec(nome)
-        if (!m || porNumero.has(Number(m[1]))) continue
-        porNumero.set(Number(m[1]), {
-          nome,
+      const porEmpresa = new Map<number, { nome: string; regiao: string; uf: string }>()
+      for (const e of (data as unknown as EmpresaDaRede[] | null) ?? [])
+        porEmpresa.set(e.empresa_id, {
+          nome: (e.nome_fantasia ?? '').trim(),
           regiao: (e.regiao_cb ?? '').trim().toUpperCase(),
           uf: (e.estado ?? '').trim().toUpperCase(),
         })
-      }
-      return porNumero
+      return porEmpresa
     },
   })
 }
@@ -81,7 +78,7 @@ export function useLojas() {
       lojas: consulta.data.lojas.map((l) => {
         // O cadastro do acesso (do handler) ganha; a rede só completa a loja de fora.
         if (l.doAcesso) return l
-        const c = rede.data.get(l.numero)
+        const c = rede.data.get(l.empresaId)
         return c
           ? { ...l, nome: c.nome || l.nome, regiao: l.regiao || c.regiao, uf: l.uf || c.uf }
           : l

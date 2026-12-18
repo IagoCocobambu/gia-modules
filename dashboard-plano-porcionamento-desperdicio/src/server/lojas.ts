@@ -7,26 +7,24 @@ import { defineHandler, HttpError, sql } from '@gia-cb/sdk/server'
 // não excluída) trazem só o código da operação (`loc_ref`: `01 cb`, `17 vst`, `49 conc`).
 //
 // A LOJA É O NÚMERO do `loc_ref` (`01 cb` → 1, `17 vst` → 17): CB e Vasto da mesma loja somam
-// juntas, como antes. O cadastro de Empresas do portal usa o mesmo número no nome, e é por ele
-// que se casa o acesso (conceito §4, como no Plano de Adega).
+// juntas, como antes. Mas só entra a loja DO PORTAL: o `loc_ref` tem de ser o `operacao_ref` de
+// uma operação do cadastro (devolutiva do time do Portal GIA, 18/12/2026). Até a 0.1.0 valia todo
+// número que existisse no DW, e a loja sem cadastro aparecia com o código (`49 CONC`).
 //
 // Quem vê quais lojas:
-//   - escopo total (`empresaScope().all`) ou a `.ler-rede`: todas as lojas do DW;
-//   - os demais: as do DW cujo número está numa Empresa do escopo (`ctx.empresas()`).
-// A `.ler-rede` é decidida aqui com `ctx.hasPermission`, e não pelo modo leitura do SDK
-// (o da conferência por operação), porque a chave do módulo é a Empresa, e o SDK
-// ainda não tem o modo por Empresa: acompanhamento-consumo/docs/questionamentos-sdk/
-// Q-03-leitura-da-rede-por-empresa.md (padrão 24). Trocar quando o SDK tiver o modo.
+//   - todos: as operações do escopo (`ctx.operacoes()`; no escopo total, todas do portal);
+//   - com a `.ler-rede`: também as de fora do escopo, cada uma conferida pelo modo de leitura do
+//     SDK (`requireOperacao` com `modo`, padrão 24). O `hasPermission` aqui só evita conferir loja
+//     a loja para quem não tem a chave; quem decide é o modo.
 //
-// Nome, região (`regiaoCb`: NCO, NE, SPC, SPISE, SUL) e estado (`endereco.uf`) vêm do cadastro de Empresas
-// (`ctx.empresas()`). O DW não tem o nome da loja: a loja que o cadastro não traz (fora do
-// escopo, para quem tem a `.ler-rede`) sai com o código da operação (`49 CONC`), e a tela
-// completa o nome e a região pelas RPCs da rede do portal (padrão 24).
+// Nome, região (`regiaoCb`: NCO, NE, SPC, SPISE, SUL) e estado (`endereco.uf`) vêm da Empresa da
+// operação (`ctx.empresas()`). Ele só traz as Empresas do escopo: a loja de fora sai com o nome da
+// operação, e a tela completa o nome da Empresa, a região e o estado pela RPC `empresas_da_rede`.
 //
 // Os meses com dado vão até o mês atual: há planos criados para meses futuros.
 //
-// REGRA: handler auto-contido — só importa de @gia-cb/sdk/server. Os trechos `consultar`,
-// `numeroDaLoja` e `lojasDoAcesso` são os mesmos do porcionamento.ts e do desperdicio.ts.
+// REGRA: handler auto-contido — só importa de @gia-cb/sdk/server. Os trechos `consultar` e
+// `operacoesPermitidas` são os mesmos dos outros handlers.
 
 interface Meses {
   de: string
@@ -36,6 +34,8 @@ interface Meses {
 interface LojaDoPlano {
   /** O número da loja (o prefixo do nome). É a chave da loja em todo o módulo. */
   numero: number
+  /** A Empresa da loja no portal: por ela a tela completa o cadastro da loja de fora do acesso. */
+  empresaId: number
   nome: string
   /** Regional da rede (`regiaoCb` do cadastro de Empresas); vazio = não informada. */
   regiao: string
@@ -82,136 +82,133 @@ async function consultar<T>(oQue: string, consulta: () => PromiseLike<T>): Promi
   }
 }
 
-/** O número antes do ponto (`01.CB GOIANIA` → 1, `98. CB JOINVILLE` → 98); `null` sem número. */
-function numeroDaLoja(nome: string): number | null {
-  const m = /^\s*(\d+)\s*\./.exec(nome)
-  return m ? Number(m[1]) : null
+/** Quantas lojas de fora do acesso são conferidas ao mesmo tempo (padrão 24). */
+const CONFERIR_JUNTAS = 10
+
+/** A operação do portal (só os campos usados). */
+interface OperacaoDoPortal {
+  ref: string
+  nome: string
+  empresaId: number
 }
 
-/**
- * Só as Empresas do grupo Coco Bambu (`organizacao` `GCB`, SDK alpha.76). Os planos do DW são
- * dele, e a loja se casa pelo número do nome: a 1 de outra rede abriria a 01 do Coco Bambu.
- * Portal anterior à alpha.76 não manda o campo: vale o Coco Bambu.
- */
-function doCocoBambu(e: { organizacao?: string }): boolean {
-  return (e.organizacao ?? 'GCB') === 'GCB'
-}
+/** O código da loja como o SDK compara: sem espaço nas pontas e sem maiúsculas. */
+const chaveDaRef = (ref: unknown): string =>
+  String(ref ?? '')
+    .trim()
+    .toLowerCase()
 
 /**
- * As lojas que o usuário pode consultar: `todas` (escopo total ou `.ler-rede`) ou os números
- * das Empresas do escopo, com o nome do cadastro.
+ * A operação do portal de cada código de loja do DW (`loc_ref`), das que o usuário pode consultar:
+ * as do escopo (`ctx.operacoes()`) e, com a `.ler-rede`, as de fora dele, cada uma conferida pelo
+ * modo de leitura do SDK (padrão 24). O código que o portal não conhece, ou que está fora do
+ * acesso, não entra no resultado.
  */
-async function lojasDoAcesso(ctx: {
-  empresaScope: () => Promise<{ all: boolean; empresaIds: number[] }>
-  empresas: () => Promise<
-    Array<{
-      id: number
-      nome: string
-      organizacao?: string
-      tipoRegistro?: string
-      regiaoCb?: string | null
-      endereco?: { uf?: string | null } | null
-    }>
-  >
-  hasPermission: (key: string) => Promise<boolean>
-}): Promise<{ todas: boolean; doEscopo: Map<number, string> }> {
-  const escopo = await ctx.empresaScope()
-  const doEscopo = new Map<number, string>()
-  for (const e of await ctx.empresas()) {
-    if (!doCocoBambu(e)) continue
-    if (!escopo.all && !escopo.empresaIds.includes(e.id)) continue
-    const n = numeroDaLoja(e.nome)
-    if (n !== null && !doEscopo.has(n)) doEscopo.set(n, e.nome.trim())
+async function operacoesPermitidas(
+  ctx: {
+    operacoes: () => Promise<OperacaoDoPortal[]>
+    requireOperacao: (ref: string, opcoes?: { modo?: 'leitura' }) => Promise<OperacaoDoPortal>
+  },
+  refs: string[]
+): Promise<Map<string, OperacaoDoPortal & { doAcesso: boolean }>> {
+  const escopo = new Map((await ctx.operacoes()).map((o) => [chaveDaRef(o.ref), o]))
+  const permitidas = new Map<string, OperacaoDoPortal & { doAcesso: boolean }>()
+  const fora: string[] = []
+  for (const ref of refs) {
+    const op = escopo.get(chaveDaRef(ref))
+    if (op) permitidas.set(ref, { ...op, doAcesso: true })
+    else fora.push(ref)
   }
-  // Leitura da rede por Empresa: Q-03 do acompanhamento-consumo (ver o topo do arquivo).
-  const todas = escopo.all || (await ctx.hasPermission(`${MODULO}.ler-rede`))
-  return { todas, doEscopo }
+  for (let i = 0; i < fora.length; i += CONFERIR_JUNTAS) {
+    await Promise.all(
+      fora.slice(i, i + CONFERIR_JUNTAS).map(async (ref) => {
+        try {
+          const op = await ctx.requireOperacao(ref, { modo: 'leitura' })
+          permitidas.set(ref, { ...op, doAcesso: false })
+        } catch (e) {
+          // 403 = fora do acesso ou desconhecida no portal; outro erro é falha de verdade.
+          if ((e as { status?: unknown })?.status !== 403) throw e
+        }
+      })
+    )
+  }
+  return permitidas
 }
 
 export default defineHandler<Record<string, never>, Resposta>(async (ctx) => {
   await ctx.requirePermission(`${MODULO}.ler`)
-  const acesso = await lojasDoAcesso(ctx)
 
-  // O cadastro: nome e região por número de loja (das Empresas que o portal devolve).
-  const cadastro = new Map<number, { nome: string; regiao: string; uf: string }>()
-  for (const e of await ctx.empresas()) {
-    if (!doCocoBambu(e)) continue
-    if (e.tipoRegistro && e.tipoRegistro !== 'empresa') continue
-    const n = numeroDaLoja(e.nome)
-    if (n !== null && !cadastro.has(n))
-      cadastro.set(n, {
-        nome: e.nome.trim(),
-        regiao: (e.regiaoCb ?? '').trim().toUpperCase(),
-        uf: (e.endereco?.uf ?? '').trim().toUpperCase(),
-      })
-  }
-
-  const [lojasDw, mesesDw] = await Promise.all([
-    consultar(
-      'lojas do DW',
-      () => sql<Array<{ numero: number; refs: string; plano: 'p' | 'd' }>>`
+  const lojasDw = await consultar(
+    'lojas do DW',
+    () => sql<Array<{ numero: number; ref: string; plano: 'p' | 'd' }>>`
+      select distinct numero, ref, plano from (
         select nullif(substring(loc_ref from '^ *([0-9]+)'), '')::int as numero,
-          string_agg(distinct upper(trim(loc_ref)), ' / ') as refs, 'p' as plano
-          from plano_porcionamento.planos
-          where is_last and deletado_em is null
-          group by 1
+          lower(trim(loc_ref)) as ref, 'p' as plano
+          from plano_porcionamento.planos where is_last and deletado_em is null
         union all
-        select nullif(substring(loc_ref from '^ *([0-9]+)'), '')::int,
-          string_agg(distinct upper(trim(loc_ref)), ' / '), 'd'
-          from plano_desperdicio.planos
-          where is_last and deletado_em is null
-          group by 1
-      `
-    ),
-    consultar(
-      'meses do DW',
-      () => sql<Array<{ de: number; ate: number; plano: 'p' | 'd' }>>`
-        with agora as (
-          select to_char(now() at time zone 'America/Sao_Paulo', 'YYYYMM')::int as mes
-        )
-        select min(p.ano * 100 + p.mes) as de, max(p.ano * 100 + p.mes) as ate, 'p' as plano
-          from plano_porcionamento.planos p, agora
-          where p.is_last and p.deletado_em is null and p.ano * 100 + p.mes <= agora.mes
-            and exists (select 1 from plano_porcionamento.resumo r
-                        where r.plano_id = p.plano_id and r.qtd_liberada > 0)
-        union all
-        select min(p.ano * 100 + p.mes), max(p.ano * 100 + p.mes), 'd'
-          from plano_desperdicio.planos p, agora
-          where p.is_last and p.deletado_em is null and p.ano * 100 + p.mes <= agora.mes
-            and exists (select 1 from plano_desperdicio.resumo r
-                        where r.plano_id = p.plano_id and r.qtd_desperdicada > 0)
-      `
-    ),
-  ])
+        select nullif(substring(loc_ref from '^ *([0-9]+)'), '')::int, lower(trim(loc_ref)), 'd'
+          from plano_desperdicio.planos where is_last and deletado_em is null
+      ) x
+      where numero is not null
+      order by numero, ref, plano
+    `
+  )
 
-  const porNumero = new Map<number, LojaDoPlano & { refs?: string }>()
+  // Só as lojas do portal: as do escopo e, com a `.ler-rede`, as de fora dele.
+  const refsDw = [...new Set(lojasDw.map((l) => l.ref))]
+  const lerRede = await ctx.hasPermission(`${MODULO}.ler-rede`)
+  const doEscopo = new Set((await ctx.operacoes()).map((o) => chaveDaRef(o.ref)))
+  const permitidas = await operacoesPermitidas(
+    ctx,
+    lerRede ? refsDw : refsDw.filter((ref) => doEscopo.has(chaveDaRef(ref)))
+  )
+
+  const empresas = new Map((await ctx.empresas()).map((e) => [e.id, e]))
+  const porNumero = new Map<number, LojaDoPlano>()
   for (const l of lojasDw) {
-    const n = l.numero === null || l.numero === undefined ? null : Number(l.numero)
-    if (n === null || !Number.isInteger(n)) continue
-    const doAcesso = acesso.doEscopo.has(n)
-    if (!acesso.todas && !doAcesso) continue
-    const atual = porNumero.get(n) ?? {
-      numero: n,
-      nome: '',
-      regiao: cadastro.get(n)?.regiao ?? '',
-      uf: cadastro.get(n)?.uf ?? '',
+    const op = permitidas.get(l.ref)
+    if (!op) continue
+    const numero = Number(l.numero)
+    const empresa = empresas.get(op.empresaId)
+    const loja = porNumero.get(numero) ?? {
+      numero,
+      empresaId: op.empresaId,
+      nome: (empresa?.nome ?? op.nome).trim(),
+      regiao: (empresa?.regiaoCb ?? '').trim().toUpperCase(),
+      uf: (empresa?.endereco?.uf ?? '').trim().toUpperCase(),
       porcionamento: false,
       desperdicio: false,
-      doAcesso,
+      doAcesso: op.doAcesso,
     }
-    if (l.plano === 'p') atual.porcionamento = true
-    else atual.desperdicio = true
-    if (!atual.refs) atual.refs = l.refs
-    porNumero.set(n, atual)
+    if (l.plano === 'p') loja.porcionamento = true
+    else loja.desperdicio = true
+    porNumero.set(numero, loja)
   }
+  const lojas = [...porNumero.values()].sort((a, b) => a.numero - b.numero)
 
-  const lojas: LojaDoPlano[] = [...porNumero.values()]
-    .map(({ refs, ...l }) => ({
-      ...l,
-      nome:
-        acesso.doEscopo.get(l.numero) ?? cadastro.get(l.numero)?.nome ?? refs ?? String(l.numero),
-    }))
-    .sort((a, b) => a.numero - b.numero)
+  // Os meses com dado das lojas que a pessoa vê.
+  const refs = [...permitidas.keys()]
+  const mesesDw = await consultar(
+    'meses do DW',
+    () => sql<Array<{ de: number; ate: number; plano: 'p' | 'd' }>>`
+      with agora as (
+        select to_char(now() at time zone 'America/Sao_Paulo', 'YYYYMM')::int as mes
+      )
+      select min(p.ano * 100 + p.mes) as de, max(p.ano * 100 + p.mes) as ate, 'p' as plano
+        from plano_porcionamento.planos p, agora
+        where p.is_last and p.deletado_em is null and p.ano * 100 + p.mes <= agora.mes
+          and lower(trim(p.loc_ref)) = any(${refs})
+          and exists (select 1 from plano_porcionamento.resumo r
+                      where r.plano_id = p.plano_id and r.qtd_liberada > 0)
+      union all
+      select min(p.ano * 100 + p.mes), max(p.ano * 100 + p.mes), 'd'
+        from plano_desperdicio.planos p, agora
+        where p.is_last and p.deletado_em is null and p.ano * 100 + p.mes <= agora.mes
+          and lower(trim(p.loc_ref)) = any(${refs})
+          and exists (select 1 from plano_desperdicio.resumo r
+                      where r.plano_id = p.plano_id and r.qtd_desperdicada > 0)
+    `
+  )
 
   const texto = (k: number) => `${Math.floor(k / 100)}-${String(k % 100).padStart(2, '0')}`
   const meses = (plano: 'p' | 'd'): Meses | null => {
@@ -224,7 +221,7 @@ export default defineHandler<Record<string, never>, Resposta>(async (ctx) => {
   return {
     lojas,
     meses: { porcionamento: meses('p'), desperdicio: meses('d') },
-    rede: acesso.todas,
+    rede: lerRede || (await ctx.empresaScope()).all,
   }
 })
 

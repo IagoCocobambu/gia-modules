@@ -12,6 +12,8 @@ export type Visao = VisaoPorcionamento | VisaoDesperdicio
 /** Uma loja da barra de filtros. A chave é o NÚMERO (o prefixo do nome: `01.CB GOIANIA` → 1). */
 export interface LojaDoPlano {
   numero: number
+  /** A Empresa da loja no portal. */
+  empresaId: number
   nome: string
   /** Regional da rede (NCO, NE, SPC, SPISE, SUL); vazio = não informada. */
   regiao: string

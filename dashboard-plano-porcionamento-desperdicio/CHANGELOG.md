@@ -1,5 +1,21 @@
 # Changelog — Dashboards de Porcionamento e Desperdícios (`dashboard-plano-porcionamento-desperdicio`)
 
+## 0.1.1 — em desenvolvimento
+
+- **Só as lojas do portal** (18/12/2026, devolutiva do time do Portal GIA, bloqueante): a lista de
+  lojas trazia todo número que existisse no DW, e a loja sem cadastro aparecia com o código
+  (`49 CONC`). Agora o código do plano no DW (`loc_ref`) tem de ser o de uma operação do portal
+  (`operacao_ref`); a que não é não aparece na tela.
+  - Os seis handlers conferem, e não só o `lojas`: quem tinha o acesso total ou a `.ler-rede` podia
+    pedir qualquer número. Loja que o portal não conhece agora dá 403, e as consultas filtram pelos
+    códigos conferidos.
+  - A `.ler-rede` passa pelo modo de leitura do SDK (`requireOperacao` com `modo: 'leitura'`),
+    loja a loja, no lugar do `hasPermission`. O `gia install` passa a mostrar os seis handlers que
+    leem fora do acesso.
+  - A loja de fora do acesso sai com o nome do cadastro, também sem a RPC `empresas_da_rede` no
+    ambiente. Com ela, a tela completa a região e o estado pela Empresa, e não mais pelo número.
+  - Nenhum total muda: as 96 lojas com plano no DW têm operação no portal.
+
 ## 0.1.0 — 11/12/2026
 
 Primeira versão: migração do painel **Plano de Porcionamento e Desperdícios** do Superset.

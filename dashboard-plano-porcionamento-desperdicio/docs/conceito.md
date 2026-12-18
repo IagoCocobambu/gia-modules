@@ -77,13 +77,8 @@ No celular: a barra de filtros recolhe ao consultar (padrão 1) e toda tabela vi
   juntas (08, 17, 25, 69 e 86 têm as duas), como já acontecia na tabela do Superset. O DW não tem
   nome nem região da loja: vêm do cadastro de Empresas (`regiaoCb`) e, para a `.ler-rede`, da RPC
   `empresas_da_rede` do portal.
-- **Loja ↔ Empresa** pelo número antes do ponto (`01.CB GOIANIA` → Empresa 01), como no
-  Plano de Adega. Uma grafia foge: `98. CB JOINVILLE` (com espaço). **(suposição: casar
-  pelo número resolve as duas)**.
-- **Só Empresas do Coco Bambu** (15/12/2026, SDK alpha.77): o portal passa a ter mais de uma rede,
-  e o número pode se repetir na Cajú Limão. Os handlers ignoram a Empresa cuja `organizacao` não é
-  `GCB`. Testado com uma Empresa `01.` de outra rede: 403 nos cinco handlers de consulta e nenhuma
-  loja no `lojas`; sem o filtro, ela abria a 01 do Coco Bambu.
+- **Loja ↔ portal pela operação** (18/12/2026, devolutiva do time do Portal GIA; até a 0.1.0 era pelo
+  número do nome da Empresa): o `loc_ref` tem de ser um `operacao_ref` do portal. Ver §31.
 
 ### O que há no DW (medido em 11/12/2026, na tabela do Superset — a fonte até 14/12/2026)
 
@@ -146,10 +141,10 @@ unidade dessa medida, e `atributo` = a **categoria** do item (cada item tem uma 
 
 ## 6. Permissões
 
-| Chave                                                | O que libera                                                                                                                                                  |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `dashboard-plano-porcionamento-desperdicio.ler`      | ver o módulo e exportar o Excel (padrão 20), nas lojas do próprio acesso                                                                                      |
-| `dashboard-plano-porcionamento-desperdicio.ler-rede` | consultar todas as lojas da rede (comparativos). **Confirmado em 11/12/2026.** Decidida no handler com `hasPermission` (Q-03 do `acompanhamento-consumo`, §9) |
+| Chave                                                | O que libera                                                                                                                    |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `dashboard-plano-porcionamento-desperdicio.ler`      | ver o módulo e exportar o Excel (padrão 20), nas lojas do próprio acesso                                                        |
+| `dashboard-plano-porcionamento-desperdicio.ler-rede` | consultar todas as lojas da rede (comparativos). **Confirmado em 11/12/2026.** Desde a 0.1.1, pelo modo de leitura do SDK (§31) |
 
 ## 7. Fora do escopo
 
@@ -188,13 +183,13 @@ Aberto por este módulo:
 
 Os que valem para este módulo e já foram abertos por outros:
 
-| Nº                                     | Tema                                                                   | Situação                                        | Solução provisória                                                                                                                                                                   |
-| -------------------------------------- | ---------------------------------------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `acompanhamento-consumo` Q-03          | leitura da rede **por Empresa** (o modo leitura do SDK é por operação) | respondido em 14/12/2026: virá do SDK, sem data | a `.ler-rede` decidida no handler com `ctx.hasPermission`, com comentário apontando o Q-03 (padrão 24); o `INTEGRATION.md` avisa que o `gia install` não vai mostrar a leitura ampla |
-| `dashboard-preco` Q-03                 | canto entre as barras de rolagem no tema escuro                        | aberto                                          | classe no `WidthFrame` (padrão 22)                                                                                                                                                   |
-| `dashboard-plano-contas-planilha` Q-01 | altura mínima do `DataReport`                                          | aberto                                          | o hook `use-altura-minima.ts` (padrão 26)                                                                                                                                            |
-| `dashboard-preco` Q-04                 | `gia dev` não simula o modo leitura da rede                            | aberto                                          | testar a `.ler-rede` com o trecho do wrapper, como no padrão 24                                                                                                                      |
-| `dashboard-plano-adega` Q-05           | `Checkbox` indeterminado dentro de `<label>` repete o clique           | aberto                                          | `preventDefault` na caixa, em `EscolhaDeLojasDoPlano.tsx`                                                                                                                            |
+| Nº                                     | Tema                                                         | Situação                                                    | Solução provisória                                              |
+| -------------------------------------- | ------------------------------------------------------------ | ----------------------------------------------------------- | --------------------------------------------------------------- |
+| `acompanhamento-consumo` Q-03          | leitura da rede **por Empresa**                              | não vale mais aqui (0.1.1): a chave passou a ser a operação | —                                                               |
+| `dashboard-preco` Q-03                 | canto entre as barras de rolagem no tema escuro              | aberto                                                      | classe no `WidthFrame` (padrão 22)                              |
+| `dashboard-plano-contas-planilha` Q-01 | altura mínima do `DataReport`                                | aberto                                                      | o hook `use-altura-minima.ts` (padrão 26)                       |
+| `dashboard-preco` Q-04                 | `gia dev` não simula o modo leitura da rede                  | aberto                                                      | testar a `.ler-rede` com o trecho do wrapper, como no padrão 24 |
+| `dashboard-plano-adega` Q-05           | `Checkbox` indeterminado dentro de `<label>` repete o clique | aberto                                                      | `preventDefault` na caixa, em `EscolhaDeLojasDoPlano.tsx`       |
 
 ## 10. Perguntas em aberto
 
@@ -764,3 +759,21 @@ Pedido do usuário, pelo padrão 27: os botões com texto ocupavam mais de uma l
 Pedido do usuário: no celular a faixa de abas rolava para o lado e escondia parte delas. Com a área abaixo
 de 640 px, as quatro abas ficam no `Select` do SDK, na largura toda e com 44 px de altura. Acima disso, as
 abas (522 px) cabem inteiras e continuam como estavam; o usuário reforçou que o computador não muda.
+
+## 31. Só as lojas do portal (18/12/2026, 0.1.1)
+
+Devolutiva do time do Portal GIA, bloqueante: a lista de lojas trazia todo número que existisse no DW, e a
+loja sem cadastro aparecia com o código (`49 CONC`).
+
+| Nº  | Regra                                                                                                                                                                         |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| LP1 | A loja entra se o `loc_ref` do plano é o `operacao_ref` de uma operação do portal: do acesso (`ctx.operacoes()`) ou, com a `.ler-rede`, conferida pelo modo de leitura do SDK |
+| LP2 | A regra vale nos seis handlers. Loja sem operação e loja fora do acesso dão o mesmo 403                                                                                       |
+| LP3 | As consultas filtram pelos `loc_ref` conferidos, e não pelo número: se só a `17 cb` existir no portal, a `17 vst` não entra na soma                                           |
+| LP4 | O número continua sendo a chave da loja na tela; CB e Vasto somam juntas                                                                                                      |
+
+O `ctx.operacoes()` sozinho, como a devolutiva escreveu, deixaria quem tem a `.ler-rede` só com as lojas do
+acesso. Por isso a rede passa pelo modo de leitura, que também confere no cadastro do portal.
+
+Medido em 18/12/2026: as 96 lojas com plano no DW têm operação com o mesmo código, sempre na Empresa do mesmo
+número. Nenhum total mudou.

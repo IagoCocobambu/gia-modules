@@ -3,7 +3,7 @@
 ## 1. Identificação
 
 - **Módulo**: `dashboard-plano-porcionamento-desperdicio` — Dashboards de Porcionamento e Desperdícios
-- **Versão do pacote**: 0.1.0
+- **Versão do pacote**: 0.1.1
 - **Autor / contato**: Iago Pereira
 - **Versão do SDK usada**: `@gia-cb/*` 0.1.0-alpha.77 (fixada)
 
@@ -13,7 +13,7 @@ Módulo **só leitura** — não cria tabela nem migration no portal e não grav
 
 | Handler (`src/server/`) | Fonte                                                                                                                                                                                                                                                                                                                                                                                                                                                    | Acesso                    |
 | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
-| `lojas.ts`              | as lojas (número do `loc_ref` dos `planos` dos dois schemas) e o primeiro e o último mês com dado de cada plano, até o mês atual; nome, região e estado (`endereco.uf`) do cadastro de Empresas (`ctx.empresas()`), que também marca as do acesso                                                                                                                                                                                                        | `GIA_SERVER_DATABASE_URL` |
+| `lojas.ts`              | as lojas dos `planos` dos dois schemas cujo `loc_ref` é o `operacao_ref` de uma operação do portal que a pessoa pode consultar, e o primeiro e o último mês com dado delas, até o mês atual; nome, região e estado (`endereco.uf`) da Empresa da operação (`ctx.empresas()`)                                                                                                                                                                             | `GIA_SERVER_DATABASE_URL` |
 | `porcionamento.ts`      | `plano_porcionamento.planos` + `resumo` + `indices`: por conta e item (e por loja e/ou mês, conforme a visão) as somas em Kg da Quantidade Liberada, dos aproveitamentos e dos rendimentos, e o Preço de Compra × Kg liberado (para o preço médio ponderado)                                                                                                                                                                                             | `GIA_SERVER_DATABASE_URL` |
 | `desperdicio.ts`        | `plano_desperdicio.planos` + `resumo` + `indices`: por conta e item (e por loja, mês ou ano) a quantidade e o valor (quantidade × custo do cadastro do item, em todas as categorias); no Consolidado, a menor, a média e a maior perda entre as lojas da consulta, com a loja de cada extremo                                                                                                                                                            | `GIA_SERVER_DATABASE_URL` |
 | `visao-geral.ts`        | os dois schemas acima, numa chamada, para a Visão geral: as somas por loja e mês no período e na janela da comparação (mesmos meses do ano anterior, ou os meses logo antes) e, no período, por loja e item (porcionamento, também sem os preços de compra fora da curva e com o liberado e o real de cada mês) ou por item, os itens com perda e o valor de cada conta por loja e mês nas duas janelas e nos mesmos meses do ano anterior (desperdício) | `GIA_SERVER_DATABASE_URL` |
@@ -28,16 +28,17 @@ Módulo **só leitura** — não cria tabela nem migration no portal e não grav
 - **Custo do desperdício** (decisão do usuário, 14/12/2026): o do **cadastro do item**
   (`plano_desperdicio.indices.custo`). O custo gravado em cada plano (`resumo.custo`) vem zerado
   em quase todo 2025 e tem valores fora da realidade em 2026.
-- **Loja pelo número**: a chave da loja é o número do código da operação (`loc_ref`: `01 cb` →
-  1, `17 vst` → 17). CB e Vasto da mesma loja somam juntas (lojas 08, 17, 25, 69 e 86 têm as
-  duas). O nome e a região vêm do cadastro de Empresas do portal, casados pelo número antes do
-  ponto (`01.CB GOIANIA` → 1). Para quem tem a `.ler-rede`, a loja fora do próprio cadastro
-  ganha nome e região pela RPC `empresas_da_rede` do portal (padrão 24); sem a RPC no ambiente,
-  aparece o código da operação (`49 CONC`).
-- **Só o grupo Coco Bambu** (`organizacao` `GCB`, SDK alpha.76): os planos do DW são dele, e a loja
-  é casada pelo número do nome. Os handlers ignoram as Empresas de outras redes (a 1 da Cajú Limão
-  não abre a 01 do Coco Bambu). **Não liberar o módulo para outra rede** sem uma versão que trate
-  isso: a chave `.ler-rede-cjl` responde como a `.ler-rede` e abriria as lojas do Coco Bambu.
+- **Só lojas do portal** (0.1.1, devolutiva de 18/12/2026): o código do plano no DW (`loc_ref`) tem
+  de ser o `operacao_ref` de uma operação do portal. Loja do DW sem operação não aparece e, se for
+  pedida, dá 403 nos cinco handlers de consulta. **Se uma loja com plano não aparecer, falta a
+  operação dela no cadastro do portal, ou o código é diferente.**
+- **A chave da loja é o número do código** (`01 cb` → 1, `17 vst` → 17): CB e Vasto da mesma loja
+  somam juntas (08, 17, 25, 69 e 86 têm as duas). O nome e a região vêm da Empresa da operação. Para
+  quem tem a `.ler-rede`, a loja fora do acesso sai com o nome da operação, e a RPC
+  `empresas_da_rede` do portal completa o nome da Empresa, a região e o estado (padrão 24).
+- **Só o grupo Coco Bambu**: os planos do DW são dele, e o código da operação é único no portal. Uma
+  loja de outra rede com o mesmo número não abre a do Coco Bambu, e a `.ler-rede-cjl` só alcança, no
+  SDK, as lojas da Cajú Limão, que não têm plano aqui. Não há o que liberar para outra rede.
 - **Meses**: há planos de porcionamento criados para meses futuros (até 2028); o seletor vai só
   até o mês atual.
 - **Período**: um mês ou de um mês até outro (`{ de, ate }` em `AAAA-MM`, pedido do usuário em
@@ -81,16 +82,14 @@ Módulo **só leitura** — não cria tabela nem migration no portal e não grav
   Quem tem o acesso a todas as Empresas vê a rede inteira.
 - `dashboard-plano-porcionamento-desperdicio.ler-rede` — consultar **todas as lojas da rede**, e
   não só as do acesso. Só funciona **junto com a `.ler`**. Público sugerido: diretoria,
-  controladoria e quem compara a rede. A lista de lojas vem das próprias tabelas do DW; a RPC
-  `empresas_da_rede` do portal só completa o nome, a região e o estado das lojas fora do acesso. Sem
-  ela no ambiente, a loja aparece com o código da operação (`49 CONC`) e a tela funciona igual.
-  - **Aviso para a instalação**: a chave do módulo é a loja (Empresa), e o SDK ainda não tem o
-    modo de leitura por Empresa
-    (`acompanhamento-consumo/docs/questionamentos-sdk/Q-03-leitura-da-rede-por-empresa.md`,
-    respondido em 14/12/2026: a solução virá do SDK, sem data). A decisão fica nos handlers, com `ctx.hasPermission('…ler-rede')` (padrão 24), e por isso o
-    **`gia install` não mostra** que o módulo lê fora do escopo. Os seis handlers ampliam a
-    leitura para quem tem a chave: `lojas`, `porcionamento`, `desperdicio`, `visao-geral`,
-    `comparativos` e `validacoes`. Nenhum grava.
+  controladoria e quem compara a rede.
+  - **O `gia install` vai avisar, em vermelho**, que os seis handlers leem fora do acesso (`lojas`,
+    `porcionamento`, `desperdicio`, `visao-geral`, `comparativos` e `validacoes`). É esperado: cada
+    loja de fora do acesso passa pelo modo de leitura do SDK (`ctx.requireOperacao(ref, { modo:
+'leitura' })`, padrão 24), em lotes de 10. Nenhum grava. O `gia validate` dá o mesmo aviso.
+  - **Custo**: até o SDK ler a lista da rede uma vez por requisição (`dashboard-preco` Q-04, proposta
+    B), cada loja conferida busca a tabela de operações, ~95 buscas por consulta de quem tem a rede e
+    poucas lojas no acesso.
 - `dashboard-plano-porcionamento-desperdicio.exportar` — **reservada**: não libera nada (não
   precisa atribuir). Só existe porque o `gia validate` exige uma chave de ação
   (`couvert/docs/questionamentos-sdk/Q-03-permissao-modulo-so-leitura.md`).
@@ -150,9 +149,10 @@ Aberto por este módulo:
 
 Valem os de outros módulos:
 
-- **`acompanhamento-consumo` Q-03** (leitura da rede por Empresa): respondido em 14/12/2026 — procede, e a
-  solução virá do SDK, ainda sem data. Até lá vale o contorno: a `.ler-rede` decidida no handler com
-  `hasPermission` (§4).
+- **`dashboard-preco` Q-04** (modo de leitura com muitas lojas): respondido em parte — uma conferência
+  por loja, e o SDK vai baratear a chamada (proposta B), sem versão ainda. O módulo não muda quando sair.
+  O `acompanhamento-consumo` Q-03 (rede por Empresa) deixou de valer aqui na 0.1.1: a chave passou a ser
+  a operação.
 - **`dashboard-preco` Q-03** (canto entre as barras de rolagem no tema escuro): aberto.
   Contorno: `[&_*::-webkit-scrollbar-corner]:bg-transparent` no `WidthFrame` — apagar quando o
   SDK pintar o canto.

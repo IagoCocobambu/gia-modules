@@ -5,7 +5,7 @@ import { dashboardPlanoPorcionamentoDesperdicioRoutes } from './routes'
 export const dashboardPlanoPorcionamentoDesperdicioModule = defineModule({
   id: 'dashboard-plano-porcionamento-desperdicio',
   label: 'Dashboards de Porcionamento e Desperdícios',
-  version: '0.1.0',
+  version: '0.1.1',
   description:
     'O porcionamento das proteínas (aproveitamento, rendimentos e preço real do Kg) e o desperdício das lojas (quantidade e R$), mês a mês e loja a loja, lidos do DW.',
   icon: 'ChefHat',

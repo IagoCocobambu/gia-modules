@@ -10,7 +10,7 @@
 | **Autor**              | Iago Pereira                                                                                                       |
 | **Versão do PRD**      | 1.0                                                                                                                |
 | **Status**             | em-review                                                                                                          |
-| **Última atualização** | 2026-12-16                                                                                                         |
+| **Última atualização** | 2026-12-18                                                                                                         |
 | **SDK version mínima** | `@gia-cb/*` `0.1.0-alpha.77` (fixada)                                                                              |
 
 > O entendimento completo e as decisões com data ficam em `docs/conceito.md`, no repositório do
@@ -273,7 +273,7 @@ Detalhe e confirmações em `docs/conceito.md` §5.
 - **R7**: acima do item (conta), só o valor em R$ é somado no desperdício.
 - **R8**: menor/média/maior perda no período e nas lojas da consulta, entre as lojas que perderam algo.
 - **R10**: Comparativo Anos com todos os anos com dado, lado a lado, nos mesmos meses do período.
-- Loja casada pelo número (prefixo do nome); a 999 fica fora do “Selecionar todas”.
+- Só entra a loja cujo código no DW é o de uma operação do portal; CB e Vasto com o mesmo número somam juntas; a 999 fica fora do “Selecionar todas”.
 - **Comparativos** (conceito §12, CP1–CP3, CD1–CD2, CR1): Média, Melhor e Pior sempre de lojas;
   aproveitamento fora de 0–100% fica fora do Melhor e do Pior (sem Δ, cor e Ganho); no
   porcionamento, o Melhor e o Pior só com as lojas que liberaram ao menos 10% do Kg médio por loja
@@ -369,6 +369,9 @@ Detalhe e confirmações em `docs/conceito.md` §5.
       mesma linha, sem rolagem lateral, Abrir todas e Ajustes abrindo e fechando. Em 1440 px o texto continua.
 - [x] Abas num seletor no celular (conceito §30; 16/12/2026, gia dev): seletor em 360, 390 e 640 px, com as
       quatro abas abrindo; abas inteiras, sem rolar, em 700, 768, 844, 1024 e 1440 px.
+- [x] Só lojas do portal (0.1.1; 18/12/2026, gia dev, jan–nov/2026): com o acesso total, as 14
+      consultas iguais às da 0.1.0; com 2 lojas no acesso e a `.ler-rede` (modo simulado), iguais às do
+      acesso total; sem a chave, 403. Tirando a operação da 49 do cadastro, ela some da lista e dá 403.
 - [ ] Na homologação: a mesma conferência de números com uma loja e com a rede.
 
 ## 8. Fora de escopo
@@ -393,13 +396,11 @@ Não há telemetria própria.
   depois muda os números já vistos. Mitigação: a FAQ diz que os dados são lidos no momento.
 - **Lançamentos fora da curva** (desperdício de mar/2025 R$ 3,28 mi, mai/2025 R$ 1,27 mi, jun/2026
   R$ 1,01 mi): aparecem como vêm. Mitigação: a FAQ diz para conferir na loja.
-- **Leitura da rede fora do `gia install`**: a `.ler-rede` é decidida com `hasPermission` porque o
-  SDK ainda não tem o modo de leitura por Empresa
-  (`acompanhamento-consumo` Q-03, respondido em 14/12/2026: virá do SDK, **sem data**); o `gia install` não mostra a leitura ampla.
-  Mitigação: aviso no `INTEGRATION.md` §4.
-- **Mais de uma rede no portal** (SDK alpha.76): a loja é casada pelo número do nome, que pode se
-  repetir na Cajú Limão. Os handlers consideram só as Empresas do Coco Bambu; liberar o módulo (ou
-  a `.ler-rede-cjl`) para outra rede pede uma versão nova.
+- **Loja com plano no DW e sem operação no portal** (0.1.1): não aparece. Mitigação: o
+  `INTEGRATION.md` §2 diz o que conferir no cadastro. Em 18/12/2026, as 96 lojas do DW casavam.
+- **Custo do modo de leitura** (`dashboard-preco` Q-04, proposta B **sem versão**): para quem tem a
+  `.ler-rede` e poucas lojas no acesso, ~95 conferências por consulta, em lotes de 10. Falta medir na
+  homologação.
 - **Canto da barra de rolagem no escuro** (`dashboard-preco` Q-03, **aberto**): contorno no
   `WidthFrame`.
 - **`Checkbox` indeterminado dentro de `<label>`** (`dashboard-plano-adega` Q-05, **aberto**): contorno na
