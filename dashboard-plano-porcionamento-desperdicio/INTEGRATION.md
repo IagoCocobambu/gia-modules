@@ -32,8 +32,10 @@ Módulo **só leitura** — não cria tabela nem migration no portal e não grav
   de ser o `operacao_ref` de uma operação do portal. Loja do DW sem operação não aparece e, se for
   pedida, dá 403 nos cinco handlers de consulta. **Se uma loja com plano não aparecer, falta a
   operação dela no cadastro do portal, ou o código é diferente.**
-- **A chave da loja é o número do código** (`01 cb` → 1, `17 vst` → 17): CB e Vasto da mesma loja
-  somam juntas (08, 17, 25, 69 e 86 têm as duas). O nome, a região e o estado vêm da Empresa da operação.
+- **A loja é a Empresa da operação, e a chave dela é o id da Empresa** (0.1.1): o `loc_ref` inteiro diz a operação,
+  e a operação diz a Empresa. Nenhuma consulta lê o número do código, que se repete entre as redes (`01 cb` e
+  `01 cj loja` são duas lojas). CB e Vasto da mesma loja somam juntas (08, 17, 25, 69 e 86 têm as duas), **desde que
+  as duas operações estejam na mesma Empresa do portal**. O nome, a região e o estado vêm dessa Empresa.
 - **Só o acesso da pessoa, também no escopo total** (0.1.1): nenhum handler usa `empresaScope().all` para
   pular o filtro. As consultas filtram pelos códigos que estão em `ctx.operacoes()`, e cada loja do pedido
   passa por `ctx.requireOperacoes(refs)` (SDK alpha.78), sem o modo de leitura da rede. Loja de outra rede
@@ -127,7 +129,7 @@ passou de 30 s). O detalhe técnico fica no log com o prefixo
   `use-janela-de-colunas`, `use-cabe-o-resumo` e `use-com-hover` são cópias sem alteração das do
   `dashboard-plano-manutencao` (iguais às do `dashboard-preco`). `CartoesDoComparativo` é próprio
   (o `CartoesDasColunas` da Manutenção lê o faturamento), com outro nome. `EscolhaDeLojasDoPlano` é **derivada** da `EscolhaDeLojas`
-  do `dashboard-plano-adega` (chave pelo número da loja, sem o agrupamento por estado), com outro
+  do `dashboard-plano-adega` (sem o agrupamento por estado), com outro
   nome.
 
 ## 6. Questionamentos ao SDK

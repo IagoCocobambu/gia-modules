@@ -27,6 +27,7 @@ import {
   mesCurto,
   mesesDoPeriodo,
   moedaCurta,
+  naOrdemDasLojas,
   NOME_PLANO,
   nomeDaLoja,
   percentual,
@@ -111,7 +112,8 @@ export function TabelaDaVisao(props: Props) {
     linhas: { mes?: number; ano?: number; loja?: number }[] | undefined,
     c: 'mes' | 'ano' | 'loja'
   ) => [...new Set((linhas ?? []).map((l) => l[c] ?? 0))].sort((a, b) => a - b)
-  const lojasComDado = (c: number[]) => c.map((n) => ({ numero: n, nome: nomeLoja(n) }))
+  const lojasComDado = (c: number[]) =>
+    naOrdemDasLojas(c, mapaDeLojas, (n) => n).map((n) => ({ id: n, nome: nomeLoja(n) }))
 
   const porcItens = useMemo<ItemPorcionamento[]>(() => {
     if (plano !== 'porcionamento' || !linhasPorc || visao === 'base') return []
@@ -146,15 +148,14 @@ export function TabelaDaVisao(props: Props) {
 
   const linhasBase = useMemo<LinhaBase[]>(() => {
     if (plano !== 'porcionamento' || !linhasPorc || visao !== 'base') return []
-    return linhasPorc
+    const linhas = linhasPorc
       .map((l) => ({
         ...l,
         id: `${l.loja}|${l.mes}|${l.conta}|${l.item}`,
         nomeLoja: nomeDaLoja(mapaDeLojas, l.loja ?? 0),
       }))
-      .sort(
-        (a, b) => (a.loja ?? 0) - (b.loja ?? 0) || (a.mes ?? 0) - (b.mes ?? 0) || ordemDoPlano(a, b)
-      )
+      .sort((a, b) => (a.mes ?? 0) - (b.mes ?? 0) || ordemDoPlano(a, b))
+    return naOrdemDasLojas(linhas, mapaDeLojas, (l) => l.loja ?? 0)
   }, [linhasPorc, visao, plano, mapaDeLojas])
 
   // O período no subtítulo, no Excel e no estado vazio. No Comparativo Anos valem os mesmos

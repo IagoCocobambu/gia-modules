@@ -1,4 +1,4 @@
-import { nomeDaLoja, precoCompra, SOMAS_ZERO, somar } from './helpers'
+import { naOrdemDasLojas, nomeDaLoja, precoCompra, SOMAS_ZERO, somar } from './helpers'
 import type { ComparativosResposta, LojaDoPlano, Plano, SomasPorcionamento } from './types'
 
 // A aba Comparativos (docs/conceito.md §12; proposta A de
@@ -91,7 +91,7 @@ export interface PerdaDaLoja {
 export interface Base {
   plano: Plano
   arvore: Arvore
-  /** As lojas com dado no período, pelo número. */
+  /** As lojas com dado no período (id da Empresa). A ordem é a de `colunasDaComparacao`. */
   lojas: number[]
   porcionamento: Map<string, Map<number, SomasPorcionamento>>
   desperdicio: Map<string, Map<number, PerdaDaLoja>>
@@ -253,7 +253,7 @@ export function baseDaComparacao(dados: ComparativosResposta): Base {
   return {
     plano: dados.plano,
     arvore: { total: linha('total', ID_DO_TOTAL, 'Total do plano', ''), contas },
-    lojas: [...lojas].sort((a, b) => a - b),
+    lojas: [...lojas],
     porcionamento,
     desperdicio,
     mesesDaLoja,
@@ -281,12 +281,13 @@ export function linhasDaGrade(
   return out
 }
 
-/** As colunas da grade, na ordem: lojas pelo número; regiões e estados pelo nome. */
+/** As colunas da grade, na ordem: lojas pela ordem da tela; regiões e estados pelo nome. */
 export function colunasDaComparacao(
-  lojas: number[],
+  lojasComDado: number[],
   mapaDeLojas: ReadonlyMap<number, LojaDoPlano>,
   por: ColunasPor
 ): ColunaDaComparacao[] {
+  const lojas = naOrdemDasLojas(lojasComDado, mapaDeLojas, (id) => id)
   if (por === 'loja')
     return lojas.map((n) => ({ id: `loja:${n}`, nome: nomeDaLoja(mapaDeLojas, n), lojas: [n] }))
   const grupos = new Map<string, number[]>()

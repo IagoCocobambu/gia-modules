@@ -170,16 +170,16 @@ export function colunasPorcionamentoIndividual(meses: number[]): Coluna<ItemPorc
 
 /** Plano Comparativo: todos os atributos, loja a loja (como o Superset; pedido em 14/12/2026). */
 export function colunasPorcionamentoComparativo(
-  lojas: { numero: number; nome: string }[]
+  lojas: { id: number; nome: string }[]
 ): Coluna<ItemPorcionamento>[] {
   return lojas.flatMap((l) =>
     ATRIBUTOS_DO_MES.map(([medida, unidade]) =>
       colunaDe(
         medida,
         unidade,
-        `l${l.numero}-`,
-        { id: `l${l.numero}`, titulo: l.nome, dica: l.nome },
-        (i) => i.por.get(l.numero)
+        `l${l.id}-`,
+        { id: `l${l.id}`, titulo: l.nome, dica: l.nome },
+        (i) => i.por.get(l.id)
       )
     )
   )
@@ -270,7 +270,7 @@ const colunaMedida: Coluna<ItemDesperdicio> = {
 
 /** Plano Consolidado do desperdício: a ordem do Superset, com a categoria depois da medida. */
 export function colunasDesperdicioConsolidado(
-  nomeDaLoja: (numero: number) => string
+  nomeDaLoja: (id: number) => string
 ): Coluna<ItemDesperdicio>[] {
   const perda = (id: 'menor' | 'media' | 'maior'): Coluna<ItemDesperdicio> => ({
     id,
@@ -385,12 +385,12 @@ export function colunasDesperdicioAnos(anos: number[]): Coluna<ItemDesperdicio>[
 
 /** Comparativo Lojas: valor e quantidade em cada loja. */
 export function colunasDesperdicioLojas(
-  lojas: { numero: number; nome: string }[]
+  lojas: { id: number; nome: string }[]
 ): Coluna<ItemDesperdicio>[] {
   return [
     colunaMedida,
     ...lojas.flatMap((l) =>
-      colunasDoGrupo(l.numero, { id: `l${l.numero}`, titulo: l.nome, dica: l.nome }, false, true)
+      colunasDoGrupo(l.id, { id: `l${l.id}`, titulo: l.nome, dica: l.nome }, false, true)
     ),
   ]
 }

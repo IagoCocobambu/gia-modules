@@ -32,7 +32,7 @@ import {
 } from '../comparativos'
 import { exportarAba } from '../exportar'
 import { fmtPontos, TRACO } from '../formato'
-import { formatMoeda, formatPct, kgCurto, NOME_PLANO, textoDoPeriodo } from '../helpers'
+import { formatMoeda, formatPct, kgCurto, NOME_PLANO, nomeDaLoja, textoDoPeriodo } from '../helpers'
 import { ALTURA_NO_CELULAR, PREENCHE } from '../hooks/use-altura-minima'
 import { useComHover } from '../hooks/use-com-hover'
 import { useJanelaDeColunas } from '../hooks/use-janela-de-colunas'
@@ -526,7 +526,7 @@ export function AbaPorIndice({ consulta, plano, mapaDeLojas, compacto, comTour }
               className={cn('min-w-0 truncate font-medium', l.pouco && 'text-muted-foreground')}
               data-dica={
                 l.lojas.length > 1
-                  ? `${l.nome}: ${l.lojas.map((n) => mapaDeLojas.get(n)?.nome ?? n).join(', ')}`
+                  ? `${l.nome}: ${l.lojas.map((n) => nomeDaLoja(mapaDeLojas, n)).join(', ')}`
                   : l.nome
               }
             >

@@ -12,11 +12,11 @@ import { defineHandler, HttpError, sql } from '@gia-cb/sdk/server'
 //     dos meses dela (decisão de 14/12/2026). Os três níveis vêm de uma consulta só
 //     (`grouping sets`): `count(distinct mês)` não se soma de um nível para o outro.
 //
-// Mesma fonte e mesmas regras dos outros handlers (versão final de cada plano, loja pelo número
-// do `loc_ref`, CB e VST somados).
+// Mesma fonte e mesmas regras dos outros handlers (versão final de cada plano, loja pela
+// operação do `loc_ref`, CB e VST somados).
 //
 // REGRA: handler auto-contido — só importa de @gia-cb/sdk/server. Os trechos `consultar`,
-// `refsDasLojas`, `chaveDoMes` e `periodoDoCorpo` são os mesmos dos outros
+// `operacoesDasLojas`, `chaveDoMes` e `periodoDoCorpo` são os mesmos dos outros
 // handlers.
 
 type Plano = 'porcionamento' | 'desperdicio'
@@ -25,7 +25,7 @@ interface Body {
   plano: Plano
   /** Meses `AAAA-MM`, as duas pontas incluídas. */
   periodo: { de: string; ate: string }
-  /** Números das lojas (o prefixo do nome). */
+  /** As lojas, pelo id da Empresa no portal. */
   lojas: number[]
 }
 
@@ -100,40 +100,31 @@ const chaveDaRef = (ref: unknown): string =>
     .toLowerCase()
 
 /**
- * Os códigos do DW (`loc_ref`) das lojas pedidas, só os das operações do acesso da pessoa
- * (`ctx.operacoes()`, também no escopo total: conventions §16). É por eles que as consultas
- * filtram, e não pelo número: o plano de uma loja fora do acesso, ou que o portal não tem, nunca
- * entra na soma. Loja sem nenhum código no acesso: 403, a mesma resposta para a que não existe.
+ * As operações do acesso da pessoa nas lojas pedidas (`ctx.operacoes()`, também no escopo total:
+ * conventions §16). A loja é a Empresa, e o plano do DW casa pela OPERAÇÃO: o `loc_ref` inteiro tem
+ * de ser o `operacao_ref`, nunca só o número, que se repete entre as redes do portal (`01 cb` e
+ * `01 cj loja`). As duas listas andam juntas: `refs[i]` é uma operação da loja `empresas[i]`, e as
+ * consultas leem a loja por esse par. Loja sem operação no acesso: 403, a mesma resposta para a que
+ * não existe.
  */
-async function refsDasLojas(
+async function operacoesDasLojas(
   ctx: {
-    operacoes: () => Promise<Array<{ ref: string }>>
-    requireOperacoes: (refs: string[]) => Promise<Array<{ ref: string }>>
+    operacoes: () => Promise<Array<{ ref: string; empresaId: number }>>
+    requireOperacoes: (refs: string[]) => Promise<Array<{ ref: string; empresaId: number }>>
   },
   lojas: number[]
-): Promise<string[]> {
-  const doDw = await consultar(
-    'códigos das lojas',
-    () => sql<Array<{ numero: number; ref: string }>>`
-      select distinct numero, ref from (
-        select nullif(substring(loc_ref from '^ *([0-9]+)'), '')::int as numero,
-          lower(trim(loc_ref)) as ref
-          from plano_porcionamento.planos where is_last and deletado_em is null
-        union all
-        select nullif(substring(loc_ref from '^ *([0-9]+)'), '')::int, lower(trim(loc_ref))
-          from plano_desperdicio.planos where is_last and deletado_em is null
-      ) x
-      where numero = any(${lojas})
-    `
+): Promise<{ refs: string[]; empresas: number[] }> {
+  const pedidas = new Set(lojas)
+  const doAcesso = (await ctx.operacoes()).filter(
+    (o) => pedidas.has(o.empresaId) && chaveDaRef(o.ref) !== ''
   )
-  const doAcesso = new Set((await ctx.operacoes()).map((o) => chaveDaRef(o.ref)))
-  const usadas = doDw.filter((l) => doAcesso.has(l.ref))
-  const comAcesso = new Set(usadas.map((l) => Number(l.numero)))
-  if (lojas.some((n) => !comAcesso.has(n)))
+  const comAcesso = new Set(doAcesso.map((o) => o.empresaId))
+  if (lojas.some((id) => !comAcesso.has(id)))
     throw new HttpError(403, 'Você não tem acesso a uma das lojas escolhidas.')
   // Cada loja do pedido passa pela conferência do SDK (alpha.78), sem o modo de leitura da rede.
-  const conferidas = await ctx.requireOperacoes(usadas.map((l) => l.ref))
-  return conferidas.map((o) => chaveDaRef(o.ref))
+  const conferidas = await ctx.requireOperacoes(doAcesso.map((o) => o.ref))
+  const empresaDaRef = new Map(conferidas.map((o) => [chaveDaRef(o.ref), o.empresaId]))
+  return { refs: [...empresaDaRef.keys()], empresas: [...empresaDaRef.values()] }
 }
 
 /** `numeric` vem do driver como texto. */
@@ -185,14 +176,14 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
   if (lojas.length > MAX_LOJAS) throw new HttpError(422, 'Lojas demais no pedido.')
 
   // O ONDE: só as lojas do acesso — 403.
-  const refs = await refsDasLojas(ctx, lojas)
+  const { refs, empresas } = await operacoesDasLojas(ctx, lojas)
 
   // O `sql` do SDK executa cada template na hora: as consultas vão por extenso.
   if (body.plano === 'porcionamento') {
     const linhas = await consultar(
       'comparativos do porcionamento (loja × item)',
       () => sql<Array<Record<string, unknown>>>`
-        select nullif(substring(p.loc_ref from '^ *([0-9]+)'), '')::int as loja,
+        select op.loja,
           coalesce(g.indice_formatado || ' ' || trim(g.descricao), split_part(r.indice_formatado, '.', 1)) as conta,
           r.indice_formatado || ' ' || trim(i.descricao) as item,
           sum(coalesce(r.qtd_liberada, 0)) as liberado,
@@ -204,13 +195,14 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
           sum(r.preco_compra * r.qtd_liberada) filter (where r.preco_compra > 0) as compra_vezes_liberado,
           sum(r.qtd_liberada) filter (where r.preco_compra > 0) as liberado_com_preco
         from plano_porcionamento.planos p
+        join unnest(${refs}::text[], ${empresas}::int[]) as op(ref, loja)
+          on op.ref = lower(trim(p.loc_ref))
         join plano_porcionamento.resumo r on r.plano_id = p.plano_id
         join plano_porcionamento.indices i on i.indice = r.indice and not i.is_group
         left join plano_porcionamento.indices g
           on g.is_group and g.indice_formatado = split_part(r.indice_formatado, '.', 1)
         where p.is_last and p.deletado_em is null
           and (p.ano * 100 + p.mes) between ${periodo.de} and ${periodo.ate}
-          and lower(trim(p.loc_ref)) = any(${refs})
         group by 1, 2, 3
         having sum(coalesce(r.qtd_liberada, 0)) > 0
       `
@@ -235,7 +227,7 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
         grouping(b.conta, b.item, b.medida) as nivel,
         sum(b.quantidade) as quantidade, sum(b.valor) as valor, count(distinct b.mes) as meses
       from (
-        select nullif(substring(p.loc_ref from '^ *([0-9]+)'), '')::int as loja,
+        select op.loja,
           coalesce(g.indice_formatado || ' ' || trim(g.descricao), split_part(r.indice_formatado, '.', 1)) as conta,
           r.indice_formatado || ' ' || trim(i.descricao) as item,
           coalesce(i.medida, '') as medida,
@@ -243,13 +235,14 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
           r.qtd_desperdicada as quantidade,
           r.qtd_desperdicada * coalesce(i.custo, 0) as valor
         from plano_desperdicio.planos p
+        join unnest(${refs}::text[], ${empresas}::int[]) as op(ref, loja)
+          on op.ref = lower(trim(p.loc_ref))
         join plano_desperdicio.resumo r on r.plano_id = p.plano_id
         join plano_desperdicio.indices i on i.indice = r.indice and not i.is_group
         left join plano_desperdicio.indices g
           on g.is_group and g.indice_formatado = split_part(r.indice_formatado, '.', 1)
         where p.is_last and p.deletado_em is null
           and (p.ano * 100 + p.mes) between ${periodo.de} and ${periodo.ate}
-          and lower(trim(p.loc_ref)) = any(${refs})
           and r.qtd_desperdicada > 0
       ) b
       group by grouping sets ((b.loja, b.conta, b.item, b.medida), (b.loja, b.conta), (b.loja))

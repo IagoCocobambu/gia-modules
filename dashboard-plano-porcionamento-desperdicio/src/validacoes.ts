@@ -250,7 +250,8 @@ export function limitesDasJanelas<M extends ReadonlyMap<number, number>>(
 /**
  * O mapa: uma linha por mês e loja com plano no período (ou que devia ter), do mês mais recente
  * para o mais antigo e, no mês, quem tem mais a conferir primeiro. `mesAtual` (AAAAMM) corta o
- * "Mês sem plano": mês que ainda não chegou não conta.
+ * "Mês sem plano": mês que ainda não chegou não conta. No empate, fica a ordem em que as linhas
+ * chegam (a tela as passa na ordem das lojas).
  */
 export function linhasDoMapa(
   resp: ValidacoesResposta,
@@ -325,7 +326,7 @@ export function recortarMapa(
       conferir: Object.keys(l.porRegra).filter((r) => regras.has(r)).length,
     }))
     .filter((l) => todas || l.conferir > 0)
-    .sort((a, b) => b.mes - a.mes || b.conferir - a.conferir || a.loja - b.loja)
+    .sort((a, b) => b.mes - a.mes || b.conferir - a.conferir)
 }
 
 export interface LinhaDoCadastro {

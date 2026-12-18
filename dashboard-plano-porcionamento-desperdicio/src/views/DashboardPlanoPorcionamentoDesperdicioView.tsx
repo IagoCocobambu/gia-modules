@@ -89,12 +89,12 @@ export function DashboardPlanoPorcionamentoDesperdicioView() {
   const todasAsLojas = useMemo(() => lojasQuery.data?.lojas ?? [], [lojasQuery.data])
   const lojasDoPlano = useMemo(() => todasAsLojas.filter((l) => l[plano]), [todasAsLojas, plano])
   const mapaDeLojas = useMemo(
-    () => new Map<number, LojaDoPlano>(todasAsLojas.map((l) => [l.numero, l])),
+    () => new Map<number, LojaDoPlano>(todasAsLojas.map((l) => [l.id, l])),
     [todasAsLojas]
   )
 
   // A tela abre com as lojas do acesso marcadas, sem a de teste (conceito §4).
-  const lojasMarcadas = marcadas ?? todasAsLojas.filter((l) => !ehDeTeste(l)).map((l) => l.numero)
+  const lojasMarcadas = marcadas ?? todasAsLojas.filter((l) => !ehDeTeste(l)).map((l) => l.id)
 
   const query = useVisaoGeral(consulta, plano, modo)
   const carregando = query.isFetching

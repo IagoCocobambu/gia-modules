@@ -13,8 +13,8 @@ import { defineHandler, HttpError, sql } from '@gia-cb/sdk/server'
 // `planos_superset.fato_desperdicio_mat`): `planos` (um plano por operação e mês; vale a versão
 // `is_last`, não excluída), `resumo` (`qtd_desperdicada` por plano e item) e `indices` (nome,
 // conta, MEDIDA — KG, L, UNIDADE, FATIA… —, CATEGORIA em `classificacao` — DESPERDÍCIO, INSUMO,
-// ITEM DE PRODUÇÃO, SOBREMESA — e o CUSTO de uma unidade). A loja é o NÚMERO do `loc_ref` da
-// operação (`01 cb` → 1): CB e Vasto da mesma loja somam juntas.
+// ITEM DE PRODUÇÃO, SOBREMESA — e o CUSTO de uma unidade). A loja é a EMPRESA da
+// operação cujo código é o `loc_ref` do plano: CB e Vasto da mesma loja somam juntas.
 //   - CUSTO do CADASTRO (`indices.custo`), decisão do usuário em 14/12/2026: o custo lançado
 //     em cada plano (`resumo.custo`) vem zerado em quase todo 2025 e, em 2026, tem valores fora
 //     da realidade (ex.: R$ 8.874,82 o Kg de pescada).
@@ -29,7 +29,7 @@ import { defineHandler, HttpError, sql } from '@gia-cb/sdk/server'
 // Itens sem nada jogado fora no período ficam de fora.
 //
 // REGRA: handler auto-contido — só importa de @gia-cb/sdk/server. Os trechos `consultar`,
-// `refsDasLojas` é o mesmo dos outros handlers.
+// `operacoesDasLojas` é o mesmo dos outros handlers.
 
 type Visao = 'consolidado' | 'individual' | 'lojas' | 'anos'
 
@@ -37,7 +37,7 @@ interface Body {
   /** Meses `AAAA-MM`, as duas pontas incluídas. Na visão `anos`, valem os MESMOS meses do ano
    *  em todos os anos (pedido do usuário em 11/12/2026). */
   periodo: { de: string; ate: string }
-  /** Números das lojas (o prefixo do nome). */
+  /** As lojas, pelo id da Empresa no portal. */
   lojas: number[]
   visao: Visao
 }
@@ -112,40 +112,31 @@ const chaveDaRef = (ref: unknown): string =>
     .toLowerCase()
 
 /**
- * Os códigos do DW (`loc_ref`) das lojas pedidas, só os das operações do acesso da pessoa
- * (`ctx.operacoes()`, também no escopo total: conventions §16). É por eles que as consultas
- * filtram, e não pelo número: o plano de uma loja fora do acesso, ou que o portal não tem, nunca
- * entra na soma. Loja sem nenhum código no acesso: 403, a mesma resposta para a que não existe.
+ * As operações do acesso da pessoa nas lojas pedidas (`ctx.operacoes()`, também no escopo total:
+ * conventions §16). A loja é a Empresa, e o plano do DW casa pela OPERAÇÃO: o `loc_ref` inteiro tem
+ * de ser o `operacao_ref`, nunca só o número, que se repete entre as redes do portal (`01 cb` e
+ * `01 cj loja`). As duas listas andam juntas: `refs[i]` é uma operação da loja `empresas[i]`, e as
+ * consultas leem a loja por esse par. Loja sem operação no acesso: 403, a mesma resposta para a que
+ * não existe.
  */
-async function refsDasLojas(
+async function operacoesDasLojas(
   ctx: {
-    operacoes: () => Promise<Array<{ ref: string }>>
-    requireOperacoes: (refs: string[]) => Promise<Array<{ ref: string }>>
+    operacoes: () => Promise<Array<{ ref: string; empresaId: number }>>
+    requireOperacoes: (refs: string[]) => Promise<Array<{ ref: string; empresaId: number }>>
   },
   lojas: number[]
-): Promise<string[]> {
-  const doDw = await consultar(
-    'códigos das lojas',
-    () => sql<Array<{ numero: number; ref: string }>>`
-      select distinct numero, ref from (
-        select nullif(substring(loc_ref from '^ *([0-9]+)'), '')::int as numero,
-          lower(trim(loc_ref)) as ref
-          from plano_porcionamento.planos where is_last and deletado_em is null
-        union all
-        select nullif(substring(loc_ref from '^ *([0-9]+)'), '')::int, lower(trim(loc_ref))
-          from plano_desperdicio.planos where is_last and deletado_em is null
-      ) x
-      where numero = any(${lojas})
-    `
+): Promise<{ refs: string[]; empresas: number[] }> {
+  const pedidas = new Set(lojas)
+  const doAcesso = (await ctx.operacoes()).filter(
+    (o) => pedidas.has(o.empresaId) && chaveDaRef(o.ref) !== ''
   )
-  const doAcesso = new Set((await ctx.operacoes()).map((o) => chaveDaRef(o.ref)))
-  const usadas = doDw.filter((l) => doAcesso.has(l.ref))
-  const comAcesso = new Set(usadas.map((l) => Number(l.numero)))
-  if (lojas.some((n) => !comAcesso.has(n)))
+  const comAcesso = new Set(doAcesso.map((o) => o.empresaId))
+  if (lojas.some((id) => !comAcesso.has(id)))
     throw new HttpError(403, 'Você não tem acesso a uma das lojas escolhidas.')
   // Cada loja do pedido passa pela conferência do SDK (alpha.78), sem o modo de leitura da rede.
-  const conferidas = await ctx.requireOperacoes(usadas.map((l) => l.ref))
-  return conferidas.map((o) => chaveDaRef(o.ref))
+  const conferidas = await ctx.requireOperacoes(doAcesso.map((o) => o.ref))
+  const empresaDaRef = new Map(conferidas.map((o) => [chaveDaRef(o.ref), o.empresaId]))
+  return { refs: [...empresaDaRef.keys()], empresas: [...empresaDaRef.values()] }
 }
 
 /** `numeric` vem do driver como texto. */
@@ -189,7 +180,7 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
   if (lojas.length > MAX_LOJAS) throw new HttpError(422, 'Lojas demais no pedido.')
 
   // O ONDE: só as lojas do acesso — 403.
-  const refs = await refsDasLojas(ctx, lojas)
+  const { refs, empresas } = await operacoesDasLojas(ctx, lojas)
 
   const visao = body.visao
   const todosOsAnos = visao === 'anos'
@@ -206,7 +197,7 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
     () => sql<Array<Record<string, unknown>>>`
       with base as (
         select
-          nullif(substring(p.loc_ref from '^ *([0-9]+)'), '')::int as loja,
+          op.loja, op.ref,
           p.ano, p.ano * 100 + p.mes as mes,
           coalesce(g.indice_formatado || ' ' || trim(g.descricao), split_part(r.indice_formatado, '.', 1)) as conta,
           r.indice_formatado || ' ' || trim(i.descricao) as item,
@@ -214,6 +205,8 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
           coalesce(r.qtd_desperdicada, 0) as quantidade,
           coalesce(r.qtd_desperdicada, 0) * coalesce(i.custo, 0) as valor
         from plano_desperdicio.planos p
+        join unnest(${refs}::text[], ${empresas}::int[]) as op(ref, loja)
+          on op.ref = lower(trim(p.loc_ref))
         join plano_desperdicio.resumo r on r.plano_id = p.plano_id
         join plano_desperdicio.indices i on i.indice = r.indice and not i.is_group
         left join plano_desperdicio.indices g
@@ -223,10 +216,10 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
             (${todosOsAnos} and p.mes = any(${mesesDoAno}))
             or (not ${todosOsAnos} and (p.ano * 100 + p.mes) between ${periodo.de} and ${periodo.ate})
           )
-          and lower(trim(p.loc_ref)) = any(${refs})
       ),
       por_loja as (
-        select item, loja, sum(valor) as valor
+        -- codigo: desempata a loja de menor e de maior perda (o id da Empresa não diz nada).
+        select item, loja, min(ref) as codigo, sum(valor) as valor
         from base
         where ${visao === 'consolidado'}
         group by item, loja
@@ -236,10 +229,10 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
         select
           item,
           min(valor) as menor,
-          (array_agg(loja order by valor asc, loja))[1] as loja_menor,
+          (array_agg(loja order by valor asc, codigo))[1] as loja_menor,
           avg(valor) as media,
           max(valor) as maior,
-          (array_agg(loja order by valor desc, loja))[1] as loja_maior,
+          (array_agg(loja order by valor desc, codigo))[1] as loja_maior,
           count(*) as lojas
         from por_loja
         group by item

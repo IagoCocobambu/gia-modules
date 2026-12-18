@@ -52,11 +52,11 @@ No celular: a barra de filtros recolhe ao consultar (padrão 1) e toda tabela vi
 
 ## 4. Dados
 
-| Dado             | Fonte                                                                                            | Chave e período                              | Lê ou grava |
-| ---------------- | ------------------------------------------------------------------------------------------------ | -------------------------------------------- | ----------- |
-| Porcionamento    | DW, schema `plano_porcionamento` (`planos`, `resumo`, `indices`), pelo `GIA_SERVER_DATABASE_URL` | `loc_ref` da operação + `ano`/`mes` do plano | só lê       |
-| Desperdícios     | DW, schema `plano_desperdicio` (`planos`, `resumo`, `indices`)                                   | `loc_ref` da operação + `ano`/`mes` do plano | só lê       |
-| Lojas do seletor | cadastro de Empresas do portal (`ctx.empresas()`, escopo do usuário)                             | número da loja antes do ponto                | só lê       |
+| Dado             | Fonte                                                                                            | Chave e período                                                | Lê ou grava |
+| ---------------- | ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------- | ----------- |
+| Porcionamento    | DW, schema `plano_porcionamento` (`planos`, `resumo`, `indices`), pelo `GIA_SERVER_DATABASE_URL` | `loc_ref` da operação + `ano`/`mes` do plano                   | só lê       |
+| Desperdícios     | DW, schema `plano_desperdicio` (`planos`, `resumo`, `indices`)                                   | `loc_ref` da operação + `ano`/`mes` do plano                   | só lê       |
+| Lojas do seletor | cadastro de Empresas do portal (`ctx.empresas()`, escopo do usuário)                             | `operacao_ref` = `loc_ref` do plano; o id da Empresa é a chave | só lê       |
 
 - **Não grava nada.** Sem trava de teste (padrão 12 não se aplica) e sem migrations.
 - **Fonte**: até 14/12/2026, as tabelas do Superset (`planos_superset.fato_porcionamento_mat` e
@@ -73,8 +73,8 @@ No celular: a barra de filtros recolhe ao consultar (padrão 1) e toda tabela vi
     usuário, 14/12/2026: custo do cadastro do item** (`indices.custo`), que é o que a tabela do
     Superset tinha na maioria dos itens. Valor jan–nov/2026: R$ 6,13 mi (era R$ 3,54 mi na tabela
     do Superset, que tinha custo zero ou desatualizado em parte dos itens).
-- **Loja = número do `loc_ref`** (`01 cb` → 1, `17 vst` → 17): CB e Vasto da mesma loja somam
-  juntas (08, 17, 25, 69 e 86 têm as duas), como já acontecia na tabela do Superset. O DW não tem
+- **Loja = Empresa da operação do `loc_ref`** (18/12/2026; até então era o número, `01 cb` → 1): CB e Vasto da
+  mesma loja somam juntas (08, 17, 25, 69 e 86 têm as duas), como já acontecia na tabela do Superset. Ver §31. O DW não tem
   nome nem região da loja: vêm do cadastro de Empresas (`regiaoCb`).
 - **Loja ↔ portal pela operação** (18/12/2026, devolutiva do time do Portal GIA; até a 0.1.0 era pelo
   número do nome da Empresa): o `loc_ref` tem de ser um `operacao_ref` do portal. Ver §31.
@@ -160,7 +160,7 @@ Inventário feito em 11/12/2026 contra o `@gia-cb/ui`/`@gia-cb/sdk` alpha.74, os
 | Estrutura da tela (como passar entre as 8 visões)        | composição de peças do SDK                                                           | **proposta A, escolhida em 11/12/2026**: plano no `SegmentedControl` da barra de filtros, as 4 visões do Superset no `GridTabsBar` embaixo                                                                                                                                                                                                                             | `artefatos/estrutura-propostas.html` |
 | Barra de filtros (completa → enxuta, recolhe no celular) | SDK — `ListHeader`; workspace — padrões 1, 8 e 19                                    | usar do SDK, como nos outros dashboards                                                                                                                                                                                                                                                                                                                                | —                                    |
 | Período (um mês ou de um mês até outro)                  | SDK — `SeletorDeCompetencia` (`PeriodoDeMeses`)                                      | usar do SDK, como no Dashboard de Preço — **troca do `Select` de ano pelo período, pedido do usuário em 11/12/2026**                                                                                                                                                                                                                                                   | —                                    |
-| Lojas (várias, por região)                               | módulo `dashboard-plano-adega` — `EscolhaDeLojas` (por Empresa)                      | **derivado** em `EscolhaDeLojasDoPlano` (implementação, 11/12/2026): a chave é o número da loja do DW e o DW não tem estado (fica Por loja / Por região); outro nome, por não ser cópia (padrão 16)                                                                                                                                                                    | —                                    |
+| Lojas (várias, por região)                               | módulo `dashboard-plano-adega` — `EscolhaDeLojas` (por Empresa)                      | **derivado** em `EscolhaDeLojasDoPlano` (implementação, 11/12/2026): a chave é o id da Empresa (até 18/12/2026, o número da loja do DW) e não há Por estado (fica Por loja / Por região); outro nome, por não ser cópia (padrão 16)                                                                                                                                    | —                                    |
 | Plano (Porcionamento / Desperdícios)                     | SDK — `SegmentedControl`                                                             | usar do SDK, na barra de filtros (estrutura A)                                                                                                                                                                                                                                                                                                                         | —                                    |
 | Abas das visões                                          | SDK — `GridTabsBar` (padrão 7, embaixo)                                              | usar do SDK, como entregue: Porcionamento = Plano Consolidado, Plano Individual, Plano Comparativo, BD Porcionamento; Desperdícios = Plano Consolidado, Plano Individual, Comparativo Anos, Comparativo Lojas                                                                                                                                                          | —                                    |
 | Tabela (conta → item, grupos de colunas, colunas fixas)  | SDK — `DataReport` (`linhaFixa`, `columnPinning`, `secaoDaLinha`)                    | usar do SDK numa composição própria, `TabelaPorConta`: **a conta é uma linha que abre e fecha, com os itens dentro** (§24, pedido do usuário em 15/12/2026; de 14 a 15/12, Conta e Item em duas colunas, como no Superset). Título do grupo centrado pelo SDK: Q-01. No celular, cartões com seletor de mês ou loja (§28; até 15/12/2026, a tabela rolava para o lado) | —                                    |
@@ -761,12 +761,12 @@ abas (522 px) cabem inteiras e continuam como estavam; o usuário reforçou que 
 Devolutiva do time do Portal GIA, bloqueante: a lista de lojas trazia todo número que existisse no DW, e a
 loja sem cadastro aparecia com o código (`49 CONC`).
 
-| Nº  | Regra                                                                                                                                   |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| LP1 | A loja entra se o `loc_ref` do plano é o `operacao_ref` de uma operação do acesso da pessoa (`ctx.operacoes()`), também no escopo total |
-| LP2 | A regra vale nos seis handlers. Loja sem operação e loja fora do acesso dão o mesmo 403                                                 |
-| LP3 | As consultas filtram pelos `loc_ref` conferidos, e não pelo número: se só a `17 cb` existir no portal, a `17 vst` não entra na soma     |
-| LP4 | O número continua sendo a chave da loja na tela; CB e Vasto somam juntas                                                                |
+| Nº  | Regra                                                                                                                                                                        |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| LP1 | A loja entra se o `loc_ref` do plano é o `operacao_ref` de uma operação do acesso da pessoa (`ctx.operacoes()`), também no escopo total                                      |
+| LP2 | A regra vale nos seis handlers. Loja sem operação e loja fora do acesso dão o mesmo 403                                                                                      |
+| LP3 | As consultas filtram pelos `loc_ref` conferidos, e não pelo número: se só a `17 cb` existir no portal, a `17 vst` não entra na soma                                          |
+| LP4 | A loja da tela é a Empresa da operação, e a chave é o id dela, nunca o número. CB e Vasto da mesma Empresa somam juntas; lojas de redes diferentes com o mesmo número, nunca |
 
 **A rede saiu.** Outro item bloqueante da mesma devolutiva: as chaves de rede foram renomeadas
 (`-gcb`/`-cjl`), a `.ler-rede` passou a valer para todas as redes do portal, e o time não aceita módulo novo com
@@ -774,6 +774,16 @@ ela. Saíram a chave, o modo de leitura e a RPC `empresas_da_rede`. Cada loja do
 `ctx.requireOperacoes(refs)` (SDK alpha.78). Quando o time liberar o novo padrão, a rede volta por
 `ctx.empresasDaRede()` e `requireOperacoes(refs, { modo: 'leitura' })` (api-reference, "Ler a rede por
 organização").
+
+**A loja casa pela operação.** Quarto item da devolutiva, que não bloqueava agora, mas tinha de estar pronto antes de
+haver plano do Cajú Limão no DW. A loja era o número do `loc_ref`, e o número se repete entre as redes: a `01 cj loja`
+somaria na loja 01 do Coco Bambu. As consultas passaram a juntar cada plano ao par operação → Empresa das lojas
+pedidas (`operacoesDasLojas`, nos cinco handlers), e não leem mais o número. Escolhida a Empresa, e não a operação
+solta, para a loja da tela: cinco lojas têm plano no CB e no Vasto, e separá-los mudaria os números e a leitura da
+tela. A ordem das lojas passou a ser a do nome do cadastro. A loja de teste é marcada pelo servidor, pela
+operação `999`. Conferido em 18/12/2026: 112 consultas iguais às de antes, com a chave traduzida, e o texto das telas
+idêntico. Com a `17 vst` posta numa Empresa do Cajú no `gia.config.ts`, os 6.477 Kg de out–nov/2025 que somavam na loja
+17 se dividem em duas lojas (3.128 e 3.349), e quem só tem uma das redes recebe 403 na outra.
 
 **O nome vem do servidor.** Terceiro item da devolutiva, que não bloqueava: a tela casava o nome da loja pelo
 número, com a RPC `empresas_da_rede`, que devolve as Empresas de todas as redes que a chave alcança. O

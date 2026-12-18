@@ -264,8 +264,8 @@ export const TEXTO_DESPERDICIO = {
 // ── Lojas ─────────────────────────────────────────────────────────────────
 
 /** A loja de teste (999) fica fora do "Selecionar todas". */
-export function ehDeTeste(l: { numero: number }): boolean {
-  return l.numero === 999
+export function ehDeTeste(l: { teste: boolean }): boolean {
+  return l.teste
 }
 
 export function quantasLojas(n: number): string {
@@ -276,9 +276,24 @@ export function quantosItens(n: number): string {
   return n === 1 ? '1 item' : `${n.toLocaleString('pt-BR')} itens`
 }
 
-/** O nome da loja pelo número (da lista do handler `lojas`). */
-export function nomeDaLoja(lojas: ReadonlyMap<number, LojaDoPlano>, numero: number): string {
-  return lojas.get(numero)?.nome ?? String(numero).padStart(2, '0')
+/** O nome da loja pelo id (da lista do handler `lojas`). */
+export function nomeDaLoja(lojas: ReadonlyMap<number, LojaDoPlano>, id: number): string {
+  return lojas.get(id)?.nome ?? 'Loja sem nome'
+}
+
+/**
+ * As linhas na ordem das lojas na tela (a da lista do handler `lojas`, pelo nome do cadastro). O id
+ * da Empresa não serve de ordem. A ordenação é estável: os `sort` que vêm depois mantêm esta ordem
+ * nos empates.
+ */
+export function naOrdemDasLojas<T>(
+  linhas: readonly T[],
+  lojas: ReadonlyMap<number, LojaDoPlano>,
+  loja: (linha: T) => number
+): T[] {
+  const posicao = new Map([...lojas.keys()].map((id, i) => [id, i]))
+  const de = (linha: T) => posicao.get(loja(linha)) ?? posicao.size
+  return [...linhas].sort((a, b) => de(a) - de(b))
 }
 
 // ── Visão geral (conceito §11): a dica de cada número do topo, a mesma da FAQ ──

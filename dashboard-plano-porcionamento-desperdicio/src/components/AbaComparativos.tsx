@@ -45,7 +45,15 @@ import {
 } from '../comparativos'
 import { exportarAba } from '../exportar'
 import { fmtPontos, TRACO } from '../formato'
-import { formatMoeda, formatPct, kgCurto, NOME_PLANO, nomeDaLoja, textoDoPeriodo } from '../helpers'
+import {
+  formatMoeda,
+  formatPct,
+  kgCurto,
+  NOME_PLANO,
+  naOrdemDasLojas,
+  nomeDaLoja,
+  textoDoPeriodo,
+} from '../helpers'
 import { ALTURA_NO_CELULAR, PREENCHE } from '../hooks/use-altura-minima'
 import { useCabeOResumo } from '../hooks/use-cabe-o-resumo'
 import { useComHover } from '../hooks/use-com-hover'
@@ -507,7 +515,11 @@ export function AbaComparativos({ consulta, plano, mapaDeLojas, compacto, comTou
   // As lojas escolhidas sem plano no período (não viram coluna).
   const semPlano = useMemo(() => {
     const com = new Set(lojas)
-    return consulta.lojas.filter((n) => !com.has(n)).map((n) => nomeDaLoja(mapaDeLojas, n))
+    return naOrdemDasLojas(
+      consulta.lojas.filter((n) => !com.has(n)),
+      mapaDeLojas,
+      (n) => n
+    ).map((n) => nomeDaLoja(mapaDeLojas, n))
   }, [consulta.lojas, lojas, mapaDeLojas])
 
   const alternar = useCallback(

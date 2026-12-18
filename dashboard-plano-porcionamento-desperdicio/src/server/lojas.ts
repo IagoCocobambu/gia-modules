@@ -6,10 +6,11 @@ import { defineHandler, HttpError, sql } from '@gia-cb/sdk/server'
 // 14/12/2026, no lugar das tabelas do `planos_superset`). Os planos (`planos`, versão `is_last`
 // não excluída) trazem só o código da operação (`loc_ref`: `01 cb`, `17 vst`, `49 conc`).
 //
-// A LOJA É O NÚMERO do `loc_ref` (`01 cb` → 1, `17 vst` → 17): CB e Vasto da mesma loja somam
-// juntas, como antes. Mas só entra a loja DO PORTAL: o `loc_ref` tem de ser o `operacao_ref` de
-// uma operação do cadastro (devolutiva do time do Portal GIA, 18/12/2026). Até a 0.1.0 valia todo
-// número que existisse no DW, e a loja sem cadastro aparecia com o código (`49 CONC`).
+// O plano casa com o portal pela OPERAÇÃO: o `loc_ref` inteiro tem de ser o `operacao_ref` de uma
+// operação do cadastro. Nunca só pelo número (devolutivas do time do Portal GIA, 18/12/2026): ele
+// se repete entre as redes, e a `01 cj loja` somaria na loja 01 do Coco Bambu. A LOJA DA TELA é a
+// EMPRESA dessa operação, e a chave dela em todo o módulo é o id da Empresa: é o que junta o CB e o
+// Vasto da mesma loja (`17 cb` e `17 vst`) sem juntar lojas de redes diferentes.
 //
 // Quem vê quais lojas: as operações do acesso da pessoa (`ctx.operacoes()`). Vale também no escopo
 // total, em que a lista já é a das lojas do módulo. Não há visão da rede para quem não tem o acesso:
@@ -29,8 +30,8 @@ interface Meses {
 }
 
 interface LojaDoPlano {
-  /** O número da loja (o prefixo do nome). É a chave da loja em todo o módulo. */
-  numero: number
+  /** O id da Empresa no portal. É a chave da loja em todo o módulo. */
+  id: number
   nome: string
   /** Regional da rede (`regiaoCb` do cadastro de Empresas); vazio = não informada. */
   regiao: string
@@ -39,6 +40,8 @@ interface LojaDoPlano {
   /** Em quais planos a loja tem dado. */
   porcionamento: boolean
   desperdicio: boolean
+  /** A loja de teste da tecnologia (operações `999 …`), fora do "Selecionar todas". */
+  teste: boolean
 }
 
 interface Resposta {
@@ -84,42 +87,42 @@ export default defineHandler<Record<string, never>, Resposta>(async (ctx) => {
 
   const lojasDw = await consultar(
     'lojas do DW',
-    () => sql<Array<{ numero: number; ref: string; plano: 'p' | 'd' }>>`
-      select distinct numero, ref, plano from (
-        select nullif(substring(loc_ref from '^ *([0-9]+)'), '')::int as numero,
-          lower(trim(loc_ref)) as ref, 'p' as plano
-          from plano_porcionamento.planos where is_last and deletado_em is null
-        union all
-        select nullif(substring(loc_ref from '^ *([0-9]+)'), '')::int, lower(trim(loc_ref)), 'd'
-          from plano_desperdicio.planos where is_last and deletado_em is null
-      ) x
-      where numero is not null
-      order by numero, ref, plano
+    () => sql<Array<{ ref: string; plano: 'p' | 'd' }>>`
+      select distinct lower(trim(loc_ref)) as ref, 'p' as plano
+        from plano_porcionamento.planos where is_last and deletado_em is null
+      union all
+      select distinct lower(trim(loc_ref)), 'd'
+        from plano_desperdicio.planos where is_last and deletado_em is null
     `
   )
 
   // Só as lojas do acesso, também no escopo total (conventions §16).
   const operacoes = new Map((await ctx.operacoes()).map((o) => [chaveDaRef(o.ref), o]))
+  operacoes.delete('') // operação sem código não casa com plano sem loja
   const empresas = new Map((await ctx.empresas()).map((e) => [e.id, e]))
-  const porNumero = new Map<number, LojaDoPlano>()
+  const porEmpresa = new Map<number, LojaDoPlano>()
   for (const l of lojasDw) {
     const op = operacoes.get(l.ref)
     if (!op) continue
-    const numero = Number(l.numero)
     const empresa = empresas.get(op.empresaId)
-    const loja = porNumero.get(numero) ?? {
-      numero,
+    const loja = porEmpresa.get(op.empresaId) ?? {
+      id: op.empresaId,
       nome: (empresa?.nome ?? op.nome).trim(),
       regiao: (empresa?.regiaoCb ?? '').trim().toUpperCase(),
       uf: (empresa?.endereco?.uf ?? '').trim().toUpperCase(),
       porcionamento: false,
       desperdicio: false,
+      teste: false,
     }
     if (l.plano === 'p') loja.porcionamento = true
     else loja.desperdicio = true
-    porNumero.set(numero, loja)
+    if (/^999\b/.test(l.ref)) loja.teste = true
+    porEmpresa.set(op.empresaId, loja)
   }
-  const lojas = [...porNumero.values()].sort((a, b) => a.numero - b.numero)
+  // Pelo nome do cadastro (`01.CB …`, `02.CB …`): é a ordem das lojas em todas as telas.
+  const lojas = [...porEmpresa.values()].sort((a, b) =>
+    a.nome.localeCompare(b.nome, 'pt-BR', { numeric: true })
+  )
 
   // Os meses com dado das lojas que a pessoa vê.
   const refs = [...new Set(lojasDw.map((l) => l.ref))].filter((ref) => operacoes.has(ref))

@@ -272,7 +272,7 @@ Detalhe e confirmações em `docs/conceito.md` §5.
 - **R7**: acima do item (conta), só o valor em R$ é somado no desperdício.
 - **R8**: menor/média/maior perda no período e nas lojas da consulta, entre as lojas que perderam algo.
 - **R10**: Comparativo Anos com todos os anos com dado, lado a lado, nos mesmos meses do período.
-- Só entra a loja cujo código no DW é o de uma operação do portal; CB e Vasto com o mesmo número somam juntas; a 999 fica fora do “Selecionar todas”.
+- Só entra a loja cujo código no DW é o de uma operação do portal; CB e Vasto da mesma Empresa somam juntas, e lojas de redes diferentes com o mesmo número nunca (o casamento é pelo `loc_ref` inteiro, §31 do conceito); a 999 fica fora do “Selecionar todas”.
 - **Comparativos** (conceito §12, CP1–CP3, CD1–CD2, CR1): Média, Melhor e Pior sempre de lojas;
   aproveitamento fora de 0–100% fica fora do Melhor e do Pior (sem Δ, cor e Ganho); no
   porcionamento, o Melhor e o Pior só com as lojas que liberaram ao menos 10% do Kg médio por loja
@@ -371,6 +371,8 @@ Detalhe e confirmações em `docs/conceito.md` §5.
       total e com 2 lojas, as 14 consultas iguais às da 0.1.0; com a chave `.ler-rede` na persona, só as 2
       lojas do acesso, e 403 nas outras; loja inexistente, 403 também no acesso total; loja de outra rede com
       o mesmo número não abre a do Coco Bambu.
+- [x] (0.1.1; 18/12/2026, gia dev, com uma Empresa `CJL` simulada) Duas Empresas de redes diferentes com o mesmo número (ex.: `01 cb` e `01 cj loja`) aparecem como duas
+      lojas, cada uma só com os planos das próprias operações; CB e Vasto da mesma Empresa continuam numa loja só.
 - [ ] Na homologação: a mesma conferência de números com uma loja e com o acesso a todas.
 
 ## 8. Fora de escopo

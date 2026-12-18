@@ -247,8 +247,7 @@ export function aproveitamentoPorLoja(r: ResumoPorcionamento, item: string): Apr
   }
   const minimoKg =
     (MINIMO_DO_VOLUME * linhas.reduce((t, l) => t + l.somas.liberado, 0)) / (linhas.length || 1)
-  const ordem = (a: LojaNoAproveitamento, b: LojaNoAproveitamento) =>
-    a.valor - b.valor || a.loja - b.loja
+  const ordem = (a: LojaNoAproveitamento, b: LojaNoAproveitamento) => a.valor - b.valor
   const aConferir = linhas.filter((l) => impossivel(l.valor)).sort(ordem)
   const resto = linhas.filter((l) => !impossivel(l.valor)).sort(ordem)
   return {
@@ -476,7 +475,7 @@ export function desperdicioPorLoja(
   }
   const quantosMeses = soma(lojas.map((l) => l.meses))
   return {
-    lojas: lojas.sort((a, b) => b.normal - a.normal || a.loja - b.loja),
+    lojas: lojas.sort((a, b) => b.normal - a.normal),
     aConferir: aConferir.sort((a, b) => b.valor - a.valor),
     media: quantosMeses > 0 ? soma(lojas.map((l) => l.normal * l.meses)) / quantosMeses : 0,
     mesesDaLinha: posicoes.map((i) => r.meses[i]),

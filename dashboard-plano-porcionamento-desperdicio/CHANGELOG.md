@@ -2,8 +2,8 @@
 
 ## 0.1.1 — em desenvolvimento
 
-As três primeiras mudanças vêm da devolutiva do time do Portal GIA de 18/12/2026: dois itens bloqueantes e um que
-não bloqueia (o nome da loja).
+As quatro primeiras mudanças vêm da devolutiva do time do Portal GIA de 18/12/2026: dois itens bloqueantes e dois
+que não bloqueiam (a loja pela operação e o nome da loja).
 
 - **Sem a chave `.ler-rede` e sem a visão da rede**: a tela e os seis handlers mostram só as lojas do acesso da
   pessoa, também no escopo total. Cada loja do pedido passa por `ctx.requireOperacoes(refs)`; antes, com o
@@ -12,6 +12,11 @@ não bloqueia (o nome da loja).
 - **Só as lojas do portal**: a lista trazia todo número que existisse no DW, e a loja sem cadastro aparecia com
   o código (`49 CONC`). Agora o código do plano no DW (`loc_ref`) tem de ser o `operacao_ref` de uma operação do
   acesso, e as consultas filtram por ele, e não pelo número.
+- **A loja casa pela operação, nunca só pelo número**: o número do `loc_ref` se repete entre as redes do portal, e
+  um plano da `01 cj loja` somaria na loja 01 do Coco Bambu. Agora o plano entra pela operação do `loc_ref` inteiro
+  e soma na **Empresa** dela, e a chave da loja na tela e nos seis handlers é o id da Empresa. CB e Vasto da mesma
+  loja continuam somando juntas, porque são operações da mesma Empresa. Loja do acesso sem plano no DW responde
+  vazio, e não mais 403.
 - **O nome da loja vem do servidor**: o handler `lojas` devolve nome, região e estado da Empresa de cada operação
   do acesso. Saiu da tela o `useCadastroDaRede`, que buscava a RPC `empresas_da_rede` (as Empresas de todas as
   redes que a chave alcança) e casava o nome pelo número.

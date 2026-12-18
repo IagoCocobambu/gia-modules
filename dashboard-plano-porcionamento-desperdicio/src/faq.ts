@@ -547,7 +547,7 @@ lojas e o período da consulta e o plano escolhido na barra. **Ver** troca entre
 
 ${regrasDe(REGRAS.porcionamento)}
 
-Os Kg são somados por loja, mês e item (Coco Bambu e Vasto do mesmo número juntos).
+Os Kg são somados por loja, mês e item (Coco Bambu e Vasto da mesma loja juntos).
 
 ## As regras de Desperdícios (Lançamentos)
 

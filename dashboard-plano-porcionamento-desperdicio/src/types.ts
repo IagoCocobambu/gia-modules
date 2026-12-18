@@ -9,9 +9,9 @@ export type VisaoPorcionamento = 'consolidado' | 'individual' | 'comparativo' | 
 export type VisaoDesperdicio = 'consolidado' | 'individual' | 'anos' | 'lojas'
 export type Visao = VisaoPorcionamento | VisaoDesperdicio
 
-/** Uma loja da barra de filtros. A chave é o NÚMERO (o prefixo do nome: `01.CB GOIANIA` → 1). */
+/** Uma loja da barra de filtros. A chave é o id da Empresa no portal. */
 export interface LojaDoPlano {
-  numero: number
+  id: number
   nome: string
   /** Regional da rede (NCO, NE, SPC, SPISE, SUL); vazio = não informada. */
   regiao: string
@@ -19,6 +19,8 @@ export interface LojaDoPlano {
   uf: string
   porcionamento: boolean
   desperdicio: boolean
+  /** A loja de teste da tecnologia (operações `999 …`). */
+  teste: boolean
 }
 
 /** Meses `AAAA-MM`, as duas pontas incluídas (o `PeriodoDeMeses` do SDK). */
@@ -91,7 +93,7 @@ export interface DesperdicioResposta {
 export interface Consulta {
   /** Um mês (`de` = `ate`) ou de um mês até outro. */
   periodo: Meses
-  /** Números das lojas, em ordem. */
+  /** As lojas (id da Empresa), em ordem de id: é a chave da consulta, e não a ordem da tela. */
   lojas: number[]
 }
 

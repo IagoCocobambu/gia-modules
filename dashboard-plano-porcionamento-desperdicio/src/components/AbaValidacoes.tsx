@@ -17,6 +17,7 @@ import {
   formatMoeda,
   mesAtualSp,
   mesCurto,
+  naOrdemDasLojas,
   NOME_PLANO,
   nomeDaLoja,
   textoDoPeriodo,
@@ -113,8 +114,11 @@ export function AbaValidacoes({ consulta, plano, mapaDeLojas, compacto, comTour 
 
   const mesAtual = useMemo(() => Number(mesAtualSp().replace('-', '')), [])
   const todasAsLinhas = useMemo(
-    () => (q.data ? linhasDoMapa(q.data, consulta, mesAtual) : []),
-    [q.data, consulta, mesAtual]
+    () =>
+      q.data
+        ? naOrdemDasLojas(linhasDoMapa(q.data, consulta, mesAtual), mapaDeLojas, (l) => l.loja)
+        : [],
+    [q.data, consulta, mesAtual, mapaDeLojas]
   )
   const regrasMarcadas = useMemo(
     () => regras.filter((r) => marcadas.includes(r.id)),

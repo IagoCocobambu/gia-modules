@@ -16,6 +16,7 @@ import {
   mesAtualChave,
   mesCurto,
   moedaCurta,
+  naOrdemDasLojas,
   nomeDaLoja,
   percentual,
   precoCompra,
@@ -60,6 +61,7 @@ import type {
   SomasPorcionamento,
   VisaoGeralDesperdicio,
   VisaoGeralPorcionamento,
+  VisaoGeralResposta,
 } from '../types'
 import {
   aproveitamentoPorLoja,
@@ -176,7 +178,22 @@ export function AbaVisaoGeral({
   const raiz = useRef<HTMLDivElement>(null)
   // Os cartões surgem, e os gráficos são montados, conforme ESTE elemento rola (conceito §27).
   const rolagem = compacto ? areaRef : raiz
-  const dados = q.data && q.data.plano === plano ? q.data : undefined
+  // As linhas na ordem das lojas na tela: os cálculos da aba mantêm essa ordem nos empates.
+  const dados = useMemo<VisaoGeralResposta | undefined>(() => {
+    const d = q.data
+    if (!d || d.plano !== plano) return undefined
+    return d.plano === 'porcionamento'
+      ? {
+          ...d,
+          lojaMes: naOrdemDasLojas(d.lojaMes, mapaDeLojas, (l) => l.loja),
+          lojaItem: naOrdemDasLojas(d.lojaItem, mapaDeLojas, (l) => l.loja),
+        }
+      : {
+          ...d,
+          lojaMes: naOrdemDasLojas(d.lojaMes, mapaDeLojas, (l) => l.loja),
+          contaLoja: naOrdemDasLojas(d.contaLoja, mapaDeLojas, (l) => l.loja),
+        }
+  }, [q.data, plano, mapaDeLojas])
   useEntradaEmCascata(rolagem, !q.isFetching && dados !== undefined)
 
   if (q.error && !q.isFetching) {
@@ -600,7 +617,7 @@ function VisaoPorcionamento({
   const desviosDoPreco = useMemo<ItemDesvio[]>(
     () =>
       preco.comparadas.map((l) => ({
-        chave: String(l.numero),
+        chave: String(l.loja),
         rotulo: l.nome,
         desvio: l.diferenca ?? 0,
         valorFormatado: formatMoeda(l.preco),
@@ -1007,7 +1024,7 @@ function VisaoPorcionamento({
             tabela={({ preencher }) => (
               <TabelaPlana<LojaNoPreco>
                 linhas={tabelaDoPreco}
-                idDe={(l) => String(l.numero)}
+                idDe={(l) => String(l.loja)}
                 colunas={COLUNAS_LOJA_PRECO}
                 titulo="Preço real do Kg por loja"
                 subtitulo={itemPreco || undefined}

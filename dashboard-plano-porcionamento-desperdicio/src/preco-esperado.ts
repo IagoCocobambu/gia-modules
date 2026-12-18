@@ -35,7 +35,7 @@ export const TEXTO_DIFERENCA =
 
 /** Uma loja contra o esperado. */
 export interface LojaNoPreco {
-  numero: number
+  loja: number
   nome: string
   /** Só o que entra na comparação: liberado, aproveitado e compra dos itens com preço. */
   somas: SomasPorcionamento
@@ -90,7 +90,7 @@ export function precoPorLoja(
   const liberadoTotal = doRecorte.reduce((s, l) => s + l.liberado, 0)
   const minimo = porLoja.size > 0 ? (MINIMO_DO_VOLUME * liberadoTotal) / porLoja.size : 0
 
-  const lojas = [...porLoja].map(([numero, itens]): LojaNoPreco => {
+  const lojas = [...porLoja].map(([loja, itens]): LojaNoPreco => {
     const somas = { ...SOMAS_ZERO }
     let esperadoVezesKg = 0
     let mesesFora = 0
@@ -123,8 +123,8 @@ export function precoPorLoja(
             : null
     const esperado = preco !== null ? esperadoVezesKg / somas.real : null
     return {
-      numero,
-      nome: nomeDaLoja(mapa, numero),
+      loja,
+      nome: nomeDaLoja(mapa, loja),
       somas: preco !== null ? somas : { ...SOMAS_ZERO, ...inteira },
       preco,
       esperado,

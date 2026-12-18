@@ -11,9 +11,7 @@ import { Dica } from './Dica'
 //
 // DERIVADO (não é cópia — padrão 16) de dashboard-plano-adega/src/components/EscolhaDeLojas.tsx:
 // o mesmo painel (busca, Por loja / Por região, Selecionar todas, caixas de marcar, painel por
-// portal com a altura pela sobra da tela). Muda a chave da loja: aqui é o NÚMERO (o DW não tem o
-// id da Empresa), e sai o "Por estado"
-// (a região vem do cadastro de Empresas, `regiaoCb`). Por ser outro componente, leva outro
+// portal com a altura pela sobra da tela). Sai o "Por estado" (a região vem do cadastro de Empresas, `regiaoCb`). Por ser outro componente, leva outro
 // nome. Tooltip pelo `Dica` (padrão 2). Contorno do Checkbox do SDK copiado junto (Q-05 do
 // dashboard-plano-adega).
 //
@@ -80,12 +78,12 @@ export function EscolhaDeLojasDoPlano({
   const painel = useRef<HTMLDivElement>(null)
   const [caixa, setCaixa] = useState<{ top: number; left: number; altura: number } | null>(null)
 
-  const marcadasAgora = lojas.filter((l) => marcadas.has(l.numero))
-  const rascunho = new Set(marcadasAgora.map((l) => l.numero))
+  const marcadasAgora = lojas.filter((l) => marcadas.has(l.id))
+  const rascunho = new Set(marcadasAgora.map((l) => l.id))
   // O "todas" é o das lojas de verdade: a de teste (999) não entra no lote, como no Plano de
   // Preço (pedido do usuário em 02/12/2026: "ainda está marcando" a 999).
   const deVerdade = lojas.filter((l) => !ehDeTeste(l))
-  const todas = deVerdade.length > 0 && deVerdade.every((l) => rascunho.has(l.numero))
+  const todas = deVerdade.length > 0 && deVerdade.every((l) => rascunho.has(l.id))
 
   function abrir() {
     setBusca('')
@@ -133,9 +131,7 @@ export function EscolhaDeLojasDoPlano({
   const ordenadas = [...lojas].sort((a, b) => ORDEM.compare(a.nome, b.nome))
   const termo = busca.trim().toLocaleLowerCase('pt-BR')
   const visiveis = termo
-    ? ordenadas.filter((l) =>
-        `${l.nome} ${l.numero} ${l.regiao}`.toLocaleLowerCase('pt-BR').includes(termo)
-      )
+    ? ordenadas.filter((l) => `${l.nome} ${l.regiao}`.toLocaleLowerCase('pt-BR').includes(termo))
     : ordenadas
   const grupos = modo === 'LOJA' ? [] : agrupar(visiveis)
 
@@ -151,9 +147,9 @@ export function EscolhaDeLojasDoPlano({
     const proximo = new Set(rascunho)
     const deVerdadeNoGrupo = membros.filter((m) => !ehDeTeste(m))
     const alvos = deVerdadeNoGrupo.length > 0 ? deVerdadeNoGrupo : membros
-    const cheio = alvos.every((m) => proximo.has(m.numero))
-    if (cheio) for (const m of membros) proximo.delete(m.numero)
-    else for (const m of alvos) proximo.add(m.numero)
+    const cheio = alvos.every((m) => proximo.has(m.id))
+    if (cheio) for (const m of membros) proximo.delete(m.id)
+    else for (const m of alvos) proximo.add(m.id)
     onChange(proximo)
   }
 
@@ -173,7 +169,7 @@ export function EscolhaDeLojasDoPlano({
     const [valor] = valores
     if (!valor) return null
     const doGrupo = lojas.filter((l) => l[campo] === valor)
-    return doGrupo.length === rascunho.size && doGrupo.every((l) => rascunho.has(l.numero))
+    return doGrupo.length === rascunho.size && doGrupo.every((l) => rascunho.has(l.id))
       ? valor
       : null
   }
@@ -210,15 +206,15 @@ export function EscolhaDeLojasDoPlano({
     return (
       // A linha é o `<label>` do próprio Checkbox (que já é um `<button>`).
       <div
-        key={l.numero}
+        key={l.id}
         className={cn(
           'flex items-center rounded-md px-2 transition-colors duration-fast ease-default hover:bg-muted',
           recuo && 'ml-[3.375rem]'
         )}
       >
         <Checkbox
-          checked={rascunho.has(l.numero)}
-          onCheckedChange={() => alternar(l.numero)}
+          checked={rascunho.has(l.id)}
+          onCheckedChange={() => alternar(l.id)}
           className="min-w-0 flex-1 py-2"
           label={<span className="min-w-0 truncate">{l.nome}</span>}
         />
@@ -319,7 +315,7 @@ export function EscolhaDeLojasDoPlano({
                     todas
                       ? new Set()
                       : // A de teste já marcada à mão continua marcada.
-                        new Set([...deVerdade.map((l) => l.numero), ...rascunho])
+                        new Set([...deVerdade.map((l) => l.id), ...rascunho])
                   )
                 }
                 className="w-full py-2.5"
@@ -336,7 +332,7 @@ export function EscolhaDeLojasDoPlano({
 
               {modo !== 'LOJA' &&
                 grupos.map((g) => {
-                  const marcadosNoGrupo = g.membros.filter((m) => rascunho.has(m.numero)).length
+                  const marcadosNoGrupo = g.membros.filter((m) => rascunho.has(m.id)).length
                   const estadoDoGrupo =
                     marcadosNoGrupo === 0
                       ? false
