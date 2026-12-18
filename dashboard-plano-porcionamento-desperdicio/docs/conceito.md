@@ -775,5 +775,11 @@ ela. Saíram a chave, o modo de leitura e a RPC `empresas_da_rede`. Cada loja do
 `ctx.empresasDaRede()` e `requireOperacoes(refs, { modo: 'leitura' })` (api-reference, "Ler a rede por
 organização").
 
+**O nome vem do servidor.** Terceiro item da devolutiva, que não bloqueava: a tela casava o nome da loja pelo
+número, com a RPC `empresas_da_rede`, que devolve as Empresas de todas as redes que a chave alcança. O
+`useCadastroDaRede` saiu. O handler `lojas` devolve nome, região e estado da Empresa da operação conferida, e a tela
+não chama mais nenhuma RPC de cadastro. Conferido em 18/12/2026: nome, região e estado das 93 lojas iguais aos da
+0.1.0.
+
 Medido em 18/12/2026: as 96 lojas com plano no DW têm operação com o mesmo código, sempre na Empresa do mesmo
 número. Nenhum total mudou.

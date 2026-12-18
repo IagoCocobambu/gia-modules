@@ -2,16 +2,19 @@
 
 ## 0.1.1 — em desenvolvimento
 
-As duas primeiras mudanças vêm da devolutiva do time do Portal GIA de 18/12/2026, com dois itens bloqueantes.
+As três primeiras mudanças vêm da devolutiva do time do Portal GIA de 18/12/2026: dois itens bloqueantes e um que
+não bloqueia (o nome da loja).
 
 - **Sem a chave `.ler-rede` e sem a visão da rede**: a tela e os seis handlers mostram só as lojas do acesso da
   pessoa, também no escopo total. Cada loja do pedido passa por `ctx.requireOperacoes(refs)`; antes, com o
-  escopo total ou a `.ler-rede`, qualquer número entrava sem conferência. Saíram também a RPC
-  `empresas_da_rede` da tela e a leitura ampla do pacote. A visão da rede volta quando o time liberar o novo
-  padrão das chaves de rede.
+  escopo total ou a `.ler-rede`, qualquer número entrava sem conferência. Saiu também a leitura ampla do
+  pacote. A visão da rede volta quando o time liberar o novo padrão das chaves de rede.
 - **Só as lojas do portal**: a lista trazia todo número que existisse no DW, e a loja sem cadastro aparecia com
   o código (`49 CONC`). Agora o código do plano no DW (`loc_ref`) tem de ser o `operacao_ref` de uma operação do
   acesso, e as consultas filtram por ele, e não pelo número.
+- **O nome da loja vem do servidor**: o handler `lojas` devolve nome, região e estado da Empresa de cada operação
+  do acesso. Saiu da tela o `useCadastroDaRede`, que buscava a RPC `empresas_da_rede` (as Empresas de todas as
+  redes que a chave alcança) e casava o nome pelo número.
 - **SDK `@gia-cb/*` 0.1.0-alpha.78** (era alpha.77), pelo `requireOperacoes`.
 - Para quem tem acesso às lojas, nenhum total muda: as 96 lojas com plano no DW têm operação no portal.
 
