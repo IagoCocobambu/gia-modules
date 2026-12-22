@@ -1,5 +1,30 @@
 # Changelog — Fechamento Maestro
 
+## 0.4.6 — 22/12/2026
+
+Padrões de tela que faltavam e SDK novo. Regras de cálculo iguais; sem mudança de
+banco nem de permissões.
+
+- **Barra de filtros igual antes e depois de pesquisar:** uma linha só, sem o subtítulo
+  e os nomes acima dos campos. O que o módulo faz virou a dica do título. Em tela
+  estreita, as datas, o Canal e o Pesquisar descem juntos: o botão nunca é cortado nem
+  fica sozinho.
+- **Dica em todas as colunas:** passe o mouse no título para ver o que a coluna mostra
+  e, nas calculadas, a conta. A FAQ traz os mesmos textos.
+- **Tudo à esquerda:** os checks, a origem, o status e o tipo deixam de ficar no centro,
+  e os valores do detalhe do pedido, à direita.
+- **Tela baixa:** a tabela mostra pelo menos 4 linhas e a tela rola; antes podia sobrar
+  só o cabeçalho.
+- **Celular:** os botões da barra da tabela aparecem só com o ícone, numa linha.
+- **Barra de rolagem do SDK**, no lugar da que era montada no módulo.
+- **Credencial pela rede da loja:** a API de delivery só aceita o número da loja, que se
+  repete entre as redes do portal. Loja de uma rede sem credencial própria recebe um
+  erro claro, e nunca os pedidos de outra loja com o mesmo número.
+- **SDK `@gia-cb` 0.1.0-alpha.78** (antes alpha.71).
+- **Código:** título e dica das colunas em `src/colunas.ts`; saem do repositório os
+  arquivos de teste avulsos.
+- FAQ, tour, PRD e INTEGRATION atualizados.
+
 ## 0.4.5 — 17/11/2026
 
 Pedido da diretoria: os painéis de totais separados por canal num PDF. Sem

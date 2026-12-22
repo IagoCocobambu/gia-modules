@@ -12,6 +12,10 @@ export interface FiltrosValor {
   ate: string
 }
 
+/** A dica do título (no lugar do antigo subtítulo); no toque, quem explica é a FAQ. */
+const O_QUE_FAZ =
+  'Fechamento diário do delivery do Maestro por loja e período: soma o que foi pago em cada grupo e confere cada pedido.'
+
 interface FiltrosBarProps {
   value: FiltrosValor
   onValueChange: (value: FiltrosValor) => void
@@ -24,11 +28,6 @@ interface FiltrosBarProps {
   semAlteracao: boolean
   /** Layout de celular: campos empilhados, ocupando a largura toda. */
   compacto: boolean
-  /**
-   * Há resultado na tela: fora do celular a barra vira uma linha só (título, campos
-   * e Pesquisar), sem subtítulo nem rótulos — padrão 8 do AGENTS.md da raiz.
-   */
-  enxuto?: boolean
   /** Ao lado do título do módulo (o botão de rever o tour). */
   tituloExtra?: ReactNode
   /**
@@ -48,7 +47,6 @@ export function FiltrosBar({
   onPesquisar,
   semAlteracao,
   compacto,
-  enxuto = false,
   tituloExtra,
   seletorCanal,
   className,
@@ -91,7 +89,16 @@ export function FiltrosBar({
       }))}
       value={value.empresaId}
       onChange={(empresaId) => set({ empresaId })}
-      placeholder={lojasLoading ? 'Carregando lojas…' : 'Selecione a loja'}
+      // Fora do celular o campo é estreito: o texto comprido quebrava em duas linhas.
+      placeholder={
+        lojasLoading
+          ? compacto
+            ? 'Carregando lojas…'
+            : 'Carregando…'
+          : compacto
+            ? 'Selecione a loja'
+            : 'Loja'
+      }
       searchPlaceholder="Buscar loja…"
       emptyLabel="Nenhuma loja disponível"
       disabled={lojasLoading}
@@ -103,8 +110,8 @@ export function FiltrosBar({
   const seletorAte = (controle: Record<string, unknown>) => (
     <DatePicker {...controle} value={value.ate} max={hoje} onChange={(ate) => set({ ate })} />
   )
-  // Botão desativado não recebe o mouse: a dica fica num invólucro focável. Na
-  // linha enxuta o invólucro não leva `w-full` (empurraria o botão para baixo).
+  // Botão desativado não recebe o mouse: a dica fica num invólucro focável. Fora
+  // do celular o invólucro não leva `w-full` (empurraria o botão para baixo).
   const pesquisar =
     semAlteracao && !pesquisando ? (
       <Dica content="Nenhum filtro mudou desde a última pesquisa — o resultado na tela já é este.">
@@ -112,7 +119,7 @@ export function FiltrosBar({
           tabIndex={0}
           className={cn(
             'inline-flex rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-            !enxuto && 'w-full'
+            compacto && 'w-full'
           )}
         >
           {botao}
@@ -122,26 +129,36 @@ export function FiltrosBar({
       botao
     )
 
-  // Depois da pesquisa, fora do celular: uma linha só (padrão 8), para sobrar
-  // altura para a tabela. No celular vale o recolher do ListHeader (padrão 1).
-  if (enxuto && !compacto) {
+  // Fora do celular, a mesma barra antes e depois de pesquisar (padrão 8): uma linha,
+  // sem subtítulo nem rótulos. Quem decide a quebra é o espaço que os campos ocupam de
+  // verdade, e não um limite em px (padrão 28): o título corta com "…", a Loja encolhe
+  // e, se ainda não couber, o período desce junto com o Canal e o Pesquisar.
+  if (!compacto) {
     return (
       <div
         className={cn(
-          'flex shrink-0 items-center gap-3 rounded-lg border border-border bg-surface px-3 py-2 transition-all duration-default ease-default',
+          'flex shrink-0 flex-wrap items-center gap-2 rounded-lg border border-border bg-surface px-3 py-2',
           className
         )}
         data-tour="fechamento-maestro-filtros"
       >
-        {/* Sem quebra de linha: em tela estreita o título encurta (…), não desce. */}
-        <div className="flex min-w-0 shrink items-center gap-1">
-          <h1 className="truncate text-sm font-semibold text-foreground">{NOME_MODULO}</h1>
-          {tituloExtra}
+        <div className="flex min-w-28 grow-[4] basis-0 items-center gap-1">
+          <Dica content={O_QUE_FAZ}>
+            <h1 className="truncate text-sm font-semibold text-foreground [@media(hover:hover)]:cursor-help">
+              {NOME_MODULO}
+            </h1>
+          </Dica>
+          <span className="shrink-0">{tituloExtra}</span>
+        </div>
+        {/* Até 160 px; antes de quebrar a linha, encolhe até 112 px (o nome corta com "…"). */}
+        <div className="flex min-w-0 grow items-center justify-end">
+          <div className="w-28 min-w-0 max-w-40 grow">{seletorLoja({ 'aria-label': 'Loja' })}</div>
         </div>
         <div className="ml-auto flex min-w-0 items-center gap-2">
-          <div className="w-56 min-w-36 shrink">{seletorLoja({ 'aria-label': 'Loja' })}</div>
-          <div className="w-40 shrink-0">{seletorDe({ 'aria-label': 'Data inicial' })}</div>
-          <div className="w-40 shrink-0">{seletorAte({ 'aria-label': 'Data final' })}</div>
+          <div className="flex shrink-0 items-center gap-2" role="group" aria-label="Período">
+            <div className="w-40">{seletorDe({ 'aria-label': 'Data inicial' })}</div>
+            <div className="w-40">{seletorAte({ 'aria-label': 'Data final' })}</div>
+          </div>
           {seletorCanal && (
             <div className="w-40 shrink-0" data-tour="fechamento-maestro-canal">
               {seletorCanal}
@@ -153,48 +170,41 @@ export function FiltrosBar({
     )
   }
 
-  // Cabeçalho padrão do portal (o mesmo do Reports Maestro): título à esquerda,
-  // formulário à direita. No celular o formulário desce para baixo do título e
-  // recolhe pelo chevron do ListHeader, liberando a tela para os pedidos.
+  // Celular: campos empilhados na largura toda, embaixo do título; a barra recolhe
+  // pelo chevron do ListHeader, liberando a tela para os pedidos (padrão 1). De 640 a
+  // 768 px (área estreita, sem chevron) os campos dividem a linha.
   return (
     <div ref={raiz} className="contents">
       <ListHeader
         title={NOME_MODULO}
         titleExtra={tituloExtra}
-        subtitle="Fechamento diário do delivery do Maestro por loja e período."
         controlsTourId="fechamento-maestro-filtros"
         className={cn(
-          'rounded-lg border border-border bg-surface',
-          // Área estreita em tela larga (painel lateral): empilha como no celular.
-          compacto && 'sm:flex-col sm:items-stretch',
+          'rounded-lg border border-border bg-surface sm:flex-col sm:items-stretch',
           className
         )}
       >
-        {/* No modo compacto em tela sm+ (tablet, painel estreito) o ListHeader alinha os
-            controles à direita: w-full faz o formulário ocupar a largura toda. */}
-        <div className={compacto ? 'flex w-full flex-col gap-3' : 'flex flex-wrap items-end gap-3'}>
-          <Field label="Loja" className={compacto ? 'w-full' : 'w-52'}>
-            {(controle) => seletorLoja(controle)}
-          </Field>
-
-          <div className={compacto ? 'grid grid-cols-2 gap-3' : 'contents'}>
-            <Field label="Data inicial" className={compacto ? 'min-w-0' : 'w-40'}>
-              {(controle) => seletorDe(controle)}
+        <div className="flex w-full flex-col gap-3">
+          <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-end">
+            <Field label="Loja" className="w-full min-w-0 sm:w-0 sm:flex-1">
+              {(controle) => seletorLoja(controle)}
             </Field>
-            <Field label="Data final" className={compacto ? 'min-w-0' : 'w-40'}>
-              {(controle) => seletorAte(controle)}
-            </Field>
+            <div className="grid grid-cols-2 gap-3 sm:w-80 sm:shrink-0">
+              <Field label="Data inicial" className="min-w-0">
+                {(controle) => seletorDe(controle)}
+              </Field>
+              <Field label="Data final" className="min-w-0">
+                {(controle) => seletorAte(controle)}
+              </Field>
+            </div>
           </div>
-
-          {/* Canal e Pesquisar andam juntos: quando a linha não cabe, descem os dois. */}
-          <div className={compacto ? 'contents' : 'flex items-end gap-3'}>
+          <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-end">
             {seletorCanal && (
-              <Field label="Canal" className={compacto ? 'w-full' : 'w-40'}>
+              <Field label="Canal" className="w-full min-w-0 sm:w-0 sm:flex-1">
                 {() => <div data-tour="fechamento-maestro-canal">{seletorCanal}</div>}
               </Field>
             )}
-
-            <div className={compacto ? 'w-full' : undefined}>{pesquisar}</div>
+            <div className="w-full sm:w-80 sm:shrink-0">{pesquisar}</div>
           </div>
         </div>
       </ListHeader>

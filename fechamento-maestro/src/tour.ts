@@ -8,7 +8,7 @@ export const tour = defineTour({
       screen: '/fechamento-maestro',
       target: '[data-tour="fechamento-maestro-filtros"]',
       title: 'Loja e período',
-      body: 'Escolha a **loja** e as **datas** (no máximo 31 dias, sem datas futuras). As datas começam em *ontem*. Depois da pesquisa, no computador, esta barra fica numa linha só, sem os nomes dos campos, para sobrar espaço para a tabela.',
+      body: 'Escolha a **loja** e as **datas** (no máximo 31 dias, sem datas futuras). As datas começam em *ontem*. No celular, a barra se recolhe ao pesquisar; a seta ao lado do título a abre de novo.',
       placement: 'bottom',
     },
     {
@@ -56,7 +56,7 @@ export const tour = defineTour({
       screen: '/fechamento-maestro',
       target: '[data-tour="fechamento-maestro-toolbar"]',
       title: 'Colunas e Excel',
-      body: 'Ligue as **colunas** que começam desligadas (valores por grupo, checks, endereço...) e **exporte** em Excel (com a permissão de exportação). O arquivo traz 3 abas: fechamento diário, pedidos e cancelados. Para ver só um canal (iFood, App...), clique na fatia dele no anel da seção de totais ou escolha no seletor **Canal** da barra de filtros, ao lado do Pesquisar. Para filtrar só a tabela, use o funil de cada coluna; no celular há um campo de busca.',
+      body: 'Passe o mouse no título de uma coluna para ver o que ela mostra. Ligue as **colunas** que começam desligadas (valores por grupo, checks, endereço...) e **exporte** em Excel (com a permissão de exportação). O arquivo traz 3 abas: fechamento diário, pedidos e cancelados. Para ver só um canal (iFood, App...), clique na fatia dele no anel da seção de totais ou escolha no seletor **Canal** da barra de filtros, ao lado do Pesquisar. Para filtrar só a tabela, use o funil de cada coluna; no celular há um campo de busca.',
       placement: 'bottom',
     },
     {

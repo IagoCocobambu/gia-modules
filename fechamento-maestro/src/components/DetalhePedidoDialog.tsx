@@ -18,9 +18,9 @@ interface DetalhePedidoDialogProps {
 
 function Linha({ rotulo, valor }: { rotulo: string; valor: ReactNode }) {
   return (
-    <div className="flex items-center justify-between gap-3 py-1.5 text-sm">
+    <div className="grid grid-cols-2 items-center gap-3 py-1.5 text-sm">
       <span className="text-muted-foreground">{rotulo}</span>
-      <span className="text-right font-medium tabular-nums text-foreground">{valor}</span>
+      <span className="font-medium tabular-nums text-foreground">{valor}</span>
     </div>
   )
 }
@@ -81,10 +81,10 @@ export function DetalhePedidoDialog({ pedido, onFechar, className }: DetalhePedi
                     {pedido.pagamentos.map((p, i) => (
                       <li
                         key={`${p.descricao}-${i}`}
-                        className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm"
+                        className="grid grid-cols-2 items-center gap-3 px-3 py-2 text-sm"
                       >
                         <span className="min-w-0 break-words text-foreground">{p.descricao}</span>
-                        <span className="flex items-center gap-2">
+                        <span className="flex flex-wrap items-center gap-2">
                           <BadgeTipoPagamento tipo={p.tipo} />
                           <span className="font-medium tabular-nums text-foreground">
                             {formatBRL(p.valor)}
@@ -127,7 +127,7 @@ export function DetalhePedidoDialog({ pedido, onFechar, className }: DetalhePedi
                     {pedido.lista_descontos.map((d, i) => (
                       <li
                         key={`${d.descricao}-${i}`}
-                        className="flex items-center justify-between gap-2 px-3 py-2 text-sm"
+                        className="grid grid-cols-2 items-center gap-3 px-3 py-2 text-sm"
                       >
                         <span className="min-w-0 break-words text-foreground">{d.descricao}</span>
                         <span className="font-medium tabular-nums text-foreground">

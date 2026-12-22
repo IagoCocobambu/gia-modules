@@ -33,8 +33,8 @@ const FOLGA_REABRIR = 24
  *
  * Trava contra o pisca-pisca: ao fechar sozinha, guarda o espaço ABAIXO da barra
  * de filtros (do topo da seção ao fim da área). Ele só muda quando a janela muda
- * ou a barra de filtros muda de altura (ex.: vira a linha enxuta depois da
- * pesquisa) — nunca porque a seção abriu ou fechou, já que o topo dela fica
+ * ou a barra de filtros muda de altura (ex.: o período que desce para a
+ * segunda linha) — nunca porque a seção abriu ou fechou, já que o topo dela fica
  * parado. Reabrir sozinha exige esse espaço `FOLGA_REABRIR` px maior. Mesmo que algum navegador meça a tabela
  * diferente com a seção aberta e fechada, abrir/fechar não dispara outra troca.
  */
@@ -86,32 +86,21 @@ export function useCabemTotais(area: HTMLElement | null, painel: HTMLElement | n
   return cabem
 }
 
-/** A partir desta largura (px) da área cabe a barra de filtros enxuta (padrão 8):
- *  título, loja, as duas datas, canal e Pesquisar numa linha só. */
-const LARGURA_FILTROS_ENXUTOS = 1040
-
 /**
- * Larguras da ÁREA da tela. Mede o elemento — não a janela — pelo mesmo motivo
- * do `DataReport`: o seletor de Viewport do dev-shell e painéis estreitos do
- * portal limitam a largura do módulo sem mudar a janela.
- * - `compacto`: área estreita, layout de celular (o `DataReport` vira cards).
- * - `cabeLinhaFiltros`: cabe a barra de filtros enxuta numa linha só.
+ * `true` quando a ÁREA da tela é estreita: layout de celular (o `DataReport` vira
+ * cards). Mede o elemento — não a janela — pelo mesmo motivo do `DataReport`: o
+ * seletor de Viewport do dev-shell e painéis estreitos do portal limitam a largura do
+ * módulo sem mudar a janela.
  */
-export function useLarguraArea(el: HTMLElement | null): {
-  compacto: boolean
-  cabeLinhaFiltros: boolean
-} {
-  const [largura, setLargura] = useState(0)
+export function useCompacto(el: HTMLElement | null): boolean {
+  const [compacto, setCompacto] = useState(false)
   useLayoutEffect(() => {
     if (!el || typeof ResizeObserver === 'undefined') return
-    const medir = (largura: number) => setLargura(largura)
+    const medir = (largura: number) => setCompacto(largura > 0 && largura < LARGURA_COMPACTA)
     medir(el.getBoundingClientRect().width)
     const ro = new ResizeObserver((entries) => medir(entries[0]?.contentRect.width ?? 0))
     ro.observe(el)
     return () => ro.disconnect()
   }, [el])
-  return {
-    compacto: largura > 0 && largura < LARGURA_COMPACTA,
-    cabeLinhaFiltros: largura >= LARGURA_FILTROS_ENXUTOS,
-  }
+  return compacto
 }

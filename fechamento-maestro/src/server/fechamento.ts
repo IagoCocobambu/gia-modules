@@ -7,7 +7,7 @@ import { defineHandler, HttpError, sql } from '@gia-cb/sdk/server'
 // `gia_relatorios.formas_pagamento` do banco do Maestro — só leitura.
 //
 // A loja chega como `empresaId` (validado contra o escopo); o `loc_ref` da API é o
-// número da loja tirado do NOME da Empresa no servidor — o body não escolhe loja.
+// número da loja tirado do cadastro da Empresa no servidor — o body não escolhe loja.
 //
 // REGRA: handler auto-contido — só importa de @gia-cb/sdk/server. As funções de
 // data e `numeroDaLoja` se repetem em outros arquivos de propósito.
@@ -472,7 +472,10 @@ export default defineHandler<Body, Resposta>(async (ctx) => {
   // Sem isto, um erro do banco antes da API terminar viraria "unhandled rejection".
   formasVrPromise.catch(() => {})
 
-  const { baseUrl, token } = await ctx.credencial(INTEGRACAO)
+  // A credencial é a da rede da loja: a API só conhece o NÚMERO dela, e ele se repete
+  // entre as redes do portal. Sem `empresaId`, uma loja 01 de outra rede receberia os
+  // pedidos da 01 do grupo; com ele, rede sem credencial própria dá 503.
+  const { baseUrl, token } = await ctx.credencial(INTEGRACAO, { empresaId })
   const base = baseUrl.replace(/\/+$/, '')
   const qs = new URLSearchParams({ loc_ref: locRef, start_date: de, end_date: ate })
 

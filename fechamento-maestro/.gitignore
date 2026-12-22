@@ -8,3 +8,8 @@ dist/
 .vite/
 .npmrc
 validation-report.json
+
+# Resposta crua da API (dado de cliente) e testes avulsos: só no disco.
+/test.json
+/test.ts
+/test2.ts

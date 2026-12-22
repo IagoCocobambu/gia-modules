@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { ChartPie, FileText, ListFilter, ReceiptText, X } from 'lucide-react'
 import {
   Button,
@@ -26,6 +26,7 @@ import { FiltrosBar, type FiltrosValor } from '../components/FiltrosBar'
 import { MensagemErro } from '../components/MensagemErro'
 import { Recolhivel } from '../components/Recolhivel'
 import { ResumoCards } from '../components/ResumoCards'
+import { COLUNAS, COLUNAS_DESLIGADAS, type ColunaId } from '../colunas'
 import {
   canalDoPedido,
   COLUNAS_DIA,
@@ -47,7 +48,8 @@ import {
   vendasPorCanal,
   validarPeriodo,
 } from '../helpers'
-import { useCabemTotais, useLarguraArea } from '../hooks/use-medidas-tela'
+import { ALTURA_NO_CELULAR, PREENCHE, useAlturaMinima } from '../hooks/use-altura-minima'
+import { useCabemTotais, useCompacto } from '../hooks/use-medidas-tela'
 import { exportarPdfCanais } from '../pdf-canais'
 import { statusPedido } from '../status-pedido'
 import type { Consulta, FiltroTotal, PedidoFechamento } from '../types'
@@ -66,11 +68,14 @@ const SEM_COLUNAS_PEDIDO: ColumnDef<PedidoFechamento, unknown>[] = []
  * Botões da toolbar do `DataReport` (que é `@container`). De @lg a @5xl a toolbar
  * fica AO LADO do título e não cabe com rótulos: os botões viram só ícone (o
  * tooltip e o `aria-label` dizem o nome). Abaixo de @lg e a partir de @5xl: rótulo.
- * Em tela de toque (`hover: none`) o rótulo fica sempre visível — lá o tooltip não
- * abre, e só o ícone não diria o que o botão faz.
+ * Em tela de toque (`hover: none`) o rótulo fica visível — lá o tooltip não abre. A
+ * exceção é o celular (área estreita): só o ícone, numa linha só (`BOTAO_CELULAR`,
+ * padrão 27); a FAQ diz o que cada um faz.
  */
 const BOTAO_TOOLBAR = 'px-2.5 @max-lg:px-4 @5xl:px-4 [@media(hover:none)]:px-4'
 const ROTULO_TOOLBAR = '@lg:hidden @5xl:inline [@media(hover:none)]:inline'
+/** Do tamanho dos ícones do SDK (36 px); o `after` aumenta a área de toque. */
+const BOTAO_CELULAR = "relative h-9 min-w-9 px-0 after:absolute after:-inset-1 after:content-['']"
 
 /** Campos que formam a face do card no celular; o resto fica em "ver mais". */
 const CAMPOS_CARD_PEDIDO = new Set<string>(['n_pedido', 'data_de_criacao', 'total_pago', 'tipo'])
@@ -94,59 +99,28 @@ const COLUNAS_OBRIGATORIAS = new Set<string>([
  * As ativas (`DEFAULT_SELECTED_COLUMNS` do legado) são as que não estão aqui.
  */
 const COLUNAS_INATIVAS: Record<string, false> = Object.fromEntries(
-  [
-    'data',
-    'total_pago_online',
-    'total_pago_adquirentes_online',
-    'total_pago_adquirentes_offline',
-    'total_pago_offline',
-    'total_de_descontos',
-    'venda_concluida',
-    'check_pagamentos',
-    'check_descontos',
-    'data_de_acao',
-    'cpf_cliente',
-    'quantidade_pedidos',
-    'email_cliente',
-    'telefone_cliente',
-    'street_name',
-    'street_number',
-    'reference',
-    'retirada',
-    'confirmado_por',
-    'cancelado_por',
-    'valor_do_pedido',
-    'valor_da_entrega',
-    'descontos',
-    'tipo_entrega',
-    'nome_loja',
-  ].map((id) => [id, false as const])
+  COLUNAS_DESLIGADAS.map((id) => [id, false as const])
 )
 
 type CampoTexto = {
-  [K in keyof PedidoFechamento]: PedidoFechamento[K] extends string | null ? K : never
-}[keyof PedidoFechamento]
+  [K in ColunaId & keyof PedidoFechamento]: PedidoFechamento[K] extends string | null ? K : never
+}[ColunaId & keyof PedidoFechamento]
 type CampoNumero = {
-  [K in keyof PedidoFechamento]: PedidoFechamento[K] extends number ? K : never
-}[keyof PedidoFechamento]
+  [K in ColunaId & keyof PedidoFechamento]: PedidoFechamento[K] extends number ? K : never
+}[ColunaId & keyof PedidoFechamento]
 
-/** Barra de rolagem fina para o que rola dentro da tela (mesma do Reports Maestro). */
-const SCROLLBAR_ELEGANTE = [
-  '[&_*::-webkit-scrollbar]:size-2.5',
-  '[&_*::-webkit-scrollbar-track]:rounded-full',
-  '[&_*::-webkit-scrollbar-track]:bg-border/50',
-  '[&_*::-webkit-scrollbar-corner]:bg-transparent',
-  '[&_*::-webkit-scrollbar-thumb]:rounded-full',
-  '[&_*::-webkit-scrollbar-thumb]:border-2',
-  '[&_*::-webkit-scrollbar-thumb]:border-solid',
-  '[&_*::-webkit-scrollbar-thumb]:border-transparent',
-  '[&_*::-webkit-scrollbar-thumb]:bg-clip-padding',
-  '[&_*::-webkit-scrollbar-thumb]:bg-muted-foreground/50',
-  '[&_*::-webkit-scrollbar-thumb:hover]:bg-muted-foreground/70',
-  '[&_*::-webkit-scrollbar-thumb:active]:bg-muted-foreground/85',
-  '[@supports_not_selector(::-webkit-scrollbar)]:[&_*]:[scrollbar-width:thin]',
-  '[@supports_not_selector(::-webkit-scrollbar)]:[&_*]:[scrollbar-color:color-mix(in_oklab,var(--color-muted-foreground)_50%,transparent)_color-mix(in_oklab,var(--color-border)_50%,transparent)]',
-].join(' ')
+/**
+ * Título da coluna com a dica do que ela mostra (padrão 25). A dica só aparece com
+ * mouse (padrão 2); no celular, quem explica cada coluna é a FAQ.
+ */
+const comDica = (id: ColunaId) =>
+  function TituloComDica() {
+    return (
+      <Dica content={COLUNAS[id].dica}>
+        <span className="[@media(hover:hover)]:cursor-help">{COLUNAS[id].titulo}</span>
+      </Dica>
+    )
+  }
 
 const moeda = (v: number) => <span className="whitespace-nowrap tabular-nums">{formatBRL(v)}</span>
 const vazio = <span className="text-muted-foreground">—</span>
@@ -243,7 +217,10 @@ export function FechamentoMaestroView() {
   const [consulta, setConsulta] = useState<Consulta | null>(null)
 
   const [area, setArea] = useState<HTMLDivElement | null>(null)
-  const { compacto, cabeLinhaFiltros } = useLarguraArea(area)
+  const compacto = useCompacto(area)
+  // Em tela baixa a tabela mostra pelo menos 4 linhas, e a área rola (padrão 26).
+  const moldura = useRef<HTMLDivElement>(null)
+  useAlturaMinima(moldura, !compacto)
 
   const lojasQuery = useLojasFechamentoMaestro(canView)
   const lojas = useMemo(() => lojasQuery.data ?? [], [lojasQuery.data])
@@ -340,141 +317,128 @@ export function FechamentoMaestroView() {
   // Ordem do `ALL_COLUMNS` do legado: as calculadas primeiro, depois os campos da
   // API. Ativas, inativas e obrigatórias: `COLUNAS_INATIVAS` e `COLUNAS_OBRIGATORIAS`.
   const colunasPedido = useMemo<ColumnDef<PedidoFechamento, unknown>[]>(() => {
-    const base = (id: string) => ({
+    const base = (id: ColunaId) => ({
       id,
-      meta: CAMPOS_CARD_PEDIDO.has(id) ? { mobile: 'primary' as const } : undefined,
+      header: comDica(id),
+      // `label`: o nome em texto, para o menu de colunas e os cartões do celular.
+      meta: {
+        label: COLUNAS[id].titulo,
+        ...(CAMPOS_CARD_PEDIDO.has(id) ? { mobile: 'primary' as const } : {}),
+      },
       enableHiding: !COLUNAS_OBRIGATORIAS.has(id),
     })
-    const centro = (conteudo: ReactNode) => (
-      <div className={cn('flex', !compacto && 'justify-center')}>{conteudo}</div>
-    )
-    const texto = (id: CampoTexto, header: string): ColumnDef<PedidoFechamento, unknown> => ({
+    const texto = (id: CampoTexto): ColumnDef<PedidoFechamento, unknown> => ({
       ...base(id),
       accessorKey: id,
-      header,
       cell: ({ row }) => row.original[id] ?? vazio,
     })
-    const valor = (id: CampoNumero, header: string): ColumnDef<PedidoFechamento, unknown> => ({
+    const valor = (id: CampoNumero): ColumnDef<PedidoFechamento, unknown> => ({
       ...base(id),
       accessorKey: id,
-      header,
       cell: ({ row }) => moeda(row.original[id]),
     })
-    const dataHora = (id: 'data' | 'data_de_criacao' | 'data_de_acao', header: string) =>
+    const dataHora = (id: 'data' | 'data_de_criacao' | 'data_de_acao') =>
       ({
         ...base(id),
         accessorKey: id,
-        header,
         cell: ({ row }) => (
           <span className="whitespace-nowrap tabular-nums">{formatDataHora(row.original[id])}</span>
         ),
       }) satisfies ColumnDef<PedidoFechamento, unknown>
-    const check = (id: 'check_pagamentos' | 'check_descontos', header: string) =>
+    const check = (id: 'check_pagamentos' | 'check_descontos') =>
       ({
         ...base(id),
-        header,
         accessorFn: (p) => (p[id] ? 'OK' : 'Divergente'),
-        cell: ({ row }) => centro(<BadgeCheck ok={row.original[id]} />),
+        cell: ({ row }) => <BadgeCheck ok={row.original[id]} />,
       }) satisfies ColumnDef<PedidoFechamento, unknown>
 
     return [
       // Calculadas
-      dataHora('data', 'Data'),
-      valor('total_pago_online', 'Total pago online'),
-      valor('total_pago_adquirentes_online', 'Total pago adquirentes online'),
-      valor('total_pago_adquirentes_offline', 'Total pago adquirentes offline'),
-      valor('total_pago_offline', 'Total pago offline'),
-      valor('total_de_descontos', 'Total de descontos'),
+      dataHora('data'),
+      valor('total_pago_online'),
+      valor('total_pago_adquirentes_online'),
+      valor('total_pago_adquirentes_offline'),
+      valor('total_pago_offline'),
+      valor('total_de_descontos'),
       {
         ...base('venda_concluida'),
-        header: 'Venda concluída',
         accessorFn: (p) => (p.venda_concluida ? 'Sim' : 'Não'),
       },
-      check('check_pagamentos', 'Check pagamentos'),
-      check('check_descontos', 'Check descontos'),
+      check('check_pagamentos'),
+      check('check_descontos'),
       // Campos da API
       {
         ...base('n_pedido'),
         accessorKey: 'n_pedido',
-        header: 'Nº pedido',
         cell: ({ row }) => <span className="font-medium">{row.original.n_pedido || '—'}</span>,
       },
-      dataHora('data_de_criacao', 'Data criação'),
-      dataHora('data_de_acao', 'Data de ação'),
-      texto('n_parceiro', 'Nº parceiro'),
-      texto('n_conta', 'Nº conta'),
-      texto('cpf_cliente', 'CPF cliente'),
-      texto('nome_cliente', 'Nome cliente'),
+      dataHora('data_de_criacao'),
+      dataHora('data_de_acao'),
+      texto('n_parceiro'),
+      texto('n_conta'),
+      texto('cpf_cliente'),
+      texto('nome_cliente'),
       {
         ...base('quantidade_pedidos'),
         accessorKey: 'quantidade_pedidos',
-        header: 'Qtd pedidos',
         cell: ({ row }) => (
           <span className="tabular-nums">
             {row.original.quantidade_pedidos?.toLocaleString('pt-BR') ?? '—'}
           </span>
         ),
       },
-      texto('email_cliente', 'Email cliente'),
-      texto('telefone_cliente', 'Telefone cliente'),
-      texto('street_name', 'Rua'),
-      texto('street_number', 'Número'),
-      texto('reference', 'Referência'),
-      texto('retirada', 'Retirada'),
-      texto('confirmado_por', 'Confirmado por'),
-      texto('cancelado_por', 'Cancelado por'),
+      texto('email_cliente'),
+      texto('telefone_cliente'),
+      texto('street_name'),
+      texto('street_number'),
+      texto('reference'),
+      texto('retirada'),
+      texto('confirmado_por'),
+      texto('cancelado_por'),
       {
         ...base('origem'),
         accessorKey: 'origem',
-        header: 'Origem',
         cell: ({ row }) =>
-          centro(row.original.origem ? <BadgeOrigemPedido origem={row.original.origem} /> : vazio),
+          row.original.origem ? <BadgeOrigemPedido origem={row.original.origem} /> : vazio,
       },
       {
         // Valor da coluna = nome traduzido, pra busca e filtro usarem o que se vê.
         ...base('status_do_pedido'),
-        header: 'Status do pedido',
         accessorFn: (p) => (p.status_do_pedido ? statusPedido(p.status_do_pedido).rotulo : ''),
         cell: ({ row }) =>
-          centro(
-            row.original.status_do_pedido ? (
-              <BadgeStatusPedido status={row.original.status_do_pedido} />
-            ) : (
-              vazio
-            )
+          row.original.status_do_pedido ? (
+            <BadgeStatusPedido status={row.original.status_do_pedido} />
+          ) : (
+            vazio
           ),
       },
-      valor('valor_do_pedido', 'Valor do pedido'),
-      valor('valor_da_entrega', 'Valor da entrega'),
-      valor('total_pago', 'Total pago'),
-      valor('desconto_total', 'Desconto total'),
-      texto('forma_de_pagamentos', 'Forma de pagamento'),
+      valor('valor_do_pedido'),
+      valor('valor_da_entrega'),
+      valor('total_pago'),
+      valor('desconto_total'),
+      texto('forma_de_pagamentos'),
       {
         // Coluna TIPO do legado. Valor = "ONLINE; ONLINE VR", pra busca e filtro.
         ...base('tipo'),
-        header: 'Tipo',
         accessorFn: rotuloTiposDoPedido,
         cell: ({ row }) => {
           const tipos = tiposDoPedido(row.original)
-          return centro(
-            tipos.length === 0 ? (
-              vazio
-            ) : (
-              // Quando os badges quebram de linha, cada linha também fica centralizada.
-              <div className={cn('flex flex-wrap gap-1', !compacto && 'justify-center')}>
-                {tipos.map((t) => (
-                  <BadgeTipoPagamento key={t} tipo={t} />
-                ))}
-              </div>
-            )
+          return tipos.length === 0 ? (
+            vazio
+          ) : (
+            <div className="flex flex-wrap gap-1">
+              {tipos.map((t) => (
+                <BadgeTipoPagamento key={t} tipo={t} />
+              ))}
+            </div>
           )
         },
       },
-      texto('descontos', 'Descontos'),
-      texto('tipo_entrega', 'Tipo de entrega'),
-      texto('nome_loja', 'Nome loja'),
+      texto('descontos'),
+      texto('tipo_entrega'),
+      texto('nome_loja'),
     ]
-  }, [compacto])
+  }, [])
 
   if (!canView) {
     return (
@@ -493,7 +457,7 @@ export function FechamentoMaestroView() {
     // "Escolha a loja e o período" (EmptyState): no alto, centrada, com o mesmo py-12.
     const handler = (erro as { requisicao?: { handler?: string } } | null)?.requisicao?.handler
     emptyState = (
-      <div className="flex min-h-0 flex-1 justify-center overflow-y-auto px-4 py-12">
+      <div className="custom-scrollbar flex shrink-0 grow justify-center overflow-y-auto px-4 py-12">
         <MensagemErro
           erro={erro}
           origem={handler ? ORIGEM_HANDLER[handler] : undefined}
@@ -578,7 +542,7 @@ export function FechamentoMaestroView() {
       >
         <Button
           variant={soDivergencias ? 'default' : 'outline'}
-          className={BOTAO_TOOLBAR}
+          className={compacto ? cn(BOTAO_CELULAR, 'gap-1 px-2') : BOTAO_TOOLBAR}
           aria-label={`Só divergências (${qtdDivergentes})`}
           aria-pressed={soDivergencias}
           disabled={!painelDisponivel}
@@ -586,7 +550,7 @@ export function FechamentoMaestroView() {
           data-tour="fechamento-maestro-divergencias"
         >
           <ListFilter className="h-4 w-4" />
-          <span className={ROTULO_TOOLBAR}>Só divergências</span>
+          {!compacto && <span className={ROTULO_TOOLBAR}>Só divergências</span>}
           <span
             className={cn(
               'rounded-full px-1.5 text-xs tabular-nums',
@@ -605,7 +569,7 @@ export function FechamentoMaestroView() {
       <Dica content={totaisAbertos ? 'Ocultar os canais e totais' : 'Mostrar os canais e totais'}>
         <Button
           variant={totaisAbertos ? 'default' : 'outline'}
-          className={BOTAO_TOOLBAR}
+          className={compacto ? BOTAO_CELULAR : BOTAO_TOOLBAR}
           aria-label="Totais"
           aria-pressed={totaisAbertos}
           disabled={!painelDisponivel}
@@ -613,7 +577,7 @@ export function FechamentoMaestroView() {
           data-tour="fechamento-maestro-totais-toggle"
         >
           <ChartPie className="h-4 w-4" />
-          <span className={ROTULO_TOOLBAR}>Totais</span>
+          {!compacto && <span className={ROTULO_TOOLBAR}>Totais</span>}
         </Button>
       </Dica>
       {/* PDF por canal: um painel (anel + 12 totais) por canal, da pesquisa inteira.
@@ -623,14 +587,17 @@ export function FechamentoMaestroView() {
         <Dica content="Baixar um PDF com os totais de cada canal da pesquisa">
           <Button
             variant="ghost"
-            className={cn(BOTAO_TOOLBAR, 'animate-in fade-in duration-default', compacto && 'h-11')}
+            className={cn(
+              compacto ? BOTAO_CELULAR : BOTAO_TOOLBAR,
+              'animate-in fade-in duration-default'
+            )}
             aria-label="PDF por canal"
             loading={gerandoPdf}
             onClick={() => void gerarPdf()}
             data-tour="fechamento-maestro-pdf"
           >
             <FileText className="h-4 w-4" />
-            <span className={ROTULO_TOOLBAR}>PDF por canal</span>
+            {!compacto && <span className={ROTULO_TOOLBAR}>PDF por canal</span>}
           </Button>
         </Dica>
       )}
@@ -641,18 +608,16 @@ export function FechamentoMaestroView() {
     // O WidthFrame desenha os botões de expandir/retrair largura FORA da sua borda:
     // nada de overflow nele (cortaria os botões) — o scroll fica na div interna.
     <WidthFrame
-      className={cn('h-[calc(100vh-6.5rem)] md:h-[calc(100vh-7.5rem)]', SCROLLBAR_ELEGANTE)}
+      // O canto entre as duas barras: a `custom-scrollbar` do SDK não o pinta e, no tema
+      // escuro, fica um quadrado branco no canto do `DataReport`
+      // (dashboard-preco/docs/questionamentos-sdk/Q-03-…). Apagar quando o SDK pintar.
+      className="h-[calc(100vh-6.5rem)] md:h-[calc(100vh-7.5rem)] [&_*::-webkit-scrollbar-corner]:bg-transparent"
       data-tour="fechamento-maestro-frame"
     >
       {/* No celular a página tem UMA rolagem só (esta div) e a lista cresce com o
-          conteúdo. No desktop só o corpo da tabela rola por dentro (fillHeight). */}
-      <div
-        ref={setArea}
-        className={cn(
-          'flex h-full flex-col gap-3',
-          compacto ? 'overflow-y-auto' : 'overflow-hidden'
-        )}
-      >
+          conteúdo. No desktop a tabela preenche a altura e rola por dentro (fillHeight);
+          em tela baixa ela guarda 4 linhas à vista e quem rola é esta div. */}
+      <div ref={setArea} className="custom-scrollbar flex h-full flex-col gap-3 overflow-y-auto">
         <FiltrosBar
           className="shrink-0"
           value={{ ...filtros, empresaId: empresaIdSelecionada }}
@@ -663,10 +628,6 @@ export function FechamentoMaestroView() {
           onPesquisar={pesquisar}
           semAlteracao={semAlteracao}
           compacto={compacto}
-          // Barra enxuta (uma linha) só com resultado na tela: antes da 1ª pesquisa,
-          // durante uma pesquisa nova ou com erro, a barra completa orienta. Em área
-          // estreita (tablet) a linha não cabe e fica a barra completa.
-          enxuto={painelDisponivel && fechamentoQuery.data !== undefined && cabeLinhaFiltros}
           tituloExtra={<TourReplayButton onClick={replayTour} />}
           seletorCanal={
             // Vale na hora (não precisa de Pesquisar); antes do resultado, ou com
@@ -718,40 +679,48 @@ export function FechamentoMaestroView() {
           </div>
         </Recolhivel>
 
-        <DataReport<PedidoFechamento>
-          className={cn(
-            '[&_td]:whitespace-nowrap',
-            '@lg:[&_[data-tour=fechamento-maestro-toolbar]]:justify-end',
-            compacto ? 'shrink-0' : 'min-h-0 flex-1'
-          )}
-          fillHeight={!compacto}
-          title="Pedidos"
-          actions={acoes}
-          loading={carregando}
-          // Busca genérica só no celular; no desktop, os filtros de cada coluna.
-          globalSearch={compacto}
-          // Também no celular: é por ele que se ligam as colunas inativas nos cards.
-          columnVisibilityToggle
-          initialColumnVisibility={COLUNAS_INATIVAS}
-          fullscreenToggle={!compacto}
-          emptyState={emptyState}
-          toolbarTourId="fechamento-maestro-toolbar"
-          data={erro ? [] : pedidosVisao}
-          columns={
-            !carregando && (erro || pedidosVisao.length === 0) ? SEM_COLUNAS_PEDIDO : colunasPedido
-          }
-          getRowId={(p) => p.id}
-          searchPlaceholder="Buscar pedido, cliente, forma de pagamento…"
-          countNoun="pedidos"
-          pageSize={100}
-          onRowClick={setPedidoAberto}
-          rowClassName={(p) => (divergente(p) ? 'bg-destructive/5' : undefined)}
-          onExport={
-            canExport && consulta && fechamentoQuery.data
-              ? (visiveis) => exportarXlsx(visiveis, consulta, pedidos.length, nomeFiltroExport)
-              : undefined
-          }
-        />
+        <div
+          ref={moldura}
+          className={cn('flex min-w-0 flex-col', compacto ? 'shrink-0' : PREENCHE)}
+        >
+          <DataReport<PedidoFechamento>
+            className={cn(
+              '[&_td]:whitespace-nowrap',
+              '@lg:[&_[data-tour=fechamento-maestro-toolbar]]:justify-end',
+              compacto ? 'shrink-0' : 'min-h-0 flex-1'
+            )}
+            fillHeight={!compacto}
+            maxBodyHeight={ALTURA_NO_CELULAR}
+            title="Pedidos"
+            actions={acoes}
+            loading={carregando}
+            // Busca genérica só no celular; no desktop, os filtros de cada coluna.
+            globalSearch={compacto}
+            // Também no celular: é por ele que se ligam as colunas inativas nos cards.
+            columnVisibilityToggle
+            initialColumnVisibility={COLUNAS_INATIVAS}
+            fullscreenToggle={!compacto}
+            emptyState={emptyState}
+            toolbarTourId="fechamento-maestro-toolbar"
+            data={erro ? [] : pedidosVisao}
+            columns={
+              !carregando && (erro || pedidosVisao.length === 0)
+                ? SEM_COLUNAS_PEDIDO
+                : colunasPedido
+            }
+            getRowId={(p) => p.id}
+            searchPlaceholder="Buscar pedido, cliente, forma de pagamento…"
+            countNoun="pedidos"
+            pageSize={100}
+            onRowClick={setPedidoAberto}
+            rowClassName={(p) => (divergente(p) ? 'bg-destructive/5' : undefined)}
+            onExport={
+              canExport && consulta && fechamentoQuery.data
+                ? (visiveis) => exportarXlsx(visiveis, consulta, pedidos.length, nomeFiltroExport)
+                : undefined
+            }
+          />
+        </div>
       </div>
 
       <DetalhePedidoDialog pedido={pedidoAberto} onFechar={() => setPedidoAberto(null)} />

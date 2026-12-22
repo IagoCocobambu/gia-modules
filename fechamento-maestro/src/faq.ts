@@ -1,4 +1,5 @@
 import type { ModuleFaq } from '@gia-cb/sdk/modules'
+import { COLUNAS_ATIVAS, COLUNAS_DESLIGADAS, linhasDaFaq } from './colunas'
 
 export const faq: ModuleFaq = {
   summary:
@@ -15,13 +16,11 @@ export const faq: ModuleFaq = {
 2. Informe a **Data inicial** e a **Data final** — as duas começam em *ontem*.
 3. Clique em **Pesquisar**.
 
-No alto da tela fica o título do módulo, à esquerda, e a loja e as datas, à
-direita (no celular, embaixo do título, recolhíveis). No computador, depois de
-pesquisar, a barra de filtros fica **mais baixa, numa linha só**: some a frase
-abaixo do título e os nomes acima dos campos (Loja, Data inicial, Data final,
-Canal), para sobrar altura para a tabela. Os campos continuam no mesmo lugar e
-na mesma ordem — é só trocar e clicar em **Pesquisar** de novo. Em tela mais
-estreita (tablet) a barra fica completa. Depois de pesquisar, a tela mostra, de
+No alto da tela fica a barra com o título do módulo, a **loja**, as **datas**, o
+**Canal** e o **Pesquisar**, numa linha só. Ela é a mesma antes e depois de
+pesquisar; em tela mais estreita, as datas, o Canal e o Pesquisar descem juntos
+para a segunda linha. No computador, passe o mouse no título para ler o que o
+módulo faz. Depois de pesquisar, a tela mostra, de
 cima para baixo:
 
 - a **seção de canais e totais**: os **canais** de venda e os **totais** do
@@ -135,7 +134,8 @@ No computador, a seção fica **aberta** enquanto, com ela aberta, a tabela aind
 mostra umas **5 linhas** de pedidos; numa janela mais baixa ela fica **fechada**,
 para sobrar espaço para a tabela — e acompanha a janela se você mudar o tamanho
 dela. Depois que você clica em **Totais**, vale a sua
-escolha até recarregar a página. A barra mostra o período inteiro do **Canal**
+escolha até recarregar a página. Numa janela muito baixa, a tabela mantém umas **4
+linhas** à vista e a tela inteira rola. A barra mostra o período inteiro do **Canal**
 escolhido (ou de todos) — o *Só divergências*, a busca e os filtros de coluna
 não mudam os totais. Para recortar os totais, escolha um **canal** no anel ou no seletor **Canal**.
 
@@ -226,6 +226,9 @@ Um pedido criado às 23h50 do dia 10 e entregue no dia 11 entra no dia **10**.
       content: `
 ## Tabela de pedidos
 
+No computador, passe o mouse no **título de uma coluna** para ver o que ela mostra
+e, nas calculadas, a conta. São os mesmos textos das tabelas abaixo.
+
 De cara, a tabela mostra: **Nº
 pedido, Data criação, Nº parceiro, Nº conta, Nome cliente, Origem, Status do
 pedido, Total pago, Desconto total, Forma de pagamento e Tipo**. As outras
@@ -237,37 +240,13 @@ Colunas que aparecem de cara:
 
 | Coluna | O que é |
 |---|---|
-| **Nº pedido** | número exibido ao cliente e à operação |
-| **Data criação** | quando o pedido foi criado (horário de São Paulo) |
-| **Nº parceiro** | número do pedido no parceiro (ex.: iFood) |
-| **Nº conta** | número da conta do pedido no Maestro |
-| **Nome cliente** | nome do cliente |
-| **Origem** | canal: App Coco Bambu, iFood, iFood Vasto, 99Food ou Pedido manual |
-| **Status do pedido** | situação atual do pedido no Maestro, em português |
-| **Total pago** | soma dos pagamentos do pedido, como veio do Maestro |
-| **Desconto total** | soma dos descontos do pedido, como veio do Maestro |
-| **Forma de pagamento** | o texto original do Maestro, com o valor de cada forma |
-| **Tipo** | o tipo de cada forma de pagamento: ONLINE, ONLINE VR, OFFLINE ou SEM CLASSIFICAÇÃO (veja *Como a conciliação funciona*) |
+${linhasDaFaq(COLUNAS_ATIVAS)}
 
 Colunas desligadas (ligue pelo botão de colunas):
 
 | Coluna | O que é |
 |---|---|
-| **Data** | dia do fechamento em que o pedido cai (a data de criação) |
-| **Total pago online / adquirentes online / adquirentes offline / offline** | quanto do pedido foi ONLINE, ONLINE VR com e sem *PRE PAGO* e OFFLINE (o online do pedido sem abatimento do incentivo) |
-| **Total de descontos** | soma dos descontos listados no pedido |
-| **Venda concluída** | *Sim* quando o status é Despachado ou Entregue |
-| **Check pagamentos / Check descontos** | **OK** ou **Divergente** (veja *Como a conciliação funciona*) |
-| **Data de ação** | quando o pedido teve a última ação no Maestro |
-| **CPF / Email / Telefone cliente** | contato do cliente — podem vir mascarados (veja *Dados pessoais do cliente*) |
-| **Qtd pedidos** | quantos pedidos o cliente já fez |
-| **Rua / Número / Referência** | endereço de entrega — número e referência podem vir mascarados |
-| **Retirada** | se o cliente retirou na loja |
-| **Confirmado por / Cancelado por** | quem confirmou ou cancelou o pedido |
-| **Valor do pedido / Valor da entrega** | subtotal e taxa de entrega |
-| **Descontos** | o texto original dos descontos do Maestro, com o valor de cada item |
-| **Tipo de entrega** | se a entrega é própria ou do parceiro |
-| **Nome loja** | nome da loja como veio do Maestro |
+${linhasDaFaq(COLUNAS_DESLIGADAS)}
 
 Mesmo com os checks desligados, o pedido com divergência fica com o fundo
 levemente vermelho, e o botão **Só divergências** continua funcionando.
@@ -278,7 +257,8 @@ No computador, filtre pelo **funil** de cada coluna (por exemplo, o Tipo ONLINE
 VR ou um número de pedido) e clique no cabeçalho para **ordenar**. No celular
 há um **campo de busca** que procura em todas as colunas de uma vez. O botão de
 **colunas** liga e desliga as colunas (vale até recarregar a página; ao abrir
-de novo, volta ao padrão).
+de novo, volta ao padrão). A **calculadora** soma os valores em que você clicar na
+tabela (Alt + clique subtrai; Shift + clique pega um intervalo).
 
 ## Dados pessoais do cliente
 
@@ -308,7 +288,20 @@ O título fica em cima, com a loja e as datas embaixo. Ao tocar em **Pesquisar**
 a loja e as datas **se recolhem** para a tela ficar com o resultado; toque na
 **seta** ao lado do título para abri-las de novo e fazer outra pesquisa. Se a
 pesquisa for recusada (por exemplo, data final antes da inicial), elas ficam
-abertas para você corrigir. Os botões da barra da tabela mostram sempre o nome, não só o ícone. A tabela de pedidos vira **cartões** com número, data,
+abertas para você corrigir.
+
+Os botões da barra da tabela aparecem **só com o ícone**, para caberem numa linha:
+
+| Ícone | O que faz |
+|---|---|
+| **Funil com um número** | **Só divergências**: mostra só os pedidos com divergência; o número é quantos são |
+| **Gráfico de pizza** | **Totais**: abre e fecha a seção de canais e totais |
+| **Folha de papel** | **PDF por canal**: baixa o PDF com os totais de cada canal |
+| **Colunas** | liga e desliga os campos que aparecem no *ver mais* |
+| **Calculadora** | soma os valores em que você tocar na lista |
+| **Seta para baixo** | **Exportar**: baixa a planilha em Excel |
+
+A tabela de pedidos vira **cartões** com número, data,
 total pago e tipo: toque em **ver mais** para os outros campos ligados, e no
 cartão para abrir o detalhe. Use o **campo de busca** para achar um pedido. O
 botão de **colunas** também funciona no celular: as colunas que você ligar
@@ -392,6 +385,10 @@ número (ex.: *01 CB Go* → loja **01**). Se a Empresa não tiver esse vínculo
 O resultado de uma pesquisa fica guardado por **30 minutos**: pesquisar de novo a
 mesma loja e o mesmo período nesse prazo mostra o resultado na hora. Para buscar
 dados atualizados antes disso, recarregue a página (F5) e pesquise de novo.
+
+Cada rede do portal usa a **própria credencial** da API. Se a rede da loja ainda não
+tem uma, a pesquisa avisa em vez de trazer os pedidos de outra loja com o mesmo
+número.
 
 O seletor mostra só as lojas do **seu escopo** de Empresas no portal, e só as
 cadastradas como **empresa** (com CNPJ) — operações/propriedades sem CNPJ

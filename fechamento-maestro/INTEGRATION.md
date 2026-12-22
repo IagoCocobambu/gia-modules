@@ -3,19 +3,19 @@
 ## 1. Identificação
 
 - **Módulo**: `fechamento-maestro` — Fechamento Maestro
-- **Versão do pacote**: 0.4.5
+- **Versão do pacote**: 0.4.6
 - **Autor / contato**: Iago Pereira <iago.pereira@cocobambu.com>
-- **Versão do SDK usada**: `@gia-cb/*` 0.1.0-alpha.71 (fixada)
+- **Versão do SDK usada**: `@gia-cb/*` 0.1.0-alpha.78 (fixada)
 
 ## 2. Fontes de dados externas
 
 Módulo **read-only** — não cria tabela nem migration no portal e não grava nada.
 
-| Handler (`src/server/`) | Fonte                                                                  | Acesso                            |
-| ----------------------- | ---------------------------------------------------------------------- | --------------------------------- |
-| `lojas.ts`              | `ctx.empresas()` (Empresas com CNPJ do escopo; nº da loja via BIAPI)   | —                                 |
-| `fechamento.ts`         | `api-dw.cocobambu.com/Delivery/?loc_ref=<nº loja>&start_date&end_date` | `ctx.credencial('apidw')`         |
-| `fechamento.ts`         | banco do Maestro: `SELECT` em `gia_relatorios.formas_pagamento`        | `sql` (`GIA_SERVER_DATABASE_URL`) |
+| Handler (`src/server/`) | Fonte                                                                  | Acesso                                   |
+| ----------------------- | ---------------------------------------------------------------------- | ---------------------------------------- |
+| `lojas.ts`              | `ctx.empresas()` (Empresas com CNPJ do escopo; nº da loja via BIAPI)   | —                                        |
+| `fechamento.ts`         | `api-dw.cocobambu.com/Delivery/?loc_ref=<nº loja>&start_date&end_date` | `ctx.credencial('apidw', { empresaId })` |
+| `fechamento.ts`         | banco do Maestro: `SELECT` em `gia_relatorios.formas_pagamento`        | `sql` (`GIA_SERVER_DATABASE_URL`)        |
 
 ### 2.1 Credenciais / integrações
 
@@ -58,6 +58,11 @@ Módulo **read-only** — não cria tabela nem migration no portal e não grava 
   `'13CBMa'`, `'65'`); o nome da Empresa (`"01.CB GOIANIA"`) fica de reserva. A mesma
   função `numeroDaLoja` está nos handlers `lojas` e `fechamento`. O seletor lista
   todas as lojas com CNPJ; a que não tem número recebe 422 na pesquisa.
+- **Mais de uma rede (0.4.6)**: a API de delivery só aceita o **número** da loja
+  (`loc_ref` numérico; `01 cb` devolve 400), e o número se repete entre as redes do
+  portal. Por isso a credencial `apidw` é pedida com o `empresaId`: loja de uma rede
+  sem credencial própria recebe 503, e não os pedidos da loja de mesmo número do
+  Coco Bambu. Para liberar o módulo a outra rede, cadastre antes a `apidw` dela.
 - **Volume/latência**: uma loja × até 31 dias (≈ 25 s / 3 MB no pior caso medido).
 - **Dependências de navegador**: `exceljs` (Excel) e, desde a 0.4.5, `jspdf` 4.x
   (PDF por canal, `src/pdf-canais.ts`). As duas carregam por `import()` dinâmico,

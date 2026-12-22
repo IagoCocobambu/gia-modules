@@ -11,7 +11,7 @@
 | **Versão do PRD**      | `1.4`                                     |
 | **Status**             | `em-dev`                                  |
 | **Última atualização** | 2026-11-17                                |
-| **SDK version mínima** | `@gia-cb/sdk@0.1.0-alpha.71`              |
+| **SDK version mínima** | `@gia-cb/sdk@0.1.0-alpha.78`              |
 
 ---
 
@@ -276,11 +276,11 @@ formas de pagamento segue a regra do legado (RN-4), lendo o mesmo cadastro
   o mouse acende (padrão 2). Cores = `BadgeOrigemPedido`. Anel = pesquisa
   inteira (não muda com o canal). Canal só com cancelados não tem fatia: escolhe-se
   pelo seletor Canal, que também é o caminho pelo teclado.
-- **Barra de filtros enxuta** (0.4.2, padrão 8 do AGENTS.md): com resultado na
-  tela e área com 1040 px ou mais de largura, a barra vira uma linha só (~60 px,
-  em vez de ~140), sem subtítulo nem rótulos (os campos levam `aria-label`). Em
-  área mais estreita a linha não cabe (as datas e o Pesquisar cortavam) e fica a
-  barra completa. No celular vale o recolher do padrão 1.
+- **Barra de filtros** (0.4.6, padrões 8 e 28 do AGENTS.md): fora do celular, a mesma
+  barra de uma linha antes e depois da pesquisa, sem subtítulo nem rótulos (os campos
+  levam `aria-label`; o que o módulo faz é a dica do título). A Loja vai até 160 px.
+  Sem limite de largura em px: se não couber, o título corta com "…", a Loja encolhe
+  e as datas, o Canal e o Pesquisar descem juntos para a segunda linha.
 - O seletor **Canal** (0.3.0, na toolbar) fica na **barra de filtros**, à esquerda
   do Pesquisar (0.4.0), ligado ao mesmo estado do anel (escolher num muda o
   outro): dá para trocar de canal com a seção de totais fechada, pelo teclado ou
@@ -447,7 +447,11 @@ OFFLINE`/`DEBIT OFFLINE` da maquininha e formas novas.
 - [ ] Painel de canais: escolher iFood muda os 12 indicadores, a tabela, o contador do Só divergências e o Exportar; a barra avisa "Totais só de iFood · X de Y pedidos"
 - [ ] Soma dos indicadores por canal = totais com Todos os canais; nova pesquisa mantém o canal (ou volta a Todos se ele não estiver na pesquisa)
 - [ ] No celular, os filtros recolhem pelo chevron do cabeçalho (ListHeader) e recolhem sozinhos quando a pesquisa começa (recusada: ficam abertos)
-- [ ] Fora do celular, com resultado na tela, a barra de filtros vira uma linha só (título, Loja, Data inicial, Data final, Canal e Pesquisar), sem subtítulo nem rótulos, com `aria-label` nos campos; antes da pesquisa, durante uma pesquisa nova, com erro ou em área com menos de 1040 px de largura, a barra completa (padrão 8 do AGENTS.md)
+- [ ] Fora do celular, a barra de filtros é a mesma antes e depois da pesquisa (título, Loja, datas, Canal e Pesquisar, com `aria-label` nos campos); o Pesquisar nunca passa da borda nem fica sozinho numa linha, em nenhuma largura (padrões 8 e 28 do AGENTS.md)
+- [ ] Em janela baixa (460 e 360 px de altura) a tabela mostra pelo menos 4 linhas e a tela rola (padrão 26)
+- [ ] Toda coluna tem dica no título, com a conta nas calculadas; o menu de colunas mostra os nomes; títulos e valores à esquerda (padrões 21 e 25)
+- [ ] No celular, os botões da barra da tabela aparecem só com o ícone, com `aria-label` (padrão 27)
+- [ ] Loja de uma rede sem credencial `apidw` própria recebe erro, nunca os pedidos de outra loja com o mesmo número
 - [ ] Em tela de toque, os botões da barra mostram o nome (não só o ícone)
 - [ ] Clicar no canal escolhido (ou em Todos os canais) volta à pesquisa inteira; o anel apaga os outros canais
 - [ ] Busca genérica só no celular; título do módulo à esquerda e filtros à direita
@@ -493,12 +497,13 @@ OFFLINE`/`DEBIT OFFLINE` da maquininha e formas novas.
 
 ## 10. Riscos e mitigações
 
-| Risco                                 | Mitigação                                                                                      |
-| ------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Vale novo fora do cadastro ONLINE VR  | Entra em Online/Offline, igual ao legado; FAQ explica e manda pedir ao TI                      |
-| Banco do Maestro indisponível         | 502 com mensagem clara e "Tentar de novo"; nada é gravado                                      |
-| API lenta em períodos longos          | Limite de 31 dias e timeout de 90 s com mensagem clara                                         |
-| Dados pessoais do cliente na resposta | Mascarados no servidor sem `ver-dados-cliente` (RN-12); permissão + escopo checados no handler |
+| Risco                                 | Mitigação                                                                                                         |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Vale novo fora do cadastro ONLINE VR  | Entra em Online/Offline, igual ao legado; FAQ explica e manda pedir ao TI                                         |
+| Banco do Maestro indisponível         | 502 com mensagem clara e "Tentar de novo"; nada é gravado                                                         |
+| API lenta em períodos longos          | Limite de 31 dias e timeout de 90 s com mensagem clara                                                            |
+| Mesmo número de loja em duas redes    | A API só aceita o número; a credencial é pedida pela rede da loja (`empresaId`), e rede sem credencial recebe 503 |
+| Dados pessoais do cliente na resposta | Mascarados no servidor sem `ver-dados-cliente` (RN-12); permissão + escopo checados no handler                    |
 
 ---
 
@@ -623,3 +628,10 @@ OFFLINE`/`DEBIT OFFLINE` da maquininha e formas novas.
   (RF-8a). Botão próprio na barra da tabela, fora do Exportar (o SDK não tem
   padrão de PDF); jsPDF no navegador; cabeçalho "Fechamento Maestro" com loja e
   período.
+
+### 2026-12-22 — v1.5 padrões de tela e SDK alpha.78
+
+- Barra de filtros igual antes e depois da pesquisa; dica em todas as colunas; tudo à
+  esquerda; 4 linhas mínimas em tela baixa; barra de rolagem do SDK; opções da tabela
+  só com o ícone no celular. Credencial da API pedida pela rede da loja. Regras de
+  cálculo sem mudança.
