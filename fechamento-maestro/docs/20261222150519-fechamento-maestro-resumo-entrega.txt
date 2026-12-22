@@ -54,8 +54,8 @@ Testes
 - Falta conferir: Safari, celular de verdade, e o vale do 99Food em outra loja e com outra operadora (Pluxee, VR).
 
 Arquivos alterados
-- src/server/fechamento.ts, src/server/lojas.ts, src/helpers.ts, src/types.ts, src/indicadores.ts, src/pdf-canais.ts
-- src/colunas.ts (novo), src/hooks/use-altura-minima.ts (novo)
+- src/server/fechamento.ts, src/module.ts, src/helpers.ts, src/types.ts, src/indicadores.ts, src/pdf-canais.ts
+- src/colunas.ts (novo), src/hooks/use-altura-minima.ts (novo), src/hooks/use-medidas-tela.ts
 - src/components/DetalhePedidoDialog.tsx, src/components/FiltrosBar.tsx, src/components/ResumoCards.tsx, src/views/FechamentoMaestroView.tsx
 - src/faq.ts, src/tour.ts, PRD.md, INTEGRATION.md, CHANGELOG.md, package.json, package-lock.json
 
