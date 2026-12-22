@@ -100,6 +100,12 @@ export function DetalhePedidoDialog({ pedido, onFechar, className }: DetalhePedi
                     rotulo="Adquirentes online"
                     valor={formatBRL(pedido.total_pago_adquirentes_online)}
                   />
+                  {pedido.abatimento_adquirentes !== 0 && (
+                    <Linha
+                      rotulo="Incentivo da 99 dentro do vale"
+                      valor={formatBRL(pedido.abatimento_adquirentes)}
+                    />
+                  )}
                   <Linha
                     rotulo="Adquirentes offline"
                     valor={formatBRL(pedido.total_pago_adquirentes_offline)}

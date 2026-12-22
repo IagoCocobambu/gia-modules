@@ -105,7 +105,7 @@ export function rotuloTiposDoPedido(p: PedidoFechamento): string {
     .join('; ')
 }
 
-/** Offline do pedido recebido pelo entregador da loja (RN-11). */
+/** Offline do pedido recebido pelo entregador da loja (RN-13). */
 const offlineProprio = (p: PedidoFechamento) =>
   p.total_pago_offline_parceiro !== 0 ? 0 : p.total_pago_offline
 
@@ -245,7 +245,7 @@ export function pagamentosSemClassificacao(
 
 /**
  * Os 12 indicadores do legado (`calculateSummary` do Fechamento Diário) e a divisão
- * do Offline por entregador (RN-11). Venda
+ * do Offline por entregador (RN-13). Venda
  * só dos não cancelados; os cancelados têm os seus. O benefício que vai para
  * Descontos parceiro sai do Online (também do Cancelado online). Descontos loja
  * é o desconto total dos pedidos com venda concluída (DISPATCHED ou DELIVERED).

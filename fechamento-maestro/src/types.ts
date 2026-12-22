@@ -75,12 +75,12 @@ export interface PedidoFechamento {
   pagamentos: Pagamento[]
   lista_descontos: Desconto[]
   total_pago_online: number
-  /** ONLINE VR pago antes (" - PRE PAGO"): vale no app ou no parceiro. */
+  /** ONLINE VR pago antes (" - PRE PAGO"): vale no app ou no parceiro, sem o `abatimento_adquirentes`. */
   total_pago_adquirentes_online: number
   /** ONLINE VR sem " - PRE PAGO": vale passado na entrega (ex.: VR Refeição). */
   total_pago_adquirentes_offline: number
   total_pago_offline: number
-  /** Parte do offline recebida pelo entregador do parceiro (RN-11); 0 na entrega própria. */
+  /** Parte do offline recebida pelo entregador do parceiro (RN-13); 0 na entrega própria. */
   total_pago_offline_parceiro: number
   total_nao_classificado: number
   total_de_descontos: number
@@ -88,6 +88,8 @@ export interface PedidoFechamento {
   desconto_parceiro: number
   /** Quanto do `desconto_parceiro` sai do Online (só se o pedido tem parte ONLINE). */
   abatimento_online: number
+  /** Incentivo da 99 que veio com o nome do vale; já fora de `total_pago_adquirentes_online` (RN-10). */
+  abatimento_adquirentes: number
   cancelado: boolean
   /** Status DISPATCHED ou DELIVERED. COMPLETED é o prato pronto, ainda não saiu. */
   venda_concluida: boolean
@@ -130,7 +132,7 @@ export interface ResumoDia {
 }
 
 /**
- * Os 12 indicadores do legado e a divisão do Offline por entregador (RN-11). Valores de venda: só pedidos NÃO cancelados; os
+ * Os 12 indicadores do legado e a divisão do Offline por entregador (RN-13). Valores de venda: só pedidos NÃO cancelados; os
  * cancelados têm os seus.
  */
 /** Indicador da barra de totais que serve de filtro da tabela (todos menos divergentes). */

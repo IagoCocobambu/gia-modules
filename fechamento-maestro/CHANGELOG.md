@@ -10,6 +10,11 @@ banco nem de permissões.
   entrava também o frete da loja bancado pelo iFood, que não está na conta do cliente: o
   caixa sobrava, ou o Online do pedido ficava negativo. O Online acompanha. Agora Online +
   Adquirentes + Offline + Sem classificação + Descontos parceiro = total pago.
+- **Vale do 99Food sem o incentivo da 99** (segunda devolutiva de 22/12/2026): a 99 manda o
+  incentivo dela em parcelas com o mesmo nome do vale, e Adquirentes online ficava maior que
+  o portal da operadora. Agora esse valor (incentivo menos a taxa de serviço) sai de
+  Adquirentes online e vai para Descontos parceiro. Vale para o card, a coluna, o detalhe do
+  pedido, o Excel e o PDF. O Online e o Offline do 99Food não mudam.
 - **Offline dividido por quem entregou** (devolutiva de 22/12/2026): ao lado de Offline
   total entram **Offline entrega própria** (fica no caixa) e **Offline entrega parceiro**
   (iFood e 99: vem no repasse). Os três filtram a tabela e vão no Excel e no PDF. Pedido

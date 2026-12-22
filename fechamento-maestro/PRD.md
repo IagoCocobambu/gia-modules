@@ -114,7 +114,7 @@ formas de pagamento segue a regra do legado (RN-4), lendo o mesmo cadastro
   mostra o dia). O fechamento dia a dia de um período fica na aba "Fechamento
   diário" do Excel (RF-8): Pedidos, Cancelados, Valor pedido, Valor entrega, Total
   pago, Online (já sem o abatimento da RN-10), Adquirentes online, Adquirentes
-  offline, Offline total, Offline entrega própria, Offline entrega parceiro (RN-11), Não classificado, Descontos loja, Descontos parceiro (os dois
+  offline, Offline total, Offline entrega própria, Offline entrega parceiro (RN-13), Não classificado, Descontos loja, Descontos parceiro (os dois
   com a regra dos cards, RN-10), Divergências. Na aba "Pedidos", a coluna Online é
   a líquida (RN-10). Sem filtro, o Total de cada aba bate com os cards; com filtro,
   o subtítulo da aba diz "filtrado: X de Y pedidos".
@@ -167,14 +167,14 @@ formas de pagamento segue a regra do legado (RN-4), lendo o mesmo cadastro
   no celular, inline acima da lista, começando fechada (padrão 3); o Dashboard
   saiu (RF-9).
 - Os 12 indicadores do Fechamento Diário do legado em produção e, desde a 0.4.6, o Offline
-  dividido por entregador (RN-11): 14 no total, nesta ordem.
+  dividido por entregador (RN-13): 14 no total, nesta ordem.
   Aberta enquanto, com ela aberta, a tabela ainda mostra 5 linhas, e fechada
   abaixo disso (segue o resize; **0.4.2:** mede o espaço da tela em vez do
   `min-height: 700px`, que no Chrome fechava a seção com a tabela ainda folgada
   e variava entre navegadores); depois que o usuário usa o botão "Totais", vale a escolha dele
   até recarregar:
   1. Online (RN-10), Adquirentes online, Offline total, Offline entrega própria, Offline
-     entrega parceiro (RN-11), Adquirentes offline — pedidos não cancelados (RN-4).
+     entrega parceiro (RN-13), Adquirentes offline — pedidos não cancelados (RN-4).
   2. Cancelado online, Cancelado adquirentes online, Cancelado adquirentes
      offline, Cancelado offline (RN-8).
   3. Descontos loja, Descontos parceiro (RN-10), Valor sem classificação e
@@ -402,7 +402,7 @@ OFFLINE`/`DEBIT OFFLINE` da maquininha e formas novas.
   Adquirentes offline = ONLINE VR sem esse sufixo (ex.: `VR Refeição`). Vale para
   os cards de venda e de cancelados.
 - **RN-9**: O dia do fechamento é a data de criação do pedido (horário de São Paulo).
-- **RN-11** (0.4.6, devolutiva de 22/12/2026): o Offline se divide por quem entregou, pelo
+- **RN-13** (0.4.6, devolutiva de 22/12/2026): o Offline se divide por quem entregou, pelo
   campo `entregue_por` da API: `IFOOD` ou `99FOOD` → **Offline entrega parceiro** (vem no
   repasse, conta como online no caixa); `LOJA`, vazio ou outro valor → **Offline entrega
   própria**. Offline total = própria + parceiro. Cancelado offline não se divide. A
@@ -413,8 +413,16 @@ OFFLINE`/`DEBIT OFFLINE` da maquininha e formas novas.
     VR ou OFFLINE. **Mudou na 0.4.6** (devolutiva de 22/12/2026): o legado somava o
     `incentivo_parceiro`, que traz junto o frete da loja bancado pelo iFood; ele não
     está na conta do cliente e fazia o caixa não bater. Outra origem com incentivo
-    segue pelo `incentivo_parceiro`; o 99Food fica fora.
-  - Esse benefício **sai do Online** do pedido (vale também para Cancelado online).
+    segue pelo `incentivo_parceiro`.
+  - **99Food pago com vale** (0.4.6, segunda devolutiva de 22/12/2026): o incentivo da 99
+    vem em parcelas com o mesmo nome do vale. Vale = Σ das parcelas ONLINE VR pré-pagas −
+    `incentivo_parceiro` + `Desconto Taxa Servico 99Food`, o valor que a operadora
+    registra. A diferença (incentivo − taxa) sai de **Adquirentes online** (e do cancelado) e
+    entra em Descontos parceiro. Pedido com ONLINE e vale juntos não abate, porque não dá
+    para saber em qual forma o incentivo veio (nenhum caso visto).
+  - A confirmar com o financeiro: o incentivo da 99 também vem dentro do **Online** e do
+    **Offline** do 99Food, e continua lá.
+  - O benefício do iFood **sai do Online** do pedido (vale também para Cancelado online).
     Por isso Online + Adquirentes + Offline + Sem classificação + Descontos parceiro =
     total pago dos pedidos não cancelados.
   - A confirmar com o financeiro: `BENEFICIO IFOOD ENTREGA` segue como benefício.
@@ -446,8 +454,9 @@ OFFLINE`/`DEBIT OFFLINE` da maquininha e formas novas.
 - [ ] Loja sem número (nem BIAPI, nem no nome) mostra "não tem número de loja no cadastro"
 - [ ] Loja renomeada sem número, com vínculo BIAPI, consulta a loja certa
 - [ ] Período inválido é recusado com mensagem
-- [ ] Mesma loja e dia: os 12 indicadores do legado iguais aos do Fechamento Diário dele, menos Descontos parceiro e Online (RN-10)
-- [ ] Offline entrega própria + Offline entrega parceiro = Offline total, na tela, no Excel e no PDF (RN-11)
+- [ ] Mesma loja e dia: os 12 indicadores do legado iguais aos do Fechamento Diário dele, menos Descontos parceiro, Online e Adquirentes online do 99Food (RN-10)
+- [ ] Pedido do 99Food pago com vale: Adquirentes online igual ao valor no portal da operadora do vale (RN-10)
+- [ ] Offline entrega própria + Offline entrega parceiro = Offline total, na tela, no Excel e no PDF (RN-13)
 - [ ] Online + Adquirentes online + Adquirentes offline + Offline + Valor sem classificação + Descontos parceiro = total pago dos não cancelados (RN-10)
 - [ ] No celular, a seção de canais e totais começa fechada e abre pelo botão Totais, acima da lista
 - [ ] Erro na consulta mostra a mensagem padrão (tipo, origem, frase do servidor, Tentar de novo quando ajuda e Ver detalhes técnicos), no alto da área da tabela, na mesma posição do "Escolha a loja e o período" (padrão 11 do AGENTS.md)
@@ -648,5 +657,7 @@ OFFLINE`/`DEBIT OFFLINE` da maquininha e formas novas.
   só com o ícone no celular. Credencial da API pedida pela rede da loja.
 - Devolutiva: o frete bancado pelo iFood sai de Descontos parceiro e do abatimento do
   Online (RN-10). Coluna Descontos parceiro na tabela.
-- Devolutiva: Offline dividido em entrega própria e entrega parceiro (RN-11), nos totais,
+- Devolutiva: Offline dividido em entrega própria e entrega parceiro (RN-13), nos totais,
   no Excel e no PDF; Entregue por no detalhe e no Excel.
+- Devolutiva: o incentivo da 99 sai do vale (Adquirentes online) e vai para Descontos
+  parceiro (RN-10).

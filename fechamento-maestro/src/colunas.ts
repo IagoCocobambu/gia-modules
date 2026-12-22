@@ -63,7 +63,7 @@ export const COLUNAS: Record<ColunaId, Coluna> = {
   },
   total_pago_adquirentes_online: {
     titulo: 'Total pago adquirentes online',
-    dica: 'Conta: soma dos vales (ONLINE VR) pagos antes, com PRE PAGO no nome.',
+    dica: 'Conta: soma dos vales (ONLINE VR) pagos antes, com PRE PAGO no nome. No 99Food, sem o incentivo da 99 que vem junto.',
   },
   total_pago_adquirentes_offline: {
     titulo: 'Total pago adquirentes offline',
@@ -158,7 +158,7 @@ export const COLUNAS: Record<ColunaId, Coluna> = {
   },
   desconto_parceiro: {
     titulo: 'Descontos parceiro',
-    dica: 'Conta: soma das formas BENEFICIO IFOOD, sem o frete. Só em pedido com vale (ONLINE VR) ou pago na entrega, e fora do 99Food; senão, zero.',
+    dica: 'iFood: soma das formas BENEFICIO IFOOD, sem o frete, em pedido com vale ou pago na entrega. 99Food pago com vale: incentivo da 99 − taxa de serviço.',
   },
   forma_de_pagamentos: {
     titulo: 'Forma de pagamento',

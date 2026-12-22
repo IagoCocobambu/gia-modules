@@ -111,14 +111,14 @@ Os indicadores, na ordem:
 | Indicador | O que soma |
 |---|---|
 | **Online** | formas ONLINE (pagas antes, no app ou no parceiro), **menos** o benefício que foi para Descontos parceiro |
-| **Adquirentes online** | vales ONLINE VR pagos antes, no app ou no parceiro (o nome termina em *PRE PAGO*) |
+| **Adquirentes online** | vales ONLINE VR pagos antes, no app ou no parceiro (o nome termina em *PRE PAGO*). No 99Food, **sem** o incentivo da 99 que vem junto |
 | **Offline total** | tudo o que foi pago na entrega, em dinheiro ou na maquininha (tipo OFFLINE) |
 | **Offline entrega própria** | a parte do Offline total recebida pelo entregador **da loja**: fica no caixa. Pedido sem entregador informado entra aqui |
 | **Offline entrega parceiro** | a parte do Offline total recebida pelo entregador **do iFood ou da 99**: vem no repasse |
 | **Adquirentes offline** | vales ONLINE VR passados na entrega, sem *PRE PAGO* (ex.: *VR Refeição*) |
 | **Cancelado online / adquirentes online / adquirentes offline / offline** | o mesmo, só dos pedidos **cancelados** |
 | **Descontos loja** | desconto total dos pedidos **despachados ou entregues** (venda concluída) |
-| **Descontos parceiro** | benefício do iFood ao cliente (formas *BENEFICIO IFOOD...*), **sem o frete**, nos pedidos que têm alguma forma ONLINE VR ou OFFLINE |
+| **Descontos parceiro** | benefício do iFood ao cliente (formas *BENEFICIO IFOOD...*), **sem o frete**, nos pedidos que têm alguma forma ONLINE VR ou OFFLINE; e, no 99Food pago com vale, o **incentivo da 99** menos a taxa de serviço |
 | **Valor sem classificação** | valor em formas de pagamento que vieram sem nome (o normal é zero) |
 | **Pagamentos sem classificação** | quantas formas de pagamento ficaram sem classificação |
 
@@ -132,8 +132,15 @@ O benefício que entra em **Descontos parceiro** sai do
 **Online** quando o pedido tem parte online: ele foi pago pelo parceiro, não
 pelo cliente. Por isso Online + Adquirentes online + Adquirentes offline +
 Offline total + Sem classificação pode ficar abaixo do total pago, pela diferença do
-que foi para Descontos parceiro. O incentivo do 99Food não entra em Descontos
-parceiro.
+que foi para Descontos parceiro.
+
+No **99Food pago com vale**, o incentivo da 99 vem com o mesmo nome do vale, como se o
+cliente tivesse pago. O módulo separa: **Adquirentes online** fica com o que passou no
+vale, o mesmo valor do portal da operadora, e o resto vai para **Descontos parceiro**.
+A conta do vale é: soma das parcelas − incentivo da 99 + taxa de serviço. Exemplo:
+R$ 100,00 em parcelas, R$ 20,00 de incentivo e R$ 5,00 de taxa dão R$ 85,00 no vale e
+R$ 15,00 em Descontos parceiro. No 99Food pago **online** ou na entrega, o incentivo
+continua dentro de Online e Offline.
 
 Quando há **pagamento sem classificação**, o último indicador fica **vermelho**:
 clique nele para ver na tabela os pedidos com forma de pagamento sem nome, e num
@@ -458,7 +465,11 @@ nenhum dos dois lugares, a pesquisa avisa que falta o número no cadastro.
         },
         {
           q: 'Como são calculados Descontos loja e Descontos parceiro?',
-          a: 'Descontos loja soma o desconto total dos pedidos despachados ou entregues (status Despachado ou Entregue); pedido só Concluído (prato pronto) ou cancelado fica de fora. Descontos parceiro soma o benefício que o iFood deu ao cliente (formas BENEFICIO IFOOD) nos pedidos que têm alguma forma ONLINE VR ou OFFLINE; o 99Food fica de fora. O benefício sai do Online, porque foi o parceiro, não o cliente, que pagou.',
+          a: 'Descontos loja soma o desconto total dos pedidos despachados ou entregues (status Despachado ou Entregue); pedido só Concluído (prato pronto) ou cancelado fica de fora. Descontos parceiro soma o benefício que o iFood deu ao cliente (formas BENEFICIO IFOOD) nos pedidos que têm alguma forma ONLINE VR ou OFFLINE; esse valor sai do Online. No 99Food pago com vale, soma o incentivo da 99 menos a taxa de serviço; esse valor sai de Adquirentes online. Nos dois casos, foi o parceiro, não o cliente, que pagou.',
+        },
+        {
+          q: 'Por que a soma das formas de pagamento de um pedido do 99Food é maior que Adquirentes online?',
+          a: 'Porque o incentivo da 99 vem em parcelas com o mesmo nome do vale. Adquirentes online mostra só o que passou no vale, para bater com o portal da operadora. A diferença aparece no detalhe do pedido, em Incentivo da 99 dentro do vale, e soma em Descontos parceiro.',
         },
         {
           q: 'O frete que o iFood paga entra em Descontos parceiro?',
@@ -466,7 +477,7 @@ nenhum dos dois lugares, a pesquisa avisa que falta o número no cadastro.
         },
         {
           q: 'Por que Online + Adquirentes + Offline total não dá o total pago?',
-          a: 'Porque o benefício que vai para Descontos parceiro sai do Online. Some Descontos parceiro e Sem classificação aos grupos de pagamento e a conta fecha com o total pago dos pedidos não cancelados — o mesmo total do meio do anel de canais.',
+          a: 'Porque o que vai para Descontos parceiro sai do Online (iFood) ou de Adquirentes online (vale no 99Food). Some Descontos parceiro e Sem classificação aos grupos de pagamento e a conta fecha com o total pago dos pedidos não cancelados — o mesmo total do meio do anel de canais.',
         },
         {
           q: 'O indicador "Pagamentos sem classificação" ficou vermelho. O que faço?',

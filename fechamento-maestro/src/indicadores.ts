@@ -56,10 +56,10 @@ export const INDICADORES: DefIndicador[] = [
   emReais(
     'adquirentes_online',
     'adquirentes online',
-    'Vales ONLINE VR pagos antes, no app ou no parceiro (PRE PAGO)',
+    'Vales ONLINE VR pagos antes, no app ou no parceiro (PRE PAGO); no 99Food, sem o incentivo da 99',
     () => 'primary'
   ),
-  // O Offline inteiro e, ao lado, as duas partes dele (RN-11): os três juntos na 1ª
+  // O Offline inteiro e, ao lado, as duas partes dele (RN-13): os três juntos na 1ª
   // linha. Para fechar com o total pago, some o total OU as partes.
   emReais(
     'offline',
@@ -118,7 +118,7 @@ export const INDICADORES: DefIndicador[] = [
   emReais(
     'descontos_parceiro',
     'descontos parceiro',
-    'Benefício do iFood ao cliente, sem o frete, em pedidos com ONLINE VR ou OFFLINE; sai do Online',
+    'Benefício do iFood ao cliente, sem o frete, em pedidos com ONLINE VR ou OFFLINE (sai do Online), e o incentivo da 99 que veio dentro do vale (sai de Adquirentes online)',
     () => 'neutro'
   ),
   emReais(

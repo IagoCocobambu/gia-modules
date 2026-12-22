@@ -68,7 +68,7 @@ interface PedidoFechamento {
   pagamentos: Pagamento[]
   lista_descontos: Desconto[]
   total_pago_online: number
-  /** ONLINE VR pago antes (" - PRE PAGO"): vale no app ou no parceiro. */
+  /** ONLINE VR pago antes (" - PRE PAGO"): vale no app ou no parceiro, sem o `abatimento_adquirentes`. */
   total_pago_adquirentes_online: number
   /** ONLINE VR sem " - PRE PAGO": vale passado na entrega (ex.: VR Refeição). */
   total_pago_adquirentes_offline: number
@@ -81,6 +81,8 @@ interface PedidoFechamento {
   desconto_parceiro: number
   /** Quanto do `desconto_parceiro` sai do Online (só se o pedido tem parte ONLINE). */
   abatimento_online: number
+  /** Incentivo da 99 que veio com o nome do vale; já fora de `total_pago_adquirentes_online`. */
+  abatimento_adquirentes: number
   cancelado: boolean
   venda_concluida: boolean
   check_pagamentos: boolean
@@ -114,8 +116,10 @@ const CARTAO_MASCARADO = /\*\*\*\*\s\d{4}\s-\s/
  * prato pronto na cozinha, ainda não saiu. Só esses pedidos entram em Descontos loja.
  */
 const STATUS_CONCLUIDOS = new Set(['DISPATCHED', 'DELIVERED'])
-/** No 99Food o incentivo do parceiro não vira Descontos parceiro (regra do legado). */
-const ORIGEM_SEM_DESCONTO_PARCEIRO = '99food'
+/** No 99Food só o incentivo que vem dentro do vale vira Descontos parceiro (RN-10). */
+const ORIGEM_99FOOD = '99food'
+/** Taxa que a 99 cobra do cliente; vem na lista de descontos e entra no valor do vale. */
+const TAXA_SERVICO_99 = /^DESCONTO TAXA SERVICO 99FOOD\b/i
 /** `entregue_por` da API quando o entregador é do parceiro (iFood Full, 99 Full). */
 const ENTREGADOR_PARCEIRO = new Set(['IFOOD', '99FOOD'])
 /** O que o iFood paga da conta do cliente ("BENEFICIO IFOOD", "... ITEM", "... ENTREGA"). */
@@ -334,8 +338,8 @@ function conciliar(
   }
   const checkDescontos = !descontosSemValor && somaDescontos === centavos(descontoTotal)
 
-  // Descontos parceiro: só conta em pedido que não é 99Food e tem forma ONLINE VR ou
-  // OFFLINE; nesse caso sai do Online do pedido, se houver parte ONLINE.
+  // Descontos parceiro: só conta em pedido com forma ONLINE VR ou OFFLINE; nesse caso
+  // sai do Online do pedido, se houver parte ONLINE. O 99Food tem regra própria, abaixo.
   // No iFood vale só o benefício ao cliente, que vem nas formas de pagamento. O
   // `incentivo_parceiro` (usado pelo legado) soma também o frete da loja que o iFood
   // banca, e esse não está na conta do cliente (devolutiva de 22/12/2026, RN-10).
@@ -348,17 +352,26 @@ function conciliar(
       )
     : incentivo
   const tipos = new Set(pagamentos.map((p) => p.tipo))
-  const descontoParceiro =
-    origemChave !== ORIGEM_SEM_DESCONTO_PARCEIRO &&
-    beneficio > 0 &&
-    (tipos.has('adquirente') || tipos.has('offline'))
-      ? beneficio
+  const e99Food = origemChave === ORIGEM_99FOOD
+  // 99Food pago com vale: o incentivo da 99 vem em parcelas com o MESMO nome do vale. O
+  // que a operadora do vale registra é o total das parcelas − incentivo + taxa de serviço
+  // (devolutiva de 22/12/2026, RN-10). Com parte ONLINE junto não dá para saber em qual
+  // forma o incentivo veio: não abate (nenhum caso visto).
+  const taxaServico99 = listaDescontos
+    .filter((d) => TAXA_SERVICO_99.test(d.descricao))
+    .reduce((soma, d) => soma + centavos(d.valor ?? 0), 0)
+  const abatimentoAdquirentes =
+    e99Food && adquirentesOnline > 0 && !tipos.has('online')
+      ? Math.min(adquirentesOnline, Math.max(0, centavos(incentivo) - taxaServico99))
       : 0
+  const descontoDoBeneficio =
+    !e99Food && beneficio > 0 && (tipos.has('adquirente') || tipos.has('offline')) ? beneficio : 0
+  const descontoParceiro = e99Food ? reais(abatimentoAdquirentes) : descontoDoBeneficio
   // Offline com entregador do parceiro: o dinheiro vem no repasse, não fica na loja
-  // (RN-11). Sem entregador informado (ex.: pedido manual) conta como entrega própria.
+  // (RN-13). Sem entregador informado (ex.: pedido manual) conta como entrega própria.
   const entreguePor = texto(raw.entregue_por)
   const entregaParceiro = ENTREGADOR_PARCEIRO.has((entreguePor ?? '').trim().toUpperCase())
-  const abatimentoOnline = tipos.has('online') ? descontoParceiro : 0
+  const abatimentoOnline = tipos.has('online') ? descontoDoBeneficio : 0
 
   return {
     id,
@@ -396,7 +409,7 @@ function conciliar(
     pagamentos,
     lista_descontos: listaDescontos,
     total_pago_online: reais(porTipo.online),
-    total_pago_adquirentes_online: reais(adquirentesOnline),
+    total_pago_adquirentes_online: reais(adquirentesOnline - abatimentoAdquirentes),
     total_pago_adquirentes_offline: reais(porTipo.adquirente - adquirentesOnline),
     total_pago_offline: reais(porTipo.offline),
     total_pago_offline_parceiro: entregaParceiro ? reais(porTipo.offline) : 0,
@@ -404,6 +417,7 @@ function conciliar(
     total_de_descontos: reais(somaDescontos),
     desconto_parceiro: descontoParceiro,
     abatimento_online: abatimentoOnline,
+    abatimento_adquirentes: reais(abatimentoAdquirentes),
     cancelado: status === STATUS_CANCELADO,
     venda_concluida: status !== null && STATUS_CONCLUIDOS.has(status),
     check_pagamentos: checkPagamentos,
