@@ -401,12 +401,17 @@ OFFLINE`/`DEBIT OFFLINE` da maquininha e formas novas.
   Adquirentes offline = ONLINE VR sem esse sufixo (ex.: `VR Refeição`). Vale para
   os cards de venda e de cancelados.
 - **RN-9**: O dia do fechamento é a data de criação do pedido (horário de São Paulo).
-- **RN-10**: Descontos, como o `calculateSummary` do legado:
-  - **Descontos parceiro** = Σ `incentivo_parceiro` dos pedidos não cancelados
-    que **não são 99Food** e têm alguma forma ONLINE VR ou OFFLINE.
-  - Esse incentivo **sai do Online** do pedido quando ele tem parte ONLINE (vale
-    também para Cancelado online). Por isso Online + Adquirentes + Offline + Sem
-    classificação = total pago − o incentivo abatido.
+- **RN-10**: Descontos:
+  - **Descontos parceiro** = Σ do benefício do iFood ao cliente (formas de pagamento
+    `BENEFICIO IFOOD...`) dos pedidos não cancelados do iFood com alguma forma ONLINE
+    VR ou OFFLINE. **Mudou na 0.4.6** (devolutiva de 22/12/2026): o legado somava o
+    `incentivo_parceiro`, que traz junto o frete da loja bancado pelo iFood; ele não
+    está na conta do cliente e fazia o caixa não bater. Outra origem com incentivo
+    segue pelo `incentivo_parceiro`; o 99Food fica fora.
+  - Esse benefício **sai do Online** do pedido (vale também para Cancelado online).
+    Por isso Online + Adquirentes + Offline + Sem classificação + Descontos parceiro =
+    total pago dos pedidos não cancelados.
+  - A confirmar com o financeiro: `BENEFICIO IFOOD ENTREGA` segue como benefício.
   - **Descontos loja** = Σ `desconto_total` dos pedidos com venda concluída
     (RN-7: `DISPATCHED` ou `DELIVERED`). O legado usava só `DISPATCHED`, o que
     zerava o desconto das lojas que marcam `DELIVERED` (03.CB JK em 02/11:
@@ -421,7 +426,7 @@ OFFLINE`/`DEBIT OFFLINE` da maquininha e formas novas.
   `*****-4321`; menos de 8 dígitos: `***`); número e referência `***`. Nome do
   cliente e rua ficam visíveis.
 
-> **Origem das regras**: RN-4, RN-4a e RN-10 são as do legado em produção,
+> **Origem das regras**: RN-4, RN-4a e RN-10 (menos Descontos parceiro, que mudou na 0.4.6) são as do legado em produção,
 > conferidas contra o print dele (loja 01, 02/11/2026). RN-7 segue o legado com
 > `DELIVERED` incluído, por decisão de 2026-11-03. RN-8 e RN-9 seguem a validar.
 > A única diferença conhecida que sobra é a divisão dos itens (o legado quebra em
@@ -436,7 +441,7 @@ OFFLINE`/`DEBIT OFFLINE` da maquininha e formas novas.
 - [ ] Loja renomeada sem número, com vínculo BIAPI, consulta a loja certa
 - [ ] Período inválido é recusado com mensagem
 - [ ] Mesma loja e dia: os 12 indicadores iguais aos do Fechamento Diário do legado
-- [ ] Online + Adquirentes online + Adquirentes offline + Offline + Valor sem classificação = total pago − incentivo abatido do Online (RN-10)
+- [ ] Online + Adquirentes online + Adquirentes offline + Offline + Valor sem classificação + Descontos parceiro = total pago dos não cancelados (RN-10)
 - [ ] No celular, a seção de canais e totais começa fechada e abre pelo botão Totais, acima da lista
 - [ ] Erro na consulta mostra a mensagem padrão (tipo, origem, frase do servidor, Tentar de novo quando ajuda e Ver detalhes técnicos), no alto da área da tabela, na mesma posição do "Escolha a loja e o período" (padrão 11 do AGENTS.md)
 - [ ] No celular (inclusive 320 px), os 12 indicadores ficam em 2 colunas, sem corte de valor e com o rótulo inteiro (quebra em 2 linhas se precisar)
@@ -633,5 +638,6 @@ OFFLINE`/`DEBIT OFFLINE` da maquininha e formas novas.
 
 - Barra de filtros igual antes e depois da pesquisa; dica em todas as colunas; tudo à
   esquerda; 4 linhas mínimas em tela baixa; barra de rolagem do SDK; opções da tabela
-  só com o ícone no celular. Credencial da API pedida pela rede da loja. Regras de
-  cálculo sem mudança.
+  só com o ícone no celular. Credencial da API pedida pela rede da loja.
+- Devolutiva: o frete bancado pelo iFood sai de Descontos parceiro e do abatimento do
+  Online (RN-10). Coluna Descontos parceiro na tabela.

@@ -111,7 +111,7 @@ export function divergente(p: PedidoFechamento): boolean {
 }
 
 /**
- * Online do pedido sem o incentivo que foi para Descontos parceiro (regra do legado).
+ * Online do pedido sem o benefício que foi para Descontos parceiro (RN-10).
  * A conta é em centavos: subtrair em reais deixava lixo de ponto flutuante na célula
  * do Excel (-6.990000000000002 em vez de -6,99).
  */
@@ -227,7 +227,7 @@ export function pagamentosSemClassificacao(
 
 /**
  * Os 12 indicadores do legado (`calculateSummary` do Fechamento Diário). Venda
- * só dos não cancelados; os cancelados têm os seus. O incentivo que vai para
+ * só dos não cancelados; os cancelados têm os seus. O benefício que vai para
  * Descontos parceiro sai do Online (também do Cancelado online). Descontos loja
  * é o desconto total dos pedidos com venda concluída (DISPATCHED ou DELIVERED).
  */
@@ -417,7 +417,7 @@ export const COLUNAS_PEDIDO: ColunaExport<PedidoFechamento>[] = [
     largura: 14,
     total: true,
   },
-  // Líquido do incentivo que foi para Descontos parceiro — como o card e a aba
+  // Líquido do benefício que foi para Descontos parceiro — como o card e a aba
   // Fechamento diário.
   {
     header: 'Online (líquido)',
@@ -469,7 +469,7 @@ export const COLUNAS_PEDIDO: ColunaExport<PedidoFechamento>[] = [
     total: true,
   },
   {
-    header: 'Incentivo parceiro',
+    header: 'Incentivo parceiro (com frete)',
     valor: (p) => p.incentivo_parceiro,
     tipo: 'moeda',
     largura: 14,

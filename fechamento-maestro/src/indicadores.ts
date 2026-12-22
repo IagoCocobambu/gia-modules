@@ -50,7 +50,7 @@ export const INDICADORES: DefIndicador[] = [
   emReais(
     'online',
     'online',
-    'Formas ONLINE (PRE PAGO), menos o incentivo que foi para Descontos parceiro',
+    'Formas ONLINE (PRE PAGO), menos o que foi para Descontos parceiro',
     () => 'info'
   ),
   emReais(
@@ -104,7 +104,7 @@ export const INDICADORES: DefIndicador[] = [
   emReais(
     'descontos_parceiro',
     'descontos parceiro',
-    'Incentivo do parceiro em pedidos (fora do 99Food) com ONLINE VR ou OFFLINE; sai do Online',
+    'Benefício do iFood ao cliente, sem o frete, em pedidos com ONLINE VR ou OFFLINE; sai do Online',
     () => 'neutro'
   ),
   emReais(

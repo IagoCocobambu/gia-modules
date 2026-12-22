@@ -113,6 +113,8 @@ const CARTAO_MASCARADO = /\*\*\*\*\s\d{4}\s-\s/
 const STATUS_CONCLUIDOS = new Set(['DISPATCHED', 'DELIVERED'])
 /** No 99Food o incentivo do parceiro não vira Descontos parceiro (regra do legado). */
 const ORIGEM_SEM_DESCONTO_PARCEIRO = '99food'
+/** O que o iFood paga da conta do cliente ("BENEFICIO IFOOD", "... ITEM", "... ENTREGA"). */
+const BENEFICIO_IFOOD = /^BENEFICIO IFOOD\b/i
 const STATUS_CANCELADO = 'CANCELLED'
 
 function diasEntre(de: string, ate: string): number {
@@ -327,16 +329,25 @@ function conciliar(
   }
   const checkDescontos = !descontosSemValor && somaDescontos === centavos(descontoTotal)
 
-  // Descontos parceiro (regra do legado): o incentivo do parceiro só conta em pedido
-  // que não é 99Food e tem forma ONLINE VR ou OFFLINE; nesse caso ele sai do Online
-  // do pedido, se houver parte ONLINE.
+  // Descontos parceiro: só conta em pedido que não é 99Food e tem forma ONLINE VR ou
+  // OFFLINE; nesse caso sai do Online do pedido, se houver parte ONLINE.
+  // No iFood vale só o benefício ao cliente, que vem nas formas de pagamento. O
+  // `incentivo_parceiro` (usado pelo legado) soma também o frete da loja que o iFood
+  // banca, e esse não está na conta do cliente (devolutiva de 22/12/2026, RN-10).
   const incentivo = numero(raw.incentivo_parceiro)
+  const beneficio = origemChave.startsWith('ifood')
+    ? reais(
+        pagamentos
+          .filter((p) => BENEFICIO_IFOOD.test(p.descricao))
+          .reduce((soma, p) => soma + centavos(p.valor ?? 0), 0)
+      )
+    : incentivo
   const tipos = new Set(pagamentos.map((p) => p.tipo))
   const descontoParceiro =
     origemChave !== ORIGEM_SEM_DESCONTO_PARCEIRO &&
-    incentivo > 0 &&
+    beneficio > 0 &&
     (tipos.has('adquirente') || tipos.has('offline'))
-      ? incentivo
+      ? beneficio
       : 0
   const abatimentoOnline = tipos.has('online') ? descontoParceiro : 0
 

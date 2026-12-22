@@ -149,7 +149,10 @@ export function DetalhePedidoDialog({ pedido, onFechar, className }: DetalhePedi
               <section className="divide-y divide-border">
                 <Linha rotulo="Valor do pedido" valor={formatBRL(pedido.valor_do_pedido)} />
                 <Linha rotulo="Valor da entrega" valor={formatBRL(pedido.valor_da_entrega)} />
-                <Linha rotulo="Incentivo parceiro" valor={formatBRL(pedido.incentivo_parceiro)} />
+                <Linha
+                  rotulo="Incentivo parceiro (com frete)"
+                  valor={formatBRL(pedido.incentivo_parceiro)}
+                />
                 <Linha
                   rotulo="Vai para Descontos parceiro"
                   valor={formatBRL(pedido.desconto_parceiro)}

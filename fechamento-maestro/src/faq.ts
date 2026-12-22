@@ -109,18 +109,18 @@ Os indicadores, na ordem:
 
 | Indicador | O que soma |
 |---|---|
-| **Online** | formas ONLINE (pagas antes, no app ou no parceiro), **menos** o incentivo que foi para Descontos parceiro |
+| **Online** | formas ONLINE (pagas antes, no app ou no parceiro), **menos** o benefício que foi para Descontos parceiro |
 | **Adquirentes online** | vales ONLINE VR pagos antes, no app ou no parceiro (o nome termina em *PRE PAGO*) |
 | **Adquirentes offline** | vales ONLINE VR passados na entrega, sem *PRE PAGO* (ex.: *VR Refeição*) |
 | **Offline** | parte paga na entrega, em dinheiro ou na maquininha (tipo OFFLINE) |
 | **Cancelado online / adquirentes online / adquirentes offline / offline** | o mesmo, só dos pedidos **cancelados** |
 | **Descontos loja** | desconto total dos pedidos **despachados ou entregues** (venda concluída) |
-| **Descontos parceiro** | incentivo do parceiro dos pedidos que **não são 99Food** e têm alguma forma ONLINE VR ou OFFLINE |
+| **Descontos parceiro** | benefício do iFood ao cliente (formas *BENEFICIO IFOOD...*), **sem o frete**, nos pedidos que têm alguma forma ONLINE VR ou OFFLINE |
 | **Valor sem classificação** | valor em formas de pagamento que vieram sem nome (o normal é zero) |
 | **Pagamentos sem classificação** | quantas formas de pagamento ficaram sem classificação |
 
 A coluna **Descontos parceiro** da tabela mostra o valor de cada pedido.
-O incentivo que entra em **Descontos parceiro** sai do
+O benefício que entra em **Descontos parceiro** sai do
 **Online** quando o pedido tem parte online: ele foi pago pelo parceiro, não
 pelo cliente. Por isso Online + Adquirentes online + Adquirentes offline +
 Offline + Sem classificação pode ficar abaixo do total pago, pela diferença do
@@ -332,7 +332,7 @@ O que vai para o arquivo segue a tabela: os pedidos que estão nela — com o
 *Só divergências*, a busca e os filtros de coluna. A aba **Fechamento diário**
 soma esses mesmos pedidos por dia; sem nenhum filtro, a linha **Total** de cada
 aba bate com os totais do período. Por isso a coluna **Online** do arquivo é o
-Online **líquido** (sem o incentivo que foi para Descontos parceiro), e os
+Online **líquido** (sem o benefício que foi para Descontos parceiro), e os
 descontos saem em duas colunas, **Descontos loja** e **Descontos parceiro**, com
 a mesma regra dos cards. Com algum filtro ligado, o subtítulo de cada aba avisa
 quantos pedidos entraram (ex.: *filtrado: 12 de 340 pedidos*).
@@ -446,11 +446,15 @@ nenhum dos dois lugares, a pesquisa avisa que falta o número no cadastro.
         },
         {
           q: 'Como são calculados Descontos loja e Descontos parceiro?',
-          a: 'Descontos loja soma o desconto total dos pedidos despachados ou entregues (status Despachado ou Entregue); pedido só Concluído (prato pronto) ou cancelado fica de fora. Descontos parceiro soma o incentivo do parceiro dos pedidos que não são do 99Food e têm alguma forma ONLINE VR ou OFFLINE. Esse incentivo sai do Online quando o pedido tem parte online, porque foi o parceiro, não o cliente, que pagou.',
+          a: 'Descontos loja soma o desconto total dos pedidos despachados ou entregues (status Despachado ou Entregue); pedido só Concluído (prato pronto) ou cancelado fica de fora. Descontos parceiro soma o benefício que o iFood deu ao cliente (formas BENEFICIO IFOOD) nos pedidos que têm alguma forma ONLINE VR ou OFFLINE; o 99Food fica de fora. O benefício sai do Online, porque foi o parceiro, não o cliente, que pagou.',
+        },
+        {
+          q: 'O frete que o iFood paga entra em Descontos parceiro?',
+          a: 'Não. Quando o iFood banca parte do frete da loja, isso é um acerto entre os dois no repasse: não está na conta do cliente e não conta como desconto da venda. No detalhe do pedido, Incentivo parceiro (com frete) mostra tudo o que o iFood bancou, e Vai para Descontos parceiro, só o que entra no card.',
         },
         {
           q: 'Por que Online + Adquirentes + Offline não dá o total pago?',
-          a: 'Porque o incentivo que vai para Descontos parceiro sai do Online. Some de volta o valor de Descontos parceiro dos pedidos com parte online e a conta fecha com o total pago dos pedidos não cancelados — o mesmo total do meio do anel de canais.',
+          a: 'Porque o benefício que vai para Descontos parceiro sai do Online. Some Descontos parceiro e Sem classificação aos grupos de pagamento e a conta fecha com o total pago dos pedidos não cancelados — o mesmo total do meio do anel de canais.',
         },
         {
           q: 'O indicador "Pagamentos sem classificação" ficou vermelho. O que faço?',
@@ -479,7 +483,7 @@ nenhum dos dois lugares, a pesquisa avisa que falta o número no cadastro.
         },
         {
           q: 'Como vejo quais pedidos formam um total?',
-          a: 'Clique (ou toque) no indicador na barra de totais: a tabela mostra só os pedidos que entram naquela conta — em Descontos parceiro, por exemplo, só os pedidos com incentivo do parceiro. Um botão com o nome do indicador aparece na barra da tabela; clique nele (ou no indicador de novo) para voltar a ver todos. Os totais não mudam com o filtro do indicador (só com o Canal), e o Exportar sai com os pedidos filtrados.',
+          a: 'Clique (ou toque) no indicador na barra de totais: a tabela mostra só os pedidos que entram naquela conta — em Descontos parceiro, por exemplo, só os pedidos com benefício do iFood que entram nele. Um botão com o nome do indicador aparece na barra da tabela; clique nele (ou no indicador de novo) para voltar a ver todos. Os totais não mudam com o filtro do indicador (só com o Canal), e o Exportar sai com os pedidos filtrados.',
         },
         {
           q: 'Onde vejo os totais no celular?',

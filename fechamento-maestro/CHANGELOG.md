@@ -2,8 +2,14 @@
 
 ## 0.4.6 — 22/12/2026
 
-Padrões de tela que faltavam e SDK novo. Regras de cálculo iguais; sem mudança de
+Correção em Descontos parceiro, padrões de tela que faltavam e SDK novo. Sem mudança de
 banco nem de permissões.
+
+- **Descontos parceiro sem o frete** (devolutiva de 22/12/2026): o card, a coluna e o Excel
+  passam a somar só o benefício do iFood ao cliente (formas `BENEFICIO IFOOD...`). Antes
+  entrava também o frete da loja bancado pelo iFood, que não está na conta do cliente: o
+  caixa sobrava, ou o Online do pedido ficava negativo. O Online acompanha. Agora Online +
+  Adquirentes + Offline + Sem classificação + Descontos parceiro = total pago.
 
 - **Barra de filtros igual antes e depois de pesquisar:** uma linha só, sem o subtítulo
   e os nomes acima dos campos. O que o módulo faz virou a dica do título. Em tela
@@ -16,7 +22,7 @@ banco nem de permissões.
 - **Forma de pagamento e Descontos mais estreitas:** a coluna tem largura máxima e corta
   com "…". O texto inteiro aparece ao passar o mouse e no detalhe do pedido.
 - **Coluna Descontos parceiro** na tabela, ao lado de Desconto total: o valor de cada
-  pedido que forma o card de mesmo nome. A conta é a mesma.
+  pedido que forma o card de mesmo nome.
 - **Tela baixa:** a tabela mostra pelo menos 4 linhas e a tela rola; antes podia sobrar
   só o cabeçalho.
 - **Celular:** os botões da barra da tabela aparecem só com o ícone, numa linha.

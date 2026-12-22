@@ -80,7 +80,7 @@ export interface PedidoFechamento {
   total_pago_offline: number
   total_nao_classificado: number
   total_de_descontos: number
-  /** Incentivo que vai para Descontos parceiro (regra do legado); 0 se não se aplica. */
+  /** Benefício do parceiro ao cliente que vai para Descontos parceiro (RN-10); 0 se não se aplica. */
   desconto_parceiro: number
   /** Quanto do `desconto_parceiro` sai do Online (só se o pedido tem parte ONLINE). */
   abatimento_online: number
@@ -108,7 +108,7 @@ export interface ResumoDia {
   valor_do_pedido: number
   valor_da_entrega: number
   total_pago: number
-  /** Online já sem o incentivo que foi para Descontos parceiro (como o card). */
+  /** Online já sem o benefício que foi para Descontos parceiro (como o card). */
   online: number
   adquirentes_online: number
   adquirentes_offline: number
@@ -116,7 +116,7 @@ export interface ResumoDia {
   nao_classificado: number
   /** Desconto total dos pedidos com venda concluída (como o card Descontos loja). */
   descontos_loja: number
-  /** Incentivo do parceiro dos não cancelados (como o card Descontos parceiro). */
+  /** Benefício do parceiro ao cliente, dos não cancelados (como o card Descontos parceiro). */
   descontos_parceiro: number
   /** Pedidos não cancelados com algum check reprovado. */
   divergentes: number
@@ -130,7 +130,7 @@ export interface ResumoDia {
 export type FiltroTotal = Exclude<keyof TotaisPeriodo, 'divergentes'>
 
 export interface TotaisPeriodo {
-  /** Online menos o incentivo que foi para Descontos parceiro. */
+  /** Online menos o benefício que foi para Descontos parceiro. */
   online: number
   adquirentes_online: number
   adquirentes_offline: number
@@ -141,7 +141,7 @@ export interface TotaisPeriodo {
   cancelado_offline: number
   /** Desconto total dos pedidos com venda concluída (DISPATCHED ou DELIVERED). */
   descontos_loja: number
-  /** Incentivo do parceiro, pela regra do legado (`desconto_parceiro`). */
+  /** Benefício do parceiro ao cliente (`desconto_parceiro`, RN-10). */
   descontos_parceiro: number
   /** Valor em formas de pagamento que a regra não reconheceu. */
   nao_classificado: number
