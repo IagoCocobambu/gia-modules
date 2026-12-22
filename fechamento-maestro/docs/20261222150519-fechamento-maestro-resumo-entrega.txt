@@ -1,0 +1,68 @@
+Fechamento Maestro 0.4.6 - descontos do parceiro, Offline por entregador e padrões de tela - 22/12/2026
+
+Entrega
+- Módulo: fechamento-maestro ("Fechamento Maestro")
+- Versão: 0.4.5 → 0.4.6
+- Pacote: modules-fechamento-maestro-0.4.6.tgz (126,6 kB, 39 arquivos, sem .env nem segredos)
+- Menu: Plataformas › Maestro › Fechamento Maestro
+- Permissões: fechamento-maestro.ler, fechamento-maestro.exportar, fechamento-maestro.ver-dados-cliente (sem chave nova)
+- Validação SDK: gia validate 58/58, 0 erros, 0 avisos (ESLint do host e tsc sem erros)
+- SDK: @gia-cb 0.1.0-alpha.78 (antes alpha.71)
+- Tipo: só leitura (sem mudança de banco)
+
+O que mudou nos cálculos
+1. Descontos parceiro sem o frete que o iFood paga: entra só o benefício dado ao cliente (formas BENEFICIO IFOOD). O Online acompanha. Pedido de um gestor em 22/12/2026.
+2. Vale no 99Food sem o incentivo da 99: a 99 manda o incentivo dela com o mesmo nome do vale. Agora ele (menos a taxa de serviço) sai de Adquirentes online e vai para Descontos parceiro. Pedido de outro gestor em 22/12/2026.
+3. Offline dividido em três indicadores: Offline total, Offline entrega própria e Offline entrega parceiro (iFood e 99).
+- A soma Online + Adquirentes + Offline total + Sem classificação + Descontos parceiro é igual ao total pago dos pedidos não cancelados.
+- Períodos antigos também são recalculados: os valores podem ser diferentes dos relatórios já baixados.
+
+O que mudou na tela
+- Coluna Descontos parceiro na tabela; Entregue por no detalhe e no Excel; Incentivo da 99 dentro do vale no detalhe do pedido.
+- Barra de filtros em uma linha, igual antes e depois de pesquisar.
+- Dica em todas as colunas, com os mesmos textos na FAQ.
+- Títulos e valores à esquerda; Forma de pagamento e Descontos com largura máxima.
+- Tela baixa: a tabela mostra pelo menos 4 linhas. Celular: opções da tabela só com o ícone.
+- Barra de rolagem do SDK.
+
+Servidor
+- A credencial da API de delivery é pedida pela rede da loja: loja de rede sem credencial própria recebe erro claro, e nunca os pedidos de outra loja com o mesmo número.
+
+Incongruências encontradas e corrigidas nesta revisão
+1. FAQ falava em "12 totais" em dois lugares → 14, como na tela. Fonte: conventions.md §14.
+2. INTEGRATION.md não avisava que os valores de períodos antigos mudam → aviso incluído em Observações. Fonte: delivery-checklists.md, categoria P.
+3. PRD.md com duas regras RN-11 → a divisão do Offline passou a ser a RN-13. Fonte: delivery-checklists.md, categoria A.
+
+Conferido e já de acordo
+- Versões iguais em package.json, package-lock.json, module.ts, INTEGRATION.md e CHANGELOG.md (0.4.6).
+- FAQ e tour sem menção ao sistema antigo. Fonte: AGENTS.md da raiz, padrão 4.
+- Dica só com mouse, tabela à esquerda, rolagem do SDK, sem total dentro da tabela. Fonte: AGENTS.md da raiz, padrões 2, 21, 22 e 3.
+- MensagemErro igual à referência. Fonte: AGENTS.md da raiz, padrões 11 e 16.
+- Pacote com o servidor gerado já com a regra nova, sem .env, testes nem dados. Fonte: packaging.md e delivery-checklists.md, categoria Q.
+- Não se aplicam: padrões 5, 12 e 13 (o módulo não grava), 7 (tela sem abas), 9 (consulta comum), 29 e 30 (sem painel de cartões nem mapa de calor).
+- A revisão foi do que mudou na 0.4.6, por busca nos padrões da raiz e nos checklists de pacote do SDK; não foi uma leitura completa de todas as docs.
+
+Não corrigido (decisão ou fora do escopo)
+- Os 14 indicadores ficam todos à vista, sem o botão "Ver todos os totais" do padrão 3 - decisão do usuário.
+- O incentivo da 99 continua dentro do Online e do Offline do 99Food - depende da resposta do financeiro.
+
+Testes
+- gia validate: 58/58, 0 erros, 0 avisos.
+- Comparação antes e depois com 4.064 pedidos de três lojas (vale do 99Food): só os 171 do 99Food pagos com vale mudaram, e todos fecham com o total pago.
+- Vale do 99Food igual ao portal ou à conciliação em 9 de 9 pedidos, todos da mesma loja e com vale Alelo.
+- Tela no gia dev em 1920 e 390 px; PDF por canal e Exportar baixados pela tela em 1500 px, com os mesmos valores dos indicadores.
+- Falta conferir: Safari, celular de verdade, e o vale do 99Food em outra loja e com outra operadora (Pluxee, VR).
+
+Arquivos alterados
+- src/server/fechamento.ts, src/server/lojas.ts, src/helpers.ts, src/types.ts, src/indicadores.ts, src/pdf-canais.ts
+- src/colunas.ts (novo), src/hooks/use-altura-minima.ts (novo)
+- src/components/DetalhePedidoDialog.tsx, src/components/FiltrosBar.tsx, src/components/ResumoCards.tsx, src/views/FechamentoMaestroView.tsx
+- src/faq.ts, src/tour.ts, PRD.md, INTEGRATION.md, CHANGELOG.md, package.json, package-lock.json
+
+A confirmar com o financeiro
+- Incentivo da 99 nos pedidos do 99Food pagos online ou na entrega: fica onde está ou vai para Descontos parceiro?
+- Pedido sem entregador informado conta como entrega própria?
+- BENEFICIO IFOOD ENTREGA conta como benefício ao cliente (como hoje) ou como frete?
+
+Pendências com outros times
+- Enviar modules-fechamento-maestro-0.4.6.tgz ao time do Portal GIA pelo canal combinado.

@@ -57,7 +57,7 @@ canal**, o **valor pago**, a **porcentagem** do total e quantos **pedidos** ele
 teve.
 
 Clique (ou toque) numa fatia — por exemplo, a do **iFood** — e **tudo passa a
-ser só dele**: os **12 totais** ao lado, a **tabela**, o número do **Só
+ser só dele**: os **14 totais** ao lado, a **tabela**, o número do **Só
 divergências** e o **Exportar**. Assim dá para ver, por exemplo, quanto entrou em
 Adquirentes online só no iFood. O anel apaga os outros canais, o meio dele passa
 a mostrar o nome, o valor, a porcentagem e os pedidos do canal escolhido, e os
@@ -518,7 +518,7 @@ nenhum dos dois lugares, a pesquisa avisa que falta o número no cadastro.
         },
         {
           q: 'Como vejo os totais só do iFood (ou de outro canal)?',
-          a: 'Depois de pesquisar, clique na fatia do canal no anel, à esquerda dos totais, ou escolha no seletor Canal da barra de filtros (ao lado do Pesquisar). Os 12 totais, a tabela, o Só divergências e o Exportar passam a ser só daquele canal, e a barra de totais avisa: Totais só de iFood · 230 de 410 pedidos. Clique no meio do anel (ver todos) ou escolha Todos os canais no seletor para ver a pesquisa inteira.',
+          a: 'Depois de pesquisar, clique na fatia do canal no anel, à esquerda dos totais, ou escolha no seletor Canal da barra de filtros (ao lado do Pesquisar). Os 14 totais, a tabela, o Só divergências e o Exportar passam a ser só daquele canal, e a barra de totais avisa: Totais só de iFood · 230 de 410 pedidos. Clique no meio do anel (ver todos) ou escolha Todos os canais no seletor para ver a pesquisa inteira.',
         },
         {
           q: 'Os totais não mudaram quando filtrei. Está certo?',

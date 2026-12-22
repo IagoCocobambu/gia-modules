@@ -287,7 +287,7 @@ formas de pagamento segue a regra do legado (RN-4), lendo o mesmo cadastro
   outro): dá para trocar de canal com a seção de totais fechada, pelo teclado ou
   para um canal sem fatia. Vale na hora, sem Pesquisar. Desativado antes da
   primeira pesquisa e com menos de 2 canais.
-- O canal recorta **tudo**: os 12 indicadores, a tabela,
+- O canal recorta **tudo**: os 14 indicadores, a tabela,
   o contador do "Só divergências" e o Exportar. A seção mostra "Totais só de
   iFood · X de Y pedidos" e o anel apaga os outros canais. O canal escolhido
   continua entre pesquisas (como a loja e o período); se a pesquisa nova não tem

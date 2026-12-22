@@ -246,8 +246,9 @@ export function pagamentosSemClassificacao(
 /**
  * Os 12 indicadores do legado (`calculateSummary` do Fechamento Diário) e a divisão
  * do Offline por entregador (RN-13). Venda
- * só dos não cancelados; os cancelados têm os seus. O benefício que vai para
- * Descontos parceiro sai do Online (também do Cancelado online). Descontos loja
+ * só dos não cancelados; os cancelados têm os seus. O que vai para
+ * Descontos parceiro sai do Online (iFood) ou de Adquirentes online (vale no 99Food),
+ * também nos cancelados. Descontos loja
  * é o desconto total dos pedidos com venda concluída (DISPATCHED ou DELIVERED).
  */
 export function resumirTotais(pedidos: PedidoFechamento[]): TotaisPeriodo {

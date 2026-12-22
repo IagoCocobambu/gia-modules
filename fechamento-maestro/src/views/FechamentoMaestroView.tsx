@@ -603,7 +603,7 @@ export function FechamentoMaestroView() {
           {!compacto && <span className={ROTULO_TOOLBAR}>Totais</span>}
         </Button>
       </Dica>
-      {/* PDF por canal: um painel (anel + 12 totais) por canal, da pesquisa inteira.
+      {/* PDF por canal: um painel (anel + 14 totais) por canal, da pesquisa inteira.
           Separado do Exportar, que baixa a planilha da tabela como está na tela.
           Oculto até os pedidos carregarem. */}
       {pdfDisponivel && (

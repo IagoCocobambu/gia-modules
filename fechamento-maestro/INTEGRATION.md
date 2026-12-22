@@ -63,6 +63,11 @@ Módulo **read-only** — não cria tabela nem migration no portal e não grava 
   portal. Por isso a credencial `apidw` é pedida com o `empresaId`: loja de uma rede
   sem credencial própria recebe 503, e não os pedidos da loja de mesmo número do
   Coco Bambu. Para liberar o módulo a outra rede, cadastre antes a `apidw` dela.
+- **Valores que mudam na 0.4.6**: o módulo não guarda nada e recalcula a cada pesquisa,
+  então períodos antigos também mudam em relação a relatórios já baixados e ao legado.
+  Descontos parceiro não soma mais o frete bancado pelo iFood (o Online sobe na mesma
+  medida); no 99Food pago com vale, o incentivo da 99 sai de Adquirentes online e vai
+  para Descontos parceiro. O total pago não muda (PRD RN-10).
 - **Volume/latência**: uma loja × até 31 dias (≈ 25 s / 3 MB no pior caso medido).
 - **Dependências de navegador**: `exceljs` (Excel) e, desde a 0.4.5, `jspdf` 4.x
   (PDF por canal, `src/pdf-canais.ts`). As duas carregam por `import()` dinâmico,

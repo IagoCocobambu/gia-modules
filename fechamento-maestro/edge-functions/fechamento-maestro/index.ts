@@ -40,13 +40,23 @@ type GiaPerfilUsuario = {
   email?: string
   nome: string | null
   legacyUserId: string | null
+  tipo: GiaTipoUsuario
 }
+type GiaTipoUsuario = 'tecnico' | 'cliente'
+type GiaUsuarioComPermissao = {
+  id: string
+  nome: string | null
+  email: string | null
+  tipo: GiaTipoUsuario
+}
+type GiaFiltroUsuarios = { tipo?: GiaTipoUsuario; empresaId?: number; operacaoRef?: string }
 type GiaEmpresa = {
   id: number
   nome: string
   razaoSocial: string
   cnpj: string
   tipoRegistro: 'empresa' | 'propriedade'
+  organizacao: string
   icmsVinho: number
   ativo: boolean
   locRefs: Record<string, string>
@@ -58,6 +68,12 @@ type GiaEmpresa = {
   ehMatriz: boolean
   empresaMatrizId: number | null
   tabelasPreco: { cb: string | null; vasto: string | null; pizza: string | null }
+  couvert: GiaCouvert
+}
+type GiaCouvert = {
+  programacao: number[]
+  buffet: number[]
+  rvcs: { nome: string; numero: number }[]
 }
 type GiaArmazem = {
   id: number
@@ -97,6 +113,9 @@ type PublicServerContext = {
   json: (dados: unknown, init?: { status?: number }) => Response
   noContent: () => Response
   redirect: (destino: string, status?: 302 | 307 | 308) => Response
+  captcha: GiaCaptchaPublico
+  formulario: () => Promise<GiaFormularioRecebido>
+  anexos: GiaAnexosPublicos
 }
 type PublicServerHandler = (ctx: PublicServerContext) => Response | Promise<Response>
 type GiaCredencial = {
@@ -110,7 +129,10 @@ type ServerContext<B = unknown> = {
   body: B
   headers: Headers
   enviarEmail: (input: GiaEmailInput) => Promise<{ enviadoPara: string }>
-  credencial: (integracao: string, opts?: { escopo?: string }) => Promise<GiaCredencial>
+  credencial: (
+    integracao: string,
+    opts?: { escopo?: string; empresaId?: number }
+  ) => Promise<GiaCredencial>
   gerarTexto: (input: GiaTextoInput) => Promise<GiaTextoSaida>
   user: () => Promise<GiaUser>
   hasPermission: (permission: string) => Promise<boolean>
@@ -118,15 +140,29 @@ type ServerContext<B = unknown> = {
   empresaScope: () => Promise<EmpresaScope>
   requireEmpresa: (empresaId: number) => Promise<void>
   empresas: () => Promise<GiaEmpresa[]>
+  empresasDoModulo: () => Promise<number[]>
+  empresasDaRede: () => Promise<GiaEmpresa[]>
+  organizacoesDaRede: () => Promise<string[]>
+  requireEmpresas: (empresaIds: number[], opcoes?: OpcoesDeOperacao) => Promise<GiaEmpresa[]>
   callModule: <R = unknown>(moduleId: string, handler: string, body?: unknown) => Promise<R>
   perfilUsuario: () => Promise<GiaPerfilUsuario>
   legacyUserId: () => Promise<string | null>
+  usuariosComPermissao: (
+    chave: string,
+    filtro?: GiaFiltroUsuarios
+  ) => Promise<GiaUsuarioComPermissao[]>
+  requireUsuarioElegivel: (
+    usuarioId: string,
+    criterio: GiaFiltroUsuarios & { permissao: string }
+  ) => Promise<GiaUsuarioComPermissao>
   operacoes: () => Promise<GiaOperacao[]>
   requireOperacao: (ref: string, opcoes?: OpcoesDeOperacao) => Promise<GiaOperacao>
+  requireOperacoes: (refs: string[], opcoes?: OpcoesDeOperacao) => Promise<GiaOperacao[]>
   definirTipoEc: (ec: string, tipo: GiaEc['tipo']) => Promise<GiaEcAlterado>
   armazens: () => Promise<GiaArmazem[]>
   requireArmazem: (armazemId: number) => Promise<GiaArmazem>
   requireDestino: (localEstoqueId: number) => Promise<GiaArmazem>
+  anexos: GiaAnexos
 }
 /**
  * Modo da checagem de loja.
@@ -188,14 +224,20 @@ type __GiaCacheRow = {
   effective_permissions?: string[]
   empresa_ids?: number[]
   escopo_todas?: boolean
+  // Organizações em que a pessoa tem escopo total DECLARADO (0802). `escopo_todas` é o materializado.
+  escopo_total_organizacoes?: string[]
 }
 async function __giaCacheRow(userId: string): Promise<__GiaCacheRow> {
   const key = env('SUPABASE_SERVICE_ROLE_KEY')
-  const res = await fetch(
+  const url =
     `${env('SUPABASE_URL')}/rest/v1/user_permissions_cache?usuario_id=eq.${userId}` +
-      `&select=effective_permissions,empresa_ids,escopo_todas`,
-    { headers: { apikey: key, Authorization: `Bearer ${key}` } }
-  )
+    `&select=effective_permissions,empresa_ids,escopo_todas`
+  const init = { headers: { apikey: key, Authorization: `Bearer ${key}` } }
+  // Com a coluna da 0802. Banco anterior a ela responde 400 (coluna inexistente): pede de novo sem a
+  // coluna, e o escopo fica como era antes (só `escopo_todas`). Assim uma função empacotada com este
+  // runtime não quebra num ambiente que ainda não recebeu a migration.
+  let res = await fetch(url + ',escopo_total_organizacoes', init)
+  if (res.status === 400) res = await fetch(url, init)
   if (!res.ok) throw new HttpError(500, 'falha ao consultar permissões do usuário')
   const rows = (await res.json()) as __GiaCacheRow[]
   return rows[0] ?? {}
@@ -204,10 +246,15 @@ async function __giaCacheRow(userId: string): Promise<__GiaCacheRow> {
 // no PostgREST — sem ele a busca cai em `public` e devolve 404.
 // O ranking por área (gia.operacoes_rankings) vem no MESMO embed: sem linha =
 // não classificada (a chave fica de fora), `opcao_id` nulo = não se aplica.
-async function __giaOperacoes(scope: EmpresaScope): Promise<GiaOperacao[]> {
+async function __giaOperacoes(scope: EmpresaScope, orgs?: string[]): Promise<GiaOperacao[]> {
   if (!scope.all && scope.empresaIds.length === 0) return []
   const key = env('SUPABASE_SERVICE_ROLE_KEY')
   const filtro = scope.all ? '' : `&empresa_id=in.(${scope.empresaIds.join(',')})`
+  // Multi-organização (E7d): só as operações de empresas das organizações liberadas para o módulo.
+  // `!inner` faz o embed filtrar a linha-mãe; há uma FK só de operacoes para empresas.
+  const porOrg = orgs
+    ? `&empresas.organizacao_id=in.(${orgs.map((o) => encodeURIComponent(o)).join(',')})`
+    : ''
   const res = await fetch(
     `${env('SUPABASE_URL')}/rest/v1/operacoes?deleted_at=is.null` +
       `&select=operacao_id,operacao_ref,nome_operacao,tipo_operacao,empresa_id,ativo,` +
@@ -217,8 +264,8 @@ async function __giaOperacoes(scope: EmpresaScope): Promise<GiaOperacao[]> {
       // mesmo motivo das integrações da Empresa: o primeiro de cada tipo é o
       // `locRefs`, e a escolha não pode depender da ordem do PostgREST.
       `operacoes_integracoes(id,tipo,p_loc_ref,p_descricao,ativo,deleted_at),` +
-      `operacoes_planos(tipo,ativo,deleted_at)` +
-      `&operacoes_integracoes.order=id&operacoes_planos.order=tipo${filtro}`,
+      `operacoes_planos(tipo,ativo,deleted_at)${orgs ? ',empresas!inner(organizacao_id)' : ''}` +
+      `&operacoes_integracoes.order=id&operacoes_planos.order=tipo${filtro}${porOrg}`,
     { headers: { apikey: key, Authorization: `Bearer ${key}`, 'Accept-Profile': 'gia' } }
   )
   if (!res.ok) throw new HttpError(500, 'falha ao consultar as operações do usuário')
@@ -290,6 +337,42 @@ function __giaTexto(v: string | null | undefined): string | null {
   const t = (v ?? '').trim()
   return t ? t : null
 }
+/** Inteiro não negativo escrito só com dígitos (o `miNum` e o número do RVC), ou `null`. */
+function __giaInteiro(v: string): number | null {
+  const t = v.trim()
+  if (!t) return null
+  for (const c of t) if (c < '0' || c > '9') return null
+  const n = Number(t)
+  return Number.isSafeInteger(n) ? n : null
+}
+/**
+ * Configuração de couvert (alpha.72): as colunas do legado, interpretadas como o
+ * `FillCdsRvcFromString` do legado — trim em cada parte, item vazio ou não
+ * numérico descartado. RVC é `Nome=número`, às vezes com espaço depois da vírgula.
+ */
+function __giaCouvert(
+  progr: string | null | undefined,
+  buffet: string | null | undefined,
+  rvc: string | null | undefined
+): GiaCouvert {
+  const numeros = (v: string | null | undefined): number[] => {
+    const saida: number[] = []
+    for (const parte of (v ?? '').split(',')) {
+      const n = __giaInteiro(parte)
+      if (n !== null) saida.push(n)
+    }
+    return saida
+  }
+  const rvcs: { nome: string; numero: number }[] = []
+  for (const parte of (rvc ?? '').split(',')) {
+    const i = parte.indexOf('=')
+    if (i < 0) continue
+    const nome = parte.slice(0, i).trim()
+    const numero = __giaInteiro(parte.slice(i + 1))
+    if (nome && numero !== null) rvcs.push({ nome, numero })
+  }
+  return { programacao: numeros(progr), buffet: numeros(buffet), rvcs }
+}
 /** `numeric` chega como texto pelo PostgREST; só vale com as duas, finitas e fora de 0,0. */
 function __giaCoordenadas(
   lat: number | string | null,
@@ -305,16 +388,21 @@ function __giaCoordenadas(
 // ── Empresas no escopo (gia.empresas + gia.empresas_integracoes + gia.empresas_ecs)
 // O embed `empresas_integracoes(...)` resolve o de-para de plataforma na MESMA
 // ida ao PostgREST — o FK empresa_id já existe, então não é join manual.
-async function __giaEmpresas(scope: EmpresaScope): Promise<GiaEmpresa[]> {
+async function __giaEmpresas(scope: EmpresaScope, orgs?: string[]): Promise<GiaEmpresa[]> {
   if (!scope.all && scope.empresaIds.length === 0) return []
   const key = env('SUPABASE_SERVICE_ROLE_KEY')
-  const filtro = scope.all ? '' : `&empresa_id=in.(${scope.empresaIds.join(',')})`
+  const filtro =
+    (scope.all ? '' : `&empresa_id=in.(${scope.empresaIds.join(',')})`) +
+    // Multi-organização (E7d): só as empresas das organizações liberadas para o módulo.
+    (orgs ? `&organizacao_id=in.(${orgs.map((o) => encodeURIComponent(o)).join(',')})` : '')
   const res = await fetch(
     `${env('SUPABASE_URL')}/rest/v1/empresas?deleted_at=is.null` +
-      `&select=empresa_id,cnpj,tipo_registro,razao_social,nome_fantasia,icms_vinho,ativo,` +
+      `&select=empresa_id,cnpj,tipo_registro,organizacao_id,razao_social,nome_fantasia,icms_vinho,ativo,` +
       // alpha.71: endereço, coordenadas, regiões, matriz e Tabela Oficial.
       `logradouro,numero,complemento,bairro,cep,cidade,estado,tipo_localizacao,` +
       `latitude,longitude,regiao,regiao_cb,is_matriz,empresa_matriz_id,tabela,tab_vasto,tab_pizza,` +
+      // alpha.72: configuração de couvert (códigos PDV e RVCs).
+      `couv_progr,couv_buffet,couv_rvc,` +
       `empresas_integracoes(id,tipo,locref,ativo,deleted_at),` +
       // `dados_cielo` fica de fora de propósito: é o cadastro da adquirente, não
       // a identidade do EC.
@@ -353,6 +441,10 @@ async function __giaEmpresas(scope: EmpresaScope): Promise<GiaEmpresa[]> {
     tabela: string | null
     tab_vasto: string | null
     tab_pizza: string | null
+    organizacao_id?: string | null
+    couv_progr?: string | null
+    couv_buffet?: string | null
+    couv_rvc?: string | null
     empresas_integracoes?: Array<{
       id: number
       tipo: string
@@ -387,6 +479,8 @@ async function __giaEmpresas(scope: EmpresaScope): Promise<GiaEmpresa[]> {
       // A coluna é NOT NULL com padrão 'empresa' (0334); o padrão aqui só
       // cobre banco anterior a ela, onde tudo era empresa.
       tipoRegistro: e.tipo_registro === 'propriedade' ? 'propriedade' : 'empresa',
+      // Multi-organização (0780): GCB, CJL… O padrão cobre banco anterior à coluna.
+      organizacao: e.organizacao_id || 'GCB',
       icmsVinho: e.icms_vinho ?? 0,
       ativo: e.ativo,
       locRefs,
@@ -413,6 +507,7 @@ async function __giaEmpresas(scope: EmpresaScope): Promise<GiaEmpresa[]> {
         vasto: __giaTexto(e.tab_vasto),
         pizza: __giaTexto(e.tab_pizza),
       },
+      couvert: __giaCouvert(e.couv_progr, e.couv_buffet, e.couv_rvc),
     }
   })
 }
@@ -530,22 +625,46 @@ async function __giaGerarTexto(input: GiaTextoInput, req: Request): Promise<GiaT
 // handler escolha: é o que impede um módulo de pedir a credencial de outro. O
 // BFF ainda checa se a integração autoriza esse módulo.
 const __giaCredCache = new Map<string, { valor: GiaCredencial; expiraEm: number }>()
+// Pedidos em andamento, pela mesma chave do cache: chamadas paralelas da mesma credencial (o Dashboard
+// Simphony pede de 5 a 6 por tela) viram um pedido só ao BFF.
+const __giaCredEmAndamento = new Map<string, Promise<GiaCredencial>>()
 async function __giaCredencial(
   integracao: string,
-  opts: { escopo?: string } | undefined,
+  opts: { escopo?: string; empresaId?: number } | undefined,
   req: Request
 ): Promise<GiaCredencial> {
   const escopo = (opts?.escopo ?? '').trim()
-  const chave = `${integracao}|${escopo}`
+  // Multi-organização (E2f): com `empresaId`, o BFF entrega a credencial da ORGANIZAÇÃO da empresa
+  // (depois de conferir que ela está no escopo de quem pede e liberada para o módulo). Sem ela, a da
+  // GCB — o comportamento de sempre.
+  const empresaId =
+    opts?.empresaId != null && Number.isInteger(Number(opts.empresaId)) ? Number(opts.empresaId) : null
+  const auth = req.headers.get('authorization') ?? req.headers.get('Authorization')
+  // O cache vale para a instância inteira, ou seja, para outros usuários. Por empresa, a conferência
+  // de escopo é do BFF e é por usuário: a chave leva quem pediu, senão o próximo usuário levaria o
+  // token sem passar pela conferência.
+  const chave =
+    empresaId == null
+      ? `${integracao}|${escopo}`
+      : `${integracao}|${escopo}|${empresaId}|${auth ?? ''}`
   // Margem de 60s: o token não pode vencer no meio da chamada que ele autoriza.
   const cacheado = __giaCredCache.get(chave)
   if (cacheado && cacheado.expiraEm > Date.now() + 60_000) return cacheado.valor
+  const emAndamento = __giaCredEmAndamento.get(chave)
+  if (emAndamento) return emAndamento
+  const pedido = __giaPedirCredencial()
+  __giaCredEmAndamento.set(chave, pedido)
+  try {
+    return await pedido
+  } finally {
+    __giaCredEmAndamento.delete(chave)
+  }
 
+  async function __giaPedirCredencial(): Promise<GiaCredencial> {
   const base = envOptional('BFF_URL')
   if (!base) {
     throw new HttpError(503, 'credencial de integração indisponível (BFF_URL não configurada)')
   }
-  const auth = req.headers.get('authorization') ?? req.headers.get('Authorization')
   if (!auth) throw new HttpError(401, 'requisição sem Authorization')
 
   let res: Response
@@ -555,7 +674,11 @@ async function __giaCredencial(
       {
         method: 'POST',
         headers: { Authorization: auth, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ modulo: __MODULE_ID, escopo }),
+        body: JSON.stringify({
+          modulo: __MODULE_ID,
+          escopo,
+          ...(empresaId != null ? { empresa_id: empresaId } : {}),
+        }),
       }
     )
   } catch (e) {
@@ -603,8 +726,14 @@ async function __giaCredencial(
   // Chave de API não vence (`expires_at` nulo): guarda por 5 minutos, para que
   // uma chave trocada no hub chegue aos módulos sem reiniciar a função.
   const expiraEm = d.expires_at ? Date.parse(d.expires_at) : Date.now() + 5 * 60_000
+  // Com empresa, a chave leva o JWT de quem pediu: o mapa cresce a cada sessão. Poda os vencidos.
+  if (__giaCredCache.size > 500) {
+    const agora = Date.now()
+    for (const [k, v] of __giaCredCache) if (v.expiraEm <= agora) __giaCredCache.delete(k)
+  }
   __giaCredCache.set(chave, { valor, expiraEm })
   return valor
+  }
 }
 async function __giaEnviarEmail(
   input: GiaEmailInput,
@@ -752,7 +881,13 @@ async function __giaArmazens(userId: string): Promise<GiaArmazem[]> {
 // O `user()` sai do JWT e não tem nome nem o id legado. Uma ida ao PostgREST,
 // memoizada por request pelo __giaBuildContext.
 async function __giaPerfilUsuario(user: GiaUser): Promise<GiaPerfilUsuario> {
-  const vazio = { id: user.id, email: user.email, nome: null, legacyUserId: null }
+  const vazio: GiaPerfilUsuario = {
+    id: user.id,
+    email: user.email,
+    nome: null,
+    legacyUserId: null,
+    tipo: 'cliente',
+  }
   const key = env('SUPABASE_SERVICE_ROLE_KEY')
   let res: Response
   try {
@@ -779,7 +914,139 @@ async function __giaPerfilUsuario(user: GiaUser): Promise<GiaPerfilUsuario> {
     email: user.email,
     nome: r.nome ? [r.nome, r.sobrenome].filter(Boolean).join(' ') : null,
     legacyUserId: typeof legado === 'string' && legado ? legado : null,
+    // Mesma leitura da tela de Usuários: só `tecnico` é técnico; ausente = cliente.
+    tipo: r.atributos?.['tipo'] === 'tecnico' ? 'tecnico' : 'cliente',
   }
+}
+// ── Quem tem uma permissão (alpha.73) ───────────────────────────────────────
+// RPC `usuarios_elegiveis` (migration 0733), só para o service_role: o
+// solicitante é o usuário já verificado no JWT, e o banco aplica as mesmas
+// guardas da tela (chave consultável, quem pergunta participa do módulo, a
+// empresa/loja está no escopo dele). Recusa do banco vira 403/400 com a
+// mensagem dele; nunca lista vazia silenciosa.
+async function __giaUsuariosElegiveis(
+  solicitante: string,
+  chave: string,
+  filtro: GiaFiltroUsuarios | undefined,
+  usuarioId: string | null
+): Promise<GiaUsuarioComPermissao[]> {
+  const key = env('SUPABASE_SERVICE_ROLE_KEY')
+  let res: Response
+  try {
+    res = await fetch(`${env('SUPABASE_URL')}/rest/v1/rpc/usuarios_elegiveis`, {
+      method: 'POST',
+      headers: {
+        apikey: key,
+        Authorization: `Bearer ${key}`,
+        'Content-Type': 'application/json',
+        'Content-Profile': 'public',
+      },
+      body: JSON.stringify({
+        p_solicitante: solicitante,
+        p_chave: chave,
+        p_tipo: filtro?.tipo ?? null,
+        p_empresa_id: filtro?.empresaId ?? null,
+        p_operacao_ref: filtro?.operacaoRef?.trim() || null,
+        p_usuario_id: usuarioId,
+      }),
+    })
+  } catch (e) {
+    throw new HttpError(502, `cadastro de usuários indisponível (${String(e)})`)
+  }
+  if (!res.ok) {
+    const erro = (await res.json().catch(() => ({}))) as { code?: string; message?: string }
+    const msg = String(erro.message ?? '').replace(/^usuarios_elegiveis: /, '')
+    if (erro.code === '42501') throw new HttpError(403, msg || 'consulta não autorizada')
+    if (erro.code === '22023') throw new HttpError(400, msg || 'parâmetro inválido')
+    throw new HttpError(500, 'falha ao consultar quem tem a permissão')
+  }
+  const rows = (await res.json()) as Array<{
+    id: string
+    nome: string | null
+    email: string | null
+    tipo: string | null
+  }>
+  return rows.map((r) => ({
+    id: r.id,
+    nome: r.nome ?? null,
+    email: r.email ?? null,
+    tipo: r.tipo === 'tecnico' ? 'tecnico' : 'cliente',
+  }))
+}
+// Multi-organização (E5): chave de rede por organização. A MESMA regra de `@gia-cb/sdk/permissions`
+// (`rede.ts`), repetida aqui porque o runtime é gerado auto-contido. `<modulo>.ler-rede` é a rede
+// geral (todas as organizações); `<modulo>.ler-rede-gcb`, só o Coco Bambu; `-cjl`, só a Cajú Limão.
+function __giaEhChaveDeRede(chave: string): boolean {
+  return chave.includes('.') && chave.endsWith('-rede')
+}
+function __giaEhCodigoDeOrganizacao(sufixo: string): boolean {
+  return (
+    sufixo.length >= 2 &&
+    sufixo.length <= 10 &&
+    [...sufixo].every((c) => (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9'))
+  )
+}
+/** Tem a permissão? Para chave de rede, vale a geral ou qualquer variante `<chave>-<org>`. */
+function __giaTemPermissao(perms: string[], chave: string): boolean {
+  if (perms.includes(chave)) return true
+  if (!__giaEhChaveDeRede(chave)) return false
+  const prefixo = chave + '-'
+  return perms.some((p) => p.startsWith(prefixo) && __giaEhCodigoDeOrganizacao(p.slice(prefixo.length)))
+}
+/**
+ * Organizações que a pessoa alcança SÓ por variantes da chave de rede. `null` = tem a chave geral
+ * (todas as organizações, sem filtro — o comportamento de antes da multi-organização).
+ */
+function __giaOrganizacoesDasVariantes(perms: string[], chave: string): string[] | null {
+  if (perms.includes(chave)) return null
+  const prefixo = chave + '-'
+  return perms
+    .filter((p) => p.startsWith(prefixo) && __giaEhCodigoDeOrganizacao(p.slice(prefixo.length)))
+    .map((p) => p.slice(prefixo.length).toUpperCase())
+}
+// ── Organizações liberadas para ESTE módulo (multi-organização, E7d; gia.modulo_organizacoes, 0792).
+// A GCB vale sempre; cada linha libera outra organização para o módulo. Enquanto o módulo não for
+// liberado para o CJL, ctx.empresas()/operacoes() e requireEmpresa/requireOperacao não entregam
+// nada do CJL — nem a quem tem as duas organizações no escopo. Sem a tabela (migration ainda não
+// aplicada) ou com erro, só a GCB: é o que todo mundo enxerga hoje.
+async function __giaOrganizacoesDoModulo(): Promise<string[]> {
+  const key = env('SUPABASE_SERVICE_ROLE_KEY')
+  try {
+    const res = await fetch(
+      `${env('SUPABASE_URL')}/rest/v1/modulo_organizacoes?select=organizacao_id` +
+        `&module_id=eq.${encodeURIComponent(__MODULE_ID)}`,
+      { headers: { apikey: key, Authorization: `Bearer ${key}`, 'Accept-Profile': 'gia' } }
+    )
+    if (!res.ok) return ['GCB']
+    const rows = (await res.json()) as Array<{ organizacao_id: string }>
+    const outras = rows
+      .map((r) => String(r.organizacao_id ?? '').trim().toLowerCase())
+      .filter(__giaEhCodigoDeOrganizacao)
+      .map((o) => o.toUpperCase())
+    return [...new Set(['GCB', ...outras])]
+  } catch {
+    return ['GCB']
+  }
+}
+/** O escopo total declarado cobre todas as organizações do módulo? (mesma regra do SDK, F1.4) */
+function __giaEscopoTotalCobre(totalOrgs: string[], orgsDoModulo: string[]): boolean {
+  if (orgsDoModulo.length === 0) return false
+  const total = new Set(totalOrgs.map((o) => String(o).toUpperCase()))
+  return orgsDoModulo.every((o) => total.has(String(o).toUpperCase()))
+}
+/** Empresas das organizações informadas (gia.empresas.organizacao_id, 0780). */
+async function __giaEmpresasDasOrganizacoes(orgs: string[]): Promise<Set<number>> {
+  if (orgs.length === 0) return new Set()
+  const key = env('SUPABASE_SERVICE_ROLE_KEY')
+  const res = await fetch(
+    env('SUPABASE_URL') +
+      '/rest/v1/empresas?select=empresa_id&organizacao_id=in.(' +
+      orgs.map((o) => encodeURIComponent(o)).join(',') +
+      ')',
+    { headers: { apikey: key, Authorization: 'Bearer ' + key, 'Accept-Profile': 'gia' } }
+  )
+  if (!res.ok) throw new HttpError(500, 'falha ao consultar as empresas da rede')
+  return new Set(((await res.json()) as Array<{ empresa_id: number }>).map((e) => e.empresa_id))
 }
 function __giaNormRef(ref: unknown): string {
   return String(ref ?? '').trim().toLowerCase()
@@ -787,14 +1054,68 @@ function __giaNormRef(ref: unknown): string {
 function __giaBuildContext(body: unknown, req: Request, user: GiaUser): ServerContext<unknown> {
   let row: Promise<__GiaCacheRow> | null = null
   const cache = () => (row ??= __giaCacheRow(user.id))
+  // Chave de rede responde pela família (geral ou por organização) — ver __giaTemPermissao.
   const hasPermission = (permission: string) =>
-    cache().then((r) => (r.effective_permissions ?? []).includes(permission))
+    cache().then((r) => __giaTemPermissao(r.effective_permissions ?? [], permission))
+  // Multi-organização (E7d): uma consulta por requisição, só quando alguém pede empresa ou loja.
+  let orgsDoModulo: Promise<string[]> | null = null
+  const organizacoesDoModulo = () => (orgsDoModulo ??= __giaOrganizacoesDoModulo())
+  // `all` = escopo total em TODAS as organizações liberadas para o módulo (correções antes do cadastro
+  // do Cajú, F1.5). O `escopo_todas` do cache é materializado (0790): quem tem escopo total só no Coco
+  // Bambu, com empresa de outra organização cadastrada, recebe a lista das empresas do Coco Bambu. A
+  // lista segue valendo; o `all` volta a ser o escopo total no Coco Bambu nos módulos só dele, que é o
+  // que os handlers usam como porta ("todas as lojas"). Com escopo materializado, as organizações do
+  // módulo já são lidas por requisição (a mesma consulta da trava).
+  let escopoP: Promise<EmpresaScope> | null = null
   const empresaScope = () =>
-    cache().then((r) => ({ all: !!r.escopo_todas, empresaIds: r.empresa_ids ?? [] }))
+    (escopoP ??= cache().then(async (r) => {
+      const empresaIds = r.empresa_ids ?? []
+      if (r.escopo_todas) return { all: true, empresaIds }
+      const total = r.escopo_total_organizacoes ?? []
+      if (total.length === 0) return { all: false, empresaIds }
+      return { all: __giaEscopoTotalCobre(total, await organizacoesDoModulo()), empresaIds }
+    }))
+  // Empresas das organizações liberadas para o módulo: uma consulta por requisição. O requireEmpresa é
+  // chamado por loja, às vezes em paralelo (o Dashboard do Plano de Adega confere ~100 de uma vez).
+  let empresasLiberadasP: Promise<Set<number>> | null = null
+  const empresasLiberadas = () =>
+    (empresasLiberadasP ??= organizacoesDoModulo().then((o) => __giaEmpresasDasOrganizacoes(o)))
   let ops: Promise<GiaOperacao[]> | null = null
-  const operacoes = () => (ops ??= empresaScope().then(__giaOperacoes))
+  const operacoes = () =>
+    (ops ??= Promise.all([empresaScope(), organizacoesDoModulo()]).then(([s, o]) =>
+      __giaOperacoes(s, o)
+    ))
   let emps: Promise<GiaEmpresa[]> | null = null
-  const empresas = () => (emps ??= empresaScope().then(__giaEmpresas))
+  const empresas = () =>
+    (emps ??= Promise.all([empresaScope(), organizacoesDoModulo()]).then(([s, o]) =>
+      __giaEmpresas(s, o)
+    ))
+  // ── A REDE que a chave `<módulo>.ler-rede` da pessoa alcança (alpha.78) ─────────────────────
+  // Organizações = as liberadas ao módulo ∩ as que a chave alcança: a geral, todas; `-gcb`/`-cjl`,
+  // só a dela. Sem a chave, nenhuma. É o recorte certo para o caminho de leitura da rede — o
+  // `empresasDoModulo()` ignora a chave, e quem tem só a rede do Coco Bambu veria o Cajú por ele.
+  let orgsDaRedeP: Promise<string[]> | null = null
+  const organizacoesDaRede = () =>
+    (orgsDaRedeP ??= (async () => {
+      const perms = (await cache()).effective_permissions ?? []
+      const chave = `${__MODULE_ID}.ler-rede`
+      if (!__giaTemPermissao(perms, chave)) return []
+      const doModulo = await organizacoesDoModulo()
+      const variantes = __giaOrganizacoesDasVariantes(perms, chave)
+      return variantes === null ? doModulo : doModulo.filter((o) => variantes.includes(o))
+    })())
+  let empsDaRede: Promise<GiaEmpresa[]> | null = null
+  const empresasDaRede = () =>
+    (empsDaRede ??= organizacoesDaRede().then((o) =>
+      o.length === 0 ? [] : __giaEmpresas({ all: true, empresaIds: [] }, o)
+    ))
+  let opsDaRede: Promise<GiaOperacao[]> | null = null
+  const operacoesDaRede = () =>
+    (opsDaRede ??= organizacoesDaRede().then((o) =>
+      o.length === 0 ? [] : __giaOperacoes({ all: true, empresaIds: [] }, o)
+    ))
+  // Teto de uma conferência em lote: a rede inteira cabe com folga; mais que isso é pedido abusivo.
+  const __GIA_LOTE_MAX = 2000
   const definirTipoEc = async (ec: string, tipo: GiaEc['tipo']) => {
     const r = await __giaDefinirTipoEc(ec, tipo, req)
     // A lista memoizada ficou velha: a próxima leitura busca de novo.
@@ -822,11 +1143,29 @@ function __giaBuildContext(body: unknown, req: Request, user: GiaUser): ServerCo
   let perfil: Promise<GiaPerfilUsuario> | null = null
   const perfilUsuario = () => (perfil ??= __giaPerfilUsuario(user))
   const legacyUserId = () => perfilUsuario().then((p) => p.legacyUserId)
+  const usuariosComPermissao = (chave: string, filtro?: GiaFiltroUsuarios) =>
+    __giaUsuariosElegiveis(user.id, chave, filtro, null)
+  const requireUsuarioElegivel = async (
+    usuarioId: string,
+    criterio: GiaFiltroUsuarios & { permissao: string }
+  ) => {
+    const id = String(usuarioId ?? '').trim()
+    // Id que não é UUID nem chega ao banco (o cast falharia com 500).
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+      throw new HttpError(422, `usuário "${usuarioId}" não é elegível para ${criterio.permissao}`)
+    }
+    const { permissao, ...filtro } = criterio
+    const [achado] = await __giaUsuariosElegiveis(user.id, permissao, filtro, id)
+    // Uma mensagem só para inativo, sem a chave, de outro tipo e fora da loja:
+    // a tela já mostrou quem é elegível; o servidor só confirma.
+    if (!achado) throw new HttpError(422, `usuário "${usuarioId}" não é elegível para ${permissao}`)
+    return achado
+  }
   return {
     body,
     headers: req.headers,
     enviarEmail: (input: GiaEmailInput) => __giaEnviarEmail(input, req),
-    credencial: (integracao: string, opts?: { escopo?: string }) =>
+    credencial: (integracao: string, opts?: { escopo?: string; empresaId?: number }) =>
       __giaCredencial(integracao, opts, req),
     gerarTexto: (input: GiaTextoInput) => __giaGerarTexto(input, req),
     empresas,
@@ -834,10 +1173,13 @@ function __giaBuildContext(body: unknown, req: Request, user: GiaUser): ServerCo
     armazens,
     requireArmazem,
     requireDestino,
+    anexos: __giaAnexosDoUsuario(user),
     callModule: <R>(moduleId: string, handler: string, b?: unknown) =>
       __giaCallModule(moduleId, handler, b, req) as Promise<R>,
     perfilUsuario,
     legacyUserId,
+    usuariosComPermissao,
+    requireUsuarioElegivel,
     user: () => Promise.resolve(user),
     hasPermission,
     requirePermission: async (permission: string) => {
@@ -847,13 +1189,68 @@ function __giaBuildContext(body: unknown, req: Request, user: GiaUser): ServerCo
       return user
     },
     empresaScope,
+    // Ids das empresas (e propriedades) das organizações liberadas a este módulo, SEM olhar o escopo da
+    // pessoa (multi-organização; correções antes do cadastro do Cajú, F2.4). Para recortar pela rede do
+    // módulo o que vem de fora do escopo: a visão da rede (`ler-rede`) e cópias externas do cadastro.
+    // Mesma consulta da trava do `requireEmpresa`, uma vez por requisição.
+    empresasDoModulo: async () => [...(await empresasLiberadas())],
+    empresasDaRede,
+    organizacoesDaRede,
+    // Confere uma LISTA de empresas numa ida só (alpha.78): 403 se alguma estiver fora. No modo de
+    // leitura, vale o escopo da pessoa ou a rede que a chave `<módulo>.ler-rede` alcança.
+    requireEmpresas: async (empresaIds: number[], opcoes?: OpcoesDeOperacao) => {
+      const ids = [...new Set((Array.isArray(empresaIds) ? empresaIds : []).map(Number))]
+      if (ids.some((id) => !Number.isSafeInteger(id) || id <= 0)) {
+        throw new HttpError(400, 'empresa inválida na lista')
+      }
+      if (ids.length > __GIA_LOTE_MAX) throw new HttpError(400, 'empresas demais na lista')
+      const doEscopo = new Map((await empresas()).map((e) => [e.id, e]))
+      const faltam = ids.filter((id) => !doEscopo.has(id))
+      const daRede =
+        faltam.length > 0 &&
+        opcoes?.modo === 'leitura' &&
+        (await hasPermission(`${__MODULE_ID}.ler-rede`))
+          ? new Map((await empresasDaRede()).map((e) => [e.id, e]))
+          : new Map<number, GiaEmpresa>()
+      return ids.map((id) => {
+        const e = doEscopo.get(id) ?? daRede.get(id)
+        if (!e) throw new HttpError(403, 'empresa fora do seu escopo de acesso')
+        return e
+      })
+    },
     requireEmpresa: async (empresaId: number) => {
       const s = await empresaScope()
       if (!s.all && !s.empresaIds.includes(empresaId)) {
         throw new HttpError(403, 'empresa fora do seu escopo de acesso')
       }
+      // Multi-organização (E7d): empresa de organização não liberada para este módulo responde igual
+      // a empresa fora do escopo — quem sonda não descobre que ela existe.
+      const liberadas = await empresasLiberadas()
+      if (!liberadas.has(Number(empresaId))) {
+        throw new HttpError(403, 'empresa fora do seu escopo de acesso')
+      }
     },
     operacoes,
+    // Confere uma LISTA de lojas numa ida só (alpha.78): 403 se alguma estiver fora. Mesma regra do
+    // requireOperacao, com uma consulta para a lista inteira em vez de uma por loja.
+    requireOperacoes: async (refs: string[], opcoes?: OpcoesDeOperacao) => {
+      const lista = [...new Set((Array.isArray(refs) ? refs : []).map(__giaNormRef))]
+      if (lista.some((r) => !r)) throw new HttpError(400, 'loja não informada')
+      if (lista.length > __GIA_LOTE_MAX) throw new HttpError(400, 'lojas demais na lista')
+      const doEscopo = new Map((await operacoes()).map((o) => [__giaNormRef(o.ref), o]))
+      const faltam = lista.filter((r) => !doEscopo.has(r))
+      const daRede =
+        faltam.length > 0 &&
+        opcoes?.modo === 'leitura' &&
+        (await hasPermission(`${__MODULE_ID}.ler-rede`))
+          ? new Map((await operacoesDaRede()).map((o) => [__giaNormRef(o.ref), o]))
+          : new Map<string, GiaOperacao>()
+      return lista.map((r) => {
+        const o = doEscopo.get(r) ?? daRede.get(r)
+        if (!o) throw new HttpError(403, `loja "${r}" fora do seu escopo de acesso`)
+        return o
+      })
+    },
     requireOperacao: async (ref: string, opcoes?: OpcoesDeOperacao) => {
       const alvo = __giaNormRef(ref)
       if (!alvo) throw new HttpError(400, 'loja não informada')
@@ -868,8 +1265,12 @@ function __giaBuildContext(body: unknown, req: Request, user: GiaUser): ServerCo
       // mensagem. Um erro próprio ("você não tem ler-rede") contaria a quem
       // sonda que existe um modo mais amplo e quem o tem.
       if (opcoes?.modo === 'leitura' && (await hasPermission(`${__MODULE_ID}.ler-rede`))) {
-        const todas = await __giaOperacoes({ all: true, empresaIds: [] })
-        const achada = todas.find((o) => __giaNormRef(o.ref) === alvo)
+        // Multi-organização (E5): a rede é a das organizações que a chave alcança (`.ler-rede-gcb`
+        // = só o Coco Bambu), dentro das liberadas ao módulo. Loja do PRÓPRIO escopo continua
+        // valendo mesmo fora dessa rede — o modo de leitura amplia, nunca restringe.
+        const achada =
+          (await operacoesDaRede()).find((o) => __giaNormRef(o.ref) === alvo) ??
+          (await operacoes()).find((o) => __giaNormRef(o.ref) === alvo)
         if (achada) return achada
         // Loja inexistente no portal responde igual a loja fora do escopo: quem
         // pode ler a rede não precisa saber quais refs existem e quais não.
@@ -882,6 +1283,685 @@ function __giaBuildContext(body: unknown, req: Request, user: GiaUser): ServerCo
     },
   }
 }
+
+// ─── Anexos: funções puras (detecção de tipo, PDF ativo, nome) ────────────
+type __GiaTipoAnexo = 'application/pdf' | 'image/jpeg' | 'image/png'
+
+/** Tipo REAL pelos primeiros bytes. Extensão e Content-Type do navegador não contam. */
+function __giaDetectarTipo(b: Uint8Array): __GiaTipoAnexo | null {
+  if (b.length >= 5 && b[0] === 0x25 && b[1] === 0x50 && b[2] === 0x44 && b[3] === 0x46 && b[4] === 0x2d) {
+    return 'application/pdf'
+  }
+  if (b.length >= 4 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'image/jpeg'
+  if (
+    b.length >= 8 &&
+    b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47 &&
+    b[4] === 0x0d && b[5] === 0x0a && b[6] === 0x1a && b[7] === 0x0a
+  ) {
+    return 'image/png'
+  }
+  return null
+}
+
+function __giaExtensaoDoTipo(t: __GiaTipoAnexo): string {
+  return t === 'application/pdf' ? 'pdf' : t === 'image/png' ? 'png' : 'jpg'
+}
+
+/** Bytes como texto latin1 (1 byte = 1 caractere), em blocos para não estourar a pilha. */
+function __giaLatin1(b: Uint8Array): string {
+  let s = ''
+  for (let i = 0; i < b.length; i += 0x8000) {
+    s += String.fromCharCode.apply(null, Array.from(b.subarray(i, i + 0x8000)))
+  }
+  return s
+}
+
+// Nomes de PDF que executam algo, carregam arquivo dentro ou mandam dados para fora.
+// Links (/URI) e formulário simples (/AcroForm) passam.
+const __GIA_PDF_ATIVO =
+  /\/(JavaScript|JS|Launch|EmbeddedFiles?|RichMedia|XFA|GoToE|SubmitForm|ImportData)(?![A-Za-z0-9])/
+
+/** O nome de PDF pode vir com escapes (#4A = J): normaliza antes de procurar. */
+function __giaPdfAtivoNoTexto(texto: string): boolean {
+  const normal = texto.replace(/#([0-9A-Fa-f]{2})/g, (_m: string, h: string) =>
+    String.fromCharCode(parseInt(h, 16))
+  )
+  return __GIA_PDF_ATIVO.test(normal)
+}
+
+async function __giaInflar(dados: Uint8Array, max: number): Promise<Uint8Array> {
+  const leitor = new Blob([dados]).stream().pipeThrough(new DecompressionStream('deflate')).getReader()
+  const partes: Uint8Array[] = []
+  let total = 0
+  for (;;) {
+    const { done, value } = await leitor.read()
+    if (done) break
+    total += value.length
+    if (total > max) {
+      await leitor.cancel()
+      throw new Error('conteúdo grande demais')
+    }
+    partes.push(value)
+  }
+  const saida = new Uint8Array(total)
+  let pos = 0
+  for (const p of partes) {
+    saida.set(p, pos)
+    pos += p.length
+  }
+  return saida
+}
+
+/**
+ * true quando o PDF tem conteúdo ativo OU quando não dá para conferir (cifrado,
+ * filtro desconhecido, estrutura quebrada). Na dúvida, recusa: o candidato
+ * consegue gerar o PDF de novo; o portal não consegue desfazer um arquivo ruim
+ * aberto na loja.
+ *
+ * Procura no texto cru e dentro dos "object streams" comprimidos (/ObjStm), que
+ * é onde um dicionário com /JS se esconde da busca simples.
+ */
+async function __giaPdfTemConteudoAtivo(b: Uint8Array): Promise<boolean> {
+  const texto = __giaLatin1(b)
+  if (__giaPdfAtivoNoTexto(texto)) return true
+  if (/\/Encrypt(?![A-Za-z0-9])/.test(texto)) return true
+  const re = /stream(\r\n|\n|\r)/g
+  let m: RegExpExecArray | null
+  let vistos = 0
+  let inflados = 0
+  while ((m = re.exec(texto))) {
+    if (++vistos > 5000) return true
+    // "endstream" também casa com "stream": não é início de dados.
+    if (m.index >= 3 && texto.slice(m.index - 3, m.index) === 'end') continue
+    const inicioObj = texto.lastIndexOf(' obj', m.index)
+    if (inicioObj < 0 || m.index - inicioObj > 8192) continue
+    const dict = texto.slice(inicioObj, m.index)
+    if (!/\/ObjStm(?![A-Za-z0-9])/.test(dict)) continue
+    const inicio = m.index + m[0].length
+    const fim = texto.indexOf('endstream', inicio)
+    if (fim < 0) return true
+    const filtros = dict.match(/\/(FlateDecode|Fl|ASCIIHexDecode|AHx|ASCII85Decode|A85|LZWDecode|LZW|RunLengthDecode|RL|CCITTFaxDecode|JBIG2Decode|DCTDecode|JPXDecode|Crypt)(?![A-Za-z0-9])/g) ?? []
+    if (filtros.length !== 1 || !/^\/(FlateDecode|Fl)$/.test(filtros[0]!)) return true
+    if (/\/DecodeParms(?![A-Za-z0-9])/.test(dict)) return true
+    // O fim dos dados: pelo /Length direto, ou tirando UM fim de linha antes do endstream.
+    const tam = /\/Length\s+(\d+)(?!\s+\d+\s+R)/.exec(dict)
+    let dados: Uint8Array
+    if (tam && inicio + Number(tam[1]) <= fim) {
+      dados = b.subarray(inicio, inicio + Number(tam[1]))
+    } else {
+      let corte = fim
+      if (texto[corte - 1] === '\n') corte--
+      if (texto[corte - 1] === '\r') corte--
+      dados = b.subarray(inicio, corte)
+    }
+    let aberto: Uint8Array
+    try {
+      aberto = await __giaInflar(dados, 20000000 - inflados)
+    } catch {
+      return true
+    }
+    inflados += aberto.length
+    if (__giaPdfAtivoNoTexto(__giaLatin1(aberto))) return true
+  }
+  return false
+}
+
+/** Nome do arquivo para MOSTRAR. Nunca vira caminho: o caminho é sorteado pelo banco. */
+function __giaLimparNomeDeArquivo(nome: unknown): string {
+  let s = typeof nome === 'string' ? nome : ''
+  s = s
+    .normalize('NFC')
+    // controle, e os de direção de texto que disfarçam extensão ("cv" + U+202E + "fdp.exe")
+    .replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, '')
+    .replace(/[\/\\:*?"<>|]/g, '_')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/^\.+/, '')
+  if (s.length > 120) {
+    const ext = /\.[A-Za-z0-9]{1,5}$/.exec(s)?.[0] ?? ''
+    s = s.slice(0, 120 - ext.length) + ext
+  }
+  return s || 'arquivo'
+}
+
+/** Nome do download: o nome limpo, com a extensão do tipo REAL. */
+function __giaNomeParaBaixar(nome: unknown, tipo: __GiaTipoAnexo): string {
+  const base = __giaLimparNomeDeArquivo(nome).replace(/\.[A-Za-z0-9]{1,5}$/, '').slice(0, 110)
+  return (base || 'arquivo') + '.' + __giaExtensaoDoTipo(tipo)
+}
+
+
+// ─── Rota pública: captcha, formulário com arquivo e anexos (alpha.74) ─────
+type GiaTipoDeAnexo = __GiaTipoAnexo
+type GiaArquivoRecebido = { campo: string; nome: string; tipo: GiaTipoDeAnexo; tamanho: number }
+type GiaFormularioRecebido = { campos: Record<string, string>; arquivos: GiaArquivoRecebido[] }
+type GiaCaptchaPublico = {
+  chavePublica: string | null
+  acao: string
+  exigir: (token?: unknown) => Promise<void>
+}
+type GiaAnexosPublicos = {
+  guardar: (arquivo: GiaArquivoRecebido) => Promise<string>
+  confirmar: (ids: string[]) => Promise<void>
+}
+type GiaAnexoInfo = { id: string; tipo: GiaTipoDeAnexo; tamanho: number; nome: string; criadoEm: string }
+type GiaAnexos = {
+  info: (ids: string[]) => Promise<GiaAnexoInfo[]>
+  urlDeLeitura: (
+    id: string,
+    opcoes?: { validadeSeg?: number; nome?: string }
+  ) => Promise<{ url: string; expiraEm: string }>
+  apagar: (id: string) => Promise<void>
+}
+
+class RecusaPublica extends Error {
+  readonly status: number
+  readonly motivo: string
+  constructor(status: number, motivo: string, mensagem: string) {
+    super(mensagem)
+    this.name = 'RecusaPublica'
+    this.status = status
+    this.motivo = motivo
+  }
+}
+
+// Mensagens que vão para um DESCONHECIDO: dizem o que fazer, nunca o porquê interno.
+const __GIA_RECUSAS: Record<string, [number, string]> = {
+  captcha: [403, 'Não conseguimos confirmar que o envio é de uma pessoa. Recarregue a página e tente de novo.'],
+  captcha_indisponivel: [503, 'A verificação de segurança está fora do ar agora. Tente de novo em alguns minutos.'],
+  anexos_nao_liberados: [403, 'O envio de arquivos não está disponível nesta página.'],
+  grande_demais: [413, 'O envio passou do tamanho permitido.'],
+  muitos_arquivos: [413, 'Arquivos demais neste envio.'],
+  tipo_nao_aceito: [415, 'Tipo de arquivo não aceito. Envie PDF, JPG ou PNG.'],
+  conteudo_ativo: [415, 'Este PDF tem script, arquivo embutido ou senha e não pode ser aceito. Salve de novo pela opção "Imprimir como PDF" e envie.'],
+  limite: [429, 'Muitos envios agora. Tente de novo mais tarde.'],
+  formato: [400, 'O envio chegou num formato inválido. Recarregue a página e tente de novo.'],
+}
+
+function __giaRecusa(motivo: string, detalhe?: string): RecusaPublica {
+  const [status, mensagem] = __GIA_RECUSAS[motivo] ?? [400, 'Envio recusado.']
+  return new RecusaPublica(status, motivo, detalhe ? mensagem + ' ' + detalhe : mensagem)
+}
+
+function __giaServico(): Record<string, string> {
+  const k = env('SUPABASE_SERVICE_ROLE_KEY')
+  return { apikey: k, Authorization: 'Bearer ' + k }
+}
+
+const __GIA_BUCKET_ANEXOS = 'anexos-publicos'
+const __GIA_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+// ── Captcha ────────────────────────────────────────────────────────────────
+
+/** A "ação" do widget: o id do módulo no formato que o Turnstile aceita (até 32). */
+function __giaCaptchaAcao(): string {
+  return __MODULE_ID.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32)
+}
+
+/**
+ * Confere o token com a Cloudflare. Recusa (nunca deixa passar) quando: não há
+ * segredo no ambiente, a Cloudflare não responde, o token é inválido, vencido ou
+ * repetido, foi emitido para OUTRA ação (outro módulo) ou para um host fora de
+ * TURNSTILE_HOSTNAMES (quando a lista existe).
+ */
+async function __giaCaptchaVerificar(token: unknown): Promise<void> {
+  const segredo = envOptional('TURNSTILE_SECRET_KEY')
+  if (!segredo) throw __giaRecusa('captcha_indisponivel')
+  if (typeof token !== 'string' || token.length < 10 || token.length > 2048) {
+    throw __giaRecusa('captcha')
+  }
+  const corpo = new URLSearchParams({ secret: segredo, response: token })
+  corpo.set('idempotency_key', crypto.randomUUID())
+  let r: Response
+  try {
+    r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST',
+      body: corpo,
+      signal: AbortSignal.timeout(8000),
+    })
+  } catch {
+    throw __giaRecusa('captcha_indisponivel')
+  }
+  if (!r.ok) throw __giaRecusa('captcha_indisponivel')
+  const d = (await r.json().catch(() => null)) as {
+    success?: boolean
+    action?: string
+    hostname?: string
+    'error-codes'?: string[]
+  } | null
+  if (!d) throw __giaRecusa('captcha_indisponivel')
+  if (d.success !== true) {
+    const codigos = d['error-codes'] ?? []
+    if (codigos.includes('internal-error')) throw __giaRecusa('captcha_indisponivel')
+    // Segredo errado no ambiente é problema NOSSO, não do visitante: fica no log.
+    if (codigos.some((c) => c.includes('secret'))) {
+      console.error('[' + __MODULE_ID + '] captcha: segredo recusado pela Cloudflare (' + codigos.join(',') + ')')
+      throw __giaRecusa('captcha_indisponivel')
+    }
+    throw __giaRecusa('captcha')
+  }
+  if (d.action !== __giaCaptchaAcao()) throw __giaRecusa('captcha')
+  const hosts = (envOptional('TURNSTILE_HOSTNAMES') ?? '')
+    .split(',')
+    .map((h) => h.trim().toLowerCase())
+    .filter(Boolean)
+  if (hosts.length > 0 && !hosts.includes(String(d.hostname ?? '').toLowerCase())) {
+    throw __giaRecusa('captcha')
+  }
+}
+
+// ── Configuração do módulo (decidida pelo PORTAL) ──────────────────────────
+
+type __GiaAnexosConfig = { max_bytes: number; max_arquivos: number; tipos: string[] }
+let __giaAnexosCfg: { valor: __GiaAnexosConfig | null; ate: number } | null = null
+
+/** A liberação do módulo, ou null se o portal não liberou. Guarda por 60 s. */
+async function __giaAnexosConfig(): Promise<__GiaAnexosConfig | null> {
+  if (__giaAnexosCfg && __giaAnexosCfg.ate > Date.now()) return __giaAnexosCfg.valor
+  const r = await fetch(
+    env('SUPABASE_URL') +
+      '/rest/v1/anexos_publicos_modulos?select=max_bytes,max_arquivos,tipos&ativo=is.true&modulo_id=eq.' +
+      encodeURIComponent(__MODULE_ID),
+    { headers: __giaServico(), signal: AbortSignal.timeout(10000) }
+  )
+  if (!r.ok) throw new Error('anexos: falha ao ler a liberação do módulo (HTTP ' + r.status + ')')
+  const linhas = (await r.json()) as __GiaAnexosConfig[]
+  const valor = linhas[0] ?? null
+  __giaAnexosCfg = { valor, ate: Date.now() + 60000 }
+  return valor
+}
+
+// ── Formulário com arquivo ─────────────────────────────────────────────────
+
+/** Estado de UMA requisição pública: captcha, bytes recebidos e ids guardados. */
+type __GiaEstadoPublico = {
+  rotaComAnexos: boolean
+  captchaOk: boolean
+  bytes: WeakMap<object, Uint8Array>
+  guardados: Set<string>
+}
+
+/** Lê o corpo com teto: recusa ANTES de ler tudo quando o tamanho já passa. */
+async function __giaLerCorpoComTeto(req: Request, max: number): Promise<Uint8Array> {
+  const declarado = Number(req.headers.get('content-length') ?? NaN)
+  if (Number.isFinite(declarado) && declarado > max) throw __giaRecusa('grande_demais')
+  if (!req.body) return new Uint8Array(0)
+  const leitor = req.body.getReader()
+  const partes: Uint8Array[] = []
+  let total = 0
+  for (;;) {
+    const { done, value } = await leitor.read()
+    if (done) break
+    total += value.length
+    if (total > max) {
+      await leitor.cancel().catch(() => {})
+      throw __giaRecusa('grande_demais')
+    }
+    partes.push(value)
+  }
+  const saida = new Uint8Array(total)
+  let pos = 0
+  for (const p of partes) {
+    saida.set(p, pos)
+    pos += p.length
+  }
+  return saida
+}
+
+async function __giaFormulario(req: Request, estado: __GiaEstadoPublico): Promise<GiaFormularioRecebido> {
+  const cfg = await __giaAnexosConfig()
+  if (!cfg) throw __giaRecusa('anexos_nao_liberados')
+  const ct = req.headers.get('content-type') ?? ''
+  if (!/^multipart\/form-data;\s*boundary=/i.test(ct)) throw __giaRecusa('formato')
+  const bruto = await __giaLerCorpoComTeto(req, cfg.max_arquivos * cfg.max_bytes + 1048576)
+  let fd: FormData
+  try {
+    fd = await new Response(bruto, { headers: { 'content-type': ct } }).formData()
+  } catch {
+    throw __giaRecusa('formato')
+  }
+  const mb = (cfg.max_bytes / 1048576).toLocaleString('pt-BR', { maximumFractionDigits: 1 })
+  const campos: Record<string, string> = {}
+  const arquivos: GiaArquivoRecebido[] = []
+  let nCampos = 0
+  let tamCampos = 0
+  for (const [campo, valor] of fd.entries()) {
+    if (campo.length > 100) throw __giaRecusa('formato')
+    if (typeof valor === 'string') {
+      if (++nCampos > 200) throw __giaRecusa('formato')
+      tamCampos += valor.length
+      if (tamCampos > 1048576) throw __giaRecusa('grande_demais')
+      campos[campo] = valor
+      continue
+    }
+    // <input type="file"> vazio chega como arquivo sem nome e sem conteúdo.
+    if (valor.size === 0 && !valor.name) continue
+    if (arquivos.length >= cfg.max_arquivos) {
+      throw __giaRecusa('muitos_arquivos', 'Envie no máximo ' + cfg.max_arquivos + '.')
+    }
+    if (valor.size === 0) throw __giaRecusa('tipo_nao_aceito')
+    if (valor.size > cfg.max_bytes) {
+      throw __giaRecusa('grande_demais', 'Cada arquivo pode ter até ' + mb + ' MB.')
+    }
+    const bytes = new Uint8Array(await valor.arrayBuffer())
+    const tipo = __giaDetectarTipo(bytes)
+    if (!tipo || !cfg.tipos.includes(tipo)) throw __giaRecusa('tipo_nao_aceito')
+    if (tipo === 'application/pdf' && (await __giaPdfTemConteudoAtivo(bytes))) {
+      throw __giaRecusa('conteudo_ativo')
+    }
+    // Congelado: o handler não troca o tipo nem o nome do que foi conferido.
+    // O nome já sai com a extensão do tipo REAL ("cv.pdf.hta" com bytes de JPEG
+    // vira "cv.pdf.jpg"): o módulo grava e mostra esse nome, e um download feito
+    // por ele — fora do link do portal — não pode levar uma extensão executável.
+    const arquivo: GiaArquivoRecebido = Object.freeze({
+      campo,
+      nome: __giaNomeParaBaixar(valor.name, tipo),
+      tipo,
+      tamanho: bytes.length,
+    })
+    estado.bytes.set(arquivo, bytes)
+    arquivos.push(arquivo)
+  }
+  return { campos, arquivos }
+}
+
+// ── Guardar e confirmar (rota pública) ─────────────────────────────────────
+
+async function __giaHex(buf: ArrayBuffer): Promise<string> {
+  return Array.from(new Uint8Array(buf))
+    .map((x) => x.toString(16).padStart(2, '0'))
+    .join('')
+}
+
+async function __giaAnexoGuardar(
+  arquivo: GiaArquivoRecebido,
+  estado: __GiaEstadoPublico,
+  ip: string | null
+): Promise<string> {
+  if (!estado.rotaComAnexos) {
+    throw new Error('ctx.anexos.guardar: a rota não declara "anexos: true" no config.public')
+  }
+  if (!estado.captchaOk) {
+    throw new Error('ctx.anexos.guardar: chame ctx.captcha.exigir(token) antes, nesta mesma requisição')
+  }
+  const bytes = arquivo && typeof arquivo === 'object' ? estado.bytes.get(arquivo) : undefined
+  if (!bytes) {
+    throw new Error('ctx.anexos.guardar: só aceita um arquivo devolvido por ctx.formulario() nesta requisição')
+  }
+  if (estado.guardados.size >= 20) throw __giaRecusa('muitos_arquivos')
+  const sha = await __giaHex(await crypto.subtle.digest('SHA-256', bytes))
+  const r = await fetch(env('SUPABASE_URL') + '/rest/v1/rpc/anexos_publicos_reservar', {
+    method: 'POST',
+    headers: { ...__giaServico(), 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      p_modulo: __MODULE_ID,
+      p_tipo: arquivo.tipo,
+      p_bytes: bytes.length,
+      p_sha256: sha,
+      p_nome: arquivo.nome,
+      p_ip: ip ? ip.slice(0, 64) : null,
+      p_extensao: __giaExtensaoDoTipo(arquivo.tipo),
+    }),
+    signal: AbortSignal.timeout(15000),
+  })
+  const texto = await r.text()
+  if (!r.ok) {
+    const m = texto.slice(0, 300)
+    if (/limite_(modulo|ip)/.test(m)) throw __giaRecusa('limite')
+    if (/anexos_nao_liberados/.test(m)) throw __giaRecusa('anexos_nao_liberados')
+    if (/tipo_nao_aceito/.test(m)) throw __giaRecusa('tipo_nao_aceito')
+    if (/grande_demais/.test(m)) throw __giaRecusa('grande_demais')
+    throw new Error('anexos: reserva recusada (HTTP ' + r.status + '): ' + m)
+  }
+  const linhas = JSON.parse(texto) as { id: string; caminho: string }[]
+  const linha = Array.isArray(linhas) ? linhas[0] : undefined
+  if (!linha || !__GIA_UUID.test(linha.id)) throw new Error('anexos: reserva sem retorno')
+
+  let falha: string | null = null
+  try {
+    const up = await fetch(
+      env('SUPABASE_URL') + '/storage/v1/object/' + __GIA_BUCKET_ANEXOS + '/' + linha.caminho,
+      {
+        method: 'POST',
+        headers: { ...__giaServico(), 'Content-Type': arquivo.tipo, 'x-upsert': 'false' },
+        body: bytes,
+        signal: AbortSignal.timeout(60000),
+      }
+    )
+    if (!up.ok) falha = 'HTTP ' + up.status + ' ' + (await up.text()).slice(0, 200)
+  } catch (e) {
+    falha = e instanceof Error ? e.message : String(e)
+  }
+  if (falha) {
+    // A reserva sem arquivo some; o arquivo, se chegou a gravar, a limpeza recolhe.
+    await fetch(
+      env('SUPABASE_URL') +
+        '/rest/v1/anexos_publicos?id=eq.' + linha.id + '&modulo_id=eq.' + encodeURIComponent(__MODULE_ID),
+      { method: 'DELETE', headers: __giaServico() }
+    ).catch(() => {})
+    throw new Error('anexos: falha ao gravar o arquivo (' + falha + ')')
+  }
+  estado.guardados.add(linha.id)
+  __giaAnexosLimpezaOportunista()
+  return linha.id
+}
+
+async function __giaAnexosConfirmar(ids: string[], estado: __GiaEstadoPublico): Promise<void> {
+  if (!Array.isArray(ids)) throw new Error('ctx.anexos.confirmar: passe a lista de ids')
+  const lista = [...new Set(ids)]
+  for (const id of lista) {
+    if (!estado.guardados.has(id)) {
+      throw new Error('ctx.anexos.confirmar: o id ' + String(id) + ' não foi guardado nesta requisição')
+    }
+  }
+  if (lista.length === 0) return
+  const r = await fetch(env('SUPABASE_URL') + '/rest/v1/rpc/anexos_publicos_confirmar', {
+    method: 'POST',
+    headers: { ...__giaServico(), 'Content-Type': 'application/json' },
+    body: JSON.stringify({ p_modulo: __MODULE_ID, p_ids: lista }),
+    signal: AbortSignal.timeout(15000),
+  })
+  if (!r.ok) throw new Error('anexos: falha ao confirmar (HTTP ' + r.status + ')')
+  const n = (await r.json()) as number
+  if (n !== lista.length) throw new Error('anexos: confirmação parcial (' + n + ' de ' + lista.length + ')')
+}
+
+// ── Limpeza do que não foi confirmado ──────────────────────────────────────
+
+async function __giaStorageApagar(caminhos: string[]): Promise<void> {
+  if (caminhos.length === 0) return
+  const r = await fetch(env('SUPABASE_URL') + '/storage/v1/object/' + __GIA_BUCKET_ANEXOS, {
+    method: 'DELETE',
+    headers: { ...__giaServico(), 'Content-Type': 'application/json' },
+    body: JSON.stringify({ prefixes: caminhos }),
+    signal: AbortSignal.timeout(30000),
+  })
+  if (!r.ok) throw new Error('anexos: falha ao apagar do armazenamento (HTTP ' + r.status + ')')
+}
+
+/** Apaga os pendentes há mais de 1 hora (no máximo 50 por vez). */
+async function __giaAnexosLimparPendentes(): Promise<void> {
+  const antes = new Date(Date.now() - 3600000).toISOString()
+  const mod = encodeURIComponent(__MODULE_ID)
+  const r = await fetch(
+    env('SUPABASE_URL') +
+      '/rest/v1/anexos_publicos?select=id,caminho&confirmado_em=is.null&modulo_id=eq.' + mod +
+      '&criado_em=lt.' + encodeURIComponent(antes) + '&order=criado_em&limit=50',
+    { headers: __giaServico(), signal: AbortSignal.timeout(15000) }
+  )
+  if (!r.ok) throw new Error('HTTP ' + r.status)
+  const linhas = (await r.json()) as { id: string; caminho: string }[]
+  if (linhas.length === 0) return
+  await __giaStorageApagar(linhas.map((l) => l.caminho))
+  await fetch(
+    env('SUPABASE_URL') +
+      '/rest/v1/anexos_publicos?confirmado_em=is.null&modulo_id=eq.' + mod +
+      '&id=in.(' + linhas.map((l) => l.id).join(',') + ')',
+    { method: 'DELETE', headers: __giaServico(), signal: AbortSignal.timeout(15000) }
+  )
+}
+
+let __giaAnexosUltimaLimpeza = 0
+
+/** No máximo a cada 10 min por worker, sem atrasar a resposta. */
+function __giaAnexosLimpezaOportunista(): void {
+  if (Date.now() - __giaAnexosUltimaLimpeza < 600000) return
+  __giaAnexosUltimaLimpeza = Date.now()
+  const p = __giaAnexosLimparPendentes().catch((e) =>
+    console.warn('[' + __MODULE_ID + '] limpeza de anexos: ' + (e instanceof Error ? e.message : String(e)))
+  )
+  const er = (globalThis as { EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void } }).EdgeRuntime
+  er?.waitUntil?.(p)
+}
+
+// ── Leitura com login ──────────────────────────────────────────────────────
+
+type __GiaAnexoLinha = {
+  id: string
+  caminho: string
+  tipo: GiaTipoDeAnexo
+  bytes: number
+  nome: string
+  criado_em: string
+}
+
+/** Só anexos DESTE módulo e já confirmados. Ids inválidos ficam de fora. */
+async function __giaAnexosLinhas(ids: unknown): Promise<__GiaAnexoLinha[]> {
+  if (!Array.isArray(ids)) throw new HttpError(400, 'anexos: passe a lista de ids')
+  const validos = [
+    ...new Set(
+      ids.filter((i): i is string => typeof i === 'string' && __GIA_UUID.test(i)).map((i) => i.toLowerCase())
+    ),
+  ]
+  if (validos.length === 0) return []
+  if (validos.length > 100) throw new HttpError(400, 'anexos: no máximo 100 ids por consulta')
+  const r = await fetch(
+    env('SUPABASE_URL') +
+      '/rest/v1/anexos_publicos?select=id,caminho,tipo,bytes,nome,criado_em&confirmado_em=not.is.null' +
+      '&modulo_id=eq.' + encodeURIComponent(__MODULE_ID) + '&id=in.(' + validos.join(',') + ')',
+    { headers: __giaServico(), signal: AbortSignal.timeout(15000) }
+  )
+  if (!r.ok) throw new HttpError(500, 'falha ao consultar os anexos')
+  return (await r.json()) as __GiaAnexoLinha[]
+}
+
+/** Auditoria ANTES da entrega: se não gravar, a operação não acontece. */
+async function __giaAuditarAnexo(evento: string, user: GiaUser, l: __GiaAnexoLinha): Promise<void> {
+  const r = await fetch(env('SUPABASE_URL') + '/rest/v1/audit_log_app', {
+    method: 'POST',
+    headers: { ...__giaServico(), 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+    body: JSON.stringify({
+      evento,
+      categoria: 'operacional',
+      actor_id: user.id,
+      target_type: 'anexo_publico',
+      target_id: l.id,
+      metadata: { modulo: __MODULE_ID, tipo: l.tipo, bytes: l.bytes },
+    }),
+    signal: AbortSignal.timeout(10000),
+  })
+  if (!r.ok) throw new HttpError(500, 'falha ao registrar o acesso ao anexo')
+}
+
+function __giaAnexosDoUsuario(user: GiaUser): GiaAnexos {
+  return {
+    info: async (ids) =>
+      (await __giaAnexosLinhas(ids)).map((l) => ({
+        id: l.id,
+        tipo: l.tipo,
+        tamanho: l.bytes,
+        // Mesma regra para o que já estava gravado: o nome devolvido termina no tipo real.
+        nome: __giaNomeParaBaixar(l.nome, l.tipo),
+        criadoEm: l.criado_em,
+      })),
+    urlDeLeitura: async (id, opcoes) => {
+      const [l] = await __giaAnexosLinhas([id])
+      if (!l) throw new HttpError(404, 'anexo não encontrado')
+      const validade = Math.min(600, Math.max(30, Math.floor(Number(opcoes?.validadeSeg) || 300)))
+      const r = await fetch(
+        env('SUPABASE_URL') + '/storage/v1/object/sign/' + __GIA_BUCKET_ANEXOS + '/' + l.caminho,
+        {
+          method: 'POST',
+          headers: { ...__giaServico(), 'Content-Type': 'application/json' },
+          body: JSON.stringify({ expiresIn: validade }),
+          signal: AbortSignal.timeout(15000),
+        }
+      )
+      if (!r.ok) throw new HttpError(500, 'falha ao gerar o link do anexo')
+      const j = (await r.json()) as { signedURL?: string }
+      if (!j.signedURL) throw new HttpError(500, 'falha ao gerar o link do anexo')
+      await __giaAuditarAnexo('anexo_publico.link', user, l)
+      const nome = __giaNomeParaBaixar(
+        typeof opcoes?.nome === 'string' && opcoes.nome.trim() ? opcoes.nome : l.nome,
+        l.tipo
+      )
+      const base = env('SUPABASE_PUBLIC_URL').replace(/\/+$/, '')
+      const url =
+        base + '/storage/v1' + j.signedURL + (j.signedURL.includes('?') ? '&' : '?') +
+        'download=' + encodeURIComponent(nome)
+      return { url, expiraEm: new Date(Date.now() + validade * 1000).toISOString() }
+    },
+    apagar: async (id) => {
+      const [l] = await __giaAnexosLinhas([id])
+      if (!l) throw new HttpError(404, 'anexo não encontrado')
+      await __giaAuditarAnexo('anexo_publico.apagado', user, l)
+      await __giaStorageApagar([l.caminho])
+      const r = await fetch(
+        env('SUPABASE_URL') +
+          '/rest/v1/anexos_publicos?id=eq.' + l.id + '&modulo_id=eq.' + encodeURIComponent(__MODULE_ID),
+        { method: 'DELETE', headers: __giaServico(), signal: AbortSignal.timeout(15000) }
+      )
+      if (!r.ok) throw new HttpError(500, 'falha ao apagar o registro do anexo')
+    },
+  }
+}
+
+// ── Contexto público: as três peças ────────────────────────────────────────
+
+function __giaPublicoExtras(
+  req: Request,
+  ip: string | null,
+  rotaComAnexos: boolean
+): Pick<PublicServerContext, 'captcha' | 'formulario' | 'anexos'> {
+  const estado: __GiaEstadoPublico = {
+    rotaComAnexos,
+    captchaOk: false,
+    bytes: new WeakMap(),
+    guardados: new Set(),
+  }
+  let form: Promise<GiaFormularioRecebido> | null = null
+  return {
+    captcha: {
+      chavePublica: envOptional('TURNSTILE_SITE_KEY') ?? null,
+      acao: __giaCaptchaAcao(),
+      // Sem argumento, o token vem do cabeçalho "cf-turnstile-response". É o caminho da
+      // rota com arquivo: o captcha é conferido ANTES de ler o corpo (ver formulario).
+      exigir: async (token) => {
+        await __giaCaptchaVerificar(token ?? req.headers.get('cf-turnstile-response'))
+        estado.captchaOk = true
+      },
+    },
+    // O corpo com arquivo (até dezenas de MB) só é lido DEPOIS do captcha. Ao contrário, um
+    // robô sem token faria cada worker ler e guardar o corpo inteiro na memória — e a origem
+    // responde também fora da Cloudflare, sem o teto da borda.
+    formulario: () => {
+      if (!rotaComAnexos) {
+        return Promise.reject(new Error('ctx.formulario(): a rota não declara "anexos: true" no config.public'))
+      }
+      if (!estado.captchaOk) {
+        return Promise.reject(
+          new Error('ctx.formulario(): chame ctx.captcha.exigir() antes — o corpo só é lido depois do captcha')
+        )
+      }
+      return (form ??= __giaFormulario(req, estado))
+    },
+    anexos: {
+      guardar: (arquivo) => __giaAnexoGuardar(arquivo, estado, ip),
+      confirmar: (ids) => __giaAnexosConfirmar(ids, estado),
+    },
+  }
+}
+
 
 import postgres from 'https://esm.sh/postgres@3.4.5'
 let __sqlClient: ReturnType<typeof postgres> | null = null
@@ -896,7 +1976,7 @@ function getDbClient() { return Promise.resolve(__getClient()) }
 
 const __giaHandlers: Record<string, ServerHandler<unknown, unknown>> = {}
 const __giaPublicHandlers: Record<string, PublicServerHandler> = {}
-const __giaPublicRotas: { handler: string; segmentos: string[]; methods: string[] }[] = []
+const __giaPublicRotas: { handler: string; segmentos: string[]; methods: string[]; anexos?: boolean }[] = []
 
 // ─── src/server/fechamento.ts ───────────────────────────────────────────
 __giaHandlers["fechamento"] = (() => {
@@ -908,7 +1988,7 @@ __giaHandlers["fechamento"] = (() => {
   // `gia_relatorios.formas_pagamento` do banco do Maestro — só leitura.
   //
   // A loja chega como `empresaId` (validado contra o escopo); o `loc_ref` da API é o
-  // número da loja tirado do NOME da Empresa no servidor — o body não escolhe loja.
+  // número da loja tirado do cadastro da Empresa no servidor — o body não escolhe loja.
   //
   // REGRA: handler auto-contido — só importa de @gia-cb/sdk/server. As funções de
   // data e `numeroDaLoja` se repetem em outros arquivos de propósito.
@@ -957,6 +2037,7 @@ __giaHandlers["fechamento"] = (() => {
     origem: string | null
     status_do_pedido: string | null
     tipo_entrega: string | null
+    entregue_por: string | null
     nome_loja: string | null
     valor_do_pedido: number
     valor_da_entrega: number
@@ -968,17 +2049,21 @@ __giaHandlers["fechamento"] = (() => {
     pagamentos: Pagamento[]
     lista_descontos: Desconto[]
     total_pago_online: number
-    /** ONLINE VR pago antes (" - PRE PAGO"): vale no app ou no parceiro. */
+    /** ONLINE VR pago antes (" - PRE PAGO"): vale no app ou no parceiro, sem o `abatimento_adquirentes`. */
     total_pago_adquirentes_online: number
     /** ONLINE VR sem " - PRE PAGO": vale passado na entrega (ex.: VR Refeição). */
     total_pago_adquirentes_offline: number
     total_pago_offline: number
+    /** Parte do offline recebida pelo entregador do parceiro (iFood ou 99); 0 na entrega própria. */
+    total_pago_offline_parceiro: number
     total_nao_classificado: number
     total_de_descontos: number
     /** Incentivo que vai para Descontos parceiro (regra do legado); 0 se não se aplica. */
     desconto_parceiro: number
     /** Quanto do `desconto_parceiro` sai do Online (só se o pedido tem parte ONLINE). */
     abatimento_online: number
+    /** Incentivo da 99 que veio com o nome do vale; já fora de `total_pago_adquirentes_online`. */
+    abatimento_adquirentes: number
     cancelado: boolean
     venda_concluida: boolean
     check_pagamentos: boolean
@@ -1012,8 +2097,14 @@ __giaHandlers["fechamento"] = (() => {
    * prato pronto na cozinha, ainda não saiu. Só esses pedidos entram em Descontos loja.
    */
   const STATUS_CONCLUIDOS = new Set(['DISPATCHED', 'DELIVERED'])
-  /** No 99Food o incentivo do parceiro não vira Descontos parceiro (regra do legado). */
-  const ORIGEM_SEM_DESCONTO_PARCEIRO = '99food'
+  /** No 99Food só o incentivo que vem dentro do vale vira Descontos parceiro (RN-10). */
+  const ORIGEM_99FOOD = '99food'
+  /** Taxa que a 99 cobra do cliente; vem na lista de descontos e entra no valor do vale. */
+  const TAXA_SERVICO_99 = /^DESCONTO TAXA SERVICO 99FOOD\b/i
+  /** `entregue_por` da API quando o entregador é do parceiro (iFood Full, 99 Full). */
+  const ENTREGADOR_PARCEIRO = new Set(['IFOOD', '99FOOD'])
+  /** O que o iFood paga da conta do cliente ("BENEFICIO IFOOD", "... ITEM", "... ENTREGA"). */
+  const BENEFICIO_IFOOD = /^BENEFICIO IFOOD\b/i
   const STATUS_CANCELADO = 'CANCELLED'
 
   function diasEntre(de: string, ate: string): number {
@@ -1228,18 +2319,40 @@ __giaHandlers["fechamento"] = (() => {
     }
     const checkDescontos = !descontosSemValor && somaDescontos === centavos(descontoTotal)
 
-    // Descontos parceiro (regra do legado): o incentivo do parceiro só conta em pedido
-    // que não é 99Food e tem forma ONLINE VR ou OFFLINE; nesse caso ele sai do Online
-    // do pedido, se houver parte ONLINE.
+    // Descontos parceiro: só conta em pedido com forma ONLINE VR ou OFFLINE; nesse caso
+    // sai do Online do pedido, se houver parte ONLINE. O 99Food tem regra própria, abaixo.
+    // No iFood vale só o benefício ao cliente, que vem nas formas de pagamento. O
+    // `incentivo_parceiro` (usado pelo legado) soma também o frete da loja que o iFood
+    // banca, e esse não está na conta do cliente (devolutiva de 22/12/2026, RN-10).
     const incentivo = numero(raw.incentivo_parceiro)
+    const beneficio = origemChave.startsWith('ifood')
+      ? reais(
+          pagamentos
+            .filter((p) => BENEFICIO_IFOOD.test(p.descricao))
+            .reduce((soma, p) => soma + centavos(p.valor ?? 0), 0)
+        )
+      : incentivo
     const tipos = new Set(pagamentos.map((p) => p.tipo))
-    const descontoParceiro =
-      origemChave !== ORIGEM_SEM_DESCONTO_PARCEIRO &&
-      incentivo > 0 &&
-      (tipos.has('adquirente') || tipos.has('offline'))
-        ? incentivo
+    const e99Food = origemChave === ORIGEM_99FOOD
+    // 99Food pago com vale: o incentivo da 99 vem em parcelas com o MESMO nome do vale. O
+    // que a operadora do vale registra é o total das parcelas − incentivo + taxa de serviço
+    // (devolutiva de 22/12/2026, RN-10). Com parte ONLINE junto não dá para saber em qual
+    // forma o incentivo veio: não abate (nenhum caso visto).
+    const taxaServico99 = listaDescontos
+      .filter((d) => TAXA_SERVICO_99.test(d.descricao))
+      .reduce((soma, d) => soma + centavos(d.valor ?? 0), 0)
+    const abatimentoAdquirentes =
+      e99Food && adquirentesOnline > 0 && !tipos.has('online')
+        ? Math.min(adquirentesOnline, Math.max(0, centavos(incentivo) - taxaServico99))
         : 0
-    const abatimentoOnline = tipos.has('online') ? descontoParceiro : 0
+    const descontoDoBeneficio =
+      !e99Food && beneficio > 0 && (tipos.has('adquirente') || tipos.has('offline')) ? beneficio : 0
+    const descontoParceiro = e99Food ? reais(abatimentoAdquirentes) : descontoDoBeneficio
+    // Offline com entregador do parceiro: o dinheiro vem no repasse, não fica na loja
+    // (RN-13). Sem entregador informado (ex.: pedido manual) conta como entrega própria.
+    const entreguePor = texto(raw.entregue_por)
+    const entregaParceiro = ENTREGADOR_PARCEIRO.has((entreguePor ?? '').trim().toUpperCase())
+    const abatimentoOnline = tipos.has('online') ? descontoDoBeneficio : 0
 
     return {
       id,
@@ -1265,6 +2378,7 @@ __giaHandlers["fechamento"] = (() => {
       origem,
       status_do_pedido: status,
       tipo_entrega: texto(raw.tipo_entrega),
+      entregue_por: entreguePor,
       nome_loja: texto(raw.nome_loja),
       valor_do_pedido: numero(raw.valor_do_pedido),
       valor_da_entrega: numero(raw.valor_da_entrega),
@@ -1276,13 +2390,15 @@ __giaHandlers["fechamento"] = (() => {
       pagamentos,
       lista_descontos: listaDescontos,
       total_pago_online: reais(porTipo.online),
-      total_pago_adquirentes_online: reais(adquirentesOnline),
+      total_pago_adquirentes_online: reais(adquirentesOnline - abatimentoAdquirentes),
       total_pago_adquirentes_offline: reais(porTipo.adquirente - adquirentesOnline),
       total_pago_offline: reais(porTipo.offline),
+      total_pago_offline_parceiro: entregaParceiro ? reais(porTipo.offline) : 0,
       total_nao_classificado: reais(porTipo.nao_classificado),
       total_de_descontos: reais(somaDescontos),
       desconto_parceiro: descontoParceiro,
       abatimento_online: abatimentoOnline,
+      abatimento_adquirentes: reais(abatimentoAdquirentes),
       cancelado: status === STATUS_CANCELADO,
       venda_concluida: status !== null && STATUS_CONCLUIDOS.has(status),
       check_pagamentos: checkPagamentos,
@@ -1373,7 +2489,10 @@ __giaHandlers["fechamento"] = (() => {
     // Sem isto, um erro do banco antes da API terminar viraria "unhandled rejection".
     formasVrPromise.catch(() => {})
 
-    const { baseUrl, token } = await ctx.credencial(INTEGRACAO)
+    // A credencial é a da rede da loja: a API só conhece o NÚMERO dela, e ele se repete
+    // entre as redes do portal. Sem `empresaId`, uma loja 01 de outra rede receberia os
+    // pedidos da 01 do grupo; com ele, rede sem credencial própria dá 503.
+    const { baseUrl, token } = await ctx.credencial(INTEGRACAO, { empresaId })
     const base = baseUrl.replace(/\/+$/, '')
     const qs = new URLSearchParams({ loc_ref: locRef, start_date: de, end_date: ate })
 
@@ -1514,7 +2633,11 @@ function __giaIpDoVisitante(h: Headers): string | null {
   )
 }
 
-function __giaPublicCtx(req: Request, params: Record<string, string>): PublicServerContext {
+function __giaPublicCtx(
+  req: Request,
+  params: Record<string, string>,
+  rotaComAnexos = false
+): PublicServerContext {
   const url = new URL(req.url)
   const resposta = (corpo: BodyInit | null, status: number, headers: Record<string, string>) =>
     new Response(corpo, { status, headers })
@@ -1548,6 +2671,9 @@ function __giaPublicCtx(req: Request, params: Record<string, string>): PublicSer
       }),
     noContent: () => new Response(null, { status: 204 }),
     redirect: (destino, status) => new Response(null, { status: status ?? 302, headers: { Location: destino } }),
+    // Captcha, formulário com arquivo e anexos (alpha.74). Os anexos só existem na
+    // rota que declara `anexos: true` — e o portal ainda precisa liberar o módulo.
+    ...__giaPublicoExtras(req, __giaIpDoVisitante(req.headers), rotaComAnexos),
   }
 }
 
@@ -1565,8 +2691,16 @@ async function __giaDespachaPublico(req: Request): Promise<Response | null> {
       return new Response(null, { status: 405, headers: { Allow: rota.methods.join(', ') } })
     }
     try {
-      return await __giaPublicHandlers[rota.handler]!(__giaPublicCtx(req, params))
+      return await __giaPublicHandlers[rota.handler]!(__giaPublicCtx(req, params, rota.anexos === true))
     } catch (err) {
+      // Recusa do próprio SDK (captcha, arquivo, limite): status e mensagem feitos
+      // para um desconhecido ler. É a única coisa que sai da rota com texto.
+      if (err instanceof RecusaPublica) {
+        return new Response(JSON.stringify({ error: err.message, motivo: err.motivo }), {
+          status: err.status,
+          headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+        })
+      }
       // Rota pública não conta o que deu errado: a mensagem iria para um
       // desconhecido, e detalhe de erro é o que a varredura procura. O motivo
       // fica no log.
