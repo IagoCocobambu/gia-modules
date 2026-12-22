@@ -131,11 +131,11 @@ formas de pagamento segue a regra do legado (RN-4), lendo o mesmo cadastro
     conta**, CPF cliente, Nome cliente\*, Qtd pedidos, Email cliente, Telefone
     cliente, Rua, Número, Referência, Retirada, Confirmado por, Cancelado por,
     Origem\*, Status do pedido\*, Valor do pedido, Valor da entrega, **Total
-    pago**, **Desconto total**, Forma de pagamento\*, Tipo\*, Descontos, Tipo de
+    pago**, **Desconto total**, **Descontos parceiro** (RN-10, 0.4.6), Forma de pagamento\*, Tipo\*, Descontos, Tipo de
     entrega, Nome loja.
   - **Ativas** (aparecem de cara): as marcadas com \* e as em negrito — Nº pedido,
     Data criação, Nº parceiro, Nº conta, Nome cliente, Origem, Status do pedido,
-    Total pago, Desconto total, Forma de pagamento, Tipo. As demais nascem
+    Total pago, Desconto total, Descontos parceiro, Forma de pagamento, Tipo. As demais nascem
     desligadas (`initialColumnVisibility`) e se ligam no menu de colunas, inclusive
     no celular.
   - \* **Obrigatórias**: não saem no menu de colunas (`enableHiding: false`).

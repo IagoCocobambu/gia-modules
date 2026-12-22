@@ -438,6 +438,7 @@ export function FechamentoMaestroView() {
       valor('valor_da_entrega'),
       valor('total_pago'),
       valor('desconto_total'),
+      valor('desconto_parceiro'),
       comprido('forma_de_pagamentos'),
       {
         // Coluna TIPO do legado. Valor = "ONLINE; ONLINE VR", pra busca e filtro.

@@ -15,6 +15,8 @@ banco nem de permissões.
   e os valores do detalhe do pedido, à direita.
 - **Forma de pagamento e Descontos mais estreitas:** a coluna tem largura máxima e corta
   com "…". O texto inteiro aparece ao passar o mouse e no detalhe do pedido.
+- **Coluna Descontos parceiro** na tabela, ao lado de Desconto total: o valor de cada
+  pedido que forma o card de mesmo nome. A conta é a mesma.
 - **Tela baixa:** a tabela mostra pelo menos 4 linhas e a tela rola; antes podia sobrar
   só o cabeçalho.
 - **Celular:** os botões da barra da tabela aparecem só com o ícone, numa linha.

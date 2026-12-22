@@ -39,6 +39,7 @@ export type ColunaId =
       | 'valor_da_entrega'
       | 'total_pago'
       | 'desconto_total'
+      | 'desconto_parceiro'
       | 'forma_de_pagamentos'
       | 'descontos'
       | 'tipo_entrega'
@@ -155,6 +156,10 @@ export const COLUNAS: Record<ColunaId, Coluna> = {
     titulo: 'Desconto total',
     dica: 'Total de descontos do pedido, como veio do Maestro. É com ele que a soma dos Descontos é conferida.',
   },
+  desconto_parceiro: {
+    titulo: 'Descontos parceiro',
+    dica: 'Incentivo do parceiro no pedido. Só conta com vale (ONLINE VR) ou pagamento na entrega, e fora do 99Food; senão, zero. O card soma os não cancelados.',
+  },
   forma_de_pagamentos: {
     titulo: 'Forma de pagamento',
     dica: 'As formas de pagamento como vieram do Maestro, com o valor de cada uma entre parênteses.',
@@ -189,6 +194,7 @@ export const COLUNAS_ATIVAS: ColunaId[] = [
   'status_do_pedido',
   'total_pago',
   'desconto_total',
+  'desconto_parceiro',
   'forma_de_pagamentos',
   'tipo',
 ]

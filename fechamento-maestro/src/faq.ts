@@ -119,6 +119,7 @@ Os indicadores, na ordem:
 | **Valor sem classificação** | valor em formas de pagamento que vieram sem nome (o normal é zero) |
 | **Pagamentos sem classificação** | quantas formas de pagamento ficaram sem classificação |
 
+A coluna **Descontos parceiro** da tabela mostra o valor de cada pedido.
 O incentivo que entra em **Descontos parceiro** sai do
 **Online** quando o pedido tem parte online: ele foi pago pelo parceiro, não
 pelo cliente. Por isso Online + Adquirentes online + Adquirentes offline +
@@ -231,7 +232,8 @@ e, nas calculadas, a conta. São os mesmos textos das tabelas abaixo.
 
 De cara, a tabela mostra: **Nº
 pedido, Data criação, Nº parceiro, Nº conta, Nome cliente, Origem, Status do
-pedido, Total pago, Desconto total, Forma de pagamento e Tipo**. As outras
+pedido, Total pago, Desconto total, Descontos parceiro, Forma de pagamento
+e Tipo**. As outras
 colunas começam **desligadas**: ligue-as no botão de **colunas** da barra da
 tabela. Nº pedido, Data criação, Nome cliente, Origem, Status do pedido, Forma
 de pagamento e Tipo são **obrigatórias** e não podem ser escondidas.
