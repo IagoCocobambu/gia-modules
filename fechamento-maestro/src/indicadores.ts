@@ -1,4 +1,4 @@
-// Os 12 indicadores da barra de totais (padrão 3 do ../AGENTS.md): ordem, rótulo,
+// Os 14 indicadores da barra de totais (padrão 3 do ../AGENTS.md): ordem, rótulo,
 // dica e tom. Um lugar só para a tela (`ResumoCards`) e o PDF por canal
 // (`pdf-canais.ts`) — os dois mostram os mesmos números com as mesmas cores.
 
@@ -42,7 +42,7 @@ function emReais(
 const vermelhoSeHouver = (v: number): Tom => (v > 0 ? 'destructive' : 'neutro')
 
 /**
- * Os do Fechamento Diário do legado, na mesma ordem: venda, cancelados,
+ * Os do Fechamento Diário do legado, com o Offline dividido por entregador: venda, cancelados,
  * descontos/sem classificação e, por último, a contagem das formas de pagamento
  * sem classificação.
  */
@@ -59,17 +59,31 @@ export const INDICADORES: DefIndicador[] = [
     'Vales ONLINE VR pagos antes, no app ou no parceiro (PRE PAGO)',
     () => 'primary'
   ),
+  // O Offline inteiro e, ao lado, as duas partes dele (RN-11): os três juntos na 1ª
+  // linha. Para fechar com o total pago, some o total OU as partes.
+  emReais(
+    'offline',
+    'offline total',
+    'Tudo o que foi pago na entrega (dinheiro ou maquininha): entrega própria + entrega parceiro',
+    () => 'warning'
+  ),
+  emReais(
+    'offline_proprio',
+    'offline entrega própria',
+    'Parte do Offline total recebida pelo entregador da loja: fica no caixa. Inclui pedido sem entregador informado',
+    () => 'warning'
+  ),
+  emReais(
+    'offline_parceiro',
+    'offline entrega parceiro',
+    'Parte do Offline total recebida pelo entregador do iFood ou da 99: vem no repasse, conte como online no caixa',
+    () => 'info'
+  ),
   emReais(
     'adquirentes_offline',
     'adquirentes offline',
     'Vales ONLINE VR passados na entrega, sem PRE PAGO (ex.: VR Refeição)',
     () => 'primary'
-  ),
-  emReais(
-    'offline',
-    'offline',
-    'Parte paga na entrega (dinheiro ou maquininha): formas sem PRE PAGO',
-    () => 'warning'
   ),
   emReais(
     'cancelado_online',

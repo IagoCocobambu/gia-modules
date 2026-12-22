@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { AlertTriangle, CircleCheck } from 'lucide-react'
 import { Button, Modal } from '@gia-cb/ui'
 import { cn } from '@gia-cb/ui/cn'
-import { formatBRL, formatDataHora } from '../helpers'
+import { entregador, formatBRL, formatDataHora } from '../helpers'
 import type { PedidoFechamento } from '../types'
 import { BadgeCheck } from './BadgeCheck'
 import { BadgeOrigemPedido } from './BadgeOrigemPedido'
@@ -158,6 +158,7 @@ export function DetalhePedidoDialog({ pedido, onFechar, className }: DetalhePedi
                   valor={formatBRL(pedido.desconto_parceiro)}
                 />
                 <Linha rotulo="Tipo de entrega" valor={pedido.tipo_entrega ?? '—'} />
+                <Linha rotulo="Entregue por" valor={entregador(pedido)} />
                 <Linha
                   rotulo="Venda concluída"
                   valor={

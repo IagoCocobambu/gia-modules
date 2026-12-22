@@ -1,6 +1,6 @@
 // PDF "Totais por canal" (0.4.5, pedido da diretoria em 17/11/2026): para cada
 // canal da pesquisa, o painel da seção de totais como na tela — o anel com a fatia
-// do canal e os 12 indicadores só dos pedidos dele.
+// do canal e os 14 indicadores só dos pedidos dele.
 //
 // Visual do padrão 17 do ../AGENTS.md (PDF gerado pelo módulo): A4 retrato, margem
 // 12,7 mm, cabeçalho com título no acento e linha de acento, uma faixa de seção
@@ -99,7 +99,7 @@ const RODAPE = 6
 const RESPIRO_SECAO = 5
 const FAIXA_ALTURA = 7
 const FAIXA_CARD = 2
-const CARD_ALTURA = 45
+const CARD_ALTURA = 56
 const ANEL_LARGURA = 46
 const ANEL_RAIO = 18
 /** Mesma proporção do anel da tela (raio 50, traço 16: 42 → 58). */
@@ -304,7 +304,7 @@ function secaoDoCanal(
     yCard + 6
   )
 
-  // Os 12 indicadores do canal, 4 por linha.
+  // Os 14 indicadores do canal, 4 por linha.
   const totais = resumirTotais(pedidos)
   const coluna = larguraGrade / COLUNAS
   const yGrade = yCard + 9.5

@@ -1,6 +1,7 @@
 import { type ComponentType, type ReactNode, type SVGProps } from 'react'
 import {
   AlertTriangle,
+  Bike,
   CircleHelp,
   CircleX,
   CreditCard,
@@ -44,6 +45,8 @@ const ICONE: Record<FiltroTotal, ComponentType<SVGProps<SVGSVGElement>>> = {
   adquirentes_online: CreditCard,
   adquirentes_offline: CreditCard,
   offline: HandCoins,
+  offline_proprio: Store,
+  offline_parceiro: Bike,
   cancelado_online: CircleX,
   cancelado_adquirentes_online: CircleX,
   cancelado_adquirentes_offline: CircleX,
@@ -133,7 +136,7 @@ interface ResumoCardsProps {
 const GRADE_AO_LADO = '@4xl:grid-cols-5'
 
 /**
- * 2 colunas já no celular (0.4.4): em 1 coluna os 12 indicadores ocupavam a tela
+ * 2 colunas já no celular (0.4.4): em 1 coluna os indicadores ocupavam a tela
  * inteira quando a seção abria; em 2, metade da altura.
  */
 const GRADE = 'grid grid-cols-2 gap-x-1 gap-y-0.5 @2xl:grid-cols-3 @5xl:grid-cols-5'
@@ -150,6 +153,8 @@ const TOTAIS_ZERADOS: TotaisPeriodo = {
   adquirentes_online: 0,
   adquirentes_offline: 0,
   offline: 0,
+  offline_proprio: 0,
+  offline_parceiro: 0,
   cancelado_online: 0,
   cancelado_adquirentes_online: 0,
   cancelado_adquirentes_offline: 0,
@@ -164,13 +169,14 @@ const TOTAIS_ZERADOS: TotaisPeriodo = {
 const DICA_FILTRO = 'Clique para ver na tabela só os pedidos que entram nesta conta.'
 
 /**
- * Totais do fechamento do período numa barra com os 12 indicadores do legado: o
+ * Totais do fechamento do período numa barra com os 12 indicadores do legado e
+ * o Offline dividido por entregador (14 no total, 0.4.6): o
  * que foi pago (Online, Adquirentes online/offline, Offline), o que foi cancelado
  * (com a mesma divisão), os descontos da loja e do parceiro e o que ficou sem
  * classificação.
  *
  * Padrão 3 do `../AGENTS.md`: grade de até 5 colunas (container query; 2 no
- * celular, desde a 0.4.4). Os 12 ficam sempre à vista, sem o "Ver todos os totais": ao lado do
+ * celular, desde a 0.4.4). Os 14 ficam sempre à vista, sem o "Ver todos os totais": ao lado do
  * anel de canais, as 3 linhas de 5 cabem na altura do anel — esconder parte dos
  * indicadores não deixaria a seção mais baixa (0.4.3).
  *

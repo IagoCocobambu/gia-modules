@@ -32,7 +32,7 @@ export const tour = defineTour({
       screen: '/fechamento-maestro',
       target: '[data-tour="fechamento-maestro-totais-indicadores"]',
       title: 'Totais do fechamento',
-      body: 'Os 12 indicadores do fechamento: os grupos de pagamento (**Online**, **Adquirentes online**, **Adquirentes offline** e **Offline**), os **cancelados**, os **descontos** da loja e do parceiro e o que ficou **sem classificação** (o normal é zero; o vermelho pede atenção). Passe o mouse num indicador para ver a conta e **clique nele para filtrar a tabela** só pelos pedidos daquele total; clique de novo para tirar o filtro.',
+      body: 'Os 14 indicadores do fechamento: os grupos de pagamento (**Online**, **Adquirentes online**, **Offline total**, dividido em entrega própria e entrega parceiro, e **Adquirentes offline**), os **cancelados**, os **descontos** da loja e do parceiro e o que ficou **sem classificação** (o normal é zero; o vermelho pede atenção). Passe o mouse num indicador para ver a conta e **clique nele para filtrar a tabela** só pelos pedidos daquele total; clique de novo para tirar o filtro.',
       placement: 'bottom',
     },
     {
@@ -48,7 +48,7 @@ export const tour = defineTour({
       screen: '/fechamento-maestro',
       target: '[data-tour="fechamento-maestro-pdf"]',
       title: 'PDF por canal',
-      body: 'Baixa um **PDF** com os totais de **cada canal** separados: o anel e os 12 indicadores de iFood, App Coco Bambu e dos outros canais, com a loja e o período no alto. É sempre da pesquisa inteira — os filtros da tela não mudam o arquivo. Precisa da permissão de exportação.',
+      body: 'Baixa um **PDF** com os totais de **cada canal** separados: o anel e os 14 indicadores de iFood, App Coco Bambu e dos outros canais, com a loja e o período no alto. É sempre da pesquisa inteira — os filtros da tela não mudam o arquivo. Precisa da permissão de exportação.',
       placement: 'bottom',
     },
     {

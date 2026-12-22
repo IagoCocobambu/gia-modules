@@ -2,7 +2,7 @@
 
 ## 0.4.6 — 22/12/2026
 
-Correção em Descontos parceiro, padrões de tela que faltavam e SDK novo. Sem mudança de
+Correção em Descontos parceiro, Offline por entregador, padrões de tela que faltavam e SDK novo. Sem mudança de
 banco nem de permissões.
 
 - **Descontos parceiro sem o frete** (devolutiva de 22/12/2026): o card, a coluna e o Excel
@@ -10,7 +10,11 @@ banco nem de permissões.
   entrava também o frete da loja bancado pelo iFood, que não está na conta do cliente: o
   caixa sobrava, ou o Online do pedido ficava negativo. O Online acompanha. Agora Online +
   Adquirentes + Offline + Sem classificação + Descontos parceiro = total pago.
-
+- **Offline dividido por quem entregou** (devolutiva de 22/12/2026): ao lado de Offline
+  total entram **Offline entrega própria** (fica no caixa) e **Offline entrega parceiro**
+  (iFood e 99: vem no repasse). Os três filtram a tabela e vão no Excel e no PDF. Pedido
+  sem entregador informado conta como entrega própria. O detalhe do pedido e o Excel
+  mostram **Entregue por**.
 - **Barra de filtros igual antes e depois de pesquisar:** uma linha só, sem o subtítulo
   e os nomes acima dos campos. O que o módulo faz virou a dica do título. Em tela
   estreita, as datas, o Canal e o Pesquisar descem juntos: o botão nunca é cortado nem

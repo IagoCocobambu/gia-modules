@@ -105,6 +105,18 @@ export function rotuloTiposDoPedido(p: PedidoFechamento): string {
     .join('; ')
 }
 
+/** Offline do pedido recebido pelo entregador da loja (RN-11). */
+const offlineProprio = (p: PedidoFechamento) =>
+  p.total_pago_offline_parceiro !== 0 ? 0 : p.total_pago_offline
+
+const NOME_ENTREGADOR: Record<string, string> = { LOJA: 'Loja', IFOOD: 'iFood', '99FOOD': '99Food' }
+
+/** Quem entregou o pedido, para o detalhe e o Excel. */
+export function entregador(p: PedidoFechamento): string {
+  if (!p.entregue_por) return 'Não informado'
+  return NOME_ENTREGADOR[p.entregue_por.trim().toUpperCase()] ?? p.entregue_por
+}
+
 /** Pedido entra na contagem de divergências: não cancelado e com check reprovado. */
 export function divergente(p: PedidoFechamento): boolean {
   return !p.cancelado && (!p.check_pagamentos || !p.check_descontos)
@@ -129,6 +141,8 @@ const PEDIDO_DO_TOTAL: Record<FiltroTotal, (p: PedidoFechamento) => boolean> = {
   adquirentes_online: (p) => !p.cancelado && p.total_pago_adquirentes_online !== 0,
   adquirentes_offline: (p) => !p.cancelado && p.total_pago_adquirentes_offline !== 0,
   offline: (p) => !p.cancelado && p.total_pago_offline !== 0,
+  offline_proprio: (p) => !p.cancelado && offlineProprio(p) !== 0,
+  offline_parceiro: (p) => !p.cancelado && p.total_pago_offline_parceiro !== 0,
   cancelado_online: (p) => p.cancelado && onlineLiquido(p) !== 0,
   cancelado_adquirentes_online: (p) => p.cancelado && p.total_pago_adquirentes_online !== 0,
   cancelado_adquirentes_offline: (p) => p.cancelado && p.total_pago_adquirentes_offline !== 0,
@@ -153,7 +167,9 @@ export const NOME_DO_TOTAL: Record<FiltroTotal, string> = {
   online: 'Online',
   adquirentes_online: 'Adquirentes online',
   adquirentes_offline: 'Adquirentes offline',
-  offline: 'Offline',
+  offline: 'Offline total',
+  offline_proprio: 'Offline entrega própria',
+  offline_parceiro: 'Offline entrega parceiro',
   cancelado_online: 'Cancelado online',
   cancelado_adquirentes_online: 'Cancelado adquirentes online',
   cancelado_adquirentes_offline: 'Cancelado adquirentes offline',
@@ -182,6 +198,8 @@ function resumir(data: string, pedidos: PedidoFechamento[]): ResumoDia {
     adquirentes_online: somar(validos, (p) => p.total_pago_adquirentes_online),
     adquirentes_offline: somar(validos, (p) => p.total_pago_adquirentes_offline),
     offline: somar(validos, (p) => p.total_pago_offline),
+    offline_proprio: somar(validos, offlineProprio),
+    offline_parceiro: somar(validos, (p) => p.total_pago_offline_parceiro),
     nao_classificado: somar(validos, (p) => p.total_nao_classificado),
     // Mesma regra dos cards (resumirTotais) — o Total da aba bate com eles.
     descontos_loja: somar(
@@ -226,7 +244,8 @@ export function pagamentosSemClassificacao(
 }
 
 /**
- * Os 12 indicadores do legado (`calculateSummary` do Fechamento Diário). Venda
+ * Os 12 indicadores do legado (`calculateSummary` do Fechamento Diário) e a divisão
+ * do Offline por entregador (RN-11). Venda
  * só dos não cancelados; os cancelados têm os seus. O benefício que vai para
  * Descontos parceiro sai do Online (também do Cancelado online). Descontos loja
  * é o desconto total dos pedidos com venda concluída (DISPATCHED ou DELIVERED).
@@ -239,6 +258,8 @@ export function resumirTotais(pedidos: PedidoFechamento[]): TotaisPeriodo {
     adquirentes_online: somar(validos, (p) => p.total_pago_adquirentes_online),
     adquirentes_offline: somar(validos, (p) => p.total_pago_adquirentes_offline),
     offline: somar(validos, (p) => p.total_pago_offline),
+    offline_proprio: somar(validos, offlineProprio),
+    offline_parceiro: somar(validos, (p) => p.total_pago_offline_parceiro),
     cancelado_online: somar(cancelados, onlineLiquido),
     cancelado_adquirentes_online: somar(cancelados, (p) => p.total_pago_adquirentes_online),
     cancelado_adquirentes_offline: somar(cancelados, (p) => p.total_pago_adquirentes_offline),
@@ -332,7 +353,21 @@ export const COLUNAS_DIA: ColunaExport<ResumoDia>[] = [
     largura: 15,
     total: true,
   },
-  { header: 'Offline', valor: (d) => d.offline, tipo: 'moeda', largura: 15, total: true },
+  { header: 'Offline total', valor: (d) => d.offline, tipo: 'moeda', largura: 15, total: true },
+  {
+    header: 'Offline entrega própria',
+    valor: (d) => d.offline_proprio,
+    tipo: 'moeda',
+    largura: 15,
+    total: true,
+  },
+  {
+    header: 'Offline entrega parceiro',
+    valor: (d) => d.offline_parceiro,
+    tipo: 'moeda',
+    largura: 15,
+    total: true,
+  },
   {
     header: 'Não classificado',
     valor: (d) => d.nao_classificado,
@@ -391,6 +426,7 @@ export const COLUNAS_PEDIDO: ColunaExport<PedidoFechamento>[] = [
   { header: 'Referência', valor: (p) => p.reference, tipo: 'texto', largura: 24 },
   { header: 'Retirada', valor: (p) => p.retirada, tipo: 'texto', largura: 10 },
   { header: 'Tipo entrega', valor: (p) => p.tipo_entrega, tipo: 'texto', largura: 16 },
+  { header: 'Entregue por', valor: entregador, tipo: 'texto', largura: 14 },
   { header: 'Confirmado por', valor: (p) => p.confirmado_por, tipo: 'texto', largura: 18 },
   { header: 'Cancelado por', valor: (p) => p.cancelado_por, tipo: 'texto', largura: 18 },
   { header: 'Nome loja', valor: (p) => p.nome_loja, tipo: 'texto', largura: 28 },
@@ -441,8 +477,22 @@ export const COLUNAS_PEDIDO: ColunaExport<PedidoFechamento>[] = [
     total: true,
   },
   {
-    header: 'Offline',
+    header: 'Offline total',
     valor: (p) => p.total_pago_offline,
+    tipo: 'moeda',
+    largura: 14,
+    total: true,
+  },
+  {
+    header: 'Offline entrega própria',
+    valor: offlineProprio,
+    tipo: 'moeda',
+    largura: 14,
+    total: true,
+  },
+  {
+    header: 'Offline entrega parceiro',
+    valor: (p) => p.total_pago_offline_parceiro,
     tipo: 'moeda',
     largura: 14,
     total: true,

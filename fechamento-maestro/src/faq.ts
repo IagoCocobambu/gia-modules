@@ -78,10 +78,11 @@ você escolhe um canal. Pedido sem origem informada aparece como **Sem origem**.
 ## Totais do período
 
 O botão **Totais**, na barra da tabela, abre e fecha a seção acima da tabela,
-com os canais e os **12 indicadores** do fechamento do período inteiro. Cada indicador tem
-um ícone, o **valor** em destaque e o nome embaixo. Os 12 ficam sempre à vista,
-ao lado do anel: na primeira linha os 4 grupos de pagamento — **Online**,
-**Adquirentes online**, **Adquirentes offline** e **Offline** —, depois os 4
+com os canais e os **14 indicadores** do fechamento do período inteiro. Cada indicador tem
+um ícone, o **valor** em destaque e o nome embaixo. Os 14 ficam sempre à vista,
+ao lado do anel: primeiro os grupos de pagamento — **Online**, **Adquirentes
+online**, **Offline total** com as duas partes dele (**Offline entrega própria** e
+**Offline entrega parceiro**) e **Adquirentes offline** —, depois os 4
 **cancelados**, **Descontos loja**, **Descontos parceiro** e os dois **sem
 classificação**. **No celular** a seção fica acima da lista de pedidos, com os indicadores em
 duas colunas, e começa fechada: toque em **Totais** para abri-la.
@@ -111,19 +112,26 @@ Os indicadores, na ordem:
 |---|---|
 | **Online** | formas ONLINE (pagas antes, no app ou no parceiro), **menos** o benefício que foi para Descontos parceiro |
 | **Adquirentes online** | vales ONLINE VR pagos antes, no app ou no parceiro (o nome termina em *PRE PAGO*) |
+| **Offline total** | tudo o que foi pago na entrega, em dinheiro ou na maquininha (tipo OFFLINE) |
+| **Offline entrega própria** | a parte do Offline total recebida pelo entregador **da loja**: fica no caixa. Pedido sem entregador informado entra aqui |
+| **Offline entrega parceiro** | a parte do Offline total recebida pelo entregador **do iFood ou da 99**: vem no repasse |
 | **Adquirentes offline** | vales ONLINE VR passados na entrega, sem *PRE PAGO* (ex.: *VR Refeição*) |
-| **Offline** | parte paga na entrega, em dinheiro ou na maquininha (tipo OFFLINE) |
 | **Cancelado online / adquirentes online / adquirentes offline / offline** | o mesmo, só dos pedidos **cancelados** |
 | **Descontos loja** | desconto total dos pedidos **despachados ou entregues** (venda concluída) |
 | **Descontos parceiro** | benefício do iFood ao cliente (formas *BENEFICIO IFOOD...*), **sem o frete**, nos pedidos que têm alguma forma ONLINE VR ou OFFLINE |
 | **Valor sem classificação** | valor em formas de pagamento que vieram sem nome (o normal é zero) |
 | **Pagamentos sem classificação** | quantas formas de pagamento ficaram sem classificação |
 
+**Offline total** é a soma de **entrega própria** e **entrega parceiro**: não some os
+três, senão o mesmo dinheiro conta duas vezes. No fechamento de caixa, a entrega
+parceiro conta como **online**. O detalhe do pedido e o Excel mostram quem entregou
+(*Entregue por*).
+
 A coluna **Descontos parceiro** da tabela mostra o valor de cada pedido.
 O benefício que entra em **Descontos parceiro** sai do
 **Online** quando o pedido tem parte online: ele foi pago pelo parceiro, não
 pelo cliente. Por isso Online + Adquirentes online + Adquirentes offline +
-Offline + Sem classificação pode ficar abaixo do total pago, pela diferença do
+Offline total + Sem classificação pode ficar abaixo do total pago, pela diferença do
 que foi para Descontos parceiro. O incentivo do 99Food não entra em Descontos
 parceiro.
 
@@ -362,7 +370,7 @@ de carregar (não aparece durante a pesquisa nem quando ela não traz pedidos).
 - Depois, uma seção para **cada canal** da pesquisa (iFood, App Coco Bambu,
   Pedido manual...), do que mais vendeu para o que menos vendeu: o **anel** com a
   fatia do canal em destaque, o total pago, a porcentagem e os pedidos dele, e os
-  **12 indicadores só daquele canal** — os mesmos números que a tela mostra
+  **14 indicadores só daquele canal** — os mesmos números que a tela mostra
   quando você escolhe o canal no anel ou no seletor **Canal**.
 - Canal que só teve pedidos cancelados também entra, com venda zero e os
   cancelados nos indicadores dele.
@@ -429,6 +437,10 @@ nenhum dos dois lugares, a pesquisa avisa que falta o número no cadastro.
           a: 'Adquirentes (ONLINE VR) é o que foi pago com vale-refeição ou benefício que está no cadastro de formas de pagamento como ONLINE VR. Offline é o resto do que é pago na entrega e não é pré-pago: dinheiro (CASH OFFLINE) e cartão na maquininha (CREDIT OFFLINE, DEBIT OFFLINE).',
         },
         {
+          q: 'Qual a diferença entre Offline entrega própria e Offline entrega parceiro?',
+          a: 'É quem recebeu o dinheiro na entrega. Entrega própria: o entregador é da loja, e o valor fica no caixa dela. Entrega parceiro: o entregador é do iFood ou da 99, e o valor chega no repasse, então conta como online no fechamento de caixa. Os dois somam o Offline total. Pedido sem entregador informado, comum nos lançados à mão, entra em entrega própria. Para saber quem entregou, abra o detalhe do pedido e veja Entregue por.',
+        },
+        {
           q: 'Qual a diferença entre Adquirentes online e Adquirentes offline?',
           a: 'Os dois são vales ONLINE VR. Adquirentes online é o vale pago antes, no app ou no parceiro — o nome termina em PRE PAGO (ex.: MEAL_VOUCHER ONLINE ALELO - PRE PAGO, PLUXEE - PRE PAGO). Adquirentes offline é o vale passado na entrega, sem PRE PAGO (ex.: VR Refeição, Alelo Refeição, Ticket Refeição).',
         },
@@ -453,7 +465,7 @@ nenhum dos dois lugares, a pesquisa avisa que falta o número no cadastro.
           a: 'Não. Quando o iFood banca parte do frete da loja, isso é um acerto entre os dois no repasse: não está na conta do cliente e não conta como desconto da venda. No detalhe do pedido, Incentivo parceiro (com frete) mostra tudo o que o iFood bancou, e Vai para Descontos parceiro, só o que entra no card.',
         },
         {
-          q: 'Por que Online + Adquirentes + Offline não dá o total pago?',
+          q: 'Por que Online + Adquirentes + Offline total não dá o total pago?',
           a: 'Porque o benefício que vai para Descontos parceiro sai do Online. Some Descontos parceiro e Sem classificação aos grupos de pagamento e a conta fecha com o total pago dos pedidos não cancelados — o mesmo total do meio do anel de canais.',
         },
         {
@@ -479,7 +491,7 @@ nenhum dos dois lugares, a pesquisa avisa que falta o número no cadastro.
         },
         {
           q: 'O que significam as cores na barra de totais?',
-          a: 'Cada grupo de pagamento (Online, Adquirentes online e offline, Offline) tem a sua cor. Os indicadores de alerta só ganham cor quando há algo a olhar: os cancelados ficam vermelhos quando há valor, Valor sem classificação fica amarelo quando há valor e Pagamentos sem classificação fica vermelho quando há algum. Passe o mouse num indicador para ver a explicação da conta; clique nele para filtrar a tabela pelos pedidos dele. Para esconder a barra, clique no botão Totais.',
+          a: 'Cada grupo de pagamento (Online, Adquirentes, Offline) tem a sua cor; Offline entrega parceiro usa a do Online, porque conta como online no caixa. Os indicadores de alerta só ganham cor quando há algo a olhar: os cancelados ficam vermelhos quando há valor, Valor sem classificação fica amarelo quando há valor e Pagamentos sem classificação fica vermelho quando há algum. Passe o mouse num indicador para ver a explicação da conta; clique nele para filtrar a tabela pelos pedidos dele. Para esconder a barra, clique no botão Totais.',
         },
         {
           q: 'Como vejo quais pedidos formam um total?',
@@ -487,7 +499,7 @@ nenhum dos dois lugares, a pesquisa avisa que falta o número no cadastro.
         },
         {
           q: 'Onde vejo os totais no celular?',
-          a: 'Toque no botão Totais, na barra da tabela: a seção com os canais e os 12 indicadores abre acima da lista (no celular ela começa fechada). Toque numa fatia do anel para ver só aquele canal e num indicador para filtrar a lista pelos pedidos dele. O fechamento dia a dia está na aba Fechamento diário do Excel.',
+          a: 'Toque no botão Totais, na barra da tabela: a seção com os canais e os 14 indicadores abre acima da lista (no celular ela começa fechada). Toque numa fatia do anel para ver só aquele canal e num indicador para filtrar a lista pelos pedidos dele. O fechamento dia a dia está na aba Fechamento diário do Excel.',
         },
         {
           q: 'Quanto cada canal (iFood, app, 99Food) vendeu no período?',

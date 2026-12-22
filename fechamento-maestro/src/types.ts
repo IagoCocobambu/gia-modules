@@ -62,6 +62,8 @@ export interface PedidoFechamento {
   origem: string | null
   status_do_pedido: string | null
   tipo_entrega: string | null
+  /** Quem entregou, como vem da API: LOJA, IFOOD, 99FOOD ou null (não informado). */
+  entregue_por: string | null
   nome_loja: string | null
   valor_do_pedido: number
   valor_da_entrega: number
@@ -78,6 +80,8 @@ export interface PedidoFechamento {
   /** ONLINE VR sem " - PRE PAGO": vale passado na entrega (ex.: VR Refeição). */
   total_pago_adquirentes_offline: number
   total_pago_offline: number
+  /** Parte do offline recebida pelo entregador do parceiro (RN-11); 0 na entrega própria. */
+  total_pago_offline_parceiro: number
   total_nao_classificado: number
   total_de_descontos: number
   /** Benefício do parceiro ao cliente que vai para Descontos parceiro (RN-10); 0 se não se aplica. */
@@ -112,7 +116,10 @@ export interface ResumoDia {
   online: number
   adquirentes_online: number
   adquirentes_offline: number
+  /** Offline inteiro: entrega própria + entrega parceiro. */
   offline: number
+  offline_proprio: number
+  offline_parceiro: number
   nao_classificado: number
   /** Desconto total dos pedidos com venda concluída (como o card Descontos loja). */
   descontos_loja: number
@@ -123,7 +130,7 @@ export interface ResumoDia {
 }
 
 /**
- * Os 12 indicadores do legado. Valores de venda: só pedidos NÃO cancelados; os
+ * Os 12 indicadores do legado e a divisão do Offline por entregador (RN-11). Valores de venda: só pedidos NÃO cancelados; os
  * cancelados têm os seus.
  */
 /** Indicador da barra de totais que serve de filtro da tabela (todos menos divergentes). */
@@ -134,7 +141,10 @@ export interface TotaisPeriodo {
   online: number
   adquirentes_online: number
   adquirentes_offline: number
+  /** Offline inteiro: entrega própria + entrega parceiro. */
   offline: number
+  offline_proprio: number
+  offline_parceiro: number
   cancelado_online: number
   cancelado_adquirentes_online: number
   cancelado_adquirentes_offline: number

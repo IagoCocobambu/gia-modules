@@ -114,7 +114,7 @@ formas de pagamento segue a regra do legado (RN-4), lendo o mesmo cadastro
   mostra o dia). O fechamento dia a dia de um período fica na aba "Fechamento
   diário" do Excel (RF-8): Pedidos, Cancelados, Valor pedido, Valor entrega, Total
   pago, Online (já sem o abatimento da RN-10), Adquirentes online, Adquirentes
-  offline, Offline, Não classificado, Descontos loja, Descontos parceiro (os dois
+  offline, Offline total, Offline entrega própria, Offline entrega parceiro (RN-11), Não classificado, Descontos loja, Descontos parceiro (os dois
   com a regra dos cards, RN-10), Divergências. Na aba "Pedidos", a coluna Online é
   a líquida (RN-10). Sem filtro, o Total de cada aba bate com os cards; com filtro,
   o subtítulo da aba diz "filtrado: X de Y pedidos".
@@ -166,14 +166,15 @@ formas de pagamento segue a regra do legado (RN-4), lendo o mesmo cadastro
   indicadores ao lado. **0.4.0:** também
   no celular, inline acima da lista, começando fechada (padrão 3); o Dashboard
   saiu (RF-9).
-- Os 12 indicadores do Fechamento Diário do legado em produção, nesta ordem.
+- Os 12 indicadores do Fechamento Diário do legado em produção e, desde a 0.4.6, o Offline
+  dividido por entregador (RN-11): 14 no total, nesta ordem.
   Aberta enquanto, com ela aberta, a tabela ainda mostra 5 linhas, e fechada
   abaixo disso (segue o resize; **0.4.2:** mede o espaço da tela em vez do
   `min-height: 700px`, que no Chrome fechava a seção com a tabela ainda folgada
   e variava entre navegadores); depois que o usuário usa o botão "Totais", vale a escolha dele
   até recarregar:
-  1. Online (RN-10), Adquirentes online, Adquirentes offline, Offline — pedidos
-     não cancelados (RN-4).
+  1. Online (RN-10), Adquirentes online, Offline total, Offline entrega própria, Offline
+     entrega parceiro (RN-11), Adquirentes offline — pedidos não cancelados (RN-4).
   2. Cancelado online, Cancelado adquirentes online, Cancelado adquirentes
      offline, Cancelado offline (RN-8).
   3. Descontos loja, Descontos parceiro (RN-10), Valor sem classificação e
@@ -199,7 +200,7 @@ formas de pagamento segue a regra do legado (RN-4), lendo o mesmo cadastro
   Indicador zerado não filtra. Combina com "Só divergências" (E) e vale para o
   Exportar (subtítulo "filtrado (Indicador): X de Y pedidos").
 - Cores (tokens semânticos): Online `info`, Adquirentes online/offline `primary`,
-  Offline `warning`; cancelados `destructive` só se > 0; Sem classificação
+  Offline total e entrega própria `warning`, entrega parceiro `info`; cancelados `destructive` só se > 0; Sem classificação
   (valor) `warning` só se ≠ 0; o resto neutro.
 - O indicador "Pagamentos sem classificação" fica vermelho quando > 0 e filtra a
   tabela pelos pedidos com forma não reconhecida, como os outros (substitui a
@@ -237,7 +238,7 @@ formas de pagamento segue a regra do legado (RN-4), lendo o mesmo cadastro
   geração; uma seção por canal (ordem do anel, maior venda primeiro, inclusive
   canal só com cancelados) com o anel (fatia do canal acesa, as outras apagadas),
   total pago, % e pedidos no miolo, "Totais só de <canal> · X de Y pedidos" e os
-  12 indicadores do canal (mesmos rótulos e tons da tela, `src/indicadores.ts`).
+  14 indicadores do canal (mesmos rótulos e tons da tela, `src/indicadores.ts`).
   Até 4 canais por página; faixa e painel do canal nunca se separam.
 - Visual do padrão 17 do `../AGENTS.md`: margem 12,7 mm, título 15 pt no acento
   `#3783FF` + subtítulo, linha de contexto (loja · período · pedidos · gerado em),
@@ -401,6 +402,11 @@ OFFLINE`/`DEBIT OFFLINE` da maquininha e formas novas.
   Adquirentes offline = ONLINE VR sem esse sufixo (ex.: `VR Refeição`). Vale para
   os cards de venda e de cancelados.
 - **RN-9**: O dia do fechamento é a data de criação do pedido (horário de São Paulo).
+- **RN-11** (0.4.6, devolutiva de 22/12/2026): o Offline se divide por quem entregou, pelo
+  campo `entregue_por` da API: `IFOOD` ou `99FOOD` → **Offline entrega parceiro** (vem no
+  repasse, conta como online no caixa); `LOJA`, vazio ou outro valor → **Offline entrega
+  própria**. Offline total = própria + parceiro. Cancelado offline não se divide. A
+  confirmar com o financeiro: pedido sem entregador informado como entrega própria.
 - **RN-10**: Descontos:
   - **Descontos parceiro** = Σ do benefício do iFood ao cliente (formas de pagamento
     `BENEFICIO IFOOD...`) dos pedidos não cancelados do iFood com alguma forma ONLINE
@@ -440,16 +446,17 @@ OFFLINE`/`DEBIT OFFLINE` da maquininha e formas novas.
 - [ ] Loja sem número (nem BIAPI, nem no nome) mostra "não tem número de loja no cadastro"
 - [ ] Loja renomeada sem número, com vínculo BIAPI, consulta a loja certa
 - [ ] Período inválido é recusado com mensagem
-- [ ] Mesma loja e dia: os 12 indicadores iguais aos do Fechamento Diário do legado
+- [ ] Mesma loja e dia: os 12 indicadores do legado iguais aos do Fechamento Diário dele, menos Descontos parceiro e Online (RN-10)
+- [ ] Offline entrega própria + Offline entrega parceiro = Offline total, na tela, no Excel e no PDF (RN-11)
 - [ ] Online + Adquirentes online + Adquirentes offline + Offline + Valor sem classificação + Descontos parceiro = total pago dos não cancelados (RN-10)
 - [ ] No celular, a seção de canais e totais começa fechada e abre pelo botão Totais, acima da lista
 - [ ] Erro na consulta mostra a mensagem padrão (tipo, origem, frase do servidor, Tentar de novo quando ajuda e Ver detalhes técnicos), no alto da área da tabela, na mesma posição do "Escolha a loja e o período" (padrão 11 do AGENTS.md)
-- [ ] No celular (inclusive 320 px), os 12 indicadores ficam em 2 colunas, sem corte de valor e com o rótulo inteiro (quebra em 2 linhas se precisar)
+- [ ] No celular (inclusive 320 px), os 14 indicadores ficam em 2 colunas, sem corte de valor e com o rótulo inteiro (quebra em 2 linhas se precisar)
 - [ ] No computador, diminuindo a altura da janela, a seção de totais fecha sozinha só quando a tabela ficaria com menos de 5 linhas — igual no Chrome, no Safari e no Edge
-- [ ] Ao lado do anel, os 12 indicadores ficam sempre à vista (sem o botão "Ver todos os totais"), sem a seção ficar mais alta que o anel
+- [ ] Ao lado do anel, os 14 indicadores ficam sempre à vista (sem o botão "Ver todos os totais"), sem a seção ficar mais alta que o anel
 - [ ] Clicar num indicador filtra a tabela pelos pedidos dele; clicar de novo (ou no botão do filtro) tira o filtro
 - [ ] Com o filtro, a soma da coluna do grupo na tabela bate com o valor do indicador
-- [ ] Painel de canais: escolher iFood muda os 12 indicadores, a tabela, o contador do Só divergências e o Exportar; a barra avisa "Totais só de iFood · X de Y pedidos"
+- [ ] Painel de canais: escolher iFood muda os 14 indicadores, a tabela, o contador do Só divergências e o Exportar; a barra avisa "Totais só de iFood · X de Y pedidos"
 - [ ] Soma dos indicadores por canal = totais com Todos os canais; nova pesquisa mantém o canal (ou volta a Todos se ele não estiver na pesquisa)
 - [ ] No celular, os filtros recolhem pelo chevron do cabeçalho (ListHeader) e recolhem sozinhos quando a pesquisa começa (recusada: ficam abertos)
 - [ ] Fora do celular, a barra de filtros é a mesma antes e depois da pesquisa (título, Loja, datas, Canal e Pesquisar, com `aria-label` nos campos); o Pesquisar nunca passa da borda nem fica sozinho numa linha, em nenhuma largura (padrões 8 e 28 do AGENTS.md)
@@ -470,7 +477,7 @@ OFFLINE`/`DEBIT OFFLINE` da maquininha e formas novas.
 - [ ] Excel com 3 abas e totais que batem com a tela
 - [ ] Abas Pedidos e Cancelados do Excel com todas as colunas da tabela, inclusive Nº parceiro (texto, sem arredondar)
 - [ ] Sem `fechamento-maestro.exportar` não há botão Exportar nem PDF por canal
-- [ ] PDF por canal: uma seção por canal da pesquisa, os 12 indicadores de cada uma iguais aos da tela com aquele canal escolhido; o canal escolhido e os filtros da tela não mudam o arquivo
+- [ ] PDF por canal: uma seção por canal da pesquisa, os 14 indicadores de cada uma iguais aos da tela com aquele canal escolhido; o canal escolhido e os filtros da tela não mudam o arquivo
 - [ ] PDF por canal baixa também no celular, com cabeçalho Fechamento Maestro, loja e período
 - [ ] Colunas na ordem do legado; de cara só as 11 ativas; obrigatórias fora do menu de colunas
 - [ ] Sem `fechamento-maestro.ver-dados-cliente`, a resposta do handler (DevTools → Rede) já traz CPF/e-mail/telefone/número/referência mascarados; com ela, completos
@@ -641,3 +648,5 @@ OFFLINE`/`DEBIT OFFLINE` da maquininha e formas novas.
   só com o ícone no celular. Credencial da API pedida pela rede da loja.
 - Devolutiva: o frete bancado pelo iFood sai de Descontos parceiro e do abatimento do
   Online (RN-10). Coluna Descontos parceiro na tabela.
+- Devolutiva: Offline dividido em entrega própria e entrega parceiro (RN-11), nos totais,
+  no Excel e no PDF; Entregue por no detalhe e no Excel.

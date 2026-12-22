@@ -56,6 +56,7 @@ interface PedidoFechamento {
   origem: string | null
   status_do_pedido: string | null
   tipo_entrega: string | null
+  entregue_por: string | null
   nome_loja: string | null
   valor_do_pedido: number
   valor_da_entrega: number
@@ -72,6 +73,8 @@ interface PedidoFechamento {
   /** ONLINE VR sem " - PRE PAGO": vale passado na entrega (ex.: VR Refeição). */
   total_pago_adquirentes_offline: number
   total_pago_offline: number
+  /** Parte do offline recebida pelo entregador do parceiro (iFood ou 99); 0 na entrega própria. */
+  total_pago_offline_parceiro: number
   total_nao_classificado: number
   total_de_descontos: number
   /** Incentivo que vai para Descontos parceiro (regra do legado); 0 se não se aplica. */
@@ -113,6 +116,8 @@ const CARTAO_MASCARADO = /\*\*\*\*\s\d{4}\s-\s/
 const STATUS_CONCLUIDOS = new Set(['DISPATCHED', 'DELIVERED'])
 /** No 99Food o incentivo do parceiro não vira Descontos parceiro (regra do legado). */
 const ORIGEM_SEM_DESCONTO_PARCEIRO = '99food'
+/** `entregue_por` da API quando o entregador é do parceiro (iFood Full, 99 Full). */
+const ENTREGADOR_PARCEIRO = new Set(['IFOOD', '99FOOD'])
 /** O que o iFood paga da conta do cliente ("BENEFICIO IFOOD", "... ITEM", "... ENTREGA"). */
 const BENEFICIO_IFOOD = /^BENEFICIO IFOOD\b/i
 const STATUS_CANCELADO = 'CANCELLED'
@@ -349,6 +354,10 @@ function conciliar(
     (tipos.has('adquirente') || tipos.has('offline'))
       ? beneficio
       : 0
+  // Offline com entregador do parceiro: o dinheiro vem no repasse, não fica na loja
+  // (RN-11). Sem entregador informado (ex.: pedido manual) conta como entrega própria.
+  const entreguePor = texto(raw.entregue_por)
+  const entregaParceiro = ENTREGADOR_PARCEIRO.has((entreguePor ?? '').trim().toUpperCase())
   const abatimentoOnline = tipos.has('online') ? descontoParceiro : 0
 
   return {
@@ -375,6 +384,7 @@ function conciliar(
     origem,
     status_do_pedido: status,
     tipo_entrega: texto(raw.tipo_entrega),
+    entregue_por: entreguePor,
     nome_loja: texto(raw.nome_loja),
     valor_do_pedido: numero(raw.valor_do_pedido),
     valor_da_entrega: numero(raw.valor_da_entrega),
@@ -389,6 +399,7 @@ function conciliar(
     total_pago_adquirentes_online: reais(adquirentesOnline),
     total_pago_adquirentes_offline: reais(porTipo.adquirente - adquirentesOnline),
     total_pago_offline: reais(porTipo.offline),
+    total_pago_offline_parceiro: entregaParceiro ? reais(porTipo.offline) : 0,
     total_nao_classificado: reais(porTipo.nao_classificado),
     total_de_descontos: reais(somaDescontos),
     desconto_parceiro: descontoParceiro,
