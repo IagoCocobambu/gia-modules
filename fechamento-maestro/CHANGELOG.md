@@ -13,6 +13,8 @@ banco nem de permissões.
   e, nas calculadas, a conta. A FAQ traz os mesmos textos.
 - **Tudo à esquerda:** os checks, a origem, o status e o tipo deixam de ficar no centro,
   e os valores do detalhe do pedido, à direita.
+- **Forma de pagamento e Descontos mais estreitas:** a coluna tem largura máxima e corta
+  com "…". O texto inteiro aparece ao passar o mouse e no detalhe do pedido.
 - **Tela baixa:** a tabela mostra pelo menos 4 linhas e a tela rola; antes podia sobrar
   só o cabeçalho.
 - **Celular:** os botões da barra da tabela aparecem só com o ícone, numa linha.

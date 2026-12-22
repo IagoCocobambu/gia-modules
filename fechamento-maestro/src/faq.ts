@@ -236,6 +236,10 @@ colunas começam **desligadas**: ligue-as no botão de **colunas** da barra da
 tabela. Nº pedido, Data criação, Nome cliente, Origem, Status do pedido, Forma
 de pagamento e Tipo são **obrigatórias** e não podem ser escondidas.
 
+**Forma de pagamento** e **Descontos** têm largura máxima: o texto comprido termina
+em "…". Passe o mouse nele para ler tudo, ou clique no pedido e veja cada item no
+detalhe.
+
 Colunas que aparecem de cara:
 
 | Coluna | O que é |

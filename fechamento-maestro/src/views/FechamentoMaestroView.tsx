@@ -126,6 +126,22 @@ const moeda = (v: number) => <span className="whitespace-nowrap tabular-nums">{f
 const vazio = <span className="text-muted-foreground">—</span>
 
 /**
+ * Texto comprido (formas de pagamento, descontos): na tabela, no máximo 18rem e "…", com
+ * o texto inteiro na dica e no detalhe do pedido. No cartão do celular (fora de `<td>`)
+ * não há limite: o texto quebra em linhas.
+ */
+const textoComprido = (v: string | null) =>
+  v ? (
+    <Dica content={v}>
+      <span className="[overflow-wrap:anywhere] [td_&]:block [td_&]:max-w-72 [td_&]:truncate">
+        {v}
+      </span>
+    </Dica>
+  ) : (
+    vazio
+  )
+
+/**
  * Excel do fechamento, 3 abas: o fechamento diário (com a linha Total), os pedidos
  * que entram nele e os cancelados à parte — assim o Total de cada aba bate com os
  * cards de totais e por dia (que deixam os cancelados de fora).
@@ -332,6 +348,12 @@ export function FechamentoMaestroView() {
       accessorKey: id,
       cell: ({ row }) => row.original[id] ?? vazio,
     })
+    const comprido = (id: 'forma_de_pagamentos' | 'descontos') =>
+      ({
+        ...base(id),
+        accessorKey: id,
+        cell: ({ row }) => textoComprido(row.original[id]),
+      }) satisfies ColumnDef<PedidoFechamento, unknown>
     const valor = (id: CampoNumero): ColumnDef<PedidoFechamento, unknown> => ({
       ...base(id),
       accessorKey: id,
@@ -416,7 +438,7 @@ export function FechamentoMaestroView() {
       valor('valor_da_entrega'),
       valor('total_pago'),
       valor('desconto_total'),
-      texto('forma_de_pagamentos'),
+      comprido('forma_de_pagamentos'),
       {
         // Coluna TIPO do legado. Valor = "ONLINE; ONLINE VR", pra busca e filtro.
         ...base('tipo'),
@@ -434,7 +456,7 @@ export function FechamentoMaestroView() {
           )
         },
       },
-      texto('descontos'),
+      comprido('descontos'),
       texto('tipo_entrega'),
       texto('nome_loja'),
     ]
